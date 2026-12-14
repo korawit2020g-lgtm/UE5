@@ -829,10 +829,29 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 		if (AttackAnimTimer > 0.0f)
 		{
 			AttackAnimTimer = FMath::Max(0.0f, AttackAnimTimer - DeltaTime);
-			const float Alpha = FMath::Sin((AttackAnimTimer / 0.36f) * PI);
-			// Forward combat lunge + torso twist
-			SkelMesh->SetRelativeLocation(FVector(Alpha * 28.0f, 0.0f, BaseZ));
-			SkelMesh->SetRelativeRotation(FRotator(Alpha * 14.0f, -90.0f + Alpha * 28.0f, 0.0f));
+			const float Alpha = FMath::Sin(FMath::Clamp(AttackAnimTimer / 0.45f, 0.0f, 1.0f) * PI);
+			// Per-weapon authentic combat stance motion:
+			// 0=Brawler (rapid punch lunge), 1=Sword (wide slash twist), 2=Bow/4=Gun (recoil kickback), 3=Shaman (arcane hover channel)
+			if (CurrentWeaponClassIdx == 2 || CurrentWeaponClassIdx == 4)
+			{
+				SkelMesh->SetRelativeLocation(FVector(-Alpha * 16.0f, 0.0f, BaseZ));
+				SkelMesh->SetRelativeRotation(FRotator(-Alpha * 8.0f, -90.0f + Alpha * 10.0f, 0.0f));
+			}
+			else if (CurrentWeaponClassIdx == 3)
+			{
+				SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ + Alpha * 18.0f));
+				SkelMesh->SetRelativeRotation(FRotator(-Alpha * 6.0f, -90.0f, 0.0f));
+			}
+			else if (CurrentWeaponClassIdx == 1)
+			{
+				SkelMesh->SetRelativeLocation(FVector(Alpha * 30.0f, 0.0f, BaseZ));
+				SkelMesh->SetRelativeRotation(FRotator(Alpha * 16.0f, -90.0f + Alpha * 42.0f, 0.0f));
+			}
+			else
+			{
+				SkelMesh->SetRelativeLocation(FVector(Alpha * 34.0f, 0.0f, BaseZ));
+				SkelMesh->SetRelativeRotation(FRotator(Alpha * 12.0f, -90.0f + Alpha * 22.0f, 0.0f));
+			}
 		}
 		else
 		{

@@ -5062,7 +5062,8 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 	if (AActor* T = SelectedTargetActor.Get()) TargetUE = T->GetActorLocation();
 	const FVector TargetRan = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
 
-	SpawnSkillVfxRing(TargetUE, FLinearColor(0.20f, 0.85f, 1.0f), 4.8f, 0.65f);
+	// Per-class authentic dual-layer RAN skill VFX + SFX!
+	TriggerClassCombatVfx(RanChar ? RanChar->GetWeaponClassIdx() : 1, TargetUE);
 	PlaySoftVfx(2); // Soft-Tone Wind Slash!
 	PlayRanSfx(TEXT("SFX_Ran_Skill"), 0.72f);
 	if (ARanPlayerCharacter* LocalRan = Cast<ARanPlayerCharacter>(GetPawn()))
