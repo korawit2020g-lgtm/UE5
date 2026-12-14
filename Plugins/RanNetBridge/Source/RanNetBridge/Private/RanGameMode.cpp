@@ -3633,33 +3633,28 @@ void ARanPlayerController::UpdateTargetRing()
 			Ring->SetRootComponent(RingRoot);
 			RingRoot->RegisterComponent();
 
-			UStaticMesh* CubeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-			UMaterialInterface* GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson"));
-			if (!GlowMat) GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-
-			// Build a crisp 16-segment hollow glowing RAN target ring (ZERO flat square / ZERO checkerboard!)
-			if (CubeMesh)
+			// Authentic RAN Online Client targeting circle image (textures/effect/add_target_a.dds) tinted iconic Pink/Magenta!
+			if (!TargetRingBrush.IsValid())
 			{
-				constexpr int32 NumSegs = 16;
-				constexpr float Radius = 54.0f;
-				for (int32 s = 0; s < NumSegs; ++s)
-				{
-					const float AngRad = (2.0f * PI * s) / NumSegs;
-					const float Deg = FMath::RadiansToDegrees(AngRad);
-					const FName SegName(*FString::Printf(TEXT("RingSeg_%d"), s));
-					if (UStaticMeshComponent* Seg = NewObject<UStaticMeshComponent>(Ring, SegName))
-					{
-						Seg->SetupAttachment(RingRoot);
-						Seg->SetStaticMesh(CubeMesh);
-						Seg->SetRelativeLocation(FVector(FMath::Cos(AngRad) * Radius, FMath::Sin(AngRad) * Radius, 0.0f));
-						Seg->SetRelativeRotation(FRotator(0.0f, Deg + 90.0f, 0.0f));
-						Seg->SetRelativeScale3D(FVector(0.20f, 0.045f, 0.015f));
-						Seg->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-						Seg->SetCastShadow(false);
-						if (GlowMat) Seg->SetMaterial(0, GlowMat);
-						Seg->RegisterComponent();
-					}
-				}
+				TargetRingBrush = MakeRanAtlasBrush(TEXT("add_target_a"), 0, 0, 256, 256, 140.0f, 140.0f);
+			}
+			if (UWidgetComponent* RingWidget = NewObject<UWidgetComponent>(Ring, TEXT("TargetRingWidget")))
+			{
+				RingWidget->SetupAttachment(RingRoot);
+				RingWidget->SetWidgetSpace(EWidgetSpace::World);
+				RingWidget->SetDrawSize(FVector2D(140.0f, 140.0f));
+				RingWidget->SetPivot(FVector2D(0.5f, 0.5f));
+				RingWidget->SetTwoSided(true);
+				RingWidget->SetBlendMode(EWidgetBlendMode::Transparent);
+				RingWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				RingWidget->SetCastShadow(false);
+				RingWidget->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
+				RingWidget->SetSlateWidget(
+					SNew(SImage)
+					.Image(TargetRingBrush.IsValid() ? TargetRingBrush.Get() : FCoreStyle::Get().GetBrush("WhiteBrush"))
+					.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.28f, 0.78f, 0.96f)))
+				);
+				RingWidget->RegisterComponent();
 			}
 			TargetRingActor = Ring;
 		}

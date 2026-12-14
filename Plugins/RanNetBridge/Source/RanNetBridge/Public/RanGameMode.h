@@ -624,6 +624,7 @@ private:
 	int32 SelectedTargetMaxHP = 100;
 	TWeakObjectPtr<AActor> SelectedTargetActor;
 	TWeakObjectPtr<AActor> TargetRingActor;
+	TSharedPtr<FSlateBrush> TargetRingBrush;
 
 	UPROPERTY()
 	TObjectPtr<USkeletalMesh> EntitySkeletalMesh;
