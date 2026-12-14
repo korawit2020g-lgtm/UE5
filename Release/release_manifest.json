@@ -1,15 +1,15 @@
 ﻿{
-    "version":  "2.7.1",
-    "sizeMB":  935.89,
+    "version":  "2.7.2",
+    "sizeMB":  936.09,
     "highlights":  [
-                       "Fix: removed v2.7.0 PUTON body-armor code that swapped the whole character to a random NPC/Mob model",
-                       "Target ring: layered Client add_target_a + add_target_b textures, larger and lifted off the ground (verified on screen)",
-                       "Join banner now shows the real controls (Left-Click attack, Tab target, SpaceBar pickup)",
-                       "Known gaps: per-piece body armor not implemented; only 6 rigged Crow types"
+                       "Kneels Fields, Didi/Geek and Fu use their own Client .bin animations (no more stiff arms-out pose) with textures, verified on screen",
+                       "Fixed rigged-Crow clip lookup (clips were never found, mobs stayed in bind pose)",
+                       "Disabled the 6 broken v2.7.0 rigs (root bone moved tens of metres, missing textures); they use static models again",
+                       "Known gaps: only 3 rigged Crow types; per-piece body armor not implemented"
                    ],
-    "releaseDate":  "2026-12-14 23:49:50",
+    "releaseDate":  "2026-12-15 00:34:34",
     "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
-    "sizeBytes":  981352862,
-    "archiveName":  "UEZEST_v2.7.1_Win64_Shipping.zip",
-    "sha256":  "81669A27E655DC2185FC5093B9B3FDB5AE3C5053E74C30F30DBD5568C9D2EC9E"
+    "sizeBytes":  981564776,
+    "archiveName":  "UEZEST_v2.7.2_Win64_Shipping.zip",
+    "sha256":  "CCD6A9E27E3CE9F4250BBABEF4FF0389DBC5C7C4C19AD994863AFCB8AD254A0C"
 }

@@ -71,6 +71,24 @@ ARanPlayerController::ARanPlayerController()
 	if (WalkFinder.Succeeded()) EntityWalkAnim = WalkFinder.Object;
 }
 
+// Rigged Crow helpers: imported clip names differ between pipelines ("<Mesh>Anim_Idle" vs "<Mesh>Idle"), so try both.
+static FString RanRigNameFromChfAsset(const FString& ChfAssetName)
+{
+	// SM_Crow_mob_ch_01 -> SKM_Crow_mob_ch_01, SM_CrowMxf_s_mob_ssireum -> SKM_CrowMxf_s_mob_ssireum
+	// Only the verified v3 rigs (SM_CrowMxf_*) are enabled. The 6 older v2.7.0 rigs (SM_Crow_mob_*) are disabled:
+	// their clips move the root bone by tens/hundreds of metres and several have no texture.
+	return ChfAssetName.StartsWith(TEXT("SM_CrowMxf_")) ? (FString(TEXT("SK")) + ChfAssetName.Mid(1)) : FString();
+}
+
+static UAnimSequence* RanLoadRigClip(const FString& RootFolder, const FString& MeshName, const TCHAR* Clip)
+{
+	const FString Base = FString::Printf(TEXT("%s/%s/%s/SkeletalMeshes/"), *RootFolder, *MeshName, *MeshName);
+	const FString A = FString::Printf(TEXT("%s%sAnim_%s.%sAnim_%s"), *Base, *MeshName, Clip, *MeshName, Clip);
+	if (UAnimSequence* S = LoadObject<UAnimSequence>(nullptr, *A)) return S;
+	const FString B = FString::Printf(TEXT("%s%s%s.%s%s"), *Base, *MeshName, Clip, *MeshName, Clip);
+	return LoadObject<UAnimSequence>(nullptr, *B);
+}
+
 FSlateFontInfo ARanPlayerController::GetThaiFont(int32 Size) const
 {
 	static const FString TahomaPath = TEXT("C:/Windows/Fonts/tahoma.ttf");
@@ -4295,18 +4313,21 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		if (!ChfAssetName.IsEmpty())
 		{
 			bool bUsedRiggedChf = false;
-			if (ChfAssetName.StartsWith(TEXT("SM_Crow_")) && SkelMesh)
+			const FString RigName = RanRigNameFromChfAsset(ChfAssetName);
+			if (!RigName.IsEmpty() && SkelMesh)
 			{
-				const FString RigName = FString(TEXT("SKM_Crow_")) + ChfAssetName.Mid(8);
 				const FString RigMeshPath = FString::Printf(TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%s.%s"), *RigName, *RigName, *RigName, *RigName);
 				if (USkeletalMesh* RiggedCrow = LoadObject<USkeletalMesh>(nullptr, *RigMeshPath))
 				{
 					SkelMesh->SetSkeletalMesh(RiggedCrow);
 					SkelMesh->SetVisibility(true, true);
-					const FString RigIdlePath = FString::Printf(TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%sAnim_Idle.%sAnim_Idle"), *RigName, *RigName, *RigName, *RigName);
-					if (UAnimSequence* RigIdle = LoadObject<UAnimSequence>(nullptr, *RigIdlePath))
+					if (UAnimSequence* RigIdle = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), RigName, TEXT("Idle")))
 					{
 						SkelMesh->PlayAnimation(RigIdle, true);
+					}
+					else
+					{
+						UE_LOG(LogTemp, Warning, TEXT("[RanCrow] Rigged mesh %s has no Idle clip"), *RigName);
 					}
 					bUsedRiggedChf = true;
 				}
@@ -7443,16 +7464,13 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 							return Matched;
 						}
 					}
-					else if (Name.StartsWith(TEXT("SKM_Crow_")))
+					else if (Name.StartsWith(TEXT("SKM_Crow")))
 					{
-						const FString Suffix = bWantWalk ? TEXT("Anim_Walk") : TEXT("Anim_Idle");
-						const FString AnimPath = FString::Printf(
-							TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%s%s.%s%s"),
-							*Name, *Name, *Name, *Suffix, *Name, *Suffix);
-						if (UAnimSequence* Matched = LoadObject<UAnimSequence>(nullptr, *AnimPath))
+						if (UAnimSequence* Matched = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, bWantWalk ? TEXT("Walk") : TEXT("Idle")))
 						{
 							return Matched;
 						}
+						return nullptr; // never fall back to the mannequin clip on a RAN skeleton (it leaves the mob in bind pose)
 					}
 				}
 				return bWantWalk ? EntityWalkAnim.Get() : EntityIdleAnim.Get();
