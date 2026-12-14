@@ -1,16 +1,16 @@
 ﻿{
-    "version":  "2.5.0",
-    "sizeMB":  935.53,
+    "version":  "2.6.0",
+    "sizeMB":  935.64,
     "highlights":  [
-                       "Fixed black_jpg / m_black dragon pond \u0026 water slots across Sacred Gate, 3 Schools, 3 Fields, and all RanWorld maps",
-                       "Per-weapon combat motion \u0026 dual-layer class skill VFX on 1-9 hotbar casts",
-                       "Exact Juver2010 NSRProfile.cpp + InnerInterface.cpp PC Client hotkeys",
-                       "Clean name-only Thai+English Screen-Space Slate nameplates (no [] brackets)",
-                       "UEZEST-Launcher.ps1 connected to GitHub Releases manifest auto-updater"
+                       "Removed all black untextured/black_jpg collision/occluder boxes across Sacred Gate and all 47 maps (M_Ran_Invisible)",
+                       "Replaced solid target disc with rotating glowing additive RAN target ring (T_Eff_Circle1)",
+                       "Upgraded floating combat/warp text to crisp Screen-Space Thai+English Slate (zero [][] boxes)",
+                       "Authentic RAN PC Client Left-Click to Attack / Auto-Walk into range / Click Friendly NPC to open Dialog",
+                       "Exact Juver2010 NSRProfile.cpp + InnerInterface.cpp hotkeys \u0026 347 relaxed-pose .chf Crow 3D models"
                    ],
-    "releaseDate":  "2026-12-14 20:29:41",
+    "releaseDate":  "2026-12-14 21:09:10",
     "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
-    "sizeBytes":  980975656,
-    "archiveName":  "UEZEST_v2.5.0_Win64_Shipping.zip",
-    "sha256":  "FFD221C9D616C518518A52D76EBB31F7CDA75D6A453CC8070701EA4A6448B9AB"
+    "sizeBytes":  981091625,
+    "archiveName":  "UEZEST_v2.6.0_Win64_Shipping.zip",
+    "sha256":  "F95AFF15741EB46D3609BFA87DDCC1A6061519E2350E73073EFA51DFD6CCF8A9"
 }

@@ -3545,19 +3545,29 @@ void ARanPlayerController::SpawnFloatingText(const FVector& WorldPos, const FStr
 	AActor* Actor = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), WorldPos + Jitter, FRotator::ZeroRotator, SP);
 	if (!Actor) return;
 
-	UTextRenderComponent* TextComp = NewObject<UTextRenderComponent>(Actor, TEXT("FloatingDmg"));
-	TextComp->SetText(FText::FromString(Text));
-	TextComp->SetTextRenderColor(Color);
-	TextComp->SetHorizontalAlignment(EHTA_Center);
-	TextComp->SetVerticalAlignment(EVRTA_TextCenter);
-	TextComp->SetWorldSize(WorldSize);
-	Actor->SetRootComponent(TextComp);
-	TextComp->RegisterComponent();
+	USceneComponent* Root = NewObject<USceneComponent>(Actor, TEXT("FloatingRoot"));
+	Actor->SetRootComponent(Root);
+	Root->RegisterComponent();
 
-	if (PlayerCameraManager)
+	// Crisp Screen-Space Thai+English Floating Combat/Warp Text (zero [][] Thai boxes!)
+	if (UWidgetComponent* FloatWidget = NewObject<UWidgetComponent>(Actor, TEXT("FloatingDmgWidget")))
 	{
-		const FRotator LookRot = UKismetMathLibrary::FindLookAtRotation(Actor->GetActorLocation(), PlayerCameraManager->GetCameraLocation());
-		Actor->SetActorRotation(LookRot);
+		FloatWidget->SetupAttachment(Root);
+		FloatWidget->SetWidgetSpace(EWidgetSpace::Screen);
+		FloatWidget->SetDrawAtDesiredSize(true);
+		FloatWidget->SetPivot(FVector2D(0.5f, 0.5f));
+		FloatWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		const int32 FontPx = FMath::Clamp(FMath::RoundToInt(WorldSize * 0.42f), 11, 20);
+		FloatWidget->SetSlateWidget(
+			SNew(STextBlock)
+			.Font(GetThaiFont(FontPx))
+			.Text(FText::FromString(Text))
+			.ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(Color)))
+			.Justification(ETextJustify::Center)
+			.ShadowOffset(FVector2D(1.5f, 1.5f))
+			.ShadowColorAndOpacity(FLinearColor::Black)
+		);
+		FloatWidget->RegisterComponent();
 	}
 
 	FloatingDamages.Add({ Actor, 1.15f, 125.0f });
@@ -3620,19 +3630,28 @@ void ARanPlayerController::UpdateTargetRing()
 		if (AActor* Ring = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), Target->GetActorLocation(), FRotator::ZeroRotator, SP))
 		{
 			UStaticMeshComponent* RingComp = NewObject<UStaticMeshComponent>(Ring, TEXT("TargetRing"));
-			if (UStaticMesh* Cyl = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")))
+			if (UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")))
 			{
-				RingComp->SetStaticMesh(Cyl);
+				RingComp->SetStaticMesh(Plane);
 			}
-			RingComp->SetWorldScale3D(FVector(1.25f, 1.25f, 0.03f));
+			RingComp->SetWorldScale3D(FVector(1.35f, 1.35f, 1.0f));
 			RingComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			if (UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
+			RingComp->SetCastShadow(false);
+			if (UMaterialInterface* AddMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_RAN_Effect_Additive.M_RAN_Effect_Additive")))
 			{
-				if (UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(BaseMat, Ring))
+				if (UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(AddMat, Ring))
 				{
-					M->SetVectorParameterValue(TEXT("Color"), FLinearColor(1.0f, 0.15f, 0.1f));
+					M->SetVectorParameterValue(TEXT("Color"), FLinearColor(1.0f, 0.22f, 0.12f));
+					if (UTexture2D* CircleTex = LoadObject<UTexture2D>(nullptr, TEXT("/Game/RanEffects/T_Eff_Circle1.T_Eff_Circle1")))
+					{
+						M->SetTextureParameterValue(TEXT("EffectTex"), CircleTex);
+					}
 					RingComp->SetMaterial(0, M);
 				}
+			}
+			else if (UMaterialInterface* AuraMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson")))
+			{
+				RingComp->SetMaterial(0, AuraMat);
 			}
 			Ring->SetRootComponent(RingComp);
 			RingComp->RegisterComponent();
@@ -3643,7 +3662,9 @@ void ARanPlayerController::UpdateTargetRing()
 	if (AActor* Ring = TargetRingActor.Get())
 	{
 		Ring->SetActorHiddenInGame(false);
-		Ring->SetActorLocation(Target->GetActorLocation() + FVector(0.0, 0.0, -92.0));
+		Ring->SetActorLocation(Target->GetActorLocation() + FVector(0.0, 0.0, -93.0));
+		const float RotYaw = GetWorld() ? FMath::Fmod(GetWorld()->GetTimeSeconds() * 75.0f, 360.0f) : 0.0f;
+		Ring->SetActorRotation(FRotator(0.0f, RotYaw, 0.0f));
 	}
 }
 
@@ -7761,7 +7782,35 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 					const int32 Id = FCString::Atoi(*TagStr.Mid(5));
 					if (const FSyncedEntity* E = SpawnedCrows.Find(Id))
 					{
-						SelectTarget(2, Id, E->DisplayName, HitActor, E->NowHP, E->MaxHP);
+						SelectTarget(E->CrowType, Id, E->DisplayName, HitActor, E->NowHP, E->MaxHP);
+						if (E->CrowType == 1)
+						{
+							// Friendly NPC -> open NPC dialog cleanly on click!
+							OpenNpcDialog(E->DisplayName);
+						}
+						else
+						{
+							// Monster / Boss -> classic RAN PC click-to-engage (walk in if far, attack immediately if in range!)
+							const float Dist = FVector::Dist2D(RanChar->GetActorLocation(), HitActor->GetActorLocation());
+							if (Dist > 360.0f)
+							{
+								RanChar->MoveToWorldLocation(HitActor->GetActorLocation());
+							}
+							else
+							{
+								bAutoAttackActive = true;
+								AutoAttackCooldown = 0.95f;
+								RanChar->TriggerAttackAnim();
+								TriggerClassCombatVfx(RanChar->GetWeaponClassIdx(), HitActor->GetActorLocation());
+								if (UGameInstance* GI = GetGameInstance())
+								{
+									if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+									{
+										Net->SendAttack(2, Id);
+									}
+								}
+							}
+						}
 						bHandled = true;
 					}
 				}
@@ -7777,6 +7826,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			}
 			if (!bHandled)
 			{
+				bAutoAttackActive = false;
 				RanChar->MoveToWorldLocation(Hit.ImpactPoint);
 			}
 		}
