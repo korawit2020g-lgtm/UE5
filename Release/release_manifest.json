@@ -1,15 +1,16 @@
 ﻿{
-    "version":  "2.8.0",
-    "sizeMB":  959.5,
+    "version":  "2.9.0",
+    "sizeMB":  961.5,
     "highlights":  [
-                       "Step 1: 12 rigged Crow skeletal types with authentic Client .bin clips (Idle/Walk/Attack/Skill/Die) + real CROW_ATTACK/CROW_SKILL/Die playback + terrain ground-snapping (verified Master Fu, Kneels Fields, Fu, Didi/Geek on screen)",
-                       "Step 2: True per-piece 3D modular body armor \u0026 costumes (12 textured skeletal pieces for Upper/Lower/Hand/Foot/Costume) driven by SetLeaderPoseComponent with M_Ran_Invisible base-body slot masking (zero clipping, verified live on screen)",
-                       "Step 3: Upgraded interactive Private Market (stall title, bag item listing, price, nearby stall browser/buy), 2-sided Trade grid (items/gold/lock/agree), Locker/Storage (3 channels, item \u0026 gold deposit/withdraw), Party HP HUD overlay, and Club Notice/Member panel wired to Juver2010 opcodes",
-                       "Step 4: Unified SKM_RanPlayer_Master with 21 authentic per-weapon .bin animations across all 5 classes (Brawler/Sword/Bow/Staff/Gun + Die), 12 elemental RAN skill VFX textures, and live 3D CharSelect with SCHARINFO_LOBBY name/level/class/gear preview"
+                       "Fixed stretched left arm/hand on modular 3D armor using exact multi-bone Skin-Retarget (zero stretching, millimeter-accurate glove/jacket/pants/boots fit)",
+                       "Fixed gray checkerboard WorldGridMaterial on equipped 3D armor by switching to native UE5 ShowMaterialSection hiding (100% textured glossy leather/school outfits verified close-up)",
+                       "Calibrated character, weapon, capsule, and Crow scale to authentic RAN Online Client proportions (0.74x, ~133 cm) matching Sacred Gate monuments and fences",
+                       "Added Female Player SkeletalMesh (SKM_RanPlayer_Female) with 21 authentic a_w_XX per-weapon .bin animations auto-selected by ClassFlags",
+                       "Fixed SAnimation v0x0100 80-byte aligned SMatrixKey parser and expanded rigged skeletal Crows \u0026 Bosses from 12 to 23 types (including Dark Swordsman, Dark Swordsman Jr., Flame Halogen, Shadow Crow, Blood Hunter/Drinker, Drunkard, Broom\u0027s Head, Ardee Boy, Hime Leader)"
                    ],
-    "releaseDate":  "2026-12-15 02:17:32",
+    "releaseDate":  "2026-12-15 02:48:15",
     "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
-    "sizeBytes":  1006106451,
-    "archiveName":  "UEZEST_v2.8.0_Win64_Shipping.zip",
-    "sha256":  "B31D9EA2A714639179040E66BD8960D36BC0A6053B34D372C4DB81502358C554"
+    "sizeBytes":  1008204412,
+    "archiveName":  "UEZEST_v2.9.0_Win64_Shipping.zip",
+    "sha256":  "68DC01DA394EC22C805AA9B540ADB0F269266ED9D37C0DA6CBF1A57AAEB15CFB"
 }

@@ -74,7 +74,7 @@ ARanPlayerController::ARanPlayerController()
 // Rigged Crow helpers: imported clip names differ between pipelines ("<Mesh>Anim_Idle" vs "<Mesh>Idle"), so try both.
 static FString RanRigNameFromChfAsset(const FString& ChfAssetName)
 {
-	// Step 1 (v2.8.0): Enable all 12 verified rigged Crow skeletal meshes (each with its own authentic .bin Idle/Walk/Attack/Skill/Die clips & bound textures).
+	// v2.9.0: Enable all 23 verified rigged Crow & Boss skeletal meshes (each with its own authentic .bin Idle/Walk/Attack/Skill/Die clips & 100% bound textures).
 	static const TCHAR* VerifiedRigAssets[] = {
 		TEXT("SM_CrowMxf_s_mob_ssireum"),
 		TEXT("SM_CrowMxf_s_mob_mask"),
@@ -83,11 +83,22 @@ static FString RanRigNameFromChfAsset(const FString& ChfAssetName)
 		TEXT("SM_CrowMxf_s_mob_henchman"),
 		TEXT("SM_CrowMxf_s_mob_gips"),
 		TEXT("SM_CrowMxf_s_mob_skinhead"),
+		TEXT("SM_CrowMxf_s_mob_cy01"),
+		TEXT("SM_CrowMxf_s_mob_cy02"),
+		TEXT("SM_CrowMxf_s_mob_ac_01"),
 		TEXT("SM_Crow_mob_ch_01"),
 		TEXT("SM_Crow_mob_ch_02"),
 		TEXT("SM_Crow_mob_mm_01"),
+		TEXT("SM_Crow_mob_mm_02"),
+		TEXT("SM_Crow_mob_mm_03"),
 		TEXT("SM_Crow_mob_gg_01"),
-		TEXT("SM_Crow_mob_gg_02")
+		TEXT("SM_Crow_mob_gg_02"),
+		TEXT("SM_Crow_mob_gg_03"),
+		TEXT("SM_Crow_mob_hd01"),
+		TEXT("SM_Crow_mob_cd_01_fire"),
+		TEXT("SM_Crow_mob_cw_01"),
+		TEXT("SM_Crow_gum_boss01"),
+		TEXT("SM_Crow_gum_boss_jr")
 	};
 	for (const TCHAR* Allowed : VerifiedRigAssets)
 	{
@@ -3435,9 +3446,9 @@ AActor* ARanPlayerController::SpawnStylizedHumanoid(const FVector& Location, UTe
 
 	Actor->Tags.Add(EntityTag);
 
-	// Clickable Capsule Root (half-height 96 -> feet rest cleanly at Location.Z - 96)
+	// Clickable Capsule Root (v2.9.0 authentic Client scale 0.74x -> half-height 70)
 	UCapsuleComponent* HitCapsule = NewObject<UCapsuleComponent>(Actor, TEXT("HitCapsule"));
-	HitCapsule->InitCapsuleSize(44.0f * MeshScale, 96.0f);
+	HitCapsule->InitCapsuleSize(32.0f * MeshScale, 70.0f);
 	HitCapsule->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	HitCapsule->SetCollisionResponseToAllChannels(ECR_Ignore);
 	HitCapsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
@@ -3492,9 +3503,9 @@ AActor* ARanPlayerController::SpawnStylizedHumanoid(const FVector& Location, UTe
 
 	USkeletalMeshComponent* SkelComp = NewObject<USkeletalMeshComponent>(Actor, TEXT("SkeletalMesh"));
 	SkelComp->SetupAttachment(HitCapsule);
-	SkelComp->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
+	SkelComp->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
 	SkelComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-	SkelComp->SetRelativeScale3D(FVector(MeshScale));
+	SkelComp->SetRelativeScale3D(FVector(MeshScale * 0.74f));
 	SkelComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SkelComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	SkelComp->SetCastShadow(true);
@@ -4171,7 +4182,10 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 	const bool bHoldCharSelect = FParse::Param(FCommandLine::Get(), TEXT("RanTestCharSelect"));
 	if (bAutoTestMode && !bHoldCharSelect && CharacterIds.Num() > 0)
 	{
-		OnSelectCharacterClicked(CharacterIds[0]);
+		int32 PickIdx = 0;
+		FParse::Value(FCommandLine::Get(), TEXT("RanTestCharIdx="), PickIdx);
+		PickIdx = FMath::Clamp(PickIdx, 0, CharacterIds.Num() - 1);
+		OnSelectCharacterClicked(CharacterIds[PickIdx]);
 		return;
 	}
 
@@ -4324,7 +4338,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 {
 	if (SpawnedCrows.Contains(CrowInfo.GlobID)) return;
 
-	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 96.0), 96.0f);
+	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 70.0), 70.0f);
 	FString CrowRealName = FString::Printf(TEXT("NPC/Mob (%d,%d)"), CrowInfo.NativeMainID, CrowInfo.NativeSubID);
 	FString ChfAssetName;
 	if (UGameInstance* GI = GetGameInstance())
@@ -4381,10 +4395,10 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 				{
 					SkelMesh->SetSkeletalMesh(RiggedCrow);
 					SkelMesh->SetVisibility(true, true);
-					// Lift crouching wrestler (Kneels Fields) so feet rest solidly on top of terrain!
+					// Lift crouching wrestler (Kneels Fields) proportionately at 0.74x scale so feet rest solidly on terrain!
 					if (RigName.Equals(TEXT("SKM_CrowMxf_s_mob_ssireum"), ESearchCase::IgnoreCase))
 					{
-						SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -48.0f));
+						SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -36.0f));
 					}
 					if (UAnimSequence* RigIdle = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), RigName, TEXT("Idle")))
 					{
@@ -4408,9 +4422,9 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 					{
 						CrowRealComp->SetupAttachment(Actor->GetRootComponent());
 						CrowRealComp->SetStaticMesh(RealCrowMesh);
-						CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
+						CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
 						CrowRealComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-						CrowRealComp->SetRelativeScale3D(FVector(MeshScale));
+						CrowRealComp->SetRelativeScale3D(FVector(MeshScale * 0.74f));
 						CrowRealComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 						CrowRealComp->SetCastShadow(true);
 						CrowRealComp->RegisterComponent();
@@ -4424,7 +4438,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		if (UWidgetComponent* NameWidget = NewObject<UWidgetComponent>(Actor, TEXT("ThaiNameplateWidget")))
 		{
 			NameWidget->SetupAttachment(Actor->GetRootComponent());
-			NameWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bIsBoss ? 175.0f : 118.0f));
+			NameWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bIsBoss ? 132.0f : 90.0f));
 			NameWidget->SetWidgetSpace(EWidgetSpace::Screen);
 			NameWidget->SetDrawAtDesiredSize(true);
 			NameWidget->SetPivot(FVector2D(0.5f, 1.0f));
@@ -4472,7 +4486,7 @@ void ARanPlayerController::HandleCrowMoved(int32 GlobID, FVector CurPos, FVector
 {
 	if (FSyncedEntity* Found = SpawnedCrows.Find(GlobID))
 	{
-		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 96.0), 96.0f);
+		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 70.0), 70.0f);
 	}
 }
 
@@ -4480,7 +4494,7 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 {
 	if (PlayerInfo.GaeaID == CurrentGaeaID || SpawnedPlayers.Contains(PlayerInfo.GaeaID)) return;
 
-	const FVector PlayerUEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(PlayerInfo.RanPos) + FVector(0.0, 0.0, 96.0);
+	const FVector PlayerUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(PlayerInfo.RanPos) + FVector(0.0, 0.0, 70.0), 70.0f);
 	const FString BaseName = PlayerInfo.PlayerName;
 	const FName Tag(*FString::Printf(TEXT("PC_%d"), PlayerInfo.GaeaID));
 	const FLinearColor PCColor(0.08f, 0.78f, 0.92f);
@@ -4512,13 +4526,9 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 				{
 					SkelMesh->PlayAnimation(PcIdle, true);
 				}
-				// Attach modular Upper + Lower + Foot 3D skeletal armor driven by SetLeaderPoseComponent & mask covered base slots
-				UMaterialInterface* InvisMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Ran_Invisible.M_Ran_Invisible"));
-				if (InvisMat)
-				{
-					SkelMesh->SetMaterial(0, InvisMat);
-					SkelMesh->SetMaterial(1, InvisMat);
-				}
+				// Attach modular Upper + Lower + Foot 3D skeletal armor driven by SetLeaderPoseComponent & hide covered base slots cleanly
+				SkelMesh->ShowMaterialSection(0, 0, false, 0);
+				SkelMesh->ShowMaterialSection(1, 0, false, 0);
 				for (int32 ArmorSlot : { 1, 2, 4 })
 				{
 					const FString ArmorPath = ARanPlayerCharacter::ResolveBodyArmorMeshPath(ArmorSlot, PlayerInfo.GaeaID, PlayerInfo.Level);
@@ -4545,7 +4555,7 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 					RW->SetStaticMesh(WMesh);
 					RW->SetRelativeRotation(WIdx == 4 ? FRotator(0.0f, 90.0f, 0.0f) : FRotator(78.0f, 0.0f, -15.0f));
 					RW->SetUsingAbsoluteScale(true);
-					RW->SetWorldScale3D(FVector(0.85f));
+					RW->SetWorldScale3D(FVector(0.64f));
 					RW->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					RW->SetCastShadow(true);
 					RW->RegisterComponent();
@@ -4605,7 +4615,7 @@ void ARanPlayerController::HandlePlayerMoved(int32 GaeaID, FVector CurPos, FVect
 {
 	if (FSyncedEntity* Found = SpawnedPlayers.Find(GaeaID))
 	{
-		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 96.0), 96.0f);
+		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 70.0), 70.0f);
 	}
 }
 
@@ -5730,8 +5740,15 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 	}
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
+		const bool bIsFemale = (Profile.ClassFlags & (0x0040 | 0x0080 | 0x0100 | 0x0200 | 0x0800)) != 0;
+		RanChar->SetGenderFemale(bIsFemale);
 		RanChar->SetWeaponType(ClassIdx);
 		RanChar->SetWeaponVisible(true);
+		// Equip clean 3D RAN modular starter outfit if male and no PUTON body slots have been applied yet
+		if (!bIsFemale && !LocalEquippedItems.Contains(1) && !LocalEquippedItems.Contains(2))
+		{
+			RanChar->SetCostumePreset(3);
+		}
 	}
 	RefreshVitalsHUD();
 	RefreshCharacterUI();

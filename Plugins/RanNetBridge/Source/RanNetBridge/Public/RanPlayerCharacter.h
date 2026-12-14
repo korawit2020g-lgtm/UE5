@@ -45,6 +45,9 @@ public:
 	void SetCostumePreset(int32 PresetIdx); // 0=Off, 1=School Uniform, 2=10Y Suit, 3=Dandy Full Modular Set
 	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID);
 	void SetClassMesh(int32 ClassIdx);
+	void SetGenderFemale(bool bFemale);
+	bool IsFemaleCharacter() const { return bIsFemaleCharacter; }
+	void SetCloseUpInspectCamera();
 	void SetWeaponUpgradeAura(int32 Grade);
 	int32 GetWeaponUpgradeGrade() const { return CurrentWeaponUpgradeGrade; }
 	void SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw = 155.0f);
@@ -148,6 +151,7 @@ private:
 	TObjectPtr<UMaterialInstanceDynamic> WeaponAuraDynMat;
 
 	int32 CurrentWeaponClassIdx = 1;
+	bool bIsFemaleCharacter = false;
 	int32 CurrentWeaponUpgradeGrade = 0;
 	float WeaponAuraBaseIntensity = 0.0f;
 	float WeaponAuraPulseTime = 0.0f;
@@ -171,8 +175,8 @@ private:
 	bool bHasClickTarget = false;
 	FVector ClickTargetLocation = FVector::ZeroVector;
 	float CameraYaw = 0.0f;
-	float CameraPitch = -28.0f;
-	float TargetArmLen = 680.0f;
+	float CameraPitch = -26.0f;
+	float TargetArmLen = 540.0f;
 
 	float AttackAnimTimer = 0.0f;
 	float MoveSyncTimer = 0.0f;

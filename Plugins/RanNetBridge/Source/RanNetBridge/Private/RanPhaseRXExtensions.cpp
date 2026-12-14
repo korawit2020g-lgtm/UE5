@@ -528,6 +528,13 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 			{
 				OnTryArmorPresetClicked(3); // Equip modular 4-piece Dandy Jacket+Pants+Gloves+Boots
 			}
+			if (FParse::Param(FCommandLine::Get(), TEXT("RanTestCloseUp")))
+			{
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetCloseUpInspectCamera();
+				}
+			}
 			if (FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")))
 			{
 				bPMarketWindowOpen = true;
@@ -903,6 +910,8 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 			else if (Info->ClassFlags & (0x0008 | 0x0200)) ClassIdx = 3;
 			else if (Info->ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4;
 		}
+		const bool bIsFemale = Info && ((Info->ClassFlags & (0x0040 | 0x0080 | 0x0100 | 0x0200 | 0x0800)) != 0);
+		RanChar->SetGenderFemale(bIsFemale);
 		RanChar->SetWeaponType(ClassIdx);
 		RanChar->SetWeaponVisible(true);
 

@@ -19,7 +19,7 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	GetCapsuleComponent()->InitCapsuleSize(42.0f, 96.0f);
+	GetCapsuleComponent()->InitCapsuleSize(30.0f, 70.0f);
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
@@ -89,8 +89,9 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 		{
 			SkelMesh->SetSkeletalMesh(SkelMeshFinder.Object);
 		}
-		SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
+		SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
 		SkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+		SkelMesh->SetRelativeScale3D(FVector(0.74f));
 		SkelMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 		SkelMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		SkelMesh->SetCastShadow(true);
@@ -122,7 +123,7 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	EquippedWeaponMesh->SetRelativeRotation(FRotator(78.0f, 0.0f, -15.0f));
 	// Prevent inheriting glTF bone 100x scale -> keep exact 1:1 weapon size (106 cm blade)!
 	EquippedWeaponMesh->SetUsingAbsoluteScale(true);
-	EquippedWeaponMesh->SetWorldScale3D(FVector(0.85f));
+	EquippedWeaponMesh->SetWorldScale3D(FVector(0.64f));
 	EquippedWeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EquippedWeaponMesh->SetCastShadow(true);
 
@@ -146,9 +147,9 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	{
 		EquippedHeadMesh->SetupAttachment(RootComponent);
 	}
-	EquippedHeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 8.0f));
+	EquippedHeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 6.0f));
 	EquippedHeadMesh->SetUsingAbsoluteScale(true);
-	EquippedHeadMesh->SetWorldScale3D(FVector(0.90f));
+	EquippedHeadMesh->SetWorldScale3D(FVector(0.68f));
 	EquippedHeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EquippedHeadMesh->SetCastShadow(true);
 	EquippedHeadMesh->SetVisibility(false);
@@ -268,17 +269,17 @@ void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 	{
 		CameraPitch = -10.0f;
 		CameraYaw = LobbyYaw;
-		TargetArmLen = 340.0f;
+		TargetArmLen = 270.0f;
 		if (CameraBoom)
 		{
-			// Frame the hero RAN Fighter cleanly on the right side of the Login box (classic Juver2010 composition!)
-			CameraBoom->SocketOffset = FVector(0.0f, -115.0f, 24.0f);
+			// Frame the 0.74x Client-proportioned hero cleanly on the right of the Login box
+			CameraBoom->SocketOffset = FVector(0.0f, -85.0f, 16.0f);
 		}
 	}
 	else
 	{
-		CameraPitch = -28.0f;
-		TargetArmLen = 680.0f;
+		CameraPitch = -26.0f;
+		TargetArmLen = 540.0f;
 		if (CameraBoom)
 		{
 			CameraBoom->SocketOffset = FVector::ZeroVector;
@@ -289,6 +290,26 @@ void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 		CameraBoom->TargetArmLength = TargetArmLen;
 		CameraBoom->SetRelativeRotation(FRotator(CameraPitch, CameraYaw, 0.0f));
 	}
+}
+
+void ARanPlayerCharacter::SetCloseUpInspectCamera()
+{
+	CameraPitch = -10.0f;
+	CameraYaw = 155.0f;
+	TargetArmLen = 155.0f;
+	if (CameraBoom)
+	{
+		CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 4.0f);
+		CameraBoom->TargetArmLength = TargetArmLen;
+		CameraBoom->SetRelativeRotation(FRotator(CameraPitch, CameraYaw, 0.0f));
+	}
+}
+
+void ARanPlayerCharacter::SetGenderFemale(bool bFemale)
+{
+	if (bIsFemaleCharacter == bFemale) return;
+	bIsFemaleCharacter = bFemale;
+	SetClassMesh(CurrentWeaponClassIdx);
 }
 
 void ARanPlayerCharacter::SetMapCalibration(const FVector& InMapOrigin, float InMapScale)
@@ -311,14 +332,14 @@ void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 		if (World->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_WorldStatic, Params) ||
 			World->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, Params))
 		{
-			UEPos.Z = Hit.ImpactPoint.Z + 105.0;
+			UEPos.Z = Hit.ImpactPoint.Z + 74.0;
 			bSnappedToGround = true;
 		}
 	}
 
 	if (!bSnappedToGround)
 	{
-		UEPos.Z = FMath::Max(UEPos.Z + 120.0, MapOrigin.Z + 105.0);
+		UEPos.Z = FMath::Max(UEPos.Z + 80.0, MapOrigin.Z + 74.0);
 	}
 
 	LastValidGroundPos = UEPos;
@@ -487,30 +508,39 @@ void ARanPlayerCharacter::TogglePet()
 
 void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 {
-	// Step 4: Use unified SKM_RanPlayer_Master skeleton + authentic per-weapon .bin animation sets!
+	// Step 4 + v2.9.0: Male (SKM_RanPlayer_Master + a_m_XX) or Female (SKM_RanPlayer_Female + a_w_XX) per-weapon .bin clips!
 	const int32 Clamped = FMath::Clamp(ClassIdx, 0, 4);
 	static const TCHAR* WeaponAnimPrefixes[5] = {
-		TEXT("Brawler"), // 0: Fist/Gauntlet (a_m_15_*)
-		TEXT("Sword"),   // 1: Sword (a_m_02_*)
-		TEXT("Bow"),     // 2: Bow (a_m_06_*)
-		TEXT("Staff"),   // 3: Staff/Wand (a_m_08_*)
-		TEXT("Gun")      // 4: Gun/Railgun (a_m_19_*)
+		TEXT("Brawler"), // 0: Fist/Gauntlet (15)
+		TEXT("Sword"),   // 1: Sword (02)
+		TEXT("Bow"),     // 2: Bow (06)
+		TEXT("Staff"),   // 3: Staff/Wand (08)
+		TEXT("Gun")      // 4: Gun/Railgun (19)
 	};
 
-	const FString BaseDir = TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master");
-	USkeletalMesh* MasterMesh = LoadObject<USkeletalMesh>(nullptr, *(BaseDir + TEXT(".SKM_RanPlayer_Master")));
+	const TCHAR* MeshStem = bIsFemaleCharacter ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
+	const FString BaseFolder = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/"), MeshStem, MeshStem);
+	USkeletalMesh* MasterMesh = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%s%s.%s"), *BaseFolder, MeshStem, MeshStem));
+	if (!MasterMesh && bIsFemaleCharacter)
+	{
+		MeshStem = TEXT("SKM_RanPlayer_Master");
+		MasterMesh = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master.SKM_RanPlayer_Master"));
+	}
 	if (!MasterMesh || !GetMesh()) return;
 
 	if (GetMesh()->GetSkeletalMeshAsset() != MasterMesh)
 	{
 		GetMesh()->SetSkeletalMesh(MasterMesh);
 	}
+	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+	GetMesh()->SetRelativeScale3D(FVector(0.74f));
 
 	const TCHAR* Pref = WeaponAnimPrefixes[Clamped];
+	const FString AnimDir = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/"), MeshStem, MeshStem);
 	auto LoadWeaponClip = [&](const TCHAR* Suffix) -> UAnimSequence*
 	{
-		const FString ClipName = FString::Printf(TEXT("SKM_RanPlayer_Master%s_%s"), Pref, Suffix);
-		const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/%s.%s"), *ClipName, *ClipName);
+		const FString ClipName = FString::Printf(TEXT("%s%s_%s"), MeshStem, Pref, Suffix);
+		const FString FullPath = FString::Printf(TEXT("%s%s.%s"), *AnimDir, *ClipName, *ClipName);
 		return LoadObject<UAnimSequence>(nullptr, *FullPath);
 	};
 
@@ -533,7 +563,11 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	USkeletalMeshComponent* Slots[5] = { ArmorUpperMesh.Get(), ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get() };
 	for (USkeletalMeshComponent* S : Slots)
 	{
-		if (S) S->SetLeaderPoseComponent(GetMesh());
+		if (S)
+		{
+			S->SetLeaderPoseComponent(GetMesh());
+			if (bIsFemaleCharacter) S->SetVisibility(false, true);
+		}
 	}
 }
 
@@ -545,34 +579,34 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 
 	UStaticMesh* TargetMesh = WeaponMeshSword;
 	FRotator RelRot(78.0f, 0.0f, -15.0f);
-	FVector WorldScale(0.85f);
+	FVector WorldScale(0.64f);
 
 	switch (CurrentWeaponClassIdx)
 	{
 	case 0: // Brawler -> Glove
 		if (WeaponMeshGlove) TargetMesh = WeaponMeshGlove;
 		RelRot = FRotator(0.0f, 0.0f, 0.0f);
-		WorldScale = FVector(0.90f);
+		WorldScale = FVector(0.68f);
 		break;
 	case 1: // Swordsman -> Sword
 		if (WeaponMeshSword) TargetMesh = WeaponMeshSword;
 		RelRot = FRotator(78.0f, 0.0f, -15.0f);
-		WorldScale = FVector(0.85f);
+		WorldScale = FVector(0.64f);
 		break;
 	case 2: // Archer -> Bow
 		if (WeaponMeshBow) TargetMesh = WeaponMeshBow;
 		RelRot = FRotator(15.0f, 90.0f, 0.0f);
-		WorldScale = FVector(0.85f);
+		WorldScale = FVector(0.64f);
 		break;
 	case 3: // Shaman -> Staff
 		if (WeaponMeshStaff) TargetMesh = WeaponMeshStaff;
 		RelRot = FRotator(80.0f, 0.0f, -10.0f);
-		WorldScale = FVector(0.90f);
+		WorldScale = FVector(0.66f);
 		break;
 	case 4: // Gunner -> Gun
 		if (WeaponMeshGun) TargetMesh = WeaponMeshGun;
 		RelRot = FRotator(0.0f, 90.0f, 0.0f);
-		WorldScale = FVector(0.85f);
+		WorldScale = FVector(0.64f);
 		break;
 	default:
 		break;
@@ -604,7 +638,7 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName)
 		WeaponAuraDynMat = nullptr;
 		EquippedWeaponMesh->SetStaticMesh(CustomMesh);
 		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
-		EquippedWeaponMesh->SetWorldScale3D(FVector(0.88f));
+		EquippedWeaponMesh->SetWorldScale3D(FVector(0.66f));
 		EquippedWeaponMesh->SetVisibility(true, true);
 		SetWeaponUpgradeAura(CurrentWeaponUpgradeGrade);
 	}
@@ -677,31 +711,27 @@ void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int
 	else if (SlotIndex == 14) TargetSlot = ArmorCostumeMesh.Get();
 	if (!TargetSlot) return;
 
+	if (bIsFemaleCharacter) return; // Male modular armor pieces align to SKM_RanPlayer_Master
 	if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath))
 	{
 		TargetSlot->SetSkeletalMesh(ArmorSkel);
 		TargetSlot->SetLeaderPoseComponent(GetMesh());
 		TargetSlot->SetVisibility(true, true);
 
-		// Mask covered base-body material slots on SKM_RanPlayer_Master (Slot 0=Legs, 1=Torso, 2=Face, 3=Hair, 4=Hands)
-		// so ZERO base skin/pants poke through the equipped 3D skeletal armor!
-		UMaterialInterface* InvisMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Ran_Invisible.M_Ran_Invisible"));
-		if (InvisMat)
+		// v2.9.0 FIX: Use UE5's native ShowMaterialSection(..., false) to hide covered base-body slots
+		// (Slot 0=Legs, 1=Torso, 2=Face, 3=Hair, 4=Hands) — ZERO draw calls, ZERO WorldGridMaterial checkerboard!
+		if (SlotIndex == 1) GetMesh()->ShowMaterialSection(1, 0, false, 0);
+		else if (SlotIndex == 2) GetMesh()->ShowMaterialSection(0, 0, false, 0);
+		else if (SlotIndex == 3) GetMesh()->ShowMaterialSection(4, 0, false, 0);
+		else if (SlotIndex == 14)
 		{
-			if (SlotIndex == 1) GetMesh()->SetMaterial(1, InvisMat);
-			else if (SlotIndex == 2) GetMesh()->SetMaterial(0, InvisMat);
-			else if (SlotIndex == 3) GetMesh()->SetMaterial(4, InvisMat);
-			else if (SlotIndex == 14)
-			{
-				GetMesh()->SetMaterial(0, InvisMat);
-				GetMesh()->SetMaterial(1, InvisMat);
-				GetMesh()->SetMaterial(4, InvisMat);
-			}
+			GetMesh()->ShowMaterialSection(0, 0, false, 0);
+			GetMesh()->ShowMaterialSection(1, 0, false, 0);
+			GetMesh()->ShowMaterialSection(4, 0, false, 0);
 		}
 
 		if (SlotIndex == 14)
 		{
-			// Full costume hides overlapping individual pieces cleanly
 			if (ArmorUpperMesh) ArmorUpperMesh->SetVisibility(false, true);
 			if (ArmorLowerMesh) ArmorLowerMesh->SetVisibility(false, true);
 		}
@@ -725,14 +755,14 @@ void ARanPlayerCharacter::ClearBodyArmorSlot(int32 SlotIndex)
 
 	if (GetMesh())
 	{
-		if (SlotIndex == 1) GetMesh()->SetMaterial(1, nullptr);
-		else if (SlotIndex == 2) GetMesh()->SetMaterial(0, nullptr);
-		else if (SlotIndex == 3) GetMesh()->SetMaterial(4, nullptr);
+		if (SlotIndex == 1) GetMesh()->ShowMaterialSection(1, 0, true, 0);
+		else if (SlotIndex == 2) GetMesh()->ShowMaterialSection(0, 0, true, 0);
+		else if (SlotIndex == 3) GetMesh()->ShowMaterialSection(4, 0, true, 0);
 		else if (SlotIndex == 14)
 		{
-			GetMesh()->SetMaterial(0, nullptr);
-			GetMesh()->SetMaterial(1, nullptr);
-			GetMesh()->SetMaterial(4, nullptr);
+			GetMesh()->ShowMaterialSection(0, 0, true, 0);
+			GetMesh()->ShowMaterialSection(1, 0, true, 0);
+			GetMesh()->ShowMaterialSection(4, 0, true, 0);
 		}
 	}
 }
@@ -866,7 +896,7 @@ void ARanPlayerCharacter::AddCameraOrbit(float YawDelta, float PitchDelta)
 
 void ARanPlayerCharacter::AddCameraZoom(float WheelDelta)
 {
-	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 80.0f, 250.0f, 2200.0f);
+	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 70.0f, 160.0f, 1800.0f);
 	if (CameraBoom)
 	{
 		CameraBoom->TargetArmLength = TargetArmLen;
