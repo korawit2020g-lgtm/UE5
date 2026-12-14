@@ -296,11 +296,11 @@ void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 void ARanPlayerCharacter::SetCloseUpInspectCamera()
 {
 	CameraPitch = -10.0f;
-	CameraYaw = 155.0f;
+	CameraYaw = -20.0f;
 	TargetArmLen = 115.0f;
 	if (CameraBoom)
 	{
-		CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 2.0f);
+		CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 4.0f);
 		CameraBoom->TargetArmLength = TargetArmLen;
 		CameraBoom->SetRelativeRotation(FRotator(CameraPitch, CameraYaw, 0.0f));
 	}
@@ -571,7 +571,6 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 		if (S)
 		{
 			S->SetLeaderPoseComponent(GetMesh());
-			if (bIsFemaleCharacter) S->SetVisibility(false, true);
 		}
 	}
 }
@@ -666,8 +665,36 @@ void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 	}
 }
 
-FString ARanPlayerCharacter::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID)
+FString ARanPlayerCharacter::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale)
 {
+	const uint32 KeyHash = static_cast<uint32>(FMath::Abs(MainID * 31 + SubID));
+	if (bFemale)
+	{
+		static const TCHAR* FUpperMeshes[4] = {
+			TEXT("SKM_FArmor_Upper_Dandy01"),
+			TEXT("SKM_FArmor_Upper_Jacket01"),
+			TEXT("SKM_FArmor_Upper_VestSchool"),
+			TEXT("SKM_FArmor_Upper_BadSchool")
+		};
+		static const TCHAR* FLowerMeshes[3] = {
+			TEXT("SKM_FArmor_Lower_CuteSchool"),
+			TEXT("SKM_FArmor_Lower_BadSchool"),
+			TEXT("SKM_FArmor_Lower_Party")
+		};
+		static const TCHAR* FCostumeMeshes[2] = {
+			TEXT("SKM_FArmor_Costume_Party"),
+			TEXT("SKM_FArmor_Costume_10Y")
+		};
+		const TCHAR* Chosen = nullptr;
+		if (SlotIndex == 1) Chosen = FUpperMeshes[KeyHash % 4];
+		else if (SlotIndex == 2) Chosen = FLowerMeshes[KeyHash % 3];
+		else if (SlotIndex == 3) Chosen = TEXT("SKM_FArmor_Hand_Acc01");
+		else if (SlotIndex == 4) Chosen = TEXT("SKM_FArmor_Foot_Dandy01");
+		else if (SlotIndex == 14) Chosen = FCostumeMeshes[KeyHash % 2];
+		if (!Chosen) return FString();
+		return FString::Printf(TEXT("/Game/RanChars/ArmorFemale/%s/%s/SkeletalMeshes/%s.%s"), Chosen, Chosen, Chosen, Chosen);
+	}
+
 	static const TCHAR* UpperMeshes[4] = {
 		TEXT("SKM_Armor_Upper_Dandy01"),
 		TEXT("SKM_Armor_Upper_Dandy02"),
@@ -691,7 +718,6 @@ FString ARanPlayerCharacter::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 Mai
 		TEXT("SKM_Armor_Costume_10Y")
 	};
 
-	const uint32 KeyHash = static_cast<uint32>(FMath::Abs(MainID * 31 + SubID));
 	const TCHAR* Chosen = nullptr;
 	if (SlotIndex == 1) Chosen = UpperMeshes[KeyHash % 4];
 	else if (SlotIndex == 2) Chosen = LowerMeshes[KeyHash % 2];
@@ -702,11 +728,40 @@ FString ARanPlayerCharacter::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 Mai
 	return FString::Printf(TEXT("/Game/RanChars/Armor/%s/%s/SkeletalMeshes/%s.%s"), Chosen, Chosen, Chosen, Chosen);
 }
 
+static void RanSetBaseBodyRegionVisible(USkeletalMeshComponent* BaseMesh, int32 SlotIndex, bool bVisible)
+{
+	if (!BaseMesh) return;
+	const TArray<FName> SlotNames = BaseMesh->GetMaterialSlotNames();
+	for (int32 i = 0; i < SlotNames.Num(); ++i)
+	{
+		const FString Low = SlotNames[i].ToString().ToLower();
+		// NEVER hide Face or Hair!
+		if (Low.Contains(TEXT("face")) || Low.Contains(TEXT("hair"))) continue;
+
+		const bool bIsHand  = Low.Contains(TEXT("hand"));
+		const bool bIsFoot  = Low.Contains(TEXT("foot"));
+		const bool bIsLower = Low.Contains(TEXT("leg")) || (Low.Contains(TEXT("teacher_body")) && i == 0);
+		const bool bIsUpper = Low.Contains(TEXT("body")) || Low.Contains(TEXT("arm")) || Low.Contains(TEXT("kucktoo"));
+
+		bool bMatch = false;
+		if (SlotIndex == 1) bMatch = bIsUpper && !bIsLower && !bIsHand && !bIsFoot;
+		else if (SlotIndex == 2) bMatch = bIsLower || (bIsFoot && Low.Contains(TEXT("w1_bs_foot")));
+		else if (SlotIndex == 3) bMatch = bIsHand;
+		else if (SlotIndex == 4) bMatch = bIsFoot;
+		else if (SlotIndex == 14) bMatch = bIsUpper || bIsLower || bIsFoot;
+
+		if (bMatch)
+		{
+			BaseMesh->ShowMaterialSection(i, 0, bVisible, 0);
+		}
+	}
+}
+
 void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID)
 {
-	// Step 2: True Per-Piece 3D Modular Body Armor & Costume Swapping via SetLeaderPoseComponent(GetMesh())!
+	// Step 2 + v3.0.0: True Per-Piece 3D Modular Body Armor & Costume Swapping for BOTH Male & Female via SetLeaderPoseComponent(GetMesh())!
 	if (!GetMesh()) return;
-	const FString MeshPath = ResolveBodyArmorMeshPath(SlotIndex, MainID, SubID);
+	const FString MeshPath = ResolveBodyArmorMeshPath(SlotIndex, MainID, SubID, bIsFemaleCharacter);
 	if (MeshPath.IsEmpty()) return;
 
 	USkeletalMeshComponent* TargetSlot = nullptr;
@@ -717,35 +772,26 @@ void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int
 	else if (SlotIndex == 14) TargetSlot = ArmorCostumeMesh.Get();
 	if (!TargetSlot) return;
 
-	if (bIsFemaleCharacter) return; // Male modular armor pieces align to SKM_RanPlayer_Master
 	if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath))
 	{
 		TargetSlot->SetSkeletalMesh(ArmorSkel);
 		TargetSlot->SetLeaderPoseComponent(GetMesh());
 		TargetSlot->SetVisibility(true, true);
 
-		// v2.9.0 FIX: Use UE5's native ShowMaterialSection(..., false) to hide covered base-body slots
-		// (Slot 0=Legs, 1=Torso, 2=Face, 3=Hair, 4=Hands) — ZERO draw calls, ZERO WorldGridMaterial checkerboard!
-		if (SlotIndex == 1) GetMesh()->ShowMaterialSection(1, 0, false, 0);
-		else if (SlotIndex == 2) GetMesh()->ShowMaterialSection(0, 0, false, 0);
-		else if (SlotIndex == 3) GetMesh()->ShowMaterialSection(4, 0, false, 0);
-		else if (SlotIndex == 14)
-		{
-			GetMesh()->ShowMaterialSection(0, 0, false, 0);
-			GetMesh()->ShowMaterialSection(1, 0, false, 0);
-			GetMesh()->ShowMaterialSection(4, 0, false, 0);
-		}
+		// Smart slot-name ShowMaterialSection hiding works identically on both 5-slot Male & 10-slot Female composite bodies!
+		RanSetBaseBodyRegionVisible(GetMesh(), SlotIndex, false);
 
 		if (SlotIndex == 14)
 		{
 			if (ArmorUpperMesh) ArmorUpperMesh->SetVisibility(false, true);
 			if (ArmorLowerMesh) ArmorLowerMesh->SetVisibility(false, true);
+			if (ArmorFootMesh) ArmorFootMesh->SetVisibility(false, true);
 		}
 		else if (ArmorCostumeMesh && ArmorCostumeMesh->IsVisible())
 		{
 			ArmorCostumeMesh->SetVisibility(false, true);
 		}
-		UE_LOG(LogTemp, Display, TEXT("[RanPlayer] Equipped 3D Skeletal Armor Slot=%d Item=(%d,%d) -> %s"), SlotIndex, MainID, SubID, *MeshPath);
+		UE_LOG(LogTemp, Display, TEXT("[RanPlayer] Equipped 3D Skeletal Armor (Female=%d) Slot=%d Item=(%d,%d) -> %s"), bIsFemaleCharacter ? 1 : 0, SlotIndex, MainID, SubID, *MeshPath);
 	}
 }
 
@@ -759,18 +805,7 @@ void ARanPlayerCharacter::ClearBodyArmorSlot(int32 SlotIndex)
 	else if (SlotIndex == 14) TargetSlot = ArmorCostumeMesh.Get();
 	if (TargetSlot) TargetSlot->SetVisibility(false, true);
 
-	if (GetMesh())
-	{
-		if (SlotIndex == 1) GetMesh()->ShowMaterialSection(1, 0, true, 0);
-		else if (SlotIndex == 2) GetMesh()->ShowMaterialSection(0, 0, true, 0);
-		else if (SlotIndex == 3) GetMesh()->ShowMaterialSection(4, 0, true, 0);
-		else if (SlotIndex == 14)
-		{
-			GetMesh()->ShowMaterialSection(0, 0, true, 0);
-			GetMesh()->ShowMaterialSection(1, 0, true, 0);
-			GetMesh()->ShowMaterialSection(4, 0, true, 0);
-		}
-	}
+	RanSetBaseBodyRegionVisible(GetMesh(), SlotIndex, true);
 }
 
 void ARanPlayerCharacter::SetCostumePreset(int32 PresetIdx)
@@ -782,15 +817,15 @@ void ARanPlayerCharacter::SetCostumePreset(int32 PresetIdx)
 	}
 	if (PresetIdx == 1)
 	{
-		SetBodyArmorVariant(14, 0, 0); // RAN School Uniform
+		SetBodyArmorVariant(14, 0, 0); // Male: School Uniform | Female: Party Dress
 	}
 	else if (PresetIdx == 2)
 	{
-		SetBodyArmorVariant(14, 0, 1); // 10th Anniversary Suit
+		SetBodyArmorVariant(14, 0, 1); // 10th Anniversary Suit (Male & Female)
 	}
 	else
 	{
-		// Modular 4-piece Dandy Jacket + Pants + Gloves + Boots!
+		// Modular 4-piece Dandy Jacket + Pants/Skirt + Gloves + Boots (Male & Female!)
 		ClearBodyArmorSlot(14);
 		SetBodyArmorVariant(1, 10, PresetIdx - 3);
 		SetBodyArmorVariant(2, 20, 0);

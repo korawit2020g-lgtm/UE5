@@ -43,7 +43,7 @@ public:
 	void SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID);
 	void ClearBodyArmorSlot(int32 SlotIndex);
 	void SetCostumePreset(int32 PresetIdx); // 0=Off, 1=School Uniform, 2=10Y Suit, 3=Dandy Full Modular Set
-	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID);
+	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale = false);
 	void SetClassMesh(int32 ClassIdx);
 	void SetGenderFemale(bool bFemale);
 	bool IsFemaleCharacter() const { return bIsFemaleCharacter; }

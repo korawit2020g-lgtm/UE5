@@ -74,7 +74,7 @@ ARanPlayerController::ARanPlayerController()
 // Rigged Crow helpers: imported clip names differ between pipelines ("<Mesh>Anim_Idle" vs "<Mesh>Idle"), so try both.
 static FString RanRigNameFromChfAsset(const FString& ChfAssetName)
 {
-	// v2.9.0: Enable all 23 verified rigged Crow & Boss skeletal meshes (each with its own authentic .bin Idle/Walk/Attack/Skill/Die clips & 100% bound textures).
+	// v3.0.0: Enable all 48 verified rigged Crow & Boss skeletal meshes (each with its own authentic .bin Idle/Walk/Attack/Skill/Die clips & 100% bound textures).
 	static const TCHAR* VerifiedRigAssets[] = {
 		TEXT("SM_CrowMxf_s_mob_ssireum"),
 		TEXT("SM_CrowMxf_s_mob_mask"),
@@ -86,6 +86,30 @@ static FString RanRigNameFromChfAsset(const FString& ChfAssetName)
 		TEXT("SM_CrowMxf_s_mob_cy01"),
 		TEXT("SM_CrowMxf_s_mob_cy02"),
 		TEXT("SM_CrowMxf_s_mob_ac_01"),
+		TEXT("SM_CrowMxf_s_gum_boss01"),
+		TEXT("SM_CrowMxf_s_mob_1d_03"),
+		TEXT("SM_CrowMxf_s_mob_2d_01"),
+		TEXT("SM_CrowMxf_s_mob_3d_01"),
+		TEXT("SM_CrowMxf_s_mob_ark"),
+		TEXT("SM_CrowMxf_s_mob_bd_01"),
+		TEXT("SM_CrowMxf_s_mob_beno"),
+		TEXT("SM_CrowMxf_s_mob_bg_01"),
+		TEXT("SM_CrowMxf_s_mob_bi_01"),
+		TEXT("SM_CrowMxf_s_mob_bl_01"),
+		TEXT("SM_CrowMxf_s_mob_bl_02"),
+		TEXT("SM_CrowMxf_s_mob_bo_01"),
+		TEXT("SM_CrowMxf_s_mob_bp_01"),
+		TEXT("SM_CrowMxf_s_mob_by_01"),
+		TEXT("SM_CrowMxf_s_mob_by_02"),
+		TEXT("SM_CrowMxf_s_mob_by_03"),
+		TEXT("SM_CrowMxf_s_mob_bz_01"),
+		TEXT("SM_CrowMxf_s_mob_cannon"),
+		TEXT("SM_CrowMxf_s_mob_cat"),
+		TEXT("SM_CrowMxf_s_mob_cd_01"),
+		TEXT("SM_CrowMxf_s_mob_ce_01"),
+		TEXT("SM_CrowMxf_s_mob_cg_01"),
+		TEXT("SM_CrowMxf_s_mob_cg_02"),
+		TEXT("SM_CrowMxf_s_mob_chain"),
 		TEXT("SM_Crow_mob_ch_01"),
 		TEXT("SM_Crow_mob_ch_02"),
 		TEXT("SM_Crow_mob_mm_01"),
@@ -4230,7 +4254,10 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 				else if (Info->ClassFlags & (0x0002 | 0x0080)) ClassLabel = TEXT("ดาบ (Swordsman)");
 				else if (Info->ClassFlags & (0x0004 | 0x0100)) ClassLabel = TEXT("ธนู (Archer)");
 				else if (Info->ClassFlags & (0x0008 | 0x0200)) ClassLabel = TEXT("เวทย์ (Shaman)");
+				else if (Info->ClassFlags & (0x0010 | 0x0020)) ClassLabel = TEXT("เอ็กซ์ตรีม (Extreme)");
 				else if (Info->ClassFlags & (0x0400 | 0x0800)) ClassLabel = TEXT("ปืน (Gunner)");
+				else if (Info->ClassFlags & (0x1000 | 0x2000)) ClassLabel = TEXT("แอสซาซิน (Assassin)");
+				else if (Info->ClassFlags & (0x4000 | 0x8000)) ClassLabel = TEXT("ทริกเกอร์ (Tricker)");
 			}
 			const TCHAR* SchoolLabel = (Info && Info->School == 1) ? TEXT("MysticPeak") : ((Info && Info->School == 2) ? TEXT("Phoenix") : TEXT("SacredGate"));
 			const FString SubTitle = Info

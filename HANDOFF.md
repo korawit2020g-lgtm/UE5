@@ -1,4 +1,4 @@
-# UEZEST — Agent Handoff Guide (v2.9.1)
+# UEZEST — Agent Handoff Guide (v3.0.0)
 
 ## Quick Context
 - **Project:** `C:\Users\admin\Documents\Unreal Projects\UEZEST\UEZEST.uproject`
@@ -7,32 +7,29 @@
 - **Live Juver2010 Server:** `140.99.98.179:7001` (Login) / `7502` (Agent) / `7103` (Field), Ver Patch=`83`, Game=`1051`, test account `jv111`/`123456` (`Gnngng` Lv.49 Female Gunner & `หมัดมวย` Lv.250 Male Brawler).
 - **Read-Only Reference Client:** `D:\Juver2010\Client_Slim_20261205` and `D:\Juver2010\Source` — **NEVER MODIFY THESE FOLDERS!**
 
-## Current Completed State (`v2.9.1`)
-1. **Exact 1:1 Client Proportions (`0.54x` Male / `0.52x` Female), Zero Sunken Feet, Exact Juver2010 Female Detection & Fixed `Bip01_L_Hand` Skeleton:**
-   - **Fixed `Bip01_L_Hand` parent bug in `npc_teacher_fs.mxf` (`Scene_Root` → `Bip01_L_Forearm`):** Re-baked `SKM_RanPlayer_Master` (21 male weapon `.bin` clips) and all 12 skin-retargeted modular armor pieces (`scratch\bake_v291_fix.py`) so the left hand follows `Bip01_L_Forearm` with 0.0 mm stretch (`uezest_v291_male_closeup.png`).
-   - **Fixed sunken feet (`BaseZ`):** Corrected `ARanPlayerCharacter::Tick()` `BaseZ` from `-96.0f` to `-52.0f` (matching Capsule HalfHeight `52.0f`), so shoes/boots rest flush on top of floors/tiles (`uezest_v291_male_closeup.png`).
-   - **Exact 1:1 RAN Client Scale (`0.54x` Male / `0.52x` Female):** Derived mathematically from `19.34 RAN units * 5.0 cm/RAN = 96.7 cm` (`96.7 / 180 = 0.537`) across local player, remote PCs, weapons (`0.46x`), headgear (`0.50x`), and Crows (`HalfHeight = 52.0f`). Unarmed characters hide `EquippedWeaponMesh` until a real PUTON weapon is equipped.
-   - **Exact Juver2010 `CharClassToGender` Female Bitmask:** Fixed to `(0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)` (`GLCC_ARCHER_W | SHAMAN_W | EXTREME_W | BRAWLER_W | SWORDSMAN_W | GUNNER_W | ASSASSIN_W | TRICKER_W`) so all female classes load `SKM_RanPlayer_Female` + 21 authentic female `a_w_XX_*` `.bin` clips.
-   - **Cleaned Top-Left `Q W E A S D` Quick-Potion Bar:** Filtered auto-populate strictly to `EMITEM_TYPE::ITEM_CURE (2)` (no random gift boxes/equipment), sized icons to `30x30`, added high-contrast dark hotkey badges behind `Q W E A S D`, crisp `>` swap button, and dark readable backdrop behind `HudInfoTextBlock`.
-2. **Exact Multi-Bone Skin-Retargeted 3D Modular Body Armor (`SetLeaderPoseComponent`) — Zero Arm Stretch & Zero Checkerboard:**
-   - All 12 100%-textured modular armor skeletal meshes use exact multi-bone skin retargeting onto the fixed `SKM_RanPlayer_Master` skeleton (`Bip01_L_Hand -> Bip01_L_Forearm`), and covered base-body slots are hidden via native `USkinnedMeshComponent::ShowMaterialSection(..., false, 0)` (zero `WorldGridMaterial` checkerboard).
-   - **Verified up close on screen (`uezest_v291_male_closeup.png`):** crisp leather Dandy Jacket, Pants, Gloves, and Boots with natural left/right hands, shoes resting flush on stone ground, and exact `0.54x` Client proportions.
-3. **23 Verified Rigged Skeletal Crows & Bosses + Real `Attack/Skill/Die` Playback & Ground Snapping:**
-   - Fixed `SAnimation` v`0x0100` parser (80-byte aligned `SMatrixKey`: 4B `dwTime` + 12B `D3DXMATRIXA16` pad + 64B matrix) in `scratch\bake_step1_rigs.py` alongside the v`0x0103` `dwGarbageValue` fix.
-   - Expanded rigged Crows from 12 → **23 types** in `/Game/RanChars/CrowsRigged/`, all 100% textured with 5 clips (`Idle/Walk/Attack/Skill/Die`):
-     - `Kneels Fields`, `Didi/Geek`, `Fu`, `Master Fu`, `Little Vulgarian`, `Vulgarian`, `Punk Head`, `Broom's Head`, `Broom's Head Master`, `Little Hime`, `Hime`, `Hime Leader`, `Ardee Boy`, `Henchman/Ops`, `Gibbs`, `Skinhead`, `Drunkard`, `Flame Halogen`, `Shadow Crow`, `Blood Hunter/Bat`, `Blood Drinker`, `Dark Swordsman`, `Dark Swordsman Jr.`.
-   - Wired `CROW_ATTACK` (`3613`) / `CROW_SKILL` (`3616`) / `Die` playback + `RanSnapEntityToGround()` terrain line-tracing.
+## Current Completed State (`v3.0.0`)
+1. **Brand-New Authentic Playable Female Master (`SKM_RanPlayer_Female`) + 11 Modular Female 3D Armor Sets (`SKM_FArmor_*`) + Two-Sided Alpha-Masked Hair (`M_RanChar_Skel_Masked`):**
+   - Replaced NPC teacher female model (`npc_teacher_as.mxf` with baked bow/hood) with a clean composite playable RAN Female (`scratch\bake_v300_female_and_mobs.py`): anime face (`w1_face00`), two-sided alpha-masked hair (`w_hair01_a`), Cute Sailor School Uniform (`w_cuteschoollook`), female hands (`w_cos_hand01`), and all 21 authentic female `a_w_XX_*` `.bin` weapon clips.
+   - Solved 3ds Max generic `Bone01..Bone99` cross-file collision in `map_to_master_bone()` (only matching canonical `Bip01*` bones directly and retargeting secondary cloth/skirt bones via per-submesh `ref_mat`) — verified pleated skirt sits cleanly at exact waist-to-shoe bounds (`Y=[0.00..+1.09]`).
+   - Created `/Game/RanChars/M_RanChar_Skel_Masked` duplicated from `M_RanChar_Skel` (`bUsedWithSkeletalMesh=True`, `BLEND_MASKED`, `TwoSided=True`, `Alpha -> OpacityMask`) — zero checkerboard in Shipping builds!
+   - Added 11 skin-retargeted Modular Female 3D armor/costume pieces in `/Game/RanChars/ArmorFemale/` (Dandy Upper/Hand/Foot, Gray Jacket, Vest School, Bad School, Cute School Skirt, Bad School Skirt, Party Skirt, Party Costume, 10Y Suit) + smart slot-name `RanSetBaseBodyRegionVisible()` supporting both Male (5-slot) and Female (10-slot) base bodies.
+   - **Visually verified up close on screen (`uezest_v300_female_verified.png`):** crisp anime female face, silver braided alpha-masked hair, pleated school skirt, white knee-high boots resting flush on the ground, natural hands, and exact `0.52x` Client proportions!
+2. **Exact 1:1 Client Proportions (`0.54x` Male / `0.52x` Female), Zero Arm Stretch, Zero Sunken Feet & Clean `Q W E A S D` Bar:**
+   - Fixed `Bip01_L_Hand` parent (`Scene_Root` → `Bip01_L_Forearm`) in `SKM_RanPlayer_Master` and all 12 male armor pieces + single-mesh Male School Uniform (`SKM_Armor_Costume_School`).
+   - Fixed `BaseZ = -52.0f` matching Capsule HalfHeight `52.0f`, exact Juver2010 `CharClassToGender` female bitmask `(0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)` across both live world and 3D CharSelect (`ApplyCharSelectPreview`), unarmed weapon hiding, and `ITEM_CURE`-only `Q W E A S D` potion bar.
+3. **48 Verified Rigged Skeletal Crows & Bosses (`+25 NEW` in v3.0.0) + Real `Attack/Skill/Die` Playback & Ground Snapping:**
+   - Expanded rigged Crows from 23 → **48 types** in `/Game/RanChars/CrowsRigged/` (all 100% textured with 5 `.bin` clips each: `Idle/Walk/Attack/Skill/Die`), adding 25 iconic field, campus, prison, and boss mobs (`s_gum_boss01`, `s_mob_1d_03`, `s_mob_2d_01`, `s_mob_3d_01`, `s_mob_ark`, `s_mob_bd_01`, `s_mob_beno`, `s_mob_bg_01`, `s_mob_bi_01`, `s_mob_bl_01/02`, `s_mob_bo_01`, `s_mob_bp_01`, `s_mob_by_01/02/03`, `s_mob_bz_01`, `s_mob_cannon`, `s_mob_cat`, `s_mob_cd_01`, `s_mob_ce_01`, `s_mob_cg_01/02`, `s_mob_chain`).
 4. **Full Live Economy, Social & 3D CharSelect Systems (v2.8.0+):**
    - Live 3D Character Select (`NET_MSG_REQ_CHA_BINFO` `2353` → `SCHARINFO_LOBBY` `2441`) displaying real Thai/English names, levels, classes, schools, HP, and live 3D weapon/armor preview (`uezest_v280_verify5_charsel.png`).
    - Upgraded interactive Private Market, 2-sided Trade, 3-channel Locker/Storage (`[L]`), Party HP HUD (`[P]`), and Club Notice/Member panel (`[G]`) in `RanPhaseRXExtensions.cpp`.
    - 12 authentic elemental RAN skill VFX textures cooked via `/Game/RanEffects`.
-5. **Packaged Shipping Build, Launcher & Release (`v2.9.1`):**
+5. **Packaged Shipping Build, Launcher & Release (`v3.0.0`):**
    - Playable exe: `Packaged_Shipping\Windows\UEZEST\Binaries\Win64\UEZEST-Win64-Shipping.exe` (`Play-UEZEST.bat`)
    - Auto-updating Launcher: `UEZEST-Launcher.ps1` (checks GitHub `Release/release_manifest.json`).
-   - Release archive: `Release\UEZEST_v2.9.1_Win64_Shipping.zip` + `Release\release_manifest.json`.
+   - Release archive: `Release\UEZEST_v3.0.0_Win64_Shipping.zip` + `Release\release_manifest.json`.
 
 ## Honest Remaining Caveats
-- Modular per-piece `s_w_*` female armor swapping is not baked yet (`SKM_RanPlayer_Female` currently renders her textured default female student combat outfit cleanly while male characters have the 12 modular `s_m_*` armor/costume pieces).
-- Out of 347 total `.chf` Crow models, the 23 primary campus/field/boss types are rigged with authentic `.bin` clips; remaining exotic/late-game dungeon mobs use static `.chf` meshes (expandable with `scratch\bake_step1_rigs.py`).
+- Out of 347 total `.chf` Crow models, the 48 primary campus/field/boss types are rigged with authentic `.bin` clips; remaining late-game/exotic dungeon mobs use static `.chf` meshes (expandable with `scratch\bake_step1_rigs.py`).
 - Multi-player interactive round-trips (2-player Trade completion, live 2nd-player Party HP updates, Club Notice/Member broadcast) require 2 simultaneous online accounts to test end-to-end.
+- Remote PC spawn packets (`NET_MSG_GCTRL_DROP_PC`) currently use Male `SKM_RanPlayer_Master` with modular armor until `FRanRemotePlayerInfo` parses `m_emClass` from `SDROP_CHAR` for remote gender switching.
 - Verification CLI flags on Shipping exe: `-RanAutoTest`, `-RanTestCharIdx=0|1`, `-RanTestTarget`, `-RanTestArmor`, `-RanTestCloseUp`, `-RanTestPanels`, `-RanTestCharSelect`. Wait ~65s between automated logins (`AgentServer Code=23`).

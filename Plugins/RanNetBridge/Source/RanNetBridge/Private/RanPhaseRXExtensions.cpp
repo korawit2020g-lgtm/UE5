@@ -886,7 +886,10 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 			else if (Info->ClassFlags & (0x0002 | 0x0080)) ClassLabel = TEXT("Swordsman (ดาบ)");
 			else if (Info->ClassFlags & (0x0004 | 0x0100)) ClassLabel = TEXT("Archer (ธนู)");
 			else if (Info->ClassFlags & (0x0008 | 0x0200)) ClassLabel = TEXT("Shaman (เวทย์)");
+			else if (Info->ClassFlags & (0x0010 | 0x0020)) ClassLabel = TEXT("Extreme (เอ็กซ์ตรีม)");
 			else if (Info->ClassFlags & (0x0400 | 0x0800)) ClassLabel = TEXT("Gunner (ปืน)");
+			else if (Info->ClassFlags & (0x1000 | 0x2000)) ClassLabel = TEXT("Assassin (แอสซาซิน)");
+			else if (Info->ClassFlags & (0x4000 | 0x8000)) ClassLabel = TEXT("Tricker (ทริกเกอร์)");
 			const TCHAR* SchoolLabel = (Info->School == 1) ? TEXT("MysticPeak") : ((Info->School == 2) ? TEXT("Phoenix") : TEXT("SacredGate"));
 			SelectedCharSummaryText->SetText(FText::FromString(FString::Printf(
 				TEXT("%s (Lv.%d)\nอาชีพ: %s | สถาบัน %s\nHP: %d / %d\n(คลิก 'เริ่ม' เพื่อเข้าสู่โลก RAN)"),
@@ -905,15 +908,23 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 		if (Info)
 		{
 			if (Info->ClassFlags & (0x0001 | 0x0040)) ClassIdx = 0;
-			else if (Info->ClassFlags & (0x0002 | 0x0080)) ClassIdx = 1;
+			else if (Info->ClassFlags & (0x0002 | 0x0080 | 0x0010 | 0x0020 | 0x1000 | 0x2000)) ClassIdx = 1;
 			else if (Info->ClassFlags & (0x0004 | 0x0100)) ClassIdx = 2;
-			else if (Info->ClassFlags & (0x0008 | 0x0200)) ClassIdx = 3;
+			else if (Info->ClassFlags & (0x0008 | 0x0200 | 0x4000 | 0x8000)) ClassIdx = 3;
 			else if (Info->ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4;
 		}
-		const bool bIsFemale = Info && ((Info->ClassFlags & (0x0040 | 0x0080 | 0x0100 | 0x0200 | 0x0800)) != 0);
+		const bool bIsFemale = Info && ((Info->ClassFlags & (0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)) != 0);
 		RanChar->SetGenderFemale(bIsFemale);
 		RanChar->SetWeaponType(ClassIdx);
-		RanChar->SetWeaponVisible(true);
+		bool bHasLobbyWeapon = false;
+		if (Info && Info->PutOnMainIDs.Num() >= 13)
+		{
+			for (int32 WSlot : { 5, 7, 11, 6, 8, 12 })
+			{
+				if (Info->PutOnMainIDs[WSlot] >= 0) { bHasLobbyWeapon = true; break; }
+			}
+		}
+		RanChar->SetWeaponVisible(bHasLobbyWeapon);
 
 		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 		bool bAppliedAnyArmor = false;
