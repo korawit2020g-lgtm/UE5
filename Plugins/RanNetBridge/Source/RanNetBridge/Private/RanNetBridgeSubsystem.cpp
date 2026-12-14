@@ -1232,6 +1232,169 @@ bool URanNetBridgeSubsystem::SendClubLeave()
 	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_GCTRL_CLUB_MEMBER_SECEDE, nullptr, 0);
 }
 
+bool URanNetBridgeSubsystem::SendRequestCharLobbyInfo(int32 CharacterId)
+{
+	if (!IsConnected() || CharacterId <= 0) return false;
+	// NET_CHA_BA_INFO body (4B): int nChaNum -> AgentServer
+	uint8 Body[4] = {};
+	FMemory::Memcpy(Body, &CharacterId, 4);
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_REQ_CHA_BINFO, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendPrivateMarketRegItem(int32 InvenPosX, int32 InvenPosY, int64 Price, int32 Num)
+{
+	if (!IsFieldConnected()) return false;
+	// #pragma pack(1) SNETPC_PMARKET_REGITEM body (16B): WORD wPosX, WORD wPosY, LONGLONG llMoney, DWORD dwNum
+	uint8 Body[16] = {};
+	const uint16 PX = static_cast<uint16>(FMath::Max(0, InvenPosX));
+	const uint16 PY = static_cast<uint16>(FMath::Max(0, InvenPosY));
+	const int64 SafePrice = FMath::Max<int64>(1, Price);
+	const uint32 SafeNum = static_cast<uint32>(FMath::Max(1, Num));
+	FMemory::Memcpy(Body + 0, &PX, 2);
+	FMemory::Memcpy(Body + 2, &PY, 2);
+	FMemory::Memcpy(Body + 4, &SafePrice, 8);
+	FMemory::Memcpy(Body + 12, &SafeNum, 4);
+	SetStatus(FString::Printf(TEXT("PMarket RegItem (%u,%u) Price=%lld x%u"), PX, PY, SafePrice, SafeNum));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_PMARKET_REGITEM, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendPrivateMarketDisItem(int32 SalePosX, int32 SalePosY)
+{
+	if (!IsFieldConnected()) return false;
+	// #pragma pack(1) SNETPC_PMARKET_DISITEM body (4B): SNATIVEID sSALEPOS (wMainID, wSubID)
+	uint8 Body[4] = {};
+	const uint16 SX = static_cast<uint16>(FMath::Max(0, SalePosX));
+	const uint16 SY = static_cast<uint16>(FMath::Max(0, SalePosY));
+	FMemory::Memcpy(Body + 0, &SX, 2);
+	FMemory::Memcpy(Body + 2, &SY, 2);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_PMARKET_DISITEM, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendPrivateMarketRequestItems(int32 SellerGaeaID)
+{
+	if (!IsFieldConnected() || SellerGaeaID <= 0) return false;
+	// #pragma pack(1) SNETPC_PMARKET_ITEM_INFO body (4B): DWORD dwGaeaID
+	uint8 Body[4] = {};
+	const uint32 Sid = static_cast<uint32>(SellerGaeaID);
+	FMemory::Memcpy(Body, &Sid, 4);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_PMARKET_ITEM_INFO, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendPrivateMarketBuy(int32 SellerGaeaID, int32 SalePosX, int32 SalePosY, int32 Num)
+{
+	if (!IsFieldConnected() || SellerGaeaID <= 0) return false;
+	// #pragma pack(1) SNETPC_PMARKET_BUY body (12B): DWORD dwGaeaID, SNATIVEID sSALEPOS, DWORD dwNum
+	uint8 Body[12] = {};
+	const uint32 Sid = static_cast<uint32>(SellerGaeaID);
+	const uint16 SX = static_cast<uint16>(FMath::Max(0, SalePosX));
+	const uint16 SY = static_cast<uint16>(FMath::Max(0, SalePosY));
+	const uint32 SafeNum = static_cast<uint32>(FMath::Max(1, Num));
+	FMemory::Memcpy(Body + 0, &Sid, 4);
+	FMemory::Memcpy(Body + 4, &SX, 2);
+	FMemory::Memcpy(Body + 6, &SY, 2);
+	FMemory::Memcpy(Body + 8, &SafeNum, 4);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_PMARKET_BUY, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendTradeInsertItem(int32 TradePosX, int32 TradePosY, int32 InvenPosX, int32 InvenPosY)
+{
+	if (!IsFieldConnected()) return false;
+	// #pragma pack(1) SNET_TRADE_ITEM_REGIST body (8B): WORD wPosX, wPosY, wInvenX, wInvenY
+	uint8 Body[8] = {};
+	const uint16 TX = static_cast<uint16>(FMath::Max(0, TradePosX));
+	const uint16 TY = static_cast<uint16>(FMath::Max(0, TradePosY));
+	const uint16 IX = static_cast<uint16>(FMath::Max(0, InvenPosX));
+	const uint16 IY = static_cast<uint16>(FMath::Max(0, InvenPosY));
+	FMemory::Memcpy(Body + 0, &TX, 2);
+	FMemory::Memcpy(Body + 2, &TY, 2);
+	FMemory::Memcpy(Body + 4, &IX, 2);
+	FMemory::Memcpy(Body + 6, &IY, 2);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_TRADE_ITEM_REGIST, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendTradeMoney(int64 GoldAmount)
+{
+	if (!IsFieldConnected()) return false;
+	// #pragma pack(1) SNET_TRADE_MONEY body (8B): LONGLONG lnMoney
+	uint8 Body[8] = {};
+	const int64 SafeGold = FMath::Max<int64>(0, GoldAmount);
+	FMemory::Memcpy(Body, &SafeGold, 8);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_TRADE_MONEY, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendTradeLock()
+{
+	if (!IsFieldConnected()) return false;
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_TRADE_LOCK, nullptr, 0);
+}
+
+bool URanNetBridgeSubsystem::SendTradeAgree()
+{
+	if (!IsFieldConnected()) return false;
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_TRADE_AGREE, nullptr, 0);
+}
+
+bool URanNetBridgeSubsystem::SendStorageDepositItem(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected()) return false;
+	// #pragma pack(1) SNETPC_REQ_HOLD_TO_STORAGE body (12B): DWORD dwChannel, WORD wPosX, WORD wPosY, DWORD dwNPCID
+	uint8 Body[12] = {};
+	const uint32 Ch = static_cast<uint32>(FMath::Max(0, Channel));
+	const uint16 PX = static_cast<uint16>(FMath::Max(0, PosX));
+	const uint16 PY = static_cast<uint16>(FMath::Max(0, PosY));
+	FMemory::Memcpy(Body + 0, &Ch, 4);
+	FMemory::Memcpy(Body + 4, &PX, 2);
+	FMemory::Memcpy(Body + 6, &PY, 2);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_HOLD_TO_STORAGE, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendStorageWithdrawItem(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected()) return false;
+	// #pragma pack(1) SNETPC_REQ_STORAGE_TO_HOLD body (12B): DWORD dwChannel, WORD wPosX, WORD wPosY, DWORD dwNPCID
+	uint8 Body[12] = {};
+	const uint32 Ch = static_cast<uint32>(FMath::Max(0, Channel));
+	const uint16 PX = static_cast<uint16>(FMath::Max(0, PosX));
+	const uint16 PY = static_cast<uint16>(FMath::Max(0, PosY));
+	FMemory::Memcpy(Body + 0, &Ch, 4);
+	FMemory::Memcpy(Body + 4, &PX, 2);
+	FMemory::Memcpy(Body + 6, &PY, 2);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_STORAGE_TO_HOLD, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendStorageSaveMoney(int64 GoldAmount, int32 NpcGlobID)
+{
+	if (!IsFieldConnected() || GoldAmount <= 0) return false;
+	// #pragma pack(1) SNETPC_REQ_STORAGE_SAVE_MONEY body (12B): LONGLONG lnMoney, DWORD dwNPCID
+	uint8 Body[12] = {};
+	const uint32 NpcId = static_cast<uint32>(FMath::Max(0, NpcGlobID));
+	FMemory::Memcpy(Body + 0, &GoldAmount, 8);
+	FMemory::Memcpy(Body + 8, &NpcId, 4);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_STORAGE_SAVE_MONEY, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendStorageDrawMoney(int64 GoldAmount, int32 NpcGlobID)
+{
+	if (!IsFieldConnected() || GoldAmount <= 0) return false;
+	// #pragma pack(1) SNETPC_REQ_STORAGE_DRAW_MONEY body (12B): LONGLONG lnMoney, DWORD dwNPCID
+	uint8 Body[12] = {};
+	const uint32 NpcId = static_cast<uint32>(FMath::Max(0, NpcGlobID));
+	FMemory::Memcpy(Body + 0, &GoldAmount, 8);
+	FMemory::Memcpy(Body + 8, &NpcId, 4);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_STORAGE_DRAW_MONEY, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendClubNotice(const FString& NoticeText)
+{
+	if (!IsConnected()) return false;
+	// SNET_CLUB_NOTICE_REQ body (501B): char szNotice[501]
+	uint8 Body[501] = {};
+	FTCHARToUTF8 Utf8(*NoticeText);
+	const int32 Len = FMath::Min(Utf8.Length(), 500);
+	if (Len > 0) FMemory::Memcpy(Body, Utf8.Get(), Len);
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_GCTRL_CLUB_NOTICE_REQ, Body, sizeof(Body));
+}
+
 FString URanNetBridgeSubsystem::GetRanMapName(int32 MapMainID, int32 MapSubID)
 {
 	if (const FRanMapRegistryEntry* Found = GRanMapRegistryCache.Find(MakeNativeKey(MapMainID, MapSubID)))
@@ -1581,6 +1744,82 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		}
 		SetStatus(FString::Printf(TEXT("Character List Received: %d character(s) [IDs: %s]"), ChaCount, *IdListStr));
 		OnCharacterIdsReceived.Broadcast(CharacterIds);
+
+		// Step 4: Automatically request detailed SCHARINFO_LOBBY (Name/Level/Class/PutOn) for each character!
+		for (int32 ChaId : CharacterIds)
+		{
+			SendRequestCharLobbyInfo(ChaId);
+		}
+	}
+	else if (MsgType == RAN_MSG_LOBBY_CHAR_SEL && PacketSize >= 96)
+	{
+		// SNETLOBBY_CHARINFO: [0..7]=nmg, [8..]=SCHARINFO_LOBBY
+		const uint8* D = PacketData + 8;
+		const int32 DLen = PacketSize - 8;
+		FRanLobbyCharInfo Info;
+		uint32 ChaID = 0;
+		FMemory::Memcpy(&ChaID, D + 0, 4);
+		Info.CharID = static_cast<int32>(ChaID);
+
+		// Decode TIS-620 Thai/ASCII m_szName[33] at D+4
+		for (int32 i = 0; i < 32; ++i)
+		{
+			const uint8 Ch = D[4 + i];
+			if (Ch == 0) break;
+			if (Ch >= 0xA1 && Ch <= 0xFB) Info.CharName.AppendChar(static_cast<TCHAR>(0x0E00 + (Ch - 0xA0)));
+			else if (Ch >= 0x20 && Ch < 0x7F) Info.CharName.AppendChar(static_cast<TCHAR>(Ch));
+		}
+
+		// Standard MSVC default-aligned SCHARINFO_LOBBY offsets (verify if packed vs aligned)
+		uint32 ClassVal = 0;
+		uint16 SchoolVal = 0, HPNow = 100, HPMax = 100, LvVal = 1;
+		FMemory::Memcpy(&ClassVal, D + 40, 4);
+		FMemory::Memcpy(&SchoolVal, D + 44, 2);
+		FMemory::Memcpy(&HPNow, D + 54, 2);
+		FMemory::Memcpy(&HPMax, D + 56, 2);
+		FMemory::Memcpy(&LvVal, D + 84, 2);
+		// Fallback check if server sent #pragma pack(1) SCHARINFO_LOBBY (ClassVal==0 at +40)
+		if (ClassVal == 0 && DLen >= 80)
+		{
+			FMemory::Memcpy(&ClassVal, D + 37, 4);
+			FMemory::Memcpy(&SchoolVal, D + 41, 2);
+			FMemory::Memcpy(&HPNow, D + 51, 2);
+			FMemory::Memcpy(&HPMax, D + 53, 2);
+			FMemory::Memcpy(&LvVal, D + 75, 2);
+		}
+		Info.ClassFlags = static_cast<int32>(ClassVal);
+		Info.School = static_cast<int32>(SchoolVal);
+		Info.HPNow = HPNow;
+		Info.HPMax = FMath::Max<int32>(1, HPMax);
+		Info.Level = FMath::Clamp<int32>(LvVal, 1, 500);
+
+		// Extract PutOnItems[0..15] sNativeID (wMainID, wSubID)
+		Info.PutOnMainIDs.Init(-1, 16);
+		Info.PutOnSubIDs.Init(-1, 16);
+		const int32 PutOnStart = (DLen >= 104 + 16 * 48) ? 104 : ((DLen >= 92 + 16 * 44) ? 92 : -1);
+		const int32 ItemStride = (PutOnStart == 104) ? 48 : 44;
+		if (PutOnStart > 0)
+		{
+			for (int32 s = 0; s < 16; ++s)
+			{
+				const int32 Off = PutOnStart + s * ItemStride;
+				if (Off + 4 <= DLen)
+				{
+					uint16 MID = 0xFFFF, SID = 0xFFFF;
+					FMemory::Memcpy(&MID, D + Off, 2);
+					FMemory::Memcpy(&SID, D + Off + 2, 2);
+					if (MID != 0xFFFF && SID != 0xFFFF)
+					{
+						Info.PutOnMainIDs[s] = MID;
+						Info.PutOnSubIDs[s] = SID;
+					}
+				}
+			}
+		}
+
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] LOBBY_CHAR_SEL (size=%d): ID=%d Name='%s' Lv=%d Class=0x%X School=%d"),
+			PacketSize, Info.CharID, *Info.CharName, Info.Level, Info.ClassFlags, Info.School);
+		OnLobbyCharInfoReceived.Broadcast(Info);
 	}
 	else if (MsgType == RAN_MSG_CHA_NEW_FB && PacketSize >= 16)
 	{
@@ -1940,6 +2179,20 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 
 		OnCrowMoved.Broadcast(static_cast<int32>(GlobID), FVector(CX, CY, CZ), FVector(TX, TY, TZ));
 	}
+	else if ((MsgType == RAN_MSG_GCTRL_CROW_ATTACK || MsgType == RAN_MSG_GCTRL_CROW_SKILL) && PacketSize >= 20)
+	{
+		// #pragma pack(1) SNETCROW_ATTACK: [8..11]=dwGlobID, [12..15]=emTarCrow, [16..19]=dwTarID, [20..23]=dwAType
+		uint32 GlobID = 0, TarID = 0, AType = (MsgType == RAN_MSG_GCTRL_CROW_SKILL) ? 1u : 0u;
+		int32 TarCrow = 0;
+		FMemory::Memcpy(&GlobID, PacketData + 8, 4);
+		FMemory::Memcpy(&TarCrow, PacketData + 12, 4);
+		FMemory::Memcpy(&TarID, PacketData + 16, 4);
+		if (PacketSize >= 24 && MsgType == RAN_MSG_GCTRL_CROW_ATTACK)
+		{
+			FMemory::Memcpy(&AType, PacketData + 20, 4);
+		}
+		OnCrowAttacked.Broadcast(static_cast<int32>(GlobID), TarCrow, static_cast<int32>(TarID), static_cast<int32>(AType));
+	}
 	else if (MsgType == RAN_MSG_CHAT_FB && PacketSize >= 147)
 	{
 		// NET_CHAT_FB: [8..11]=emType, [12..45]=szName[34], [46..146]=szChatMsg[101]
@@ -2228,6 +2481,184 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
 		SetStatus(FString::Printf(TEXT("CLUB_FB Msg=%d Code=%d"), MsgType, FbCode));
 		OnClubFeedback.Broadcast(MsgType, FbCode);
+	}
+	else if ((MsgType == RAN_MSG_GCTRL_PARTY_MBR_DETAIL || MsgType == RAN_MSG_GCTRL_PARTY_MBR_POINT) && PacketSize >= 20)
+	{
+		FRanPartyMemberInfo M;
+		uint32 GId = 0;
+		FMemory::Memcpy(&GId, PacketData + 8, 4);
+		M.GaeaID = static_cast<int32>(GId);
+		const int32 HpOff = (MsgType == RAN_MSG_GCTRL_PARTY_MBR_DETAIL) ? 24 : 12;
+		if (PacketSize >= HpOff + 8)
+		{
+			uint16 HN = 100, HM = 100, MN = 100, MM = 100;
+			FMemory::Memcpy(&HN, PacketData + HpOff + 0, 2);
+			FMemory::Memcpy(&HM, PacketData + HpOff + 2, 2);
+			FMemory::Memcpy(&MN, PacketData + HpOff + 4, 2);
+			FMemory::Memcpy(&MM, PacketData + HpOff + 6, 2);
+			M.HP = HN; M.MaxHP = FMath::Max<int32>(1, HM);
+			M.MP = MN; M.MaxMP = FMath::Max<int32>(1, MM);
+			if (MsgType == RAN_MSG_GCTRL_PARTY_MBR_DETAIL && PacketSize >= HpOff + 10)
+			{
+				uint16 Lv = 1;
+				FMemory::Memcpy(&Lv, PacketData + HpOff + 8, 2);
+				M.Level = FMath::Max<int32>(1, Lv);
+			}
+			OnPartyMemberUpdated.Broadcast(M);
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PARTY_ADD && PacketSize >= 52)
+	{
+		FRanPartyMemberInfo M;
+		uint32 GId = 0;
+		FMemory::Memcpy(&GId, PacketData + 12, 4);
+		M.GaeaID = static_cast<int32>(GId);
+		for (int32 i = 0; i < 32; ++i)
+		{
+			const uint8 Ch = PacketData[16 + i];
+			if (Ch == 0) break;
+			if (Ch >= 0xA1 && Ch <= 0xFB) M.MemberName.AppendChar(static_cast<TCHAR>(0x0E00 + (Ch - 0xA0)));
+			else if (Ch >= 0x20 && Ch < 0x7F) M.MemberName.AppendChar(static_cast<TCHAR>(Ch));
+		}
+		OnPartyMemberUpdated.Broadcast(M);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PARTY_DEL && PacketSize >= 16)
+	{
+		uint32 DelId = 0;
+		FMemory::Memcpy(&DelId, PacketData + 12, 4);
+		OnPartyMemberRemoved.Broadcast(static_cast<int32>(DelId));
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PARTY_DISSOLVE)
+	{
+		OnPartyDissolved.Broadcast();
+	}
+	else if (MsgType == RAN_MSG_GCTRL_STORAGE_INSERT && PacketSize >= 20)
+	{
+		FRanStorageItemInfo SItem;
+		uint32 Ch = 0;
+		uint16 PX = 0, PY = 0, MID = 0, SID = 0, Turn = 1;
+		FMemory::Memcpy(&Ch, PacketData + 8, 4);
+		FMemory::Memcpy(&PX, PacketData + 12, 2);
+		FMemory::Memcpy(&PY, PacketData + 14, 2);
+		FMemory::Memcpy(&MID, PacketData + 16, 2);
+		FMemory::Memcpy(&SID, PacketData + 18, 2);
+		if (PacketSize >= 56) FMemory::Memcpy(&Turn, PacketData + 48, 2);
+		SItem.Channel = static_cast<int32>(Ch);
+		SItem.PosX = PX; SItem.PosY = PY;
+		SItem.MainID = MID; SItem.SubID = SID;
+		SItem.TurnNum = FMath::Max<int32>(1, Turn);
+		OnStorageItemReceived.Broadcast(SItem);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_STORAGE_UPDATE_MONEY && PacketSize >= 16)
+	{
+		int64 StorageGold = 0;
+		FMemory::Memcpy(&StorageGold, PacketData + 8, 8);
+		OnStorageMoneyUpdated.Broadcast(StorageGold);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PMARKET_OPEN_BRD && PacketSize >= 16)
+	{
+		uint32 SellerId = 0;
+		FMemory::Memcpy(&SellerId, PacketData + 8, 4);
+		FString Title;
+		for (int32 i = 12; i < FMath::Min(PacketSize, 112); ++i)
+		{
+			const uint8 Ch = PacketData[i];
+			if (Ch == 0) break;
+			if (Ch >= 0xA1 && Ch <= 0xFB) Title.AppendChar(static_cast<TCHAR>(0x0E00 + (Ch - 0xA0)));
+			else if (Ch >= 0x20 && Ch < 0x7F) Title.AppendChar(static_cast<TCHAR>(Ch));
+		}
+		OnPMarketStateChanged.Broadcast(static_cast<int32>(SellerId), true, Title);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PMARKET_CLOSE_BRD && PacketSize >= 12)
+	{
+		uint32 SellerId = 0;
+		FMemory::Memcpy(&SellerId, PacketData + 8, 4);
+		OnPMarketStateChanged.Broadcast(static_cast<int32>(SellerId), false, TEXT(""));
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PMARKET_ITEM_INFO_BRD && PacketSize >= 28)
+	{
+		FRanPMarketItemInfo MItem;
+		uint32 SellerId = 0;
+		uint16 SX = 0, SY = 0, MID = 0, SID = 0;
+		FMemory::Memcpy(&SellerId, PacketData + 8, 4);
+		FMemory::Memcpy(&SX, PacketData + 12, 2);
+		FMemory::Memcpy(&SY, PacketData + 14, 2);
+		FMemory::Memcpy(&MID, PacketData + 20, 2);
+		FMemory::Memcpy(&SID, PacketData + 22, 2);
+		MItem.SellerGaeaID = static_cast<int32>(SellerId);
+		MItem.SaleX = SX; MItem.SaleY = SY;
+		MItem.MainID = MID; MItem.SubID = SID;
+		if (PacketSize >= 13)
+		{
+			int64 Price = 0;
+			uint32 Num = 1;
+			if (PacketSize >= 12 + 13)
+			{
+				const int32 Tail = PacketSize - 13;
+				FMemory::Memcpy(&Price, PacketData + Tail, 8);
+				FMemory::Memcpy(&Num, PacketData + Tail + 8, 4);
+				MItem.bSold = (PacketData[Tail + 12] != 0);
+				MItem.Price = FMath::Max<int64>(0, Price);
+				MItem.TurnNum = FMath::Max<int32>(1, static_cast<int32>(Num));
+			}
+		}
+		OnPMarketItemReceived.Broadcast(MItem);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_TRADE_MONEY_TAR && PacketSize >= 16)
+	{
+		int64 PartnerGold = 0;
+		FMemory::Memcpy(&PartnerGold, PacketData + 8, 8);
+		OnTradeStateUpdated.Broadcast(1, PartnerGold, 0, 0); // 1=PartnerMoney
+	}
+	else if (MsgType == RAN_MSG_GCTRL_TRADE_LOCK_TAR)
+	{
+		OnTradeStateUpdated.Broadcast(2, 1, 0, 0); // 2=PartnerLock
+	}
+	else if (MsgType == RAN_MSG_GCTRL_TRADE_AGREE_TAR)
+	{
+		OnTradeStateUpdated.Broadcast(3, 1, 0, 0); // 3=PartnerAgree
+	}
+	else if (MsgType == RAN_MSG_GCTRL_TRADE_COMPLETE_TAR)
+	{
+		OnTradeStateUpdated.Broadcast(4, 1, 0, 0); // 4=Complete
+	}
+	else if (MsgType == RAN_MSG_GCTRL_TRADE_CANCEL_TAR)
+	{
+		OnTradeStateUpdated.Broadcast(5, 0, 0, 0); // 5=Cancelled
+	}
+	else if (MsgType == RAN_MSG_GCTRL_TRADE_ITEM_REGIST_TAR && PacketSize >= 16)
+	{
+		uint16 TX = 0, TY = 0, MID = 0, SID = 0;
+		FMemory::Memcpy(&TX, PacketData + 8, 2);
+		FMemory::Memcpy(&TY, PacketData + 10, 2);
+		FMemory::Memcpy(&MID, PacketData + 12, 2);
+		FMemory::Memcpy(&SID, PacketData + 14, 2);
+		OnTradeStateUpdated.Broadcast(6, (static_cast<int64>(TX) << 16) | TY, MID, SID); // 6=PartnerItem
+	}
+	else if ((MsgType == RAN_MSG_GCTRL_CLUB_INFO_2CLT || MsgType == RAN_MSG_LOBBY_CLUB_INFO) && PacketSize >= 120)
+	{
+		FRanClubInfo Club;
+		uint32 CId = 0, RankVal = 0;
+		FMemory::Memcpy(&CId, PacketData + 8, 4);
+		Club.ClubID = static_cast<int32>(CId);
+		auto ReadRanStr = [&](int32 Offset, int32 MaxLen) -> FString
+		{
+			FString S;
+			for (int32 i = 0; i < MaxLen && (Offset + i) < PacketSize; ++i)
+			{
+				const uint8 Ch = PacketData[Offset + i];
+				if (Ch == 0) break;
+				if (Ch >= 0xA1 && Ch <= 0xFB) S.AppendChar(static_cast<TCHAR>(0x0E00 + (Ch - 0xA0)));
+				else if (Ch >= 0x20 && Ch < 0x7F) S.AppendChar(static_cast<TCHAR>(Ch));
+			}
+			return S;
+		};
+		Club.ClubName = ReadRanStr(12, 32);
+		Club.MasterName = ReadRanStr(82, 32);
+		if (PacketSize >= 126) FMemory::Memcpy(&RankVal, PacketData + 122, 4);
+		Club.Rank = static_cast<int32>(RankVal);
+		if (PacketSize >= 160) Club.Notice = ReadRanStr(146, 200);
+		OnClubInfoReceived.Broadcast(Club);
 	}
 	else
 	{

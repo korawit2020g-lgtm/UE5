@@ -242,6 +242,144 @@ struct RANNETBRIDGE_API FRanCharProfile
 };
 
 USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanLobbyCharInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CharName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClassFlags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 School = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Level = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HPNow = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HPMax = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> PutOnMainIDs;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> PutOnSubIDs;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanPartyMemberInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 GaeaID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString MemberName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Level = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HP = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MaxHP = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MP = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MaxMP = 100;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanStorageItemInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Channel = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PosX = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PosY = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TurnNum = 1;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanPMarketItemInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SellerGaeaID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SaleX = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SaleY = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TurnNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 Price = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bSold = false;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanClubInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString ClubName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString MasterName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Notice;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Rank = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FString> MemberNames;
+};
+
+USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanMapRegistryEntry
 {
 	GENERATED_BODY()
@@ -299,6 +437,17 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanPartyFeedback, int32, AnswerC
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanTradeInviteReceived, int32, RequesterGaeaID);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubFeedback, int32, MsgType, int32, FeedbackCode);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanCharActionFeedback, bool, bSuccess, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanCrowAttacked, int32, CrowGlobID, int32, TargetCrowType, int32, TargetID, int32, AttackType);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanLobbyCharInfoReceived, const FRanLobbyCharInfo&, LobbyChar);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPartyMemberUpdated, const FRanPartyMemberInfo&, Member);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPartyMemberRemoved, int32, MemberGaeaID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanPartyDissolved);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanStorageItemReceived, const FRanStorageItemInfo&, StorageItem);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanStorageMoneyUpdated, int64, StorageGold);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanPMarketStateChanged, int32, SellerGaeaID, bool, bOpen, const FString&, StallTitle);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPMarketItemReceived, const FRanPMarketItemInfo&, MarketItem);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanTradeStateUpdated, int32, EventType, int64, Value, int32, Param1, int32, Param2);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanClubInfoReceived, const FRanClubInfo&, ClubInfo);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -459,6 +608,53 @@ public:
 	/** Leave current Club/Guild (NET_MSG_GCTRL_CLUB_MEMBER_SECEDE -> AgentServer). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendClubLeave();
+
+	/** Step 4: Request detailed Lobby character info (Name/Level/Class/PutOn) via NET_MSG_REQ_CHA_BINFO (2353). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendRequestCharLobbyInfo(int32 CharacterId);
+
+	/** Step 3: Private Market full flows (RegItem, DisItem, RequestItems, Buy). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPrivateMarketRegItem(int32 InvenPosX, int32 InvenPosY, int64 Price, int32 Num = 1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPrivateMarketDisItem(int32 SalePosX, int32 SalePosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPrivateMarketRequestItems(int32 SellerGaeaID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPrivateMarketBuy(int32 SellerGaeaID, int32 SalePosX, int32 SalePosY, int32 Num = 1);
+
+	/** Step 3: Trade full flows (InsertItem, Money, Lock, Agree). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTradeInsertItem(int32 TradePosX, int32 TradePosY, int32 InvenPosX, int32 InvenPosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTradeMoney(int64 GoldAmount);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTradeLock();
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTradeAgree();
+
+	/** Step 3: Storage/Locker item & gold deposit/withdraw. */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendStorageDepositItem(int32 Channel, int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendStorageWithdrawItem(int32 Channel, int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendStorageSaveMoney(int64 GoldAmount, int32 NpcGlobID = 0);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendStorageDrawMoney(int64 GoldAmount, int32 NpcGlobID = 0);
+
+	/** Step 3: Club Notice update (NET_MSG_GCTRL_CLUB_NOTICE_REQ). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubNotice(const FString& NoticeText);
 
 	/** Resolve human-readable RAN Online Map Name from (MainID, SubID), consulting MapRegistry.tsv. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
@@ -642,6 +838,39 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanCharActionFeedback OnCharActionFeedback;
 
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanCrowAttacked OnCrowAttacked;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanLobbyCharInfoReceived OnLobbyCharInfoReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPartyMemberUpdated OnPartyMemberUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPartyMemberRemoved OnPartyMemberRemoved;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPartyDissolved OnPartyDissolved;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanStorageItemReceived OnStorageItemReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanStorageMoneyUpdated OnStorageMoneyUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPMarketStateChanged OnPMarketStateChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPMarketItemReceived OnPMarketItemReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTradeStateUpdated OnTradeStateUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubInfoReceived OnClubInfoReceived;
+
 private:
 	FSocket* CreateAndConnectTcp(const FString& Ip, int32 Port, const TCHAR* SocketName);
 	bool ConnectRawTcp(const FString& Ip, int32 Port);
@@ -822,6 +1051,39 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_ACTIVE_VEHICLE = RAN_NET_MSG_GCTRL + 1420;    // 4421
 	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2A_REGISTER = RAN_NET_MSG_GCTRL + 1638; // 4639
 	static constexpr int32 RAN_MSG_GCTRL_CROW_MOVETO = RAN_NET_MSG_GCTRL + 611;   // 3612
+	static constexpr int32 RAN_MSG_GCTRL_CROW_ATTACK = RAN_NET_MSG_GCTRL + 612;   // 3613
 	static constexpr int32 RAN_MSG_GCTRL_CROW_AVOID = RAN_NET_MSG_GCTRL + 613;    // 3614
 	static constexpr int32 RAN_MSG_GCTRL_CROW_DAMAGE = RAN_NET_MSG_GCTRL + 614;   // 3615
+	static constexpr int32 RAN_MSG_GCTRL_CROW_SKILL = RAN_NET_MSG_GCTRL + 615;    // 3616
+
+	// Step 3 & Step 4 Protocol Opcodes (verified against Juver2010 s_NetMsgDefine.h)
+	static constexpr int32 RAN_MSG_REQ_CHA_BINFO = RAN_NET_MSG_LOBBY + 302;       // 2353
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_SEL = RAN_NET_MSG_LOBBY + 390;      // 2441
+	static constexpr int32 RAN_MSG_LOBBY_CLUB_INFO = RAN_NET_MSG_LOBBY + 399;     // 2450
+	static constexpr int32 RAN_MSG_LOBBY_CLUB_MEMBER = RAN_NET_MSG_LOBBY + 400;   // 2451
+	static constexpr int32 RAN_MSG_GCTRL_STORAGE_INSERT = RAN_NET_MSG_GCTRL + 449;// 3450
+	static constexpr int32 RAN_MSG_GCTRL_STORAGE_DELETE = RAN_NET_MSG_GCTRL + 450;// 3451
+	static constexpr int32 RAN_MSG_GCTRL_STORAGE_UPDATE_MONEY = RAN_NET_MSG_GCTRL + 455; // 3456
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_ADD = RAN_NET_MSG_GCTRL + 465;     // 3466
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_DEL = RAN_NET_MSG_GCTRL + 467;     // 3468
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_DISSOLVE = RAN_NET_MSG_GCTRL + 470;// 3471
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FNEW = RAN_NET_MSG_GCTRL + 471;    // 3472
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_MBR_DETAIL = RAN_NET_MSG_GCTRL + 472; // 3473
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_MBR_POINT = RAN_NET_MSG_GCTRL + 474;  // 3475
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_AGREE_TAR = RAN_NET_MSG_GCTRL + 486;  // 3487
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_ITEM_REGIST = RAN_NET_MSG_GCTRL + 487;// 3488
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_ITEM_REGIST_TAR = RAN_NET_MSG_GCTRL + 488; // 3489
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_MONEY = RAN_NET_MSG_GCTRL + 491;   // 3492
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_MONEY_TAR = RAN_NET_MSG_GCTRL + 492; // 3493
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_COMPLETE_TAR = RAN_NET_MSG_GCTRL + 493; // 3494
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_CANCEL_TAR = RAN_NET_MSG_GCTRL + 495;   // 3496
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_DISITEM = RAN_NET_MSG_GCTRL + 705;    // 3706
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_OPEN_BRD = RAN_NET_MSG_GCTRL + 709;   // 3710
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_CLOSE_BRD = RAN_NET_MSG_GCTRL + 712;  // 3713
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_BUY = RAN_NET_MSG_GCTRL + 713;        // 3714
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_ITEM_INFO = RAN_NET_MSG_GCTRL + 715;  // 3716
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_ITEM_INFO_BRD = RAN_NET_MSG_GCTRL + 716; // 3717
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_INFO_2CLT = RAN_NET_MSG_GCTRL + 732;     // 3733
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_2CLT = RAN_NET_MSG_GCTRL + 734;   // 3735
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_NOTICE_REQ = RAN_NET_MSG_GCTRL + 821;    // 3822
 };

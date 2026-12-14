@@ -53,6 +53,8 @@ private:
 		TWeakObjectPtr<UMaterialInstanceDynamic> BodyMat;
 		FLinearColor BaseColor = FLinearColor(0.92f, 0.45f, 0.08f);
 		float HitFlashTimer = 0.0f;
+		float ActionAnimTimer = 0.0f;
+		bool bIsDead = false;
 		bool bIsWalking = false;
 		FVector TargetUEPos = FVector::ZeroVector;
 		FString DisplayName;
@@ -155,7 +157,31 @@ private:
 	void UpdateSkillVfx(float DeltaTime);
 	void UpdateHotbarCooldowns(float DeltaTime);
 	void RefreshHotbarUI();
-	void SpawnSkillVfxRing(const FVector& WorldPos, const FLinearColor& Color, float MaxScale = 4.5f, float Duration = 0.65f);
+	void SpawnSkillVfxRing(const FVector& WorldPos, const FLinearColor& Color, float MaxScale = 4.5f, float Duration = 0.65f, const TCHAR* ForcedTexturePath = nullptr);
+	void TriggerSkillVfxForSkill(int32 SkillMainID, int32 SkillSubID, const FVector& TargetPos);
+	void ApplyCharSelectPreview(int32 CharId);
+	void RefreshPhase3EconomyUI();
+	void RefreshPartyOverlayHUD();
+	void TogglePrivateMarketWindow();
+	void ToggleTradeWindow(bool bOpen);
+	void ToggleClubFullWindow();
+	FReply OnPMarketRegisterFirstBagItem();
+	FReply OnPMarketRegisterBagItem(int32 PosX, int32 PosY);
+	FReply OnPMarketOpenStallClicked();
+	FReply OnPMarketCloseStallClicked();
+	FReply OnPMarketInspectSellerClicked(int32 SellerGaeaID);
+	FReply OnPMarketBuyItemClicked(int32 SellerGaeaID, int32 SaleX, int32 SaleY);
+	FReply OnTradeOfferBagItemClicked(int32 PosX, int32 PosY);
+	FReply OnTradeSetGoldClicked();
+	FReply OnTradeLockClicked();
+	FReply OnTradeAgreeClicked();
+	FReply OnStorageChannelClicked(int32 ChannelIdx);
+	FReply OnStorageDepositBagItemClicked(int32 PosX, int32 PosY);
+	FReply OnStorageWithdrawItemClicked(int32 Channel, int32 PosX, int32 PosY);
+	FReply OnStorageSaveGoldClicked();
+	FReply OnStorageDrawGoldClicked();
+	FReply OnClubSaveNoticeClicked();
+	FReply OnTryArmorPresetClicked(int32 PresetIdx);
 	void ShowSoftBanner(int32 BannerType, const FString& Title, const FString& SubText, float Duration = 3.2f);
 	void PlaySoftVfx(int32 VfxType, const FVector& WorldPos = FVector::ZeroVector, bool bUseWorldPos = false);
 	void UpdateSoftBannerAndVfx(float DeltaTime);
@@ -394,6 +420,39 @@ private:
 	UFUNCTION()
 	void HandleClubFeedback(int32 MsgType, int32 FeedbackCode);
 
+	UFUNCTION()
+	void HandleCrowAttacked(int32 CrowGlobID, int32 TargetCrowType, int32 TargetID, int32 AttackType);
+
+	UFUNCTION()
+	void HandleLobbyCharInfoReceived(const FRanLobbyCharInfo& LobbyChar);
+
+	UFUNCTION()
+	void HandlePartyMemberUpdated(const FRanPartyMemberInfo& Member);
+
+	UFUNCTION()
+	void HandlePartyMemberRemoved(int32 MemberGaeaID);
+
+	UFUNCTION()
+	void HandlePartyDissolved();
+
+	UFUNCTION()
+	void HandleStorageItemReceived(const FRanStorageItemInfo& StorageItem);
+
+	UFUNCTION()
+	void HandleStorageMoneyUpdated(int64 StorageGold);
+
+	UFUNCTION()
+	void HandlePMarketStateChanged(int32 SellerGaeaID, bool bOpen, const FString& StallTitle);
+
+	UFUNCTION()
+	void HandlePMarketItemReceived(const FRanPMarketItemInfo& MarketItem);
+
+	UFUNCTION()
+	void HandleTradeStateUpdated(int32 EventType, int64 Value, int32 Param1, int32 Param2);
+
+	UFUNCTION()
+	void HandleClubInfoReceived(const FRanClubInfo& ClubInfo);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -541,7 +600,55 @@ private:
 	bool bSettingsOpen = false;
 	bool bStorageOpen = false;
 	bool bPrivateMarketOpen = false;
+	bool bPMarketWindowOpen = false;
+	bool bTradeWindowOpen = false;
+	bool bClubFullWindowOpen = false;
 	int32 PendingTradeRequesterID = 0;
+
+	// Step 3: Live Economy & Social State + Slate Widgets (built in RanPhaseRXExtensions.cpp)
+	TMap<int32, FRanLobbyCharInfo> LobbyCharCache;
+	TMap<int32, FRanPartyMemberInfo> PartyMembers;
+	TArray<FRanStorageItemInfo> StorageItems;
+	int32 ActiveStorageChannel = 0;
+	int64 StorageGoldAmount = 0;
+	TMap<int32, FString> NearbyPMarketStalls; // SellerGaeaID -> StallTitle
+	TArray<FRanPMarketItemInfo> ActiveBrowsePMarketItems;
+	TArray<FRanPMarketItemInfo> MyStallItems;
+	int32 ActiveInspectSellerID = 0;
+	FString ActiveTradePartnerName;
+	TArray<FString> MyTradeOfferLabels;
+	TArray<FString> PartnerTradeOfferLabels;
+	int64 MyTradeGold = 0;
+	int64 PartnerTradeGold = 0;
+	bool bMyTradeLocked = false;
+	bool bPartnerTradeLocked = false;
+	bool bMyTradeAgreed = false;
+	bool bPartnerTradeAgreed = false;
+	FRanClubInfo LocalClubInfo;
+
+	TSharedPtr<SWidget> PMarketWindowBox;
+	TSharedPtr<SEditableTextBox> PMarketTitleInputBox;
+	TSharedPtr<SEditableTextBox> PMarketPriceInputBox;
+	TSharedPtr<SVerticalBox> PMarketMyStallListBox;
+	TSharedPtr<SVerticalBox> PMarketBagQuickListBox;
+	TSharedPtr<SVerticalBox> PMarketBrowseListBox;
+	TSharedPtr<SWidget> TradeFullWindowBox;
+	TSharedPtr<SEditableTextBox> TradeGoldInputBox;
+	TSharedPtr<STextBlock> TradeStatusText;
+	TSharedPtr<SVerticalBox> TradeMyOfferListBox;
+	TSharedPtr<SVerticalBox> TradePartnerOfferListBox;
+	TSharedPtr<SVerticalBox> TradeBagQuickListBox;
+	TSharedPtr<SWidget> LockerFullWindowBox;
+	TSharedPtr<STextBlock> LockerGoldText;
+	TSharedPtr<SEditableTextBox> LockerGoldInputBox;
+	TSharedPtr<SVerticalBox> LockerItemListBox;
+	TSharedPtr<SVerticalBox> LockerBagQuickListBox;
+	TSharedPtr<SWidget> PartyOverlayHudBox;
+	TSharedPtr<SVerticalBox> PartyOverlayListBox;
+	TSharedPtr<SWidget> ClubFullWindowBox;
+	TSharedPtr<STextBlock> ClubHeaderText;
+	TSharedPtr<SEditableTextBox> ClubNoticeInputBox;
+	TSharedPtr<SVerticalBox> ClubMemberListBox;
 	bool bShopOpen = false;
 	bool bAutoPotionEnabled = true;
 	float AutoPotionCooldown = 0.0f;

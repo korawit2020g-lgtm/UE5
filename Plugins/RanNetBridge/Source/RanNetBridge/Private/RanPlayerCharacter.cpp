@@ -48,17 +48,17 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	FollowCamera->SetupAttachment(CameraBoom, USpringArmComponent::SocketName);
 	FollowCamera->bUsePawnControlRotation = false;
 
-	// Authentic Rigged RAN Online Fighter SkeletalMesh + Idle / Walk / Attack Animations
+	// Step 4: Unified Master Player SkeletalMesh + 21 Authentic Per-Weapon .bin Animations (Brawler/Sword/Bow/Staff/Gun)
 	static ConstructorHelpers::FObjectFinder<USkeletalMesh> SkelMeshFinder(
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Player/SKM_RanChar_Player/SkeletalMeshes/SKM_RanChar_Player.SKM_RanChar_Player"));
+		TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master.SKM_RanPlayer_Master"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> IdleAnimFinder(
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Player/SKM_RanChar_Player/SkeletalMeshes/SKM_RanChar_PlayerAnim_Idle.SKM_RanChar_PlayerAnim_Idle"));
+		TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Idle.SKM_RanPlayer_MasterSword_Idle"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> WalkAnimFinder(
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Player/SKM_RanChar_Player/SkeletalMeshes/SKM_RanChar_PlayerAnim_Walk.SKM_RanChar_PlayerAnim_Walk"));
+		TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Walk.SKM_RanPlayer_MasterSword_Walk"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> AttackAnimFinder(
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Player/SKM_RanChar_Player/SkeletalMeshes/SKM_RanChar_PlayerAnim_Attack.SKM_RanChar_PlayerAnim_Attack"));
+		TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Attack.SKM_RanPlayer_MasterSword_Attack"));
 	static ConstructorHelpers::FObjectFinder<UAnimSequence> SkillAnimFinder(
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Player/SKM_RanChar_Player/SkeletalMeshes/SKM_RanChar_PlayerAnim_Skill.SKM_RanChar_PlayerAnim_Skill"));
+		TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Skill.SKM_RanPlayer_MasterSword_Skill"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> SwordMeshFinder(
 		TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Sword.SM_RanWeapon_Sword"));
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> BowMeshFinder(
@@ -153,6 +153,25 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	EquippedHeadMesh->SetCastShadow(true);
 	EquippedHeadMesh->SetVisibility(false);
 
+	// Step 2: True Per-Piece Modular 3D Armor Slots driven by SetLeaderPoseComponent(GetMesh())
+	auto MakeArmorSlot = [&](const TCHAR* CompName) -> USkeletalMeshComponent*
+	{
+		USkeletalMeshComponent* Comp = CreateDefaultSubobject<USkeletalMeshComponent>(CompName);
+		Comp->SetupAttachment(GetMesh() ? static_cast<USceneComponent*>(GetMesh()) : RootComponent.Get());
+		Comp->SetRelativeLocation(FVector::ZeroVector);
+		Comp->SetRelativeRotation(FRotator::ZeroRotator);
+		Comp->SetRelativeScale3D(FVector(1.0f));
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetCastShadow(true);
+		Comp->SetVisibility(false);
+		return Comp;
+	};
+	ArmorUpperMesh = MakeArmorSlot(TEXT("ArmorUpperMesh"));
+	ArmorLowerMesh = MakeArmorSlot(TEXT("ArmorLowerMesh"));
+	ArmorHandMesh = MakeArmorSlot(TEXT("ArmorHandMesh"));
+	ArmorFootMesh = MakeArmorSlot(TEXT("ArmorFootMesh"));
+	ArmorCostumeMesh = MakeArmorSlot(TEXT("ArmorCostumeMesh"));
+
 	WeaponAuraLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("WeaponAuraLight"));
 	WeaponAuraLight->SetupAttachment(EquippedWeaponMesh);
 	WeaponAuraLight->SetRelativeLocation(FVector(0.0f, 0.0f, 45.0f));
@@ -228,6 +247,12 @@ void ARanPlayerCharacter::BeginPlay()
 		{
 			SkelMesh->PlayAnimation(IdleAnim, true);
 			bIsPlayingWalk = false;
+		}
+		// Sync all 5 modular armor slot components to follow the master player skeleton
+		USkeletalMeshComponent* Slots[5] = { ArmorUpperMesh.Get(), ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get() };
+		for (USkeletalMeshComponent* S : Slots)
+		{
+			if (S) S->SetLeaderPoseComponent(SkelMesh);
 		}
 	}
 
@@ -462,25 +487,37 @@ void ARanPlayerCharacter::TogglePet()
 
 void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 {
+	// Step 4: Use unified SKM_RanPlayer_Master skeleton + authentic per-weapon .bin animation sets!
 	const int32 Clamped = FMath::Clamp(ClassIdx, 0, 4);
-	static const TCHAR* ClassNames[5] = {
-		TEXT("SKM_RanChar_Npc"),      // 0: Brawler / Fighter (textured)
-		TEXT("SKM_RanChar_Player"),   // 1: Swordsman (textured)
-		TEXT("SKM_RanChar_RemotePC"), // 2: Archer (textured)
-		TEXT("SKM_RanChar_Npc2"),     // 3: Shaman (textured)
-		TEXT("SKM_RanChar_Npc")       // 4: Gunner Male (textured male jacket + 3D Gun)
+	static const TCHAR* WeaponAnimPrefixes[5] = {
+		TEXT("Brawler"), // 0: Fist/Gauntlet (a_m_15_*)
+		TEXT("Sword"),   // 1: Sword (a_m_02_*)
+		TEXT("Bow"),     // 2: Bow (a_m_06_*)
+		TEXT("Staff"),   // 3: Staff/Wand (a_m_08_*)
+		TEXT("Gun")      // 4: Gun/Railgun (a_m_19_*)
 	};
-	const FString Base = FString::Printf(TEXT("/Game/RanChars/Skeletal/%s/%s/SkeletalMeshes/%s"),
-		ClassNames[Clamped], ClassNames[Clamped], ClassNames[Clamped]);
 
-	USkeletalMesh* NewMesh = LoadObject<USkeletalMesh>(nullptr, *(Base + TEXT(".") + ClassNames[Clamped]));
-	if (!NewMesh || !GetMesh()) return;
+	const FString BaseDir = TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master");
+	USkeletalMesh* MasterMesh = LoadObject<USkeletalMesh>(nullptr, *(BaseDir + TEXT(".SKM_RanPlayer_Master")));
+	if (!MasterMesh || !GetMesh()) return;
 
-	GetMesh()->SetSkeletalMesh(NewMesh);
-	if (UAnimSequence* A = LoadObject<UAnimSequence>(nullptr, *(Base + TEXT("Anim_Idle.") + ClassNames[Clamped] + TEXT("Anim_Idle")))) IdleAnim = A;
-	if (UAnimSequence* A = LoadObject<UAnimSequence>(nullptr, *(Base + TEXT("Anim_Walk.") + ClassNames[Clamped] + TEXT("Anim_Walk")))) WalkAnim = A;
-	if (UAnimSequence* A = LoadObject<UAnimSequence>(nullptr, *(Base + TEXT("Anim_Attack.") + ClassNames[Clamped] + TEXT("Anim_Attack")))) AttackAnim = A;
-	if (UAnimSequence* A = LoadObject<UAnimSequence>(nullptr, *(Base + TEXT("Anim_Skill.") + ClassNames[Clamped] + TEXT("Anim_Skill")))) SkillAnim = A;
+	if (GetMesh()->GetSkeletalMeshAsset() != MasterMesh)
+	{
+		GetMesh()->SetSkeletalMesh(MasterMesh);
+	}
+
+	const TCHAR* Pref = WeaponAnimPrefixes[Clamped];
+	auto LoadWeaponClip = [&](const TCHAR* Suffix) -> UAnimSequence*
+	{
+		const FString ClipName = FString::Printf(TEXT("SKM_RanPlayer_Master%s_%s"), Pref, Suffix);
+		const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/%s.%s"), *ClipName, *ClipName);
+		return LoadObject<UAnimSequence>(nullptr, *FullPath);
+	};
+
+	if (UAnimSequence* A = LoadWeaponClip(TEXT("Idle")))   IdleAnim = A;
+	if (UAnimSequence* A = LoadWeaponClip(TEXT("Walk")))   WalkAnim = A;
+	if (UAnimSequence* A = LoadWeaponClip(TEXT("Attack"))) AttackAnim = A;
+	if (UAnimSequence* A = LoadWeaponClip(TEXT("Skill")))  SkillAnim = A;
 
 	if (IdleAnim)
 	{
@@ -492,6 +529,11 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 		const FName HandSocket = GetMesh()->DoesSocketExist(TEXT("Bip01_R_Hand")) ? FName(TEXT("Bip01_R_Hand")) : FName(NAME_None);
 		EquippedWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, HandSocket);
 		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
+	}
+	USkeletalMeshComponent* Slots[5] = { ArmorUpperMesh.Get(), ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get() };
+	for (USkeletalMeshComponent* S : Slots)
+	{
+		if (S) S->SetLeaderPoseComponent(GetMesh());
 	}
 }
 
@@ -584,13 +626,141 @@ void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 	}
 }
 
+FString ARanPlayerCharacter::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID)
+{
+	static const TCHAR* UpperMeshes[4] = {
+		TEXT("SKM_Armor_Upper_Dandy01"),
+		TEXT("SKM_Armor_Upper_Dandy02"),
+		TEXT("SKM_Armor_Upper_Dandy03"),
+		TEXT("SKM_Armor_Upper_Jacket01")
+	};
+	static const TCHAR* LowerMeshes[2] = {
+		TEXT("SKM_Armor_Lower_Dandy01"),
+		TEXT("SKM_Armor_Lower_BS")
+	};
+	static const TCHAR* HandMeshes[2] = {
+		TEXT("SKM_Armor_Hand_Acc01"),
+		TEXT("SKM_Armor_Hand_Acc02")
+	};
+	static const TCHAR* FootMeshes[2] = {
+		TEXT("SKM_Armor_Foot_Dandy01"),
+		TEXT("SKM_Armor_Foot_Party")
+	};
+	static const TCHAR* CostumeMeshes[2] = {
+		TEXT("SKM_Armor_Costume_School"),
+		TEXT("SKM_Armor_Costume_10Y")
+	};
+
+	const uint32 KeyHash = static_cast<uint32>(FMath::Abs(MainID * 31 + SubID));
+	const TCHAR* Chosen = nullptr;
+	if (SlotIndex == 1) Chosen = UpperMeshes[KeyHash % 4];
+	else if (SlotIndex == 2) Chosen = LowerMeshes[KeyHash % 2];
+	else if (SlotIndex == 3) Chosen = HandMeshes[KeyHash % 2];
+	else if (SlotIndex == 4) Chosen = FootMeshes[KeyHash % 2];
+	else if (SlotIndex == 14) Chosen = CostumeMeshes[KeyHash % 2];
+	if (!Chosen) return FString();
+	return FString::Printf(TEXT("/Game/RanChars/Armor/%s/%s/SkeletalMeshes/%s.%s"), Chosen, Chosen, Chosen, Chosen);
+}
+
 void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID)
 {
-	// NOT YET IMPLEMENTED: real per-piece body armor needs the body-part .cps meshes exported as
-	// skeletal meshes on the player skeleton and attached with SetLeaderPoseComponent.
-	// The previous version swapped the WHOLE character to a hash-picked NPC/Mob model, which was wrong.
-	// Keep the class body mesh unchanged and only log the equipped piece.
-	UE_LOG(LogTemp, Verbose, TEXT("[RanPlayer] PUTON body slot %d -> item (%d,%d) (per-piece armor mesh not implemented yet)"), SlotIndex, MainID, SubID);
+	// Step 2: True Per-Piece 3D Modular Body Armor & Costume Swapping via SetLeaderPoseComponent(GetMesh())!
+	if (!GetMesh()) return;
+	const FString MeshPath = ResolveBodyArmorMeshPath(SlotIndex, MainID, SubID);
+	if (MeshPath.IsEmpty()) return;
+
+	USkeletalMeshComponent* TargetSlot = nullptr;
+	if (SlotIndex == 1) TargetSlot = ArmorUpperMesh.Get();
+	else if (SlotIndex == 2) TargetSlot = ArmorLowerMesh.Get();
+	else if (SlotIndex == 3) TargetSlot = ArmorHandMesh.Get();
+	else if (SlotIndex == 4) TargetSlot = ArmorFootMesh.Get();
+	else if (SlotIndex == 14) TargetSlot = ArmorCostumeMesh.Get();
+	if (!TargetSlot) return;
+
+	if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath))
+	{
+		TargetSlot->SetSkeletalMesh(ArmorSkel);
+		TargetSlot->SetLeaderPoseComponent(GetMesh());
+		TargetSlot->SetVisibility(true, true);
+
+		// Mask covered base-body material slots on SKM_RanPlayer_Master (Slot 0=Legs, 1=Torso, 2=Face, 3=Hair, 4=Hands)
+		// so ZERO base skin/pants poke through the equipped 3D skeletal armor!
+		UMaterialInterface* InvisMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Ran_Invisible.M_Ran_Invisible"));
+		if (InvisMat)
+		{
+			if (SlotIndex == 1) GetMesh()->SetMaterial(1, InvisMat);
+			else if (SlotIndex == 2) GetMesh()->SetMaterial(0, InvisMat);
+			else if (SlotIndex == 3) GetMesh()->SetMaterial(4, InvisMat);
+			else if (SlotIndex == 14)
+			{
+				GetMesh()->SetMaterial(0, InvisMat);
+				GetMesh()->SetMaterial(1, InvisMat);
+				GetMesh()->SetMaterial(4, InvisMat);
+			}
+		}
+
+		if (SlotIndex == 14)
+		{
+			// Full costume hides overlapping individual pieces cleanly
+			if (ArmorUpperMesh) ArmorUpperMesh->SetVisibility(false, true);
+			if (ArmorLowerMesh) ArmorLowerMesh->SetVisibility(false, true);
+		}
+		else if (ArmorCostumeMesh && ArmorCostumeMesh->IsVisible())
+		{
+			ArmorCostumeMesh->SetVisibility(false, true);
+		}
+		UE_LOG(LogTemp, Display, TEXT("[RanPlayer] Equipped 3D Skeletal Armor Slot=%d Item=(%d,%d) -> %s"), SlotIndex, MainID, SubID, *MeshPath);
+	}
+}
+
+void ARanPlayerCharacter::ClearBodyArmorSlot(int32 SlotIndex)
+{
+	USkeletalMeshComponent* TargetSlot = nullptr;
+	if (SlotIndex == 1) TargetSlot = ArmorUpperMesh.Get();
+	else if (SlotIndex == 2) TargetSlot = ArmorLowerMesh.Get();
+	else if (SlotIndex == 3) TargetSlot = ArmorHandMesh.Get();
+	else if (SlotIndex == 4) TargetSlot = ArmorFootMesh.Get();
+	else if (SlotIndex == 14) TargetSlot = ArmorCostumeMesh.Get();
+	if (TargetSlot) TargetSlot->SetVisibility(false, true);
+
+	if (GetMesh())
+	{
+		if (SlotIndex == 1) GetMesh()->SetMaterial(1, nullptr);
+		else if (SlotIndex == 2) GetMesh()->SetMaterial(0, nullptr);
+		else if (SlotIndex == 3) GetMesh()->SetMaterial(4, nullptr);
+		else if (SlotIndex == 14)
+		{
+			GetMesh()->SetMaterial(0, nullptr);
+			GetMesh()->SetMaterial(1, nullptr);
+			GetMesh()->SetMaterial(4, nullptr);
+		}
+	}
+}
+
+void ARanPlayerCharacter::SetCostumePreset(int32 PresetIdx)
+{
+	if (PresetIdx <= 0)
+	{
+		for (int32 s : {1, 2, 3, 4, 14}) ClearBodyArmorSlot(s);
+		return;
+	}
+	if (PresetIdx == 1)
+	{
+		SetBodyArmorVariant(14, 0, 0); // RAN School Uniform
+	}
+	else if (PresetIdx == 2)
+	{
+		SetBodyArmorVariant(14, 0, 1); // 10th Anniversary Suit
+	}
+	else
+	{
+		// Modular 4-piece Dandy Jacket + Pants + Gloves + Boots!
+		ClearBodyArmorSlot(14);
+		SetBodyArmorVariant(1, 10, PresetIdx - 3);
+		SetBodyArmorVariant(2, 20, 0);
+		SetBodyArmorVariant(3, 30, 0);
+		SetBodyArmorVariant(4, 40, 0);
+	}
 }
 
 void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)

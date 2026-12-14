@@ -41,6 +41,9 @@ public:
 	void SetCustomWeaponMesh(const FString& GearAssetName);
 	void SetHeadGearMesh(const FString& GearAssetName);
 	void SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID);
+	void ClearBodyArmorSlot(int32 SlotIndex);
+	void SetCostumePreset(int32 PresetIdx); // 0=Off, 1=School Uniform, 2=10Y Suit, 3=Dandy Full Modular Set
+	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID);
 	void SetClassMesh(int32 ClassIdx);
 	void SetWeaponUpgradeAura(int32 Grade);
 	int32 GetWeaponUpgradeGrade() const { return CurrentWeaponUpgradeGrade; }
@@ -87,6 +90,22 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UStaticMeshComponent> EquippedHeadMesh;
+
+	// Step 2: True Per-Piece 3D Modular Body Armor & Costumes driven by SetLeaderPoseComponent(GetMesh())
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> ArmorUpperMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> ArmorLowerMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> ArmorHandMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> ArmorFootMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> ArmorCostumeMesh;
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UPointLightComponent> WeaponAuraLight;

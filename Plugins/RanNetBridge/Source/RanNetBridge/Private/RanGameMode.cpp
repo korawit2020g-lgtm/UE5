@@ -74,10 +74,29 @@ ARanPlayerController::ARanPlayerController()
 // Rigged Crow helpers: imported clip names differ between pipelines ("<Mesh>Anim_Idle" vs "<Mesh>Idle"), so try both.
 static FString RanRigNameFromChfAsset(const FString& ChfAssetName)
 {
-	// SM_Crow_mob_ch_01 -> SKM_Crow_mob_ch_01, SM_CrowMxf_s_mob_ssireum -> SKM_CrowMxf_s_mob_ssireum
-	// Only the verified v3 rigs (SM_CrowMxf_*) are enabled. The 6 older v2.7.0 rigs (SM_Crow_mob_*) are disabled:
-	// their clips move the root bone by tens/hundreds of metres and several have no texture.
-	return ChfAssetName.StartsWith(TEXT("SM_CrowMxf_")) ? (FString(TEXT("SK")) + ChfAssetName.Mid(1)) : FString();
+	// Step 1 (v2.8.0): Enable all 12 verified rigged Crow skeletal meshes (each with its own authentic .bin Idle/Walk/Attack/Skill/Die clips & bound textures).
+	static const TCHAR* VerifiedRigAssets[] = {
+		TEXT("SM_CrowMxf_s_mob_ssireum"),
+		TEXT("SM_CrowMxf_s_mob_mask"),
+		TEXT("SM_CrowMxf_s_mob_boxer"),
+		TEXT("SM_CrowMxf_s_mob_boxer_rd"),
+		TEXT("SM_CrowMxf_s_mob_henchman"),
+		TEXT("SM_CrowMxf_s_mob_gips"),
+		TEXT("SM_CrowMxf_s_mob_skinhead"),
+		TEXT("SM_Crow_mob_ch_01"),
+		TEXT("SM_Crow_mob_ch_02"),
+		TEXT("SM_Crow_mob_mm_01"),
+		TEXT("SM_Crow_mob_gg_01"),
+		TEXT("SM_Crow_mob_gg_02")
+	};
+	for (const TCHAR* Allowed : VerifiedRigAssets)
+	{
+		if (ChfAssetName.Equals(Allowed, ESearchCase::IgnoreCase))
+		{
+			return FString(TEXT("SK")) + ChfAssetName.Mid(1);
+		}
+	}
+	return FString();
 }
 
 static UAnimSequence* RanLoadRigClip(const FString& RootFolder, const FString& MeshName, const TCHAR* Clip)
@@ -153,6 +172,17 @@ void ARanPlayerController::BeginPlay()
 			Net->OnTradeInviteReceived.AddDynamic(this, &ARanPlayerController::HandleTradeInviteReceived);
 			Net->OnClubFeedback.AddDynamic(this, &ARanPlayerController::HandleClubFeedback);
 			Net->OnCharActionFeedback.AddDynamic(this, &ARanPlayerController::HandleCharActionFeedback);
+			Net->OnCrowAttacked.AddDynamic(this, &ARanPlayerController::HandleCrowAttacked);
+			Net->OnLobbyCharInfoReceived.AddDynamic(this, &ARanPlayerController::HandleLobbyCharInfoReceived);
+			Net->OnPartyMemberUpdated.AddDynamic(this, &ARanPlayerController::HandlePartyMemberUpdated);
+			Net->OnPartyMemberRemoved.AddDynamic(this, &ARanPlayerController::HandlePartyMemberRemoved);
+			Net->OnPartyDissolved.AddDynamic(this, &ARanPlayerController::HandlePartyDissolved);
+			Net->OnStorageItemReceived.AddDynamic(this, &ARanPlayerController::HandleStorageItemReceived);
+			Net->OnStorageMoneyUpdated.AddDynamic(this, &ARanPlayerController::HandleStorageMoneyUpdated);
+			Net->OnPMarketStateChanged.AddDynamic(this, &ARanPlayerController::HandlePMarketStateChanged);
+			Net->OnPMarketItemReceived.AddDynamic(this, &ARanPlayerController::HandlePMarketItemReceived);
+			Net->OnTradeStateUpdated.AddDynamic(this, &ARanPlayerController::HandleTradeStateUpdated);
+			Net->OnClubInfoReceived.AddDynamic(this, &ARanPlayerController::HandleClubInfoReceived);
 
 			if (bAutoTestMode)
 			{
@@ -3085,7 +3115,7 @@ void ARanPlayerController::RefreshUIState()
 	if (SocialPanelBox.IsValid()) SocialPanelBox->SetVisibility((UIPhase == 2 && ActiveSocialMode > 0) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (SettingsPanelBox.IsValid()) SettingsPanelBox->SetVisibility((UIPhase == 2 && bSettingsOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (ShopPanelBox.IsValid()) ShopPanelBox->SetVisibility((UIPhase == 2 && bShopOpen) ? EVisibility::Visible : EVisibility::Collapsed);
-	if (StoragePanelBox.IsValid()) StoragePanelBox->SetVisibility((UIPhase == 2 && bStorageOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (StoragePanelBox.IsValid()) StoragePanelBox->SetVisibility(EVisibility::Collapsed); // Replaced by upgraded LockerFullWindowBox
 	if (TradeDialogBox.IsValid()) TradeDialogBox->SetVisibility((UIPhase == 2 && PendingTradeRequesterID > 0) ? EVisibility::Visible : EVisibility::Collapsed);
 	RefreshPhaseRXVisibility();
 	RefreshTargetHUD();
@@ -3986,11 +4016,7 @@ FReply ARanPlayerController::OnCharCardClicked(int32 CharId)
 		return OnSelectCharacterClicked(CharId);
 	}
 	SelectedCharId = CharId;
-	if (SelectedCharSummaryText.IsValid())
-	{
-		SelectedCharSummaryText->SetText(FText::FromString(FString::Printf(
-			TEXT("ตัวละคร ID #%d\nสถาบัน SacredGate\n(คลิก 'เริ่ม' หรือคลิกซ้ำเพื่อเข้าเกม)"), CharId)));
-	}
+	ApplyCharSelectPreview(CharId);
 	HandleCharacterIdsReceived(AvailableCharacterIds);
 	return FReply::Handled();
 }
@@ -4142,7 +4168,8 @@ void ARanPlayerController::HandleCharActionFeedback(bool bSuccess, const FString
 void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& CharacterIds)
 {
 	AvailableCharacterIds = CharacterIds;
-	if (bAutoTestMode && CharacterIds.Num() > 0)
+	const bool bHoldCharSelect = FParse::Param(FCommandLine::Get(), TEXT("RanTestCharSelect"));
+	if (bAutoTestMode && !bHoldCharSelect && CharacterIds.Num() > 0)
 	{
 		OnSelectCharacterClicked(CharacterIds[0]);
 		return;
@@ -4163,6 +4190,23 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 		for (int32 CharId : CharacterIds)
 		{
 			const bool bSelected = (CharId == SelectedCharId);
+			const FRanLobbyCharInfo* Info = LobbyCharCache.Find(CharId);
+			const FString DisplayTitle = (Info && !Info->CharName.IsEmpty())
+				? FString::Printf(TEXT("%s (Lv.%d)"), *Info->CharName, Info->Level)
+				: FString::Printf(TEXT("ตัวละคร #%d"), CharId);
+			FString ClassLabel = TEXT("นักสู้");
+			if (Info)
+			{
+				if (Info->ClassFlags & (0x0001 | 0x0040)) ClassLabel = TEXT("หมัด (Brawler)");
+				else if (Info->ClassFlags & (0x0002 | 0x0080)) ClassLabel = TEXT("ดาบ (Swordsman)");
+				else if (Info->ClassFlags & (0x0004 | 0x0100)) ClassLabel = TEXT("ธนู (Archer)");
+				else if (Info->ClassFlags & (0x0008 | 0x0200)) ClassLabel = TEXT("เวทย์ (Shaman)");
+				else if (Info->ClassFlags & (0x0400 | 0x0800)) ClassLabel = TEXT("ปืน (Gunner)");
+			}
+			const TCHAR* SchoolLabel = (Info && Info->School == 1) ? TEXT("MysticPeak") : ((Info && Info->School == 2) ? TEXT("Phoenix") : TEXT("SacredGate"));
+			const FString SubTitle = Info
+				? FString::Printf(TEXT("%s • สถาบัน %s"), *ClassLabel, SchoolLabel)
+				: TEXT("สถาบัน SacredGate");
 			CharButtonsContainer->AddSlot()
 			.AutoHeight()
 			.Padding(0, 3)
@@ -4189,7 +4233,7 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 								[
 									SNew(STextBlock)
 									.Font(CardTitleFont)
-									.Text(FText::FromString(FString::Printf(TEXT("#%d"), CharId)))
+									.Text(FText::FromString(Info ? FString::Printf(TEXT("Lv.%d"), Info->Level) : FString::Printf(TEXT("#%d"), CharId)))
 									.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.92f, 0.45f)))
 								]
 							]
@@ -4201,14 +4245,14 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 							[
 								SNew(STextBlock)
 								.Font(CardTitleFont)
-								.Text(FText::FromString(FString::Printf(TEXT("ตัวละคร #%d"), CharId)))
+								.Text(FText::FromString(DisplayTitle))
 								.ColorAndOpacity(FSlateColor(bSelected ? FLinearColor(1.0f, 0.95f, 0.55f) : FLinearColor(0.92f, 0.94f, 0.96f)))
 							]
 							+ SVerticalBox::Slot().AutoHeight()
 							[
 								SNew(STextBlock)
 								.Font(CardSubFont)
-								.Text(FText::FromString(TEXT("สถาบัน SacredGate")))
+								.Text(FText::FromString(SubTitle))
 								.ColorAndOpacity(FSlateColor(FLinearColor(0.72f, 0.76f, 0.82f)))
 							]
 						]
@@ -4217,10 +4261,9 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 			];
 		}
 	}
-	if (SelectedCharSummaryText.IsValid() && SelectedCharId > 0)
+	if (SelectedCharId > 0)
 	{
-		SelectedCharSummaryText->SetText(FText::FromString(FString::Printf(
-			TEXT("ตัวละคร ID #%d\nสถาบัน SacredGate\n(คลิก 'เริ่ม' หรือคลิกซ้ำเพื่อเข้าเกม)"), SelectedCharId)));
+		ApplyCharSelectPreview(SelectedCharId);
 	}
 	UIPhase = 1;
 	RefreshUIState();
@@ -4260,11 +4303,28 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 	}
 }
 
+static FVector RanSnapEntityToGround(UWorld* World, const FVector& InUEPos, float HalfHeight = 96.0f)
+{
+	FVector Out = InUEPos;
+	if (World)
+	{
+		FHitResult Hit;
+		FCollisionQueryParams Params(SCENE_QUERY_STAT(RanCrowGroundSnap), true);
+		const FVector Start(InUEPos.X, InUEPos.Y, InUEPos.Z + 1200.0);
+		const FVector End(InUEPos.X, InUEPos.Y, InUEPos.Z - 2500.0);
+		if (World->LineTraceSingleByChannel(Hit, Start, End, ECC_WorldStatic, Params))
+		{
+			Out.Z = Hit.ImpactPoint.Z + HalfHeight;
+		}
+	}
+	return Out;
+}
+
 void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 {
 	if (SpawnedCrows.Contains(CrowInfo.GlobID)) return;
 
-	const FVector CrowUEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 96.0);
+	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 96.0), 96.0f);
 	FString CrowRealName = FString::Printf(TEXT("NPC/Mob (%d,%d)"), CrowInfo.NativeMainID, CrowInfo.NativeSubID);
 	FString ChfAssetName;
 	if (UGameInstance* GI = GetGameInstance())
@@ -4321,6 +4381,11 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 				{
 					SkelMesh->SetSkeletalMesh(RiggedCrow);
 					SkelMesh->SetVisibility(true, true);
+					// Lift crouching wrestler (Kneels Fields) so feet rest solidly on top of terrain!
+					if (RigName.Equals(TEXT("SKM_CrowMxf_s_mob_ssireum"), ESearchCase::IgnoreCase))
+					{
+						SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -48.0f));
+					}
 					if (UAnimSequence* RigIdle = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), RigName, TEXT("Idle")))
 					{
 						SkelMesh->PlayAnimation(RigIdle, true);
@@ -4407,7 +4472,7 @@ void ARanPlayerController::HandleCrowMoved(int32 GlobID, FVector CurPos, FVector
 {
 	if (FSyncedEntity* Found = SpawnedCrows.Find(GlobID))
 	{
-		Found->TargetUEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 96.0);
+		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 96.0), 96.0f);
 	}
 }
 
@@ -4436,6 +4501,42 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 		const int32 WIdx = FMath::Abs(PlayerInfo.GaeaID) % 5;
 		if (SkelMesh)
 		{
+			// Step 2: Use unified Master Player skeleton + per-piece 3D Skeletal Armor via SetLeaderPoseComponent on remote PCs!
+			if (USkeletalMesh* MasterPC = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master.SKM_RanPlayer_Master")))
+			{
+				SkelMesh->SetSkeletalMesh(MasterPC);
+				static const TCHAR* Prefs[5] = { TEXT("Brawler"), TEXT("Sword"), TEXT("Bow"), TEXT("Staff"), TEXT("Gun") };
+				const FString IdleName = FString::Printf(TEXT("SKM_RanPlayer_Master%s_Idle"), Prefs[WIdx]);
+				const FString IdlePath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/%s.%s"), *IdleName, *IdleName);
+				if (UAnimSequence* PcIdle = LoadObject<UAnimSequence>(nullptr, *IdlePath))
+				{
+					SkelMesh->PlayAnimation(PcIdle, true);
+				}
+				// Attach modular Upper + Lower + Foot 3D skeletal armor driven by SetLeaderPoseComponent & mask covered base slots
+				UMaterialInterface* InvisMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Ran_Invisible.M_Ran_Invisible"));
+				if (InvisMat)
+				{
+					SkelMesh->SetMaterial(0, InvisMat);
+					SkelMesh->SetMaterial(1, InvisMat);
+				}
+				for (int32 ArmorSlot : { 1, 2, 4 })
+				{
+					const FString ArmorPath = ARanPlayerCharacter::ResolveBodyArmorMeshPath(ArmorSlot, PlayerInfo.GaeaID, PlayerInfo.Level);
+					if (USkeletalMesh* ArmorMesh = LoadObject<USkeletalMesh>(nullptr, *ArmorPath))
+					{
+						const FName CompName(*FString::Printf(TEXT("RemotePcArmor_%d"), ArmorSlot));
+						if (USkeletalMeshComponent* ArmorComp = NewObject<USkeletalMeshComponent>(Actor, CompName))
+						{
+							ArmorComp->SetupAttachment(SkelMesh);
+							ArmorComp->SetSkeletalMesh(ArmorMesh);
+							ArmorComp->SetLeaderPoseComponent(SkelMesh);
+							ArmorComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+							ArmorComp->SetCastShadow(true);
+							ArmorComp->RegisterComponent();
+						}
+					}
+				}
+			}
 			if (UStaticMesh* WMesh = LoadObject<UStaticMesh>(nullptr, RemoteWeaponPaths[WIdx]))
 			{
 				if (UStaticMeshComponent* RW = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeapon")))
@@ -4504,7 +4605,7 @@ void ARanPlayerController::HandlePlayerMoved(int32 GaeaID, FVector CurPos, FVect
 {
 	if (FSyncedEntity* Found = SpawnedPlayers.Find(GaeaID))
 	{
-		Found->TargetUEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 96.0);
+		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 96.0), 96.0f);
 	}
 }
 
@@ -4655,12 +4756,21 @@ void ARanPlayerController::HandleCrowDamaged(int32 CrowGlobID, int32 Damage, int
 
 			if (Crow->NowHP <= 0)
 			{
+				Crow->bIsDead = true;
 				if (USkeletalMeshComponent* Skel = Crow->SkelMesh.Get())
 				{
 					if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
 					{
 						const FString Name = SM->GetName();
-						if (Name.StartsWith(TEXT("SKM_RanChar_")))
+						if (Name.StartsWith(TEXT("SKM_Crow")))
+						{
+							if (UAnimSequence* DieSeq = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, TEXT("Die")))
+							{
+								Skel->PlayAnimation(DieSeq, false);
+								Skel->SetPlayRate(1.0f);
+							}
+						}
+						else if (Name.StartsWith(TEXT("SKM_RanChar_")))
 						{
 							const FString DiePath = FString::Printf(
 								TEXT("/Game/RanChars/Skeletal/%s/%s/SkeletalMeshes/%sAnim_Die.%sAnim_Die"),
@@ -4876,7 +4986,37 @@ void ARanPlayerController::HandleDrugCountUpdated(int32 PosX, int32 PosY, int32 
 void ARanPlayerController::HandleSkillBroadcast(int32 CasterCrowType, int32 CasterID, int32 SkillMainID, int32 SkillSubID, FVector TargetRanPos)
 {
 	const FVector VfxPos = URanNetBridgeSubsystem::RanPosToUnrealPos(TargetRanPos) + FVector(0.0, 0.0, 25.0);
-	SpawnSkillVfxRing(VfxPos, FLinearColor(0.20f, 0.85f, 1.0f), 5.0f, 0.70f);
+	TriggerSkillVfxForSkill(SkillMainID, SkillSubID, VfxPos);
+
+	// Step 1: Trigger authentic rigged Crow Skill animation when a monster casts a skill!
+	if (CasterCrowType != 0)
+	{
+		if (FSyncedEntity* Crow = SpawnedCrows.Find(CasterID))
+		{
+			if (!Crow->bIsDead)
+			{
+				if (USkeletalMeshComponent* Skel = Crow->SkelMesh.Get())
+				{
+					if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
+					{
+						const FString Name = SM->GetName();
+						if (Name.StartsWith(TEXT("SKM_Crow")))
+						{
+							UAnimSequence* Seq = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, TEXT("Skill"));
+							if (!Seq) Seq = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, TEXT("Attack"));
+							if (Seq)
+							{
+								Skel->PlayAnimation(Seq, false);
+								Skel->SetPlayRate(1.1f);
+								Crow->ActionAnimTimer = 0.95f;
+								Crow->bIsWalking = false;
+							}
+						}
+					}
+				}
+			}
+		}
+	}
 }
 
 void ARanPlayerController::HandleSkillFeedback(int32 FeedbackCode, const FString& TargetName)
@@ -4887,7 +5027,7 @@ void ARanPlayerController::HandleSkillFeedback(int32 FeedbackCode, const FString
 	}
 }
 
-void ARanPlayerController::SpawnSkillVfxRing(const FVector& WorldPos, const FLinearColor& Color, float MaxScale, float Duration)
+void ARanPlayerController::SpawnSkillVfxRing(const FVector& WorldPos, const FLinearColor& Color, float MaxScale, float Duration, const TCHAR* ForcedTexturePath)
 {
 	if (!GetWorld()) return;
 
@@ -4916,7 +5056,8 @@ void ARanPlayerController::SpawnSkillVfxRing(const FVector& WorldPos, const FLin
 				TEXT("/Game/RanEffects/T_Eff_Circle2.T_Eff_Circle2")
 			};
 			static int32 EffIdx = 0;
-			if (UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, EffTextures[(EffIdx++) % 6]))
+			const TCHAR* TexPath = (ForcedTexturePath && ForcedTexturePath[0] != 0) ? ForcedTexturePath : EffTextures[(EffIdx++) % 6];
+			if (UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, TexPath))
 			{
 				M->SetTextureParameterValue(TEXT("EffectTex"), Tex);
 			}
@@ -5171,7 +5312,8 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 	}
 	const FVector TargetRan = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
 
-	// Per-class authentic dual-layer RAN skill VFX + SFX!
+	// Step 4: Per-skill elemental RAN VFX + class audio!
+	TriggerSkillVfxForSkill(S.MainID, S.SubID, TargetUE);
 	TriggerClassCombatVfx(RanChar ? RanChar->GetWeaponClassIdx() : 1, TargetUE);
 	PlaySoftVfx(2); // Soft-Tone Wind Slash!
 	PlayRanSfx(TEXT("SFX_Ran_Skill"), 0.72f);
@@ -5633,11 +5775,11 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 		{
 			RanChar->SetHeadGearMesh(GearAsset);
 		}
-		else if (SlotIndex == 1 || SlotIndex == 2 || SlotIndex == 13)
+		else if (SlotIndex == 1 || SlotIndex == 2 || SlotIndex == 3 || SlotIndex == 4 || SlotIndex == 14)
 		{
 			RanChar->SetBodyArmorVariant(SlotIndex, MainID, SubID);
 		}
-		else if (SlotIndex == 7 || SlotIndex == 8 || SlotIndex == 11 || SlotIndex == 12)
+		else if (SlotIndex == 5 || SlotIndex == 6 || SlotIndex == 7 || SlotIndex == 8 || SlotIndex == 11 || SlotIndex == 12)
 		{
 			if (!GearAsset.IsEmpty())
 			{
@@ -6578,6 +6720,11 @@ FReply ARanPlayerController::OnSettingsFpsCapClicked(int32 FpsCap)
 void ARanPlayerController::ToggleStorageWindow()
 {
 	bStorageOpen = !bStorageOpen;
+	if (bStorageOpen)
+	{
+		OnRequestStorageClicked();
+		RefreshPhase3EconomyUI();
+	}
 	RefreshUIState();
 }
 
@@ -6594,9 +6741,8 @@ FReply ARanPlayerController::OnRequestStorageClicked()
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
-			Net->SendRequestStorage(NpcId, 0);
-			AppendChatLine(FString::Printf(TEXT("[Storage] ส่งคำขอเปิดคลังเก็บของ (NPC #%d, Channel 0)"), NpcId), 6);
-			ShowSoftBanner(2, TEXT("คลังเก็บของ (Locker)"), TEXT("ส่งคำขอข้อมูลคลังไปยังเซิร์ฟเวอร์แล้ว"), 2.4f);
+			Net->SendRequestStorage(NpcId, ActiveStorageChannel);
+			AppendChatLine(FString::Printf(TEXT("[Storage] ส่งคำขอเปิดคลังเก็บของ (NPC #%d, ช่อง %d)"), NpcId, ActiveStorageChannel + 1), 6);
 		}
 	}
 	return FReply::Handled();
@@ -6604,50 +6750,31 @@ FReply ARanPlayerController::OnRequestStorageClicked()
 
 FReply ARanPlayerController::OnTogglePrivateMarketClicked()
 {
-	if (UGameInstance* GI = GetGameInstance())
-	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
-		{
-			if (!bPrivateMarketOpen)
-			{
-				const FString ShopName = LocalCharProfile.CharName.IsEmpty()
-					? TEXT("UEZEST Market Stall")
-					: FString::Printf(TEXT("ร้านของ %s"), *LocalCharProfile.CharName);
-				Net->SendPrivateMarketOpen(ShopName);
-				bPrivateMarketOpen = true;
-				if (PrivateMarketBtnText.IsValid()) PrivateMarketBtnText->SetText(FText::FromString(TEXT("ปิดร้านตั้งแผง")));
-				AppendChatLine(FString::Printf(TEXT("[Market] เปิดร้านตั้งแผง: %s"), *ShopName), 6);
-				ShowSoftBanner(0, TEXT("เปิดร้านตั้งแผง (Private Market)"), ShopName, 2.6f);
-			}
-			else
-			{
-				Net->SendPrivateMarketClose();
-				bPrivateMarketOpen = false;
-				if (PrivateMarketBtnText.IsValid()) PrivateMarketBtnText->SetText(FText::FromString(TEXT("เปิดร้านตั้งแผง")));
-				AppendChatLine(TEXT("[Market] ปิดร้านตั้งแผงเรียบร้อยแล้ว"), 6);
-				ShowSoftBanner(2, TEXT("ปิดร้านตั้งแผง"), TEXT("กลับสู่โหมดปกติแล้ว"), 2.2f);
-			}
-		}
-	}
+	TogglePrivateMarketWindow();
 	return FReply::Handled();
 }
 
 FReply ARanPlayerController::OnTradeRequestClicked()
 {
-	if (SelectedTargetCrowType != 0 || SelectedTargetID <= 0)
+	if (SelectedTargetCrowType == 0 && SelectedTargetID > 0)
 	{
-		ShowSoftBanner(3, TEXT("กรุณาเลือกผู้เล่นเป้าหมาย"), TEXT("คลิกผู้เล่นอื่นก่อนขอแลกเปลี่ยน"), 2.2f);
-		return FReply::Handled();
-	}
-	if (UGameInstance* GI = GetGameInstance())
-	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		if (UGameInstance* GI = GetGameInstance())
 		{
-			Net->SendTradeRequest(SelectedTargetID);
-			AppendChatLine(FString::Printf(TEXT("[Trade] ส่งคำขอแลกเปลี่ยนไปยัง %s (GaeaID=%d)"), *SelectedTargetName, SelectedTargetID), 6);
-			ShowSoftBanner(2, TEXT("ส่งคำขอแลกเปลี่ยนแล้ว"), SelectedTargetName, 2.4f);
+			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+			{
+				Net->SendTradeRequest(SelectedTargetID);
+				ActiveTradePartnerName = SelectedTargetName;
+				AppendChatLine(FString::Printf(TEXT("[Trade] ส่งคำขอแลกเปลี่ยนไปยัง %s (GaeaID=%d)"), *SelectedTargetName, SelectedTargetID), 6);
+				ShowSoftBanner(2, TEXT("ส่งคำขอแลกเปลี่ยนแล้ว"), SelectedTargetName, 2.4f);
+			}
 		}
 	}
+	else
+	{
+		ActiveTradePartnerName = TEXT("(รอเลือกผู้เล่นเป้าหมาย)");
+		ShowSoftBanner(3, TEXT("เปิดหน้าต่างแลกเปลี่ยน 2 ฝั่ง"), TEXT("คลิกผู้เล่นอื่นแล้วกด 'ขอแลกเปลี่ยน' เพื่อเริ่มส่งแพ็กเก็ต"), 2.4f);
+	}
+	ToggleTradeWindow(true);
 	return FReply::Handled();
 }
 
@@ -6660,11 +6787,13 @@ FReply ARanPlayerController::OnTradeAcceptClicked()
 			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 			{
 				Net->SendTradeAnswer(PendingTradeRequesterID, 0); // EMTRADE_OK = 0
+				ActiveTradePartnerName = FString::Printf(TEXT("ผู้เล่น #%d"), PendingTradeRequesterID);
 				AppendChatLine(FString::Printf(TEXT("[Trade] ตอบรับคำขอแลกเปลี่ยนจาก GaeaID=%d"), PendingTradeRequesterID), 6);
-				ShowSoftBanner(0, TEXT("ยอมรับการแลกเปลี่ยน"), TEXT("เริ่มการแลกเปลี่ยนกับผู้เล่นแล้ว"), 2.4f);
+				ShowSoftBanner(0, TEXT("ยอมรับการแลกเปลี่ยน"), TEXT("เปิดหน้าต่างแลกเปลี่ยน 2 ฝั่งแล้ว"), 2.4f);
 			}
 		}
 		PendingTradeRequesterID = 0;
+		ToggleTradeWindow(true);
 		RefreshUIState();
 	}
 	return FReply::Handled();
@@ -6699,6 +6828,7 @@ FReply ARanPlayerController::OnTradeCancelClicked()
 		}
 	}
 	PendingTradeRequesterID = 0;
+	bTradeWindowOpen = false;
 	RefreshUIState();
 	return FReply::Handled();
 }
@@ -6816,6 +6946,11 @@ FReply ARanPlayerController::OnCharTabClicked(int32 TabIdx)
 
 void ARanPlayerController::ToggleSocialWindow(int32 Mode)
 {
+	if (Mode == 2)
+	{
+		ToggleClubFullWindow();
+		return;
+	}
 	if (ActiveSocialMode == Mode)
 	{
 		ActiveSocialMode = 0;
@@ -7445,15 +7580,29 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 			}
 		}
 
-		// Real Skeletal Animation state switching (Walk / Idle) matched to each entity's RAN Skeleton!
-		if (USkeletalMeshComponent* Skel = E.SkelMesh.Get())
+		// Real Skeletal Animation state switching (Walk / Idle) — respect Death & active Attack/Skill animations!
+		if (E.ActionAnimTimer > 0.0f)
+		{
+			E.ActionAnimTimer = FMath::Max(0.0f, E.ActionAnimTimer - DeltaTime);
+		}
+		if (USkeletalMeshComponent* Skel = E.SkelMesh.Get(); Skel && !E.bIsDead && E.ActionAnimTimer <= 0.0f)
 		{
 			auto ResolveMatchedAnim = [&](bool bWantWalk) -> UAnimSequence*
 			{
 				if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
 				{
 					const FString Name = SM->GetName();
-					if (Name.StartsWith(TEXT("SKM_RanChar_")))
+					if (Name.StartsWith(TEXT("SKM_RanPlayer_Master")))
+					{
+						const FString ClipPath = bWantWalk
+							? TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Walk.SKM_RanPlayer_MasterSword_Walk")
+							: TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Idle.SKM_RanPlayer_MasterSword_Idle");
+						if (UAnimSequence* Matched = LoadObject<UAnimSequence>(nullptr, *ClipPath))
+						{
+							return Matched;
+						}
+					}
+					else if (Name.StartsWith(TEXT("SKM_RanChar_")))
 					{
 						const FString Suffix = bWantWalk ? TEXT("Anim_Walk") : TEXT("Anim_Idle");
 						const FString AnimPath = FString::Printf(

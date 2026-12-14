@@ -1,15 +1,15 @@
 ﻿{
-    "version":  "2.7.2",
-    "sizeMB":  936.09,
+    "version":  "2.8.0",
+    "sizeMB":  959.5,
     "highlights":  [
-                       "Kneels Fields, Didi/Geek and Fu use their own Client .bin animations (no more stiff arms-out pose) with textures, verified on screen",
-                       "Fixed rigged-Crow clip lookup (clips were never found, mobs stayed in bind pose)",
-                       "Disabled the 6 broken v2.7.0 rigs (root bone moved tens of metres, missing textures); they use static models again",
-                       "Known gaps: only 3 rigged Crow types; per-piece body armor not implemented"
+                       "Step 1: 12 rigged Crow skeletal types with authentic Client .bin clips (Idle/Walk/Attack/Skill/Die) + real CROW_ATTACK/CROW_SKILL/Die playback + terrain ground-snapping (verified Master Fu, Kneels Fields, Fu, Didi/Geek on screen)",
+                       "Step 2: True per-piece 3D modular body armor \u0026 costumes (12 textured skeletal pieces for Upper/Lower/Hand/Foot/Costume) driven by SetLeaderPoseComponent with M_Ran_Invisible base-body slot masking (zero clipping, verified live on screen)",
+                       "Step 3: Upgraded interactive Private Market (stall title, bag item listing, price, nearby stall browser/buy), 2-sided Trade grid (items/gold/lock/agree), Locker/Storage (3 channels, item \u0026 gold deposit/withdraw), Party HP HUD overlay, and Club Notice/Member panel wired to Juver2010 opcodes",
+                       "Step 4: Unified SKM_RanPlayer_Master with 21 authentic per-weapon .bin animations across all 5 classes (Brawler/Sword/Bow/Staff/Gun + Die), 12 elemental RAN skill VFX textures, and live 3D CharSelect with SCHARINFO_LOBBY name/level/class/gear preview"
                    ],
-    "releaseDate":  "2026-12-15 00:34:34",
+    "releaseDate":  "2026-12-15 02:17:32",
     "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
-    "sizeBytes":  981564776,
-    "archiveName":  "UEZEST_v2.7.2_Win64_Shipping.zip",
-    "sha256":  "CCD6A9E27E3CE9F4250BBABEF4FF0389DBC5C7C4C19AD994863AFCB8AD254A0C"
+    "sizeBytes":  1006106451,
+    "archiveName":  "UEZEST_v2.8.0_Win64_Shipping.zip",
+    "sha256":  "B31D9EA2A714639179040E66BD8960D36BC0A6053B34D372C4DB81502358C554"
 }

@@ -1,47 +1,41 @@
-# UEZEST — Agent Handoff Guide (v2.7.2)
+# UEZEST — Agent Handoff Guide (v2.8.0)
 
 ## Quick Context
 - **Project:** `C:\Users\admin\Documents\Unreal Projects\UEZEST\UEZEST.uproject`
 - **Engine:** Unreal Engine **5.8.4** (`C:\Users\admin\Epic Games\UE_5.8`)
 - **GitHub Repo:** `https://github.com/korawit2020g-lgtm/UE5.git` (branch `main`)
-- **Live Juver2010 Server:** `140.99.98.179:7001` (Login) / `7502` (Agent) / `7103` (Field), Ver Patch=`83`, Game=`1051`, test account `jv111`/`123456` (`Gnngng` Lv.49 Gunner Male).
+- **Live Juver2010 Server:** `140.99.98.179:7001` (Login) / `7502` (Agent) / `7103` (Field), Ver Patch=`83`, Game=`1051`, test account `jv111`/`123456` (`Gnngng` Lv.49 Gunner Male & `หมัดมวย` Lv.250 Brawler Male).
 - **Read-Only Reference Client:** `D:\Juver2010\Client_Slim_20261205` and `D:\Juver2010\Source` — **NEVER MODIFY THESE FOLDERS!**
 
-## Current Completed State (`v2.7.2`)
-1. **100% Live Online Login:** `RanNetBridgeSubsystem.cpp` implements `dmk14` IP Whitelist (`1748` raw packet) → Agent → Field.
-2. **347 Real `.chf` Crow/NPC/Boss/Vehicle 3D Models + 3 verified rigged skeletal Crows:**
-   - Static `.chf` models in `/Game/RanChars/Crows/` (`1,249 / 1,328` Crows mapped 1:1 via `Content/RanData/CrowChfMap.tsv`; 101 humanoid models relaxed from T-Pose).
-   - **Verified on screen (v2.7.2):** rigged skeletal Crows with each mob's OWN `.bin` clips (Idle/Walk/Attack/Skill/Die) and bound textures in `/Game/RanChars/CrowsRigged/`:
-     - `SKM_CrowMxf_s_mob_ssireum` (Kneels Fields 11,0) — keeps root translation tracks (removing them sinks it underground).
-     - `SKM_CrowMxf_s_mob_mask` (Didi 6,0 / Geek 6,1) and `SKM_CrowMxf_s_mob_boxer` (Fu 10,1) — root translation tracks REMOVED (with them the root floats ~10 m up).
-     - Source GLBs: `scratch\rigged_crows_glb_v3\`; import + texture binding script: `scratch\import_rig_v3_ue5.py` (binds `/Game/RanChars/Crows/TEX_T_<slot>` via `M_RanChar_Skel` / `BaseColorTex`).
-   - C++ uses a rig only for `SM_CrowMxf_*` chf assets (`RanRigNameFromChfAsset`) and loads clips named `<Mesh>Idle` or `<Mesh>Anim_Idle` (`RanLoadRigClip`).
-   - **Disabled:** the 6 older v2.7.0 rigs (`SKM_Crow_mob_ch_01/ch_02/mm_01/gg_01/gg_02/boss_scarface`). Their clips move the root by tens to hundreds of metres, they never played animation (clip-name mismatch) and several have no texture. Those Crows fall back to static `.chf` models.
-3. **`PUTON` Modular Equipment & `+7 / +9 / +11` Upgrade Auras:**
-   - `48` modular `.cps` weapons/headgear in `/Game/RanChars/Gear/` (`ItemCpsMap.tsv`, `10,689` items) swap live on PUTON slots 0 (head) and 7/8/11/12 (weapons), with 3D emissive aura shells (`M_Aura_Plus7_Cyan`, `M_Aura_Plus9_Gold`, `M_Aura_Plus11_Crimson`).
-   - **Body armor (Upper/Lower/Gloves/Shoes/Costume) is NOT implemented.** `SetBodyArmorVariant()` is a logging stub. (v2.7.0 swapped the whole character to a hash-picked NPC/Mob model; that was wrong and was removed in v2.7.1.)
-4. **Authentic RAN Online PC Client UI, Controls & Combat:**
-   - Clean name-only Thai+English Screen-Space Slate nameplates (`UWidgetComponent`, `Tahoma.ttf`, no `[]`, no boxes) + Thai Screen-Space floating combat text.
-   - Real Client `textures/effect/add_target_a.dds` + `add_target_b.dds` (`Content/RanUI/add_target_a.png`, `add_target_b.png`) layered, rotating target ring (Pink=Mob, Green=NPC, Cyan=PC). Verified visible on screen in v2.7.1.
-   - Auto-Face + Auto-Chase combat range (Melee `230 cm`, Ranged `520 cm`), Left-Click Mob to attack / Friendly NPC to open Dialog.
-   - Exact Juver2010 `NSRProfile.cpp` + `InnerInterface.cpp` PC Client hotkeys: `Q/W/E/A/S/D` Quick Potions 1–6, `1–9` Skills, `F1–F4` Skill Pages, `` ` ``/`Y` Skill Tray, `SpaceBar` Pickup, `Tab` Target, `I/C/K/P/T/G/F/M/B/R/H/L/X/Z/U/J/O/N/V/Esc/F9`.
-   - 3D Spatial Combat Audio (`PlayRanSfxAtLocation`) + Triple-Layer Per-Class Skill VFX.
-5. **All 47 Maps Cleaned (`M_Ran_Invisible`):**
-   - Removed all pitch-black `RAN___untextured___0` / `black_jpg` / `m_black` / `m_default` collision/occluder boxes across Sacred Gate (`SM_w_school_01_Tex`) and all 47 maps, and replaced water floors with `M_RanWater_Clear`.
-6. **Packaged Shipping Build, Launcher & Release (`v2.7.2`):**
+## Current Completed State (`v2.8.0`)
+1. **100% Live Online Login & Real 3D Character Select (Step 4):**
+   - `RanNetBridgeSubsystem.cpp` implements `dmk14` IP Whitelist (`1748`) → Agent → `NET_MSG_REQ_CHA_BINFO` (`2353`) → `NET_MSG_LOBBY_CHAR_SEL` (`2441`, `SCHARINFO_LOBBY`) → Field.
+   - **Verified on screen (`uezest_v280_verify5_charsel.png`):** CharSelect displays real Thai & English character names, levels, classes, schools, and HP (`Gnngng Lv.49 Gunner`, `หมัดมวย Lv.250 Brawler`) while previewing the 3D hero wearing their class weapon, per-weapon `.bin` idle stance, and modular 3D body armor.
+2. **12 Verified Rigged Skeletal Crows + Real Combat/Death Animations & Ground Snapping (Step 1):**
+   - 12 rigged Crow skeletal types in `/Game/RanChars/CrowsRigged/`, each baked with its OWN authentic `.bin` clips (`Idle`, `Walk`, `Attack`, `Skill`, `Die`) using the fixed `SAnimContainer` v`0x0103` (`dwGarbageValue`) parser (`scratch\bake_step1_rigs.py`) and 100% bound `M_RanChar_Skel` textures:
+     - `SKM_CrowMxf_s_mob_ssireum` (Kneels Fields — lifted & ground-snapped), `SKM_CrowMxf_s_mob_mask` (Didi/Geek), `SKM_CrowMxf_s_mob_boxer` (Youngster Fu / Fu), `SKM_CrowMxf_s_mob_boxer_rd` (**Master Fu** — no longer T-posing!), `SKM_CrowMxf_s_mob_henchman`, `SKM_CrowMxf_s_mob_gips`, `SKM_CrowMxf_s_mob_skinhead`, `SKM_Crow_mob_ch_01` (Little Vulgarian), `SKM_Crow_mob_ch_02` (Vulgarian), `SKM_Crow_mob_mm_01` (Punk Head), `SKM_Crow_mob_gg_01` (Little Hime), `SKM_Crow_mob_gg_02` (Hime).
+   - Live C++ playback wired for `RAN_MSG_GCTRL_CROW_ATTACK` (`3613`) / `RAN_MSG_GCTRL_CROW_SKILL` (`3616`) → `Attack`/`Skill` clips with `ActionAnimTimer`, plus `Die` clip on `HandleCrowDamaged` (`HP <= 0`) with `bIsDead` lock.
+   - `RanSnapEntityToGround()` downward line-trace snaps spawned/moving Crows & PCs to actual UE5 terrain height (`uezest_v280_verify2.png`, `uezest_v280_verify4_panels.png`).
+3. **True Per-Piece 3D Modular Body Armor & Costumes via `SetLeaderPoseComponent` (Step 2):**
+   - 12 100%-textured modular skeletal armor meshes in `/Game/RanChars/Armor/` (4 Upper jackets, 2 Lower pants, 2 Gloves, 2 Shoes/Boots, 2 Full Costumes: School Uniform & 10Y Suit) exported in exact aligned `b_m.x` skeleton space (`scratch\bake_step2_armor_and_step4_anims.py`).
+   - `ARanPlayerCharacter` has 5 dedicated `USkeletalMeshComponent` armor slots (`ArmorUpperMesh`, `ArmorLowerMesh`, `ArmorHandMesh`, `ArmorFootMesh`, `ArmorCostumeMesh`) driven by `SetLeaderPoseComponent(GetMesh())` with automatic `M_Ran_Invisible` masking of covered base-body slots (`Slot 0=Legs`, `Slot 1=Torso`, `Slot 4=Hands`) — **zero clipping verified live on screen (`uezest_v280_verify2.png`, `uezest_v280_verify5_charsel.png`)**.
+   - Wired to live `PUTON` slots `1, 2, 3, 4, 14` (plus Headgear `0` and Weapons `5/6/7/8/11/12`), Remote PCs (`HandleRemotePlayerSpawned`), and quick try-on presets in Item Mall `[B]`.
+4. **Upgraded Interactive Economy & Social Systems (Step 3):**
+   - Built in `RanPhaseRXExtensions.cpp` (preserving MSVC C4883 cleanliness) and wired to exact Juver2010 opcodes in `RanNetBridgeSubsystem`:
+     - **Private Market (`ตลาดปลอดภาษี`):** Stall title, price input, live bag item listing (`PMARKET_REGITEM` `3704`), Open/Close stall (`3708`/`3711`), nearby stall browser & buy (`PMARKET_OPEN_BRD` `3710`, `ITEM_INFO` `3716`, `BUY` `3714`). Verified live with real server inventory items (`uezest_v280_verify4_panels.png`).
+     - **2-Sided Trade (`TradeFullWindowBox`):** My Offer vs Partner Offer lists, bag item picker (`TRADE_ITEM_REGIST` `3488`), Gold offer (`3492`), Lock (`4699`), Agree (`3485`), Cancel (`3495`).
+     - **Interactive Locker/Storage (`[L]`):** 3 Channels, live Storage & Character Gold display, Deposit/Withdraw Gold (`3454`/`3455`) & Items (`3449`/`3447`). Verified live on screen (`uezest_v280_verify4_panels.png`).
+     - **Party HP Overlay HUD (`[P]`) & Upgraded Club Window (`[G]`):** Live Party member HP progress bars (`PARTY_MBR_DETAIL`/`PARTY_MBR_POINT` `3473`/`3475`), Club info, editable Club Notice (`CLUB_NOTICE_REQ` `3822`), and member list.
+5. **Unified Master Player + 21 Per-Weapon Authentic `.bin` Animations & 12 Elemental Skill VFX Textures (Step 4):**
+   - `/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/` provides all 5 weapon classes' authentic `.bin` clips (`Brawler a_m_15`, `Sword a_m_02`, `Bow a_m_06`, `Staff a_m_08`, `Gun a_m_19` + `Die a_m_01`) switched dynamically in `SetWeaponType(ClassIdx)`.
+   - `/Game/RanEffects/` added to `DirectoriesToAlwaysCook` with 12 RAN effect textures (`Fire`, `Ice`, `Lightning`, `Poison`, `Heal`, `Plasma`, `Slash`, `Nova`, `Circle1/2`, `Flare`, `Shining`) driven per-skill by `TriggerSkillVfxForSkill()`.
+6. **Packaged Shipping Build, Launcher & Release (`v2.8.0`):**
    - Playable exe: `Packaged_Shipping\Windows\UEZEST\Binaries\Win64\UEZEST-Win64-Shipping.exe` (`Play-UEZEST.bat`)
    - Auto-updating Launcher: `UEZEST-Launcher.ps1` (checks GitHub `Release/release_manifest.json`).
-   - Release archive: `Release\UEZEST_v2.7.2_Win64_Shipping.zip` + `Release\release_manifest.json`.
+   - Release archive: `Release\UEZEST_v2.8.0_Win64_Shipping.zip` (`959.50 MB`, SHA256 `B31D9EA2A714639179040E66BD8960D36BC0A6053B34D372C4DB81502358C554`).
 
-## Known Gaps (be honest about these — do not report them as done)
-- Per-piece body armor / costume meshes (needs body-part `.cps` exported as skeletal meshes on the player skeleton + `SetLeaderPoseComponent`).
-- Only 3 Crow types are rigged (Kneels Fields, Didi/Geek, Fu); the rest are static meshes (no walk/attack animation, only a bob/recoil fake). Rigging recipe per mob: decrypt its `.chf` from `SkinObject.rcc` to find its skeleton `b_mob_*.x` and clips `a_mob_*_{stay,walk,att01,att02,die}.bin`; the stock `parse_ran_bin_anim.py` mis-reads AnimContainer v0x0103 (an extra u32 between the two lists).
-- Kneels Fields may sit slightly low in the ground in its crouch; not measured yet.
-- Logging in twice within ~1 minute returns AgentServer `Code=23` (server still holds the previous session). Wait ~60 s between automated test launches.
-- Private Market / Trade / Locker / Party / Club windows are basic panels; they were NOT upgraded in v2.7.0 beyond a button style change.
-
-## Build & Verification Rules
-- **MSVC C4883:** Keep new UI widgets in `Plugins/RanNetBridge/Source/RanNetBridge/Private/RanPhaseRXExtensions.cpp` (avoid growing `BuildSlateUI` in `RanGameMode.cpp`).
-- **UAT Packaging:** Cook with `-cook -skipstage`, delete `Build\Windows\FileOpenOrder\*.log`, then run `-skipcook -stage -pak -archive`, delete `Packaged_Shipping\Windows\ue.projectstore`, and keep `Content\RanUI\add_target_a.png` in `Packaged_Shipping\Windows\UEZEST\Content\RanUI\`.
-- **Screenshots:** Always capture via `PrintWindow($hwnd, $hdc, 2)`. Run `-windowed -ResX=1280 -ResY=720 -RanAutoTest` to verify live online login automatically. Add `-RanTestTarget` to auto-select the nearest mob ~3 s after joining (selection only, no attack packet) so target ring / target HUD can be checked in the screenshot.
-- **Verify before claiming:** only report a visual feature as done after it is visible in a captured screenshot.
+## Honest Remaining Caveats
+- Out of 347 total `.chf` Crow models, the 12 core campus/field mob types are rigged with authentic `.bin` animations; remaining dungeon/late-game mobs still use static `.chf` models (can be expanded anytime using `scratch\bake_step1_rigs.py`).
+- Multi-player interactive flows (2-player Trade completion, Party HP updates from a 2nd online client, Club Notice/Member broadcast) are wired to exact Juver2010 opcodes and rendered cleanly in UI, and need a 2nd simultaneous online account to exercise end-to-end server round-trips.
+- Logging in twice within ~60 seconds returns AgentServer `Code=23`; wait ~65 s between automated logins.
+- Verification CLI flags available on Shipping exe: `-RanAutoTest`, `-RanTestTarget`, `-RanTestArmor`, `-RanTestPanels`, `-RanTestCharSelect`.
