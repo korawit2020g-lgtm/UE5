@@ -1,0 +1,18 @@
+﻿{
+    "version":  "2.4.0",
+    "sizeMB":  935.54,
+    "highlights":  [
+                       "Crisp Screen-Space Thai+English Slate Nameplates (zero [][] missing Thai glyphs)",
+                       "Accurate [MOB] / [NPC] / [BOSS] classification (Little Vulgarian fixed to [MOB])",
+                       "Removed placeholder yellow overhead cubes",
+                       "101 Humanoid .chf Models converted from T-Pose to relaxed natural standing pose",
+                       "Golden emissive Phoenix Wings + properly scaled Astral Bike (0.72x)",
+                       "Non-overlapping Target HP Bar below Tyranny War bar",
+                       "Fixed black pond/water materials on Sacred Gate map (M_RanWater_Clear)"
+                   ],
+    "releaseDate":  "2026-12-14 19:09:22",
+    "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
+    "sizeBytes":  980981662,
+    "archiveName":  "UEZEST_v2.4.0_Win64_Shipping.zip",
+    "sha256":  "533EFE0CE5A322E0A055FB66A8E9FC96F8ABD4FE91EC7E48C49A9F6A461F9873"
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<INTERFACE>
+	<!-- When creating a new UI, it is changed so that it can be created by adding a new file. -->
+	<!-- <UIXML>uitest.xml</UIXML> -->
+	
+  <UIXML>uiitemshop_live.xml</UIXML>
+  <UIXML>uifeature_shortcuts.xml</UIXML>
+</INTERFACE>

@@ -1,0 +1,1223 @@
+0,0	Little Vulgarian
+0,1	Vulgarian
+0,2	Flame Halogen
+0,3	Shadow Crow
+0,4	BigRose
+0,5	Flame Halogen
+0,6	Dark Swordsman
+0,7	Dark Swordsman Jr.
+0,8	Flame Halogen
+0,9	Ethereal Fist
+0,10	Alien Archer
+0,11	Jupiter
+0,12	Ninja Knife
+0,13	กองขยะ
+0,14	Lunar Bunny
+0,15	Lunar Bunny
+0,16	Lunar Bunny
+0,17	Lunar Bunny
+0,18	Lunar Bunny
+0,19	Lunar Bunny
+0,20	Lunar Bunny
+0,21	Lunar Bunny
+0,22	Vulgar Leader
+0,23	ช็อคโก้ Boss event
+0,24	นักมวย
+0,25	นักมวยรุ่นพี่
+0,26	นักมวยรุ่นเก๋า
+0,27	หัวหน้านักมวย
+0,29	เทพแห่งโชคลาภ
+0,30	เทพแห่งโชคลาภ
+0,31	เทพแห่งโชคลาภ
+1,0	Punk Head
+1,1	Black Punk Head
+1,2	Broom's Head
+1,3	Broom's Head Master
+2,0	Little Hime
+2,1	Hime
+2,2	Hime Leader
+3,0	Ardee Boy
+3,1	Aluminium Ops Member
+3,2	Police Ops Member
+3,3	Bet Ops Member
+3,4	Knife Ops Member
+3,5	Pipe Ops Member
+4,0	Gibbs
+4,1	Batboy Ardee
+4,2	Gibbs Leader
+5,0	Bald Head
+5,1	Uncle Bald Head
+5,2	Bald Head Master
+6,0	Didi
+6,1	Geek
+6,2	Uncle Potato
+6,3	Aluminium Mask
+6,4	Bet Mask
+6,6	Police Baton Mask
+6,7	Red Mask
+7,0	Swordie Ardee
+7,1	Blood Drinker
+7,2	Blood Hunter
+7,3	Blood Bat
+7,4	Blood Pipe
+7,5	Blood Stick
+7,6	Blood Belt
+7,7	Blood Robber
+8,0	Sacred Gate Area NPC
+8,1	พนักงานคุมล็อกเกอร์
+8,2	ยาม ร.ป.ภ. หน้า Sacred Gate
+8,3	พนักงานขาย Echo Mart
+8,4	นางพยาบาล (Sacred Gate Ring)
+8,5	Shindobu 8
+8,6	Shindobu 1
+8,7	Shindobu 5
+8,8	หัวหน้าช่างก่อสร้าง (SG)
+8,9	คนขับรถโดยสารประจำทาง (SG)
+8,10	ป้ายรถเมล์
+8,11	พนักงานสืบสวนคดีพิเศษ
+8,12	ตำรวจ (SG)
+8,13	พนักงานทำความสะอาด (SG)
+8,14	นางพยาบาล (SG)
+8,15	ป้ายรถเมล์ (สถาบัน Sacred Gate)
+8,16	ทางลัดไป Trading Hole
+8,17	ทางเข้าอุโมงค์
+8,18	ช่างผม (Sacred Gate)
+8,19	ต้นคริสมาส
+8,20	ต้นคริสมาส
+8,21	ไม้ฝึกฝน
+8,25	ไม้ฝึกฝน
+8,28	น้องเมย์
+9,0	NPC สถาบัน Sacred Gate
+9,1	ผู้ฝึกสอนสายธนู
+9,2	ผู้ฝึกสอนสายเวทย์
+9,3	ผู้ฝึกสอนสายดาบ
+9,4	ผู้ฝึกสอนสายหมัด
+9,5	นางพยาบาล
+9,6	ครูฝ่ายเทคนิค (Sacred Gate)
+9,7	ครูฟิสิกส์ (Sacred Gate)
+9,8	ผู้อำนวยการโรงเรียน Sacred Gate
+9,9	ห้องข้อมูล เกรด 1
+9,10	ห้องเรียนวิทยาศาสตร์เบื้องต้น
+9,11	หอคอย Sacred Gate
+9,12	อาคารเรียน 1
+9,13	อาคารเรียน 2
+9,14	อาคารเรียน 3
+9,15	ห้องเรียนประวัติศาสตร์
+9,16	ลานเจดีย์ทราย
+9,17	หอนาฬิกา
+9,18	Left Dragon Park
+9,19	Right Dragon Park
+9,20	หอพัก
+9,21	ทางออกหลังโรงเรียน
+9,22	ห้องสมุด
+9,23	ห้องสังคม
+9,24	Dragon Head Pavilion
+9,25	Dragon Head Door 2
+9,26	สวนหย่อม
+9,27	ห้องวิทยาศาสตร์
+9,28	ศูนย์กีฬาในร่ม
+9,29	สนามกีฬา
+9,30	ลานบาสเก็ตบอล
+9,31	Dragon Head Door 1
+9,32	ตู้สื่อสารบริเวณทางเข้าสถาบัน
+9,33	ห้องเรียนสายหมัด
+9,34	ห้องเรียนสายดาบ
+9,35	ห้องเรียนสายธนู
+9,36	ห้องเรียนสายเวทย์
+9,37	ร้าน Echo Mart
+9,38	ห้องพยาบาล
+9,39	ห้องล็อกเกอร์
+9,40	ห้องผู้อำนวยการ
+9,41	ห้องเรียนวิทยาศาสตร์เบื้องต้น
+9,42	ห้องข้อมูล
+9,43	ตู้สื่อสารบริเวณอาคารชั้น 1
+9,44	เด็กฝึกงาน
+9,45	คนคุมล็อกเกอร์หลังโรงเรียน (SG)
+9,46	ยามที่ลานประลอง
+9,47	ครูฝึกที่ลานประลอง
+9,48	ศูนย์การศึกษา
+9,49	รถจิ๋ว
+9,50	ล็อกเกอร์สาธารณะ
+9,51	รถไปสถาบัน Sacred Gate
+9,52	รถไปสถาบัน Mystic Peak
+9,53	รถไปสถาบัน Phoenix
+9,54	Mainframe Computer
+9,55	คลังเก็บสมบัติ
+9,56	นางพยาบาล
+9,57	พนักงานขายของ
+9,58	Locker Custodian
+9,61	PrisonTestZone Buggy
+9,62	Prison Buggy
+9,64	Miller Smith
+9,65	Plunderer
+9,66	Rental Buff
+9,67	Guild Perks (Npc)
+9,68	Streamer Perks (Npc)
+9,69	Sync Master (Gold Burner)
+9,70	แลกเหรียญ PVP
+9,71	( Free Items )
+9,72	Codex Grinder
+9,73	ตู้ Games
+9,74	Shibuya Exchanger (NPC)
+9,75	Promotion
+9,76	ร้านของขวัญ
+9,77	กาชาเงิน M
+9,78	รีเทริน เอฟเฟค & ผ้าคลุม
+9,79	สุ่มหินพระจันทร์
+9,80	NPC เควสแต้มสกิว
+9,81	แลกหิน Light Lunar
+9,82	รีเทริน อาวุธ
+9,83	แลกหิน Dark Lunar
+9,84	บัตรเปลี่ยนสถาบัน
+9,85	แลกเปลี่ยนแร่
+9,86	ผู้ฝึกสอนสายวิทยาศาสตร์
+9,87	ตัวอย่างไอเทมประมูล
+9,88	ร้านประดับไฟฟ้า
+9,89	แลกอาวุธวิญญาณ
+9,90	บัตรแมพกิจกรรม
+10,0	Youngster Fu
+10,1	Fu
+10,2	Master Fu
+11,0	Kneels Fields
+12,0	Drunkard
+13,0	สถาบัน Tiger Command
+13,1	Shadow Crow
+13,2	Tomb Raider
+13,3	Mummy
+13,4	Unknown Corpse
+13,5	Smallpox
+13,6	Poison Ivy
+13,7	Death Flame
+13,8	Janitor
+13,9	Spiritual Boy
+13,10	Wicked Girl
+13,11	Mad Teacher
+13,12	Demented Nurse
+13,13	Boney
+13,14	Vampire(M)
+13,15	Vampire(F)
+13,16	Head Nurse
+13,17	Haunted Boy
+13,18	Haunted Girl
+13,19	Ali
+13,20	Wild Rat
+13,21	Serial Killer
+13,22	Prison Guard
+13,23	Chain Keeper
+13,24	IronMan 28
+13,25	3F-5
+13,26	Chopstick Hands
+13,27	Hell Hound
+13,28	Fiery Ali
+13,29	Trapper Plant
+13,30	Vengeful Spirit
+13,31	หมูกลายพันธุ์หน้าเขียว
+13,32	มัมมี่จอมโหด
+13,33	ศพไร้ชื่อจอมโหด
+13,34	ไอ้ตะเกียบจอมโหด
+13,35	หมาทดลองจอมโหด
+13,36	ชายง่อย
+13,37	หญิงง่อย
+13,38	นักฆ่ายาพิเศษ
+13,39	คนล่องหน
+13,40	ปีศาจมีดไฟฟ้า
+13,41	ประธานนักเรียน Tiger
+14,0	NPC สถาบัน Tiger Command
+14,1	ผ.อ. โรงเรียน Tiger Command
+14,2	ครูฝ่ายเทคนิค (Tiger Command)
+14,3	ภารโรง
+14,4	วิญญาณ
+14,5	ผู้หลบซ่อน
+14,6	นางพยาบาล
+14,7	ลิฟท์
+15,0	TempStorage
+15,1	HazardWrestlerJr
+15,2	HazardWrestler
+15,3	HazardRat
+15,4	HazardRatJr
+15,5	ShadowBoxer
+15,6	ShadowBoxerJr
+15,7	Flame Halogen
+15,9	MachineSaw
+15,10	Lightning Rod
+16,0	Cordy
+16,1	Freezing Halogen
+16,2	Little Werewolf
+16,3	Clown
+16,4	Bomber Clown
+16,5	Jackson
+16,6	Sacred Gate Defender
+16,7	Flame Halogen
+16,8	Vengeful Girl
+16,9	Freezing Gas
+16,10	Restoration Gas
+16,11	Corrupted Hound
+16,12	Guard Captain
+16,13	Joker
+16,14	Jackson Leader
+17,0	Miner Fatty
+17,1	Fatty Supervisor
+17,2	Constructor Worker
+17,3	Cement Worker
+18,0	Clown
+19,0	Fancer
+19,1	Double Fancer
+19,2	Fancer Leader
+20,0	Pi Pito
+21,0	Dargen Man
+22,0	Welder
+22,1	Welding Master
+23,0	Sanitor
+23,1	Sanitor Master
+24,0	Blood Hunger
+25,0	Barba
+26,0	Car Engineer
+27,0	Fiery Chef
+27,1	Furious Chef
+28,0	Aunty
+28,1	Obasan
+29,0	Chicken
+29,1	Stray Dog
+30,0	Marionette
+31,0	Hell Scissors
+32,0	Mystic Peak Campus NPC
+32,1	ผู้ฝึกสอนสายหมัด
+32,2	ผู้ฝึกสอนสายดาบ
+32,3	ผู้ฝึกสอนสายธนู
+32,4	ผู้ฝึกสอนสายเวทย์
+32,5	นางพยาบาล
+32,6	ครูฝ่ายเทคนิค (Mystic Peak)
+32,7	ครูฟิสิกส์ (Mystic Peak)
+32,8	ผู้อำนวยการโรงเรียน Mystic Peak
+32,9	ห้องข้อมูลเกรด 1
+32,10	ห้องเรียนวิทยาศาสตร์เบื้องต้น
+32,11	สี่แยก Mystic Peak
+32,12	อาคารเรียน 1
+32,13	อาคารเรียน 2
+32,14	ถนน Mystic Peak
+32,15	เวทีกลางแจ้ง
+32,16	ห้องสมุด
+32,17	ห้องศิลปะ
+32,18	ทางออกหลังโรงเรียน
+32,19	สนามกีฬา
+32,20	ลานบาสเก็ตบอล
+32,21	Mystic Peak Hall
+32,22	ห้องเรียน 1
+32,23	ห้องเรียน 2
+32,24	ลานกีฬาในร่ม
+32,25	หอพัก
+32,26	Mystic Peak Left
+32,27	Mystic Peak Right
+32,28	Triumphant Road
+32,29	ตู้สื่อสารบริเวณทางเข้าสถาบัน
+32,30	ห้องเรียนวิทยาศาสตร์เบื้องต้น
+32,31	ห้องข้อมูล
+32,32	ตู้สื่อสารบริเวณอาคารชั้น 1
+32,33	คนคุมล็อกเกอร์หลังโรงเรียน (MP)
+32,34	ผู้ฝึกสอนสายวิทยาศาสตร์
+33,0	Mystic Peak Area NPC
+33,1	พนักงานขาย Echo Mart
+33,2	พนักงานดูแลล็อกเกอร์
+33,3	ยาม ร.ป.ภ. หน้า Mystic Peak
+33,4	นางพยาบาล (MP)
+33,5	คนขับรถประจำทาง (MP)
+33,6	พนักงานทำความสะอาด (MP)
+33,7	ตู้ให้ข้อมูลรถโดยสาร
+33,8	Large-Scale Trading Hall 1
+33,9	ตำรวจ (MP)
+33,10	หัวหน้าช่างก่อสร้าง (MP)
+33,11	ตู้ให้ข้อมูลรถโดยสาร (Mystic Peak)
+34,0	Phoenix Campus NPC
+34,1	ผู้ฝึกสอนสายหมัด
+34,2	ผู้ฝึกสอนสายดาบ
+34,3	ผู้ฝึกสอนสายธนู
+34,4	ผู้ฝึกสอนสายเวทย์
+34,5	นางพยาบาล
+34,6	ครูฝ่ายเทคนิค (Phoenix)
+34,7	ครูฟิสิกส์ (Phoenix)
+34,8	ผู้อำนวยการโรงเรียน Phoenix
+34,9	ห้องข้อมูลเกรด 1
+34,10	ห้องเรียนวิทยาศาสตร์เบื้องต้น
+34,11	สี่แยก Phoenix
+34,12	อาคารเรียน 1
+34,13	อาคารเรียน 2
+34,14	Phoenix Left Bridge
+34,15	ศูนย์กีฬา 2
+34,16	สวนสาธารณะ
+34,17	ห้องวิทยาศาสตร์
+34,18	โรงซ่อม
+34,19	ลานกีฬาในร่ม
+34,20	หอพัก
+34,21	Phoenix Right Bridge
+34,22	ทางออกหลังโรงเรียน
+34,23	สวนเจดีย์ปีกซ้าย
+34,24	สวนเจดีย์ปีกขวา
+34,25	ห้องทดลอง
+34,26	ห้องฝึกสอน
+34,27	สนามกีฬา
+34,28	ลานบาสเก็ตบอล
+34,29	ห้องเรียน 1
+34,30	ห้องเรียน 2
+34,31	ห้องพัสดุ
+34,32	ห้องสมุด
+34,33	ตู้สื่อสารบริเวณทางเข้าสถาบัน
+34,34	ห้องใต้หลังคา
+34,35	ศูนย์การศึกษา
+34,36	ห้องวิทยาศตร์เบื้องต้น
+34,37	ห้องข้อมูล
+34,38	ตู้สื่อสารบริเวณอาคารชั้น 1
+34,39	คนคุมล็อกเกอร์หลังโรงเรียน (Pnx)
+34,40	ผู้ฝึกสอนสายวิทยาศาสตร์
+35,0	Phoenix Area NPC
+35,1	พนักงานขาย Echo Mart
+35,2	พนักงานดูแลล็อกเกอร์
+35,3	ยาม ร.ป.ภ. หน้า Phoenix
+35,4	นางพยาบาล (Pnx)
+35,5	คนขับรถประจำทาง (Pnx)
+35,6	พนักงานทำความสะอาด (Pnx)
+35,7	ตู้ให้ข้อมูลรถโดยสาร
+35,8	1st Timber Zone
+35,9	ตำรวจ (Pnx)
+35,10	หัวหน้าช่างก่อสร้าง (Pnx)
+35,11	ตู้ให้ข้อมูลรถโดยสาร (Phoenix)
+36,0	1Area Mob
+36,1	Cripple Boy
+36,2	Cripple Guy
+36,3	Skating Boy
+36,4	G Milk
+36,5	Skating Master
+36,6	Loose Halogen
+36,7	Hodel
+36,8	Freezing Clown
+36,9	คุณป้าไฟแรงสูง
+36,10	Wrestler
+36,11	Golf Player
+36,12	Golf Bomber
+36,13	Hunk Baldie
+36,14	Wrestling Master
+36,15	Wrestling Master
+36,16	Violent Baldie
+36,17	Niboo
+37,0	NPC ในเขตที่ 1
+37,1	ตำรวจหน้าสถานีตำรวจ
+37,2	ตัวแทนสายหมัด
+37,3	ตัวแทนสายดาบ
+37,4	ตัวแทนสายธนู
+37,5	ตัวแทนสายเวทย์
+37,6	AngBeeLan
+37,7	คนขายฮ็อตด็อก
+37,8	พนักงานทำความสะอาด (Trading)
+37,9	นางพยาบาล (Trading Hole)
+37,10	ผู้เชียวชาญด้านภาพ
+37,11	พนักงานขายไอศกรีม
+37,12	อาจารย์เฉิน
+38,0	Monster ในเขตที่ 2
+38,1	คนตกปลา
+38,2	ยามโกดัง
+38,3	ช่างเชื่อม
+38,4	Vicious Sailor
+38,5	Bandit
+38,6	Violent Baldie
+38,7	Violent Girl
+38,8	นินจาหนุ่ม
+38,9	กระต่ายสาว
+38,10	นินจาสาว
+38,11	SteelHead
+38,12	Ice Tyrant
+38,13	Death Reaper
+38,14	Saint Gambler
+39,0	NPC ในเขตพื้นที่ 2
+39,1	ตำรวจ 1
+39,2	ชายแก่ที่น่าสงสัย
+39,3	พนักงานดูแลโกดัง
+39,4	คนขับรถบรรทุก
+39,5	ตำรวจ 2
+39,6	ยามเฝ้าประตู
+39,7	ตู้รับรองการเข้าออก
+39,8	ห้องแช่แข็ง หน้าอาคารบำบัดน้ำเสีย
+40,0	Monster ในพื้นที่ 3
+40,1	ไอ้จอบขุด
+40,2	สาวธนูนักฆ่า
+40,3	โจรเสื้อแดง
+40,4	Mad Wolf
+40,5	กุลีขี้โมโห
+40,6	โจรเสื้อดํา
+40,7	โจร Robot
+40,8	Big Man (นักโทษ)
+40,9	พัศดี
+40,10	ไอ้ค้อนใหญ่ (นักโทษ)
+40,11	Stone Man (นักโทษ)
+40,12	Rock Boy
+40,13	HipHop Girl
+40,14	นักฆ่าดาบคู่
+40,15	นักฆ่าปืนคู่
+40,16	Spicy Girl
+40,17	นักวางเพลิง
+40,18	โจ๋เด็กแนว
+40,19	ตุ๊กตาปีศาจคอยาว
+40,20	ปีศาจดิน
+40,21	ปีศาจพิษ
+40,22	ปีศาจแสง
+40,23	ปีศาจไฟ
+40,24	ปีศาจนํ้าแข็ง
+40,25	เทพหมัดพลังคลื่น
+40,26	หมอผีสาวสวย
+40,27	ปีศาจไม้กางเขน
+40,28	เศรษฐีพลังฟ้าแลบ
+40,29	นักโทษแหกคุก
+40,30	Ardor
+40,31	Young Time Master
+41,0	NPC ในพื้นที่ 3
+41,1	ชายไม่ทราบชื่อ
+41,2	เพื่อนตำรวจ
+41,3	ผู้ต้องสงสัย
+41,4	ตำรวจหน้าคุก
+41,5	นางพยาบาลเขตวินาศภัย
+41,6	เจ้าของร้านอาวุธ
+41,7	คนชราที่เขตธรณีพิบัติ
+41,8	ลูกไฟ
+41,9	ศพตํารวจ[A]
+41,10	ศพตํารวจ[B]
+41,11	ตำรวจเขตธรณีพิบัติ
+41,12	Potential Master
+42,0	4Area Mob
+42,1	ผีเสื้อกลายพันธุ์ N0720
+42,2	ผีเสื้อกลายพันธุ์ G0128
+42,3	ตะขาบกลายพันธุ์ N0112
+42,4	ผีเสื้อกลายพันธุ์ N0720
+42,5	Robot Monster No.1
+42,6	Robot Monster No.2
+42,7	มือระเบิด
+42,8	คนงานขุดแร่
+42,9	เพชรฆาตขวานไฟ
+42,10	มนุษย์ทดลอง
+42,11	ผีเสื้อกลายพันธุ์ R513
+42,12	ตะขาบกลายพันธุ์ S0604
+43,0	4Area NPC
+44,0	5Area Mob
+44,1	Loyd ไอ้ปืนกล
+44,2	Scott ไอ้ปืนกล
+44,3	Bill นักมีด
+44,4	ELL นักมีด
+44,5	Mar นักมายา
+44,6	Monica นักมายา
+44,7	ไอ้ปืนใหญ่หน้าขาว
+44,8	ไอ้ปืนใหญ่หน้าเขียว
+44,9	Big Bill นักมีด
+44,10	Big ELL นักมีด
+44,11	Black Nife
+44,12	Red Knife
+44,13	มนุษย์นิวเคลียร์
+44,14	นักวิทยาศาสตร์ก๊าซพิษ
+44,15	ปรามาจารย์สาวนักเวทย์
+44,16	ปืนกล
+44,17	กับดักล่องหน
+44,18	สาวน้อยนักฆ่า
+44,19	นักฆ่ามือโลหิต
+44,20	ซอมบี้
+44,21	ซอมบี้พิษ
+44,22	มนุษย์แมงมุม
+44,23	มนุษย์แมงมุมพิษ
+44,24	ร้อดไวเรอร์ 2 หัว
+44,25	ร้อดไวเรอร์ไฟ 2 หัว
+44,26	จอมลังกาขามีดโกน
+44,27	ซอมบี้อ้วน
+44,28	ครูฝึกหมา
+44,29	ซอมบี้ยักษ์
+44,30	ยอดมนษย์ปืนกล
+44,31	สาวใหญ่นักฆ่า
+44,32	เลขานักสู้
+44,33	จอมโจรมือโลหิต
+44,34	ปรมาจารย์ตาบอด
+44,35	ราฟาเอล
+45,0	5Area NPC
+45,1	จีเอ็มฝึกงาน
+45,2	คอมสำหรับหาข้อมูล
+45,3	ตู้สื่อสาร (ชั้น 1)
+45,4	ตู้สื่อสาร (ชั้น 30)
+45,5	ตู้สื่อสาร (ชั้น 50)
+45,6	ตู้สื่อสาร (ลงชั้นใต้ดิน)
+45,7	นายแบบ
+45,8	นักหมัด
+45,9	นักธนู
+45,10	ปรมาจารย์แห่งลม
+45,11	นักเวทย์
+45,12	น้ำพุ
+45,13	เรียวคุง
+45,14	มาซาโตะ
+45,15	ร้านค้าสัตว์เลี้ยง
+45,16	มาซาโกะ
+45,17	มาซาโกะ
+45,18	ครูน้อย
+46,0	ม่อนแดนเทพ
+46,1	นักรักบี้
+46,2	ไก่จ๊วบ
+46,3	นักรบผมแดง
+46,4	ต้นไม้กลายพันธุ์
+46,5	ช่างอ๊อก
+46,6	จอมโซ่
+46,7	หัวหน้าชาวประมง
+46,8	นินจาสาวสวย
+46,9	เจ้าของบ่อน
+46,10	Crystal Blue Boy
+46,11	เพชรฆาตดาบหญิง
+46,12	นักรบวิญญาณ
+46,13	นักรบต่างมิติ
+46,14	นักธนูเงิน
+46,15	พระน้ำแข็ง
+46,16	นักหมัดแดนเหนือ
+46,17	นักหมัดแดนเหนือ
+46,18	นักดาบเหล็กกล้า
+46,19	นักรบธนูแดนเหนือ
+46,20	พระอัคคี
+46,21	นักหมัดแดนใต้
+46,22	นักดาบเหล็กไหล
+46,23	นักรบธนูแดนใต้
+46,24	พระวายุ
+46,25	Big Ethereal Iron Fist
+46,26	Big Ninja Knife
+46,27	Big Alien Archer
+46,28	Hot Chick
+46,29	เทพหมัด Faint
+46,30	เทพดาบ Faint
+46,31	เทพธนู Faint
+46,32	เทพพระ Faint
+46,34	True Wave Grace
+46,35	Wave Grace
+47,0	6Area NPC
+47,1	พี่แชมป์
+47,2	พี่เชน
+47,3	พี่อาร์ม
+47,5	Armany Boy
+47,6	Amany Girl
+47,7	นักวิจัยทดลอง
+47,9	แครอล
+47,10	เพรญ่า
+47,11	ครูแนะแนว
+48,0	7Area Mob
+48,1	ลูกไฟ
+48,2	หมาไฟ
+48,3	หมาน้ำแข็ง
+48,4	หมายักษ์
+48,5	นักสเก็ต
+48,6	ยาม
+48,7	นักฆ่าเงา
+48,8	นักฆ่าเงาคลั่ง
+48,9	เทพพิโรธ
+48,10	จิ้งจอกไทเทเนียม
+48,11	หัวหน้าจิ้งจอกไทเทเนียม
+48,12	หมีไทเทเนียม
+48,13	หัวหน้าหมีไทเทเนียม
+48,14	นักวิจัยสัตว์กลายพันธุ์
+48,15	นักวิทยาศาสตร์กลายพันธุ์
+48,16	Mosa
+48,17	Mosa ขนใบมีด
+48,18	มนุษย์มีดคู่
+48,19	มนุษย์หมัดคู่
+48,20	มนุษย์แม่เหล็ก
+48,21	เทพดาวตก
+48,22	เทพ Miya
+48,23	วิญญาณแห่งไฟ (Lucian)
+48,24	Lucian ผู้ตื่นจากหลับไหล
+48,25	หน่วยสังหารนักเรียนหัวรุนแรง
+48,26	Black Prone
+48,27	มารพิโรธ
+48,28	Goally (Farm Mob)
+48,29	Goally (Farm Material)
+49,0	7Area NPC
+49,1	Siu Er
+49,2	Yun
+49,3	Jack
+49,4	Carl Sheldon
+49,5	Black Wing of Priest
+49,6	Liese
+49,7	Scientist
+49,8	Bio Bear
+49,9	Reticence Blaze Angel
+49,11	Legend Fighter
+49,12	Legend
+49,13	Club Deathmatch entrance
+49,14	Mia(Loser)
+49,15	Logistics Controller
+49,16	Dispatch agent
+49,17	JuniorTeacher
+49,19	CDM Execution Agent
+50,0	8Area Mob
+50,1	หมาตำรวจ
+50,2	หมาตำรวจ(ดุร้าย)
+50,3	นักวิจัยเทคนิค
+50,4	นักวิจัยเทคนิค(ดุร้าย)
+50,5	ยาม Robot
+50,6	คนงาน Robot
+50,7	Bill
+50,8	แมงมุมพิษกลายพันธุ์
+50,9	หุ่นยนต์บ้าคลั่ง
+51,0	8Area NPC
+51,1	นักเรียนรุ่นพี่
+51,2	ผู้ฝึกสอนสายวิทยาศาสตร์
+51,3	ผู้ฝึกสอนสายวิทยาศาสตร์
+51,4	ผู้ฝึกสอนสายวิทยาศาสตร์
+51,5	ตัวแทนสายวิทยาศาสตร์
+51,6	ครูกิจกรรมพิเศษ(ถูกส่งมา)
+51,7	หัวหน้าโรงผลิตไฟฟ้า
+51,8	นักวิจัยพลังไฟฟ้า P
+51,9	Operano
+51,10	นักวิจัยพลังไฟฟ้า L
+51,11	ผ.อ.(ถูกส่งมา)
+51,12	พยาบาล(ถูกส่งมา)
+51,13	ครูกิจกรรมพิเศษระดับต้น
+51,14	ครูกิจกรรมพิเศษ
+51,15	ตำรวจ
+51,16	ตำรวจ
+51,17	คนงานซ่อมบำรุง
+51,18	คนงาน
+51,19	ยาม
+51,20	ชมรมนักเรียนทำงานพิเศษ
+51,21	นักเรียนซ้ำชั้น
+51,22	หัวหน้าชมรมนักเรียน
+51,23	ชมรมนักเรียน
+51,24	หัวหน้าชมรมโดดเด่น
+51,25	ชมรมโดดเด่น
+51,26	Sacred Gate
+51,27	Mystic Peak
+51,28	Phoenix
+51,29	Thermal Controller
+51,30	Facility Controller
+51,31	Nuclear Controller
+51,32	Nurse Trainee
+51,33	Contribution Shop
+51,34	พลังความร้อน
+51,35	พลังไฟฟ้า
+51,36	พลังนิวเคลียร์
+51,37	Emperium Tower
+52,0	9Area Mob
+53,0	9Area NPC
+53,1	น้องหมวย
+53,2	XBox
+53,3	XBox
+53,4	XBox
+53,5	XBox
+53,15	Old Locker
+53,16	Old Car
+53,19	Old Garbage
+53,20	Archer Student
+53,21	Shaman Student
+53,22	Swordsman Student
+53,23	Brawler Student
+53,24	Scientist Student
+53,25	Assassin Student
+53,27	Young Senior
+53,28	Student Council
+53,29	SWAT Team
+53,30	Returning Student
+53,32	Archer Skill Exchange
+53,33	Shaman Skill Exchange
+53,34	Swordsman Skill Exchange
+53,35	Brawler Skill Exchange
+53,36	Scientist Skill Exchange
+54,0	TestMaster
+54,1	เซิร์ฟเวอร์ทดสอบ
+54,2	ตู้สื่อสารห้องเรียน 1-1
+54,3	ตู้สื่อสารห้องเรียน 1-2
+54,4	ตู้สื่อสารห้องเรียน 1-3
+54,5	ตู้สื่อสารห้องเรียน 1-4
+54,6	ตู้สื่อสารห้องเรียน 1-5
+54,7	ตู้สื่อสารห้องเรียน 1-6
+54,8	ตู้สื่อสารห้องเรียน 1-7
+54,9	ตู้สื่อสารห้องเรียน 1-8
+54,10	ตู้สื่อสารห้องเรียน 1-9
+54,11	ตู้สื่อสารห้องเรียน 1-10
+54,12	เซิร์ฟเวอร์ทดสอบ (Mystic Peak)
+54,13	เซิร์ฟเวอร์ทดสอบ (Phoenix)
+55,0	Tickets Changer
+56,0	Lotto Changer
+57,0	หัวหน้าใหญ่
+57,1	Big Ethereal Iron Fist
+57,2	Big Dark Swordsmaster
+57,3	Big Ninja Knife
+57,4	Big Alien Archer
+57,5	Cruel Jupiter
+57,6	Big Distorted King Kong
+57,7	Big Valgarian Boss
+57,8	Hot Chick
+57,9	Super Hot Chick
+57,10	Crazy Jupiter
+57,11	Cruel Empress
+57,12	Fiery Empress
+57,13	Hell Sacred Boy
+57,14	Hell Boy
+57,15	หุ่นเหล็กปืนไฟ
+57,16	Hell HEINORU
+57,17	Hell KNIGHT BOSS
+57,19	อนุบาลหมีน้อย
+57,20	อนุบาลหมียักษ์
+57,21	Small Jupiter
+57,23	Sonya
+57,24	Demented Sonya
+57,25	E room_Reflector
+57,26	Wicked Sonya
+57,27	Sonya the Tormenter
+57,28	Serene Sonya
+58,0	Infinite War (1st Army)
+58,1	Hime Leader
+58,2	Gibbs Leader
+58,3	Fancer Leader
+58,4	Master Fu
+58,5	Super Hime
+58,6	Super Gibb
+58,7	Super Swordress
+58,8	Super Fu
+58,9	Hime Leader
+58,10	Gibbs Leader
+58,11	Fancer Leader
+58,12	Master Fu
+58,13	Super Hime
+58,14	Super Gibb
+58,15	Super Swordress
+58,16	Super Fu
+58,17	Hime Leader
+58,18	Gibbs Leader
+58,19	Fancer Leader
+58,20	Master Fu
+58,21	Super Hime
+58,22	Super Gibb
+58,23	Super Swordress
+58,24	Super Fu
+59,0	Infinite War (2nd Army)
+59,1	Furious Chef
+59,2	Blood Robber
+59,3	Sanitor Leader
+59,4	Guard Captain
+59,5	พ่อครัวจอมโหด
+59,6	Blood Monster
+59,7	คนทําความสะอาด
+59,8	ยาม
+59,9	Furious Chef
+59,10	Blood Robber
+59,11	Sanitor Leader
+59,12	Guard Captain
+59,13	พ่อครัวจอมโหด
+59,14	Blood Monster
+59,15	คนทําความสะอาด
+59,16	ยาม
+59,17	Furious Chef
+59,18	Blood Robber
+59,19	Sanitor Leader
+59,20	Guard Captain
+59,21	พ่อครัวจอมโหด
+59,22	Blood Monster
+59,23	คนทําความสะอาด
+59,24	ยาม
+60,0	Infinite War (3rd Army)
+60,1	Grenade Golf Thing
+60,2	Super Cool
+60,3	Baton Thief
+60,4	Lala Thief
+60,5	นักกอล์ฟ
+60,6	ไอ้หัวโล้น
+60,7	ช่างเชื่อม 2
+60,8	ชาวประมงหัวรุนแรง
+60,9	Grenade Golf Thing
+60,10	Super Cool
+60,11	Baton Thief
+60,12	Lala Thief
+60,13	นักกอล์ฟ
+60,14	ไอ้หัวโล้น
+60,15	ช่างเชื่อม 2
+60,16	ชาวประมงหัวรุนแรง
+60,17	Grenade Golf Thing
+60,18	Super Cool
+60,19	Baton Thief
+60,20	Lala Thief
+60,21	นักกอล์ฟ
+60,22	ไอ้หัวโล้น
+60,23	ช่างเชื่อม 2
+60,24	ชาวประมงหัวรุนแรง
+61,0	Infinite War (4th Army)
+61,1	Dark Swordsman
+61,2	Alien Archer
+61,3	Ethereal Iron Fist
+61,4	Distorted King Kong
+61,5	Dark Swordsmaster
+61,6	Alien Archer
+61,7	Ethereal Iron Fist
+61,8	Distorted King Kong
+61,9	Dark Swordsmaster
+61,10	Alien Archer
+61,11	Ethereal Iron Fist
+61,12	Distorted King Kong
+62,0	Infinite War [Boss]
+62,1	Cruel Empress
+62,2	Terrible Jupiter
+62,3	Fiery Empress
+62,7	Zeta Jr
+62,8	ปรมาจารย์ตาบอด
+62,9	นกพิฆาต
+62,10	Hell KNIGHT BOSS
+62,11	Terrible Jupiter
+62,12	Fiery Empress
+62,13	Zeta Jr
+63,0	EVENT_TW
+63,1	Vagabond Boss
+63,2	Vulgar Leader
+63,3	Hue
+63,5	Kleo
+63,8	Mimiw
+63,14	Blue snake
+63,15	White snake
+63,16	Cattle
+63,17	Ah Bi Bottle
+63,18	Zhi
+63,19	Boiler
+63,28	Sorceress
+63,32	Rogue Rudolph
+63,33	Rogue Rudolph
+63,34	Rogue Rudolph
+63,35	Santa Claus
+63,49	Tired pig
+63,50	Haggard mouse
+63,51	Alienated zina
+63,52	Cupid
+63,53	cyclops
+63,54	Moon Bear
+63,56	Chonggie Soldier
+63,57	Yuan
+64,0	PET
+64,1	Turtle
+64,2	Siberian Husky
+64,3	White Tiger baby
+64,4	Ranny Bear
+64,5	นกฮูก
+64,6	Bonnie Parrot
+64,7	นกกระดูก
+64,8	Wooden Doll
+64,11	CubeDog
+64,12	RiceDol
+64,13	PET_Iron Fist
+64,14	PET_Dark Swordsman
+64,15	PET_Ninja Knife
+64,16	PET_Alien Archer
+64,17	PET_Empress
+64,18	PET_Jupiter
+64,19	ลิง
+64,20	นางฟ้า
+64,21	หมาจิ้งจอก
+64,22	เสือดำ
+64,23	ไดโนเสาร์
+65,0	Tokyo
+65,1	super G Milk
+65,2	super Skating Master
+65,3	super Uncle Potato
+65,4	super Voilent Baldie
+65,5	super Hime Leader
+65,6	คาวาอิ
+65,7	นักโทษจอมอ้วน
+65,8	ผู้คุมนักโทษ
+65,9	นักโทษค้อนใหญ่
+65,10	นักโทษแบกหิน
+65,12	Tokyo-ผีเสื้อพิษ
+65,13	Tokyo-ตะขาบพิษรุนแรง
+65,14	Tokyo-ตะขาบพิษ
+65,15	Tokyo-ตะขาบไฟ
+65,16	Tokyo-ผีเสื้อไฟ
+65,17	Tokyo-ผีเสื้อไฟ
+66,0	Lost City Chaos Island Mob
+66,1	หน่วยสอดแนม
+66,2	ทหารกองหนุน
+66,3	หน่วยสอดแนมระดับสูง
+66,4	ทหารกองหนุนระดับสูง
+66,5	หัวหน้าหน่วยสอดแนม
+66,6	หัวหน้าทหารกองหนุน
+66,7	หน่วยจู่โจม
+66,8	หน่วยจู่โจมขั้นสูง
+66,9	พลเมืองกลายพันธุ์
+66,10	ทหารผ่านศึก
+66,11	หน่วยไล่ล่า
+66,12	หน่วยปราบปราม
+66,13	หุ่นยนต์แปลงร่าง
+66,14	ผู้บังคับบัญชา (APU) (Before)
+66,15	ผู้บังคับบัญชา (Before)
+66,16	หัวหน้าหน่วยสอดแนม (หัวหน้า)
+66,17	หัวหน้าทหารกองหนุน (หัวหน้า)
+66,18	หน่วยจู่โจม (หัวหน้า)
+66,19	Scouter (Elite)
+66,20	Supporter (Elite)
+66,21	Elite Scouter (Elite)
+66,22	Elite Supporter (Elite)
+67,0	Lost City Chaos Island Npc
+67,1	Student Director (Dispatched)
+67,2	Technical Teacher (Dispatched)
+67,3	Nurse (Dispatched)
+67,4	Ryuin
+67,5	Dispatched Agent
+67,6	Physics Teacher (Dispatched)
+67,7	Scientist Instructor (Dispatched)
+67,8	Nurse Trainee (Dispatched)
+67,9	Logistics Manager (Dispatched)
+68,0	temp
+69,0	temp
+70,0	Forbidden Tower
+70,1	Betrayed Swordsman
+70,2	Betrayed Archer
+70,3	Betrayed Shaman
+70,4	Sumo King
+70,5	Murakano
+70,6	Angry Murakano
+70,7	Furious Murakano
+70,8	Flamy Fire S
+70,9	Flamy Fire M
+70,10	Flamy Fire R
+70,11	Flamy Fire F
+70,12	Ninja Boy
+70,13	Ninja Girl
+70,14	Punk Gunner
+70,15	Punk Wrench
+70,16	Slasher Yakuza
+70,17	Sniper Yakuza
+70,18	Madam Kim
+70,19	Madam Elesa
+70,20	Betrayed Onslaught
+70,21	Aggresive Ninja Boy
+70,22	Lonely Ninja Girl
+70,23	Arrogant Punk Gunner
+70,24	Magician Punk Wrench
+70,25	Coward Slasher Yakuza
+70,26	Concealed Sniper Yakuza
+70,27	Seductive Madam Kim
+70,28	Hyperactive Madam Elesa
+70,29	Whats inside?
+70,30	Strong Punk Wrench
+70,31	Coward Punk Wrench
+70,32	Is this treasure box?
+70,33	Murakano's Dog
+70,34	Probationary Ninja Boy
+70,35	Probationary Ninja Girl
+70,36	Strong Madam Elesa
+70,37	Murakano's Two Head Dog
+70,38	Ominous Box
+70,39	Fire Ball
+70,40	Sumo King (Twin)
+70,41	Flamy Fire SM
+70,42	Murakano's Pet
+70,43	Assassin Agent
+70,44	Murakano's Mad Dog
+71,0	temp
+72,0	ExtraStage
+72,1	ตู้โดยสารพิเศษ
+72,2	นักศึกษาหลงทาง
+72,3	น้องดาว
+72,4	น้องดาว
+72,5	น้องดาว
+72,6	น้องดาว
+72,7	น้องดาว
+73,0	temp
+75,0	temp
+76,0	temp
+77,0	temp
+78,0	temp
+79,0	temp
+80,0	School War
+80,4	ครูฝ่ายปกครอง SG
+80,5	ครูฝ่ายปกครอง MP
+80,6	ครูฝ่ายปกครองฟีนิคซ์
+80,7	SchoolWar Bus
+80,10	Witch Lady
+80,11	Witch
+80,18	Ghost(M)
+80,19	Ghost(F)
+80,31	Cart Shop
+80,61	Mr. Ukay
+80,62	Display
+81,0	Special Map
+81,1	มารแดง
+81,2	มารเขียว
+81,4	Nurse
+82,0	temp
+83,0	temp
+84,0	temp
+85,0	summon
+85,1	Clay Conflict
+85,2	Strong Grace
+85,3	Tower - Prototype
+85,4	Bloodthirsty Clay
+85,5	Rough Strong Grace
+85,6	Temple - Advance
+85,7	Lightning Slaughter Clay
+85,8	Berserk Strong Grace
+85,9	Full-Body Temple
+86,1	MailBox
+87,1	Event NPC
+87,5	Klown Hunter
+87,6	Hizuka
+87,7	Hizuka
+87,8	Hizuka
+87,9	Klown
+87,10	Klown
+87,11	Klown
+88,0	temp
+89,0	temp
+90,0	temp
+91,0	temp
+92,0	temp
+93,0	temp
+94,0	temp
+95,0	temp
+96,0	temp
+97,0	Lost City_Chaos Island
+97,1	Plum Blossom Park
+97,2	Lost Street 1
+97,3	Clothing Shopping Center
+97,4	Lost Street 2
+97,5	Apartment Complex 1
+97,6	Apartment Complex 2
+97,7	Lost Street 3
+97,8	Barren Field
+97,9	Dormitory of Industrial Complex
+97,10	Industrial Complex 1
+97,11	Industrial Complex 2
+97,12	Material Warehouse
+97,13	Furniture Shopping Center
+97,14	Groceries Shopping Center
+97,15	Harvest Warehouse
+97,16	Oil Warehouse
+97,17	Chemical Industrial Complex 1
+97,18	Chemical Industrial Complex 2
+97,19	Laboratory
+97,20	Industry Zone
+97,21	Logistics Warehouse
+97,22	Logistics Shopping Center
+97,23	Groceries Warehouse
+97,24	Complex 1
+97,25	Complex 2
+97,26	Dormitory
+98,0	New Market Place
+98,1	Ran World Plaza
+98,2	Bridge
+98,3	Market Place
+98,4	MP Rest Area
+98,5	SG Rest Area
+98,6	PH Rest Area
+98,7	Saint Rest Area
+98,8	East Gate
+98,9	West Gate
+98,10	Main Gate
+98,11	Road to SG, MP, PH Campus  (Recommended Lv 1~25)
+98,12	Road to SG, MP, PH Hole  (Recommended Lv 25~65)
+98,13	Road to Leonine Campus  (Recommended Lv 65~90)
+98,14	Road to Wharf Passage  (Recommended Lv 90~130)
+98,15	Road to Cube  (Recommended Lv 195~205)
+98,16	Road to Practicing Yard
+98,17	Road to CDM
+98,18	Wedding Hall
+98,19	Road to E-Room
+99,0	CDM
+99,1	Main Hall
+99,2	Main Stair.
+99,3	Fountain
+99,4	Rest Place
+99,5	Information Center
+99,6	Cafe Terrace
+99,7	Jewelry Shop
+99,8	Event Hall
+99,9	Casual Shop
+99,10	Luxury Goods Store
+99,11	East Entrance
+99,12	West Entrance
+99,13	R-Center Lobby
+100,0	market
+100,1	ล็อกเกอร์
+100,2	Merchant
+100,3	Mr Ukay
+100,4	Display
+101,0	Beta Period
+101,1	BETA NPC
+101,2	BETA EXP
+101,3	BETA ส่วนผสม
+102,0	temp
+103,0	CTF
+103,1	Red Flag
+103,2	Blue Flag
+104,0	temp
+105,0	temp
+106,0	Max Level Expansion_Mob
+106,1	DaeShin District Monster
+106,2	Fish Merchant
+106,3	Meat Merchant
+106,4	Loan Shark Employee
+106,5	Loan Shark Marketer
+106,6	Loan Shark Collector
+106,7	Lanky Clown
+106,8	Unknown Painter
+106,9	Mutant Leopard
+106,10	Mutant Rhino
+106,11	Safari Hunter
+106,12	Loan Shark Group Leader Accountant
+107,0	Max Level Expansion_NPC
+107,2	Assassin Agent (Ruin)
+107,3	Scientist Instructor
+107,4	Magician Animal Trainer
+107,9	Farmers Market Area 1
+107,10	Farmers Market Area 2
+107,11	Farmers Market Area 3
+107,12	Farmers Market Area 4
+107,13	Farmers Market Left Road
+107,14	Farmers Market Right Road
+107,15	Road of Art
+107,16	Clock Tower
+107,17	Culture and Arts Hall
+107,18	Writing Tree
+107,19	Rural Museum
+107,20	DalSeong Park Zoo
+107,32	Central Area Cart
+107,33	Entrance Area Cart
+108,0	temp
+109,0	temp
+110,0	temp
+110,1	กลาง
+110,2	ด้านล่างจุดเกิด
+110,3	ทางลัดเสาร้อน
+110,4	ทางลัดเสาไฟฟ้า
+110,5	ทางลัดเสานิวเคลีย
+110,6	ด้านล่างจุดเกิด
+110,7	ทางลัดเสาไฟฟ้า
+110,8	ทางลัดเสาร้อน
+110,9	ทางลัดเสานิวเคลีย
+110,10	ทางลัดเสานิวเคลีย
+110,11	ทางลัดเสาไฟฟ้า
+110,12	ด้านล่างจุดเกิด
+110,13	ทางลัดเสาร้อน
+110,14	(Multi Gate)
+110,15	(Farm Area)
+110,16	(Farm Area)
+111,0	temp
+112,0	ประมูล
+112,1	รถประมูล
+112,2	รถประมูล
+112,3	รถประมูล
+112,4	อาวุธประมูลชาย
+112,5	อาวุธประมูลชาย
+112,6	อาวุธประมูลชาย
+112,7	อาวุธประมูลชาย
+112,8	อาวุธประมูลหญิง
+112,9	อาวุธประมูลหญิง
+112,10	อาวุธประมูลหญิง
+112,11	อาวุธประมูลหญิง
+112,12	ผ้าคลุมประมูลชาย
+112,13	ผ้าคลุมประมูลหญิง
+112,14	เวที
+112,15	รถประมูล
+113,0	_All Raid Content Mobs_
+113,2	Nuclear Puncher
+113,6	Nuclear Puncher's Pet
+114,0	dg
+114,1	ดริล มาสเตอร์
+114,2	แทงค์
+114,3	Demonic Master
+114,4	omega
+114,5	darkness
+114,6	nome
+114,7	หุ่นไม้
+114,8	garbage
+203,0	Quest
+203,1	Nurse Trainee (Dispatched)
+203,2	Adventurer

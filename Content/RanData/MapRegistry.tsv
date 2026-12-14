@@ -1,0 +1,138 @@
+MainID	SubID	WldStem	DisplayName	BgmName
+0	0	innerzone_01	ศูนย์การศึกษา SG	ran07
+1	0	monaf_sg	War of Emperium	c1
+2	0	w_school_01	สถาบันSacredGate	ran12
+3	0	w_city_01	นอกสถาบัน S.G.	m7a
+4	0	innerzone_21	ศูนย์การศึกษา MP	ran07
+5	0	w_school_02	สถาบันMysticPeak	ran12
+6	0	w_city_02	นอกสถาบัน M.P.	m7a
+7	0	innerzone_31	ศูนย์การศึกษาPnx	ran07
+8	0	w_school_03	สถาบัน Phoenix	ran12
+9	0	w_city_03	นอกสถาบันPhoenix	m7a
+10	0	w_school_04	สถาบัน Tiger	ran11
+11	0	w_4school_inner01	Tiger ชั้น 1	ran11
+12	0	w_4school_inner02	Tiger ชั้น 2	ran11
+13	0	w_4school_inner03	Tiger ชั้น 3	ran11
+14	0	w_4school_under01	ชั้นใต้ดิน 1 TG	ran11
+15	0	w_4school_under02	ชั้นใต้ดิน 2 TG	ran11
+16	0	1city_sportzone	ศูนย์การค้า	m7a
+17	0	city_turnal	อุโมงค์	m7a
+18	0	blue_zone1	ท่าเรือ	m7a
+19	0	bluezone_boss1	Hangout 1F_Ch1	m6a
+20	0	bluezone_boss2	Hangout 2F_Ch1	m6a
+21	0	bluezone_boss3	Hangout 3F_Ch1	m6a
+22	0	mrm_tradezone_new	ตลาดปลอดภาษี	market2020
+23	0	suhak	ลานประลอง	s1
+24	0	suhak	ฉากพิเศษ	m7a
+25	0	ran_event_sibuyae	โตเกียว3	s1
+26	0	city_turnal	อุโมงค์	s1
+27	0	ep2_prison	คุกเอกชน	s1
+28	0	ep2_lost_1city	เขตวินาศภัย	ran09
+29	0	ep2_lost_2city	เขตธรณีพิบัติ	ran09
+30	0	4school_under3boss	ชั้นใต้ดิน 3 TG	ran11
+31	0	wedding_zone	โบสถ์แต่งงาน	NULL
+32	0	ep2_prison_undercave	เขตทดสอบเรือนจำ	s1
+33	0	prison_undercave_bossroom	ห้องทดลอง	s1
+34	0	ran_event_sibuyae	โตเกียว พิเศษ1	s1
+35	0	ep3_boss_2lev	ชั้นที่ 30	s1
+36	0	ep3_boss_2lev	ชั้นที่ 50	s1
+37	0	ep3_boss_3lev	ชั้นที่ 90	s1
+38	0	ep3_boss_bdgside_west	กำแพงด้านซ้าย	s1
+39	0	ep3_boss_bdgside_west	กำแพงด้านขวา	s1
+40	0	ep3_boss_bd_bossempty	ห้องประธาน	s1
+41	0	ep3_boss_bd_boss	ห้องประธาน2	s1
+42	0	ep3_un1_bossheart	ชั้นใต้ดิน	s1
+43	0	ep3_ege4part	ด้านใต้มิติ	s1
+44	0	ege_anotherpart	ใจกลางมิติ	s1
+45	0	ep3_ege4part	ด้านเหนือมิติ	s1
+46	0	ep3_boss_bd_robby	สำนักงานชั้น 1	s1
+47	0	ev_zone_gymnasium	Stadium	m7a
+48	0	ep3_ege4part	Evil Zone	m7a
+49	0	ran_event_sibuyae	Shibuya (with PK)	s1
+50	0	ran_event_sibuyae	Shibuya (without PK)	s1
+51	0	ep3_boss_2lev	ชั้นที่ 51	s1
+52	0	ep3_boss_2lev	ชั้นที่ 52	s1
+53	0	2010_island	Island Lobby	m7a
+54	0	ep2_prison	คุกเอกชน 2	s1
+55	0	2013_msmap	แมพพิเศษ	s1
+56	0	ran_event_sibuyae	โตเกียว พิเศษ2	s1
+57	0	ran_event_sibuyae	โตเกียว พิเศษ3	s1
+58	0	event_city	งานประมูล	event
+59	0	w_4school_under02	ดันเจียนส์ชั้น1	ran11
+60	0	w_4school_under02	ดันเจียนส์ชั้น2	ran11
+61	0	ran_event_sibuyae	ShibuyaIII	s1
+62	0	w_4school_under02	ดันเจียนส์ชั้น3	ran11
+63	0	circle_zone	pbg	c1
+64	0	map_ms_mas1	ฟรอสต์พีค	
+65	0	base_zone	B1	ran11
+66	0	srp_ground	ศูนย์วิจัย	ran11
+67	0	lgej_01	พระราชวัง ชั้น1	ran11
+68	0	lgej_01	พระราชวัง ชั้น2	ran11
+69	0	lgej_01	พระราชวัง ชั้น3	ran11
+70	0	sps_ground	โรงไฟฟ้า	ran11
+71	0	ground_lost	เกาะหายนะ A	ran11
+72	0	ground_zero	เมืองร้าง A	ran11
+73	0	ground_zero	เมืองร้าง B	ran11
+74	0	ground_zero	เมืองร้าง C	ran11
+75	0	gagokaba	กิจกรรม	s1
+87	0	crater	Hidden Canyon	m7a
+88	0	arcade_ground01	Blue Entertainment Room	m7a
+89	0	island_jungle01_ingame	Windy Hill	m7a
+90	0	pvpmap	Battle Royal Coliseum	m7a
+91	0	evcube	แดนแห่งเทพ	m7a
+92	0	evcube	Swordsman Cube	m7a
+93	0	evcube	Shaman Cube	m7a
+94	0	evcube	Center of Cube	m7a
+95	0	evcube	Archer Cube	m7a
+96	0	evcube	Brawler Cube	m7a
+97	0	evcube	Gunner Cube	m7a
+100	0	w_1school_bilding_inner01	อาคารเรียน 1	ran12
+101	0	w_1school_bilding_inner01	อาคารเรียน 2	ran12
+102	0	w_1school_garbagebilding_inner01	หอพัก	ran12
+103	0	w_1school_bilding_inner01	อาคารเรียน 3	ran12
+104	0	w_1school_bilding_inner01	อาคาร History	ran12
+105	0	w_1school_bilding_inner01	ห้องสมุด	ran12
+106	0	w_1school_bilding_inner01	ห้องสังคม	ran12
+107	0	w_1school_bilding_inner01	ห้องวิทยาศาสตร์	ran12
+120	0	w_2school_bilding_inner01	อาคารเรียน 2	ran12
+121	0	w_2school_bilding_inner01	อาคารเรียน 1	ran12
+122	0	w_2school_bilding_inner01	ห้องสมุด	ran12
+123	0	w_2school_bilding_inner01	ห้องศิลปะ	ran12
+124	0	w_2school_bilding_inner01	ห้องเรียน 1	ran12
+125	0	w_2school_bilding_inner01	ห้องเรียน 2	ran12
+126	0	w_2school_garbagebilding_inner01	หอพัก	ran12
+128	0	w_2school_garbagebilding_inner01	หอพักที่ 2	ran12
+130	0	w_3school_bilding_inner01	อาคารเรียน 2	ran12
+131	0	w_3school_bilding_inner01	อาคารเรียน 1	ran12
+132	0	ep2_prison_undercave	PrisonTestZoneII	s1
+134	0	w_3school_garbagebilding_inner01	หอพัก	ran12
+135	0	w_3school_bilding_inner01	ห้องวิทยาศาสตร์	ran12
+136	0	w_3school_bilding_inner01	โรงซ่อม	ran12
+137	0	w_3school_bilding_inner01	ห้องทดลอง	ran12
+138	0	w_3school_bilding_inner01	ห้องฝึกสอน	ran12
+141	0	w_3school_bilding_inner01	ห้องพัสดุ	ran12
+142	0	w_3school_bilding_inner01	ห้องสมุด	ran12
+150	0	bluezone_boss1	Hangout 1F_Ch2	m6a
+151	0	bluezone_boss1	Hangout 1F_Ch3	m6a
+152	0	bluezone_boss2	Hangout 2F_Ch2	m6a
+153	0	bluezone_boss2	Hangout 2F_Ch3	m6a
+154	0	bluezone_boss3	Hangout 3F_Ch2	m6a
+155	0	bluezone_boss3	Hangout 3F_Ch3	m6a
+161	0	ev_underpark	ลานจอดรถใต้ดิน 1	m7a
+162	0	ev_underpark	ลานจอดรถใต้ดิน 2	m7a
+180	0	cdm_rd	Shopping Center (Lobby)	c1
+181	0	cdm_indoor	Shopping Center (Indoor)	c1
+189	0	fs_main01	CaptureTheFlag	ran07
+190	0	rvb_w_school_03	School Wars	ran07
+201	0	clubwar_outzone	ไปห้องคอม SG	m7a
+202	0	clubwar_outzone	ไปห้องคอม MP	m7a
+203	0	clubwar_outzone	ไปห้องคอมPhoenix	m7a
+204	0	clubwar_outzone	ไปห้องคอมTrading	m7a
+211	0	clubwar_inzone	ห้องคอมสถาบัน SG	m7a
+212	0	clubwar_inzone	ห้องคอมสถาบัน MP	m7a
+213	0	clubwar_inzone	ห้องคอม Phoenix	m7a
+214	0	clubwar_inzone	ห้องคอมTrading	m7a
+222	0	monaf_tw	กิจกรรมโรงไฟฟ้า	market
+227	0	ep2_prison	PrisonII	s1
+250	0	iaboratiory	อุโมงค์ 2	s1
+251	0	circle_zone	CDM	c1

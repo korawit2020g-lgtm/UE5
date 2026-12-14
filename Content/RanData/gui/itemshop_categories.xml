@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Id is the fixed shop/backend category (0..5). Edit Name, Order and Visible only to organize the tabs.
+     Default selects that Id if visible, otherwise the first visible category in Order.
+     LAYOUT uses coordinates relative to GAME_ITEM_SHOP_PAGE_CATEGORY_LINE (554 x 60).
+     Labels are UTF-8 and converted with the game's selected font language. No SQL changes are needed. -->
+<ITEMSHOP_CATEGORIES Version="1" Default="0">
+  <LAYOUT Columns="3" X="3" Y="8" ButtonWidth="178" ButtonHeight="22" GapX="6" GapY="5" />
+  <CATEGORY Id="0" Order="0" Visible="1" Name="พิเศษ" />
+  <CATEGORY Id="1" Order="1" Visible="1" Name="ไอเท็มใช้งาน" />
+  <CATEGORY Id="2" Order="2" Visible="1" Name="เครื่องแต่งกาย" />
+  <CATEGORY Id="3" Order="3" Visible="1" Name="เครื่องประดับ" />
+  <CATEGORY Id="4" Order="4" Visible="1" Name="สัตว์เลี้ยง" />
+  <CATEGORY Id="5" Order="5" Visible="1" Name="พาหนะ" />
+</ITEMSHOP_CATEGORIES>

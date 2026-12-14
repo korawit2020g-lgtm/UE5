@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<INTERFACE>
+  <CONTROL Local="Common" Id="BOT_HUD_ROOT">
+    <WINDOW_POS X="278" Y="522" W="244" H="52" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="BOT_HUD_BUTTON">
+    <WINDOW_POS X="0" Y="0" W="44" H="52" />
+    <TEXTURE Id="SHOP_POLISH_TEX_BOT_HUD_BUTTON" SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE>
+    <TEXTURE_POS X="360" Y="263" W="33" H="33" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="BOT_HUD_BUTTON_F">
+    <WINDOW_POS X="0" Y="0" W="44" H="52" />
+    <TEXTURE Id="SHOP_POLISH_TEX_BOT_HUD_BUTTON_F" SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE>
+    <TEXTURE_POS X="396" Y="263" W="33" H="33" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="BOT_HUD_BUTTON_OVER">
+    <WINDOW_POS X="0" Y="0" W="44" H="52" />
+    <TEXTURE Id="SHOP_POLISH_TEX_BOT_HUD_BUTTON_OVER" SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE>
+    <TEXTURE_POS X="396" Y="263" W="33" H="33" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="BOT_HUD_BUTTON_BACK">
+    <WINDOW_POS X="3" Y="3" W="38" H="46" />
+    <TEXTURE Id="SHOP_POLISH_TEX_BOT_HUD_BUTTON_BACK" SizeX="512" SizeY="512">Interface_Main.dds</TEXTURE>
+    <TEXTURE_POS X="2" Y="19" W="10" H="10" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="BOT_HUD_TEXT">
+    <WINDOW_POS X="0" Y="35" W="44" H="16" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="HUD_FEATURE_ICON_BOT">
+    <WINDOW_POS X="6" Y="3" W="32" H="32" />
+    <TEXTURE Id="SHOP_POLISH_TEX_HUD_FEATURE_ICON_BOT" SizeX="512" SizeY="64">FeatureShortcutIcons-v2.png</TEXTURE>
+    <TEXTURE_POS X="0" Y="0" W="64" H="64" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="HUD_FEATURE_ICON_GUILD">
+    <WINDOW_POS X="6" Y="3" W="32" H="32" />
+    <TEXTURE Id="SHOP_POLISH_TEX_HUD_FEATURE_ICON_GUILD" SizeX="512" SizeY="64">FeatureShortcutIcons-v2.png</TEXTURE>
+    <TEXTURE_POS X="64" Y="0" W="64" H="64" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="HUD_FEATURE_ICON_BOSS">
+    <WINDOW_POS X="6" Y="3" W="32" H="32" />
+    <TEXTURE Id="SHOP_POLISH_TEX_HUD_FEATURE_ICON_BOSS" SizeX="512" SizeY="64">FeatureShortcutIcons-v2.png</TEXTURE>
+    <TEXTURE_POS X="128" Y="0" W="64" H="64" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="HUD_FEATURE_ICON_POTION">
+    <WINDOW_POS X="6" Y="3" W="32" H="32" />
+    <TEXTURE Id="SHOP_POLISH_TEX_HUD_FEATURE_ICON_POTION" SizeX="512" SizeY="64">FeatureShortcutIcons-v2.png</TEXTURE>
+    <TEXTURE_POS X="192" Y="0" W="64" H="64" />
+  </CONTROL>
+  <CONTROL Local="Common" Id="HUD_FEATURE_ICON_DUNGEON">
+    <WINDOW_POS X="6" Y="3" W="32" H="32" />
+    <TEXTURE Id="SHOP_POLISH_TEX_HUD_FEATURE_ICON_DUNGEON" SizeX="512" SizeY="64">FeatureShortcutIcons-v2.png</TEXTURE>
+    <TEXTURE_POS X="256" Y="0" W="64" H="64" />
+  </CONTROL>
+</INTERFACE>

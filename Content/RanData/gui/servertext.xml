@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TEXT>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_BEGIN">
+        <VALUE Lang="Common">การต่อสู้พันธมิตรระหว่างปาร์ตี้ '%s' และปาร์ตี้ '%s' ได้เริ่มขึ้นแล้ว</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_BEGIN_REFUSE">
+        <VALUE Lang="Common">พันธมิตร '%s' ได้ปฏิเสธคำขอเข้าร่วมการต่อสู้พันธมิตรของพันธมิตร '%s'</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_OVER_ARMISTICE">
+        <VALUE Lang="Common">การต่อสู้พันธมิตรระหว่างปาร์ตี้ '%s' และปาร์ตี้ '%s' จบลงด้วยการสงบศึก</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_OVER_ARMISTICE_RESULT">
+        <VALUE Lang="Common">ผลการสงบศึกการต่อสู้พันธมิตร %d : %d</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_OVER_DRAW">
+        <VALUE Lang="Common">การต่อสู้พันธมิตรระหว่างปาร์ตี้ '%s' และปาร์ตี้ '%s' จบลงด้วยผลเสมอ</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_OVER_SUBMISSION">
+        <VALUE Lang="Common">ปาร์ตี้ '%s' ขอยอมแพ้ต่อปาร์ตี้ '%s'</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_OVER_WIN">
+        <VALUE Lang="Common">ปาร์ตี้ '%s' เอาชนะปาร์ตี้ '%s' ในการต่อสู้พันธมิตร</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="ALLIANCE_BATTLE_RESULT">
+        <VALUE Lang="Common">ผลการต่อสู้พันธมิตร: %s ชนะ %d แพ้ %d เสมอ %d</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_BEGIN">
+        <VALUE Lang="Common">การต่อสู้คลับระหว่างปาร์ตี้ '%s' และปาร์ตี้ '%s' ได้เริ่มขึ้นแล้ว</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_BEGIN_REFUSE">
+        <VALUE Lang="Common">ปาร์ตี้ '%s' ได้ปฏิเสธคำขอท้าประลองคลับจากปาร์ตี้ '%s'</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_OVER_ARMISTICE">
+        <VALUE Lang="Common">การต่อสู้คลับระหว่างปาร์ตี้ '%s' และปาร์ตี้ '%s' จบลงด้วยการสงบศึก</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_OVER_ARMISTICE_RESULT">
+        <VALUE Lang="Common">ผลการสงบศึกการต่อสู้คลับ %d : %d</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_OVER_DRAW">
+        <VALUE Lang="Common">การต่อสู้คลับระหว่างปาร์ตี้ '%s' และปาร์ตี้ '%s' จบลงด้วยผลเสมอ</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_OVER_SUBMISSION">
+        <VALUE Lang="Common">ปาร์ตี้ '%s' ขอถอนตัวให้กับปาร์ตี้ '%s'</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_OVER_WIN">
+        <VALUE Lang="Common">ปาร์ตี้ '%s' เอาชนะปาร์ตี้ '%s' คว้าชัยชนะในการต่อสู้คลับ</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_BATTLE_RESULT">
+        <VALUE Lang="Common">ผลการต่อสู้คลับ: %s ชนะ %d แพ้ %d เสมอ %d</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="CLUB_DEATHMATCH_END_RANKING">
+        <VALUE Lang="Common">อันดับ %d : '%s' ( %d / %d )</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMCONFRONT_END_CDRAWN">
+        <VALUE Lang="Common">ในพื้นที่ '%s' สงครามกิลด์ระหว่าง '%s' และ '%s' ได้จบลงด้วยผลเสมอ!</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMCONFRONT_END_CWIN">
+        <VALUE Lang="Common">ในพื้นที่ '%s' สงครามกิลด์ระหว่าง '%s' และ '%s' ได้จบลง กิลด์ '%s' เป็นฝ่ายได้รับชัยชนะ!</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMCONFRONT_END_PDRAWN">
+        <VALUE Lang="Common">ในพื้นที่ '%s' การต่อสู้ปาร์ตี้ระหว่าง '%s' และ '%s' ได้จบลงด้วยผลเสมอ!</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMCONFRONT_END_PWIN">
+        <VALUE Lang="Common">ในพื้นที่ '%s' การต่อสู้ปาร์ตี้ระหว่าง '%s' และ '%s' ได้จบลง ปาร์ตี้ '%s' เป็นฝ่ายได้รับชัยชนะ!</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMCONFRONT_START_PARTY">
+        <VALUE Lang="Common">ในพื้นที่ '%s' สงครามกิลด์ระหว่าง '%s' และ '%s' ได้เริ่มต้นขึ้นแล้ว</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMCROWACT_KNOCK">
+        <VALUE Lang="Common">บอสมอนสเตอร์ '%s' ได้ปรากฏตัวขึ้นที่ '%s'</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMCROWACT_REPULSE">
+        <VALUE Lang="Common">บอสมอนสเตอร์ '%s' ถูกกำจัดโดย '%s' ที่พื้นที่ '%s'</VALUE>
+    </SENTENSE>
+    <SENTENSE Ver="1" Id="EMGUIDCLUB_CERTIFIED">
+        <VALUE Lang="Common">กิลด์ '%s' ได้รับการรับรองให้เป็นกิลด์ผู้นำของพื้นที่ '%s'</VALUE>
+    </SENTENSE>
+    <SENTENSE Id="NEW_CREATE_CHARACTER" Ver="1">
+        <VALUE Lang="Common">ยินดีต้อนรับ '%s' จากโรงเรียน %s</VALUE>
+    </SENTENSE>
+    <SENTENSE Id="ITEM_UPDRAD_SUCCEED" Ver="1">
+        <VALUE Lang="Common">%s ประสบความสำเร็จในการอัพเกรด %s เป็น +%d โดยใช้ %s</VALUE>
+    </SENTENSE>
+    <SENTENSE Id="ITEM_UPDRAD_FAILED_DISAPPEAR" Ver="1">
+        <VALUE Lang="Common">%s ล้มเหลวในการอัปเกรด %s เป็น +%d โดยใช้ %s กับสร้อยคอป้องกันไอเทมสูญหาย</VALUE>
+    </SENTENSE>
+    <SENTENSE Id="ITEM_UPDRAD_FAILED" Ver="1">
+        <VALUE Lang="Common">%s ล้มเหลวในการอัปเกรด %s เป็น +%d โดยใช้ %s</VALUE>
+    </SENTENSE>
+    <WORD Ver="1" Id="BRIGHT_EVENT_MSG">
+        <VALUE Lang="Common" Index="0">PK Event Started</VALUE>
+        <VALUE Lang="Common" Index="1">No PK Penalty</VALUE>
+        <VALUE Lang="Common" Index="2">No EXP Loss when character die</VALUE>
+    </WORD>
+</TEXT>

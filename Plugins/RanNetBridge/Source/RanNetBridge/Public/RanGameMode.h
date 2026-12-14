@@ -1,0 +1,683 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/PlayerController.h"
+#include "RanNetBridgeSubsystem.h"
+#include "Styling/SlateTypes.h"
+#include "RanGameMode.generated.h"
+
+class SWidget;
+class SVerticalBox;
+class SEditableTextBox;
+class STextBlock;
+class SProgressBar;
+class SImage;
+struct FSlateBrush;
+class UTextRenderComponent;
+class USkeletalMeshComponent;
+class USkeletalMesh;
+class UAnimSequence;
+class UMaterialInstanceDynamic;
+class UTexture2D;
+class SRanMinimapWidget;
+
+/**
+ * RAN-style PlayerController (Phase 1 Upgraded):
+ * - Thai-font Slate Login -> Character Select -> In-World HUD (HP/MP/SP Bars, Gold, EXP, Target HP Bar) + Live Chat Box
+ * - Camera-facing Nameplates with live HP on all NPCs/Mobs/Players
+ * - 3D Floating Damage Numbers (-DMG / CRIT / MISS)
+ * - 3D Dropped Items & Gold with Click-to-Pickup and 'G' Nearest Pickup + DROP_OUT cleanup
+ * - Supports WASD, Space jump, Left-Click-to-Move / Target / Pickup, F to Attack, G to Pickup, Right-Click orbit, Wheel zoom
+ * - Supports -RanAutoTest CLI switch for automated end-to-end verification
+ */
+UCLASS()
+class RANNETBRIDGE_API ARanPlayerController : public APlayerController
+{
+	GENERATED_BODY()
+
+public:
+	ARanPlayerController();
+
+	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void PlayerTick(float DeltaTime) override;
+
+private:
+	struct FSyncedEntity
+	{
+		TWeakObjectPtr<AActor> Actor;
+		TWeakObjectPtr<UTextRenderComponent> Nameplate;
+		TSharedPtr<STextBlock> NameplateText;
+		TWeakObjectPtr<USkeletalMeshComponent> SkelMesh;
+		TWeakObjectPtr<UMaterialInstanceDynamic> BodyMat;
+		FLinearColor BaseColor = FLinearColor(0.92f, 0.45f, 0.08f);
+		float HitFlashTimer = 0.0f;
+		bool bIsWalking = false;
+		FVector TargetUEPos = FVector::ZeroVector;
+		FString DisplayName;
+		int32 CrowType = 2; // 0=PC, 1=NPC, 2=MOB
+		int32 EntityID = 0;
+		int32 NativeMainID = 0;
+		int32 NativeSubID = 0;
+		int32 NowHP = 100;
+		int32 MaxHP = 100;
+	};
+
+	struct FDroppedLoot
+	{
+		TWeakObjectPtr<AActor> Actor;
+		TWeakObjectPtr<UTextRenderComponent> Nameplate;
+		int32 CrowType = 3; // 3=ITEM, 4=MONEY
+		int32 GlobID = 0;
+		FString Label;
+	};
+
+	struct FFloatingDamageText
+	{
+		TWeakObjectPtr<AActor> Actor;
+		float RemainingLife = 1.15f;
+		float RiseSpeed = 120.0f;
+	};
+
+	struct FSkillVfxRing
+	{
+		TWeakObjectPtr<AActor> Actor;
+		float Age = 0.0f;
+		float Duration = 0.65f;
+		float MaxScale = 4.5f;
+		float RiseSpeed = 60.0f;
+	};
+
+	struct FHotbarSkillSlot
+	{
+		int32 MainID = -1;
+		int32 SubID = -1;
+		int32 Level = 0;
+		float CooldownRemaining = 0.0f;
+		float CooldownDuration = 2.0f;
+		TSharedPtr<STextBlock> LabelText;
+		TSharedPtr<SImage> IconImage;
+		TSharedPtr<FSlateBrush> IconBrush;
+	};
+
+	struct FPotionSlot
+	{
+		int32 PosX = -1;
+		int32 PosY = -1;
+		int32 MainID = -1;
+		int32 SubID = -1;
+		int32 Count = 0;
+		float CooldownRemaining = 0.0f;
+		TSharedPtr<STextBlock> LabelText;
+		TSharedPtr<SImage> IconImage;
+		TSharedPtr<FSlateBrush> IconBrush;
+	};
+
+	struct FWarpGatePortal
+	{
+		TWeakObjectPtr<AActor> Actor;
+		TWeakObjectPtr<UTextRenderComponent> Label;
+		int32 GateID = 0;
+		FString GateName;
+	};
+
+	struct FChatEntry
+	{
+		int32 TabIndex = 6; // 0=All, 1=Whisper, 2=Party, 3=Club, 4=Alliance, 5=Area, 6=System
+		FString Line;
+	};
+
+	struct FRanQuickTravelEntry
+	{
+		int32 MainID = 0;
+		int32 SubID = 0;
+		FString WldStem;
+		FString Label;
+	};
+
+	void BuildSlateUI();
+	void SetupNextGenEnvironment();
+	void ApplyDayNightLighting(bool bNight);
+	void EnsureCampusLampsSpawned();
+	void UpdateMinimap();
+	void RefreshUIState();
+	void RefreshVitalsHUD();
+	void RefreshTargetHUD();
+	void AppendChatLine(const FString& Line, int32 TabIndex = 6);
+	void RefreshChatDisplay();
+	void SwitchSkillTrayPage(int32 NewPage);
+	void ToggleLargeMapWindow();
+	void RefreshTabVisuals();
+	void UpdateEntityMovement(TMap<int32, FSyncedEntity>& EntityMap, float DeltaTime, float MoveSpeed);
+	void UpdateBillboardsAndLoot(float DeltaTime);
+	void UpdateFloatingDamage(float DeltaTime);
+	void UpdateSkillVfx(float DeltaTime);
+	void UpdateHotbarCooldowns(float DeltaTime);
+	void RefreshHotbarUI();
+	void SpawnSkillVfxRing(const FVector& WorldPos, const FLinearColor& Color, float MaxScale = 4.5f, float Duration = 0.65f);
+	void ShowSoftBanner(int32 BannerType, const FString& Title, const FString& SubText, float Duration = 3.2f);
+	void PlaySoftVfx(int32 VfxType, const FVector& WorldPos = FVector::ZeroVector, bool bUseWorldPos = false);
+	void UpdateSoftBannerAndVfx(float DeltaTime);
+	void TargetNearestMob();
+	void TriggerSkillSlot(int32 SlotIndex);
+	void TriggerPotionSlot(int32 SlotIndex);
+	void ClearWorldEntities();
+	void SpawnWarpGatesForCurrentMap();
+	void RequestWarpGate(int32 GateID);
+	void ToggleInventoryWindow();
+	void RefreshInventoryUI();
+	void ToggleCharacterWindow();
+	void RefreshCharacterUI();
+	void ToggleSkillWindow();
+	void RefreshSkillWindowUI();
+	void ToggleSocialWindow(int32 Mode); // 1=Party, 2=Club, 3=Quest, 4=Friend
+	void RefreshSocialWindowUI();
+	void ToggleSettingsWindow();
+	void RefreshSettingsUI();
+	void ToggleStorageWindow();
+	void ToggleShopWindow();
+	// Phases R-X Extensions (implemented in RanPhaseRXExtensions.cpp)
+	void BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayWidget);
+	void RefreshPhaseRXVisibility();
+	void TickPhaseRXSystems(float DeltaTime);
+	void OpenNpcDialog(const FString& NpcName);
+	void ToggleQuestWindow();
+	void ToggleUpgradeWindow();
+	void ToggleItemMallWindow();
+	void TriggerClassCombatVfx(int32 ClassIdx, const FVector& TargetPos);
+	FReply OnNpcDialogAction(int32 ActionIdx);
+	FReply OnQuestActionClicked(int32 QuestIdx);
+	FReply OnUpgradeAttemptClicked();
+	FReply OnItemMallSelectClicked(int32 ProductIdx);
+	FReply OnTyrannyJoinClicked();
+	FReply OnToggleAutoBotClicked();
+	FReply OnMarketSearchClicked();
+	void PlayRanSfx(const FString& SfxName, float Volume = 0.70f);
+	void PlayMapBgm(int32 MapMainID);
+	FReply OnToggleAudioMuteClicked();
+	FReply OnToggleSettingsClicked();
+	FReply OnToggleAutoPotionClicked();
+	FReply OnToggleNightModeClicked();
+	FReply OnToggleAutoAttackSettingClicked();
+	FReply OnSettingsWarpMapClicked(int32 MapMainID);
+	FReply OnSettingsWarpQuickTravelClicked(int32 EntryIndex);
+	FReply OnSettingsStepQuickTravelClicked(int32 Delta);
+	void BuildQuickTravelMapList();
+	void SwitchMapVisualGeometryByStem(const FString& InWldStem, int32 MapMainID, int32 MapSubID);
+	void TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainID, const FString& WldStem);
+	FReply OnSettingsWeaponAuraClicked(int32 Grade);
+	FReply OnSettingsGraphicsQualityClicked(int32 QualityLevel);
+	FReply OnSettingsResolutionClicked(int32 Width, int32 Height);
+	FReply OnSettingsToggleFullscreenClicked();
+	FReply OnSettingsToggleVSyncClicked();
+	FReply OnSettingsFpsCapClicked(int32 FpsCap);
+	FReply OnSettingsTestVfxClicked();
+	FReply OnToggleStorageClicked();
+	FReply OnRequestStorageClicked();
+	FReply OnTogglePrivateMarketClicked();
+	FReply OnTradeRequestClicked();
+	FReply OnTradeAcceptClicked();
+	FReply OnTradeDeclineClicked();
+	FReply OnTradeCancelClicked();
+	FReply OnClubCreateClicked();
+	FReply OnClubInviteClicked();
+	FReply OnClubLeaveClicked();
+	FReply OnToggleShopClicked();
+	FReply OnShopBuySlotClicked(int32 PosX, int32 PosY, FString ItemLabel);
+	FReply OnCharTabClicked(int32 TabIdx);
+	FReply OnOpenSocialWindowClicked(int32 Mode);
+	FReply OnCloseSocialWindowClicked();
+	TSharedRef<SWidget> MakeRanWindowFrame(const FString& Title, TSharedRef<SWidget> BodyContent, bool bShowCloseButton = false, FOnClicked OnCloseClicked = FOnClicked()) const;
+	UTexture2D* LoadRanUiTexture(const FString& FileStem);
+	TSharedPtr<FSlateBrush> MakeRanIconBrush(const FString& FileStem, int32 IconX, int32 IconY, float DisplaySize);
+	TSharedPtr<FSlateBrush> MakeRanAtlasBrush(const FString& FileStem, int32 PixelX, int32 PixelY, int32 PixelW, int32 PixelH, float DrawW, float DrawH);
+	TSharedPtr<FSlateBrush> MakeSoftImageBrush(const FString& SoftFileName, float DrawW, float DrawH);
+	TSharedPtr<FSlateBrush> MakeSoftBoxBrush(const FString& SoftFileName, float LeftPx, float TopPx, float RightPx, float BottomPx);
+	FReply OnVirtualKeyClicked(FString KeyChar);
+	FReply OnSkillSlotClicked(int32 SlotIndex);
+	FReply OnPotionSlotClicked(int32 SlotIndex);
+	FReply OnQuickWarpClicked();
+	FReply OnToggleInventoryClicked();
+	FReply OnToggleCharacterClicked();
+	FReply OnToggleSkillClicked();
+	FReply OnToggleMinimapZoomClicked();
+	FReply OnToggleLargeMapClicked();
+	FReply OnCycleSkillTrayPageClicked();
+	FReply OnQuickBarSwapClicked();
+	FReply OnSkillTabClicked(int32 TabIdx);
+	FReply OnInvenPageClicked(int32 PageIdx);
+	FReply OnChatTabClicked(int32 TabIdx);
+	FReply OnSkillCardCastClicked(int32 MainID, int32 SubID);
+	FReply OnSkillUpClicked(int32 MainID, int32 SubID);
+	FReply OnStatUpClicked(int32 StatType);
+	FReply OnEquipSlotClicked(int32 SlotIndex);
+	FReply OnNpcQuickBuyClicked();
+	FReply OnNpcQuickSellClicked();
+	FReply OnPartyInviteClicked();
+	FReply OnPartyAcceptClicked();
+	FReply OnPartyDeclineClicked();
+	FReply OnPartyLeaveClicked();
+	FReply OnInventoryItemClicked(int32 PosX, int32 PosY);
+	FReply OnCharCardClicked(int32 CharId);
+	FReply OnStartSelectedCharClicked();
+	FReply OnOpenCharCreateClicked();
+	FReply OnCancelCharCreateClicked();
+	FReply OnConfirmCharCreateClicked();
+	FReply OnDeleteSelectedCharClicked();
+	FReply OnSelectNewCharSchool(int32 SchoolIdx);
+	FReply OnSelectNewCharClass(int32 ClassIdx);
+	FReply OnToggleNewCharGender();
+	void RefreshCharCreateUI();
+	void SpawnFloatingText(const FVector& WorldPos, const FString& Text, const FColor& Color, float WorldSize = 44.0f);
+	AActor* SpawnStylizedHumanoid(const FVector& Location, UTexture2D* ArmorTex, const FLinearColor& FallbackColor, const FString& LabelText, const FColor& LabelColor, const FName& EntityTag, float MeshScale, bool bAddNpcDiamond, UTextRenderComponent*& OutNameplate, USkeletalMeshComponent*& OutSkelMesh, UMaterialInstanceDynamic*& OutBodyMat);
+	AActor* SpawnDroppedLootActor(const FVector& Location, bool bIsMoney, const FString& LabelText, const FName& EntityTag, UTextRenderComponent*& OutNameplate);
+	void UpdateEntityNameplate(FSyncedEntity& Entity);
+	void SelectTarget(int32 CrowType, int32 EntityID, const FString& DisplayName, AActor* TargetActor, int32 NowHP, int32 MaxHP);
+	void ClearTarget();
+	void UpdateTargetRing();
+	void PickupNearestLoot();
+	FSlateFontInfo GetThaiFont(int32 Size) const;
+
+	FReply OnLoginClicked();
+	FReply OnOfflineExploreClicked();
+	FReply OnSelectCharacterClicked(int32 CharId);
+	FReply OnDisconnectClicked();
+	FReply OnSendChatClicked();
+	void OnChatTextCommitted(const FText& Text, ETextCommit::Type CommitType);
+
+	UFUNCTION()
+	void HandleStatusChanged(const FString& StatusMessage);
+
+	UFUNCTION()
+	void HandleServerListReceived(const TArray<FRanGameServerInfo>& Servers);
+
+	UFUNCTION()
+	void HandleLoginResult(bool bSuccess, int32 ResultCode);
+
+	UFUNCTION()
+	void HandleCharacterIdsReceived(const TArray<int32>& CharacterIds);
+
+	UFUNCTION()
+	void HandleCharActionFeedback(bool bSuccess, const FString& Message);
+
+	UFUNCTION()
+	void HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int32 MapSubID, FVector RanWorldPos);
+
+	UFUNCTION()
+	void HandleCrowSpawned(const FRanCrowInfo& CrowInfo);
+
+	UFUNCTION()
+	void HandleCrowMoved(int32 GlobID, FVector CurPos, FVector TarPos);
+
+	UFUNCTION()
+	void HandleRemotePlayerSpawned(const FRanRemotePlayerInfo& PlayerInfo);
+
+	UFUNCTION()
+	void HandlePlayerMoved(int32 GaeaID, FVector CurPos, FVector TarPos);
+
+	UFUNCTION()
+	void HandleChatReceived(int32 ChatType, const FString& SenderName, const FString& Message);
+
+	UFUNCTION()
+	void HandleDamageReceived(int32 TargetCrowType, int32 TargetID, int32 Damage);
+
+	UFUNCTION()
+	void HandleVitalsUpdated(const FRanPlayerVitals& Vitals);
+
+	UFUNCTION()
+	void HandleExpUpdated(int64 NowExp);
+
+	UFUNCTION()
+	void HandleMoneyUpdated(int64 TotalMoney, int64 DeltaPickup);
+
+	UFUNCTION()
+	void HandleRemotePlayerHPUpdated(int32 GaeaID, int32 NowHP, int32 MaxHP);
+
+	UFUNCTION()
+	void HandleCrowDamaged(int32 CrowGlobID, int32 Damage, int32 RemainingHP, int32 DamageFlag);
+
+	UFUNCTION()
+	void HandleAttackAvoided(int32 TargetCrowType, int32 TargetID);
+
+	UFUNCTION()
+	void HandleDropItemSpawned(const FRanDropItemInfo& ItemInfo);
+
+	UFUNCTION()
+	void HandleDropMoneySpawned(const FRanDropMoneyInfo& MoneyInfo);
+
+	UFUNCTION()
+	void HandleEntityRemoved(int32 CrowType, int32 EntityID);
+
+	UFUNCTION()
+	void HandleSkillsReceived(const TArray<FRanSkillInfo>& Skills);
+
+	UFUNCTION()
+	void HandleInvenItemReceived(const FRanInvenItemInfo& ItemInfo);
+
+	UFUNCTION()
+	void HandleDrugCountUpdated(int32 PosX, int32 PosY, int32 TurnNum);
+
+	UFUNCTION()
+	void HandleSkillBroadcast(int32 CasterCrowType, int32 CasterID, int32 SkillMainID, int32 SkillSubID, FVector TargetRanPos);
+
+	UFUNCTION()
+	void HandleSkillFeedback(int32 FeedbackCode, const FString& TargetName);
+
+	UFUNCTION()
+	void HandleMapChanged(int32 NewMapMainID, int32 NewMapSubID, FVector NewRanWorldPos, int32 FeedbackCode);
+
+	void SwitchMapVisualGeometry(int32 MapMainID, int32 MapSubID);
+
+	UFUNCTION()
+	void HandleCharProfileReceived(const FRanCharProfile& Profile);
+
+	UFUNCTION()
+	void HandlePutOnItemReceived(int32 SlotIndex, int32 MainID, int32 SubID);
+
+	UFUNCTION()
+	void HandleStatUpFeedback(int32 StatType, int32 RemainingStatPoints);
+
+	UFUNCTION()
+	void HandleSkillUpFeedback(int32 SkillMainID, int32 SkillSubID, int32 NewLevel, int32 ResultCode);
+
+	UFUNCTION()
+	void HandlePartyInviteReceived(int32 PartyID, int32 MasterID, const FString& InviterName);
+
+	UFUNCTION()
+	void HandlePartyFeedback(int32 AnswerCode, const FString& TargetName);
+
+	UFUNCTION()
+	void HandleTradeInviteReceived(int32 RequesterGaeaID);
+
+	UFUNCTION()
+	void HandleClubFeedback(int32 MsgType, int32 FeedbackCode);
+
+	TSharedPtr<SWidget> RootOverlay;
+	TSharedPtr<SWidget> LoginBackdropBox;
+	TSharedPtr<SWidget> CharSelectBackdropBox;
+	TSharedPtr<SWidget> LobbyTopBarBox;
+	TSharedPtr<SWidget> LobbyBottomBarBox;
+	TSharedPtr<STextBlock> LobbyHeaderTextBlock;
+	TSharedPtr<SWidget> LoginPanelBox;
+	TSharedPtr<SWidget> CharSelectPanelBox;
+	TSharedPtr<SVerticalBox> CharButtonsContainer;
+	TSharedPtr<STextBlock> SelectedCharSummaryText;
+	TSharedPtr<SWidget> InWorldHudBox;
+	TSharedPtr<SWidget> TargetFrameBox;
+	TSharedPtr<SWidget> MinimapPanelBox;
+	TSharedPtr<SRanMinimapWidget> MinimapWidget;
+	TSharedPtr<STextBlock> MinimapTitleTextBlock;
+	TSharedPtr<STextBlock> MinimapCoordsTextBlock;
+	TSharedPtr<SWidget> LargeMapPanelBox;
+	TSharedPtr<STextBlock> LargeMapCoordsTextBlock;
+	TSharedPtr<SBorder> LargeMapPlayerPin;
+	TSharedPtr<SWidget> HotbarPanelBox;
+	TSharedPtr<STextBlock> SkillTrayPageTextBlock;
+	TSharedPtr<SWidget> BottomFeatureBarBox;
+	TSharedPtr<SWidget> BottomRightMenuBox;
+	TSharedPtr<SWidget> InventoryPanelBox;
+	TSharedPtr<SVerticalBox> InventoryListBox;
+	TSharedPtr<STextBlock> InventoryGoldTextBlock;
+	TSharedPtr<STextBlock> InvenPageTexts[3];
+	TSharedPtr<SWidget> CharacterPanelBox;
+	TSharedPtr<STextBlock> CharHeaderTextBlock;
+	TSharedPtr<STextBlock> CharInfoBodyTextBlock;
+	TSharedPtr<STextBlock> CharTabTexts[2];
+	TSharedPtr<SWidget> SocialPanelBox;
+	TSharedPtr<STextBlock> SocialTitleTextBlock;
+	TSharedPtr<STextBlock> SocialBodyTextBlock;
+	TSharedPtr<SHorizontalBox> SocialActionsBox;
+	TSharedPtr<SHorizontalBox> TargetActionRow;
+	TSharedPtr<SWidget> CharStatUpBar;
+	int32 ActivePartyID = 0;
+	int32 PendingPartyID = 0;
+	int32 PendingPartyMasterID = 0;
+	FString PendingPartyInviterName;
+	TSharedPtr<SWidget> SkillPanelBox;
+	TSharedPtr<SVerticalBox> SkillListBox;
+	TSharedPtr<STextBlock> SkillPointFooterTextBlock;
+	TSharedPtr<SBorder> SkillTabBorders[4];
+	TSharedPtr<STextBlock> SkillTabTexts[4];
+	TMap<int32, TSharedPtr<SImage>> EquipSlotImages;
+	TMap<int32, TSharedPtr<FSlateBrush>> EquipSlotBrushes;
+	TMap<int32, FIntPoint> LocalEquippedItems;
+	FRanCharProfile LocalCharProfile;
+	TSharedPtr<SWidget> ChatBoxPanel;
+	TSharedPtr<SBorder> ChatTabBorders[7];
+	TSharedPtr<STextBlock> ChatTabTexts[7];
+
+	bool bCharCreateOpen = false;
+	bool bNpcDialogOpen = false;
+	bool bQuestWindowOpen = false;
+	bool bUpgradeWindowOpen = false;
+	bool bItemMallOpen = false;
+	bool bAutoBotEnabled = false;
+	float AutoBotSkillTimer = 0.0f;
+	float TyrannyTimerSeconds = 1800.0f;
+	int32 ActiveQuestProgress = 3;
+	FString ActiveNpcDialogName;
+	TSharedPtr<SWidget> NpcDialogBox;
+	TSharedPtr<STextBlock> NpcDialogTitleText;
+	TSharedPtr<SWidget> QuestPanelBox;
+	TSharedPtr<STextBlock> QuestBodyText;
+	TSharedPtr<SWidget> UpgradePanelBox;
+	TSharedPtr<STextBlock> UpgradeStatusText;
+	TSharedPtr<SWidget> ItemMallPanelBox;
+	TSharedPtr<SEditableTextBox> MarketSearchBox;
+	TSharedPtr<STextBlock> MarketSearchResultText;
+	TSharedPtr<SWidget> TyrannyHudBox;
+	TSharedPtr<STextBlock> TyrannyTimerText;
+	int32 NewCharSchoolIdx = 0; // 0=SacredGate, 1=MysticPeak, 2=Phoenix
+	int32 NewCharClassIdx = 1;  // 0=Brawler, 1=Sword, 2=Archer, 3=Shaman, 4=Gunner
+	int32 NewCharSexIdx = 0;    // 0=Male, 1=Female
+	TSharedPtr<SWidget> CharCreatePanelBox;
+	TSharedPtr<SEditableTextBox> NewCharNameBox;
+	TSharedPtr<STextBlock> NewCharSummaryText;
+	bool bInventoryOpen = false;
+	bool bCharacterOpen = false;
+	bool bSkillWindowOpen = false;
+	bool bLargeMapOpen = false;
+	bool bNightMode = false;
+	bool bVirtualCapsLock = false;
+	TArray<TWeakObjectPtr<AActor>> NightLampActors;
+	TArray<TWeakObjectPtr<class UPointLightComponent>> NightLampLightComps;
+	TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> NightLanternMats;
+	bool bShowingMarketGeometry = false;
+	int32 ActiveStreamedMapId = 2; // 2=SacredGate, 5=MysticPeak, 8=Phoenix, 22=Market
+	FString ActiveStreamedMapKey = TEXT("w_school_01");
+	TArray<TWeakObjectPtr<AActor>> CachedSchoolMapActors;
+	TArray<TWeakObjectPtr<AActor>> SpawnedMarketMapActors;
+	TMap<int32, TArray<TWeakObjectPtr<AActor>>> SpawnedExtraMapActors;
+	TMap<FString, TArray<TWeakObjectPtr<AActor>>> SpawnedDynamicMapActors;
+	TArray<FRanQuickTravelEntry> QuickTravelMaps;
+	int32 QuickTravelIndex = 0;
+	TSharedPtr<STextBlock> QuickTravelCurrentText;
+	TWeakObjectPtr<class UAudioComponent> ActiveBgmComponent;
+	FString CurrentBgmAssetName;
+	bool bAudioMuted = false;
+	TSharedPtr<SImage> AudioMuteCheckboxImg;
+	TSharedPtr<SImage> PlayerPortraitImg;
+	TSharedPtr<FSlateBrush> ClassIconBrushes[5]; // 0=Brawler, 1=Sword, 2=Archer, 3=Shaman, 4=Gunner
+	int32 ActiveCharTab = 0;       // 0=พื้นฐาน, 1=อื่นๆ
+	int32 ActiveSocialMode = 0;    // 0=Closed, 1=Party, 2=Club, 3=Quest, 4=Friend
+	int32 ActiveSkillTrayPage = 0; // 0=F1, 1=F2, 2=F3, 3=F4
+	int32 ActiveQuickBarPage = 0;  // 0 or 1
+	int32 ActiveSkillTab = 0;      // 0..3
+	int32 ActiveInvenPage = 0;     // 0..2 (Page 1, 2, 3)
+	int32 ActiveChatTab = 0;       // 0..6 (All..System)
+	TArray<FChatEntry> ChatEntries;
+	int32 SelectedCharId = 0;
+	TArray<int32> AvailableCharacterIds;
+	TArray<FRanInvenItemInfo> LocalInventory;
+	TArray<FRanSkillInfo> LocalSkills;
+	TArray<TSharedPtr<FSlateBrush>> SkillWindowIconBrushes;
+	TArray<TSharedPtr<FSlateBrush>> StaticUiBrushes;
+	TSharedPtr<FSlateBrush> TitleLeftBrush;
+	TSharedPtr<FSlateBrush> TitleMidBrush;
+	TSharedPtr<FSlateBrush> TitleRightBrush;
+	TSharedPtr<FSlateBrush> SoftWindowMainBrush;
+	TSharedPtr<FSlateBrush> SoftTooltipPanelBrush;
+	TSharedPtr<FSlateBrush> SoftPlayerUnitFrameBrush;
+	TSharedPtr<FSlateBrush> SoftMinimapBezelBrush;
+	TSharedPtr<FSlateBrush> SoftBossHpFrameBrush;
+	TSharedPtr<FSlateBrush> SoftHotbar4SlotBrush;
+	TSharedPtr<FSlateBrush> SoftInputFieldBrush;
+	TSharedPtr<FSlateBrush> SoftDividerBrush;
+	TSharedPtr<FSlateBrush> SoftCheckboxCheckedBrush;
+	TSharedPtr<FSlateBrush> SoftCheckboxUncheckedBrush;
+	TSharedPtr<SWidget> SettingsPanelBox;
+	TSharedPtr<SImage> AutoPotCheckboxImg;
+	TSharedPtr<SImage> NightModeCheckboxImg;
+	TSharedPtr<SImage> AutoAtkCheckboxImg;
+	TSharedPtr<STextBlock> GraphicsStatusTextBlock;
+	TSharedPtr<SWidget> StoragePanelBox;
+	TSharedPtr<SWidget> TradeDialogBox;
+	TSharedPtr<STextBlock> TradeDialogTextBlock;
+	TSharedPtr<STextBlock> PrivateMarketBtnText;
+	TSharedPtr<SWidget> ShopPanelBox;
+	TSharedPtr<STextBlock> ShopTitleTextBlock;
+	bool bSettingsOpen = false;
+	bool bStorageOpen = false;
+	bool bPrivateMarketOpen = false;
+	int32 PendingTradeRequesterID = 0;
+	bool bShopOpen = false;
+	bool bAutoPotionEnabled = true;
+	float AutoPotionCooldown = 0.0f;
+	TSharedPtr<FSlateBrush> SoftBannerBrushes[4]; // 0=Success, 1=Fail, 2=Event, 3=Warning
+	TSharedPtr<FSlateBrush> SoftBadgeBrushes[4];
+	TArray<TSharedPtr<FSlateBrush>> SoftVfxFrames[5]; // 0=Ripple, 1=LevelUp, 2=WindSlash, 3=UpgradeOK, 4=UpgradeFail
+	TSharedPtr<SBox> SoftBannerBox;
+	TSharedPtr<SImage> SoftBannerBgImage;
+	TSharedPtr<SImage> SoftBannerBadgeImage;
+	TSharedPtr<STextBlock> SoftBannerTitleText;
+	TSharedPtr<STextBlock> SoftBannerSubText;
+	float SoftBannerTimer = 0.0f;
+	float SoftBannerDuration = 3.2f;
+	TSharedPtr<SBox> SoftVfxBox;
+	TSharedPtr<SImage> SoftVfxImage;
+	int32 ActiveSoftVfxType = -1;
+	float ActiveSoftVfxElapsed = 0.0f;
+	bool bSoftVfxUseWorldPos = false;
+	FVector ActiveSoftVfxWorldPos = FVector::ZeroVector;
+	bool bAutoAttackActive = false;
+	float AutoAttackCooldown = 0.0f;
+	bool bLowHpWarned = false;
+	FButtonStyle SoftGoldButtonStyle;
+	FButtonStyle SoftCoralButtonStyle;
+
+	float MinimapRadiusUE = 3500.0f;
+
+	FProgressBarStyle CleanBarStyle;
+	FProgressBarStyle HPBarStyle;
+	FProgressBarStyle MPBarStyle;
+	FProgressBarStyle SPBarStyle;
+	FProgressBarStyle EXPBarStyle;
+	FButtonStyle SlotButtonStyle;
+	FButtonStyle RanButtonStyle;
+	FButtonStyle RanCloseButtonStyle;
+
+	TSharedPtr<SEditableTextBox> IpEditBox;
+	TSharedPtr<SEditableTextBox> PortEditBox;
+	TSharedPtr<SEditableTextBox> UserEditBox;
+	TSharedPtr<SEditableTextBox> PassEditBox;
+	TSharedPtr<SEditableTextBox> ChatInputBox;
+	TSharedPtr<STextBlock> StatusTextBlock;
+	TSharedPtr<STextBlock> HudInfoTextBlock;
+	TSharedPtr<STextBlock> ChatLogTextBlock;
+
+	// Player Status Bars
+	TSharedPtr<SProgressBar> HPBar;
+	TSharedPtr<SProgressBar> MPBar;
+	TSharedPtr<SProgressBar> SPBar;
+	TSharedPtr<STextBlock> HPTextBlock;
+	TSharedPtr<STextBlock> MPTextBlock;
+	TSharedPtr<STextBlock> SPTextBlock;
+	TSharedPtr<STextBlock> GoldExpTextBlock;
+
+	// Target Frame
+	TSharedPtr<STextBlock> TargetNameTextBlock;
+	TSharedPtr<SProgressBar> TargetHPBar;
+	TSharedPtr<STextBlock> TargetHPTextBlock;
+
+	TArray<FString> ChatHistory;
+	FString PendingUserId = TEXT("jv111");
+	FString PendingPassword = TEXT("123456");
+	TArray<FRanGameServerInfo> CachedServerList;
+	int32 CurrentServerTryIndex = 0;
+	FString CurrentStatus = TEXT("Ready — Click Login to connect to RAN Server");
+	int32 CurrentGaeaID = 0;
+	int32 CurrentMapMain = 0;
+	int32 CurrentMapSub = 0;
+	int32 UIPhase = 0; // 0=Login, 1=CharSelect, 2=InWorld
+	bool bAutoTestMode = false;
+
+	FRanPlayerVitals LocalVitals;
+	int64 LocalExp = 0;
+	int64 LocalMoney = 0;
+
+	// Target selection
+	int32 SelectedTargetCrowType = -1;
+	int32 SelectedTargetID = 0;
+	FString SelectedTargetName;
+	int32 SelectedTargetHP = 100;
+	int32 SelectedTargetMaxHP = 100;
+	TWeakObjectPtr<AActor> SelectedTargetActor;
+	TWeakObjectPtr<AActor> TargetRingActor;
+
+	UPROPERTY()
+	TObjectPtr<USkeletalMesh> EntitySkeletalMesh;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> EntityIdleAnim;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> EntityWalkAnim;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> RemotePlayerTex;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> FriendlyNpcTex;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> MonsterTex;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> BossMonsterTex;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> WarpPortalTex;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> LootGoldTex;
+
+	UPROPERTY()
+	TObjectPtr<UTexture2D> LootItemTex;
+
+	UPROPERTY()
+	TMap<FString, TObjectPtr<UTexture2D>> LoadedRanUiTextures;
+
+	TArray<TSharedPtr<FSlateBrush>> InventoryIconBrushes;
+
+	bool bRightMouseDown = false;
+	FVector2D LastMousePos = FVector2D::ZeroVector;
+	TMap<int32, FSyncedEntity> SpawnedCrows;
+	TMap<int32, FSyncedEntity> SpawnedPlayers;
+	TMap<int32, FDroppedLoot> SpawnedItems;
+	TMap<int32, FDroppedLoot> SpawnedMoney;
+	TArray<FFloatingDamageText> FloatingDamages;
+	TArray<FSkillVfxRing> ActiveSkillVfx;
+	TArray<FHotbarSkillSlot> SkillHotbar;
+	TArray<FPotionSlot> PotionHotbar;
+	TArray<FWarpGatePortal> SpawnedWarpGates;
+};
+
+UCLASS()
+class RANNETBRIDGE_API ARanGameMode : public AGameModeBase
+{
+	GENERATED_BODY()
+
+public:
+	ARanGameMode();
+};

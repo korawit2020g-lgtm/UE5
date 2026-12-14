@@ -1,0 +1,163 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Character.h"
+#include "RanPlayerCharacter.generated.h"
+
+class USpringArmComponent;
+class UCameraComponent;
+class UStaticMeshComponent;
+class UStaticMesh;
+class UPointLightComponent;
+class UMaterialInstanceDynamic;
+class USkeletalMesh;
+class UAnimSequence;
+
+/**
+ * Third-person RAN-style Player Character using real UE5 Mannequin Skeletal Mesh
+ * with live Idle / Run / Attack Skeletal Animations, orbit camera, zoom,
+ * WASD + Click-to-Move, and live FieldServer coordinate sync.
+ */
+UCLASS()
+class RANNETBRIDGE_API ARanPlayerCharacter : public ACharacter
+{
+	GENERATED_BODY()
+
+public:
+	ARanPlayerCharacter();
+
+	virtual void Tick(float DeltaTime) override;
+
+	void MoveToWorldLocation(const FVector& TargetLocation);
+	void StopClickMove();
+	void AddCameraOrbit(float YawDelta, float PitchDelta);
+	void AddCameraZoom(float WheelDelta);
+	void SetMapCalibration(const FVector& InMapOrigin, float InMapScale);
+	void TeleportToRanPos(const FVector& RanPos);
+	void TriggerAttackAnim();
+	void TriggerSkillAnim();
+	void SetWeaponVisible(bool bVisible);
+	void SetWeaponType(int32 ClassIdx);
+	void SetCustomWeaponMesh(const FString& GearAssetName);
+	void SetHeadGearMesh(const FString& GearAssetName);
+	void SetClassMesh(int32 ClassIdx);
+	void SetWeaponUpgradeAura(int32 Grade);
+	int32 GetWeaponUpgradeGrade() const { return CurrentWeaponUpgradeGrade; }
+	void SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw = 155.0f);
+
+	// Phase S: 3D Vehicle (Bike/Board [V]), Phoenix Wings, and Companion Pet
+	void ToggleVehicle(int32 StyleIdx = -1);
+	bool IsVehicleMounted() const { return bVehicleMounted; }
+	void ToggleWings();
+	bool IsWingsEquipped() const { return bWingsEquipped; }
+	void TogglePet();
+	bool IsPetActive() const { return bPetActive; }
+	int32 GetWeaponClassIdx() const { return CurrentWeaponClassIdx; }
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RanPlayer")
+	FVector MapOrigin = FVector(0.0, 0.0, 2500.0);
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RanPlayer")
+	float MapScale = 500.0f;
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	void ApplyMeshColor(UStaticMeshComponent* Comp, const FLinearColor& Color);
+
+	UPROPERTY(VisibleAnywhere, Category = "Camera")
+	TObjectPtr<USpringArmComponent> CameraBoom;
+
+	UPROPERTY(VisibleAnywhere, Category = "Camera")
+	TObjectPtr<UCameraComponent> FollowCamera;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> GroundRingMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> RanCharMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> EquippedWeaponMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> WeaponAuraShellMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> EquippedHeadMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UPointLightComponent> WeaponAuraLight;
+
+	// Phase S: 3D Vehicle, Wings, and Pet Companion
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> VehicleMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UPointLightComponent> VehicleThrusterLight;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> WingsMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> PetMesh;
+
+	bool bVehicleMounted = false;
+	int32 VehicleStyleIdx = 0; // 0=Astral Bike, 1=Hoverboard
+	bool bWingsEquipped = false;
+	bool bPetActive = false;
+	float PetOrbitTime = 0.0f;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> WeaponMeshSword;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> WeaponMeshBow;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> WeaponMeshGun;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> WeaponMeshStaff;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> WeaponMeshGlove;
+
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> WeaponAuraDynMat;
+
+	int32 CurrentWeaponClassIdx = 1;
+	int32 CurrentWeaponUpgradeGrade = 0;
+	float WeaponAuraBaseIntensity = 0.0f;
+	float WeaponAuraPulseTime = 0.0f;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> SkillAnim;
+
+	bool bUsingRanStaticModel = false;
+	float WalkCycleTime = 0.0f;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> IdleAnim;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> WalkAnim;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> AttackAnim;
+
+	bool bIsPlayingWalk = false;
+	bool bHasClickTarget = false;
+	FVector ClickTargetLocation = FVector::ZeroVector;
+	float CameraYaw = 0.0f;
+	float CameraPitch = -28.0f;
+	float TargetArmLen = 680.0f;
+
+	float AttackAnimTimer = 0.0f;
+	float MoveSyncTimer = 0.0f;
+	FVector LastSyncedUEPos = FVector::ZeroVector;
+	FVector LastValidGroundPos = FVector::ZeroVector;
+	bool bHasValidGroundPos = false;
+	bool bFieldSynced = false;
+};

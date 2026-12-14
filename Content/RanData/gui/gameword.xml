@@ -1,0 +1,3949 @@
+<TEXT>
+  <!-- Change Feed Style - Kongouchan -->
+  <WORD Id="RAN_CHANGE_FEED_STYLE_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">Change Role Feed Style</VALUE>
+    <VALUE Index="1" Lang="Common">Cancel</VALUE>
+    <VALUE Index="2" Lang="Common">Save</VALUE>
+    <VALUE Index="3" Lang="Common">Feed Type Duration</VALUE>
+    <VALUE Index="4" Lang="Common">%d Years %d Months % Days % Hours % Minutes</VALUE>
+  </WORD>
+  <!-- Change Feed Style - Kongouchan -->
+  <SENTENSE Id="COPYRIGHT_COMPANY" Ver="1">
+    <VALUE Lang="Common">Copyright 2005~2010 IPVG Corp.</VALUE>
+    <VALUE Lang="Common">Copyright 2002~2010 Min Communication co., Ltd. All Rights Reserved.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="COPYRIGHT_COMPANY_LOAD" Ver="1">
+    <VALUE Lang="Common">Copyright(c) 2010 IPVG Corp. &amp; Min Communication co., Ltd All Rights Reserved.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="DISCOURAGES" Ver="1">
+    <VALUE Lang="Common">ไม่แนะนำ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GATE_ALARM" Ver="1">
+    <VALUE Lang="Common">ตอนนี้คุณกำลังย้ายไปที่แผนที่อื่น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="ITEM_USEPREVIEW" Ver="1">
+    <VALUE Lang="Common">กดปุ่ม Alt และคลิกซ้ายที่ปุ่มเมาส์เพื่อดูตัวอย่างไอเทม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="ITEMPREVIEW_TITLE" Ver="1">
+    <VALUE Lang="Common">ดูตัวอย่างไอเทม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="MULTI_SKILL_TEXT" Ver="1">
+    <VALUE Lang="Common">Additional skill effect</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="STORAGE_TIMELEFT" Ver="1">
+    <VALUE Lang="Common">%d ปี %d เดือน %d วัน</VALUE>
+    <VALUE Lang="Common">%d ชั่วโมง %d นาทีที่เหลือ</VALUE>
+  </SENTENSE>
+  <WORD Id="ACADEMY_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">Sacred Gate</VALUE>
+    <VALUE Index="1" Lang="Common">Mystic Peak</VALUE>
+    <VALUE Index="2" Lang="Common">Phoenix</VALUE>
+    <VALUE Index="3" Lang="Common">Game Master</VALUE>
+  </WORD>
+  <WORD Id="ADMIN_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">ผู้ดูแลระบบ</VALUE>
+  </WORD>
+  <WORD Id="ARROW_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">ลูกธนู</VALUE>
+    <VALUE Index="1" Lang="Common">ยันต์</VALUE>
+    <VALUE Index="2" Lang="Common">กระสุน</VALUE>
+  </WORD>
+  <WORD Id="ATTENDANCE_BOOK" Ver="1">
+    <VALUE Index="0" Lang="Common">คลิกเพื่อเช็คชื่อ</VALUE>
+  </WORD>
+  <WORD Id="AUTHORITY_PARTY" Ver="1">
+    <VALUE Index="0" Lang="Common">มอบหมาย</VALUE>
+  </WORD>
+  <WORD Id="AUTO_PILOT_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เดินทางอัตโนมัติ</VALUE>
+    <VALUE Index="1" Lang="Common">ระยะ</VALUE>
+    <VALUE Index="2" Lang="Common">ปิด</VALUE>
+    <VALUE Index="3" Lang="Common">ใช้</VALUE>
+    <VALUE Index="4" Lang="Common">เริ่ม</VALUE>
+    <VALUE Index="5" Lang="Common">หยุด</VALUE>
+  </WORD>
+  <WORD Id="AUTO_POTION_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ใช้ยาอัตโนมัติ</VALUE>
+    <VALUE Index="1" Lang="Common">(HP)</VALUE>
+    <VALUE Index="2" Lang="Common">(MP)</VALUE>
+    <VALUE Index="3" Lang="Common">(SP)</VALUE>
+    <VALUE Index="4" Lang="Common">ใช้</VALUE>
+    <VALUE Index="5" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="BASIC_SEX" Ver="1">
+    <VALUE Index="0" Lang="Common">ชาย</VALUE>
+    <VALUE Index="1" Lang="Common">หญิง</VALUE>
+  </WORD>
+  <WORD Id="BATTLE_RANKING_LABEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ระดับ</VALUE>
+    <VALUE Index="1" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="2" Lang="Common">ฆ่า/ตาย</VALUE>
+  </WORD>
+  <WORD Id="BIG_FONT" Ver="1">
+    <VALUE Index="0" Lang="Common">1</VALUE>
+  </WORD>
+  <WORD Id="BUS_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">มาตรา</VALUE>
+    <VALUE Index="1" Lang="Common">ป้ายรถเมล์</VALUE>
+  </WORD>
+  <WORD Id="BUS_WINDOW_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">รถเมล์</VALUE>
+  </WORD>
+  <WORD Id="BUY_ITEMSHOP_ITEM" Ver="1">
+    <VALUE Index="0" Lang="Common">ซื้อไอเทมจากร้านค้าสำเร็จ</VALUE>
+    <VALUE Index="1" Lang="Common">ซื้อไอเทมจากร้านค้าล้มเหลว</VALUE>
+  </WORD>
+  <WORD Id="CANCEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="CAPTCHA_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+  </WORD>
+  <WORD Id="CAPTURE_THE_FLAG_RESULT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">ทีมสีแดง</VALUE>
+    <VALUE Index="2" Lang="Common">ทีมสีน้ำเงิน</VALUE>
+    <VALUE Index="3" Lang="Common">ออก</VALUE>
+  </WORD>
+  <WORD Id="CAPTURE_THE_FLAG_RESULT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลารับรางวัล / เวลาบังคับออก</VALUE>
+    <VALUE Index="1" Lang="Common">%02d : %02d</VALUE>
+  </WORD>
+  <WORD Id="CAPTURE_THE_FLAG_RESULT_TEXT_BASE" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">ผลลัพธ์</VALUE>
+    <VALUE Index="2" Lang="Common">ทีม</VALUE>
+    <VALUE Index="3" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="4" Lang="Common">คลาส</VALUE>
+    <VALUE Index="5" Lang="Common">ชื่อตัวละคร</VALUE>
+    <VALUE Index="6" Lang="Common">ธง</VALUE>
+    <VALUE Index="7" Lang="Common">สังหาร</VALUE>
+    <VALUE Index="8" Lang="Common">ตาย</VALUE>
+    <VALUE Index="9" Lang="Common">การชุบชีวิต</VALUE>
+    <VALUE Index="10" Lang="Common">ฟื้นฟู</VALUE>
+    <VALUE Index="11" Lang="Common">คะแนน</VALUE>
+    <VALUE Index="12" Lang="Common">แต้มช่วยเหลือ</VALUE>
+  </WORD>
+  <WORD Id="CAPTURE_THE_FLAG_SCORE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">คะแนนเป้าหมาย :%d แต้ม</VALUE>
+    <VALUE Index="1" Lang="Common">คะแนน: %d</VALUE>
+  </WORD>
+  <WORD Id="CAPTURE_THE_FLAG_TOPRANKING" Ver="1">
+    <VALUE Index="0" Lang="Common">Close</VALUE>
+    <VALUE Index="1" Lang="Common">CTF TOP 10</VALUE>
+  </WORD>
+  <WORD Id="CAPTURE_THE_FLAG_TOPRANKING_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">ผลลัพธ์</VALUE>
+    <VALUE Index="2" Lang="Common">ทีม</VALUE>
+    <VALUE Index="3" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="4" Lang="Common">คลาส</VALUE>
+    <VALUE Index="5" Lang="Common">ชื่อ</VALUE>
+  </WORD>
+  <WORD Id="CDM_RANKING_DISPLAY" Ver="1">
+    <VALUE Index="0" Lang="Common">ตำแหน่ง</VALUE>
+    <VALUE Index="1" Lang="Common">จำนวนที่ฆ่า</VALUE>
+    <VALUE Index="2" Lang="Common">จำนวนที่ตาย</VALUE>
+  </WORD>
+  <WORD Id="CDM_SAFE_TIME" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาปลอดภัย</VALUE>
+  </WORD>
+  <WORD Id="CHANGE_SERVER" Ver="1">
+    <VALUE Index="0" Lang="Common">เปลี่ยนเซิร์ฟเวอร์</VALUE>
+  </WORD>
+  <WORD Id="CHAOS_MACHINE_INVEN_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="CHAOS_MACHINE_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เครื่องผสมเคออส</VALUE>
+    <VALUE Index="1" Lang="Common">เริ่ม</VALUE>
+    <VALUE Index="2" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="CHAOS_MACHINE_WINDOW_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">ใส่ไอเทมเพื่อเริ่ม</VALUE>
+    <VALUE Index="1" Lang="Common">ค่าใช้จ่าย:%I64d</VALUE>
+    <VALUE Index="2" Lang="Common">อัตรา:%g %%</VALUE>
+    <VALUE Index="3" Lang="Common">%d/%d</VALUE>
+    <VALUE Index="4" Lang="Common">วัสดุที่ต้องการไม่ครบ</VALUE>
+    <VALUE Index="5" Lang="Common">วัสดุที่ต้องการครบถ้วน</VALUE>
+    <VALUE Index="6" Lang="Common">ไอเทมไม่ถูกต้อง</VALUE>
+    <VALUE Index="7" Lang="Common">ไอเทมจะถูกใช้ไป</VALUE>
+    <VALUE Index="8" Lang="Common">ไอเทมจะไม่ถูกใช้ไป</VALUE>
+  </WORD>
+  <WORD Id="CHAR_CLASS_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">หมัด [ชาย]</VALUE>
+    <VALUE Index="1" Lang="Common">ดาบ[ชาย]</VALUE>
+    <VALUE Index="2" Lang="Common">ธนู[หญิง]</VALUE>
+    <VALUE Index="3" Lang="Common">เวทย์ [หญิง]</VALUE>
+    <VALUE Index="4" Lang="Common">EX[ชาย]</VALUE>
+    <VALUE Index="5" Lang="Common">EX[หญิง]</VALUE>
+    <VALUE Index="6" Lang="Common">หมัด [หญิง]</VALUE>
+    <VALUE Index="7" Lang="Common">ดาบ[หญิง]</VALUE>
+    <VALUE Index="8" Lang="Common">ธนู[ชาย]</VALUE>
+    <VALUE Index="9" Lang="Common">เวทย์[ชาย]</VALUE>
+    <VALUE Index="10" Lang="Common">ปืน[ชาย]</VALUE>
+    <VALUE Index="11" Lang="Common">ปืน[หญิง]</VALUE>
+    <VALUE Index="12" Lang="Common">นินจา[ชาย]</VALUE>
+    <VALUE Index="13" Lang="Common">นินจา[หญิง]</VALUE>
+    <VALUE Index="14" Lang="Common">มายา[ชาย]</VALUE>
+    <VALUE Index="15" Lang="Common">มายา[หญิง]</VALUE>
+    <VALUE Index="16" Lang="Common">ชาเปอร์ [ชาย]</VALUE>
+    <VALUE Index="17" Lang="Common">ชาเปอร์ [หญิง]</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_CREATE_PAGE_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้าง</VALUE>
+    <VALUE Index="1" Lang="Common">เสร็จสิ้น</VALUE>
+    <VALUE Index="2" Lang="Common">เลือกตัวละคร</VALUE>
+    <VALUE Index="3" Lang="Common">เลือกเซิร์ฟเวอร์</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_CREATE_PAGE_BUTTON_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ย้อนกลับ</VALUE>
+    <VALUE Index="1" Lang="Common">ถัดไป</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_EXP_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ค่าประสบการณ์</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_MOBILE_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">รายชื่อเบอร์โทรศัพท์</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ตัวละคร</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_PREMIUM_EXPIRE_DATE" Ver="1">
+    <VALUE Index="0" Lang="Common">%d ปี %d เดือน %d วัน %d ชั่วโมง %d นาที</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_PREMIUM_EXPIRE_DATE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">วันหมดอายุบริการพรีเมียม</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_REBORN_A_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างจุติ</VALUE>
+    <VALUE Index="1" Lang="Common">จุติ</VALUE>
+    <VALUE Index="2" Lang="Common">ปิด</VALUE>
+    <VALUE Index="3" Lang="Common">ก่อนจุติ</VALUE>
+    <VALUE Index="4" Lang="Common">หลังจุติ</VALUE>
+    <VALUE Index="5" Lang="Common">STR:</VALUE>
+    <VALUE Index="6" Lang="Common">DEX:</VALUE>
+    <VALUE Index="7" Lang="Common">INT:</VALUE>
+    <VALUE Index="8" Lang="Common">VIT:</VALUE>
+    <VALUE Index="9" Lang="Common">STA:</VALUE>
+    <VALUE Index="10" Lang="Common">แต้มสถานะคงเหลือ:</VALUE>
+    <VALUE Index="11" Lang="Common">เลเวล:</VALUE>
+    <VALUE Index="12" Lang="Common">จุติ:</VALUE>
+    <VALUE Index="13" Lang="Common">ทองที่ต้องการ:</VALUE>
+    <VALUE Index="14" Lang="Common">เลเวลที่ต้องการ:</VALUE>
+    <VALUE Index="15" Lang="Common">ทองที่ต้องการ:%s</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_REBORN_B_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">ค่าที่เพิ่มขึ้นจากการจุติ</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_RENDER_SETTING_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ตั้งค่าการแสดงผลตัวละคร</VALUE>
+    <VALUE Index="1" Lang="Common">ใช้กับตัวละครของฉัน</VALUE>
+    <VALUE Index="2" Lang="Common">ใช้</VALUE>
+    <VALUE Index="3" Lang="Common">ปิด</VALUE>
+    <VALUE Index="4" Lang="Common">แสดงยานพาหนะแบบง่าย</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_RENDER_SETTING_WINDOW_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ค่าเริ่มต้น</VALUE>
+    <VALUE Index="1" Lang="Common">ซ่อนชุดปลอมตัว</VALUE>
+    <VALUE Index="2" Lang="Common">แสดงผลแบบง่าย</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_RENDER_SETTING_WINDOW_PARTS" Ver="1">
+    <VALUE Index="0" Lang="Common">ศีรษะ</VALUE>
+    <VALUE Index="1" Lang="Common">เสื้อคลุม</VALUE>
+    <VALUE Index="2" Lang="Common">กางเกง</VALUE>
+    <VALUE Index="3" Lang="Common">ถุงมือ</VALUE>
+    <VALUE Index="4" Lang="Common">รองเท้า</VALUE>
+    <VALUE Index="5" Lang="Common">อาวุธ</VALUE>
+    <VALUE Index="6" Lang="Common">สร้อยคอ</VALUE>
+    <VALUE Index="7" Lang="Common">สร้อยข้อมือ</VALUE>
+    <VALUE Index="8" Lang="Common">แหวน</VALUE>
+    <VALUE Index="9" Lang="Common">เข็มขัด</VALUE>
+    <VALUE Index="10" Lang="Common">ต่างหู</VALUE>
+    <VALUE Index="11" Lang="Common">เครื่องประดับ</VALUE>
+    <VALUE Index="12" Lang="Common">ของตกแต่ง</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_RESI_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ความต้านทานธาตุ</VALUE>
+    <VALUE Index="1" Lang="Common">ไฟ</VALUE>
+    <VALUE Index="2" Lang="Common">น้ำแข็ง</VALUE>
+    <VALUE Index="3" Lang="Common">ไฟฟ้า</VALUE>
+    <VALUE Index="4" Lang="Common">พิษ</VALUE>
+    <VALUE Index="5" Lang="Common">เวทย์</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_SELECT_WEB_MENU" Ver="1">
+    <VALUE Index="0" Lang="Common">การจัดการบัญชี</VALUE>
+    <VALUE Index="1" Lang="Common">รหัสผ่าน:</VALUE>
+    <VALUE Index="2" Lang="Common">รหัสลบตัวละคร:</VALUE>
+    <VALUE Index="3" Lang="Common">เวลาออนไลน์:</VALUE>
+    <VALUE Index="4" Lang="Common">พอยคงเหลือ:</VALUE>
+    <VALUE Index="5" Lang="Common">เปลี่ยนรหัสผ่าน</VALUE>
+    <VALUE Index="6" Lang="Common">รีเซ็ตรหัสลบตัวละคร</VALUE>
+    <VALUE Index="7" Lang="Common">แปลงเป็นพ้อยออนไลน์</VALUE>
+    <VALUE Index="8" Lang="Common">เติมเงิน</VALUE>
+    <VALUE Index="9" Lang="Common">เปลี่ยนรหัสลบตัวละคร</VALUE>
+    <VALUE Index="10" Lang="Common">เปลี่ยนอีเมล</VALUE>
+    <VALUE Index="11" Lang="Common">ยอดเงินคงเหลือ</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_SOCIAL_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">บุคลิกภาพของตัวละคร</VALUE>
+    <VALUE Index="1" Lang="Common">โรงเรียน</VALUE>
+    <VALUE Index="2" Lang="Common">ชื่อเสียง</VALUE>
+    <VALUE Index="3" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="4" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="5" Lang="Common">ความดี</VALUE>
+    <VALUE Index="6" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="7" Lang="Common">แต้มผลงาน </VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_SOCIAL_STATIC2" Ver="1">
+    <VALUE Index="0" Lang="Common">แต้มกิจกรรม</VALUE>
+    <VALUE Index="1" Lang="Common">ชนะ PK</VALUE>
+    <VALUE Index="2" Lang="Common">แพ้ PK</VALUE>
+    <VALUE Index="3" Lang="Common">Reborn</VALUE>
+    <VALUE Index="4" Lang="Common">VIP System :</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_STAT_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">Pow</VALUE>
+    <VALUE Index="1" Lang="Common">Dex</VALUE>
+    <VALUE Index="2" Lang="Common">Spi</VALUE>
+    <VALUE Index="3" Lang="Common">SPI</VALUE>
+    <VALUE Index="4" Lang="Common">Str</VALUE>
+    <VALUE Index="5" Lang="Common">Stm</VALUE>
+  </WORD>
+  <WORD Id="CHARACTER_STATUS_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="1" Lang="Common">Level</VALUE>
+    <VALUE Index="2" Lang="Common">ความแรง</VALUE>
+    <VALUE Index="3" Lang="Common">ป้องกัน</VALUE>
+    <VALUE Index="4" Lang="Common">ถนัด</VALUE>
+    <VALUE Index="5" Lang="Common">เล็ง</VALUE>
+    <VALUE Index="6" Lang="Common">HP</VALUE>
+    <VALUE Index="7" Lang="Common">MP</VALUE>
+    <VALUE Index="8" Lang="Common">SP</VALUE>
+    <VALUE Index="9" Lang="Common">อัตราโจมตี</VALUE>
+    <VALUE Index="10" Lang="Common">หลบหลีก</VALUE>
+    <VALUE Index="11" Lang="Common">พลังงาน</VALUE>
+    <VALUE Index="12" Lang="Common">หมดอายุ</VALUE>
+    <VALUE Index="13" Lang="Common">CP</VALUE>
+    <VALUE Index="14" Lang="Common">Name Color</VALUE>
+  </WORD>
+  <WORD Id="CHARWINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มีป้าย</VALUE>
+  </WORD>
+  <WORD Id="CHAT_CHANNEL_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">กระซิบ</VALUE>
+    <VALUE Index="2" Lang="Common">ปาร์ตี้</VALUE>
+    <VALUE Index="3" Lang="Common">คลับ</VALUE>
+    <VALUE Index="4" Lang="Common">ระบบ</VALUE>
+    <VALUE Index="5" Lang="Common">พันธมิตร</VALUE>
+    <VALUE Index="6" Lang="Common">สนทนา</VALUE>
+    <VALUE Index="7" Lang="Common">พื้นที่</VALUE>
+  </WORD>
+  <WORD Id="CHAT_OK_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ยืนยัน</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="CHAT_ONOFF" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั่วไป</VALUE>
+    <VALUE Index="1" Lang="Common">กระซิบ</VALUE>
+    <VALUE Index="2" Lang="Common">ปาร์ตี้</VALUE>
+    <VALUE Index="3" Lang="Common">กิล</VALUE>
+    <VALUE Index="4" Lang="Common">ระบบ</VALUE>
+    <VALUE Index="5" Lang="Common">พันธมิตร</VALUE>
+    <VALUE Index="6" Lang="Common">ของบริเวณ</VALUE>
+  </WORD>
+  <WORD Id="CHAT_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบทั่วไป</VALUE>
+    <VALUE Index="1" Lang="Common">แบบกระซิบ</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ Party</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ Club</VALUE>
+    <VALUE Index="4" Lang="Common">แบบพันธมิตรคลับ</VALUE>
+    <VALUE Index="5" Lang="Common">พื้นที่</VALUE>
+    <VALUE Index="6" Lang="Common">ค้นหา Party</VALUE>
+    <VALUE Index="7" Lang="Common">โทรโข่ง</VALUE>
+    <VALUE Index="8" Lang="Common">ระบบ</VALUE>
+    <VALUE Index="9" Lang="Common">สถาบัน</VALUE>
+  </WORD>
+  <WORD Id="CHAT_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั่วไป</VALUE>
+    <VALUE Index="1" Lang="Common">กระซิบถึง %1%</VALUE>
+    <VALUE Index="2" Lang="Common">ปาร์ตี้</VALUE>
+    <VALUE Index="3" Lang="Common">คลับ</VALUE>
+    <VALUE Index="4" Lang="Common">พันธมิตรคลับ</VALUE>
+    <VALUE Index="5" Lang="Common">พื้นที่</VALUE>
+    <VALUE Index="6" Lang="Common">ค้นหา Party</VALUE>
+    <VALUE Index="7" Lang="Common">โทรโข่ง</VALUE>
+    <VALUE Index="8" Lang="Common">ระบบ</VALUE>
+    <VALUE Index="9" Lang="Common">กระซิบถึง %1%</VALUE>
+  </WORD>
+  <WORD Id="CHATMACRO_KEYTEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Alt + 1</VALUE>
+    <VALUE Index="1" Lang="Common">Alt + 2</VALUE>
+    <VALUE Index="2" Lang="Common">Alt + 3</VALUE>
+    <VALUE Index="3" Lang="Common">Alt + 4</VALUE>
+    <VALUE Index="4" Lang="Common">Alt + 5</VALUE>
+    <VALUE Index="5" Lang="Common">Alt + 6</VALUE>
+    <VALUE Index="6" Lang="Common">Alt + 7</VALUE>
+    <VALUE Index="7" Lang="Common">Alt + 8</VALUE>
+    <VALUE Index="8" Lang="Common">Alt + 9</VALUE>
+    <VALUE Index="9" Lang="Common">Alt + 0</VALUE>
+  </WORD>
+  <WORD Id="CHATMACRO_OKBUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+  </WORD>
+  <WORD Id="CHATMACRO_WINDOW_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">มาโครแชท</VALUE>
+  </WORD>
+  <WORD Id="CLOSE_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="CLUB_BATTLE_MODAL" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อคลับ</VALUE>
+    <VALUE Index="1" Lang="Common">ระยะเวลาท้าดวล</VALUE>
+    <VALUE Index="2" Lang="Common">ชั่วโมง</VALUE>
+    <VALUE Index="3" Lang="Common">นาที</VALUE>
+  </WORD>
+  <WORD Id="CLUB_BATTLE_MODAL_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ขอท้าดวลแบบ Club Battle</VALUE>
+  </WORD>
+  <WORD Id="CLUB_BATTLE_TIME" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลา:</VALUE>
+    <VALUE Index="1" Lang="Common">เวลา CDM:</VALUE>
+    <VALUE Index="2" Lang="Common">FreePK Time:</VALUE>
+    <VALUE Index="3" Lang="Common">E-Call CD:</VALUE>
+  </WORD>
+  <WORD Id="CLUB_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ขับไล่</VALUE>
+    <VALUE Index="1" Lang="Common">ยุบ</VALUE>
+    <VALUE Index="2" Lang="Common">แก้ไข</VALUE>
+    <VALUE Index="3" Lang="Common">ปิด</VALUE>
+    <VALUE Index="4" Lang="Common">แก้ไขชื่อผู้ใช้</VALUE>
+    <VALUE Index="5" Lang="Common">ยกเลิกการยุบ</VALUE>
+    <VALUE Index="6" Lang="Common">ถอนตัว</VALUE>
+    <VALUE Index="7" Lang="Common">สมาชิก</VALUE>
+    <VALUE Index="8" Lang="Common">ประกาศ</VALUE>
+    <VALUE Index="9" Lang="Common">พันธมิตร</VALUE>
+    <VALUE Index="10" Lang="Common">แต่งตั้ง</VALUE>
+    <VALUE Index="11" Lang="Common">แต่งตั้งผู้ช่วยเจ้าหน้าที่อาวุโส</VALUE>
+    <VALUE Index="12" Lang="Common">ยุบกลุ่ม</VALUE>
+    <VALUE Index="13" Lang="Common">เป็นศัตรู</VALUE>
+    <VALUE Index="14" Lang="Common">ยุติ</VALUE>
+    <VALUE Index="15" Lang="Common">ยอมแพ้</VALUE>
+    <VALUE Index="16" Lang="Common">มอบหมาย</VALUE>
+    <VALUE Index="17" Lang="Common">รับสมัครปาร์ตี้</VALUE>
+    <VALUE Index="18" Lang="Common">เรียกฉุกเฉิน (E-Call)</VALUE>
+  </WORD>
+  <WORD Id="CLUB_GRADE" Ver="1">
+    <VALUE Index="0" Lang="Common">E</VALUE>
+    <VALUE Index="1" Lang="Common">D</VALUE>
+    <VALUE Index="2" Lang="Common">C</VALUE>
+    <VALUE Index="3" Lang="Common">B</VALUE>
+    <VALUE Index="4" Lang="Common">A</VALUE>
+    <VALUE Index="5" Lang="Common">S</VALUE>
+    <VALUE Index="6" Lang="Common">7</VALUE>
+    <VALUE Index="7" Lang="Common">8</VALUE>
+    <VALUE Index="8" Lang="Common">9</VALUE>
+    <VALUE Index="9" Lang="Common">10</VALUE>
+  </WORD>
+  <WORD Id="CLUB_STORAGE_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ล็อกเกอร์คลับ</VALUE>
+  </WORD>
+  <WORD Id="CLUB_TEXT_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="1" Lang="Common">ระดับ</VALUE>
+    <VALUE Index="2" Lang="Common">ผู้ก่อตั้ง</VALUE>
+    <VALUE Index="3" Lang="Common">ตั้งเมื่อ</VALUE>
+    <VALUE Index="4" Lang="Common">ตรา</VALUE>
+    <VALUE Index="5" Lang="Common">กำหนดการที่จะยกเลิกคลับ</VALUE>
+    <VALUE Index="6" Lang="Common">ฉายา</VALUE>
+    <VALUE Index="7" Lang="Common">ตั้งรองหัวหน้า</VALUE>
+    <VALUE Index="8" Lang="Common">แม่ทัพ</VALUE>
+    <VALUE Index="9" Lang="Common">สถิติ</VALUE>
+    <VALUE Index="10" Lang="Common">ชนะ</VALUE>
+    <VALUE Index="11" Lang="Common">แพ้</VALUE>
+    <VALUE Index="12" Lang="Common">เสมอ</VALUE>
+    <VALUE Index="13" Lang="Common">ผลคะแนนของ Club Battle</VALUE>
+  </WORD>
+  <WORD Id="CLUB_WINDOW_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">คลับ</VALUE>
+  </WORD>
+  <WORD Id="CLUBWAR_JV_MULTIGATE_KEY" Ver="1">
+    <VALUE Index="0" Lang="Common">Right</VALUE>
+    <VALUE Index="1" Lang="Common">Left</VALUE>
+    <VALUE Index="2" Lang="Common">Center</VALUE>
+  </WORD>
+  <WORD Id="COMEPTITION_NOTIFY_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">การลงทะเบียน %s</VALUE>
+  </WORD>
+  <WORD Id="COMMON_ENABLE_DISABLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิดใช้งาน</VALUE>
+    <VALUE Index="1" Lang="Common">เปิดใช้งาน</VALUE>
+  </WORD>
+  <WORD Id="COMMON_ENABLED_DISABLED" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิดใช้งานแล้ว</VALUE>
+    <VALUE Index="1" Lang="Common">เปิดใช้งานแล้ว</VALUE>
+  </WORD>
+  <WORD Id="COMMON_OK_CANCEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="1" Lang="Common">ตกลง</VALUE>
+  </WORD>
+  <WORD Id="COMMON_SHOW_HIDE" Ver="1">
+    <VALUE Index="0" Lang="Common">ซ่อน</VALUE>
+    <VALUE Index="1" Lang="Common">แสดง</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CAPTURE_THE_FLAG_BATTLE_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">การลงทะเบียน</VALUE>
+    <VALUE Index="1" Lang="Common">กำลังต่อสู้</VALUE>
+    <VALUE Index="2" Lang="Common">กำลังแจกรางวัล</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CAPTURE_THE_FLAG_BATTLE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาเริ่ม</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาสิ้นสุด</VALUE>
+    <VALUE Index="2" Lang="Common">ความคืบหน้า</VALUE>
+    <VALUE Index="3" Lang="Common">การลงทะเบียน</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CAPTURE_THE_FLAG_BATTLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าร่วม</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ออก</VALUE>
+    <VALUE Index="3" Lang="Common">ไม่สามารถทำได้</VALUE>
+    <VALUE Index="4" Lang="Common">กำลังเข้าร่วม</VALUE>
+    <VALUE Index="5" Lang="Common">รอเข้า</VALUE>
+    <VALUE Index="6" Lang="Common">สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="7" Lang="Common">กำลังดำเนินการ</VALUE>
+    <VALUE Index="8" Lang="Common">หลังจาก %02d : %02d</VALUE>
+    <VALUE Index="9" Lang="Common">ช่อง 0</VALUE>
+    <VALUE Index="10" Lang="Common">เข้าร่วมการต่อสู้</VALUE>
+    <VALUE Index="11" Lang="Common">ทีมแดงรอเข้า</VALUE>
+    <VALUE Index="12" Lang="Common">ทีมน้ำเงินรอเข้า</VALUE>
+    <VALUE Index="13" Lang="Common">ทีมแดงเข้าร่วมการต่อสู้</VALUE>
+    <VALUE Index="14" Lang="Common">ทีมน้ำเงินเข้าร่วมการต่อสู้</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CAPTURE_THE_FLAG_HISTORY" Ver="1">
+    <VALUE Index="0" Lang="Common">ระยะเวลา</VALUE>
+    <VALUE Index="1" Lang="Common">ผู้ชนะ</VALUE>
+    <VALUE Index="2" Lang="Common">TOP 10</VALUE>
+    <VALUE Index="3" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="4" Lang="Common">[อันดับ 1]</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_AWARD_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;รางวัล&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">ชนะ:</VALUE>
+    <VALUE Index="2" Lang="Common">แพ้:</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_AWARD_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">แต้มการอุทิศตน</VALUE>
+    <VALUE Index="2" Lang="Common">แต้มการอุทิศตนของสถาบัน</VALUE>
+    <VALUE Index="3" Lang="Common">บัฟสุ่ม %d ชนิด (ผู้เข้าร่วม)</VALUE>
+    <VALUE Index="4" Lang="Common">รางวัลบัฟสุ่ม %d ประเภท (สถาบัน)</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_INFO_MAXLEVEL" Ver="1">
+    <VALUE Index="0" Lang="Common">เลเวล %d หรือสูงกว่า</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_INFO_OBJECTIVE_DESC" Ver="1">
+    <VALUE Index="0" Lang="Common">ยึดครอง %d ฐาน (ยึดครองครึ่งหนึ่งเพื่อครอบครอง)</VALUE>
+    <VALUE Index="1" Lang="Common">(หมายเหตุ: ไม่สามารถใช้ PET/HP, ใช้ได้เฉพาะ MP/SP เท่านั้น)</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_INFO_PLAYERS" Ver="1">
+    <VALUE Index="0" Lang="Common">%d ผู้เล่น/สถาบัน (เข้าตามลำดับ, ที่เหลือรอคิว)</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_INFO_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;ข้อมูล&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">* เป้าหมาย :</VALUE>
+    <VALUE Index="2" Lang="Common">* การแข่งขัน :</VALUE>
+    <VALUE Index="3" Lang="Common"> vs </VALUE>
+    <VALUE Index="4" Lang="Common">* ผู้เล่น : </VALUE>
+    <VALUE Index="5" Lang="Common">* เลเวล :</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_INFO_TEXT_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">* Match : GVG</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">การลงทะเบียน</VALUE>
+    <VALUE Index="1" Lang="Common">กำลังต่อสู้</VALUE>
+    <VALUE Index="2" Lang="Common">กำลังแจกรางวัล</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;การต่อสู้ครั้งถัดไป&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาเริ่ม</VALUE>
+    <VALUE Index="2" Lang="Common">เวลาสิ้นสุด</VALUE>
+    <VALUE Index="3" Lang="Common">สถานะความคืบหน้า</VALUE>
+    <VALUE Index="4" Lang="Common">สถานะการลงทะเบียน</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_BATTLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าร่วม</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ออก</VALUE>
+    <VALUE Index="3" Lang="Common">ไม่สามารถทำได้</VALUE>
+    <VALUE Index="4" Lang="Common">กำลังเข้าร่วม</VALUE>
+    <VALUE Index="5" Lang="Common">รอเข้า</VALUE>
+    <VALUE Index="6" Lang="Common">สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="7" Lang="Common">กำลังดำเนินการ</VALUE>
+    <VALUE Index="8" Lang="Common">หลังจาก %02d : %02d</VALUE>
+    <VALUE Index="9" Lang="Common">ช่อง 0</VALUE>
+    <VALUE Index="10" Lang="Common">อยู่ในคิวรอเข้า</VALUE>
+    <VALUE Index="11" Lang="Common">เข้าร่วมการต่อสู้</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_CTF_HISTORY" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;บันทึกก่อนหน้า&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">ระยะเวลา</VALUE>
+    <VALUE Index="2" Lang="Common">ผู้ชนะ</VALUE>
+    <VALUE Index="3" Lang="Common">บัฟรางวัล</VALUE>
+    <VALUE Index="4" Lang="Common">อันดับ TOP 10</VALUE>
+    <VALUE Index="5" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="6" Lang="Common">[อันดับ 1]</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_CLUB_DEATH_MATCH_BATTLE_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ลงทะเบียน</VALUE>
+    <VALUE Index="1" Lang="Common">ความคืบหน้าการต่อสู้</VALUE>
+    <VALUE Index="2" Lang="Common">ความคืบหน้าการรับรางวัล</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_CLUB_DEATH_MATCH_BATTLE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาเริ่มต้น</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาสิ้นสุด</VALUE>
+    <VALUE Index="2" Lang="Common">ความคืบหน้า</VALUE>
+    <VALUE Index="3" Lang="Common">ลงทะเบียน</VALUE>
+    <VALUE Index="4" Lang="Common">สมาชิกที่เข้าร่วม</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_CLUB_DEATH_MATCH_BATTLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าร่วม</VALUE>
+    <VALUE Index="1" Lang="Common">ไม่สามารถทำได้</VALUE>
+    <VALUE Index="2" Lang="Common">แชนแนล 0</VALUE>
+    <VALUE Index="3" Lang="Common">รอเข้าสู่สนาม</VALUE>
+    <VALUE Index="4" Lang="Common">สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="5" Lang="Common">เข้าร่วมการต่อสู้</VALUE>
+    <VALUE Index="6" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_PBG_BATTLE_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ลงทะเบียน</VALUE>
+    <VALUE Index="1" Lang="Common">กำลังต่อสู้</VALUE>
+    <VALUE Index="2" Lang="Common">ช่วงรับรางวัล</VALUE>
+    <VALUE Index="3" Lang="Common">สิ้นสุดการต่อสู้</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_PBG_BATTLE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาเริ่มต้น</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาสิ้นสุด</VALUE>
+    <VALUE Index="2" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="3" Lang="Common">ลงทะเบียน</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_PBG_BATTLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าร่วม</VALUE>
+    <VALUE Index="1" Lang="Common">ไม่สามารถทำได้</VALUE>
+    <VALUE Index="2" Lang="Common">แชนแนล 0</VALUE>
+    <VALUE Index="3" Lang="Common">รอเข้าสู่สนาม</VALUE>
+    <VALUE Index="4" Lang="Common">สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="5" Lang="Common">เข้าร่วมการต่อสู้</VALUE>
+    <VALUE Index="6" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_PBG_HISTORY" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;Previous Record&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">Duration</VALUE>
+    <VALUE Index="2" Lang="Common">Winner</VALUE>
+    <VALUE Index="3" Lang="Common">TOP 10</VALUE>
+    <VALUE Index="4" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="5" Lang="Common">[อันดับ 1]</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_WOE_BATTLE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาเริ่มต้น</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาสิ้นสุด</VALUE>
+    <VALUE Index="2" Lang="Common">ความคืบหน้า</VALUE>
+    <VALUE Index="3" Lang="Common">การลงทะเบียน</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_WOE_BATTLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าร่วม</VALUE>
+    <VALUE Index="1" Lang="Common">ไม่สามารถทำได้</VALUE>
+    <VALUE Index="2" Lang="Common">ช่อง 0</VALUE>
+    <VALUE Index="3" Lang="Common">รอเข้า</VALUE>
+    <VALUE Index="4" Lang="Common">สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="5" Lang="Common">เข้าร่วมการต่อสู้</VALUE>
+    <VALUE Index="6" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_PVP_WOE_HISTORY" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;Previous Record&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">Duration</VALUE>
+    <VALUE Index="2" Lang="Common">Winner</VALUE>
+    <VALUE Index="3" Lang="Common">TOP 10</VALUE>
+    <VALUE Index="4" Lang="Common">None</VALUE>
+    <VALUE Index="5" Lang="Common">[NO.1]</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_AWARD_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;รางวัล&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">ชนะ:</VALUE>
+    <VALUE Index="2" Lang="Common">แพ้:</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_AWARD_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">แต้มการอุทิศตน</VALUE>
+    <VALUE Index="2" Lang="Common">แต้มการอุทิศตนของสถาบัน</VALUE>
+    <VALUE Index="3" Lang="Common">รางวัลแห่งชัยชนะ</VALUE>
+    <VALUE Index="4" Lang="Common">รางวัลการเข้าร่วม</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_INFO_CONTRI" Ver="1">
+    <VALUE Index="0" Lang="Common">%u แต้มขึ้นไป</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_INFO_MAXLEVEL" Ver="1">
+    <VALUE Index="0" Lang="Common">เลเวล %d หรือสูงกว่า</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_INFO_MAXSCORE" Ver="1">
+    <VALUE Index="0" Lang="Common">%d สังหารเพื่อชนะ</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_INFO_OBJECTIVE_DESC" Ver="1">
+    <VALUE Index="0" Lang="Common">เอาชนะผู้เล่นจากสถาบันอื่น</VALUE>
+    <VALUE Index="1" Lang="Common">(หมายเหตุ: ไม่สามารถใช้ PET/HP, ใช้ได้เฉพาะ MP/SP เท่านั้น)</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_INFO_PLAYERS" Ver="1">
+    <VALUE Index="0" Lang="Common">%d ผู้เล่น/สถาบัน (เข้าตามลำดับ, ที่เหลือรอคิว)</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_INFO_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;ข้อมูล&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">* เป้าหมาย :</VALUE>
+    <VALUE Index="2" Lang="Common">* การแข่งขัน :</VALUE>
+    <VALUE Index="3" Lang="Common"> vs </VALUE>
+    <VALUE Index="4" Lang="Common">* ผู้เล่น : </VALUE>
+    <VALUE Index="5" Lang="Common">* เลเวล :</VALUE>
+    <VALUE Index="6" Lang="Common">* คะแนนสูงสุด :</VALUE>
+    <VALUE Index="7" Lang="Common">* เงื่อนไขแต้มการอุทิศตน :</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">การลงทะเบียน</VALUE>
+    <VALUE Index="1" Lang="Common">กำลังต่อสู้</VALUE>
+    <VALUE Index="2" Lang="Common">กำลังแจกรางวัล</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;การต่อสู้ครั้งถัดไป&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาเริ่ม</VALUE>
+    <VALUE Index="2" Lang="Common">เวลาสิ้นสุด</VALUE>
+    <VALUE Index="3" Lang="Common">ความคืบหน้า</VALUE>
+    <VALUE Index="4" Lang="Common">การลงทะเบียน</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_BATTLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าร่วม</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ออก</VALUE>
+    <VALUE Index="3" Lang="Common">ไม่สามารถทำได้</VALUE>
+    <VALUE Index="4" Lang="Common">กำลังเข้าร่วม</VALUE>
+    <VALUE Index="5" Lang="Common">รอเข้า</VALUE>
+    <VALUE Index="6" Lang="Common">สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="7" Lang="Common">กำลังดำเนินการ</VALUE>
+    <VALUE Index="8" Lang="Common">หลังจาก %02d : %02d</VALUE>
+    <VALUE Index="9" Lang="Common">ช่อง 0</VALUE>
+    <VALUE Index="10" Lang="Common">อยู่ในคิวรอเข้า</VALUE>
+    <VALUE Index="11" Lang="Common">เข้าร่วมการต่อสู้</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_SCHOOLWARS_HISTORY" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;บันทึกก่อนหน้า&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">ระยะเวลา</VALUE>
+    <VALUE Index="2" Lang="Common">ผู้ชนะ</VALUE>
+    <VALUE Index="3" Lang="Common">TOP 10</VALUE>
+    <VALUE Index="4" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="5" Lang="Common">[อันดับ 1]</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_TOPRANKING" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิด</VALUE>
+    <VALUE Index="1" Lang="Common">อันดับ TOP 10 ทรราชย์</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_TOPRANKING_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="2" Lang="Common">คลาส</VALUE>
+    <VALUE Index="3" Lang="Common">ชื่อ</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_AWARD_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;รางวัล&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">ชนะ:</VALUE>
+    <VALUE Index="2" Lang="Common">แพ้:</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_AWARD_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">แต้มการอุทิศตน, เหรียญ (WOE) [5]</VALUE>
+    <VALUE Index="2" Lang="Common">แต้มการอุทิศตน, เหรียญ (WOE) [3]</VALUE>
+    <VALUE Index="3" Lang="Common">บัฟเสริมพลังกิลด์</VALUE>
+    <VALUE Index="4" Lang="Common">รางวัลบัฟสุ่ม %d ประเภท (สถาบัน)</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_INFO_DETAIL_DESC" Ver="1">
+    <VALUE Index="0" Lang="Common">รายละเอียด</VALUE>
+    <VALUE Index="1" Lang="Common">การแข่งขัน : กิลด์ vs กิลด์</VALUE>
+    <VALUE Index="2" Lang="Common">เงื่อนไขการเข้า : เลเวล %d ขึ้นไป</VALUE>
+    <VALUE Index="3" Lang="Common">ผู้เข้าร่วม : ทีมละ %d คน</VALUE>
+    <VALUE Index="4" Lang="Common">ระยะเวลา : %d นาที</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_INFO_MAXLEVEL" Ver="1">
+    <VALUE Index="0" Lang="Common">%d</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_INFO_OBJECTIVE_DESC" Ver="1">
+    <VALUE Index="0" Lang="Common">เป้าหมาย</VALUE>
+    <VALUE Index="1" Lang="Common">คริสตัล Emperium กักเก็บพลังงานอันทรงพลัง คุณต้องทำลายมัน</VALUE>
+    <VALUE Index="2" Lang="Common">เมื่อถูกทำลายแล้ว คุณต้องป้องกันมันจนกว่าสงครามจะสิ้นสุด</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_INFO_PLAYERS" Ver="1">
+    <VALUE Index="0" Lang="Common">%d ผู้เล่น/สถาบัน (เข้าตามลำดับ, ที่เหลือรอคิว)</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_INFO_REWARD" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;รางวัล&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">- รางวัลไอเทม</VALUE>
+    <VALUE Index="2" Lang="Common">- จุดบริจาค</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_INFO_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เป้าหมาย</VALUE>
+    <VALUE Index="1" Lang="Common">รายละเอียด</VALUE>
+    <VALUE Index="2" Lang="Common">* การแข่งขัน :</VALUE>
+    <VALUE Index="3" Lang="Common"> vs </VALUE>
+    <VALUE Index="4" Lang="Common">* ผู้เล่น : </VALUE>
+    <VALUE Index="5" Lang="Common">* เลเวล :</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">การลงทะเบียน</VALUE>
+    <VALUE Index="1" Lang="Common">กำลังต่อสู้</VALUE>
+    <VALUE Index="2" Lang="Common">กำลังแจกรางวัล</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;การต่อสู้ครั้งถัดไป&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาเริ่ม</VALUE>
+    <VALUE Index="2" Lang="Common">เวลาสิ้นสุด</VALUE>
+    <VALUE Index="3" Lang="Common">สถานะความคืบหน้า</VALUE>
+    <VALUE Index="4" Lang="Common">สถานะการลงทะเบียน</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_BATTLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าร่วม</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ออก</VALUE>
+    <VALUE Index="3" Lang="Common">ไม่สามารถทำได้</VALUE>
+    <VALUE Index="4" Lang="Common">กำลังเข้าร่วม</VALUE>
+    <VALUE Index="5" Lang="Common">รอเข้า</VALUE>
+    <VALUE Index="6" Lang="Common">สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="7" Lang="Common">กำลังดำเนินการ</VALUE>
+    <VALUE Index="8" Lang="Common">หลังจาก %02d : %02d</VALUE>
+    <VALUE Index="9" Lang="Common">ช่อง 0</VALUE>
+    <VALUE Index="10" Lang="Common">อยู่ในคิวรอเข้า</VALUE>
+    <VALUE Index="11" Lang="Common">เข้าร่วมการต่อสู้</VALUE>
+    <VALUE Index="12" Lang="Common">เข้าร่วมตอนนี้</VALUE>
+  </WORD>
+  <WORD Id="COMPETITION_WOE_HISTORY" Ver="1">
+    <VALUE Index="0" Lang="Common">&lt;บันทึกก่อนหน้า&gt;</VALUE>
+    <VALUE Index="1" Lang="Common">ระยะเวลา</VALUE>
+    <VALUE Index="2" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="3" Lang="Common">ป้าย</VALUE>
+    <VALUE Index="4" Lang="Common">ผู้นำ</VALUE>
+  </WORD>
+  <WORD Id="CONFT_MODAL_CONDITION" Ver="1">
+    <VALUE Index="0" Lang="Common">ขอบเขตที่จำกัด</VALUE>
+    <VALUE Index="1" Lang="Common">การใช้ยาฟื้นฟู</VALUE>
+    <VALUE Index="2" Lang="Common">เพิ่มอัตรา HP</VALUE>
+  </WORD>
+  <WORD Id="CONFT_MODAL_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">บุกรุก</VALUE>
+    <VALUE Index="1" Lang="Common">ข้อมูลการบุกรุก</VALUE>
+  </WORD>
+  <WORD Id="CONFT_WAV_BEGIN" Ver="1">
+    <VALUE Index="0" Lang="Common">Fight.WAV</VALUE>
+    <VALUE Index="1" Lang="Common">cd01.WAV</VALUE>
+    <VALUE Index="2" Lang="Common">cd02.WAV</VALUE>
+    <VALUE Index="3" Lang="Common">cd03.WAV</VALUE>
+    <VALUE Index="4" Lang="Common">cd04.WAV</VALUE>
+    <VALUE Index="5" Lang="Common">cd05.WAV</VALUE>
+  </WORD>
+  <WORD Id="CONFT_WAV_END" Ver="1">
+    <VALUE Index="0" Lang="Common">Win.wav</VALUE>
+    <VALUE Index="1" Lang="Common">Lost.wav</VALUE>
+    <VALUE Index="2" Lang="Common">Draw.wav</VALUE>
+  </WORD>
+  <WORD Id="COPYRIGHT_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">Copyright 2005~2007 IPVG Corp.</VALUE>
+  </WORD>
+  <WORD Id="CREATE" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้าง</VALUE>
+  </WORD>
+  <WORD Id="CREATE_CHARACTER_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้างตัวละคร</VALUE>
+    <VALUE Index="1" Lang="Common">แก้ไขตัวละคร</VALUE>
+  </WORD>
+  <WORD Id="CREATE_CHARACTER_PAGE_OKCANCEL" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้าง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="CREATE_CHARACTER_PAGE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="1" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="2" Lang="Common">หน้าตา</VALUE>
+    <VALUE Index="3" Lang="Common">ทรงผม</VALUE>
+    <VALUE Index="4" Lang="Common">ตั้งชื่อ</VALUE>
+    <VALUE Index="5" Lang="Common">ส่วนสูงตัวละคร</VALUE>
+    <VALUE Index="6" Lang="Common">เพศ</VALUE>
+    <VALUE Index="7" Lang="Common">สีผม</VALUE>
+  </WORD>
+  <WORD Id="CREATE_COMPLETE" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้าง</VALUE>
+  </WORD>
+  <WORD Id="CTF_RESULT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">Sacred Gate</VALUE>
+    <VALUE Index="2" Lang="Common">Mystic Peak</VALUE>
+    <VALUE Index="3" Lang="Common">Phoenix</VALUE>
+    <VALUE Index="4" Lang="Common">ออก</VALUE>
+  </WORD>
+  <WORD Id="CTF_RESULT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาใช้รางวัล / บังคับให้ออก</VALUE>
+    <VALUE Index="1" Lang="Common">%02d : %02d</VALUE>
+  </WORD>
+  <WORD Id="CTF_RESULT_TEXT_BASE" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="2" Lang="Common">คลาส</VALUE>
+    <VALUE Index="3" Lang="Common">ชื่อตัวละคร</VALUE>
+    <VALUE Index="4" Lang="Common">สังหาร</VALUE>
+    <VALUE Index="5" Lang="Common">ตาย</VALUE>
+    <VALUE Index="6" Lang="Common">ฟื้นฟู</VALUE>
+    <VALUE Index="7" Lang="Common">การชุบชีวิต</VALUE>
+    <VALUE Index="8" Lang="Common">แต้มช่วยเหลือ</VALUE>
+    <VALUE Index="9" Lang="Common">ความเสียหาย</VALUE>
+    <VALUE Index="10" Lang="Common">คะแนน</VALUE>
+  </WORD>
+  <WORD Id="CURRENCY_SHOP_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">Shop</VALUE>
+    <VALUE Index="1" Lang="Common">Purchase</VALUE>
+    <VALUE Index="2" Lang="Common">Rent</VALUE>
+  </WORD>
+  <WORD Id="DELETE" Ver="1">
+    <VALUE Index="0" Lang="Common">ลบ</VALUE>
+  </WORD>
+  <WORD Id="DIALOGUE_WINDOW_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ดำเนินการสนทนา</VALUE>
+  </WORD>
+  <WORD Id="EP6_VIEW_CHARACTER_RENDER_SETTING_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ใช้กับตัวละครของฉัน</VALUE>
+    <VALUE Index="1" Lang="Common">แสดงยานพาหนะแบบง่าย</VALUE>
+    <VALUE Index="2" Lang="Common">รีเซ็ต</VALUE>
+  </WORD>
+  <WORD Id="EP6_VIEW_CHARACTER_RENDER_SETTING_WINDOW_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ค่าเริ่มต้น</VALUE>
+    <VALUE Index="1" Lang="Common">ซ่อนชุดปลอมตัว</VALUE>
+    <VALUE Index="2" Lang="Common">แสดงผลแบบง่าย</VALUE>
+  </WORD>
+  <WORD Id="EP6_VIEW_CHARACTER_RENDER_SETTING_WINDOW_PARTS" Ver="1">
+    <VALUE Index="0" Lang="Common">ศีรษะ</VALUE>
+    <VALUE Index="1" Lang="Common">เสื้อคลุม</VALUE>
+    <VALUE Index="2" Lang="Common">กางเกง</VALUE>
+    <VALUE Index="3" Lang="Common">ถุงมือ</VALUE>
+    <VALUE Index="4" Lang="Common">รองเท้า</VALUE>
+    <VALUE Index="5" Lang="Common">อาวุธ</VALUE>
+    <VALUE Index="6" Lang="Common">สร้อยคอ</VALUE>
+    <VALUE Index="7" Lang="Common">สร้อยข้อมือ</VALUE>
+    <VALUE Index="8" Lang="Common">แหวน</VALUE>
+    <VALUE Index="9" Lang="Common">เข็มขัด</VALUE>
+    <VALUE Index="10" Lang="Common">ต่างหู</VALUE>
+    <VALUE Index="11" Lang="Common">เครื่องประดับ</VALUE>
+    <VALUE Index="12" Lang="Common">ของตกแต่ง</VALUE>
+  </WORD>
+  <WORD Id="EP7_CHAOS_MACHINE_INVEN_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="EP7_EXCHANGE_ITEM_INVEN_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="EP7_INVENTORY_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ช่องเก็บของ</VALUE>
+    <VALUE Index="1" Lang="Common">หลัก</VALUE>
+    <VALUE Index="2" Lang="Common">รอง</VALUE>
+  </WORD>
+  <WORD Id="EP9_VIEW_CHARACTER_RENDER_SETTING_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ใช้กับตัวละครของฉัน</VALUE>
+    <VALUE Index="1" Lang="Common">แสดงยานพาหนะแบบง่าย</VALUE>
+    <VALUE Index="2" Lang="Common">รีเซ็ต</VALUE>
+  </WORD>
+  <WORD Id="EP9_VIEW_CHARACTER_RENDER_SETTING_WINDOW_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ค่าเริ่มต้น</VALUE>
+    <VALUE Index="1" Lang="Common">ซ่อนชุดปลอมตัว</VALUE>
+    <VALUE Index="2" Lang="Common">แสดงผลแบบง่าย</VALUE>
+  </WORD>
+  <WORD Id="EP9_VIEW_CHARACTER_RENDER_SETTING_WINDOW_PARTS" Ver="1">
+    <VALUE Index="0" Lang="Common">ศีรษะ</VALUE>
+    <VALUE Index="1" Lang="Common">เสื้อคลุม</VALUE>
+    <VALUE Index="2" Lang="Common">กางเกง</VALUE>
+    <VALUE Index="3" Lang="Common">ถุงมือ</VALUE>
+    <VALUE Index="4" Lang="Common">รองเท้า</VALUE>
+    <VALUE Index="5" Lang="Common">อาวุธ</VALUE>
+    <VALUE Index="6" Lang="Common">สร้อยคอ</VALUE>
+    <VALUE Index="7" Lang="Common">สร้อยข้อมือ</VALUE>
+    <VALUE Index="8" Lang="Common">แหวน</VALUE>
+    <VALUE Index="9" Lang="Common">เข็มขัด</VALUE>
+    <VALUE Index="10" Lang="Common">ต่างหู</VALUE>
+    <VALUE Index="11" Lang="Common">เครื่องประดับ</VALUE>
+    <VALUE Index="12" Lang="Common">ของตกแต่ง</VALUE>
+  </WORD>
+  <WORD Id="ESC_MENU" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกตัวละคร</VALUE>
+    <VALUE Index="1" Lang="Common">รายชื่อเซิร์ฟเวอร์</VALUE>
+    <VALUE Index="2" Lang="Common">ตัวเลือก</VALUE>
+    <VALUE Index="3" Lang="Common">ช่วยเหลือ</VALUE>
+    <VALUE Index="4" Lang="Common">ออกจากเกม</VALUE>
+    <VALUE Index="5" Lang="Common">ตั้งค่าปุ่มลัด</VALUE>
+    <VALUE Index="6" Lang="Common">ข้าม</VALUE>
+  </WORD>
+  <WORD Id="EXCHANGE_ITEM_INVEN_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="EXCHANGE_ITEM_POINT_INCREASE" Ver="1">
+    <VALUE Index="0" Lang="Common">เพิ่มแต้มจากการแลกเปลี่ยนไอเทม</VALUE>
+  </WORD>
+  <WORD Id="EXCHANGE_ITEM_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างแลกเปลี่ยนไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">แลกเปลี่ยนไอเทม</VALUE>
+    <VALUE Index="2" Lang="Common">ปิด</VALUE>
+    <VALUE Index="3" Lang="Common">ใส่ไอเทมที่ต้องการเปลี่ยน</VALUE>
+    <VALUE Index="4" Lang="Common">เลือกไอเทมที่ต้องการจากรายการ</VALUE>
+  </WORD>
+  <WORD Id="EXCHANGE_REQUIREMENTS_LABEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ไอเท็มที่ต้องการ</VALUE>
+  </WORD>
+  <WORD Id="FACE_CHANGE_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">การ์ดเปลี่ยนใบหน้า</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_ARCHER" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_ARCHER_M" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_ARMS" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_ARMS_W" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_EXTREME_M" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_EXTREME_W" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_FIGHTER" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+    <VALUE Index="10" Lang="Common">แบบ K</VALUE>
+    <VALUE Index="11" Lang="Common">แบบ L</VALUE>
+    <VALUE Index="12" Lang="Common">แบบ M</VALUE>
+    <VALUE Index="13" Lang="Common">แบบ N</VALUE>
+    <VALUE Index="14" Lang="Common">แบบ O</VALUE>
+    <VALUE Index="15" Lang="Common">แบบ P</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_FIGHTER_W" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_SPIRIT" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FACE_NAME_SPIRIT_M" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="FRIEND_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">เพิ่มเพื่อน</VALUE>
+    <VALUE Index="1" Lang="Common">ลบ</VALUE>
+    <VALUE Index="2" Lang="Common">ย้าย</VALUE>
+    <VALUE Index="3" Lang="Common">นำออก</VALUE>
+    <VALUE Index="4" Lang="Common">บล็อก</VALUE>
+    <VALUE Index="5" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="6" Lang="Common">หัวข้อ</VALUE>
+    <VALUE Index="7" Lang="Common">ตอบกลับ</VALUE>
+    <VALUE Index="8" Lang="Common">เริ่มต้น</VALUE>
+    <VALUE Index="9" Lang="Common">จดหมายใหม่</VALUE>
+    <VALUE Index="10" Lang="Common">ส่งจดหมาย</VALUE>
+    <VALUE Index="11" Lang="Common">เขียนใหม่</VALUE>
+    <VALUE Index="12" Lang="Common">ส่ง SMS</VALUE>
+    <VALUE Index="13" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="14" Lang="Common">รับ :</VALUE>
+    <VALUE Index="15" Lang="Common">SMS</VALUE>
+    <VALUE Index="16" Lang="Common">รับสมัครปาร์ตี้</VALUE>
+  </WORD>
+  <WORD Id="FRIEND_TAB_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">เมนูเพื่อน</VALUE>
+    <VALUE Index="1" Lang="Common">เมนูที่ถูกบล็อก</VALUE>
+    <VALUE Index="2" Lang="Common">ข้อความที่ได้รับ</VALUE>
+    <VALUE Index="3" Lang="Common">ข้อความที่ส่ง</VALUE>
+    <VALUE Index="4" Lang="Common">ข้อความที่ส่งแล้ว</VALUE>
+    <VALUE Index="5" Lang="Common">ข้อความ</VALUE>
+  </WORD>
+  <WORD Id="FRIEND_WINDOW_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างเพื่อน</VALUE>
+  </WORD>
+  <WORD Id="GACHA_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ก้าวเข้าสู่ความตื่นเต้นของ Gacha!</VALUE>
+    <VALUE Index="1" Lang="Common">กด 'จับฉลาก' เพื่อลองเสี่ยงโชคโดยใช้ไอเทมคูปอง Gacha สำหรับการจับฉลากแต่ละครั้ง</VALUE>
+    <VALUE Index="2" Lang="Common">ไอเทมแต่ละชิ้นในกาชาจะมีอัตราโอกาสของตัวเอง รับรองว่าจะสร้างความน่าตื่นเต้นให้กับการจับรางวัลทุกครั้ง!</VALUE>
+  </WORD>
+  <WORD Id="GACHA_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">กล่องกาชา</VALUE>
+    <VALUE Index="1" Lang="Common">รางวัลกาชา</VALUE>
+    <VALUE Index="2" Lang="Common">รับประกันผลตอบแทน</VALUE>
+    <VALUE Index="3" Lang="Common">รายการที่ต้องการ</VALUE>
+    <VALUE Index="4" Lang="Common">วาด</VALUE>
+    <VALUE Index="5" Lang="Common">ยืนยัน</VALUE>
+    <VALUE Index="6" Lang="Common">ออโต้</VALUE>
+    <VALUE Index="7" Lang="Common">รับได้จากภารกิจประจำวันและศูนย์การค้าไอเทม</VALUE>
+    <VALUE Index="8" Lang="Common">รางวัล</VALUE>
+  </WORD>
+  <WORD Id="GAMBLE_BETGET" Ver="1">
+    <VALUE Index="0" Lang="Common">เดิมพัน</VALUE>
+    <VALUE Index="1" Lang="Common">รางวัล</VALUE>
+  </WORD>
+  <WORD Id="GAMBLE_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">เกมเศรษฐี</VALUE>
+  </WORD>
+  <WORD Id="GAMBLE_OKCANCEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ลบ</VALUE>
+  </WORD>
+  <WORD Id="GAME_ITEM_SHOP_PAGE_CATEGORY" Ver="1">
+    <VALUE Index="0" Lang="Common">พิเศษ</VALUE>
+    <VALUE Index="1" Lang="Common">ไอเทมใช้แล้วหมดไป</VALUE>
+    <VALUE Index="2" Lang="Common">ไอเทมสวมใส่</VALUE>
+    <VALUE Index="3" Lang="Common">เครื่องประดับ</VALUE>
+    <VALUE Index="4" Lang="Common">สัตว์เลี้ยง</VALUE>
+    <VALUE Index="5" Lang="Common">ยานพาหนะ</VALUE>
+  </WORD>
+  <WORD Id="GAME_ITEM_SHOP_TYPES" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">GP</VALUE>
+    <VALUE Index="2" Lang="Common">VP</VALUE>
+  </WORD>
+  <WORD Id="GAME_ITEM_SHOP_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้าไอเทมในเกม</VALUE>
+    <VALUE Index="1" Lang="Common">ซื้อ</VALUE>
+    <VALUE Index="2" Lang="Common">สต็อก</VALUE>
+  </WORD>
+  <WORD Id="GAME_ITEM_SHOP_WINDOW_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้าแต้ม</VALUE>
+    <VALUE Index="1" Lang="Common">ร้านค้าโหวต</VALUE>
+  </WORD>
+  <WORD Id="GAME_ITEM_SHOP_WINDOW_PAGE_GENDER" Ver="1">
+    <VALUE Index="0" Lang="Common">ชาย</VALUE>
+    <VALUE Index="1" Lang="Common">หญิง</VALUE>
+  </WORD>
+  <WORD Id="GAMEMENU" Ver="1">
+    <VALUE Index="0" Lang="Common">ช่องเก็บของ(I)</VALUE>
+    <VALUE Index="1" Lang="Common">ตัวละคร (C)</VALUE>
+    <VALUE Index="2" Lang="Common">ทักษะ (K)</VALUE>
+    <VALUE Index="3" Lang="Common">ปาร์ตี้(P)</VALUE>
+    <VALUE Index="4" Lang="Common">ภารกิจ(T)</VALUE>
+    <VALUE Index="5" Lang="Common">คลับ(G)</VALUE>
+    <VALUE Index="6" Lang="Common">เพื่อน(F)</VALUE>
+    <VALUE Index="7" Lang="Common">แผนที่(M)</VALUE>
+    <VALUE Index="8" Lang="Common">คลังไอเทม (B)</VALUE>
+    <VALUE Index="9" Lang="Common">วิ่ง/เดิน (R)</VALUE>
+    <VALUE Index="10" Lang="Common">ร้านค้าไอเทม (U)</VALUE>
+    <VALUE Index="11" Lang="Common">มาโครแชท (J)</VALUE>
+  </WORD>
+  <WORD Id="GENDER_CHANGE_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกหน้าตาและทรงผม</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_PAGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Rank</VALUE>
+    <VALUE Index="1" Lang="Common">Player Name</VALUE>
+    <VALUE Index="2" Lang="Common">Level</VALUE>
+    <VALUE Index="3" Lang="Common">Class</VALUE>
+    <VALUE Index="4" Lang="Common">School</VALUE>
+    <VALUE Index="5" Lang="Common">Guild</VALUE>
+    <VALUE Index="6" Lang="Common">Status</VALUE>
+    <VALUE Index="7" Lang="Common">Kill - Death</VALUE>
+    <VALUE Index="8" Lang="Common">Kill - Death</VALUE>
+    <VALUE Index="9" Lang="Common">Kill - Death</VALUE>
+    <VALUE Index="10" Lang="Common">Rank</VALUE>
+    <VALUE Index="11" Lang="Common">Player Name</VALUE>
+    <VALUE Index="12" Lang="Common">Level</VALUE>
+    <VALUE Index="13" Lang="Common">Class</VALUE>
+    <VALUE Index="14" Lang="Common">School</VALUE>
+    <VALUE Index="15" Lang="Common">Guild</VALUE>
+    <VALUE Index="16" Lang="Common">Status</VALUE>
+    <VALUE Index="17" Lang="Common">Gold</VALUE>
+    <VALUE Index="18" Lang="Common">Kill - Death</VALUE>
+    <VALUE Index="19" Lang="Common">Kill - Death</VALUE>
+    <VALUE Index="20" Lang="Common">Rank</VALUE>
+    <VALUE Index="21" Lang="Common">Guild Name</VALUE>
+    <VALUE Index="22" Lang="Common">Level</VALUE>
+    <VALUE Index="23" Lang="Common">Guild</VALUE>
+    <VALUE Index="24" Lang="Common">Alliance</VALUE>
+    <VALUE Index="25" Lang="Common">Online</VALUE>
+    <VALUE Index="26" Lang="Common">Kills - Deaths - Members</VALUE>
+    <VALUE Index="27" Lang="Common">Resu</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_PAGE_TEXT0" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">อันดับตัวละคร</VALUE>
+    <VALUE Index="2" Lang="Common">เลเวล</VALUE>
+    <VALUE Index="3" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="4" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="5" Lang="Common">คลับ</VALUE>
+    <VALUE Index="6" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="7" Lang="Common">ฆ่า - ตาย</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_PAGE_TEXT1" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">อันดับตัวละคร</VALUE>
+    <VALUE Index="2" Lang="Common">เลเวล</VALUE>
+    <VALUE Index="3" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="4" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="5" Lang="Common">คลับ</VALUE>
+    <VALUE Index="6" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="7" Lang="Common">ร่ำรวย</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_PAGE_TEXT2" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">ชื่อคลับ</VALUE>
+    <VALUE Index="2" Lang="Common">ระดับ</VALUE>
+    <VALUE Index="3" Lang="Common">คลับ</VALUE>
+    <VALUE Index="4" Lang="Common">พันธมิตร</VALUE>
+    <VALUE Index="5" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="6" Lang="Common">ชนะ - แพ้ - เสมอ</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_PAGE_TEXT3" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">อันดับตัวละคร</VALUE>
+    <VALUE Index="2" Lang="Common">เลเวล</VALUE>
+    <VALUE Index="3" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="4" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="5" Lang="Common">คลับ</VALUE>
+    <VALUE Index="6" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="7" Lang="Common">ชุบ</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_PAGE_TEXT4" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">อันดับตัวละคร</VALUE>
+    <VALUE Index="2" Lang="Common">เลเวล</VALUE>
+    <VALUE Index="3" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="4" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="5" Lang="Common">คลับ</VALUE>
+    <VALUE Index="6" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="7" Lang="Common">MMR</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_STAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">กรุณารอ %.1f วินาที</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างการจัดอันดับ</VALUE>
+  </WORD>
+  <WORD Id="GLOBAL_RANKING_WINDOW_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">Kill</VALUE>
+    <VALUE Index="1" Lang="Common">Rich</VALUE>
+    <VALUE Index="2" Lang="Common">Guild</VALUE>
+    <VALUE Index="3" Lang="Common">Resu</VALUE>
+    <VALUE Index="4" Lang="Common">MMR</VALUE>
+    <VALUE Index="5" Lang="Common">Brawler</VALUE>
+    <VALUE Index="6" Lang="Common">Swords</VALUE>
+    <VALUE Index="7" Lang="Common">Archer</VALUE>
+    <VALUE Index="8" Lang="Common">Shaman</VALUE>
+    <VALUE Index="9" Lang="Common">Extreme</VALUE>
+    <VALUE Index="10" Lang="Common">Gunner</VALUE>
+    <VALUE Index="11" Lang="Common">Assassin</VALUE>
+    <VALUE Index="12" Lang="Common">Magician</VALUE>
+    <VALUE Index="13" Lang="Common">Shaper</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_ARCHER" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_ARCHER_M" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_ARMS" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_ARMS_W" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_EXTREME_M" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_EXTREME_W" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_FIGHTER" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_FIGHTER_W" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_SPIRIT" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIR_NAME_SPIRIT_M" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบ A</VALUE>
+    <VALUE Index="1" Lang="Common">แบบ B</VALUE>
+    <VALUE Index="2" Lang="Common">แบบ C</VALUE>
+    <VALUE Index="3" Lang="Common">แบบ D</VALUE>
+    <VALUE Index="4" Lang="Common">แบบ E</VALUE>
+    <VALUE Index="5" Lang="Common">แบบ F</VALUE>
+    <VALUE Index="6" Lang="Common">แบบ G</VALUE>
+    <VALUE Index="7" Lang="Common">แบบ H</VALUE>
+    <VALUE Index="8" Lang="Common">แบบ I</VALUE>
+    <VALUE Index="9" Lang="Common">แบบ J</VALUE>
+  </WORD>
+  <WORD Id="HAIRCOLORCARD_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">การ์ดเปลี่ยนสีผม</VALUE>
+  </WORD>
+  <WORD Id="HAIRSTYLECARD_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">การ์ดเปลี่ยนทรงผม</VALUE>
+  </WORD>
+  <WORD Id="HELP_FILE" Ver="1">
+    <VALUE Index="0" Lang="Common">Ran_Help.hlp</VALUE>
+  </WORD>
+  <WORD Id="HELP_WINDOW_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ช่วยเหลือ</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_APPLYOK" Ver="1">
+    <VALUE Index="0" Lang="Common">ใช้</VALUE>
+    <VALUE Index="1" Lang="Common">ตกลง</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_AUDIO" Ver="1">
+    <VALUE Index="0" Lang="Common">ระดับเสียงเอฟเฟกต์</VALUE>
+    <VALUE Index="1" Lang="Common">ระดับเสียงสภาพแวดล้อม</VALUE>
+    <VALUE Index="2" Lang="Common">ระดับเสียง BGM</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_AV_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">วิดีโอ</VALUE>
+    <VALUE Index="1" Lang="Common">เสียง</VALUE>
+    <VALUE Index="2" Lang="Common">เกม</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_AV_NAME_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">มุมมองตัวละคร</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_DEFAULT_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ตั้งค่าเอง</VALUE>
+    <VALUE Index="1" Lang="Common">คอมรุ่นเก่า</VALUE>
+    <VALUE Index="2" Lang="Common">คอมรุ่นใหม่</VALUE>
+    <VALUE Index="3" Lang="Common">คอมแรงสุดๆ</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_GAMEPLAY_CHARACTER_SIMPLIFY" Ver="1">
+    <VALUE Index="0" Lang="Common">Show All</VALUE>
+    <VALUE Index="1" Lang="Common">Hide set</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_GAMEPLAY_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">ซ่อนแฟชั่น</VALUE>
+    <VALUE Index="1" Lang="Common">ซ่อนเอฟเฟคสกิล</VALUE>
+    <VALUE Index="2" Lang="Common">ปฏิเสธส่องส่วนตัว</VALUE>
+    <VALUE Index="3" Lang="Common">ปฏิเสธนั่งรถ</VALUE>
+    <VALUE Index="4" Lang="Common">ซ่อนดาเมจ</VALUE>
+    <VALUE Index="5" Lang="Common">ซ่อนชื่อพิเศษ</VALUE>
+    <VALUE Index="6" Lang="Common">ซ่อนกรอบชื่อ</VALUE>
+    <VALUE Index="7" Lang="Common">ซ่อนศพตอนตาย</VALUE>
+    <VALUE Index="8" Lang="Common">ซ่อนชื่อตอนตาย</VALUE>
+    <VALUE Index="9" Lang="Common">ซ่อนแถบสังหาร</VALUE>
+    <VALUE Index="10" Lang="Common">ซ่อน MMR</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_GAMEPLAY_HIDE_DEAD" Ver="1">
+    <VALUE Index="0" Lang="Common">แสดงทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">ซ่อนทั้งหมด</VALUE>
+    <VALUE Index="2" Lang="Common">ซ่อนทีมอื่น</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_GAMEPLAY_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ปฏิเสธการดวล</VALUE>
+    <VALUE Index="1" Lang="Common">ปฏิเสธการซื้อขาย</VALUE>
+    <VALUE Index="2" Lang="Common">ปฏิเสธปาร์ตี้</VALUE>
+    <VALUE Index="3" Lang="Common">แสดงแถบ HP</VALUE>
+    <VALUE Index="4" Lang="Common">ปฏิเสธการขอเป็นเพื่อน</VALUE>
+    <VALUE Index="5" Lang="Common">รีเซ็ตการตั้งค่าเมนู</VALUE>
+    <VALUE Index="6" Lang="Common">สื่อสาร</VALUE>
+    <VALUE Index="7" Lang="Common">คำแนะนำ</VALUE>
+    <VALUE Index="8" Lang="Common">โจมตีอัตโนมัติ</VALUE>
+    <VALUE Index="9" Lang="Common">แสดงชื่อ</VALUE>
+    <VALUE Index="10" Lang="Common">ห้ามชุบ</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_GAMEPLAY_SIMPLE" Ver="1">
+    <VALUE Index="0" Lang="Common">แบบปกติ</VALUE>
+    <VALUE Index="1" Lang="Common">แบบไม่ใส่ชุด</VALUE>
+    <VALUE Index="2" Lang="Common">แบบแผ่นกระดาษ</VALUE>
+    <VALUE Index="3" Lang="Common">เกรด C</VALUE>
+    <VALUE Index="4" Lang="Common">เกรด D</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_VIDEO_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">โหมดจอ</VALUE>
+    <VALUE Index="1" Lang="Common">เงา</VALUE>
+    <VALUE Index="2" Lang="Common">รายละเอียด</VALUE>
+    <VALUE Index="3" Lang="Common">การมองเห็น</VALUE>
+    <VALUE Index="4" Lang="Common">เอฟเฟค</VALUE>
+    <VALUE Index="5" Lang="Common">เงาของฉาก</VALUE>
+    <VALUE Index="6" Lang="Common">แสงสะท้อน</VALUE>
+    <VALUE Index="7" Lang="Common">แสงหักเห</VALUE>
+    <VALUE Index="8" Lang="Common">เรืองแสง</VALUE>
+    <VALUE Index="9" Lang="Common">เพิ่มความสว่าง</VALUE>
+    <VALUE Index="10" Lang="Common">รูปแบบ</VALUE>
+    <VALUE Index="11" Lang="Common">จำกัดเฟรมเรท</VALUE>
+    <VALUE Index="12" Lang="Common">แสดงNPCที่เลือกอยู่</VALUE>
+    <VALUE Index="13" Lang="Common">แสดงFXไอเท็มบนพื้น</VALUE>
+    <VALUE Index="14" Lang="Common">แสดงเป้าหมายบนพื้น</VALUE>
+    <VALUE Index="15" Lang="Common">เปิดใช้ Normal Map</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_VIDEO_SHADOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">น้อย</VALUE>
+    <VALUE Index="2" Lang="Common">ปกติ</VALUE>
+    <VALUE Index="3" Lang="Common">อย่างดี</VALUE>
+    <VALUE Index="4" Lang="Common">คมชัด</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_VIDEO_SIGHT" Ver="1">
+    <VALUE Index="0" Lang="Common">ใกล้</VALUE>
+    <VALUE Index="1" Lang="Common">ปานกลาง</VALUE>
+    <VALUE Index="2" Lang="Common">ไกล</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_VIDEO_SKINDETAIL" Ver="1">
+    <VALUE Index="0" Lang="Common">น้อย</VALUE>
+    <VALUE Index="1" Lang="Common">ปานกลาง</VALUE>
+    <VALUE Index="2" Lang="Common">สูง</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_VIDEO_TEXFILTER" Ver="1">
+    <VALUE Index="0" Lang="Common">Trilinear</VALUE>
+    <VALUE Index="1" Lang="Common">Anisotropic 2</VALUE>
+    <VALUE Index="2" Lang="Common">Anisotropic 4</VALUE>
+    <VALUE Index="3" Lang="Common">Anisotropic 8</VALUE>
+    <VALUE Index="4" Lang="Common">Anisotropic 16</VALUE>
+  </WORD>
+  <WORD Id="HWOPTION_WINDOW_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ตัวเลือก</VALUE>
+  </WORD>
+  <WORD Id="INGAME_WEBFUNCT_GAMETIME" Ver="1">
+    <VALUE Index="0" Lang="Common">Exchange Online Points</VALUE>
+    <VALUE Index="1" Lang="Common">Check Player Stats Page for Online Time</VALUE>
+    <VALUE Index="2" Lang="Common">Online Time: 60 = 1 Online Point</VALUE>
+  </WORD>
+  <WORD Id="INVEN_TAB_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">A</VALUE>
+    <VALUE Index="1" Lang="Common">B</VALUE>
+  </WORD>
+  <WORD Id="INVENTORY_BUTTON_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Locker</VALUE>
+    <VALUE Index="1" Lang="Common">Expand</VALUE>
+    <VALUE Index="2" Lang="Common">Discard</VALUE>
+    <VALUE Index="3" Lang="Common">Sort</VALUE>
+    <VALUE Index="4" Lang="Common">Golds</VALUE>
+    <VALUE Index="5" Lang="Common">Contribution Points</VALUE>
+    <VALUE Index="6" Lang="Common">พ้อยเติม</VALUE>
+    <VALUE Index="7" Lang="Common">Fury Points</VALUE>
+  </WORD>
+  <WORD Id="INVENTORY_ITEM_SORT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">จัดเรียง</VALUE>
+  </WORD>
+  <WORD Id="INVENTORY_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADDITIONAL_INFO_ETC" Ver="1">
+    <VALUE Index="0" Lang="Common">ระยะเวลา</VALUE>
+    <VALUE Index="1" Lang="Common">วัน</VALUE>
+    <VALUE Index="2" Lang="Common">ชั่วโมง</VALUE>
+    <VALUE Index="3" Lang="Common">นาที</VALUE>
+    <VALUE Index="4" Lang="Common">วินาที</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADDITIONAL_INFO_SKILL" Ver="1">
+    <VALUE Index="0" Lang="Common">ข้อมูลทักษะ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADDON_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">Blank</VALUE>
+    <VALUE Index="1" Lang="Common">อัตราโจมตี</VALUE>
+    <VALUE Index="2" Lang="Common">หลบหลีก</VALUE>
+    <VALUE Index="3" Lang="Common">ความแรง</VALUE>
+    <VALUE Index="4" Lang="Common">ป้องกัน</VALUE>
+    <VALUE Index="5" Lang="Common">(HP)</VALUE>
+    <VALUE Index="6" Lang="Common">(MP)</VALUE>
+    <VALUE Index="7" Lang="Common">(SP)</VALUE>
+    <VALUE Index="8" Lang="Common">Pow</VALUE>
+    <VALUE Index="9" Lang="Common">Str</VALUE>
+    <VALUE Index="10" Lang="Common">Spi</VALUE>
+    <VALUE Index="11" Lang="Common">Dex</VALUE>
+    <VALUE Index="12" Lang="Common">(unused)</VALUE>
+    <VALUE Index="13" Lang="Common">Stm</VALUE>
+    <VALUE Index="14" Lang="Common">ค่าความถนัด</VALUE>
+    <VALUE Index="15" Lang="Common">ค่าการเล็ง</VALUE>
+    <VALUE Index="16" Lang="Common">ค่าพลังงาน</VALUE>
+    <VALUE Index="17" Lang="Common">Max CP</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">ความแรง</VALUE>
+    <VALUE Index="1" Lang="Common">ป้องกัน</VALUE>
+    <VALUE Index="2" Lang="Common">ระยะการโจมตี</VALUE>
+    <VALUE Index="3" Lang="Common">เปอร์เซ็นที่จะตีโดน</VALUE>
+    <VALUE Index="4" Lang="Common">อัตราการหลบหลีก</VALUE>
+    <VALUE Index="5" Lang="Common">ตำแหน่งที่จะใส่</VALUE>
+    <VALUE Index="6" Lang="Common">ลักษณะการโจมตีพิเศษ</VALUE>
+    <VALUE Index="7" Lang="Common">ใช้ค่า SP</VALUE>
+    <VALUE Index="8" Lang="Common">ค่าพลังงาน</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_ABNORMAL" Ver="1">
+    <VALUE Index="0" Lang="Common">ก่อให้เกิดผล</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาต่อเนื่อง(วินาที)</VALUE>
+    <VALUE Index="2" Lang="Common">ความเป็นไปได้ที่จะเกิดขึ้น(%)</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_CONDITION" Ver="1">
+    <VALUE Index="0" Lang="Common">ต้องมีเลเวล</VALUE>
+    <VALUE Index="1" Lang="Common">ต้องมีค่าความถนัด</VALUE>
+    <VALUE Index="2" Lang="Common">ต้องมีค่าการเล็ง</VALUE>
+    <VALUE Index="3" Lang="Common">แต้มกิจกรรม</VALUE>
+    <VALUE Index="4" Lang="Common">แต้มผลงาน</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_CONDITION_EXTRA" Ver="1">
+    <VALUE Index="0" Lang="Common">จำนวนผู้ใช้ที่ต้องการ</VALUE>
+    <VALUE Index="1" Lang="Common">เวลาเล่น</VALUE>
+    <VALUE Index="2" Lang="Common">VIP</VALUE>
+    <VALUE Index="3" Lang="Common">จุติ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_CONDITION_STATS" Ver="1">
+    <VALUE Index="0" Lang="Common">ต้องมีค่า Pow</VALUE>
+    <VALUE Index="1" Lang="Common">ต้องมีค่า str</VALUE>
+    <VALUE Index="2" Lang="Common">ต้องมีค่า spi</VALUE>
+    <VALUE Index="3" Lang="Common">ต้องมีค่า Dex</VALUE>
+    <VALUE Index="4" Lang="Common">(unused)</VALUE>
+    <VALUE Index="5" Lang="Common">Stm</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">Weapon Type</VALUE>
+    <VALUE Index="1" Lang="Common">Item Type</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_RESIST" Ver="1">
+    <VALUE Index="0" Lang="Common">ไฟฟ้า</VALUE>
+    <VALUE Index="1" Lang="Common">ไฟ</VALUE>
+    <VALUE Index="2" Lang="Common">นํ้าแข็ง</VALUE>
+    <VALUE Index="3" Lang="Common">พิษ</VALUE>
+    <VALUE Index="4" Lang="Common">เวทย์</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_SPECIAL" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าที่พิเศษ</VALUE>
+    <VALUE Index="1" Lang="Common">สามารถที่จะอัพเกรดได้หลายครั้ง</VALUE>
+    <VALUE Index="2" Lang="Common">ไม่สามารถอัพเกรดได้อีก</VALUE>
+    <VALUE Index="3" Lang="Common">สามารถอัพเกรดได้อีก</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_SPECIAL_ADD" Ver="1">
+    <VALUE Index="0" Lang="Common">ปราศจาก</VALUE>
+    <VALUE Index="1" Lang="Common">อัตราการฟื้นฟู HP</VALUE>
+    <VALUE Index="2" Lang="Common">อัตราการฟื้นฟู MP</VALUE>
+    <VALUE Index="3" Lang="Common">อัตราการฟื้นฟู SP</VALUE>
+    <VALUE Index="4" Lang="Common">อัตราการฟื้นฟู HP+MP+SP</VALUE>
+    <VALUE Index="5" Lang="Common">อัตราความเร็วในการเคลื่อนไหว</VALUE>
+    <VALUE Index="6" Lang="Common">อัตราความเร็วในการโจมตี</VALUE>
+    <VALUE Index="7" Lang="Common">อัตราความแรงในการโจมตี</VALUE>
+    <VALUE Index="8" Lang="Common">เพิ่มอัตราความแรงในการโจมตี</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_SPECIAL_ADD_VOL" Ver="1">
+    <VALUE Index="0" Lang="Common">ปราศจาก</VALUE>
+    <VALUE Index="1" Lang="Common">ปริมาณการฟื้นฟู HP</VALUE>
+    <VALUE Index="2" Lang="Common">ปริมาณการฟื้นฟู MP</VALUE>
+    <VALUE Index="3" Lang="Common">ปริมาณการฟื้นฟู SP</VALUE>
+    <VALUE Index="4" Lang="Common">อัตราการฟื้นฟู HP+MP+SP</VALUE>
+    <VALUE Index="5" Lang="Common">อัตราความเร็วในการเคลื่อนไหว</VALUE>
+    <VALUE Index="6" Lang="Common">อัตราความเร็วในการโจมตี</VALUE>
+    <VALUE Index="7" Lang="Common">อัตราความแรงในการโจมตี</VALUE>
+    <VALUE Index="8" Lang="Common">เพิ่มอัตราความแรงในการโจมตี</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ADVANCED_INFO_SPECIAL_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">ได้รับค่าประสบการณ์</VALUE>
+    <VALUE Index="1" Lang="Common">เท่า</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ALL_CLASS" Ver="1">
+    <VALUE Index="0" Lang="Common">ทุกคน</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ALL_FEMALE_CLASS" Ver="1">
+    <VALUE Index="0" Lang="Common">อาชีพหญิงทั้งหมด</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ALL_MALE_CLASS" Ver="1">
+    <VALUE Index="0" Lang="Common">อาชีพชายทั้งหมด</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ALL_SCHOOL" Ver="1">
+    <VALUE Index="0" Lang="Common">ทุกสถาบัน</VALUE>
+  </WORD>
+  <WORD Id="ITEM_ARROW_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">พลังการโจมตี</VALUE>
+    <VALUE Index="1" Lang="Common">จำนวน</VALUE>
+    <VALUE Index="2" Lang="Common">ระดับ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_BASIC_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="1" Lang="Common">ซื้อขายราคา</VALUE>
+    <VALUE Index="2" Lang="Common">ไม่สามารถขายได้</VALUE>
+    <VALUE Index="3" Lang="Common">เครื่องแต่งกาย</VALUE>
+    <VALUE Index="4" Lang="Common">วันหมดอายุ</VALUE>
+    <VALUE Index="5" Lang="Common">ชิ้นละ</VALUE>
+    <VALUE Index="6" Lang="Common">ภาษี</VALUE>
+    <VALUE Index="7" Lang="Common">วันหมดอายุ</VALUE>
+    <VALUE Index="8" Lang="Common">รอระยะเวลาการฟื้นฟู</VALUE>
+    <VALUE Index="9" Lang="Common">เวลาที่เหลือ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_BASIC_TIME" Ver="1">
+    <VALUE Index="0" Lang="Common">ชั่วโมง</VALUE>
+    <VALUE Index="1" Lang="Common">นาที</VALUE>
+    <VALUE Index="2" Lang="Common">วินาที</VALUE>
+  </WORD>
+  <WORD Id="ITEM_BOX_SPECIFIC_SELECTION_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">รับ</VALUE>
+    <VALUE Index="2" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="ITEM_CALL_MAP" Ver="1">
+    <VALUE Index="0" Lang="Common">กลับแผนที่</VALUE>
+    <VALUE Index="1" Lang="Common">พิกัดแผนที่ </VALUE>
+    <VALUE Index="2" Lang="Common">ไม่มีข้อมูลตำแหน่ง</VALUE>
+  </WORD>
+  <WORD Id="ITEM_CATEGORY" Ver="1">
+    <VALUE Index="0" Lang="Common">[ข้อมูลสำคัญ]</VALUE>
+    <VALUE Index="1" Lang="Common">[คุณสมบัติสำคัญ]</VALUE>
+    <VALUE Index="2" Lang="Common">[เหมาะสำหรับ]</VALUE>
+    <VALUE Index="3" Lang="Common">[ความต้านทาน]</VALUE>
+    <VALUE Index="4" Lang="Common">[คุณสมบัติพิเศษ]</VALUE>
+    <VALUE Index="5" Lang="Common">[หน้าที่พิเศษ]</VALUE>
+    <VALUE Index="6" Lang="Common">[ข้อมูลการเปลี่ยนแปลง]</VALUE>
+    <VALUE Index="7" Lang="Common">[หน้าที่การฟื้นฟู]</VALUE>
+    <VALUE Index="8" Lang="Common">[คำอธิบาย]</VALUE>
+    <VALUE Index="9" Lang="Common">[รายละเอียด]</VALUE>
+    <VALUE Index="10" Lang="Common">[เพิ่มค่า]</VALUE>
+    <VALUE Index="11" Lang="Common">[อัตราการสุ่ม]</VALUE>
+  </WORD>
+  <WORD Id="ITEM_CATEGORY_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">1 ชิ้นใช้ได้ 1ครั้ง</VALUE>
+  </WORD>
+  <WORD Id="ITEM_CATEGORY_NEWINFO" Ver="1">
+    <VALUE Index="0" Lang="Common">[เพิ่มค่า: แฟชั่น]</VALUE>
+    <VALUE Index="1" Lang="Common">[หน้าที่พิเศษ: แฟชั่น]</VALUE>
+  </WORD>
+  <WORD Id="ITEM_CATEGORY_VIETNAM_EXP" Ver="1">
+    <VALUE Index="0" Lang="Common">▼EXP: %d▼</VALUE>
+    <VALUE Index="1" Lang="Common">▼EXP: %d%%▼</VALUE>
+  </WORD>
+  <WORD Id="ITEM_CATEGORY_VIETNAM_ITEM" Ver="1">
+    <VALUE Index="0" Lang="Common">▼Mendapatkan Item;%d▼</VALUE>
+  </WORD>
+  <WORD Id="ITEM_EXPIRE_DATE" Ver="1">
+    <VALUE Index="0" Lang="Common">%02d/%02d/%02d %02d:%02d</VALUE>
+  </WORD>
+  <WORD Id="ITEM_GARBAGE_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="ITEM_GRIND_ALL_RESIST" Ver="1">
+    <VALUE Index="0" Lang="Common">ป้องกันทุกอย่าง</VALUE>
+  </WORD>
+  <WORD Id="ITEM_INFO_COLOR" Ver="1">
+    <VALUE Index="0" Lang="Common">การระบายสีเป็นไปได้</VALUE>
+    <VALUE Index="1" Lang="Common">สี1</VALUE>
+    <VALUE Index="2" Lang="Common">สี2</VALUE>
+  </WORD>
+  <WORD Id="ITEM_INFO_EXTRA_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">นับ</VALUE>
+    <VALUE Index="1" Lang="Common">อนันต์</VALUE>
+    <VALUE Index="2" Lang="Common">การ์ดตัวเลือก</VALUE>
+    <VALUE Index="3" Lang="Common">ตัวสุ่มเป็นไปไม่ได้</VALUE>
+    <VALUE Index="4" Lang="Common">ตัวสุ่ม</VALUE>
+    <VALUE Index="5" Lang="Common">เปิดใช้งานแล้ว</VALUE>
+    <VALUE Index="6" Lang="Common">พิการ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_INFO_TRADE" Ver="1">
+    <VALUE Index="0" Lang="Common">โยนร้านค้า</VALUE>
+    <VALUE Index="1" Lang="Common">โยนทิ้ง</VALUE>
+    <VALUE Index="2" Lang="Common">เก็บเข้าคลัง</VALUE>
+    <VALUE Index="3" Lang="Common">แลกเปลี่ยน</VALUE>
+    <VALUE Index="4" Lang="Common">ใช้ถังขยะ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_INFO_TRADE_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">คลับล็อคเกอร์</VALUE>
+  </WORD>
+  <WORD Id="ITEM_INFO_TRADE_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">สามารถทำได้</VALUE>
+    <VALUE Index="1" Lang="Common">ไม่สามารถทำได้</VALUE>
+  </WORD>
+  <WORD Id="ITEM_MIX_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ผสมไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="ITEM_NEEDSP" Ver="1">
+    <VALUE Index="0" Lang="Common">ต้องใช้ SP เพิ่มอีก</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_DUALSKILL" Ver="1">
+    <VALUE Index="0" Lang="Common">สกิลสัตว์เลี้ยงคู่ไม่ทำงาน</VALUE>
+    <VALUE Index="1" Lang="Common">เปิดใช้งานสกิลสัตว์เลี้ยงคู่</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_FULL" Ver="1">
+    <VALUE Index="0" Lang="Common">ความอิ่ม :</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">[ข้อมูลสัตว์เลี้ยง]</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อสัตว์เลี้ยง:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_SKILLS" Ver="1">
+    <VALUE Index="0" Lang="Common">[คัมภีร์ที่สามารถเลือกใช้ได้]</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_SLOTA" Ver="1">
+    <VALUE Index="0" Lang="Common">ใส่ชุด:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_SLOTB" Ver="1">
+    <VALUE Index="0" Lang="Common">ใส่รองเท้า:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">ประเภท(สัตว์เลี้ยง}:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_PET_USE_SKINPACK" Ver="1">
+    <VALUE Index="0" Lang="Common">เปลี่ยนโฉมสัตว์เลี้ยงอยู่</VALUE>
+  </WORD>
+  <WORD Id="ITEM_RANDOM_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">ความแรง</VALUE>
+    <VALUE Index="2" Lang="Common">ป้องกัน</VALUE>
+    <VALUE Index="3" Lang="Common">อัตราการโจมตี</VALUE>
+    <VALUE Index="4" Lang="Common">อัตราการหลบหลีก</VALUE>
+    <VALUE Index="5" Lang="Common">เพิ่ม HP</VALUE>
+    <VALUE Index="6" Lang="Common">เพิ่ม MP</VALUE>
+    <VALUE Index="7" Lang="Common">เพิ่ม SP</VALUE>
+    <VALUE Index="8" Lang="Common">อัตราการเพิ่ม HP</VALUE>
+    <VALUE Index="9" Lang="Common">อัตราการเพิ่ม MP</VALUE>
+    <VALUE Index="10" Lang="Common">อัตราการเพิ่ม SP</VALUE>
+    <VALUE Index="11" Lang="Common">อัตราการเพิ่ม HP/MP/SP</VALUE>
+    <VALUE Index="12" Lang="Common">การบำรุงความแรง</VALUE>
+    <VALUE Index="13" Lang="Common">การบำรุงการป้องกัน</VALUE>
+    <VALUE Index="14" Lang="Common">ขอบเขตการโจมตี</VALUE>
+    <VALUE Index="15" Lang="Common">ใช้ SP</VALUE>
+    <VALUE Index="16" Lang="Common">ต้านทาน</VALUE>
+    <VALUE Index="17" Lang="Common">เคลื่อนที่เร็ว</VALUE>
+    <VALUE Index="18" Lang="Common">โจมตี</VALUE>
+    <VALUE Index="19" Lang="Common">ป้องกัน</VALUE>
+    <VALUE Index="20" Lang="Common">อัตราโจมตี</VALUE>
+    <VALUE Index="21" Lang="Common">หลบหลีก</VALUE>
+    <VALUE Index="22" Lang="Common">Pow</VALUE>
+    <VALUE Index="23" Lang="Common">Str</VALUE>
+    <VALUE Index="24" Lang="Common">Spi</VALUE>
+    <VALUE Index="25" Lang="Common">Dex</VALUE>
+    <VALUE Index="26" Lang="Common">Stm</VALUE>
+    <VALUE Index="27" Lang="Common">ประชิด</VALUE>
+    <VALUE Index="28" Lang="Common">การยิง</VALUE>
+    <VALUE Index="29" Lang="Common">พลังงาน</VALUE>
+    <VALUE Index="30" Lang="Common">ฟื้นฟู HP</VALUE>
+    <VALUE Index="31" Lang="Common">ฟื้นฟู MP</VALUE>
+    <VALUE Index="32" Lang="Common">ฟื้นฟู SP</VALUE>
+    <VALUE Index="33" Lang="Common">ฟื้นฟู CP</VALUE>
+    <VALUE Index="34" Lang="Common">ความเร็วเคลื่อนที่</VALUE>
+    <VALUE Index="35" Lang="Common">ความเร็วโจมตี</VALUE>
+    <VALUE Index="36" Lang="Common">โอกาสคริติคอล</VALUE>
+    <VALUE Index="37" Lang="Common">ความเสียหายคริติคอล</VALUE>
+    <VALUE Index="38" Lang="Common">โอกาสโจมตีรุนแรง</VALUE>
+    <VALUE Index="39" Lang="Common">ความเสียหายจากการโจมตีรุนแรง</VALUE>
+    <VALUE Index="40" Lang="Common">CP สูงสุด</VALUE>
+  </WORD>
+  <WORD Id="ITEM_RANDOM_OPTION_CARD" Ver="1">
+    <VALUE Index="0" Lang="Common">บัตรตัวเลือกแบบสุ่ม</VALUE>
+    <VALUE Index="1" Lang="Common">บัตรที่ใช้ได้กับชิ้นส่วน:</VALUE>
+    <VALUE Index="2" Lang="Common">เพิ่มมูลค่า</VALUE>
+    <VALUE Index="3" Lang="Common">ตั้งค่า</VALUE>
+    <VALUE Index="4" Lang="Common">อัปเดตเป็นตัวเลือกที่มีอยู่</VALUE>
+  </WORD>
+  <WORD Id="ITEM_RANDOM_OPTION_REBUILD_INVENTORY_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_RANDOM_OPTION_REBUILD_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ปรับปรุงออปชั่นไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">ค่าธรรมเนียมการปรับปรุง</VALUE>
+    <VALUE Index="2" Lang="Common">ปรับปรุง</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SEARCH_RESULT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ย้อน</VALUE>
+    <VALUE Index="1" Lang="Common">ต่อไป</VALUE>
+    <VALUE Index="2" Lang="Common">หาใหม่</VALUE>
+    <VALUE Index="3" Lang="Common">เรียง</VALUE>
+    <VALUE Index="4" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SEARCH_RESULT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อไอเท็มที่ค้นหา</VALUE>
+    <VALUE Index="1" Lang="Common">ชื่อร้าน</VALUE>
+    <VALUE Index="2" Lang="Common">พิกัด</VALUE>
+    <VALUE Index="3" Lang="Common">ราคาสินค้า</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_CURRENCY_ALL" Ver="1">
+    <VALUE Index="0" Lang="Common">ALL</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_CURRENCY_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">Fury Points</VALUE>
+    <VALUE Index="1" Lang="Common">พ้อยเติม</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_SEARCH_CLASS" Ver="1">
+    <VALUE Index="0" Lang="Common">นักหมัด</VALUE>
+    <VALUE Index="1" Lang="Common">นักดาบ</VALUE>
+    <VALUE Index="2" Lang="Common">นักธนู</VALUE>
+    <VALUE Index="3" Lang="Common">นักเวทย์</VALUE>
+    <VALUE Index="4" Lang="Common">Extreme</VALUE>
+    <VALUE Index="5" Lang="Common">สายวิทยาศาสตร์</VALUE>
+    <VALUE Index="6" Lang="Common">นินจา</VALUE>
+    <VALUE Index="7" Lang="Common">นักมายากล</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_SEARCH_NONE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่ระบุ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_SEARCH_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ระบบค้นหาไอเท็ม</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_SEARCH_STATUS" Ver="1">
+    <VALUE Index="0" Lang="Common">Dex</VALUE>
+    <VALUE Index="1" Lang="Common">Power</VALUE>
+    <VALUE Index="2" Lang="Common">Spirit</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_SEARCH_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ค้นหา</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ชื่อไอเทม</VALUE>
+    <VALUE Index="3" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="4" Lang="Common">ชนิด</VALUE>
+    <VALUE Index="5" Lang="Common">เลเวล</VALUE>
+    <VALUE Index="6" Lang="Common">สาย</VALUE>
+    <VALUE Index="7" Lang="Common">กรุณาระบุเรายละเอียดไอเท็มที่จะค้นหา</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_SEARCH_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">ดาบ</VALUE>
+    <VALUE Index="1" Lang="Common">มีด</VALUE>
+    <VALUE Index="2" Lang="Common">ธนู</VALUE>
+    <VALUE Index="3" Lang="Common">ทวน</VALUE>
+    <VALUE Index="4" Lang="Common">มีดสั้น</VALUE>
+    <VALUE Index="5" Lang="Common">ดาบไม้</VALUE>
+    <VALUE Index="6" Lang="Common">หมัด</VALUE>
+    <VALUE Index="7" Lang="Common">ขว้าง</VALUE>
+    <VALUE Index="8" Lang="Common">ปืน</VALUE>
+    <VALUE Index="9" Lang="Common">ปืนไฟฟ้า</VALUE>
+    <VALUE Index="10" Lang="Common">ปืนสไนเปอร์</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้าไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">ซื้อ</VALUE>
+    <VALUE Index="2" Lang="Common">ยืนยันการซื้อ</VALUE>
+    <VALUE Index="3" Lang="Common">สต็อก</VALUE>
+    <VALUE Index="4" Lang="Common">Show Battle Pt.</VALUE>
+    <VALUE Index="5" Lang="Common">Show New</VALUE>
+    <VALUE Index="6" Lang="Common">Show Hot</VALUE>
+    <VALUE Index="7" Lang="Common">Show Featured</VALUE>
+    <VALUE Index="8" Lang="Common">Shop Category Information</VALUE>
+    <VALUE Index="9" Lang="Common">Account Information</VALUE>
+    <VALUE Index="10" Lang="Common">Character Preview</VALUE>
+    <VALUE Index="11" Lang="Common">Item List Information</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">พ้อยออนไลน์:</VALUE>
+    <VALUE Index="1" Lang="Common">พ้อยเติม:</VALUE>
+    <VALUE Index="2" Lang="Common">Name:</VALUE>
+    <VALUE Index="3" Lang="Common">Guild Points:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_TYPE_PRICE" Ver="1">
+    <VALUE Index="0" Lang="Common">พ้อยออนไลน์</VALUE>
+    <VALUE Index="1" Lang="Common">พ้อยติม</VALUE>
+    <VALUE Index="2" Lang="Common">GP</VALUE>
+    <VALUE Index="3" Lang="Common">Unknown</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SHOP_TYPE1" Ver="1">
+    <VALUE Index="0" Lang="Common">พ้อยออนไลน์</VALUE>
+    <VALUE Index="1" Lang="Common">พ้อยเติม</VALUE>
+    <VALUE Index="2" Lang="Common">Guild Points</VALUE>
+  </WORD>
+  <WORD Id="ITEM_SKILL_CONDITION" Ver="1">
+    <VALUE Index="0" Lang="Common">เรียนรู้จากม้วนคัมภีร์ทักษะแล้ว</VALUE>
+    <VALUE Index="1" Lang="Common">แต้มทักษะที่ต้องการ</VALUE>
+    <VALUE Index="2" Lang="Common">ทักษะ</VALUE>
+    <VALUE Index="3" Lang="Common">[เงื่อนไขทักษะ]</VALUE>
+  </WORD>
+  <WORD Id="ITEM_TELEPORT_MAP" Ver="1">
+    <VALUE Index="0" Lang="Common">คลิกขวาเพื่อไป</VALUE>
+    <VALUE Index="1" Lang="Common">พิกัด</VALUE>
+  </WORD>
+  <WORD Id="ITEM_TRANSFER_INVEN_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="ITEM_TRANSFER_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เรทการโอนไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">ไอเทมเก่า</VALUE>
+    <VALUE Index="2" Lang="Common">ไอเทมใหม่</VALUE>
+    <VALUE Index="3" Lang="Common">ผลลัพธ์ไอเทม</VALUE>
+    <VALUE Index="4" Lang="Common">เริ่ม</VALUE>
+    <VALUE Index="5" Lang="Common">ปิด</VALUE>
+    <VALUE Index="6" Lang="Common">ค่าธรรมเนียมการโอน:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_TURN_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">จำนวน</VALUE>
+  </WORD>
+  <WORD Id="ITEM_USABLE" Ver="1">
+    <VALUE Index="0" Lang="Common">สามารถใช้ได้</VALUE>
+    <VALUE Index="1" Lang="Common">ไม่สามารถใช้ได้</VALUE>
+  </WORD>
+  <WORD Id="ITEM_VEHICLE_BATTERY" Ver="1">
+    <VALUE Index="0" Lang="Common">พลังงาน:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_VEHICLE_BOOST_LEARN" Ver="1">
+    <VALUE Index="0" Lang="Common">บูสเตอร์: ปิดใช้งาน</VALUE>
+    <VALUE Index="1" Lang="Common">บูสเตอร์: เปิดใช้งานแล้ว</VALUE>
+  </WORD>
+  <WORD Id="ITEM_VEHICLE_MODEL" Ver="1">
+    <VALUE Index="0" Lang="Common">รุ่น:</VALUE>
+  </WORD>
+  <WORD Id="ITEM_VEHICLE_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">ประเภท(รุ่น):</VALUE>
+  </WORD>
+  <WORD Id="ITEM_VEHICLE_SLOT" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้ากาก:</VALUE>
+    <VALUE Index="1" Lang="Common">ส่วนหัว:</VALUE>
+    <VALUE Index="2" Lang="Common">ส่วนกลาง:</VALUE>
+    <VALUE Index="3" Lang="Common">ส่วนหาง:</VALUE>
+    <VALUE Index="4" Lang="Common">ส่วนที่ 4:</VALUE>
+    <VALUE Index="5" Lang="Common">ส่วนที่ 5:</VALUE>
+    <VALUE Index="6" Lang="Common">ส่วนที่ 6</VALUE>
+  </WORD>
+  <WORD Id="ITEM_VEHICLE_TYPE_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">▼ข้อมูล %s▼</VALUE>
+  </WORD>
+  <WORD Id="ITEMBANK_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ของที่ซื้อมา</VALUE>
+  </WORD>
+  <WORD Id="ITEMBANK_REFRESH_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">รีเฟรช</VALUE>
+  </WORD>
+  <WORD Id="ITEMMALL_COMBO_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">Top-Up Points</VALUE>
+    <VALUE Index="1" Lang="Common">Online Points</VALUE>
+    <VALUE Index="2" Lang="Common">Total</VALUE>
+    <VALUE Index="3" Lang="Common">Remaining</VALUE>
+  </WORD>
+  <WORD Id="ITEMMALL_MENU" Ver="1">
+    <VALUE Index="0" Lang="Common">All</VALUE>
+    <VALUE Index="1" Lang="Common">Head Fashion</VALUE>
+    <VALUE Index="2" Lang="Common">Fashion Set</VALUE>
+    <VALUE Index="3" Lang="Common">Fashion Weapon</VALUE>
+    <VALUE Index="4" Lang="Common">Wings</VALUE>
+    <VALUE Index="5" Lang="Common">Pets</VALUE>
+    <VALUE Index="6" Lang="Common">Vehicles</VALUE>
+    <VALUE Index="7" Lang="Common">Various Cards</VALUE>
+    <VALUE Index="8" Lang="Common">Gift Boxes</VALUE>
+    <VALUE Index="9" Lang="Common">Experience Boost</VALUE>
+    <VALUE Index="10" Lang="Common">General Items</VALUE>
+    <VALUE Index="11" Lang="Common">Promotion Items</VALUE>
+  </WORD>
+  <WORD Id="ITEMPREVIEW_TEXTBOX" Ver="1">
+    <VALUE Index="0" Lang="Common">Stance</VALUE>
+    <VALUE Index="1" Lang="Common">Hat</VALUE>
+    <VALUE Index="2" Lang="Common">Top</VALUE>
+    <VALUE Index="3" Lang="Common">Bottom</VALUE>
+    <VALUE Index="4" Lang="Common">Gloves</VALUE>
+    <VALUE Index="5" Lang="Common">Shoes</VALUE>
+    <VALUE Index="6" Lang="Common">Weapon</VALUE>
+    <VALUE Index="7" Lang="Common">Belt</VALUE>
+    <VALUE Index="8" Lang="Common">Earring</VALUE>
+    <VALUE Index="9" Lang="Common">Ornament</VALUE>
+    <VALUE Index="10" Lang="Common">Test3</VALUE>
+  </WORD>
+  <WORD Id="ITEMSHOP_BUY_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">BUY</VALUE>
+  </WORD>
+  <WORD Id="ITEMSHOP_MENU_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">1.เพิ่ม EXP</VALUE>
+    <VALUE Index="2" Lang="Common">2.บัตรต่างๆ</VALUE>
+    <VALUE Index="3" Lang="Common">3.ส่วนหัว</VALUE>
+    <VALUE Index="4" Lang="Common">4.กล่องต่างๆ</VALUE>
+    <VALUE Index="5" Lang="Common">5.ชุดแฟชั่น</VALUE>
+    <VALUE Index="6" Lang="Common">6.ประดับ(หลัก)</VALUE>
+    <VALUE Index="7" Lang="Common">7.ประดับ(ทับ)</VALUE>
+    <VALUE Index="8" Lang="Common">8.สัตว์เลี้ยง</VALUE>
+    <VALUE Index="9" Lang="Common">9.สกิวสัตว์เลี้ยง</VALUE>
+    <VALUE Index="10" Lang="Common">10.นำยาลบความจำ</VALUE>
+    <VALUE Index="11" Lang="Common">11.กาชาปอง</VALUE>
+    <VALUE Index="12" Lang="Common">12.อื่นๆ</VALUE>
+    <VALUE Index="13" Lang="Common">13.ไอเท็มออนไลน์</VALUE>
+  </WORD>
+  <WORD Id="ITEMSHOP_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">Item Shop</VALUE>
+  </WORD>
+  <WORD Id="ITEMSHOP_TEXTBOX" Ver="1">
+    <VALUE Index="0" Lang="Common">Name:</VALUE>
+    <VALUE Index="1" Lang="Common">Price:</VALUE>
+    <VALUE Index="2" Lang="Common">Stocks:</VALUE>
+  </WORD>
+  <WORD Id="ITEMSHOP_TOPUP_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">TOP UP</VALUE>
+  </WORD>
+  <WORD Id="ITEMSHOP_WINDOW_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">Item Shop</VALUE>
+  </WORD>
+  <WORD Id="KEYSETTING_APPLYOK" Ver="1">
+    <VALUE Index="0" Lang="Common">ปุ่มดั้งเดิม</VALUE>
+    <VALUE Index="1" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="2" Lang="Common">ออก</VALUE>
+  </WORD>
+  <WORD Id="KEYSETTING_MENUSHOTCUT" Ver="1">
+    <VALUE Index="0" Lang="Common">ปุ่มสำหรับดูของในเป้</VALUE>
+    <VALUE Index="1" Lang="Common">ปุ่มสำหรับดูข้อมูลตัวละคร</VALUE>
+    <VALUE Index="2" Lang="Common">ปุ่มสำหรับดูข้อมูลสกิล</VALUE>
+    <VALUE Index="3" Lang="Common">ปุ่มสำหรับดูข้อมูลปาร์ตี้</VALUE>
+    <VALUE Index="4" Lang="Common">ปุ่มสำหรับดูข้อมูลภารกิจ</VALUE>
+    <VALUE Index="5" Lang="Common">ปุ่มสำหรับดูข้อมูลคลับ</VALUE>
+    <VALUE Index="6" Lang="Common">ปุ่มสำหรับดูรายชื่อเพื่อน</VALUE>
+    <VALUE Index="7" Lang="Common">ปุ่มสำหรับดูแผนที่</VALUE>
+    <VALUE Index="8" Lang="Common">ปุ่มสำหรับตั้งคำพูด</VALUE>
+    <VALUE Index="9" Lang="Common">ปุ่มสำหรับดูของใน bank</VALUE>
+    <VALUE Index="10" Lang="Common">ปุ่มสำหรับวิธีการเล่นเกม</VALUE>
+    <VALUE Index="11" Lang="Common">ปุ่มสลับโหมดวิ่ง-เดิน</VALUE>
+    <VALUE Index="12" Lang="Common">ปุ่มสำหรับดูวิธีเล่น</VALUE>
+    <VALUE Index="13" Lang="Common">ปุ่มสำหรับดูข้อมู pet</VALUE>
+    <VALUE Index="14" Lang="Common">ปุ่มสลับโหมดต่อสู้</VALUE>
+    <VALUE Index="15" Lang="Common">ปุ่มสำหรับการฆ่าคน</VALUE>
+  </WORD>
+  <WORD Id="KEYSETTING_QUICKSKILL" Ver="1">
+    <VALUE Index="0" Lang="Common">SkillSlot ShortKey1</VALUE>
+    <VALUE Index="1" Lang="Common">SkillSlot ShortKey2</VALUE>
+    <VALUE Index="2" Lang="Common">SkillSlot ShortKey3</VALUE>
+    <VALUE Index="3" Lang="Common">SkillSlot ShortKey4</VALUE>
+    <VALUE Index="4" Lang="Common">SkillSlot ShortKey5</VALUE>
+    <VALUE Index="5" Lang="Common">SkillSlot ShortKey6</VALUE>
+    <VALUE Index="6" Lang="Common">SkillSlot ShortKey7</VALUE>
+    <VALUE Index="7" Lang="Common">SkillSlot ShortKey8</VALUE>
+    <VALUE Index="8" Lang="Common">SkillSlot ShortKey9</VALUE>
+    <VALUE Index="9" Lang="Common">SkillSlot ShortKey0</VALUE>
+  </WORD>
+  <WORD Id="KEYSETTING_QUICKSLOT" Ver="1">
+    <VALUE Index="0" Lang="Common">QuickSlot ShortKey1</VALUE>
+    <VALUE Index="1" Lang="Common">QuickSlot ShortKey2</VALUE>
+    <VALUE Index="2" Lang="Common">QuickSlot ShortKey3</VALUE>
+    <VALUE Index="3" Lang="Common">QuickSlot ShortKey4</VALUE>
+    <VALUE Index="4" Lang="Common">QuickSlot ShortKey5</VALUE>
+    <VALUE Index="5" Lang="Common">QuickSlot ShortKey6</VALUE>
+  </WORD>
+  <WORD Id="KEYSETTING_WINDOW_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ตั้งค่าคีย์บอร์ด</VALUE>
+  </WORD>
+  <WORD Id="LARGEMAP_WINDOW_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">แผนที่</VALUE>
+  </WORD>
+  <WORD Id="LG7_RANK_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">Player</VALUE>
+    <VALUE Index="1" Lang="Common">Club</VALUE>
+  </WORD>
+  <WORD Id="LOBY_BGM" Ver="1">
+    <VALUE Index="0" Lang="Common">intro.ogg</VALUE>
+  </WORD>
+  <WORD Id="LOGIN_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ล็อกอิน</VALUE>
+  </WORD>
+  <WORD Id="LOGIN_PAGE_FORGOTPASS_BACK" Ver="1">
+    <VALUE Index="0" Lang="Common">Forgot password?</VALUE>
+  </WORD>
+  <WORD Id="LOGIN_PAGE_IDPW" Ver="1">
+    <VALUE Index="0" Lang="Common">UserID</VALUE>
+    <VALUE Index="1" Lang="Common">รหัสผ่าน</VALUE>
+  </WORD>
+  <WORD Id="LOGIN_PAGE_IDSAVE_BACK" Ver="1">
+    <VALUE Index="0" Lang="Common">จำชื่อ ID</VALUE>
+  </WORD>
+  <WORD Id="LOGIN_PAGE_ML_BACK" Ver="1">
+    <VALUE Index="0" Lang="Common">ML</VALUE>
+  </WORD>
+  <WORD Id="LOGIN_PAGE_OKCANCEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">สมัครสมาชิก</VALUE>
+  </WORD>
+  <WORD Id="MAPMOVE_OKBUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+  </WORD>
+  <WORD Id="MARKET_JV_MULTIGATE_KEY" Ver="1">
+    <VALUE Index="0" Lang="Common">พื้นที่ฟาร์ม (ช่อง 1)</VALUE>
+    <VALUE Index="1" Lang="Common">พื้นที่ฟาร์ม (ช่อง 2)</VALUE>
+    <VALUE Index="2" Lang="Common">พื้นที่ฟาร์ม (วัสดุ)</VALUE>
+  </WORD>
+  <WORD Id="MARKET_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้า</VALUE>
+  </WORD>
+  <WORD Id="MARKET_WINDOW_PAGE_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">อาวุธ</VALUE>
+    <VALUE Index="1" Lang="Common">อุปกรณ์ป้องกัน</VALUE>
+    <VALUE Index="2" Lang="Common">สินค้าเบ็ดเตล็ด</VALUE>
+  </WORD>
+  <WORD Id="MAXRV_PREVIEW_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ดรอปจากมอนสเตอร์</VALUE>
+    <VALUE Index="1" Lang="Common">การสร้างไอเทมใหม่</VALUE>
+  </WORD>
+  <WORD Id="MAXRV_PREVIEW_SLOT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ต่ำสุด:</VALUE>
+    <VALUE Index="1" Lang="Common">สูงสุด:</VALUE>
+  </WORD>
+  <WORD Id="MAXRV_PREVIEW_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ออปชั่นไอเทม</VALUE>
+  </WORD>
+  <WORD Id="MINIPARTY_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ทีม</VALUE>
+  </WORD>
+  <WORD Id="MODAL_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ใช่</VALUE>
+    <VALUE Index="3" Lang="Common">ไม่</VALUE>
+  </WORD>
+  <WORD Id="MODAL_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ประกาศ</VALUE>
+    <VALUE Index="1" Lang="Common">คำถาม</VALUE>
+    <VALUE Index="2" Lang="Common">คำเตือน</VALUE>
+    <VALUE Index="3" Lang="Common">ข้อผิดพลาด</VALUE>
+    <VALUE Index="4" Lang="Common">ร้ายแรง</VALUE>
+    <VALUE Index="5" Lang="Common">ป้อน</VALUE>
+  </WORD>
+  <WORD Id="MODERN_CHAOS_MACHINE_INVEN_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="MODERN_CHARACTER_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ข้อมูล</VALUE>
+    <VALUE Index="1" Lang="Common">เลเวล %d %s</VALUE>
+    <VALUE Index="2" Lang="Common">[ %s ]</VALUE>
+    <VALUE Index="3" Lang="Common">ค่าสถานะ</VALUE>
+    <VALUE Index="4" Lang="Common">แต้มชีวิต</VALUE>
+    <VALUE Index="5" Lang="Common">แต้มการอุทิศตน</VALUE>
+    <VALUE Index="6" Lang="Common">แต้มกิจกรรม</VALUE>
+    <VALUE Index="7" Lang="Common">สถิติ</VALUE>
+    <VALUE Index="8" Lang="Common">คะแนน PK</VALUE>
+    <VALUE Index="9" Lang="Common">จำนวนครั้งที่ตายจาก PK</VALUE>
+    <VALUE Index="10" Lang="Common">พื้นฐาน</VALUE>
+    <VALUE Index="11" Lang="Common">อื่นๆ</VALUE>
+    <VALUE Index="12" Lang="Common">อุปกรณ์สวมใส่</VALUE>
+    <VALUE Index="13" Lang="Common">ชุดคอสตูม</VALUE>
+  </WORD>
+  <WORD Id="MODERN_CHARACTER_WINDOW_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">จุติ</VALUE>
+    <VALUE Index="1" Lang="Common">VIP</VALUE>
+    <VALUE Index="2" Lang="Common">PVP Kill</VALUE>
+    <VALUE Index="3" Lang="Common">PVP Death</VALUE>
+    <VALUE Index="4" Lang="Common">PVP Resu</VALUE>
+    <VALUE Index="5" Lang="Common">MMR</VALUE>
+  </WORD>
+  <WORD Id="MODERN_CHARACTER_WINDOW_STAT_BUTTON_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">+</VALUE>
+    <VALUE Index="1" Lang="Common">-</VALUE>
+    <VALUE Index="2" Lang="Common">รีเซ็ต</VALUE>
+    <VALUE Index="3" Lang="Common">นำมาใช้</VALUE>
+  </WORD>
+  <WORD Id="MODERN_CHARACTER_WINDOW_STAT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Point</VALUE>
+    <VALUE Index="1" Lang="Common">POW</VALUE>
+    <VALUE Index="2" Lang="Common">DEX</VALUE>
+    <VALUE Index="3" Lang="Common">SPI</VALUE>
+    <VALUE Index="4" Lang="Common">STR</VALUE>
+    <VALUE Index="5" Lang="Common">STM</VALUE>
+    <VALUE Index="6" Lang="Common">ความแรงสูงสุด</VALUE>
+    <VALUE Index="7" Lang="Common">ความแรงตํ่าสุด</VALUE>
+    <VALUE Index="8" Lang="Common">การป้องกัน</VALUE>
+    <VALUE Index="9" Lang="Common">Melee</VALUE>
+    <VALUE Index="10" Lang="Common">Missile</VALUE>
+    <VALUE Index="11" Lang="Common">พลังงาน</VALUE>
+    <VALUE Index="12" Lang="Common">แม่นยำ</VALUE>
+    <VALUE Index="13" Lang="Common">หลบหลีก</VALUE>
+    <VALUE Index="14" Lang="Common">HP</VALUE>
+    <VALUE Index="15" Lang="Common">MP</VALUE>
+    <VALUE Index="16" Lang="Common">SP</VALUE>
+    <VALUE Index="17" Lang="Common">ไฟ</VALUE>
+    <VALUE Index="18" Lang="Common">น้ำแข็ง</VALUE>
+    <VALUE Index="19" Lang="Common">ไฟฟ้า</VALUE>
+    <VALUE Index="20" Lang="Common">พิษ</VALUE>
+    <VALUE Index="21" Lang="Common">พลังงาน</VALUE>
+  </WORD>
+  <WORD Id="MODERN_CHARACTER_WINDOW_STAT2_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">โอกาสคริติคอล</VALUE>
+    <VALUE Index="1" Lang="Common">โอกาสโจมตีแม่นยำ</VALUE>
+    <VALUE Index="2" Lang="Common">เพิ่มความเร็วเคลื่อนที่</VALUE>
+    <VALUE Index="3" Lang="Common">เพิ่มความเร็วโจมตี</VALUE>
+    <VALUE Index="4" Lang="Common">EXP</VALUE>
+    <VALUE Index="5" Lang="Common">อัตราฟื้นฟู HP</VALUE>
+    <VALUE Index="6" Lang="Common">อัตราฟื้นฟู MP</VALUE>
+    <VALUE Index="7" Lang="Common">อัตราฟื้นฟู SP</VALUE>
+    <VALUE Index="8" Lang="Common">อัตราฟื้นฟู CP</VALUE>
+    <VALUE Index="9" Lang="Common">เพิ่มผลโพชั่น HP</VALUE>
+    <VALUE Index="10" Lang="Common">เพิ่มผลโพชั่น MP</VALUE>
+    <VALUE Index="11" Lang="Common">เพิ่มผลโพชั่น SP</VALUE>
+    <VALUE Index="12" Lang="Common">เพิ่มผลโพชั่น CP</VALUE>
+  </WORD>
+  <WORD Id="MODERN_CHARACTER_WINDOW_STAT3_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ความเสียหายคริติคอล</VALUE>
+    <VALUE Index="1" Lang="Common">ความเสียหายจากการโจมตีแม่นยำ</VALUE>
+  </WORD>
+  <WORD Id="MODERN_EXCHANGE_ITEM_INVEN_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าต่างช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="MODERN_FRIEND_WINDOW_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">เพิ่มเพื่อน</VALUE>
+    <VALUE Index="1" Lang="Common">ลบ</VALUE>
+    <VALUE Index="2" Lang="Common">บล็อก</VALUE>
+    <VALUE Index="3" Lang="Common">ย้าย</VALUE>
+    <VALUE Index="4" Lang="Common">ปาร์ตี้</VALUE>
+    <VALUE Index="5" Lang="Common">กระซิบ</VALUE>
+  </WORD>
+  <WORD Id="MODERN_FRIEND_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เพื่อน</VALUE>
+    <VALUE Index="1" Lang="Common">ถูกบล็อก</VALUE>
+  </WORD>
+  <WORD Id="MODERN_INVENTORY_BUTTON_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ล็อกเกอร์</VALUE>
+    <VALUE Index="1" Lang="Common">ขยาย</VALUE>
+    <VALUE Index="2" Lang="Common">ทิ้ง</VALUE>
+    <VALUE Index="3" Lang="Common">จัดเรียง</VALUE>
+    <VALUE Index="4" Lang="Common">แยกส่วน</VALUE>
+  </WORD>
+  <WORD Id="MODERN_INVENTORY_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="MODERN_PARTYWINDOW_BUTTONS" Ver="1">
+    <VALUE Index="0" Lang="Common">ยุบ</VALUE>
+    <VALUE Index="1" Lang="Common">เตะ</VALUE>
+    <VALUE Index="2" Lang="Common">มอบหมาย</VALUE>
+    <VALUE Index="3" Lang="Common">ข้อมูล</VALUE>
+    <VALUE Index="4" Lang="Common">ออกจาก</VALUE>
+  </WORD>
+  <WORD Id="MODERN_PARTYWINDOW_TEXTS" Ver="1">
+    <VALUE Index="0" Lang="Common">ปาร์ตี้</VALUE>
+    <VALUE Index="1" Lang="Common">ไอเทม</VALUE>
+    <VALUE Index="2" Lang="Common">ทอง</VALUE>
+    <VALUE Index="3" Lang="Common">บัฟ</VALUE>
+    <VALUE Index="4" Lang="Common">สมาชิก</VALUE>
+    <VALUE Index="5" Lang="Common">ตัวกรอง</VALUE>
+    <VALUE Index="6" Lang="Common">ยังไม่ได้เข้าร่วมปาร์ตี้</VALUE>
+  </WORD>
+  <WORD Id="MODERN_PARTYWINDOW_TEXTS_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">Private</VALUE>
+  </WORD>
+  <WORD Id="MOVABLE_ON_CHAT_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">สามารถใช้เม้าส์เพื่อเลือกสิ่งของในหน้าต่างแชตได้</VALUE>
+  </WORD>
+  <WORD Id="NOT_USE_PREMIUM" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่สามารถใช้งานได้</VALUE>
+  </WORD>
+  <WORD Id="NOTE_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">รับ</VALUE>
+    <VALUE Index="1" Lang="Common">ส่ง</VALUE>
+    <VALUE Index="2" Lang="Common">หัวข้อ</VALUE>
+  </WORD>
+  <WORD Id="NOTIFY_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">ประกาศ</VALUE>
+  </WORD>
+  <WORD Id="NPC_CONTRIBUTION_SHOP_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้าแต้มการอุทิศตน</VALUE>
+    <VALUE Index="1" Lang="Common">ซื้อ</VALUE>
+    <VALUE Index="2" Lang="Common">ยืนยันการซื้อ</VALUE>
+    <VALUE Index="3" Lang="Common">แต้มการอุทิศตน</VALUE>
+    <VALUE Index="4" Lang="Common">เงิน</VALUE>
+  </WORD>
+  <WORD Id="NPC_ITEM_EXCHANGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">แลกเปลี่ยนไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">สิ่งที่ต้องการ</VALUE>
+    <VALUE Index="2" Lang="Common">ผลลัพธ์</VALUE>
+    <VALUE Index="3" Lang="Common">แลกเปลี่ยน</VALUE>
+  </WORD>
+  <WORD Id="NPC_ITEM_EXCHANGE_TEXT_REQUIRED" Ver="1">
+    <VALUE Index="0" Lang="Common">%s </VALUE>
+  </WORD>
+  <WORD Id="NPC_ITEM_EXCHANGE_TEXT_REQUIRED_CONTRI" Ver="1">
+    <VALUE Index="0" Lang="Common">%s </VALUE>
+  </WORD>
+  <WORD Id="NPC_SHOP_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้า NPC</VALUE>
+    <VALUE Index="1" Lang="Common">ซื้อ</VALUE>
+    <VALUE Index="2" Lang="Common">ยืนยันการซื้อ</VALUE>
+  </WORD>
+  <WORD Id="NPC_SHOP_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">เงิน</VALUE>
+  </WORD>
+  <WORD Id="NPC_SHOP_TYPE_PRICE" Ver="1">
+    <VALUE Index="0" Lang="Common">ราคาเงิน</VALUE>
+  </WORD>
+  <WORD Id="OUTER_LOBBY_TITLE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกเซิร์ฟเวอร์</VALUE>
+    <VALUE Index="1" Lang="Common">เข้าสู่ระบบ</VALUE>
+    <VALUE Index="2" Lang="Common">ตั้งรหัสผ่านที่สอง</VALUE>
+    <VALUE Index="3" Lang="Common">ตรวจสอบรหัสผ่านที่สอง</VALUE>
+    <VALUE Index="4" Lang="Common">เลือกตัวละคร</VALUE>
+    <VALUE Index="5" Lang="Common">สร้างตัวละคร</VALUE>
+    <VALUE Index="6" Lang="Common">ลงทะเบียนบัญชี</VALUE>
+    <VALUE Index="7" Lang="Common">หน้าบัญชี</VALUE>
+    <VALUE Index="8" Lang="Common">ยืนยันการเข้าสู่ระบบ</VALUE>
+  </WORD>
+  <WORD Id="OUTER_WINDOW_WEB" Ver="1">
+    <VALUE Index="0" Lang="Common">Registration</VALUE>
+    <VALUE Index="1" Lang="Common">ResetPassword</VALUE>
+  </WORD>
+  <WORD Id="P2PMENU" Ver="1">
+    <VALUE Index="0" Lang="Common">แลกเปลี่ยน</VALUE>
+    <VALUE Index="1" Lang="Common">กระซิบ</VALUE>
+    <VALUE Index="2" Lang="Common">ชวนเข้าปาร์ตี้</VALUE>
+    <VALUE Index="3" Lang="Common">ท้าดวล</VALUE>
+    <VALUE Index="4" Lang="Common">ขอเป็นเพื่อน</VALUE>
+    <VALUE Index="5" Lang="Common">เชิญชวนให้ร่วมคลับ</VALUE>
+    <VALUE Index="6" Lang="Common">เชิญชวนให้ร่วมคลับพันธมิตร</VALUE>
+    <VALUE Index="7" Lang="Common">ท้าดวลแบบคลับแบทเทิล</VALUE>
+    <VALUE Index="8" Lang="Common">ขอท้าดวลแบบ Club Battle</VALUE>
+    <VALUE Index="9" Lang="Common">ขอเชิญซ้อนท้าย</VALUE>
+    <VALUE Index="10" Lang="Common">ดูข้อมูลส่วนตัว</VALUE>
+    <VALUE Index="11" Lang="Common">กลุ่มแชท</VALUE>
+  </WORD>
+  <WORD Id="PARTY_FINDER_QUESTION_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ผู้เล่นต้องการเข้าร่วมปาร์ตี้</VALUE>
+    <VALUE Index="1" Lang="Common">ชื่อ:</VALUE>
+    <VALUE Index="2" Lang="Common">เลเวล:</VALUE>
+    <VALUE Index="3" Lang="Common">ยอมรับ</VALUE>
+    <VALUE Index="4" Lang="Common">ปฏิเสธ</VALUE>
+  </WORD>
+  <WORD Id="PARTY_FINDER_SLOT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">หัวหน้า:</VALUE>
+    <VALUE Index="1" Lang="Common">แผนที่ปาร์ตี้:</VALUE>
+    <VALUE Index="2" Lang="Common">สมาชิก</VALUE>
+    <VALUE Index="3" Lang="Common">ไอเทม:</VALUE>
+    <VALUE Index="4" Lang="Common">เงิน:</VALUE>
+  </WORD>
+  <WORD Id="PARTY_FINDER_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ค้นหาปาร์ตี้</VALUE>
+    <VALUE Index="1" Lang="Common">ผลการค้นหา</VALUE>
+    <VALUE Index="2" Lang="Common">ค้นหา</VALUE>
+    <VALUE Index="3" Lang="Common">เข้าร่วมปาร์ตี้</VALUE>
+  </WORD>
+  <WORD Id="PARTY_FINDER_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ค้นหาปาร์ตี้</VALUE>
+  </WORD>
+  <WORD Id="PARTY_MODAL_CONDITION" Ver="1">
+    <VALUE Index="0" Lang="Common">การจัดสรรไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">การจัดสรรเงิน</VALUE>
+  </WORD>
+  <WORD Id="PARTY_MODAL_ITEM_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ผู้สังหาร</VALUE>
+    <VALUE Index="1" Lang="Common">อิสระ</VALUE>
+    <VALUE Index="2" Lang="Common">หัวหน้า</VALUE>
+    <VALUE Index="3" Lang="Common">สลับกัน</VALUE>
+  </WORD>
+  <WORD Id="PARTY_MODAL_ITEM_OPTION_FILTER" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">ฮีโรอิค</VALUE>
+    <VALUE Index="2" Lang="Common">โบราณ</VALUE>
+    <VALUE Index="3" Lang="Common">ตำนาน</VALUE>
+    <VALUE Index="4" Lang="Common">ยูนิค</VALUE>
+  </WORD>
+  <WORD Id="PARTY_MODAL_MONEY_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ผู้สังหาร</VALUE>
+    <VALUE Index="1" Lang="Common">อิสระ</VALUE>
+    <VALUE Index="2" Lang="Common">หัวหน้า</VALUE>
+    <VALUE Index="3" Lang="Common">แบ่งเท่ากัน</VALUE>
+  </WORD>
+  <WORD Id="PARTY_MODAL_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">ผู้สังหาร</VALUE>
+    <VALUE Index="1" Lang="Common">อิสระ</VALUE>
+    <VALUE Index="2" Lang="Common">หัวหน้า</VALUE>
+    <VALUE Index="3" Lang="Common">สลับกัน</VALUE>
+    <VALUE Index="4" Lang="Common">แบ่งเท่ากัน</VALUE>
+  </WORD>
+  <WORD Id="PARTY_MODAL_TEXT_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">ส่วนตัว</VALUE>
+  </WORD>
+  <WORD Id="PARTY_MODAL_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ปาร์ตี้</VALUE>
+    <VALUE Index="1" Lang="Common">ข้อมูลปาร์ตี้</VALUE>
+  </WORD>
+  <WORD Id="PARTY_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ปาร์ตี้</VALUE>
+  </WORD>
+  <WORD Id="PARTY_WINDOW_MASTER_MEMBER_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">หัวหน้าปาร์ตี้</VALUE>
+    <VALUE Index="1" Lang="Common">สมาชิกปาร์ตี้</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">ล็อกอุปกรณ์</VALUE>
+    <VALUE Index="1" Lang="Common">ล็อกช่องเก็บของ</VALUE>
+    <VALUE Index="2" Lang="Common">ล็อกล็อกเกอร์</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_CHANGE" Ver="1">
+    <VALUE Index="0" Lang="Common">เปลี่ยน PIN</VALUE>
+    <VALUE Index="1" Lang="Common">เลือก</VALUE>
+    <VALUE Index="2" Lang="Common">เปลี่ยน PIN</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="4" Lang="Common">ใส่ PIN เก่า</VALUE>
+    <VALUE Index="5" Lang="Common">ใส่ PIN ใหม่</VALUE>
+    <VALUE Index="6" Lang="Common">ใส่ PIN ใหม่ซ้ำ</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_CHANGE_SELECT" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">เปลี่ยน PIN อุปกรณ์</VALUE>
+    <VALUE Index="2" Lang="Common">เปลี่ยน PIN ช่องเก็บของ</VALUE>
+    <VALUE Index="3" Lang="Common">เปลี่ยน PIN ล็อกเกอร์</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_CREATE" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้าง PIN</VALUE>
+    <VALUE Index="1" Lang="Common">ป้อน PIN 4 หลัก</VALUE>
+    <VALUE Index="2" Lang="Common">ป้อน PIN 4 หลักอีกครั้ง</VALUE>
+    <VALUE Index="3" Lang="Common">ตั้งค่าล็อก</VALUE>
+    <VALUE Index="4" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="5" Lang="Common">ข้อมูล</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_INPUT" Ver="1">
+    <VALUE Index="0" Lang="Common">PIN</VALUE>
+    <VALUE Index="1" Lang="Common">ใส่ PIN 4 หลัก</VALUE>
+    <VALUE Index="2" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="4" Lang="Common">ข้อมูล</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_RECOVER" Ver="1">
+    <VALUE Index="0" Lang="Common">กู้คืน PIN</VALUE>
+    <VALUE Index="1" Lang="Common">เลือก</VALUE>
+    <VALUE Index="2" Lang="Common">กู้คืน</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_RECOVER_RESULT" Ver="1">
+    <VALUE Index="0" Lang="Common">ผลการกู้คืน PIN</VALUE>
+    <VALUE Index="1" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_RECOVER_SELECT" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">กู้คืน PIN อุปกรณ์</VALUE>
+    <VALUE Index="2" Lang="Common">กู้คืน PIN ช่องเก็บของ</VALUE>
+    <VALUE Index="3" Lang="Common">กู้คืน PIN ล็อกเกอร์</VALUE>
+    <VALUE Index="4" Lang="Common">กู้คืน PIN ทั้งหมด</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_RESET" Ver="1">
+    <VALUE Index="0" Lang="Common">รีเซ็ต PIN</VALUE>
+    <VALUE Index="1" Lang="Common">เลือก</VALUE>
+    <VALUE Index="2" Lang="Common">รีเซ็ต</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="PERSONAL_LOCK_PIN_RESET_SELECT" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">รีเซ็ต PIN อุปกรณ์</VALUE>
+    <VALUE Index="2" Lang="Common">รีเซ็ต PIN ช่องเก็บของ</VALUE>
+    <VALUE Index="3" Lang="Common">รีเซ็ต PIN ล็อกเกอร์</VALUE>
+    <VALUE Index="4" Lang="Common">รีเซ็ต PIN ทั้งหมด</VALUE>
+  </WORD>
+  <WORD Id="PET_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">สัตว์เลี้ยง</VALUE>
+    <VALUE Index="1" Lang="Common">ทักษะสัตว์เลี้ยง</VALUE>
+  </WORD>
+  <WORD Id="PET_REBIRTH_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้างสัตว์เลี้ยง</VALUE>
+  </WORD>
+  <WORD Id="PET_TEXT_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="1" Lang="Common">ชนิด</VALUE>
+    <VALUE Index="2" Lang="Common">อาหาร</VALUE>
+    <VALUE Index="3" Lang="Common">ความภักดี</VALUE>
+    <VALUE Index="4" Lang="Common">ทักษะ</VALUE>
+    <VALUE Index="5" Lang="Common">ไม่มี</VALUE>
+  </WORD>
+  <WORD Id="PET_TEXT_STATIC2" Ver="1">
+    <VALUE Index="0" Lang="Common">A</VALUE>
+    <VALUE Index="1" Lang="Common">B</VALUE>
+  </WORD>
+  <WORD Id="PETCOLORCARD_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">การ์ดสีสัตว์เลี้ยง</VALUE>
+  </WORD>
+  <WORD Id="PETSTYLECARD_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">การ์ดสไตล์สัตว์เลี้ยง</VALUE>
+  </WORD>
+  <WORD Id="PK_COMBO_STATE" Ver="1">
+    <VALUE Index="0" Lang="Common">First Blood!</VALUE>
+    <VALUE Index="1" Lang="Common">Double Kill!</VALUE>
+    <VALUE Index="2" Lang="Common">Triple Kill!</VALUE>
+    <VALUE Index="3" Lang="Common">Ultra Kill!</VALUE>
+    <VALUE Index="4" Lang="Common">Rampage!</VALUE>
+    <VALUE Index="5" Lang="Common">Killing Spree!</VALUE>
+    <VALUE Index="6" Lang="Common">Dominating!</VALUE>
+    <VALUE Index="7" Lang="Common">Mega Kill!</VALUE>
+    <VALUE Index="8" Lang="Common">UnStoppable!</VALUE>
+    <VALUE Index="9" Lang="Common">Wicked Sick!</VALUE>
+    <VALUE Index="10" Lang="Common">Monster Kill!</VALUE>
+    <VALUE Index="11" Lang="Common">God Like!</VALUE>
+    <VALUE Index="12" Lang="Common">Holy Shit!</VALUE>
+    <VALUE Index="13" Lang="Common">Ownage!</VALUE>
+    <VALUE Index="14" Lang="Common">Combo Whore!</VALUE>
+    <VALUE Index="15" Lang="Common">Combo Whore!!</VALUE>
+    <VALUE Index="16" Lang="Common">Combo Whore!!!</VALUE>
+    <VALUE Index="17" Lang="Common">Combo Whore!!!!</VALUE>
+    <VALUE Index="18" Lang="Common">Combo Whore!!!!!</VALUE>
+    <VALUE Index="19" Lang="Common">Combo Whore!!!!!!</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_BUFF_TYPES" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่มี</VALUE>
+    <VALUE Index="1" Lang="Common">เช็ตโจมตี</VALUE>
+    <VALUE Index="2" Lang="Common">เช็ตป้องกัน</VALUE>
+    <VALUE Index="3" Lang="Common">เซ็ตประชิด</VALUE>
+    <VALUE Index="4" Lang="Common">เช็ตพลังงาน</VALUE>
+    <VALUE Index="5" Lang="Common">เช็ตความแม่นยำ</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_ROLL_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">7 วัน</VALUE>
+    <VALUE Index="1" Lang="Common">15 วัน</VALUE>
+    <VALUE Index="2" Lang="Common">30 วัน</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_WINDOW_BUFFS" Ver="1">
+    <VALUE Index="0" Lang="Common">โจมตี + 15</VALUE>
+    <VALUE Index="1" Lang="Common">แม่นยำ + 10</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_WINDOW_BUFFS_1" Ver="1">
+    <VALUE Index="0" Lang="Common">ป้องกัน + 20</VALUE>
+    <VALUE Index="1" Lang="Common">หลบหลีก + 10</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_WINDOW_BUFFS_2" Ver="1">
+    <VALUE Index="0" Lang="Common">ถนัด + 12</VALUE>
+    <VALUE Index="1" Lang="Common">ป้องกัน + 10</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_WINDOW_BUFFS_3" Ver="1">
+    <VALUE Index="0" Lang="Common">พลังงาน + 50</VALUE>
+    <VALUE Index="1" Lang="Common">แม่นยำ + 10</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_WINDOW_BUFFS_4" Ver="1">
+    <VALUE Index="0" Lang="Common">แม่นยำ + 15</VALUE>
+    <VALUE Index="1" Lang="Common">หลบหลีก + 12</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_WINDOW_CURRENCY" Ver="1">
+    <VALUE Index="0" Lang="Common">เงิน</VALUE>
+    <VALUE Index="1" Lang="Common">พ้อย</VALUE>
+  </WORD>
+  <WORD Id="PLATINUM_WINDOW_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">▼ข้อมูล Platinum Buff▼</VALUE>
+    <VALUE Index="1" Lang="Common">ใช้ได้จนถึง</VALUE>
+    <VALUE Index="2" Lang="Common">▼Platinum Buff▼</VALUE>
+    <VALUE Index="3" Lang="Common">เวลา</VALUE>
+    <VALUE Index="4" Lang="Common">ราคา</VALUE>
+    <VALUE Index="5" Lang="Common">▼สถานะ▼</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_MMR_RANKING_TEXTS" Ver="1">
+    <VALUE Index="0" Lang="Common">Rank</VALUE>
+    <VALUE Index="1" Lang="Common">Points</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_PAGE_ACHIEVEMENTS_INFO_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ข้อมูลความสำเร็จ</VALUE>
+    <VALUE Index="1" Lang="Common">แต้มกิจกรรม</VALUE>
+    <VALUE Index="2" Lang="Common">แต้มการอุทิศตน</VALUE>
+    <VALUE Index="3" Lang="Common">เวลาเล่น</VALUE>
+    <VALUE Index="4" Lang="Common">แต้มเล่น</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_PAGE_BASIC_INFORMATION_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ข้อมูลพื้นฐาน</VALUE>
+    <VALUE Index="1" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="2" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="3" Lang="Common">คลาส</VALUE>
+    <VALUE Index="4" Lang="Common">กิลด์</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_PAGE_COMBAT_RECORD_PVE_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">บันทึกการต่อสู้ PVE</VALUE>
+    <VALUE Index="1" Lang="Common">มอนสเตอร์</VALUE>
+    <VALUE Index="2" Lang="Common">ทองที่เก็บได้</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_PAGE_COMBAT_RECORD_PVP_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">PVP Official Score Board</VALUE>
+    <VALUE Index="1" Lang="Common">Over All Record</VALUE>
+    <VALUE Index="2" Lang="Common">Tyranny</VALUE>
+    <VALUE Index="3" Lang="Common">Club Wars</VALUE>
+    <VALUE Index="4" Lang="Common">CTF</VALUE>
+    <VALUE Index="5" Lang="Common">CDM</VALUE>
+    <VALUE Index="6" Lang="Common">SchoolWars</VALUE>
+    <VALUE Index="7" Lang="Common">PK Map</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_PAGE_LEADERBOARDS_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับบนกระดานผู้นำ</VALUE>
+    <VALUE Index="1" Lang="Common">อันดับรวม</VALUE>
+    <VALUE Index="2" Lang="Common">อันดับคลาส</VALUE>
+    <VALUE Index="3" Lang="Common">อันดับทอง</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_PAGE_MULTI_KILL_STREAK_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">PK Streaks Record</VALUE>
+    <VALUE Index="1" Lang="Common">Mega Kill</VALUE>
+    <VALUE Index="2" Lang="Common">Unstoppable</VALUE>
+    <VALUE Index="3" Lang="Common">Wicked Sick</VALUE>
+    <VALUE Index="4" Lang="Common">Monster Kill</VALUE>
+    <VALUE Index="5" Lang="Common">GodLike</VALUE>
+    <VALUE Index="6" Lang="Common">Holy Shit</VALUE>
+    <VALUE Index="7" Lang="Common">Ownage</VALUE>
+    <VALUE Index="8" Lang="Common">Combo Whore</VALUE>
+    <VALUE Index="9" Lang="Common">Combo Whore</VALUE>
+    <VALUE Index="10" Lang="Common">Combo Whore</VALUE>
+    <VALUE Index="11" Lang="Common">Combo Whore</VALUE>
+    <VALUE Index="12" Lang="Common">Combo Whore</VALUE>
+    <VALUE Index="13" Lang="Common">Combo Whore</VALUE>
+  </WORD>
+  <WORD Id="PLAY_STATS_PAGE_PK_INFO_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">คะแนน PK</VALUE>
+    <VALUE Index="1" Lang="Common">สังหาร</VALUE>
+    <VALUE Index="2" Lang="Common">ตาย</VALUE>
+  </WORD>
+  <WORD Id="PRIVATE_MARKET" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้าส่วนตัว</VALUE>
+  </WORD>
+  <WORD Id="PRIVATE_MARKET_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">เริ่ม</VALUE>
+    <VALUE Index="1" Lang="Common">สิ้นสุด</VALUE>
+  </WORD>
+  <WORD Id="PRIVATE_MARKET_MAKE_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="PRIVATE_MARKET_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ร้านค้าส่วนตัว</VALUE>
+  </WORD>
+  <WORD Id="PRIVATE_MARKET_SELL_WINDOW_STATICTEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ราคาต่อหน่วย</VALUE>
+    <VALUE Index="1" Lang="Common">จำนวนที่ตั้งขาย</VALUE>
+  </WORD>
+  <WORD Id="PVP_CAPTURE_THE_FLAG_INFO_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เป้าหมาย</VALUE>
+    <VALUE Index="1" Lang="Common">รายละเอียด</VALUE>
+    <VALUE Index="2" Lang="Common">รางวัล</VALUE>
+    <VALUE Index="3" Lang="Common">การแข่งขัน : %s vs %s</VALUE>
+    <VALUE Index="4" Lang="Common">ผู้เข้าร่วม : ทีมละ %d คน</VALUE>
+    <VALUE Index="5" Lang="Common">เงื่อนไขการเข้า : เลเวล %d ขึ้นไป</VALUE>
+    <VALUE Index="6" Lang="Common">คะแนนสูงสุดเพื่อชนะ : %d</VALUE>
+    <VALUE Index="7" Lang="Common">ชนะ :</VALUE>
+    <VALUE Index="8" Lang="Common">แพ้ :</VALUE>
+    <VALUE Index="9" Lang="Common">ระยะเวลา : %d นาที</VALUE>
+    <VALUE Index="10" Lang="Common">เงื่อนไขแต้มการอุทิศตน: %u แต้มขึ้นไป</VALUE>
+  </WORD>
+  <WORD Id="PVP_CAPTURE_THE_FLAG_REWARD_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัล CTF</VALUE>
+    <VALUE Index="1" Lang="Common">รางวัลผู้ชนะ</VALUE>
+    <VALUE Index="2" Lang="Common">รางวัลผู้แพ้</VALUE>
+    <VALUE Index="3" Lang="Common">ต้องการ %d คะแนนเพื่อรับไอเทมรางวัล</VALUE>
+  </WORD>
+  <WORD Id="PVP_CAPTURE_THE_FLAG_REWARD_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัลแห่งชัยชนะ</VALUE>
+    <VALUE Index="1" Lang="Common">รางวัลการเข้าร่วม</VALUE>
+    <VALUE Index="2" Lang="Common">แต้มการอุทิศตน</VALUE>
+  </WORD>
+  <WORD Id="PVP_CAPTURE_THE_FLAG_TEAM_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ทีมสีแดง</VALUE>
+    <VALUE Index="1" Lang="Common">ทีมสีน้ำเงิน</VALUE>
+  </WORD>
+  <WORD Id="PVP_CDM_RANKING_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">กิลด์</VALUE>
+    <VALUE Index="2" Lang="Common">คะแนน</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_DEATH_MATCH_PAGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">คลับเดธแมตช์ (CDM)</VALUE>
+    <VALUE Index="1" Lang="Common">เป้าหมาย</VALUE>
+    <VALUE Index="2" Lang="Common">รายละเอียด</VALUE>
+    <VALUE Index="3" Lang="Common">รางวัล</VALUE>
+    <VALUE Index="4" Lang="Common">การต่อสู้ล่าสุด</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_DEATH_MATCH_RANKING" Ver="1">
+    <VALUE Index="0" Lang="Common">ออก</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_DEATH_MATCH_RANKING_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_DEATH_MATCH_RESULT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลารับรางวัล / เวลาบังคับออก</VALUE>
+    <VALUE Index="1" Lang="Common">%02d : %02d</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_DEATH_MATCH_REWARD_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัล CDM</VALUE>
+    <VALUE Index="1" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="2" Lang="Common">ไอเทม</VALUE>
+    <VALUE Index="3" Lang="Common">แต้มช่วยเหลือ</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_DEATH_MATCH_TOP_RANKING" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิด</VALUE>
+    <VALUE Index="1" Lang="Common">คลับเดธแมตช์ TOP 10</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_WAR_RANKING_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับสงครามกิลด์</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_WAR_RANKING_WINDOW_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">E-Room 1</VALUE>
+    <VALUE Index="1" Lang="Common">E-Room 2</VALUE>
+    <VALUE Index="2" Lang="Common">E-Room 3</VALUE>
+    <VALUE Index="3" Lang="Common">E-Room 4</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_WAR_RANKING_WINDOW_PAGE_TEXT_BASE" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="2" Lang="Common">คลาส</VALUE>
+    <VALUE Index="3" Lang="Common">กิลด์</VALUE>
+    <VALUE Index="4" Lang="Common">ชื่อตัวละคร</VALUE>
+    <VALUE Index="5" Lang="Common">สังหาร</VALUE>
+    <VALUE Index="6" Lang="Common">ตาย</VALUE>
+    <VALUE Index="7" Lang="Common">การชุบชีวิต</VALUE>
+    <VALUE Index="8" Lang="Common">คะแนน</VALUE>
+    <VALUE Index="9" Lang="Common">รางวัล</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUB_WAR_RANKING_WINDOW_PAGE_TEXT_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">โบนัสกิลด์หลัก:%g %% </VALUE>
+    <VALUE Index="1" Lang="Common">โบนัสกิลด์พันธมิตร:%g %% </VALUE>
+    <VALUE Index="2" Lang="Common">ยังไม่มีข้อมูลอันดับ</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUBWAR_RANKING_TEXT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">Guild Ranking</VALUE>
+    <VALUE Index="1" Lang="Common">Player Ranking</VALUE>
+    <VALUE Index="2" Lang="Common">Resu Ranking</VALUE>
+    <VALUE Index="3" Lang="Common">Show Ranking</VALUE>
+  </WORD>
+  <WORD Id="PVP_CLUBWAR_RANKING_TEXT_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ClubWar Ranking</VALUE>
+  </WORD>
+  <WORD Id="PVP_COMPETITION_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">Tyranny</VALUE>
+    <VALUE Index="1" Lang="Common">SchoolWars</VALUE>
+    <VALUE Index="2" Lang="Common">CaptureTheFlag</VALUE>
+    <VALUE Index="3" Lang="Common">ClubDeathMatch</VALUE>
+    <VALUE Index="4" Lang="Common">PartyBattle</VALUE>
+    <VALUE Index="5" Lang="Common">Emperium</VALUE>
+  </WORD>
+  <WORD Id="PVP_COMPETITION_NOTIFY_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">การลงทะเบียน Tyrany เปิดแล้ว</VALUE>
+    <VALUE Index="1" Lang="Common">การลงทะเบียน School Wars เปิดแล้ว</VALUE>
+    <VALUE Index="2" Lang="Common">การลงทะเบียน Capture The Flag เปิดแล้ว</VALUE>
+    <VALUE Index="3" Lang="Common">การลงทะเบียน Club Death Match เปิดแล้ว</VALUE>
+    <VALUE Index="4" Lang="Common">การลงทะเบียน Party Battle Grounds เปิดแล้ว</VALUE>
+    <VALUE Index="5" Lang="Common">การลงทะเบียน War of Emperium เปิดแล้ว</VALUE>
+  </WORD>
+  <WORD Id="PVP_COMPETITION_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">กิจกรรม</VALUE>
+    <VALUE Index="1" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="PVP_PBG_PAGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Party Battle Grounds</VALUE>
+    <VALUE Index="1" Lang="Common">Target</VALUE>
+    <VALUE Index="2" Lang="Common">Details</VALUE>
+    <VALUE Index="3" Lang="Common">Reward</VALUE>
+    <VALUE Index="4" Lang="Common">Last Battle</VALUE>
+  </WORD>
+  <WORD Id="PVP_PBG_RESULT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">OverAll</VALUE>
+    <VALUE Index="1" Lang="Common">Sacred Gate</VALUE>
+    <VALUE Index="2" Lang="Common">Mystic Peak</VALUE>
+    <VALUE Index="3" Lang="Common">Phoenix</VALUE>
+    <VALUE Index="4" Lang="Common">Exit</VALUE>
+  </WORD>
+  <WORD Id="PVP_PBG_RESULT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Reward / Force Exit Applied Time</VALUE>
+    <VALUE Index="1" Lang="Common">%02d : %02d</VALUE>
+  </WORD>
+  <WORD Id="PVP_PBG_RESULT_TEXT_BASE" Ver="1">
+    <VALUE Index="0" Lang="Common">Rank</VALUE>
+    <VALUE Index="1" Lang="Common">School</VALUE>
+    <VALUE Index="2" Lang="Common">Class</VALUE>
+    <VALUE Index="3" Lang="Common">Character Name</VALUE>
+    <VALUE Index="4" Lang="Common">Kill</VALUE>
+    <VALUE Index="5" Lang="Common">Death</VALUE>
+    <VALUE Index="6" Lang="Common">Heal</VALUE>
+    <VALUE Index="7" Lang="Common">Resurr</VALUE>
+    <VALUE Index="8" Lang="Common">Contrib</VALUE>
+    <VALUE Index="9" Lang="Common">Score</VALUE>
+  </WORD>
+  <WORD Id="PVP_PBG_TOPRANKING" Ver="1">
+    <VALUE Index="0" Lang="Common">Close</VALUE>
+    <VALUE Index="1" Lang="Common">TOP 10</VALUE>
+  </WORD>
+  <WORD Id="PVP_PBG_TOPRANKING_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Rank</VALUE>
+    <VALUE Index="1" Lang="Common">School</VALUE>
+    <VALUE Index="2" Lang="Common">Class</VALUE>
+    <VALUE Index="3" Lang="Common">Name</VALUE>
+  </WORD>
+  <WORD Id="PVP_SCHOOLWARS_REWARD_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัล SW</VALUE>
+    <VALUE Index="1" Lang="Common">รางวัลผู้ชนะ</VALUE>
+    <VALUE Index="2" Lang="Common">รางวัลผู้แพ้</VALUE>
+    <VALUE Index="3" Lang="Common">ต้องการ %d คะแนนเพื่อรับไอเทมรางวัล</VALUE>
+  </WORD>
+  <WORD Id="PVP_TYRANNY_RANKING_DISPLAY" Ver="1">
+    <VALUE Index="0" Lang="Common">Tyranny Ranking</VALUE>
+    <VALUE Index="1" Lang="Common">Kill</VALUE>
+    <VALUE Index="2" Lang="Common">Resu</VALUE>
+    <VALUE Index="3" Lang="Common">Guild</VALUE>
+    <VALUE Index="4" Lang="Common">Club War Ranking</VALUE>
+    <VALUE Index="5" Lang="Common">Emperium Ranking</VALUE>
+  </WORD>
+  <WORD Id="PVP_TYRANNY_RANKING_TEXT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">Guild Ranking</VALUE>
+    <VALUE Index="1" Lang="Common">Player Ranking</VALUE>
+    <VALUE Index="2" Lang="Common">Resu Ranking</VALUE>
+    <VALUE Index="3" Lang="Common">Show Ranking</VALUE>
+  </WORD>
+  <WORD Id="PVP_TYRANNY_RANKING_TEXT_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">Tyranny Ranking</VALUE>
+  </WORD>
+  <WORD Id="PVP_TYRANNY_REWARD_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัลTyranny</VALUE>
+    <VALUE Index="1" Lang="Common">รางวัลผู้ชนะ</VALUE>
+    <VALUE Index="2" Lang="Common">รางวัลผู้แพ้</VALUE>
+    <VALUE Index="3" Lang="Common">ต้องการ %d คะแนนเพื่อรับไอเทมรางวัล</VALUE>
+  </WORD>
+  <WORD Id="PVP_WOE_PAGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">War of Emperium</VALUE>
+    <VALUE Index="1" Lang="Common">Target</VALUE>
+    <VALUE Index="2" Lang="Common">Details</VALUE>
+    <VALUE Index="3" Lang="Common">Reward</VALUE>
+    <VALUE Index="4" Lang="Common">Last Battle</VALUE>
+  </WORD>
+  <WORD Id="QUEST_ALARM" Ver="1">
+    <VALUE Index="0" Lang="Common">06000196.wav</VALUE>
+  </WORD>
+  <WORD Id="QUEST_BEGIN_MONEY" Ver="1">
+    <VALUE Index="0" Lang="Common">จำนวนที่ต้องการ</VALUE>
+  </WORD>
+  <WORD Id="QUEST_COMPLETE" Ver="1">
+    <VALUE Index="0" Lang="Common">ล้มเหลว</VALUE>
+    <VALUE Index="1" Lang="Common">สำเร็จ</VALUE>
+  </WORD>
+  <WORD Id="QUEST_CONDITION" Ver="1">
+    <VALUE Index="0" Lang="Common">เงื่อนไข</VALUE>
+  </WORD>
+  <WORD Id="QUEST_CONDITION_TIME_UNIT" Ver="1">
+    <VALUE Index="0" Lang="Common">ชั่วโมง</VALUE>
+    <VALUE Index="1" Lang="Common">นาที</VALUE>
+  </WORD>
+  <WORD Id="QUEST_GIFT" Ver="1">
+    <VALUE Index="0" Lang="Common">ค่าประสบการณ์</VALUE>
+    <VALUE Index="1" Lang="Common">ทอง</VALUE>
+    <VALUE Index="2" Lang="Common">คุณสมบัติ</VALUE>
+    <VALUE Index="3" Lang="Common">แต้มชีวิต</VALUE>
+    <VALUE Index="4" Lang="Common">ปิด PK</VALUE>
+    <VALUE Index="5" Lang="Common">ทักษะ</VALUE>
+    <VALUE Index="6" Lang="Common">แต้มสถานะ</VALUE>
+    <VALUE Index="7" Lang="Common">ไอเทมภารกิจ</VALUE>
+    <VALUE Index="8" Lang="Common">ทักษะ</VALUE>
+    <VALUE Index="9" Lang="Common">รางวัลภารกิจ</VALUE>
+  </WORD>
+  <WORD Id="QUEST_GIFT_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">แต้มการอุทิศตน</VALUE>
+  </WORD>
+  <WORD Id="QUEST_HELPER_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เควส</VALUE>
+    <VALUE Index="1" Lang="Common">สถานการณ์</VALUE>
+  </WORD>
+  <WORD Id="QUEST_LIST_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">งานที่กำลังทำ</VALUE>
+    <VALUE Index="1" Lang="Common">งานที่สำเร็จแล้ว</VALUE>
+    <VALUE Index="2" Lang="Common">รายละเอียด</VALUE>
+  </WORD>
+  <WORD Id="QUEST_MAIN_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ยอมแพ้</VALUE>
+    <VALUE Index="1" Lang="Common">รายละเอียด</VALUE>
+    <VALUE Index="2" Lang="Common">ย้อนกลับ</VALUE>
+    <VALUE Index="3" Lang="Common">สำเร็จ</VALUE>
+    <VALUE Index="4" Lang="Common">รางวัล</VALUE>
+  </WORD>
+  <WORD Id="QUEST_MAIN_CONDITION" Ver="1">
+    <VALUE Index="0" Lang="Common">จำกัดเวลา</VALUE>
+    <VALUE Index="1" Lang="Common">จำกัดจำนวนคน</VALUE>
+    <VALUE Index="2" Lang="Common">อมตะ</VALUE>
+  </WORD>
+  <WORD Id="QUEST_MAIN_ITEM_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไอเทมเควส</VALUE>
+  </WORD>
+  <WORD Id="QUEST_STEP_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">สละสิทธิ์</VALUE>
+    <VALUE Index="1" Lang="Common">ย้อนกลับ</VALUE>
+    <VALUE Index="2" Lang="Common">แสดง/ซ่อน</VALUE>
+  </WORD>
+  <WORD Id="QUEST_STEP_ITEM_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไอเทมเควส</VALUE>
+  </WORD>
+  <WORD Id="QUEST_TRYCOUNT" Ver="1">
+    <VALUE Index="0" Lang="Common">จำกัดเวลา</VALUE>
+  </WORD>
+  <WORD Id="QUEST_WINDOW_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ภารกิจ</VALUE>
+  </WORD>
+  <WORD Id="QUICK_POTION_SHORTCUT" Ver="1">
+    <VALUE Index="0" Lang="Common">Q</VALUE>
+    <VALUE Index="1" Lang="Common">W</VALUE>
+    <VALUE Index="2" Lang="Common">E</VALUE>
+    <VALUE Index="3" Lang="Common">A</VALUE>
+    <VALUE Index="4" Lang="Common">S</VALUE>
+    <VALUE Index="5" Lang="Common">D</VALUE>
+  </WORD>
+  <WORD Id="QUIT_PARTY" Ver="1">
+    <VALUE Index="0" Lang="Common">ยุบ</VALUE>
+    <VALUE Index="1" Lang="Common">ออกจาก</VALUE>
+  </WORD>
+  <WORD Id="RAN_ACTIVITY_HELP_TEXT_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ผู้ช่วยตัวน้อย</VALUE>
+  </WORD>
+  <WORD Id="RAN_ACTIVITY_SALESITEM_ITEM_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ราคา : %s</VALUE>
+    <VALUE Index="1" Lang="Common">แต้มกิจกรรมที่ต้องการ: %d</VALUE>
+  </WORD>
+  <WORD Id="RAN_ACTIVITY_SALESITEM_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไอเทมพิเศษจากร้านค้ากิจกรรม</VALUE>
+  </WORD>
+  <WORD Id="RAN_ACTIVITY_SALESITEM_WINDOW_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="RAN_ANOTHER_CHAR_WINDOW_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">%s ข้อมูล</VALUE>
+    <VALUE Index="1" Lang="Common">สวม</VALUE>
+    <VALUE Index="2" Lang="Common">สกิล</VALUE>
+  </WORD>
+  <WORD Id="RAN_ANOTHER_CHAR_WINDOW_STAT_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">Level</VALUE>
+    <VALUE Index="1" Lang="Common">POW</VALUE>
+    <VALUE Index="2" Lang="Common">DEX</VALUE>
+    <VALUE Index="3" Lang="Common">SPI</VALUE>
+    <VALUE Index="4" Lang="Common">STR</VALUE>
+    <VALUE Index="5" Lang="Common">STM</VALUE>
+    <VALUE Index="6" Lang="Common">skip</VALUE>
+    <VALUE Index="7" Lang="Common">ความแรงตํ่าสุด</VALUE>
+    <VALUE Index="8" Lang="Common">ความแรงสูงสุด</VALUE>
+    <VALUE Index="9" Lang="Common">ป้องกัน</VALUE>
+    <VALUE Index="10" Lang="Common">ถนัด</VALUE>
+    <VALUE Index="11" Lang="Common">เล็ง</VALUE>
+    <VALUE Index="12" Lang="Common">พลังงาน</VALUE>
+    <VALUE Index="13" Lang="Common">โจม</VALUE>
+    <VALUE Index="14" Lang="Common">หลบหลีก</VALUE>
+    <VALUE Index="15" Lang="Common">HP</VALUE>
+    <VALUE Index="16" Lang="Common">MP</VALUE>
+    <VALUE Index="17" Lang="Common">SP</VALUE>
+    <VALUE Index="18" Lang="Common">ไฟ</VALUE>
+    <VALUE Index="19" Lang="Common">นํ้าแข็ง</VALUE>
+    <VALUE Index="20" Lang="Common">ไฟฟ้า</VALUE>
+    <VALUE Index="21" Lang="Common">พิษ</VALUE>
+    <VALUE Index="22" Lang="Common">เวทย์</VALUE>
+    <VALUE Index="23" Lang="Common">ชื่อ</VALUE>
+    <VALUE Index="24" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="25" Lang="Common">โรงเรียน</VALUE>
+    <VALUE Index="26" Lang="Common">กิลด์</VALUE>
+    <VALUE Index="27" Lang="Common">กระซิบ</VALUE>
+    <VALUE Index="28" Lang="Common">เพิ่มเพื่อน</VALUE>
+    <VALUE Index="29" Lang="Common">เชิญปาร์ตี้</VALUE>
+    <VALUE Index="30" Lang="Common">รีเฟรช</VALUE>
+    <VALUE Index="31" Lang="Common">หัวข้อ</VALUE>
+  </WORD>
+  <WORD Id="RAN_ANOTHER_CHAR_WINDOW_STAT_STATIC_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">จุติ</VALUE>
+  </WORD>
+  <WORD Id="RAN_BATTLEPASS_PREMIUM_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ใช้พรีเมียมเพื่อปลดล็อกรางวัลเพิ่มเติม!</VALUE>
+    <VALUE Index="1" Lang="Common">ใช้การ์ดเพิ่มเลเวลเพื่อให้ถึงเลเวลสูงสุด!</VALUE>
+    <VALUE Index="2" Lang="Common">ถึงเลเวลสูงสุดแล้ว! ขอแสดงความยินดี!</VALUE>
+  </WORD>
+  <WORD Id="RAN_BATTLEPASS_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ภารกิจ</VALUE>
+    <VALUE Index="1" Lang="Common">ภารกิจสำเร็จแล้ว</VALUE>
+    <VALUE Index="2" Lang="Common">ภารกิจกำลังดำเนินการ</VALUE>
+  </WORD>
+  <WORD Id="RAN_BATTLEPASS_REWARD_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัล</VALUE>
+    <VALUE Index="1" Lang="Common">เลเวล</VALUE>
+    <VALUE Index="2" Lang="Common">รับ</VALUE>
+  </WORD>
+  <WORD Id="RAN_BATTLEPASS_WINDOW_MISSION" Ver="1">
+    <VALUE Index="0" Lang="Common">แบตเทิลพาส</VALUE>
+    <VALUE Index="1" Lang="Common">ภารกิจ</VALUE>
+    <VALUE Index="2" Lang="Common">รางวัล</VALUE>
+  </WORD>
+  <WORD Id="RAN_BIKE_COLOR_CHANGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">บันทึก</VALUE>
+    <VALUE Index="1" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="RAN_BIKE_COLOR_CHANGE_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เปลี่ยนสีไบค์</VALUE>
+  </WORD>
+  <WORD Id="RAN_CAR_COLOR_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เปลี่ยนสีรถยนต์</VALUE>
+    <VALUE Index="1" Lang="Common">สีที่ 1</VALUE>
+    <VALUE Index="2" Lang="Common">สีที่ 2</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="4" Lang="Common">บันทึก</VALUE>
+  </WORD>
+  <WORD Id="RAN_CHANGE_COLOR_NAME_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เปลี่ยนสีชื่อตัวละคร</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">บันทึก</VALUE>
+    <VALUE Index="3" Lang="Common">ระยะเวลาสีชื่อ</VALUE>
+    <VALUE Index="4" Lang="Common">%d ปี %d เดือน %d วัน %d ชั่วโมง %d นาที</VALUE>
+  </WORD>
+  <WORD Id="RAN_CHANGE_COLOR_NAME_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">สีชมพู</VALUE>
+    <VALUE Index="1" Lang="Common">สีม่วง</VALUE>
+    <VALUE Index="2" Lang="Common">สีเขียว</VALUE>
+    <VALUE Index="3" Lang="Common">สีฟ้าน้ำทะเล</VALUE>
+    <VALUE Index="4" Lang="Common">สีน้ำเงิน</VALUE>
+    <VALUE Index="5" Lang="Common">สีเขียวป่า</VALUE>
+  </WORD>
+  <WORD Id="RAN_CHANGE_SCALE_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เปลี่ยนขนาดตัวละคร</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">บันทึก</VALUE>
+  </WORD>
+  <WORD Id="RAN_CHANGE_SCHOOL_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ย้ายสถาบันตัวละคร</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">บันทึก</VALUE>
+  </WORD>
+  <WORD Id="RAN_CODEX_HELP_TEXT_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">ผู้ช่วยตัวน้อย</VALUE>
+  </WORD>
+  <WORD Id="RAN_CODEX_SALESITEM_ITEM_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ราคา : %s</VALUE>
+    <VALUE Index="1" Lang="Common">คะแนนกิจกรรมที่ต้องการ: %d</VALUE>
+  </WORD>
+  <WORD Id="RAN_CODEX_SALESITEM_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">รายการกิจกรรมร้านค้าพิเศษ</VALUE>
+  </WORD>
+  <WORD Id="RAN_CODEX_SALESITEM_WINDOW_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="RAN_CODEX_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">การเติบโตของตัวละคร</VALUE>
+  </WORD>
+  <WORD Id="RAN_DAILYLOGIN_DAY_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">วัน</VALUE>
+    <VALUE Index="1" Lang="Common">รับแล้ว</VALUE>
+    <VALUE Index="2" Lang="Common">รับ</VALUE>
+  </WORD>
+  <WORD Id="RAN_DAILYLOGIN_TIP_DURATION_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">วัน</VALUE>
+    <VALUE Index="1" Lang="Common">ชั่วโมง</VALUE>
+    <VALUE Index="2" Lang="Common">นาที</VALUE>
+    <VALUE Index="3" Lang="Common">วินาที</VALUE>
+  </WORD>
+  <WORD Id="RAN_DAILYLOGIN_TIP_MESSAGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เข้าสู่ระบบเกมทุกวันเพื่อรับ %s</VALUE>
+    <VALUE Index="1" Lang="Common">คุณสามารถสะสมไอเทมต่อได้ตั้งแต่วันที่ 1 ถึงวันที่ 28</VALUE>
+    <VALUE Index="2" Lang="Common">คุณไม่สามารถรับรางวัลได้ในช่วงเวลา 23:00 - 00:00 น.</VALUE>
+    <VALUE Index="3" Lang="Common">ล็อกอินทุกวันเพื่อรักษาสถิติของคุณ! พลาดไปหนึ่งวัน ความคืบหน้าของคุณก็จะรีเซ็ต!</VALUE>
+    <VALUE Index="4" Lang="Common">สามารถรับรางวัลได้หลังจาก %s</VALUE>
+    <VALUE Index="5" Lang="Common">คุณเข้าสู่ระบบเรียบร้อยแล้ววันนี้! โปรดกลับมาอีกครั้งในวันพรุ่งนี้!</VALUE>
+  </WORD>
+  <WORD Id="RAN_DAILYLOGIN_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">กิจกรรมเข้าสู่ระบบรายวัน</VALUE>
+  </WORD>
+  <WORD Id="RAN_EQUIPMENT_LOCK_ENABLE_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">เปิดใช้งานการล็อคอุปกรณ์</VALUE>
+    <VALUE Index="1" Lang="Common">ป้อนคีย์ 4 หลัก</VALUE>
+    <VALUE Index="2" Lang="Common">ป้อนรหัส 4 หลักอีกครั้ง</VALUE>
+    <VALUE Index="3" Lang="Common">พิมพ์ 'ยอมรับ' เพื่อดำเนินการต่อ</VALUE>
+    <VALUE Index="4" Lang="Common">เซ็ตล็อค</VALUE>
+    <VALUE Index="5" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="RAN_EQUIPMENT_LOCK_INPUT_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ล็อคอุปกรณ์</VALUE>
+    <VALUE Index="1" Lang="Common">ป้อนคีย์ 4 หลัก</VALUE>
+    <VALUE Index="2" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="RAN_EQUIPMENT_LOCK_RECOVER_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">การกู้คืนล็อคอุปกรณ์</VALUE>
+    <VALUE Index="1" Lang="Common">คีย์ 4 หลักปัจจุบัน</VALUE>
+    <VALUE Index="2" Lang="Common">ป้อนคีย์ 4 หลัก</VALUE>
+    <VALUE Index="3" Lang="Common">ป้อนรหัส 4 หลักอีกครั้ง</VALUE>
+    <VALUE Index="4" Lang="Common">พิมพ์ 'ยืนยัน' เพื่อดำเนินการต่อ</VALUE>
+    <VALUE Index="5" Lang="Common">เปลี่ยนคีย์</VALUE>
+    <VALUE Index="6" Lang="Common">ปิดใช้งานคีย์</VALUE>
+    <VALUE Index="7" Lang="Common">ปิด</VALUE>
+  </WORD>
+  <WORD Id="RAN_INFO_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ข้อมูล</VALUE>
+  </WORD>
+  <WORD Id="RAN_ITEM_COLOR_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ไอเทมเปลี่ยนสี</VALUE>
+    <VALUE Index="1" Lang="Common">Color 1</VALUE>
+    <VALUE Index="2" Lang="Common">Color 2</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="4" Lang="Common">บันทึก</VALUE>
+  </WORD>
+  <WORD Id="RAN_MMR_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัลต่างๆ</VALUE>
+  </WORD>
+  <WORD Id="RAN_PRODUCT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ผสมไอเทม</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="RAN_PRODUCT_GOODS_MESSAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่สามารถทำได้เนื่องจากขาดวัสดุที่จำเป็น</VALUE>
+    <VALUE Index="1" Lang="Common">ความเป็นไปได้จะเป็นของการผสมไอเทม %d %%. </VALUE>
+    <VALUE Index="2" Lang="Common">คุณสามารถรวมไอเทม</VALUE>
+    <VALUE Index="3" Lang="Common">รับ ใบผสมไอเทม จาก mobs ก่อน</VALUE>
+    <VALUE Index="4" Lang="Common">ไม่สามารถสร้างไอเทมเนื่องจากไม่มีต้นทุน</VALUE>
+    <VALUE Index="5" Lang="Common">ไม่สามารถสร้างไอเทมเนื่องจากเลเวลการผสมต่ำ</VALUE>
+    <VALUE Index="6" Lang="Common">ไม่สามารถสร้างไอเท็มได้เนื่องจากคะแนนทบต้นต่ำ</VALUE>
+    <VALUE Index="7" Lang="Common">ไม่สามารถสร้างไอเท็มได้เนื่องจากเลเวลการผสมต่ำและจุดรวมต่ำ</VALUE>
+    <VALUE Index="8" Lang="Common">ไม่สามารถสร้างรายการจากหมวดหมู่ที่ไม่ได้เรียนรู้</VALUE>
+    <VALUE Index="9" Lang="Common">ไม่สามารถรวมกันได้ไม่มีที่ว่างในสินค้าคงคลัง</VALUE>
+  </WORD>
+  <WORD Id="RAN_PRODUCT_GOODS_MESSAGE_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">Play Time not enough.</VALUE>
+    <VALUE Index="1" Lang="Common">Play Points not enough. </VALUE>
+    <VALUE Index="2" Lang="Common">Contri Points not enough. </VALUE>
+  </WORD>
+  <WORD Id="RAN_PRODUCT_TYPE_STRING" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">หัว/หมวก</VALUE>
+    <VALUE Index="2" Lang="Common">เสื้อ</VALUE>
+    <VALUE Index="3" Lang="Common">กางเกง</VALUE>
+    <VALUE Index="4" Lang="Common">ถุงมือ</VALUE>
+    <VALUE Index="5" Lang="Common">รองเท้า</VALUE>
+    <VALUE Index="6" Lang="Common">แขน</VALUE>
+    <VALUE Index="7" Lang="Common">สร้อยคอ + ต่างหู</VALUE>
+    <VALUE Index="8" Lang="Common">กำไล + เข็มขัด</VALUE>
+    <VALUE Index="9" Lang="Common">แหวน + อุปกรณ์เสริม</VALUE>
+    <VALUE Index="10" Lang="Common">อื่นๆ</VALUE>
+    <VALUE Index="11" Lang="Common">กล่องสุ่ม + การ์ด</VALUE>
+    <VALUE Index="12" Lang="Common">แฟชั่น</VALUE>
+  </WORD>
+  <WORD Id="RAN_PRODUCT_TYPE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">รายการหมวก</VALUE>
+    <VALUE Index="2" Lang="Common">รายการเสื้อ/เการะ</VALUE>
+    <VALUE Index="3" Lang="Common">รายการกระโปรง/กางเกง</VALUE>
+    <VALUE Index="4" Lang="Common">รายการถุงมือ</VALUE>
+    <VALUE Index="5" Lang="Common">รายการรองเท้า</VALUE>
+    <VALUE Index="6" Lang="Common">รายการอาวุธ</VALUE>
+    <VALUE Index="7" Lang="Common">รายการสร้อย/ต่างหู</VALUE>
+    <VALUE Index="8" Lang="Common">รายการกำไล/เข็มขัด</VALUE>
+    <VALUE Index="9" Lang="Common">รายการแหวน</VALUE>
+    <VALUE Index="10" Lang="Common">อื่นๆ</VALUE>
+    <VALUE Index="11" Lang="Common">รายการกล่องสุ่ม/การ์ด</VALUE>
+    <VALUE Index="12" Lang="Common">รายการเครื่องแต่งกาย</VALUE>
+  </WORD>
+  <WORD Id="RAN_PRODUCT_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ผสมไอเทม </VALUE>
+    <VALUE Index="1" Lang="Common">ประเภทไอเทม</VALUE>
+    <VALUE Index="2" Lang="Common">สามารถผสมไอเทมได้</VALUE>
+    <VALUE Index="3" Lang="Common">สามารถที่จะรวมกันได้</VALUE>
+    <VALUE Index="4" Lang="Common">ไม่ได้เก็บเงิน</VALUE>
+    <VALUE Index="5" Lang="Common">เวลาดำเนิดการ</VALUE>
+    <VALUE Index="6" Lang="Common">วัสดุที่จำเป็น</VALUE>
+    <VALUE Index="7" Lang="Common">จำนวน</VALUE>
+    <VALUE Index="8" Lang="Common">ต้องใข้เงิน</VALUE>
+    <VALUE Index="9" Lang="Common">แต้มประสม</VALUE>
+    <VALUE Index="10" Lang="Common">%s หมวดหมู่สามารถเรียนรู้ได้ ( %d/%d )</VALUE>
+    <VALUE Index="11" Lang="Common">ตัวละคร Lv.</VALUE>
+    <VALUE Index="12" Lang="Common">แต้มที่ต้องการ %d</VALUE>
+    <VALUE Index="13" Lang="Common">ได้รับคะแนน +%d(%g)</VALUE>
+    <VALUE Index="14" Lang="Common">คุณต้องการเรียนรู้ %s?</VALUE>
+    <VALUE Index="15" Lang="Common">โอกาสสำเร็จ</VALUE>
+  </WORD>
+  <WORD Id="RAN_PRODUCT_WINDOW_TEXT_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาเล่นที่ต้องการ</VALUE>
+    <VALUE Index="1" Lang="Common">ใช้แต้มเล่น</VALUE>
+    <VALUE Index="2" Lang="Common">ใช้แต้มการอุทิศตน</VALUE>
+  </WORD>
+  <WORD Id="RAN_QUEST_LIST_EXPLAIN" Ver="1">
+    <VALUE Index="0" Lang="Common">สารบัญ</VALUE>
+  </WORD>
+  <WORD Id="RAN_QUEST_LIST_MORE" Ver="1">
+    <VALUE Index="0" Lang="Common">รายละเอียด</VALUE>
+  </WORD>
+  <WORD Id="RAN_QUEST_LIST_RESULT" Ver="1">
+    <VALUE Index="0" Lang="Common">การปฏิบัติ</VALUE>
+    <VALUE Index="1" Lang="Common">เสร็จเรียบร้อย</VALUE>
+    <VALUE Index="2" Lang="Common">ไม่สมบูรณ์</VALUE>
+    <VALUE Index="3" Lang="Common">ลองใช้</VALUE>
+  </WORD>
+  <WORD Id="RAN_QUEST_LIST_STEP_PLUS" Ver="1">
+    <VALUE Index="0" Lang="Common">+</VALUE>
+  </WORD>
+  <WORD Id="RAN_REGISTER_WINDOW" Ver="1">
+    <VALUE Index="0" Lang="Common">สมัครสมาชิก</VALUE>
+    <VALUE Index="1" Lang="Common">ไอดี:</VALUE>
+    <VALUE Index="2" Lang="Common">รหัสผ่าน:</VALUE>
+    <VALUE Index="3" Lang="Common">ยืนยันรหัสผ่าน:</VALUE>
+    <VALUE Index="4" Lang="Common">รหัสลบ:</VALUE>
+    <VALUE Index="5" Lang="Common">ยืนยันรหัสลบ:</VALUE>
+    <VALUE Index="6" Lang="Common">อีเมล:</VALUE>
+    <VALUE Index="7" Lang="Common">รหัสความปลอดภัย:</VALUE>
+    <VALUE Index="8" Lang="Common">ยืนยันรหัสความปลอดภัย:</VALUE>
+    <VALUE Index="9" Lang="Common">รหัสลับ:</VALUE>
+    <VALUE Index="10" Lang="Common">แสดง</VALUE>
+    <VALUE Index="11" Lang="Common">ซ่อน</VALUE>
+    <VALUE Index="12" Lang="Common">สมัคร</VALUE>
+    <VALUE Index="13" Lang="Common">รีเซ็ต</VALUE>
+    <VALUE Index="14" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="15" Lang="Common">ชื่อเต็ม</VALUE>
+    <VALUE Index="16" Lang="Common">ผู้แนะนำ</VALUE>
+    <VALUE Index="17" Lang="Common">ผู้แนะนำ (ถ้ามี)</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_ACT_PAGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="1" Lang="Common">ความก้าวหน้า</VALUE>
+    <VALUE Index="2" Lang="Common">รางวัล (s)</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_ACT_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ความก้าวหน้า : </VALUE>
+    <VALUE Index="1" Lang="Common">ความก้าวหน้าเสร็จสมบูรณ์</VALUE>
+    <VALUE Index="2" Lang="Common">กำลังประมวลผล</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_ACT_WINDOW_RESULT" Ver="1">
+    <VALUE Index="0" Lang="Common">ข้อมูลกิจกรรม</VALUE>
+    <VALUE Index="1" Lang="Common">กิจกรรมเสร็จสมบูรณ์: </VALUE>
+    <VALUE Index="2" Lang="Common">แต้มกิจกรรม: </VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_ACT_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">กิจกรรมทั้งหมด</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_CODEX_PAGE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">สถานะ</VALUE>
+    <VALUE Index="1" Lang="Common">ความคืบหน้า</VALUE>
+    <VALUE Index="2" Lang="Common">รางวัล</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_CODEX_PROGRESS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ความคืบหน้า : </VALUE>
+    <VALUE Index="1" Lang="Common">สมบูรณ์</VALUE>
+    <VALUE Index="2" Lang="Common">กำลังประมวลผล</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_CODEX_WINDOW_RESULT" Ver="1">
+    <VALUE Index="0" Lang="Common">Codex Combination</VALUE>
+    <VALUE Index="1" Lang="Common">Codex เสร็จสมบูรณ์:</VALUE>
+    <VALUE Index="2" Lang="Common">กำลังดำเนินการ:</VALUE>
+    <VALUE Index="3" Lang="Common">Total Effects</VALUE>
+    <VALUE Index="4" Lang="Common">ความคืบหน้าโดยรวม</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_CODEX_WINDOW_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ทุกประเภท</VALUE>
+  </WORD>
+  <WORD Id="RAN_SPEC_MMR_WINDOW_RESULT" Ver="1">
+    <VALUE Index="0" Lang="Common">สถานะ MMR</VALUE>
+    <VALUE Index="1" Lang="Common">ความคืบหน้า</VALUE>
+    <VALUE Index="2" Lang="Common">ระดับ</VALUE>
+    <VALUE Index="3" Lang="Common">คะแนน</VALUE>
+  </WORD>
+  <WORD Id="RAN_STUDENTRECORD_WINDOW_PAGES" Ver="1">
+    <VALUE Index="0" Lang="Common">Player Activity</VALUE>
+    <VALUE Index="1" Lang="Common">Extra Activity</VALUE>
+    <VALUE Index="2" Lang="Common">Daily Logins</VALUE>
+    <VALUE Index="3" Lang="Common">Codex Page</VALUE>
+    <VALUE Index="4" Lang="Common">Battle Pass</VALUE>
+  </WORD>
+  <WORD Id="RAN_STUDENTRECORD_WINDOW_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">Player Record</VALUE>
+  </WORD>
+  <WORD Id="RANDOM_TIME_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลา จำกัด</VALUE>
+  </WORD>
+  <WORD Id="REBIRTH_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">เกิดใหม่</VALUE>
+    <VALUE Index="1" Lang="Common">ใช้สร้อยคืนชีพ</VALUE>
+    <VALUE Index="2" Lang="Common">ขอคืนค่า EXP</VALUE>
+  </WORD>
+  <WORD Id="REG_PAGE_IDPW" Ver="1">
+    <VALUE Index="0" Lang="Common">ID</VALUE>
+    <VALUE Index="1" Lang="Common">Password</VALUE>
+    <VALUE Index="2" Lang="Common">Confirm Password</VALUE>
+    <VALUE Index="3" Lang="Common">Character Deletion Code</VALUE>
+    <VALUE Index="4" Lang="Common">Confirm Character Deletion Code</VALUE>
+    <VALUE Index="5" Lang="Common">Captcha</VALUE>
+    <VALUE Index="6" Lang="Common">Email</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_CLUB_INFO_CHARACTER_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อตัวละคร</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_CLUB_INFO_CLASS" Ver="1">
+    <VALUE Index="0" Lang="Common">ระดับ</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_CLUB_MASTER_NAME_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Club Master</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_CLUB_NAME_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">Club Name</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_DEATH_NUM_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ตาย</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_GET_POINT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">แต้มที่ได้รับ</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_KILL_NUM_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">สังหาร</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_POINT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">แต้ม</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_PROEGSS_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">ความคืบหน้าของ CDM</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_RANKING_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_REBIRTH_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">จุติ</VALUE>
+  </WORD>
+  <WORD Id="RN_CDM_REWARD_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">รางวัล</VALUE>
+  </WORD>
+  <WORD Id="RN_CMD_RANK_RANKING_1" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับที่ 1</VALUE>
+  </WORD>
+  <WORD Id="RN_CMD_RANK_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+  </WORD>
+  <WORD Id="RNCDM_SHOPPING_GATE_KEY" Ver="1">
+    <VALUE Index="0" Lang="Common">ห้องโถงหลัก (ชั้น 2)</VALUE>
+    <VALUE Index="1" Lang="Common">ด้านข้างบันได (ชั้น 1)</VALUE>
+    <VALUE Index="2" Lang="Common">พื้นที่พักผ่อน (ชั้น 1)</VALUE>
+    <VALUE Index="3" Lang="Common">ประตูหลัก (ชั้น 1)</VALUE>
+    <VALUE Index="4" Lang="Common">คาเฟ่ เทอร์เรซ (ชั้น 2)</VALUE>
+    <VALUE Index="5" Lang="Common">ห้องจัดงาน (ชั้น 2)</VALUE>
+    <VALUE Index="6" Lang="Common">ทางเข้าด้านตะวันตก (ชั้น 2)</VALUE>
+    <VALUE Index="7" Lang="Common">ร้านค้าหรูหรา (ชั้น 2)</VALUE>
+    <VALUE Index="8" Lang="Common">ร้านขายเสื้อผ้าลำลอง (ชั้น 2)</VALUE>
+    <VALUE Index="9" Lang="Common">ทางเข้าด้านตะวันออก (ชั้น 2)</VALUE>
+    <VALUE Index="10" Lang="Common">ร้านขายจิวเวลรี่ (ชั้น 2)</VALUE>
+  </WORD>
+  <WORD Id="RNCDM_SYSTEM_MESSAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ชมรม '%1%' ได้อันดับที่ 1</VALUE>
+    <VALUE Index="1" Lang="Common">%1% เอาชนะ %3% จากชมรม %2% (%4% คะแนน)(+%5%)</VALUE>
+    <VALUE Index="2" Lang="Common">%2% จากชมรม %1% ถูก %3% เอาชนะ (%4% คะแนน)(-%5%)</VALUE>
+    <VALUE Index="3" Lang="Common">%1% สังหารต่อเนื่อง! </VALUE>
+    <VALUE Index="4" Lang="Common">%1% ตายต่อเนื่อง! </VALUE>
+    <VALUE Index="5" Lang="Common">%1% สังหารต่อเนื่อง! เหลือเชื่อ!</VALUE>
+    <VALUE Index="6" Lang="Common">%1% ตายต่อเนื่อง! พูดไม่ออกเลยทีเดียว..</VALUE>
+    <VALUE Index="7" Lang="Common">การตายของคุณทำให้ฝ่ายตรงข้ามเริ่มการสังหารต่อเนื่อง</VALUE>
+    <VALUE Index="8" Lang="Common">กำจัดศัตรูแล้ว! เริ่มการตายต่อเนื่องของฝ่ายศัตรู!</VALUE>
+    <VALUE Index="9" Lang="Common">%1% ตายต่อเนื่อง! เกิดอะไรขึ้นกับคุณกันเนี่ย?!</VALUE>
+    <VALUE Index="10" Lang="Common">%1% สังหารต่อเนื่อง! คุณมันนักสู้จริงๆ!</VALUE>
+    <VALUE Index="11" Lang="Common">คลับเดธแมตช์เริ่มแล้ว!</VALUE>
+    <VALUE Index="12" Lang="Common">คุณได้สมัครไปแล้ว</VALUE>
+    <VALUE Index="13" Lang="Common">คุณมีการสมัครอื่นอยู่แล้ว</VALUE>
+    <VALUE Index="14" Lang="Common">คุณสมัครเข้าร่วมคลับเดธแมตช์แล้ว</VALUE>
+    <VALUE Index="15" Lang="Common">กำลังดำเนินการเข้าร่วมคลับเดธแมตช์</VALUE>
+    <VALUE Index="16" Lang="Common">คุณสามารถเข้าร่วมได้เมื่ออยู่ในปาร์ตี้เท่านั้น</VALUE>
+    <VALUE Index="17" Lang="Common">คุณยังไม่ได้สังกัดชมรมใดๆ</VALUE>
+    <VALUE Index="18" Lang="Common">ระดับชมรมของคุณต้องสูงกว่าเกรด S</VALUE>
+    <VALUE Index="19" Lang="Common">เฉพาะหัวหน้าปาร์ตี้เท่านั้นที่สามารถลงทะเบียนได้</VALUE>
+    <VALUE Index="20" Lang="Common">นี่ไม่ใช่ปาร์ตี้ที่ประกอบด้วยสมาชิกจากชมรมเดียวกัน</VALUE>
+    <VALUE Index="21" Lang="Common">ตรวจสอบเลเวลที่สามารถเข้าร่วมได้</VALUE>
+    <VALUE Index="22" Lang="Common">ตรวจสอบเงื่อนไขการเข้า CDM ของชมรมคุณ</VALUE>
+    <VALUE Index="23" Lang="Common">คุณยังไม่ได้เข้าร่วมปาร์ตี้ใดๆ</VALUE>
+    <VALUE Index="24" Lang="Common">เฉพาะหัวหน้าปาร์ตี้เท่านั้นที่สามารถยกเลิกการเข้าร่วมได้</VALUE>
+    <VALUE Index="25" Lang="Common">CDM ถูกยกเลิกแล้ว</VALUE>
+    <VALUE Index="26" Lang="Common">คลับเดธแมตช์จะเริ่มในอีก %1% นาที</VALUE>
+    <VALUE Index="27" Lang="Common">ชมรมเดียวกันได้ลงทะเบียนไปแล้ว</VALUE>
+  </WORD>
+  <WORD Id="SCHOOLWARS_RESULT_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">Sacred Gate</VALUE>
+    <VALUE Index="2" Lang="Common">Mystic Peak</VALUE>
+    <VALUE Index="3" Lang="Common">Phoenix</VALUE>
+    <VALUE Index="4" Lang="Common">ออก</VALUE>
+  </WORD>
+  <WORD Id="SCHOOLWARS_RESULT_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">เวลาใช้รางวัล / บังคับให้ออก</VALUE>
+    <VALUE Index="1" Lang="Common">%02d : %02d</VALUE>
+  </WORD>
+  <WORD Id="SCHOOLWARS_RESULT_TEXT_BASE" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="2" Lang="Common">คลาส</VALUE>
+    <VALUE Index="3" Lang="Common">ชื่อตัวละคร</VALUE>
+    <VALUE Index="4" Lang="Common">สังหาร</VALUE>
+    <VALUE Index="5" Lang="Common">ตาย</VALUE>
+    <VALUE Index="6" Lang="Common">ฟื้นฟู</VALUE>
+    <VALUE Index="7" Lang="Common">การชุบชีวิต</VALUE>
+    <VALUE Index="8" Lang="Common">แต้มช่วยเหลือ</VALUE>
+    <VALUE Index="9" Lang="Common">คะแนน</VALUE>
+  </WORD>
+  <WORD Id="SCHOOLWARS_SCORE_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">SG</VALUE>
+    <VALUE Index="1" Lang="Common">MP</VALUE>
+    <VALUE Index="2" Lang="Common">PHX</VALUE>
+    <VALUE Index="3" Lang="Common">D. แต้ม</VALUE>
+  </WORD>
+  <WORD Id="SCHOOLWARS_TOPRANKING" Ver="1">
+    <VALUE Index="0" Lang="Common">ปิด</VALUE>
+    <VALUE Index="1" Lang="Common">TOP 10</VALUE>
+  </WORD>
+  <WORD Id="SCHOOLWARS_TOPRANKING_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">อันดับ</VALUE>
+    <VALUE Index="1" Lang="Common">สถาบัน</VALUE>
+    <VALUE Index="2" Lang="Common">คลาส</VALUE>
+    <VALUE Index="3" Lang="Common">ชื่อ</VALUE>
+  </WORD>
+  <WORD Id="SECPASS_CHECKPAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">การยืนยันรหัสผ่านที่ 2</VALUE>
+  </WORD>
+  <WORD Id="SECPASS_CHECKPAGE_IDPW" Ver="1">
+    <VALUE Index="0" Lang="Common">ID</VALUE>
+    <VALUE Index="1" Lang="Common">รหัสผ่าน</VALUE>
+  </WORD>
+  <WORD Id="SECPASS_CHECKPAGE_OKCANCEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="2" Lang="Common">ยืนยัน</VALUE>
+  </WORD>
+  <WORD Id="SECPASS_SETPAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ตั้งรหัสผ่านที่ 2 แล้ว</VALUE>
+  </WORD>
+  <WORD Id="SECPASS_SETPAGE_OKCANCEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+    <VALUE Index="1" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="SECPASS_SETPAGE_PW" Ver="1">
+    <VALUE Index="0" Lang="Common">รหัสผ่าน</VALUE>
+    <VALUE Index="1" Lang="Common">ยืนยันอีกครั้ง</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHANNEL" Ver="1">
+    <VALUE Index="0" Lang="Common">Channel</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHARACTER_CARD" Ver="1">
+    <VALUE Index="0" Lang="Common">บัตรสร้างตัวละครเพิ่ม</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHARACTER_CARD_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">สามารถสร้างตัวละครได้อีก</VALUE>
+    <VALUE Index="1" Lang="Common">ปริมาณการใช้บัตร</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHARACTER_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกตัวละคร</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHARACTER_PAGE_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">สร้าง</VALUE>
+    <VALUE Index="1" Lang="Common">เริ่ม</VALUE>
+    <VALUE Index="2" Lang="Common">ลบ</VALUE>
+    <VALUE Index="3" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHARACTER_PAGE_BUTTON_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าบัญชี</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHARACTER_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ค่าประสบการณ์</VALUE>
+    <VALUE Index="1" Lang="Common">คุณสมบัติ</VALUE>
+    <VALUE Index="2" Lang="Common">ตำแหน่งตัวละคร</VALUE>
+  </WORD>
+  <WORD Id="SELECT_CHINA_AREA" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกพื้นที่</VALUE>
+  </WORD>
+  <WORD Id="SELECT_SERVER" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกเซิร์ฟเวอร์</VALUE>
+  </WORD>
+  <WORD Id="SELECT_SERVER_CONNECTQUIT" Ver="1">
+    <VALUE Index="0" Lang="Common">เชื่อมต่อ</VALUE>
+    <VALUE Index="1" Lang="Common">ออก</VALUE>
+  </WORD>
+  <WORD Id="SERVER_ANNOUNCEMENT" Ver="1">
+    <VALUE Index="0" Lang="Common">ประกาศ</VALUE>
+  </WORD>
+  <WORD Id="SERVER_CHANNEL" Ver="1">
+    <VALUE Index="0" Lang="Common">Channel</VALUE>
+  </WORD>
+  <WORD Id="SERVER_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">NULL</VALUE>
+  </WORD>
+  <WORD Id="SERVER_STATE" Ver="1">
+    <VALUE Index="0" Lang="Common">ว่าง</VALUE>
+    <VALUE Index="1" Lang="Common">ปานกลาง</VALUE>
+    <VALUE Index="2" Lang="Common">หนาแน่น</VALUE>
+    <VALUE Index="3" Lang="Common">เต็ม</VALUE>
+  </WORD>
+  <WORD Id="SERVER_TIME" Ver="1">
+    <VALUE Index="0" Lang="Common">Server time</VALUE>
+  </WORD>
+  <WORD Id="SET_OPTION_STAGES" Ver="1">
+    <VALUE Index="0" Lang="Common">2 Set :</VALUE>
+    <VALUE Index="1" Lang="Common">3 Set :</VALUE>
+    <VALUE Index="2" Lang="Common">4 Set :</VALUE>
+    <VALUE Index="3" Lang="Common">5 Set :</VALUE>
+    <VALUE Index="4" Lang="Common">6 Set :</VALUE>
+    <VALUE Index="5" Lang="Common">7 Set :</VALUE>
+    <VALUE Index="6" Lang="Common">8 Set :</VALUE>
+    <VALUE Index="7" Lang="Common">9 Set :</VALUE>
+    <VALUE Index="8" Lang="Common">10 Set :</VALUE>
+    <VALUE Index="9" Lang="Common">11 Set :</VALUE>
+    <VALUE Index="10" Lang="Common">12 Set :</VALUE>
+    <VALUE Index="11" Lang="Common">13 Set :</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADDITIONAL_INFO_ETC" Ver="1">
+    <VALUE Index="0" Lang="Common">ทักษะมาสเตอร์</VALUE>
+    <VALUE Index="1" Lang="Common">เลเวล</VALUE>
+    <VALUE Index="2" Lang="Common">ระดับ</VALUE>
+    <VALUE Index="3" Lang="Common">วินาที</VALUE>
+    <VALUE Index="4" Lang="Common">ทักษะที่ต้องการ</VALUE>
+    <VALUE Index="5" Lang="Common">[ระยะทักษะ]</VALUE>
+    <VALUE Index="6" Lang="Common">[ผลของทักษะ]</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADVANCED_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">สกิล</VALUE>
+    <VALUE Index="1" Lang="Common">ในระดับขั้นที่</VALUE>
+    <VALUE Index="2" Lang="Common">แต้มของสกิล</VALUE>
+    <VALUE Index="3" Lang="Common">ตัวละครต้องมีเลเวล</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADVANCED_INFO_PURCHASE" Ver="1">
+    <VALUE Index="0" Lang="Common">Require Gold</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADVANCED_INFO_STATS" Ver="1">
+    <VALUE Index="0" Lang="Common">ต้องมีค่า Pow</VALUE>
+    <VALUE Index="1" Lang="Common">ต้องมีค่า Str</VALUE>
+    <VALUE Index="2" Lang="Common">ต้องมีค่า Spi</VALUE>
+    <VALUE Index="3" Lang="Common">ต้องมีค่า Dex</VALUE>
+    <VALUE Index="4" Lang="Common">(unused)</VALUE>
+    <VALUE Index="5" Lang="Common">ต้องมีค่า Stm</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADVANCED_SAPPLY" Ver="1">
+    <VALUE Index="0" Lang="Common">ชนิดที่ใช้ได้</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADVANCED_TARGET_RANGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ใช้กับเป้าหมายในระยะห่างไม่เกิน</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADVANCED_USE_ITEM" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่ได้ใส่อาวุธ</VALUE>
+    <VALUE Index="1" Lang="Common">ดาบ</VALUE>
+    <VALUE Index="2" Lang="Common">มีด</VALUE>
+    <VALUE Index="3" Lang="Common">ดาบ/มีด</VALUE>
+    <VALUE Index="4" Lang="Common">กริช</VALUE>
+    <VALUE Index="5" Lang="Common">หอกคู่</VALUE>
+    <VALUE Index="6" Lang="Common">คลับ</VALUE>
+    <VALUE Index="7" Lang="Common">สนับ</VALUE>
+    <VALUE Index="8" Lang="Common">ธนู</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ADVANCED_USE_ITEM_LR_HAND" Ver="1">
+    <VALUE Index="0" Lang="Common">เครื่องมือประกอบที่ต้องใช้</VALUE>
+    <VALUE Index="1" Lang="Common">อาวุธหลักที่ต้องใช้</VALUE>
+  </WORD>
+  <WORD Id="SKILL_BASIC_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อสกิล</VALUE>
+    <VALUE Index="1" Lang="Common">เป็นสกิลลำดับที่</VALUE>
+    <VALUE Index="2" Lang="Common">ลักษณะพิเศษ</VALUE>
+    <VALUE Index="3" Lang="Common">อาชีพ</VALUE>
+    <VALUE Index="4" Lang="Common">สำหรับตัวละครเลเวล</VALUE>
+    <VALUE Index="5" Lang="Common">ประเภท</VALUE>
+    <VALUE Index="6" Lang="Common">สกิลโจมตีทางกายภาพ</VALUE>
+    <VALUE Index="7" Lang="Common">สกิลโจมตีทางเวทย์</VALUE>
+    <VALUE Index="8" Lang="Common">สกิลแบบตั้งรับ</VALUE>
+    <VALUE Index="9" Lang="Common">อาวุธที่ใช้ได้</VALUE>
+    <VALUE Index="10" Lang="Common">ต้องใช้ค่าเหล่านี้</VALUE>
+    <VALUE Index="11" Lang="Common">ต้องมีสกิลนี้ก่อน</VALUE>
+    <VALUE Index="12" Lang="Common">[ขอบเขตของสกิล]</VALUE>
+    <VALUE Index="13" Lang="Common">[เอฟเฟคของสกิล]</VALUE>
+    <VALUE Index="14" Lang="Common">[ผลสกิลต่อเนื่อง]</VALUE>
+  </WORD>
+  <WORD Id="SKILL_BASIC_INFO_EX" Ver="1">
+    <VALUE Index="0" Lang="Common">VIP System :</VALUE>
+    <VALUE Index="1" Lang="Common">Reborn</VALUE>
+  </WORD>
+  <WORD Id="SKILL_CATEGORY" Ver="1">
+    <VALUE Index="0" Lang="Common">ข้อมูลสำคัญ</VALUE>
+    <VALUE Index="1" Lang="Common">ต้องใช้ร่วมกับ</VALUE>
+    <VALUE Index="2" Lang="Common">คุณสมบัติสำคัญ</VALUE>
+    <VALUE Index="3" Lang="Common">ค่าที่สูญเสียเมื่อใช้งาน</VALUE>
+    <VALUE Index="4" Lang="Common">รายการสิ่งผิดปกติ</VALUE>
+    <VALUE Index="5" Lang="Common">ความสามารถเพิ่มเติม</VALUE>
+    <VALUE Index="6" Lang="Common">ความสามารถพิเศษ</VALUE>
+    <VALUE Index="7" Lang="Common">ต้องมี</VALUE>
+    <VALUE Index="8" Lang="Common">รายละเอียด</VALUE>
+  </WORD>
+  <WORD Id="SKILL_CDATA_CVL_BASIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ระยะเวลาการฟื้นฟู</VALUE>
+    <VALUE Index="1" Lang="Common">ระยะเวลาที่ใช้ต่อเนื่องได้</VALUE>
+    <VALUE Index="2" Lang="Common">ระยะห่างที่ใช้ได้</VALUE>
+    <VALUE Index="3" Lang="Common">จำนวนที่ใช้ได้</VALUE>
+    <VALUE Index="4" Lang="Common">องศาที่ใช้ได้</VALUE>
+    <VALUE Index="5" Lang="Common">ระดับความทะลุทะลวง</VALUE>
+    <VALUE Index="6" Lang="Common">โจมตีเป้าหมายได้ทีละ</VALUE>
+  </WORD>
+  <WORD Id="SKILL_CDATA_CVL_BASIC_USE_VALUE" Ver="1">
+    <VALUE Index="0" Lang="Common">จำนวนลูกธนูที่ต้องใช้</VALUE>
+    <VALUE Index="1" Lang="Common">จำนวนเวทย์มนต์ที่ต้องใช้</VALUE>
+    <VALUE Index="2" Lang="Common">ค่าประสบการณ์ที่ต้องใช้</VALUE>
+    <VALUE Index="3" Lang="Common">จำนวน HP ที่ต้องใช้</VALUE>
+    <VALUE Index="4" Lang="Common">จำนวน MP ที่ต้องใช้</VALUE>
+    <VALUE Index="5" Lang="Common">จำนวน SP ที่ต้องใช้</VALUE>
+    <VALUE Index="6" Lang="Common">ปริมาณ CP ที่ต้องใช้</VALUE>
+    <VALUE Index="7" Lang="Common">การบริโภคกระสุน</VALUE>
+  </WORD>
+  <WORD Id="SKILL_ETC_MASTER" Ver="1">
+    <VALUE Index="0" Lang="Common">ความชำนาญสูงสุด</VALUE>
+  </WORD>
+  <WORD Id="SKILL_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ความสามารถ</VALUE>
+  </WORD>
+  <WORD Id="SKILL_NEXTLEVEL" Ver="1">
+    <VALUE Index="0" Lang="Common">ขั้นต่อไป คือขั้นที</VALUE>
+  </WORD>
+  <WORD Id="SKILL_SLOT" Ver="1">
+    <VALUE Index="0" Lang="Common">สกิลลำดับที่</VALUE>
+    <VALUE Index="1" Lang="Common">แบบตั้งรับ</VALUE>
+    <VALUE Index="2" Lang="Common">ต้องการแต้มสกิล</VALUE>
+    <VALUE Index="3" Lang="Common">ขั้นที่</VALUE>
+    <VALUE Index="4" Lang="Common">ขั้นสุดยอด</VALUE>
+  </WORD>
+  <WORD Id="SKILL_SPEC_TYPE" Ver="1">
+    <VALUE Index="0" Lang="Common">คุณสมบัติ</VALUE>
+  </WORD>
+  <WORD Id="SKILL_STATE_BLOW" Ver="1">
+    <VALUE Index="0" Lang="Common">ความเป็นไปได้ที่จะเกิดขึ้น</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_INFO" Ver="1">
+    <VALUE Index="0" Lang="Common">F1</VALUE>
+    <VALUE Index="1" Lang="Common">F2</VALUE>
+    <VALUE Index="2" Lang="Common">F3</VALUE>
+    <VALUE Index="3" Lang="Common">F4</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_ARCHER" Ver="1">
+    <VALUE Index="0" Lang="Common">ยิงถี่ๆ</VALUE>
+    <VALUE Index="1" Lang="Common">ธนูพลัง</VALUE>
+    <VALUE Index="2" Lang="Common">เวทย์</VALUE>
+    <VALUE Index="3" Lang="Common">อื่นๆ</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_ARMS" Ver="1">
+    <VALUE Index="0" Lang="Common">แทง</VALUE>
+    <VALUE Index="1" Lang="Common">เวทย์</VALUE>
+    <VALUE Index="2" Lang="Common">ฟัน</VALUE>
+    <VALUE Index="3" Lang="Common">อื่นๆ</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_ASSASSIN" Ver="1">
+    <VALUE Index="0" Lang="Common">Eliminator</VALUE>
+    <VALUE Index="1" Lang="Common">Infiltrator</VALUE>
+    <VALUE Index="2" Lang="Common">Rogue</VALUE>
+    <VALUE Index="3" Lang="Common">พื้นฐาน</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_EXTREME_M" Ver="1">
+    <VALUE Index="0" Lang="Common">หมัด</VALUE>
+    <VALUE Index="1" Lang="Common">ดาบ</VALUE>
+    <VALUE Index="2" Lang="Common">ธนู</VALUE>
+    <VALUE Index="3" Lang="Common">เวทย์</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_EXTREME_W" Ver="1">
+    <VALUE Index="0" Lang="Common">หมัด</VALUE>
+    <VALUE Index="1" Lang="Common">ดาบ</VALUE>
+    <VALUE Index="2" Lang="Common">ธนู</VALUE>
+    <VALUE Index="3" Lang="Common">เวทย์</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_FIGHTER" Ver="1">
+    <VALUE Index="0" Lang="Common">ต่อย</VALUE>
+    <VALUE Index="1" Lang="Common">เตะ</VALUE>
+    <VALUE Index="2" Lang="Common">เวทย์</VALUE>
+    <VALUE Index="3" Lang="Common">อื่นๆ</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_SCIENTIST" Ver="1">
+    <VALUE Index="0" Lang="Common">เคมี</VALUE>
+    <VALUE Index="1" Lang="Common">ชีวะ</VALUE>
+    <VALUE Index="2" Lang="Common">ฟิสิกส์</VALUE>
+    <VALUE Index="3" Lang="Common">พื้นฐาน</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_SPIRIT" Ver="1">
+    <VALUE Index="0" Lang="Common">ทวน</VALUE>
+    <VALUE Index="1" Lang="Common">โจมตี</VALUE>
+    <VALUE Index="2" Lang="Common">ช่วยเหลือ</VALUE>
+    <VALUE Index="3" Lang="Common">อื่นๆ</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TAB_TITLE_TRICKER" Ver="1">
+    <VALUE Index="0" Lang="Common">Trick</VALUE>
+    <VALUE Index="1" Lang="Common">Taming</VALUE>
+    <VALUE Index="2" Lang="Common">Illusion</VALUE>
+    <VALUE Index="3" Lang="Common">Basic</VALUE>
+  </WORD>
+  <WORD Id="SKILL_TEXTURE" Ver="1">
+    <VALUE Index="0" Lang="Common">none</VALUE>
+    <VALUE Index="1" Lang="Common">skill_Archer.dds</VALUE>
+    <VALUE Index="2" Lang="Common">skill_Fighter.dds</VALUE>
+    <VALUE Index="3" Lang="Common">skill_Knight.dds</VALUE>
+    <VALUE Index="4" Lang="Common">skill_Magic.dds</VALUE>
+  </WORD>
+  <WORD Id="SKILL_WINDOW_REST_POINT_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">แต้มสกิลคงเหลือ</VALUE>
+  </WORD>
+  <WORD Id="STORAGE_CARD_NUMBER" Ver="1">
+    <VALUE Index="0" Lang="Common">หมายเลข 2</VALUE>
+    <VALUE Index="1" Lang="Common">หมายเลข 3</VALUE>
+    <VALUE Index="2" Lang="Common">หมายเลข 4</VALUE>
+  </WORD>
+  <WORD Id="STORAGE_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ล็อกเกอร์</VALUE>
+  </WORD>
+  <WORD Id="STORAGE_TIMELEFT_ONELINE" Ver="1">
+    <VALUE Index="0" Lang="Common">%d ปี %d เดือน %d วัน %d ชั่วโมง %d นาที เท่านั้น</VALUE>
+  </WORD>
+  <WORD Id="STORAGE_USABLE" Ver="1">
+    <VALUE Index="0" Lang="Common">กำลังใช้อยู่</VALUE>
+    <VALUE Index="1" Lang="Common">ไม่สามารถใช้ได้</VALUE>
+  </WORD>
+  <WORD Id="SUBMASTER_OPTION" Ver="1">
+    <VALUE Index="0" Lang="Common">มีสิทธิ์ในการ</VALUE>
+    <VALUE Index="1" Lang="Common">รับสมาชิก</VALUE>
+    <VALUE Index="2" Lang="Common">ไล่สมาชิกออก</VALUE>
+    <VALUE Index="3" Lang="Common">แก้ไขประกาศ</VALUE>
+    <VALUE Index="4" Lang="Common">เปลี่ยนรูปคลับ</VALUE>
+    <VALUE Index="5" Lang="Common">เสียบแผ่น</VALUE>
+    <VALUE Index="6" Lang="Common">ให้เล่น CDM</VALUE>
+  </WORD>
+  <WORD Id="SYSTEM_MESSAGE_FADE" Ver="1">
+    <VALUE Index="0" Lang="Common">9.0</VALUE>
+    <VALUE Index="1" Lang="Common">3.0</VALUE>
+    <VALUE Index="2" Lang="Common">120.0</VALUE>
+  </WORD>
+  <WORD Id="TAXI_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">เขตพื้นที่</VALUE>
+    <VALUE Index="1" Lang="Common">ป้ายจอดรถ Taxi</VALUE>
+  </WORD>
+  <WORD Id="TAXI_WINDOW_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">รถ Taxi</VALUE>
+  </WORD>
+  <WORD Id="TIP_FILE" Ver="1">
+    <VALUE Index="0" Lang="Common">tip.txt</VALUE>
+  </WORD>
+  <WORD Id="TRADE_LOCK_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ล็อค</VALUE>
+  </WORD>
+  <WORD Id="TRADE_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">การแลกเปลี่ยน</VALUE>
+  </WORD>
+  <WORD Id="TRADE_OKCANCEL_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ยอมรับ</VALUE>
+    <VALUE Index="1" Lang="Common">ปฏิเสธ</VALUE>
+  </WORD>
+  <WORD Id="TRADEINVENTORY_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">เครื่องมือของอุปกรณ์</VALUE>
+  </WORD>
+  <WORD Id="TYRANNY_JV_MULTIGATE_KEY" Ver="1">
+    <VALUE Index="0" Lang="Common">LOW SG</VALUE>
+    <VALUE Index="1" Lang="Common">LOW MP</VALUE>
+    <VALUE Index="2" Lang="Common">GENERATOR</VALUE>
+  </WORD>
+  <WORD Id="TYRANNY_TOWER_TEXT" Ver="1">
+    <VALUE Index="0" Lang="Common">พลังความร้อน</VALUE>
+    <VALUE Index="1" Lang="Common">พลังไฟฟ้า</VALUE>
+    <VALUE Index="2" Lang="Common">พลังนิวเคลียร์</VALUE>
+  </WORD>
+  <WORD Id="UNLIMITED" Ver="1">
+    <VALUE Index="0" Lang="Common">ไม่จำกัด</VALUE>
+  </WORD>
+  <WORD Id="USER_ACCOUNT_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">หน้าบัญชี</VALUE>
+    <VALUE Index="1" Lang="Common">ย้อนกลับ</VALUE>
+    <VALUE Index="2" Lang="Common">ตรวจสอบอุปกรณ์</VALUE>
+  </WORD>
+  <WORD Id="USER_LOGIN_DEVICE_CHECK_VERIFY_PAGE" Ver="1">
+    <VALUE Index="0" Lang="Common">ยืนยันการเข้าสู่ระบบ</VALUE>
+    <VALUE Index="1" Lang="Common">บัญชีผู้ใช้</VALUE>
+    <VALUE Index="2" Lang="Common">ป้อนรหัสผ่านที่ 2</VALUE>
+    <VALUE Index="3" Lang="Common">ป้อนรหัสผ่านที่ 2 ซ้ำ</VALUE>
+  </WORD>
+  <WORD Id="VEHICLE_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ยานพาหนะ</VALUE>
+  </WORD>
+  <WORD Id="VEHICLE_TEXT_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ชื่อ:</VALUE>
+    <VALUE Index="1" Lang="Common">รุ่น:</VALUE>
+    <VALUE Index="2" Lang="Common">แบตเตอรี่:</VALUE>
+    <VALUE Index="3" Lang="Common">ไม่มีประเภท</VALUE>
+    <VALUE Index="4" Lang="Common">ข้าม</VALUE>
+    <VALUE Index="5" Lang="Common">ข้าม</VALUE>
+    <VALUE Index="6" Lang="Common">ความเร็ว:</VALUE>
+    <VALUE Index="7" Lang="Common">มุมมองของยานพาหนะที่กำลังเคลื่อนที่</VALUE>
+    <VALUE Index="8" Lang="Common">เปิดใช้งานอุปกรณ์เสริมแล้ว</VALUE>
+    <VALUE Index="9" Lang="Common">ปิดการใช้งานอุปกรณ์เสริม</VALUE>
+  </WORD>
+  <WORD Id="VNGAINSYSTEM_3TIME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">3 ชั่วโมง</VALUE>
+  </WORD>
+  <WORD Id="VNGAINSYSTEM_5TIME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">5 ชั่วโมง</VALUE>
+  </WORD>
+  <WORD Id="VNGAINSYSTEM_EXP_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">EXP</VALUE>
+  </WORD>
+  <WORD Id="VNGAINSYSTEM_ITEMCNT_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">ใช้ไอเทม</VALUE>
+  </WORD>
+  <WORD Id="VNGAINSYSTEM_ITEMRESET_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">รีเซ็ตไอเทมทั้งหมด</VALUE>
+  </WORD>
+  <WORD Id="VNGAINSYSTEM_NAME_STATIC" Ver="1">
+    <VALUE Index="0" Lang="Common">บันทึกช่องเก็บของ</VALUE>
+  </WORD>
+  <WORD Id="WAITSERVER_CANCELBUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ยกเลิก</VALUE>
+  </WORD>
+  <WORD Id="WAITSERVER_OKBUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ตกลง</VALUE>
+  </WORD>
+  <WORD Id="WAITSERVER_TIMELEFT_UNIT" Ver="1">
+    <VALUE Index="0" Lang="Common">วินาที</VALUE>
+  </WORD>
+  <WORD Id="WEAR_ITEM" Ver="1">
+    <VALUE Index="0" Lang="Common">อุปกรณ์ปัจจุบัน</VALUE>
+  </WORD>
+  <WORD Id="WOE_GUILD_RANKING" Ver="1">
+    <VALUE Index="0" Lang="Common">Guild Ranking</VALUE>
+  </WORD>
+<WORD Ver="1" Id="ITEM_SHOP_TEXT_NEW">
+    <VALUE Index="0" Lang="Common">พ้อยออนไลน์</VALUE>
+    <VALUE Index="1" Lang="Common">พ้อยเติมเงิน</VALUE>
+    <VALUE Index="2" Lang="Common">ซื้อ</VALUE>
+    <VALUE Index="3" Lang="Common">ยืนยันการซื้อ</VALUE>
+    <VALUE Index="4" Lang="Common">สต็อก</VALUE>
+    <VALUE Index="5" Lang="Common">ประเภทสินค้า</VALUE>
+    <VALUE Index="6" Lang="Common">ข้อมูลพ้อย</VALUE>
+    <VALUE Index="7" Lang="Common">ตัวอย่าง</VALUE>
+    <VALUE Index="8" Lang="Common">ส่งของขวัญ</VALUE>
+    <VALUE Index="9" Lang="Common">ยกเลิก</VALUE>
+    <VALUE Index="10" Lang="Common">ร้านค้าไอเทม</VALUE>
+  </WORD>
+  <WORD Id="ITEMSHOP_CATEGORY" Ver="1">
+    <VALUE Index="0" Lang="Common">ทั้งหมด</VALUE>
+    <VALUE Index="1" Lang="Common">1.เพิ่มEXP</VALUE>
+    <VALUE Index="2" Lang="Common">2.บัตรต่างๆ</VALUE>
+    <VALUE Index="3" Lang="Common">3.ส่วนหัว</VALUE>
+    <VALUE Index="4" Lang="Common">4.กล่องต่างๆ</VALUE>
+    <VALUE Index="5" Lang="Common">5.ชุดแฟชั่น</VALUE>
+    <VALUE Index="6" Lang="Common">6.ประดับ(หลัก)</VALUE>
+    <VALUE Index="7" Lang="Common">7.ประดับ(ทับ)</VALUE>
+    <VALUE Index="8" Lang="Common">8.สัตว์เลี้ยง</VALUE>
+    <VALUE Index="9" Lang="Common">9.สกิวสัตว์เลี้ยง</VALUE>
+    <VALUE Index="10" Lang="Common">10.น้ำยาลบความจำ</VALUE>
+    <VALUE Index="11" Lang="Common">11.กาชาปอง</VALUE>
+    <VALUE Index="12" Lang="Common">12.อื่นๆ</VALUE>
+  </WORD>
+</TEXT>

@@ -1,0 +1,47 @@
+# Unreal Engine 5 Build & Cache Artifacts
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+Build/
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
+Plugins/*/Saved/
+
+# Packaged Builds & Large Archives (upload ZIPs via GitHub Releases)
+Builds/
+Packaged/
+Packaged_Shipping/
+Release/*.zip
+*.pak
+*.ucas
+*.utoc
+
+# Large UE5 Binary Assets (keep Content/RanData/*.tsv tracked)
+Content/**/*.uasset
+Content/**/*.umap
+Content/**/*.ubulk
+Content/**/*.uexp
+Content/RanAudio/
+Content/RanUI/*.png
+Content/RanUI/*.dds
+Content/RanUI/*.tga
+
+# Visual Studio / IDE / OS
+.vs/
+.vscode/
+.idea/
+*.sln
+*.vcxproj*
+*.suo
+*.user
+*.opensdf
+*.sdf
+*.VC.db
+*.pdb
+*.exe
+*.dll
+*.lib
+*.obj
+Thumbs.db
+.DS_Store

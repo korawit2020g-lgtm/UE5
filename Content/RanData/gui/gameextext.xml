@@ -1,0 +1,2333 @@
+<TEXT>
+  <SENTENSE Id="CHAR_DEL_CLUB_FAILED" Ver="1">
+    <VALUE Lang="Common">การลบตัวละครไม่สำเร็จ</VALUE>
+    <VALUE Lang="Common">กรุณายกเลิกคลับก่อน แล้วค่อยลองใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHAR_DEL_FAILED" Ver="1">
+    <VALUE Lang="Common">การลบตัวละครไม่สำเร็จ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHAR_DEL_SUCCEED" Ver="1">
+    <VALUE Lang="Common">การลบตัวละครสำเร็จแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHAR_DELETE_ON" Ver="1">
+    <VALUE Lang="Common">กำลังลบตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTER_BADNAME" Ver="1">
+    <VALUE Lang="Common">ชื่อตัวละครมีคำไม่เหมาะสม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTER_BADSCALE" Ver="1">
+    <VALUE Lang="Common">ขนาดตัวอักษรไม่ถูกต้อง!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTER_NOT_ENOUGH_CHARREMAIN" Ver="1">
+    <VALUE Lang="Common">บัตรสร้างตัวละครไม่เพียงพอ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTER_THIS_SERVER_SLOT_FULL" Ver="1">
+    <VALUE Lang="Common">เซิร์ฟเวอร์ไม่สามารถสร้างตัวละครได้อีก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_10" Ver="1">
+    <VALUE Lang="Common">ตัวละครกำลังอยู่ในขั้นตอนการเชื่อมต่อ</VALUE>
+    <VALUE Lang="Common">กรุณาลองเชื่อมต่อใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_11" Ver="1">
+    <VALUE Lang="Common">เซิร์ฟเวอร์ไม่สามารถสร้างตัวละครได้</VALUE>
+    <VALUE Lang="Common">กรุณาลองเชื่อมต่อใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_12" Ver="1">
+    <VALUE Lang="Common">ค่าความดีของคุณติดลบ จึงไม่สามารถเข้า Channel นี้ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_13" Ver="1">
+    <VALUE Lang="Common">คุณต้องการที่จะกลับไปยังหน้าเลือกตัวละครใช่ไหม?</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_2" Ver="1">
+    <VALUE Lang="Common">อินเตอร์เน็ตถูกตัดการเชื่อมต่อ</VALUE>
+    <VALUE Lang="Common">คุณต้องการเชื่อมต่ออีกครั้งหรือไม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_3" Ver="1">
+    <VALUE Lang="Common">คุณต้องการออกจากเกมหรือไม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_4" Ver="1">
+    <VALUE Lang="Common">คุณต้องการสร้างตัวละครใหม่หรือเปล่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_6" Ver="1">
+    <VALUE Lang="Common">ต้องการออกไปยังเมนูเลือกเซิร์ฟเวอร์หรือไม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_8" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_9" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถลบตัวละครได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_CAUTION_DELETE" Ver="1">
+    <VALUE Lang="Common">ในกรณีที่ต้องการลบ %s</VALUE>
+    <VALUE Lang="Common">กรุณาใส่รหัสผ่านขั้นที่ 2</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_CAUTION_DELETE_DAUM" Ver="1">
+    <VALUE Lang="Common">ต้องการลบแน่ใช่ไหม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_DAUM_GAME_JOIN_FAIL" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถเข้าถึงข้อมูลตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_GAME_JOIN" Ver="1">
+    <VALUE Lang="Common">กำลังประมวลข้อมูล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHARACTERSTAGE_NOT_SELECTED" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกตัวละครที่ต้องการจะลบ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHINA_GAIN_1HOUR" Ver="1">
+    <VALUE Lang="Common">ผ่านไป 1 ชั่วโมง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHINA_LOGIN_GAINTIME_ERROR" Ver="1">
+    <VALUE Lang="Common">สามารถเข้าสู่ระบบได้เมื่อเวลาออฟไลน์ของเกมสะสมเกิน 5 ชั่วโมง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CHINA_OUTER_UP_TITLE" Ver="1">
+    <VALUE Lang="Common">ประกาศ  ต่อต้าน Server เถื่อน อย่าหลงกลหลงเชื่อบุคคลอื่นเพราะอาจจะถูกหลอกลวงได้ง่าย อย่าหมกมุ่นในเกมส์จนทำลายสุขภาพจะต้องรู้จักแบ่งเวลาในการเล่นเกมส์และการใช้ชีวิตประจำวันให้ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATE_CHARACTER_NAME_ERROR" Ver="1">
+    <VALUE Lang="Common">ชื่อบัญชีไม่สามารถมี</VALUE>
+    <VALUE Lang="Common">ตัวอักษรพิเศษ หรือช่องว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATE_CHARACTER_NAME_ERROR_EMPTY" Ver="1">
+    <VALUE Lang="Common">กรุณาตั้งชื่อตัวละคร !.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_1" Ver="1">
+    <VALUE Lang="Common">อินเตอร์เน็ตถูกตัดการเชื่อมต่อ</VALUE>
+    <VALUE Lang="Common">คุณต้องการเชื่อมต่ออีกครั้งหรือไม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_10" Ver="1">
+    <VALUE Lang="Common">มีภาษาเวียดนามผิดในชื่อตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_2" Ver="1">
+    <VALUE Lang="Common">กรุณาตั้งชื่อตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_3" Ver="1">
+    <VALUE Lang="Common">คุณต้องการออกจากเกมหรือไม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_4" Ver="1">
+    <VALUE Lang="Common">สร้างตัวละครสำเร็จ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_5" Ver="1">
+    <VALUE Lang="Common">ชื่อนี้ถูกใช้แล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_6" Ver="1">
+    <VALUE Lang="Common">ชื่อยาวเกินกำหนด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_7" Ver="1">
+    <VALUE Lang="Common">การสร้างตัวละครไม่สำเร็จ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_8" Ver="1">
+    <VALUE Lang="Common">ชื่อตัวละครห้ามมีสัญลักษณ์พิเศษ หรือช่องว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="CREATESTAGE_9" Ver="1">
+    <VALUE Lang="Common">ผิดหลักภาษาไทย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="DAUM_LOGIN_WAIT" Ver="1">
+    <VALUE Lang="Common">เซิร์ฟเวอร์กำลังอยู่ในระหว่างขั้นตอนการเชื่อมต่อ</VALUE>
+    <VALUE Lang="Common">กรุณารอสักครู่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="DAUM_LOGIN_WAIT_SERVERFULL" Ver="1">
+    <VALUE Lang="Common">ไม่มีการตอบรับจากเซิร์ฟเวอร์</VALUE>
+    <VALUE Lang="Common">คุณต้องการเชื่อมต่ออีกครั้งไหม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EM_LOGIN_FB_SUB_BETAKEY" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถยืนยันได้ เนื่องจากรหัสที่ใส่ไม่สามารถใช้ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EM_LOGIN_FB_SUB_IMPOSSIBLEIP" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถเชื่อมต่อ IP ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EM_LOGIN_FB_SUB_UUIDGET_FAIL" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถโหลด UUID ได้โดยการเข้าสู่ระบบล้มเหลว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_ALREADY_DISABLED" Ver="1">
+    <VALUE Lang="Common">การตรวจสอบอุปกรณ์เข้าสู่ระบบถูกปิดใช้งานแล้ว!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_ALREADY_ENABLED" Ver="1">
+    <VALUE Lang="Common">เปิดใช้งานการตรวจสอบอุปกรณ์เข้าสู่ระบบแล้ว!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_ERROR_SERVER" Ver="1">
+    <VALUE Lang="Common">การตรวจสอบอุปกรณ์เข้าสู่ระบบตั้งค่าข้อผิดพลาดที่ไม่รู้จัก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_GOOD_DONE" Ver="1">
+    <VALUE Lang="Common">ตรวจสอบอุปกรณ์ล็อกอินเรียบร้อยแล้ว!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_GOOD_ERROR" Ver="1">
+    <VALUE Lang="Common">ข้อผิดพลาดที่ไม่รู้จัก! หน้าบัญชีผู้ใช้จะออก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_GOOD_NOT_FOUND" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านที่สองไม่ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_GOOD_WAIT" Ver="1">
+    <VALUE Lang="Common">กำลังตรวจสอบความคืบหน้า! กรุณารอสักครู่!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_PASS_EMPTY" Ver="1">
+    <VALUE Lang="Common">รอบสองว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_PASS_SIZE" Ver="1">
+    <VALUE Lang="Common">ความยาวในการส่งครั้งที่ 2 จะต้องอยู่ระหว่าง %u ~ %u เท่านั้น!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_ACCOUNT_PAGE_LOGIN_DEVICE_CHECK_SET_FB_PASS_STRING" Ver="1">
+    <VALUE Lang="Common">ครั้งที่ 2 จะไม่สามารถใส่ช่องว่างและอักขระพิเศษได้!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_CAPTCHA_EMPTY" Ver="1">
+    <VALUE Lang="Common">แคปต์ชาว่างเปล่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_CAPTCHA_MISMATCH" Ver="1">
+    <VALUE Lang="Common">แคปต์ชาไม่ตรงกัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_CAPTCHA_SIZE" Ver="1">
+    <VALUE Lang="Common">ความยาวของ Captcha ต้องไม่เกิน %u เท่านั้น!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_INVALID_ACCOUNT" Ver="1">
+    <VALUE Lang="Common">บัญชีไม่ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_INVALID_PASS" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านที่สองไม่สามารถมีช่องว่างและอักขระพิเศษได้!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_INVALID_USERID" Ver="1">
+    <VALUE Lang="Common">บัญชีผู้ใช้ไม่สามารถมีช่องว่างและอักขระพิเศษได้!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_LEN_PASS" Ver="1">
+    <VALUE Lang="Common">ความยาวรหัสผ่านที่สองต้องอยู่ระหว่าง %u ~ %u เท่านั้น!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_LEN_PCID" Ver="1">
+    <VALUE Lang="Common">ข้อมูลอุปกรณ์มีข้อผิดพลาด!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_LEN_USERID" Ver="1">
+    <VALUE Lang="Common">ความยาวบัญชีผู้ใช้จะต้องอยู่ระหว่าง %u ~ %u เท่านั้น!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_NOT_INIT" Ver="1">
+    <VALUE Lang="Common">การร้องขอไม่ได้รับอนุญาต!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_ON_WAIT" Ver="1">
+    <VALUE Lang="Common">คำขอยังอยู่ระหว่างดำเนินการ!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_PASS1_EMPTY" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านที่สองว่างเปล่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_PASS12_MISMATCH" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านที่สองไม่ตรงกัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_PASS2_EMPTY" Ver="1">
+    <VALUE Lang="Common">ทำซ้ำรหัสผ่านที่สอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_ERROR_SERVER" Ver="1">
+    <VALUE Lang="Common">ยืนยันการเข้าสู่ระบบข้อผิดพลาดที่ไม่รู้จัก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_GOOD_ERROR" Ver="1">
+    <VALUE Lang="Common">ข้อผิดพลาดในการตรวจสอบ! ลองอีกครั้งในภายหลัง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_GOOD_INCORRECT_PASS" Ver="1">
+    <VALUE Lang="Common">การตรวจสอบล้มเหลว การผ่านครั้งที่ 2 ไม่ถูกต้อง!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_GOOD_SUCCESS" Ver="1">
+    <VALUE Lang="Common">การตรวจสอบสำเร็จ!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="EMUSER_LOGIN_DEVICE_CHECK_VERIFY_REQUEST_ACTION_FB_GOOD_WAITING" Ver="1">
+    <VALUE Lang="Common">กำลังตรวจสอบความคืบหน้า! กรุณารอสักครู่!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_ALREADYOFFLINE" Ver="1">
+    <VALUE Lang="Common">การเข้าสู่ระบบล้มเหลวเนื่องจากการเชื่อมต่อไม่เสถียร.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_FAILED" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถล็อกอินได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_FAILED_INVALID_VER" Ver="1">
+    <VALUE Lang="Common">มี Client เวอร์ชั่นใหม่แล้ว</VALUE>
+    <VALUE Lang="Common">กรุณาปิดเกมก่อนที่จะอัพเดทเวอร์ชั่นใหม่</VALUE>
+    <VALUE Lang="Common">กรุณาเริ่มเกมใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_FAILED_VER_FILE" Ver="1">
+    <VALUE Lang="Common">โปรแกรม Client เกิดความเสียหาย</VALUE>
+    <VALUE Lang="Common">กรุณาถอดถอดเกมออก แล้วติดตั้งเกมใหม่อีกครั้ง</VALUE>
+    <VALUE Lang="Common">กรุณาเริ่มเกมใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_PAGE_ID_ERROR" Ver="1">
+    <VALUE Lang="Common">ชื่อบัญชีไม่สามารถมี</VALUE>
+    <VALUE Lang="Common">อักขระพิเศษหรือช่องว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_PAGE_PW_ERROR" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านไม่สามารถมีตัวอีกษรพิเศษ หรือช่องว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_PAGE_RAND_NUMBER" Ver="1">
+    <VALUE Lang="Common">%dth รหัสความปลอดภัย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGIN_PAGE_RP_ERROR" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถใช้ช่องว่างหรือรหัส ASCII ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_1" Ver="1">
+    <VALUE Lang="Common">การเชื่อมต่อระหว่างเซิร์ฟเวอร์ถูกตัดขาด</VALUE>
+    <VALUE Lang="Common">คุณต้องการเชื่อมต่ออีกครั้งไหม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_10" Ver="1">
+    <VALUE Lang="Common">บัญชีของผู้เล่นกำลังเชื่อมต่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_100" Ver="1">
+    <VALUE Lang="Common">เข้าสู่ระบบจำกัด</VALUE>
+    <VALUE Lang="Common">3 ไคลเอนต์ต่อ PCID</VALUE>
+    <VALUE Lang="Common">กรุณาติดต่อหน้าเพจของเรา</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_101" Ver="1">
+    <VALUE Lang="Common">ที่อยู่ HWID/MAC ของคุณถูกบล็อค!</VALUE>
+    <VALUE Lang="Common">กรุณาติดต่อหน้าเพจของเรา</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_11" Ver="1">
+    <VALUE Lang="Common">ชื่อและรหัสผ่านไม่ถูกต้อง</VALUE>
+    <VALUE Lang="Common">กรุณายืนยันอีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_12" Ver="1">
+    <VALUE Lang="Common">IP ของคุณถูกบล๊อค</VALUE>
+    <VALUE Lang="Common">กรุณาติดต่อ GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_13" Ver="1">
+    <VALUE Lang="Common">2nd ID is overlap. Try to use new ID.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_18LESS_FAILED" Ver="1">
+    <VALUE Lang="Common">ท่านอายุไม่ถึง18 ปี ไม่สามารถ Log-in เข้าเกมได้</VALUE>
+    <VALUE Lang="Common">กรุณากดปุ่มตกลง เพื่อออกจากเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_18LESS_TIME_FAILED" Ver="1">
+    <VALUE Lang="Common">ท่านอายุไม่ถึง18 ปี ได้เล่นเกมครบ 3 ชั่วโมงแล้ว</VALUE>
+    <VALUE Lang="Common">กรุณากดปุ่มตกลง เพื่อออกจากเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_18MORE_FAILED" Ver="1">
+    <VALUE Lang="Common">ท่านอายุครบ18 ปีแล้ว แต่ยังไม่ได้ลงทะเบียนเพื่อเล่นเกมในแบบ 24 ชั่วโมง</VALUE>
+    <VALUE Lang="Common">กรุณากดปุ่มตกลงเพื่อออกจากเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_2" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกเซิฟร์ฟเวอร์ที่ต้องการเชื่อมต่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_3" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกเซิฟร์ฟเวอร์ที่ต้องการเชื่อมต่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_30" Ver="1">
+    <VALUE Lang="Common">ต้องใช้เวลาในการเข้าสู่ระบบ โปรดลองใหม่อีกครั้งในภายหลัง.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_31" Ver="1">
+    <VALUE Lang="Common">จำนวนผู้เล่นในเซิร์ฟเวอร์เกินขีดจำกัดแล้ว โปรดลองใหม่อีกครั้งในภายหลัง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_32" Ver="1">
+    <VALUE Lang="Common">การเข้าสู่ระบบล้มเหลว! โมดูลเกมไม่สามารถเริ่มต้นได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_33" Ver="1">
+    <VALUE Lang="Common">การเข้าสู่ระบบล้มเหลว! ไฟล์ปฏิบัติการเกมไม่ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_4" Ver="1">
+    <VALUE Lang="Common">ชื่อบัญชีของผู้ใช้ ไม่สามารถมี</VALUE>
+    <VALUE Lang="Common">ตัวอักษรพิเศษ หรือช่องว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_5" Ver="1">
+    <VALUE Lang="Common">กรุณากรอกชื่อและรหัสผ่าน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_6" Ver="1">
+    <VALUE Lang="Common">กำลังตรวจสอบข้อมูล</VALUE>
+    <VALUE Lang="Common">โปรดรอสักครู่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_8" Ver="1">
+    <VALUE Lang="Common">ระบบเกิดความผิดพลาดเนื่องจากการล็อกอินที่ไม่สำเร็จ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_9" Ver="1">
+    <VALUE Lang="Common">เกิดความผิดพลาดกับช่วงเวลาที่อนุญาตให้เล่นเกมของคุณ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_ADULT_FAILED" Ver="1">
+    <VALUE Lang="Common">ผู้ใหญ่ไม่สามารถล็อกอินได้</VALUE>
+    <VALUE Lang="Common">กรุณากดปุ่มยืนยัน ก่อนจะยกเลิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_BLOCK" Ver="1">
+    <VALUE Lang="Common">บัญชีของคุณถูกบล๊อค</VALUE>
+    <VALUE Lang="Common">กรุณาติดต่อ GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_EXPIRED_USER" Ver="1">
+    <VALUE Lang="Common">หมดเวลาสำหรับการยืนยันการล็อกอิน กรุณากดปุ่มยืนยัน เพื่อออกจากเกม</VALUE>
+    <VALUE Lang="Common">กรุณาลองใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_FULL" Ver="1">
+    <VALUE Lang="Common">จำนวนผู้เล่นในเซิร์ฟเวอร์เกินขีดจำกัดแล้ว</VALUE>
+    <VALUE Lang="Common">กรุณาลองเข้าใหม่ภายหลัง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_INVALID_LOGIN" Ver="1">
+    <VALUE Lang="Common">การล็อกอินผิดปกติ กรุณากดปุ่มยืนยัน เพื่อออกจากเกม</VALUE>
+    <VALUE Lang="Common">กรุณาลองใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_NOGID" Ver="1">
+    <VALUE Lang="Common">การล็อกอินผิดปกติ กรุณากดปุ่มยืนยัน เพื่อออกจากเกม</VALUE>
+    <VALUE Lang="Common">กรุณาลองใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_NOUID" Ver="1">
+    <VALUE Lang="Common">หมดเวลาสำหรับการยืนยันการล็อกอิน กรุณากดปุ่มยืนยัน เพื่อออกจากเกม</VALUE>
+    <VALUE Lang="Common">กรุณาลองใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_RANDOM_PASS_FAILED" Ver="1">
+    <VALUE Lang="Common">Password ไม่ถูกต้อง (หรือ ไม่ได้ใส่ Password)</VALUE>
+    <VALUE Lang="Common">กรุณาใส่ Password ให้ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_SSN_FAILED" Ver="1">
+    <VALUE Lang="Common">บัตรประชาชนของตัวละครไม่เข้ากัน</VALUE>
+    <VALUE Lang="Common">กรุณากดปุ่มยืนยัน ก่อนจะยกเลิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LOGINSTAGE_UNKNOWN_FAILED" Ver="1">
+    <VALUE Lang="Common">ไม่พบบัญชีของคุณ</VALUE>
+    <VALUE Lang="Common">โปรดอ่านคำแนะนำใน FAQ จากเวบของเรา</VALUE>
+    <VALUE Lang="Common">กรุณาติดต่อ GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC0" Ver="1">
+    <VALUE Lang="Common">สายอาชีพของตัวละครที่เลือกไว้ กำลังจะเผยพลังที่แท้จริงออกมา และเริ่มการปลุกเร้า สมาชิกทุกคนย่อมมีพลังอันแรงกล้าที่จะชำระล้างโลกอันมืดมัว</VALUE>
+    <VALUE Lang="Common">โดยการผสมผสานความเป็นไปได้ทุกอย่างแห่งศิลปการต่อสู้กับเวทย์มนต์เข้าด้วยกัน  สมาชิกทุกคนคือผู้มีอำนาจที่สุด ผู้ซึ่งบรรลุจุดสูงสุดในทุกแห่งหน จริงๆ แล้ว พวกเขามีจุดมุงหมายที่จะนำพา วัฒนธรรมส่วนตัวสู่ความสมบูรณ์ และรวมถึงการสืบสวนในอีกมิติของโลกที่ไม่มีใครู้จัก เป็นไปได้ที่จะใช้อาวุธทุกชนิดที่มีอยู่เพื่อรุกล้ำ</VALUE>
+    <VALUE Lang="Common">แบ่งความชำนาญออกเป็นความรู้ในสายมัดมวยที่ถนัดในระยะประชิด วิชาดาบอันงดงาม นักธนูที่โจมตีระยะไกล และพลังเวทย์จากอาวุธที่รุนแรง อย่างที่รู้ว่าสายนี้สามารถใช้อาวุธที่ชื่นชอบได้ 2 อย่าง อย่างนี้ และอีกอย่าง เพื่อก้าวสู่อีกระดับของนักสู้ที่แข็งแกร่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC1" Ver="1">
+    <VALUE Lang="Common">...</VALUE>
+    <VALUE Lang="Common">สายอาชีพที่ส่งผ่านทั้งพลังของร่างกายและวิญญาณของเขาผ่านดาบ</VALUE>
+    <VALUE Lang="Common">เริ่มเรียนรู้จากการฝึกวิธีป้องกันตัวเองก่อน และค่อยเรียนรู้ในแบบพิธีรีตอง</VALUE>
+    <VALUE Lang="Common">จริงๆแล้ว คติของอาชีพนี้มีอยู่ว่า จงอย่าแสดงความสามารถโดยปราศจากดาบ ผู้ซึ่งแข็งแรงในการโจมตีระยะประชิด โดยพวกเขาต้องใช้พลังกาย และแรงโจมตีที่สู่มาก การเรียนรู้แบ่งออกเป็น 2 ด้าน คือการใช้ดาบ และความมีศิลธรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC2" Ver="1">
+    <VALUE Lang="Common">...</VALUE>
+    <VALUE Lang="Common">อาชีพที่ควบคุมจิตใจ และรวมรวมสมาธิเพื่อผลการยิงที่แม่นยำ</VALUE>
+    <VALUE Lang="Common">ชื่อเรียกนี้มาจากธนูของชาวตะวันตก แต่สามารถใช้ได้หมด ถ้าอาวุธตรงมีรูปร่างโค้งเหมือนคันธนู และใช้การเล็งเป็นสำคัญ</VALUE>
+    <VALUE Lang="Common">นอกจากนี้ คนทั่วไปมักจะสนใจในเรื่องของ ปืนและหอก นอกจากธนู</VALUE>
+    <VALUE Lang="Common">หากจะเทียบกับดาบแล้ว อาชีพนี้มีดีตรงที่ โจมตีจากระยะไกลได้ แม้ร่างกายจะอ่อนแอ</VALUE>
+    <VALUE Lang="Common">แต่พลังของธนูนั้นแรงไม่ใช่ย่อย สายธนูยังแบ่งเป็นโจมตีไกล และใกล้อีกด้วย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC3" Ver="1">
+    <VALUE Lang="Common">...</VALUE>
+    <VALUE Lang="Common">สายอาชีพที่ใช้ทดสอบความสามารถและความอดทนของร่างกาย</VALUE>
+    <VALUE Lang="Common">ฝึกฝนอย่างสม่ำเสมอ เพื่อสร้างความแข่งแกร่งให้กล้ามเนื้อ</VALUE>
+    <VALUE Lang="Common">แต่จริงๆ แล้ว การฝึกจิตใจก็ทำไปพร้อมกัน ส่งผลให้ภายนอกดูเยือกเย็น พวกเขารับผิดชอบ ในเรื่องเหตุการณ์ที่เกิดขึ้นในสถาบันหลายๆ อย่าง แม้การเรียนจะไม่ค่อยเอาไหน แต่การใช้มือเท้าและกาย ไม่เป็นรอง หากฝึกขั้นสู่แล้ว สามารถจะต่อสู้กับนักเวทย์ด้วยมือเปล่าได้เลย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC4" Ver="1">
+    <VALUE Lang="Common">...</VALUE>
+    <VALUE Lang="Common">สายอาชีพที่ใช้พลังของเวทมนต์</VALUE>
+    <VALUE Lang="Common">ไม่มีความสัมพันธ์ด้านกีฬาของนักเรียนพวกนี้ นอกจากนี้ยังค่อยขัดจังหวะพวกชมรมนักกีฬาของโรงเรียนอื่น ระหว่างการแข่งขันด้วย จริงๆ แล้ว หากมุ่งไปยังการทดสอบทางจิตใจ</VALUE>
+    <VALUE Lang="Common">วิญญาณหรือสิ่งของนั้นล้วนเกินจริง ไม่มีชั้นเรียนไหนที่อยากเข้าใกล้วิชานี้ เพราะบรรยา-</VALUE>
+    <VALUE Lang="Common">กาศที่วังเวง จากความเข้าในเรื่องของการเกิด การเสกมนต์วิเศษ เพื่อช่วยปกป้องเพื่อนพ้อง</VALUE>
+    <VALUE Lang="Common">สู่พลังเวทย์อันแข็งแกร่ง เพื่อโจมดี และช่วยเหลือ แถมยังใช้คฑาเป็นอาวุธ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC5" Ver="1">
+    <VALUE Lang="Common">ลักษณะพิเศษของกลุ่มนี้ก็คือ การคร่ำเคร่งอยู่กับการสมาคมวิทยาศาสตร์ พวกเขามีความสามารถในการประกอบปืนกล</VALUE>
+    <VALUE Lang="Common">ความสามารถในการใช้อาวุธปื่น ถูกแบ่งเป็น 3 อย่างคือ เคมี ชีวะ และกายภาพ</VALUE>
+    <VALUE Lang="Common">ในส่วนของเคมี สามารถลดความสามารถของผู้อื่น</VALUE>
+    <VALUE Lang="Common">ในส่วนของชีวะ สามารถยับยั้งการโจมตีของผู้อื่น หรือช่วยแก้สถานะผิดปกติได้</VALUE>
+    <VALUE Lang="Common">ในส่วนของกายภาพ สามารถเสกสมุนมาช่วยร่วมโจมตีได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC6" Ver="1">
+    <VALUE Lang="Common">ตัวแทนลับที่เลือดเย็น ผู้ซึ่งต้องหลบอยู่ภายใต้เงามืดเพื่อทำภารกิจให้สำเร็จ คือผู้เชี่ยวชาญในอาวุธอันหลากหลาย แต่ที่ถนัดที่สุดก็คืออาวุธทั้ง 3 อาชีพนินจากแบ่งออกเป็น 3 สายคือ นักฆ่า นำจำแลง และจอมโกง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_DEC7" Ver="1">
+    <VALUE Lang="Common">อาชีพนักมายากล เกิดขึ้นจากกลุ่มนักเรียนที่ฝึกฝนความแข็งแกร่งสำหรับการรบ ขึ้นมาจากความสามารถในการเล่นกล ไมว่าจะเป็นความไวของมือต่อหน้าผู้ชม กลเม็ดที่นักเรียนอันชาญฉลาดซ่อนเร้นต่อคู่ต่อสู้ อาวุธหลักของนักมายากลได้แก่กล่อง แส้ และไม้คทา รูปแบบการต่อสู้ขึ้นอยู่กับชนิดของอาวุธ ซึ่งเรียบหรูทีเดียว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_CLASS_ERROR" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกอาชีพตัวละครของคุณ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_SCHOOL_DEC0" Ver="1">
+    <VALUE Lang="Common">ตำแหน่ง: ตั้งอยู่ทางทิศตะวันตก</VALUE>
+    <VALUE Lang="Common">สถาบันการศึกษาพิเศษแห่งแรก ที่ก่อตั้งโดยมูลนิธิของนักบุญ</VALUE>
+    <VALUE Lang="Common">มีข่าวลือว่ามีห้องทดลองอยู่ที่ไหนซักแห่ง ที่ค้นคว้าเกี่ยวกับดินแดนอีกมิติหนึ่ง และมีการทดลองหลายอย่างที่เป็นความลับอยู่ในห้องใต้ดิน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_SCHOOL_DEC1" Ver="1">
+    <VALUE Lang="Common">ตำแหน่ง: ตั้งอยู่ทางทิศเหนือ</VALUE>
+    <VALUE Lang="Common">สถาบันการศึกษาพิเศษแห่งที่ 3 ที่ก่อตั้งโดยมูลนิธิของนักบุญ</VALUE>
+    <VALUE Lang="Common">สถาบันแห่งนี้ สร้างสนามพลังล้อมรอบทั้ง 4 ด้าน จากอีก 2 สถาบัน นักเรียนเกือบทั้งหมดของที่นี่ พื้นฐานมาจากตระกูลที่ร่ำรวย เป็นสถาบันที่มีชื่อเสียงในเรื่องของศิลปะ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_SCHOOL_DEC2" Ver="1">
+    <VALUE Lang="Common">ตำแหน่ง: ตั้งอยู่ทางทิศใต้</VALUE>
+    <VALUE Lang="Common">สถาบันการศึกษาพิเศษแห่งที่ 2 ที่ก่อตั้งโดยมูลนิธิของนักบุญ</VALUE>
+    <VALUE Lang="Common">สถาบันที่มีความชำนาญในด้านวิศวกรรม แต่ในด้านหลักสูตรพื้นฐานแล้ว ก็ไม่ต่างจากสถาบันอื่นๆ เลย เป็นสถาบันที่ควมคุมดูแลยากที่สุด ท่ามกลางของทั้ง 3 สถาบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_SCHOOL_ERROR" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกสถาบันตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_SEX_ERROR" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกเพศตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEW_CHAR_SELECT_STYLE_ERROR" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกหน้าตาและทรงผม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NEWCHAR_NAME_TOO_SHORT" Ver="1">
+    <VALUE Lang="Common">ชื่อตัวละครสั้นเกินไป!</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_AUTH_GAMEGUARD" Ver="1">
+    <VALUE Lang="Common">ไม่มีไฟล์ GameGuard หรือเสียหาย โปรดติดตั้งไฟล์ติดตั้ง GameGuard</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_CRYPTOAPI" Ver="1">
+    <VALUE Lang="Common">ไฟล์ระบบ Window อาจเสียหาย โปรดติดตั้ง Internet Explorer (IE) ใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_DEFAULT" Ver="1">
+    <VALUE Lang="Common">เกิดข้อผิดพลาดขณะใช้งาน GameGuard กรุณาส่งไฟล์ *.erl ทั้งหมดในโฟลเดอร์ GameGuard ไปที่ Game2@inca.co.kr ทางอีเมล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_EXECUTE" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถรัน GameGuard ได้ โปรดติดตั้งไฟล์ติดตั้ง GameGuard ใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_EXIST" Ver="1">
+    <VALUE Lang="Common">GameGuard กำลังทำงานอยู่ ลองรีบูตเครื่องก่อนแล้วรันเกมใหม่อีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_GAME_EXIST" Ver="1">
+    <VALUE Lang="Common">มีเหตุการณ์เกมกำลังทำงานหลายครั้ง หรือ GameGuard กำลังทำงานอยู่ โปรดปิดเกมแล้วลองอีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_ILLEGAL_PRG" Ver="1">
+    <VALUE Lang="Common">ตรวจพบโปรแกรมผิดกฎหมาย ปิดโปรแกรมที่ไม่จำเป็นทั้งหมดก่อนเริ่มเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_INIT" Ver="1">
+    <VALUE Lang="Common">ข้อผิดพลาดในการเริ่มต้น GameGuard ลองรีบูตและรันเกม หรือปิดโปรแกรมที่อาจทำให้เกิดการชนกัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_ERROR_NPSCAN" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถโหลดโมดูลสแกนไวรัสและเครื่องมือแฮ็ก อาจเป็นเพราะหน่วยความจำไม่เพียงพอหรือติดไวรัส</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_GAMEHACK_DETECT" Ver="1">
+    <VALUE Lang="Common">ตรวจพบการแฮ็กเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_GAMEHACK_DOUBT" Ver="1">
+    <VALUE Lang="Common">ไฟล์เกมหรือ GameGuard เสียหาย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_GAMEHACK_KILLED" Ver="1">
+    <VALUE Lang="Common">ตรวจพบ Gamehack</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_INIT_ERROR" Ver="1">
+    <VALUE Lang="Common">ข้อผิดพลาดในการเริ่มต้น GameGuard: %lu</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGAMEMON_SPEEDHACK" Ver="1">
+    <VALUE Lang="Common">ตรวจพบ Speedhack</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGMUP_ERROR_ABORT" Ver="1">
+    <VALUE Lang="Common">การอัปเดต GameGuard ถูกยกเลิก โปรดตรวจสอบสถานะเครือข่ายอินเทอร์เน็ตหรือการตั้งค่าไฟร์วอลล์ส่วนบุคคลเมื่อไม่สามารถเชื่อมต่อได้อย่างต่อเนื่อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGMUP_ERROR_AUTH" Ver="1">
+    <VALUE Lang="Common">การอัปเดต GameGuard ล้มเหลว โปรดหยุดโปรแกรมป้องกันไวรัสชั่วคราวและลองเล่นเกมใหม่ หรือตรวจสอบการตั้งค่าของโปรแกรมจัดการพีซี (ถ้ามี)</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="NPGMUP_ERROR_CONNECT" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์อัปเดต GameGuard ได้ โปรดลองอีกครั้งหลังจากนี้ หรือตรวจสอบการตั้งค่าไฟร์วอลล์ส่วนบุคคล (ถ้ามี)</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="REG_PAGE_CAPTCHA_ERROR" Ver="1">
+    <VALUE Lang="Common">รหัสแคปต์ชาไม่ถูกต้อง</VALUE>
+    <VALUE Lang="Common">นี่จะคำนึงถึงตัวพิมพ์เล็กและตัวพิมพ์ใหญ่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="REG_PAGE_ID_ERROR" Ver="1">
+    <VALUE Lang="Common">ชื่อผู้ใช้ไม่สามารถใช้งานได้</VALUE>
+    <VALUE Lang="Common">มีอักขระพิเศษหรือช่องว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="REG_PAGE_PASS_ERROR" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านจะต้องเท่ากับ</VALUE>
+    <VALUE Lang="Common">การป้อนรหัสผ่านครั้งที่ 2</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="REG_PAGE_PASS2_ERROR" Ver="1">
+    <VALUE Lang="Common">รหัสพินจะต้องเท่ากับ</VALUE>
+    <VALUE Lang="Common">การป้อนรหัสพินที่ 2</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="REG_PAGE_PW_ERROR" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านไม่สามารถใช้งานได้</VALUE>
+    <VALUE Lang="Common">มีอักขระพิเศษหรือช่องว่าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="REG_STAGE_0" Ver="1">
+    <VALUE Lang="Common">กรุณากรอกข้อมูลให้ครบถ้วน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECID_LENGTH_ERROR" Ver="1">
+    <VALUE Lang="Common">ความยาวรหัสผ่านที่ 2 อยู่ระหว่าง 6 ~ 14 เท่านั้น.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECPASS_CHECKPAGE_TEXT" Ver="1">
+    <VALUE Lang="Common">ป้อนข้อมูลการตั้งรหัสผ่านครั้งที่ 2</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECPASS_EMPTY_ERROR" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสผ่านขั้นที่2</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECPASS_EQUAL_ERROR" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถใช้รหัสผ่านเดียวกันกับ ID ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECPASS_FIRST_NUMBER" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถใช้ตัวเลขเป็น ID และรหัสผ่านคำแรกได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECPASS_LENGTH_ERROR" Ver="1">
+    <VALUE Lang="Common">ขนาดรหัสผ่านที่ 2 คือตัวอักษรต่ำสุด 8 และตัวอักษรสูงสุด 12</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECPASS_NOTEQUAL_ERROR" Ver="1">
+    <VALUE Lang="Common">รหัสผ่านที่ป้อนไม่ตรงกัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SECPASS_SETPAGE_TEXT" Ver="1">
+    <VALUE Lang="Common">ป้อนข้อมูลการตั้งรหัสผ่านครั้งที่ 2</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SELECT_AREA_STATIC" Ver="1">
+    <VALUE Lang="Common">พื้นที่การเชื่อมต่อทางเลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SERVER_INFO_RECV_FAILED" Ver="1">
+    <VALUE Lang="Common">การเชื่อมต่อไปยังเมนูของเซิร์ฟเวอร์ขัดข้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SERVERSTAGE_1" Ver="1">
+    <VALUE Lang="Common">กำลังโหลดข้อมูลจากเซิร์ฟเวอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SERVERSTAGE_2" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกเซิฟร์ฟเวอร์ที่ต้องการเชื่อมต่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SERVERSTAGE_3" Ver="1">
+    <VALUE Lang="Common">คุณต้องการจะออกจากเกมหรือไม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SERVERSTAGE_4" Ver="1">
+    <VALUE Lang="Common">การเชื่อมต่ออินเตอร์เนตขัดข้อง</VALUE>
+    <VALUE Lang="Common">คุณต้องการจะออกจากเกมหรือไม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="SERVERSTAGE_5" Ver="1">
+    <VALUE Lang="Common">การเชื่อมต่อไปที่เซิร์ฟเวอร์ขัดข้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="USER_LOGIN_DEVICE_CHECK_SET_QUESTION_DISABLE" Ver="1">
+    <VALUE Lang="Common">ปิดใช้งานการตรวจสอบอุปกรณ์เข้าสู่ระบบหรือไม่? หากต้องการดำเนินการต่อ โปรดป้อนรหัสผ่านที่สอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="USER_LOGIN_DEVICE_CHECK_SET_QUESTION_ENABLE" Ver="1">
+    <VALUE Lang="Common">เปิดใช้งานการตรวจสอบอุปกรณ์เข้าสู่ระบบหรือไม่? หากต้องการดำเนินการต่อ โปรดป้อนรหัสผ่านที่สอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="USER_LOGIN_DEVICE_CHECK_VERIFY_PAGE_DETAIL" Ver="1">
+    <VALUE Lang="Common">อุปกรณ์มีการเปลี่ยนแปลงจากการเข้าสู่ระบบครั้งล่าสุด โปรดป้อนรหัสผ่านที่สองเพื่อยืนยันการเข้าสู่ระบบ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="WAITSERVER_DEL_CHARACTER" Ver="1">
+    <VALUE Lang="Common">ตัวละครกำลังจะถูกลบ</VALUE>
+  </SENTENSE>
+  <WORD Id="NEW_CHAR_SELECT_CLASS_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">เอ็กตรีม</VALUE>
+    <VALUE Index="1" Lang="Common">หมัด</VALUE>
+    <VALUE Index="2" Lang="Common">ดาบ</VALUE>
+    <VALUE Index="3" Lang="Common">ธนู</VALUE>
+    <VALUE Index="4" Lang="Common">เวทย์</VALUE>
+    <VALUE Index="5" Lang="Common">นักวิทยาศาสตร์</VALUE>
+    <VALUE Index="6" Lang="Common">แอสซาซิน</VALUE>
+    <VALUE Index="7" Lang="Common">มายากล</VALUE>
+  </WORD>
+  <WORD Id="NEW_CHAR_SELECT_PREV_BUTTON" Ver="1">
+    <VALUE Index="0" Lang="Common">ย้อนกลับ</VALUE>
+    <VALUE Index="1" Lang="Common">ต่อไป</VALUE>
+  </WORD>
+  <WORD Id="NEW_CHAR_SELECT_SCHOOL_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">Sacred Gate</VALUE>
+    <VALUE Index="1" Lang="Common">Mystic Peak</VALUE>
+    <VALUE Index="2" Lang="Common">Phoenix</VALUE>
+  </WORD>
+  <WORD Id="NEW_CHAR_SELECT_SEX_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">ชาย</VALUE>
+    <VALUE Index="1" Lang="Common">หญิง</VALUE>
+  </WORD>
+  <WORD Id="NEW_CHAR_SELECT_STAGE_DEC" Ver="1">
+    <VALUE Index="0" Lang="Common">กรุณาเลือกสถาบัน</VALUE>
+    <VALUE Index="1" Lang="Common">เลือกเพศของตัวละคร</VALUE>
+    <VALUE Index="2" Lang="Common">กรุณากดปุ่มลูกศร</VALUE>
+    <VALUE Index="3" Lang="Common">เลือกหน้าตาและทรงผม</VALUE>
+  </WORD>
+  <WORD Id="NEW_CHAR_SELECT_STAGE_TITLE" Ver="1">
+    <VALUE Index="0" Lang="Common">เลือกสถาบัน</VALUE>
+    <VALUE Index="1" Lang="Common">เลือกเพศ</VALUE>
+    <VALUE Index="2" Lang="Common">เลือกอาชีพ</VALUE>
+    <VALUE Index="3" Lang="Common">เลือกหน้าตา</VALUE>
+  </WORD>
+  <WORD Id="SERVER_CHANNEL" Ver="1">
+    <VALUE Index="0" Lang="Common">Channel</VALUE>
+  </WORD>
+  <WORD Id="SERVER_NAME" Ver="1">
+    <VALUE Index="0" Lang="Common">Ran Online</VALUE>
+    <VALUE Index="1" Lang="Common">Ran Online</VALUE>
+  </WORD>
+  <WORD Id="SERVER_PK" Ver="1">
+    <VALUE Index="0" Lang="Common">[PK]</VALUE>
+  </WORD>
+  <SENTENSE Id="ANNOUNCEMENT_INFO" Ver="1">
+    <VALUE Lang="Common">ประกาศจากทีมงาน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_WINDOW_TITLE" Ver="1">
+    <VALUE Lang="Common">ตั้งค่าบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_PASSIVE" Ver="1">
+    <VALUE Lang="Common">ติดตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_BUFF" Ver="1">
+    <VALUE Lang="Common">บัฟ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ATTACK" Ver="1">
+    <VALUE Lang="Common">โจมตี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_NONE" Ver="1">
+    <VALUE Lang="Common">ไม่มี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_SKILL_FMT" Ver="1">
+    <VALUE Lang="Common">%s %d: %s</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ITEM_FMT" Ver="1">
+    <VALUE Lang="Common">%s: %s [%u,%u]</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ITEM_NONE_FMT" Ver="1">
+    <VALUE Lang="Common">%s: ไม่มี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_RADIUS" Ver="1">
+    <VALUE Lang="Common">ระยะบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ATTACK_TITLE" Ver="1">
+    <VALUE Lang="Common">สกิลโจมตี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_BUFF_TITLE" Ver="1">
+    <VALUE Lang="Common">สกิลบัฟตัวเอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_PASSIVE_INFO" Ver="1">
+    <VALUE Lang="Common">สกิลติดตัวทำงานอัตโนมัติ ไม่ต้องเลือกช่อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_PARTY_TITLE" Ver="1">
+    <VALUE Lang="Common">ปาร์ตี้และบัฟ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ITEMS_TITLE" Ver="1">
+    <VALUE Lang="Common">ไอเท็มใช้อัตโนมัติ: คลิกเพื่อเลือกจากกระเป๋า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_TIMECARD" Ver="1">
+    <VALUE Lang="Common">บัตรเติมเวลาบอท: รอดำเนินการ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_APPLY" Ver="1">
+    <VALUE Lang="Common">บันทึก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_CLOSE" Ver="1">
+    <VALUE Lang="Common">ปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_START" Ver="1">
+    <VALUE Lang="Common">เริ่ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_STOP" Ver="1">
+    <VALUE Lang="Common">หยุด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ATTACK_INITIAL" Ver="1">
+    <VALUE Lang="Common">สกิลโจมตี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_BUFF_INITIAL" Ver="1">
+    <VALUE Lang="Common">สกิลบัฟ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_FOLLOW_ON" Ver="1">
+    <VALUE Lang="Common">ตามหัวหน้าปาร์ตี้: เปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_FOLLOW_OFF" Ver="1">
+    <VALUE Lang="Common">ตามหัวหน้าปาร์ตี้: ปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_RECAST_ON" Ver="1">
+    <VALUE Lang="Common">ใช้บัฟซ้ำ: เปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_RECAST_OFF" Ver="1">
+    <VALUE Lang="Common">ใช้บัฟซ้ำ: ปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_PET_NONE" Ver="1">
+    <VALUE Lang="Common">อาหารสัตว์: ไม่มี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_CARD_NONE" Ver="1">
+    <VALUE Lang="Common">บัตรบัฟ: ไม่มี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_PET_LABEL" Ver="1">
+    <VALUE Lang="Common">อาหารเมื่อความอิ่มไม่เกิน 5%</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_CARD_LABEL" Ver="1">
+    <VALUE Lang="Common">ใช้บัตรเมื่อบัฟหมด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_RANGE_FMT" Ver="1">
+    <VALUE Lang="Common">%g หน่วย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_QUOTA_FMT" Ver="1">
+    <VALUE Lang="Common">ฟรี %02u:%02u:%02u / 08:00:00 | รีเซ็ต 00:00 น.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_HELP" Ver="1">
+    <VALUE Lang="Common">คลิกซ้ายเลือก คลิกขวาล้าง กดบันทึกเพื่อใช้ค่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ERR_INVALID" Ver="1">
+    <VALUE Lang="Common">สกิลหรือไอเท็มไม่ถูกต้อง กรุณาเลือกและบันทึกใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ERR_MAP" Ver="1">
+    <VALUE Lang="Common">แผนที่นี้ไม่อนุญาตให้ใช้บอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ERR_LIMIT" Ver="1">
+    <VALUE Lang="Common">หมดเวลาฟรีวันนี้ รีเซ็ต 00:00 น.</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ERR_STORAGE" Ver="1">
+    <VALUE Lang="Common">บันทึกเวลาบอทไม่ได้ กรุณาติดต่อผู้ดูแล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ERR_BUSY" Ver="1">
+    <VALUE Lang="Common">บัญชีนี้มีตัวละครอื่นกำลังใช้บอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_ERR_DISABLED" Ver="1">
+    <VALUE Lang="Common">ระบบบอทถูกปิดใช้งาน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_BOT" Ver="1">
+    <VALUE Lang="Common">บอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_HUNT" Ver="1">
+    <VALUE Lang="Common">ล่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_AFK" Ver="1">
+    <VALUE Lang="Common">ยืน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_SHOP" Ver="1">
+    <VALUE Lang="Common">ร้าน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_GM" Ver="1">
+    <VALUE Lang="Common">GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_CANCEL" Ver="1">
+    <VALUE Lang="Common">ยกเลิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_BOT_HELP" Ver="1">
+    <VALUE Lang="Common">ตั้งค่าบอทและดูเวลาคงเหลือ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_HUNT_HELP" Ver="1">
+    <VALUE Lang="Common">ล่าออฟไลน์: รอเซิร์ฟเวอร์ยืนยันก่อนออก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_AFK_HELP" Ver="1">
+    <VALUE Lang="Common">ยืนออฟไลน์: รอเซิร์ฟเวอร์ยืนยันก่อนออก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_SHOP_HELP" Ver="1">
+    <VALUE Lang="Common">ร้านค้า ตะกร้า และของขวัญ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_GM_HELP" Ver="1">
+    <VALUE Lang="Common">คำสั่งผู้ดูแล (/gmc)</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_TOPUP" Ver="1">
+    <VALUE Lang="Common">พ้อยเติมเงิน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_ONLINE" Ver="1">
+    <VALUE Lang="Common">พ้อยออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_EMPTY" Ver="1">
+    <VALUE Lang="Common">(ว่าง)</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_SELF" Ver="1">
+    <VALUE Lang="Common">ซื้อให้ตัวเอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_GIFT_PENDING_BUTTON" Ver="1">
+    <VALUE Lang="Common">ของขวัญ: รอดำเนินการ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CHECK" Ver="1">
+    <VALUE Lang="Common">1. ตรวจสอบราคา</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CONFIRM" Ver="1">
+    <VALUE Lang="Common">2. ยืนยันการซื้อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CLEAR" Ver="1">
+    <VALUE Lang="Common">ล้างตะกร้า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_REFRESH" Ver="1">
+    <VALUE Lang="Common">รีเฟรชร้านค้า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_FRIEND_PAGES" Ver="1">
+    <VALUE Lang="Common">เพื่อนออนไลน์: %lu | หน้า %lu/%lu</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CART_COUNT" Ver="1">
+    <VALUE Lang="Common">ตะกร้า: %lu / 10 ชิ้น (คลิกรายการเพื่อลบ)</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_PREV" Ver="1">
+    <VALUE Lang="Common">&lt; หน้าก่อน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_NEXT" Ver="1">
+    <VALUE Lang="Common">หน้าถัดไป &gt;</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_NO_FRIEND" Ver="1">
+    <VALUE Lang="Common">(ไม่มีเพื่อนออนไลน์)</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_UNAVAILABLE_PRODUCT" Ver="1">
+    <VALUE Lang="Common">สินค้าไม่พร้อม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_QUOTE_DISPLAY" Ver="1">
+    <VALUE Lang="Common">%s: %s | เติม %lu | ออนไลน์ %lu | %lu ชิ้น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_GIFT" Ver="1">
+    <VALUE Lang="Common">ของขวัญ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_BUY" Ver="1">
+    <VALUE Lang="Common">ซื้อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_GIFT_DESCRIPTION" Ver="1">
+    <VALUE Lang="Common">ส่งของขวัญให้เพื่อนออนไลน์ ใช้พ้อยเติมเงิน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_SELF_DESCRIPTION" Ver="1">
+    <VALUE Lang="Common">ซื้อให้ตัวเอง เซิร์ฟเวอร์จะตรวจสอบพ้อย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_RETRY_CONFIRM" Ver="1">
+    <VALUE Lang="Common">ยืนยันรายการเดิมอีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CONFIRM_PAY" Ver="1">
+    <VALUE Lang="Common">2. ยืนยันผู้รับ / ชำระ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_ADD" Ver="1">
+    <VALUE Lang="Common">เพิ่ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_ITEM_INVALID" Ver="1">
+    <VALUE Lang="Common">ตะกร้าหรือข้อมูลร้านค้าไม่ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_ITEM_OFFLINE" Ver="1">
+    <VALUE Lang="Common">ผู้รับต้องเป็นเพื่อนที่ออนไลน์ กรุณาเลือกรายชื่อใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_GIFT_CASH_ONLY" Ver="1">
+    <VALUE Lang="Common">ของขวัญใช้ได้เฉพาะพ้อยเติมเงิน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_STOCK" Ver="1">
+    <VALUE Lang="Common">สินค้าไม่เพียงพอ กรุณารีเฟรชร้านค้า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_FUNDS" Ver="1">
+    <VALUE Lang="Common">พ้อยไม่เพียงพอ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CHANGED" Ver="1">
+    <VALUE Lang="Common">ราคาหรือสินค้าเปลี่ยน กรุณาตรวจสอบราคาใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_EXPIRED" Ver="1">
+    <VALUE Lang="Common">ราคาที่ตรวจสอบหมดอายุ กรุณาตรวจสอบใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_BUSY" Ver="1">
+    <VALUE Lang="Common">กำลังดำเนินการ กรุณารอสักครู่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_NAME_MISMATCH" Ver="1">
+    <VALUE Lang="Common">ชื่อผู้รับที่ยืนยันไม่ตรงกัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_GIFT_PENDING" Ver="1">
+    <VALUE Lang="Common">ระบบส่งของขวัญยังไม่พร้อม กรุณารีเฟรชร้าน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_DISABLED" Ver="1">
+    <VALUE Lang="Common">เซิร์ฟเวอร์นี้ปิดร้านค้าไอเทม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_DB_UNAVAILABLE" Ver="1">
+    <VALUE Lang="Common">ฐานข้อมูลร้านค้าไม่พร้อม ยังไม่มีการยืนยันว่าซื้อสำเร็จ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_FINISH_CURRENT" Ver="1">
+    <VALUE Lang="Common">กรุณาดำเนินการหรือยืนยันรายการเดิมให้เสร็จก่อนแก้ตะกร้า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_LOADING" Ver="1">
+    <VALUE Lang="Common">กำลังโหลดร้านค้า...</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_ITEM_UNAVAILABLE" Ver="1">
+    <VALUE Lang="Common">สินค้านี้ไม่พร้อมจำหน่าย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_LIMIT" Ver="1">
+    <VALUE Lang="Common">ตะกร้าใส่ได้รวมสูงสุด 10 ชิ้น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_ADDED" Ver="1">
+    <VALUE Lang="Common">เพิ่มลงตะกร้าแล้ว กดซื้อให้ตัวเองหรือส่งของขวัญได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CHECK_ONE" Ver="1">
+    <VALUE Lang="Common">กำลังตรวจสอบการซื้อสินค้า...</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CLEARED" Ver="1">
+    <VALUE Lang="Common">ล้างตะกร้าแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_ADD_ITEMS" Ver="1">
+    <VALUE Lang="Common">กรุณาเพิ่มสินค้าลงตะกร้าได้สูงสุด 10 ชิ้น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_SELECT_FRIEND" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกชื่อเพื่อนที่ออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CHECKING" Ver="1">
+    <VALUE Lang="Common">กำลังตรวจสอบราคา สต็อก และผู้รับ...</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_NEW_QUOTE" Ver="1">
+    <VALUE Lang="Common">รายการหมดอายุ กรุณากดซื้อหรือส่งของขวัญใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_PURCHASING" Ver="1">
+    <VALUE Lang="Common">กำลังซื้อ กรุณารอใบยืนยัน...</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_CATALOG_TIMEOUT" Ver="1">
+    <VALUE Lang="Common">โหลดรายการหมดเวลา กดรีเฟรชเพื่อลองใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_UNCERTAIN" Ver="1">
+    <VALUE Lang="Common">ยังไม่ได้รับใบยืนยัน กรุณายืนยันรายการเดิมอีกครั้ง ระบบจะไม่หักซ้ำ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_QUOTE_TIMEOUT" Ver="1">
+    <VALUE Lang="Common">ตรวจสอบราคาหมดเวลา กรุณาลองใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_QUOTE_EXPIRED" Ver="1">
+    <VALUE Lang="Common">ราคาหมดอายุ กรุณาตรวจสอบราคาใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_SELECT_ITEMS" Ver="1">
+    <VALUE Lang="Common">เลือกสินค้าใส่ตะกร้าได้รวม 10 ชิ้น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_QUOTE_STATUS" Ver="1">
+    <VALUE Lang="Common">ยืนยันผู้รับ: %s | เติม %lu + ออนไลน์ %lu | %lu ชิ้น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_RETRY_SAME" Ver="1">
+    <VALUE Lang="Common">ยังไม่ยืนยันใบเสร็จ กรุณาลองรายการเดิม อย่าสร้างรายการใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="LIVE_SHOP_TH_RECEIPT" Ver="1">
+    <VALUE Lang="Common">ส่ง %lu ชิ้นให้ %s แล้ว ใช้พ้อยเติมเงิน %lu / ออนไลน์ %lu รับได้จากคลังไอเทม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_TITLE" Ver="1">
+    <VALUE Lang="Common">ค้นหากิลด์ (F7)</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_HEADER" Ver="1">
+    <VALUE Lang="Common">ค้นหากิลด์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_COLUMNS" Ver="1">
+    <VALUE Lang="Common">กิลด์ / หัวหน้า / สมาชิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_SEARCH" Ver="1">
+    <VALUE Lang="Common">ค้นหา</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_HELP_SEARCH" Ver="1">
+    <VALUE Lang="Common">กดค้นหาเพื่อแสดงกิลด์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_HELP_APPLY" Ver="1">
+    <VALUE Lang="Common">กดสมัครเพื่อส่งคำขอ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_HELP_ONLINE" Ver="1">
+    <VALUE Lang="Common">ถึงหัวหน้ากิลด์ที่ออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_APPLY" Ver="1">
+    <VALUE Lang="Common">สมัคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_GUILD_FMT" Ver="1">
+    <VALUE Lang="Common">กิลด์: %s</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_LEADER_FMT" Ver="1">
+    <VALUE Lang="Common">หัวหน้า: %s</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_LEADER_ONLINE" Ver="1">
+    <VALUE Lang="Common">หัวหน้าออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_LEADER_OFFLINE" Ver="1">
+    <VALUE Lang="Common">หัวหน้าออฟไลน์ สมัครไม่ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_MEMBERS_FMT" Ver="1">
+    <VALUE Lang="Common">สมาชิก: %u/%u</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_ERROR" Ver="1">
+    <VALUE Lang="Common">ส่งคำขอเข้ากิลด์ไม่สำเร็จ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_SENT_FMT" Ver="1">
+    <VALUE Lang="Common">ส่งคำขอถึงหัวหน้ากิลด์ %s แล้ว กรุณารอคำเชิญ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_OFFLINE" Ver="1">
+    <VALUE Lang="Common">หัวหน้ากิลด์ออฟไลน์ กรุณาลองใหม่ภายหลัง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_FULL" Ver="1">
+    <VALUE Lang="Common">กิลด์นี้มีสมาชิกเต็มแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_ALREADY_MEMBER" Ver="1">
+    <VALUE Lang="Common">คุณมีกิลด์อยู่แล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_SCHOOL" Ver="1">
+    <VALUE Lang="Common">หัวหน้ากิลด์อยู่ต่างโรงเรียน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_COOLDOWN" Ver="1">
+    <VALUE Lang="Common">กรุณารอสักครู่ก่อนลองอีกครั้ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="GUILD_FIND_NOTICE_FMT" Ver="1">
+    <VALUE Lang="Common">%s ส่งคำขอเข้ากิลด์ของคุณ กรุณาเชิญเพื่อรับเข้า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_EMULATOR" Ver="1">
+    <VALUE Lang="Common">โหมดออฟไลน์ต้องใช้เซิร์ฟเวอร์จริง GameEmulator ไม่สามารถทำงานต่อหลังตัดการเชื่อมต่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_UNAVAILABLE" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถใช้โหมดออฟไลน์ในสถานะปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_REQUESTING" Ver="1">
+    <VALUE Lang="Common">กำลังขอใช้ออฟไลน์ รอเซิร์ฟเวอร์ยืนยัน กดปุ่มเดิมอีกครั้งเพื่อยกเลิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_CANCELLED" Ver="1">
+    <VALUE Lang="Common">ยกเลิกคำขอออฟไลน์แล้ว เกมยังเชื่อมต่ออยู่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_TIMEOUT" Ver="1">
+    <VALUE Lang="Common">รอเซิร์ฟเวอร์ยืนยันนานเกินไป กรุณาลองใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_DISABLED" Ver="1">
+    <VALUE Lang="Common">ปิดโหมดออฟไลน์แล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_READY" Ver="1">
+    <VALUE Lang="Common">โหมดออฟไลน์พร้อมใช้งาน เข้าสู่ระบบอีกครั้งเพื่อหยุด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_CONFIRMED" Ver="1">
+    <VALUE Lang="Common">ยืนยันโหมดออฟไลน์แล้ว กำลังกลับหน้าล็อกอิน เข้าสู่ระบบอีกครั้งเพื่อหยุด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_REJECTED" Ver="1">
+    <VALUE Lang="Common">เซิร์ฟเวอร์ไม่ยืนยันโหมดออฟไลน์ เกมยังเชื่อมต่ออยู่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_CHAR_STATE" Ver="1">
+    <VALUE Lang="Common">ตัวละครอยู่ในสถานะที่ไม่สามารถใช้ออฟไลน์ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_START_BOT" Ver="1">
+    <VALUE Lang="Common">เปิดบอทและตรวจเวลาเหลือก่อนเลือกล่าออฟไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_ALREADY_PENDING" Ver="1">
+    <VALUE Lang="Common">มีคำขอออฟไลน์ค้างอยู่ กรุณายกเลิกก่อน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_HUNT_ARMED" Ver="1">
+    <VALUE Lang="Common">เตรียมล่าออฟไลน์แล้ว จะเริ่มเมื่อการเชื่อมต่อสิ้นสุด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_AFK_ARMED" Ver="1">
+    <VALUE Lang="Common">เตรียมยืนออฟไลน์แล้ว ตัวละครจะยืนต่อหลังตัดการเชื่อมต่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_OFFLINE_BAD_MESSAGE" Ver="1">
+    <VALUE Lang="Common">ข้อความตอบกลับออฟไลน์ไม่ถูกต้อง กรุณาลองใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BAR_GUILD" Ver="1">
+    <VALUE Lang="Common">กิลด์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_QUICK_TITLE" Ver="1">
+    <VALUE Lang="Common">เลือกหน้าสกิล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_BOT_QUICK_HELP" Ver="1">
+    <VALUE Lang="Common">ติ๊กหน้าที่ใช้ เปลี่ยนสกิลแล้วกดบันทึกใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_000_NAME" Ver="1">
+    <VALUE Lang="Common">วาร์ปไปประตู</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_000_DESC" Ver="1">
+    <VALUE Lang="Common">ย้ายไปประตูในแผนที่ปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_000_USAGE" Ver="1">
+    <VALUE Lang="Common">gate-id คือเลขประตูในแผนที่ปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_001_NAME" Ver="1">
+    <VALUE Lang="Common">วาร์ปพิกัด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_001_DESC" Ver="1">
+    <VALUE Lang="Common">ย้ายไปแผนที่และพิกัดที่กำหนด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_001_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสหลักและรหัสย่อยของแมพ ตามด้วยพิกัด x y</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_002_NAME" Ver="1">
+    <VALUE Lang="Common">ไปหาตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_002_DESC" Ver="1">
+    <VALUE Lang="Common">ย้ายไปหาตัวละครที่ออนไลน์ตามชื่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_002_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ชื่อตัวละครที่ออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_003_NAME" Ver="1">
+    <VALUE Lang="Common">ไปหาตัวละครด้วย ID</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_003_DESC" Ver="1">
+    <VALUE Lang="Common">ย้ายไปหาตัวละครที่ออนไลน์ตามรหัส</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_003_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ character-id ของตัวละครที่ออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_004_NAME" Ver="1">
+    <VALUE Lang="Common">วาร์ปพิกัดกิจกรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_004_DESC" Ver="1">
+    <VALUE Lang="Common">ย้ายไปพิกัดผ่านช่องทางย้ายแผนที่กิจกรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_004_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสหลักและรหัสย่อยของแมพ ตามด้วยพิกัด x y</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_005_NAME" Ver="1">
+    <VALUE Lang="Common">เรียกตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_005_DESC" Ver="1">
+    <VALUE Lang="Common">เรียกตัวละครออนไลน์มาหาตามชื่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_005_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ชื่อตัวละครที่ออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_006_NAME" Ver="1">
+    <VALUE Lang="Common">เรียกตัวละครด้วย ID</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_006_DESC" Ver="1">
+    <VALUE Lang="Common">เรียกตัวละครออนไลน์มาหาตามรหัส</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_006_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ character-id ของตัวละครที่ออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_007_NAME" Ver="1">
+    <VALUE Lang="Common">เรียกสมาชิกปาร์ตี้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_007_DESC" Ver="1">
+    <VALUE Lang="Common">เรียกสมาชิกปาร์ตี้ออนไลน์มายังตำแหน่งของคุณ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_007_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ party-id ของปาร์ตี้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_008_NAME" Ver="1">
+    <VALUE Lang="Common">ข้อมูลตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_008_DESC" Ver="1">
+    <VALUE Lang="Common">ดูข้อมูลตัวละครตามชื่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_008_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ชื่อตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_009_NAME" Ver="1">
+    <VALUE Lang="Common">ข้อมูลตัวละครด้วย ID</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_009_DESC" Ver="1">
+    <VALUE Lang="Common">ดูข้อมูลตัวละครตามรหัส</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_009_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ character-id ของตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_010_NAME" Ver="1">
+    <VALUE Lang="Common">ซ่อนหรือแสดง GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_010_DESC" Ver="1">
+    <VALUE Lang="Common">เปลี่ยนสถานะการมองเห็นตัว GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_010_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ on, off หรือ none ตามสถานะที่ต้องการ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_011_NAME" Ver="1">
+    <VALUE Lang="Common">ตัดการเชื่อมต่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_011_DESC" Ver="1">
+    <VALUE Lang="Common">ตัดการเชื่อมต่อผู้เล่นโดยใช้เลขบัญชี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_011_USAGE" Ver="1">
+    <VALUE Lang="Common">เลือกหรือระบุเลขบัญชีของผู้เล่น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_012_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งตัดบัญชีซ้ำ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_012_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งตัดการเชื่อมต่อบัญชีซ้ำตามช่วงเวลา</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_012_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ account-id ช่วงเวลาตัดซ้ำเป็นวินาที และรหัสคำสั่ง; ใช้ 0 ยกเลิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_013_NAME" Ver="1">
+    <VALUE Lang="Common">จำกัดบัญชี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_013_DESC" Ver="1">
+    <VALUE Lang="Common">จำกัดหรือปลดจำกัดบัญชีของตัวละครออนไลน์ที่เลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_013_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ character-id, on หรือ off และรหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_014_NAME" Ver="1">
+    <VALUE Lang="Common">ปิดแชตตามบัญชี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_014_DESC" Ver="1">
+    <VALUE Lang="Common">จำกัดการแชตด้วยชื่อบัญชี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_014_USAGE" Ver="1">
+    <VALUE Lang="Common">บัญชีต้องออนไลน์ 0 นาทีคือปลดปิดแชต ระบุเหตุผลก่อนส่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_015_NAME" Ver="1">
+    <VALUE Lang="Common">ปิดแชตตามชื่อ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_015_DESC" Ver="1">
+    <VALUE Lang="Common">จำกัดการแชตด้วยชื่อตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_015_USAGE" Ver="1">
+    <VALUE Lang="Common">ตัวละครต้องออนไลน์ 0 นาทีคือปลดปิดแชต ระบุเหตุผลก่อนส่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_016_NAME" Ver="1">
+    <VALUE Lang="Common">ปิดแชตตาม ID</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_016_DESC" Ver="1">
+    <VALUE Lang="Common">จำกัดการแชตด้วยรหัสตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_016_USAGE" Ver="1">
+    <VALUE Lang="Common">ตัวละครต้องออนไลน์ 0 นาทีคือปลดปิดแชต ระบุเหตุผลก่อนส่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_017_NAME" Ver="1">
+    <VALUE Lang="Common">ตรวจข้อความกระซิบ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_017_DESC" Ver="1">
+    <VALUE Lang="Common">เริ่มหรือหยุดดูข้อความกระซิบของตัวละครออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_017_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ชื่อตัวละคร หรือ off เพื่อหยุด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_018_NAME" Ver="1">
+    <VALUE Lang="Common">จัดการ PC ID</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_018_DESC" Ver="1">
+    <VALUE Lang="Common">ส่งคำขอจัดการข้อมูลเครื่องของตัวละครออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_018_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ชนิด action-type, character-id และรหัสคำสั่งตามระบบเซิร์ฟเวอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_019_NAME" Ver="1">
+    <VALUE Lang="Common">สร้างไอเท็มให้ตนเอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_019_DESC" Ver="1">
+    <VALUE Lang="Common">สร้างไอเท็มในกระเป๋าตัวเอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_019_USAGE" Ver="1">
+    <VALUE Lang="Common">เลือกไอเท็มและจำนวน สูงสุด 4,294,967,295 ต่อครั้งเมื่อมีพื้นที่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_020_NAME" Ver="1">
+    <VALUE Lang="Common">ส่งไอเท็ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_020_DESC" Ver="1">
+    <VALUE Lang="Common">มอบไอเท็มให้ตัวละครที่ออนไลน์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_020_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ character-id รหัสหลัก รหัสย่อย และรหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_021_NAME" Ver="1">
+    <VALUE Lang="Common">เพิ่มช่องกระเป๋า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_021_DESC" Ver="1">
+    <VALUE Lang="Common">ปลดล็อกแถวกระเป๋าเพิ่มเติมให้ตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_021_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_022_NAME" Ver="1">
+    <VALUE Lang="Common">ล้างไอเท็มในกระเป๋าฉัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_022_DESC" Ver="1">
+    <VALUE Lang="Common">ลบไอเท็มทั้งหมดในกระเป๋าตัวเอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_022_USAGE" Ver="1">
+    <VALUE Lang="Common">ลบทุกชิ้นในกระเป๋าของตัวเอง ไม่รวมของที่สวมใส่หรือในคลัง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_023_NAME" Ver="1">
+    <VALUE Lang="Common">ตรวจร้านส่วนตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_023_DESC" Ver="1">
+    <VALUE Lang="Common">ตรวจร้านส่วนตัวได้เฉพาะแมพ 22/0</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_023_USAGE" Ver="1">
+    <VALUE Lang="Common">คำสั่งใช้ได้เฉพาะแมพที่มีรหัสหลัก 22 และรหัสย่อย 0</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_024_NAME" Ver="1">
+    <VALUE Lang="Common">ระงับสร้างไอเท็ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_024_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดหรือปิดการระงับสร้างไอเท็มของเซิร์ฟเวอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_024_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ on เพื่อระงับ หรือ off เพื่อยกเลิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_025_NAME" Ver="1">
+    <VALUE Lang="Common">เปิดร้านส่วนตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_025_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดให้ใช้ระบบร้านส่วนตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_025_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_026_NAME" Ver="1">
+    <VALUE Lang="Common">ปิดร้านส่วนตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_026_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดระบบร้านส่วนตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_026_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_027_NAME" Ver="1">
+    <VALUE Lang="Common">เพิ่มเลเวล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_027_DESC" Ver="1">
+    <VALUE Lang="Common">เพิ่มเลเวลตัวเองและรีเซ็ต EXP ปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_027_USAGE" Ver="1">
+    <VALUE Lang="Common">เพิ่มเลเวลถึงค่าที่เลือกและรีเซ็ต EXP ปัจจุบันเป็น 0 แม้เลเวลเท่าเดิม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_028_NAME" Ver="1">
+    <VALUE Lang="Common">เพิ่มค่าสถานะ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_028_DESC" Ver="1">
+    <VALUE Lang="Common">เพิ่มค่าสถานะและเติม HP MP SP ให้เต็ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_028_USAGE" Ver="1">
+    <VALUE Lang="Common">จำนวนรวมเกิน 65,535 อาจล้น กรุณาตรวจค่าปัจจุบันก่อนเลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_029_NAME" Ver="1">
+    <VALUE Lang="Common">เพิ่มแต้มสถานะ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_029_DESC" Ver="1">
+    <VALUE Lang="Common">เพิ่มแต้มสถานะที่ยังไม่ได้ใช้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_029_USAGE" Ver="1">
+    <VALUE Lang="Common">จำนวนรวมเกิน 65,535 อาจล้น กรุณาตรวจแต้มปัจจุบันก่อนเลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_030_NAME" Ver="1">
+    <VALUE Lang="Common">เพิ่มแต้มสกิล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_030_DESC" Ver="1">
+    <VALUE Lang="Common">เพิ่มแต้มสกิลที่ยังไม่ได้ใช้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_030_USAGE" Ver="1">
+    <VALUE Lang="Common">จำนวนรวมเกิน 65,535 อาจล้น กรุณาตรวจแต้มปัจจุบันก่อนเลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_031_NAME" Ver="1">
+    <VALUE Lang="Common">มอบสกิล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_031_DESC" Ver="1">
+    <VALUE Lang="Common">ให้สกิลที่ยังไม่เรียนเป็นเลเวลสูงสุด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_031_USAGE" Ver="1">
+    <VALUE Lang="Common">มอบสกิลที่ตรงอาชีพโดยไม่ใช้เงื่อนไขเรียนปกติ และเริ่มเควสต์ที่เกี่ยวข้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_032_NAME" Ver="1">
+    <VALUE Lang="Common">มอบสกิลทั้งหมด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_032_DESC" Ver="1">
+    <VALUE Lang="Common">ให้สกิลที่ยังไม่เรียนเป็นเลเวลสูงสุด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_032_USAGE" Ver="1">
+    <VALUE Lang="Common">มอบสกิลที่ตรงอาชีพโดยไม่ใช้เงื่อนไขเรียนปกติ และเริ่มเควสต์ที่เกี่ยวข้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_033_NAME" Ver="1">
+    <VALUE Lang="Common">เอฟเฟกต์หัวโต</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_033_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดหรือปิดเอฟเฟกต์หัวโต</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_033_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ on เพื่อเปิด หรือ off เพื่อปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_034_NAME" Ver="1">
+    <VALUE Lang="Common">เอฟเฟกต์มือโต</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_034_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดหรือปิดเอฟเฟกต์มือโต</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_034_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ on เพื่อเปิด หรือ off เพื่อปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_035_NAME" Ver="1">
+    <VALUE Lang="Common">ค้นหา NPC</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_035_DESC" Ver="1">
+    <VALUE Lang="Common">ค้นหาตำแหน่ง NPC ตามรหัสข้อมูล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_035_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสหลักและรหัสย่อยของ NPC</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_036_NAME" Ver="1">
+    <VALUE Lang="Common">รายชื่อในแมพ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_036_DESC" Ver="1">
+    <VALUE Lang="Common">แสดงรายชื่อสิ่งที่อยู่ในแมพ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_036_USAGE" Ver="1">
+    <VALUE Lang="Common">เว้นว่างเพื่อดูทั้งหมด หรือระบุ mob, npc, zone_name หรือ gate_name</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_037_NAME" Ver="1">
+    <VALUE Lang="Common">เวลาเกิดมอนสเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_037_DESC" Ver="1">
+    <VALUE Lang="Common">ตรวจเวลาเกิดของมอนสเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_037_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสมอนสเตอร์หลักและย่อย แล้วตามด้วยรหัสคำสั่ง; ใส่รหัสแมพหลักและย่อยก่อนรหัสคำสั่งได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_038_NAME" Ver="1">
+    <VALUE Lang="Common">สร้างมอนสเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_038_DESC" Ver="1">
+    <VALUE Lang="Common">สร้างมอนสเตอร์ในแมพปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_038_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสมอนสเตอร์หลักและย่อย; เพิ่ม x y ได้ หรือเว้นเพื่อใช้ตำแหน่งตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_039_NAME" Ver="1">
+    <VALUE Lang="Common">สร้างมอนหลายตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_039_DESC" Ver="1">
+    <VALUE Lang="Common">สร้างมอนสเตอร์ตามพื้นที่ที่กำหนด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_039_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสมอนหลัก/ย่อย รหัสแมพหลัก/ย่อย x y ระยะ จำนวน และค่า 0 ทุกช่อง หรือ 1 ช่องปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_040_NAME" Ver="1">
+    <VALUE Lang="Common">ลบมอนในแมพ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_040_DESC" Ver="1">
+    <VALUE Lang="Common">ลบมอนหรือวัตถุที่เกิดในแมพแบบไดนามิก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_040_USAGE" Ver="1">
+    <VALUE Lang="Common">อาจรวมมอนกิจกรรม ลบตัวล่าสุดหรือทุกตัวตามรหัสที่เลือกในแมพนี้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_041_NAME" Ver="1">
+    <VALUE Lang="Common">ลบมอนตามชนิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_041_DESC" Ver="1">
+    <VALUE Lang="Common">ลบมอนชนิดที่ GM สร้างในแมพที่กำหนดทุกช่อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_041_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสมอนหลัก/ย่อย รหัสแมพหลัก/ย่อย และ channel; บิลด์นี้ไม่ใช้ค่า channel และลบทุกช่อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_042_NAME" Ver="1">
+    <VALUE Lang="Common">โหลดจุดเกิดเพิ่ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_042_DESC" Ver="1">
+    <VALUE Lang="Common">โหลดชุดจุดเกิดมอนสเตอร์เพิ่มในแมพปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_042_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ชื่อไฟล์ level ที่รองรับ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_043_NAME" Ver="1">
+    <VALUE Lang="Common">ล้างจุดเกิดเพิ่ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_043_DESC" Ver="1">
+    <VALUE Lang="Common">ล้างชุดจุดเกิดมอนสเตอร์ที่เพิ่มในแมพปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_043_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_044_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งสภาพอากาศ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_044_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งหรือยกเลิกสภาพอากาศ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_044_USAGE" Ver="1">
+    <VALUE Lang="Common">ทั่วโลกใส่ clear, rain, snow, spore หรือ leave; รายแมพใส่ clear รหัสแมพหลัก/ย่อย หรือชนิดอื่นตามด้วยรหัสแมพและนาที</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_045_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งเวลาเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_045_DESC" Ver="1">
+    <VALUE Lang="Common">กำหนดชั่วโมงในเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_045_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่เลขชั่วโมงที่ระบบรองรับ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_046_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งเดือนเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_046_DESC" Ver="1">
+    <VALUE Lang="Common">กำหนดเดือนในเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_046_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่เลขเดือนที่ระบบรองรับ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_047_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งโหมด PK</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_047_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดหรือปิดโหมด PK</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_047_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ on เพื่อเปิด หรือ off เพื่อปิด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_048_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่ม Free PK</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_048_DESC" Ver="1">
+    <VALUE Lang="Common">เริ่มกิจกรรม Free PK ในแมพปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_048_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ระยะเวลาเป็นวินาที รหัสของรางวัลหลักและย่อย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_049_NAME" Ver="1">
+    <VALUE Lang="Common">จบ Free PK</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_049_DESC" Ver="1">
+    <VALUE Lang="Common">ยุติกิจกรรม Free PK</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_049_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_050_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มกิจกรรมโบนัส</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_050_DESC" Ver="1">
+    <VALUE Lang="Common">เริ่มกิจกรรมโบนัสตามช่วงเลเวล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_050_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่เลเวลเริ่ม/สุดท้าย เวลาเล่น เวลา buster อัตรา EXP และไอเท็ม; ระบุนาทีกิจกรรมเพิ่มได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_051_NAME" Ver="1">
+    <VALUE Lang="Common">จบกิจกรรมจำกัดเลเวล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_051_DESC" Ver="1">
+    <VALUE Lang="Common">จบกิจกรรมโบนัสที่จำกัดเลเวล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_051_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_052_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัส EXP</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_052_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดโบนัส EXP ทุกแชนแนล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_052_USAGE" Ver="1">
+    <VALUE Lang="Common">อัตราที่เซิร์ฟเวอร์ใช้จริงอยู่ในช่วง 1 ถึง 10 เท่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_053_NAME" Ver="1">
+    <VALUE Lang="Common">จบโบนัส EXP</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_053_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดโบนัส EXP ทุกแชนแนล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_053_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_054_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัสไอเท็ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_054_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดโบนัสไอเท็มทุกแชนแนล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_054_USAGE" Ver="1">
+    <VALUE Lang="Common">อัตราที่เซิร์ฟเวอร์ใช้จริงอยู่ในช่วง 1 ถึง 10 เท่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_055_NAME" Ver="1">
+    <VALUE Lang="Common">จบโบนัสไอเท็ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_055_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดโบนัสไอเท็มทุกแชนแนล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_055_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_056_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัสเงิน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_056_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดโบนัสเงินทุกแชนแนล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_056_USAGE" Ver="1">
+    <VALUE Lang="Common">อัตราที่เซิร์ฟเวอร์ใช้จริงอยู่ในช่วง 1 ถึง 10 เท่า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_057_NAME" Ver="1">
+    <VALUE Lang="Common">จบโบนัสเงิน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_057_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดโบนัสเงินทุกแชนแนล</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_057_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_058_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัสพิเศษ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_058_DESC" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัสความเร็วเดิน ความเร็วโจมตี หรือพลังโจมตี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_058_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ speed, aspeed หรือ attack ตามด้วยอัตรา</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_059_NAME" Ver="1">
+    <VALUE Lang="Common">จบโบนัสพิเศษ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_059_DESC" Ver="1">
+    <VALUE Lang="Common">ยุติโบนัสชนิดที่เลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_059_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ speed, aspeed หรือ attack</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_060_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัส Tyranny</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_060_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดตัวคูณคะแนน Tyranny</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_060_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ตัวคูณและรหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_061_NAME" Ver="1">
+    <VALUE Lang="Common">จบโบนัส Tyranny</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_061_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดตัวคูณคะแนน Tyranny</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_061_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_062_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัสสงคราม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_062_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดตัวคูณคะแนน School Wars</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_062_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ตัวคูณและรหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_063_NAME" Ver="1">
+    <VALUE Lang="Common">จบโบนัส School Wars</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_063_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดตัวคูณคะแนน School Wars</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_063_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_064_NAME" Ver="1">
+    <VALUE Lang="Common">เริ่มโบนัส CTF</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_064_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดตัวคูณคะแนน Capture the Flag</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_064_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ตัวคูณและรหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_065_NAME" Ver="1">
+    <VALUE Lang="Common">จบโบนัส CTF</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_065_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดตัวคูณคะแนน Capture the Flag</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_065_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_066_NAME" Ver="1">
+    <VALUE Lang="Common">ประกาศแชต GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_066_DESC" Ver="1">
+    <VALUE Lang="Common">ส่งข้อความ GM ถึงผู้เล่นทั่วเซิร์ฟเวอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_066_USAGE" Ver="1">
+    <VALUE Lang="Common">พิมพ์ &amp; ตามด้วยข้อความที่ต้องการส่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_067_NAME" Ver="1">
+    <VALUE Lang="Common">ข้อมูลวินิจฉัย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_067_DESC" Ver="1">
+    <VALUE Lang="Common">แสดงหรือปิดข้อมูลวินิจฉัยเกม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_067_USAGE" Ver="1">
+    <VALUE Lang="Common">เลือก off, console, fps, gate, player, allplayer หรือ event</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_068_NAME" Ver="1">
+    <VALUE Lang="Common">วัดประสิทธิภาพ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_068_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดหรือปิดการวัดประสิทธิภาพ Client</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_068_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ on หรือ off</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_069_NAME" Ver="1">
+    <VALUE Lang="Common">บันทึกแชต</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_069_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งค่าการบันทึกแชตในเครื่อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_069_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ on หรือ off แล้วเลือก normal, private, party, guild, toall, alliance, system หรือ all</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_070_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งข้อความเตือน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_070_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดหรือปิดป้ายเตือนในแมพปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_070_USAGE" Ver="1">
+    <VALUE Lang="Common">มีผลต่อผู้เล่นที่อยู่ในแมพของ GM ณ เวลาที่ส่งคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_071_NAME" Ver="1">
+    <VALUE Lang="Common">เปิดเมก้าโฟน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_071_DESC" Ver="1">
+    <VALUE Lang="Common">เปิดให้ใช้เมก้าโฟน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_071_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_072_NAME" Ver="1">
+    <VALUE Lang="Common">ปิดเมก้าโฟน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_072_DESC" Ver="1">
+    <VALUE Lang="Common">ปิดการใช้เมก้าโฟน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_072_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_073_NAME" Ver="1">
+    <VALUE Lang="Common">ปรับซูมกล้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_073_DESC" Ver="1">
+    <VALUE Lang="Common">กำหนดระดับซูมกล้องของ Client</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_073_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ค่า zoom ที่ต้องการ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_074_NAME" Ver="1">
+    <VALUE Lang="Common">โหลดประกาศใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_074_DESC" Ver="1">
+    <VALUE Lang="Common">โหลดข้อมูลประกาศของเซิร์ฟเวอร์ใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_074_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_075_NAME" Ver="1">
+    <VALUE Lang="Common">โหลดร้านค้าใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_075_DESC" Ver="1">
+    <VALUE Lang="Common">โหลดข้อมูลไอเท็มช็อปของเซิร์ฟเวอร์ใหม่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_075_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_076_NAME" Ver="1">
+    <VALUE Lang="Common">วิธีใช้บอทจำลอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_076_DESC" Ver="1">
+    <VALUE Lang="Common">ขอรายการคำสั่งจาก Field</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_076_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_077_NAME" Ver="1">
+    <VALUE Lang="Common">สถานะบอทจำลอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_077_DESC" Ver="1">
+    <VALUE Lang="Common">ดูจำนวนบอทและค่าตั้งต้นปัจจุบัน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_077_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_078_NAME" Ver="1">
+    <VALUE Lang="Common">สร้างบอทจำลอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_078_DESC" Ver="1">
+    <VALUE Lang="Common">สร้างบอทตามค่าตั้งต้นที่กำหนด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_078_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่จำนวน อาชีพ class-index เลเวล และโรงเรียน; สูงสุด 100 ตัวต่อ Field</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_079_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งจุดเกิดบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_079_DESC" Ver="1">
+    <VALUE Lang="Common">กำหนดจุดเกิดสำหรับบอทที่สร้างถัดไป</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_079_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ here หรือใส่รหัสแมพหลัก/ย่อยและพิกัด x y z ของแมพใน Field นี้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_080_NAME" Ver="1">
+    <VALUE Lang="Common">ขนาดปาร์ตี้บอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_080_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งจำนวนสมาชิกต่อปาร์ตี้ของบอทชุดถัดไป</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_080_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่จำนวนตั้งแต่ 1 ถึง 8</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_081_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งกิลด์บอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_081_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งหรือล้างกิลด์ของบอทชุดถัดไป</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_081_USAGE" Ver="1">
+    <VALUE Lang="Common">ชื่อกิลด์ไม่เกิน 10 ตัว ใช้ A-Z, a-z, 0-9 หรือ _; ระบุ rank ได้ หรือใช้ off เพื่อล้าง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_082_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งทีม CTF</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_082_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งทีม Capture the Flag สำหรับบอทชุดถัดไป</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_082_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่ 0 หรือ 1</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_083_NAME" Ver="1">
+    <VALUE Lang="Common">ใส่อุปกรณ์บอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_083_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งไอเท็มในช่องอุปกรณ์สำหรับบอทชุดถัดไป</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_083_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่เลข slot และรหัสไอเท็มหลัก/ย่อย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_084_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งสกิลบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_084_DESC" Ver="1">
+    <VALUE Lang="Common">ตั้งสกิลที่บอทชุดถัดไปเรียนไว้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_084_USAGE" Ver="1">
+    <VALUE Lang="Common">ใส่รหัสสกิลหลัก/ย่อยและลำดับเลเวลที่เริ่มนับจาก 0</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_085_NAME" Ver="1">
+    <VALUE Lang="Common">ล้างค่าบอทจำลอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_085_DESC" Ver="1">
+    <VALUE Lang="Common">ล้างค่าตั้งต้นสำหรับบอทที่สร้างภายหลัง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_085_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_086_NAME" Ver="1">
+    <VALUE Lang="Common">ตั้งจุดโจมตีบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_086_DESC" Ver="1">
+    <VALUE Lang="Common">สั่งบอทในแมพเดินไปยังจุดโจมตี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_086_USAGE" Ver="1">
+    <VALUE Lang="Common">ใช้ here หรือระบุพิกัด x y z</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_087_NAME" Ver="1">
+    <VALUE Lang="Common">สั่งบอทล่ามอน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_087_DESC" Ver="1">
+    <VALUE Lang="Common">สั่งบอทใน Field ให้ล่ามอนสเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_087_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_088_NAME" Ver="1">
+    <VALUE Lang="Common">สั่งบอท PvP</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_088_DESC" Ver="1">
+    <VALUE Lang="Common">สั่งบอทใน Field ใช้พฤติกรรม PvP ตามกติกากิจกรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_088_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_089_NAME" Ver="1">
+    <VALUE Lang="Common">สั่งบอทยืน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_089_DESC" Ver="1">
+    <VALUE Lang="Common">สั่งบอทใน Field ให้หยุดยืน</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_089_USAGE" Ver="1">
+    <VALUE Lang="Common">ไม่มีพารามิเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_090_NAME" Ver="1">
+    <VALUE Lang="Common">ส่งบอทเข้ากิจกรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_090_DESC" Ver="1">
+    <VALUE Lang="Common">ส่งบอทที่มีสิทธิ์เข้ากิจกรรมที่เลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_090_USAGE" Ver="1">
+    <VALUE Lang="Common">เลือก tyranny, schoolwars, ctf, clubdm, pbg หรือ woe</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_091_NAME" Ver="1">
+    <VALUE Lang="Common">ลบบอทจำลอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_091_DESC" Ver="1">
+    <VALUE Lang="Common">จัดคิวลบบอทจำลองทั้งหมดใน Field</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_091_USAGE" Ver="1">
+    <VALUE Lang="Common">กระทบบอทของ GM ทุกคนใน Field รวมปาร์ตี้และกิลด์บอทที่เกี่ยวข้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_MOVEMENT" Ver="1">
+    <VALUE Lang="Common">เคลื่อนย้าย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_PLAYERS" Ver="1">
+    <VALUE Lang="Common">ผู้เล่น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_ITEMS" Ver="1">
+    <VALUE Lang="Common">ไอเท็ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_CHARACTER" Ver="1">
+    <VALUE Lang="Common">ตัวละคร</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_WORLD" Ver="1">
+    <VALUE Lang="Common">โลกและมอนสเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_EVENTS" Ver="1">
+    <VALUE Lang="Common">กิจกรรมและ PvP</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_SYSTEM" Ver="1">
+    <VALUE Lang="Common">ระบบ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CAT_FAKEAI" Ver="1">
+    <VALUE Lang="Common">บอทจำลอง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_HELP" Ver="1">
+    <VALUE Lang="Common">เลือกคำสั่งเพื่อดูวิธีใช้ | ระวัง /mob_del_ex ลบทุกช่อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_PREVIOUS" Ver="1">
+    <VALUE Lang="Common">ก่อนหน้า</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_NEXT" Ver="1">
+    <VALUE Lang="Common">ถัดไป</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_TEMPLATE" Ver="1">
+    <VALUE Lang="Common">ใช้แบบฟอร์ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_EXECUTE" Ver="1">
+    <VALUE Lang="Common">ส่งคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_NOT_SENT" Ver="1">
+    <VALUE Lang="Common">ยังไม่ได้ส่งคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_PAGE_FMT" Ver="1">
+    <VALUE Lang="Common">%s | หน้า %u / %u</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_NO_COMMANDS_FMT" Ver="1">
+    <VALUE Lang="Common">%s | ไม่มีคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_SELECT_COMMAND" Ver="1">
+    <VALUE Lang="Common">เลือกคำสั่งเพื่อดูรูปแบบและวิธีใช้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_NEED_COMMAND" Ver="1">
+    <VALUE Lang="Common">กรุณาพิมพ์คำสั่งหรือเลือกแบบฟอร์ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_REQUIRE30" Ver="1">
+    <VALUE Lang="Common">ต้องมีระดับ GM 30 เท่านั้น</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_LONG" Ver="1">
+    <VALUE Lang="Common">คำสั่งยาวเกินกำหนด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_EMPTY" Ver="1">
+    <VALUE Lang="Common">กรุณาพิมพ์คำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_ONE" Ver="1">
+    <VALUE Lang="Common">กรุณาใช้ทีละหนึ่งคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_ARGS" Ver="1">
+    <VALUE Lang="Common">กรุณาแทนที่ค่าภายใน &lt; &gt; ก่อนใช้คำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_UNKNOWN" Ver="1">
+    <VALUE Lang="Common">กรุณาเลือกคำสั่งจากรายการ GM</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_REJECT" Ver="1">
+    <VALUE Lang="Common">ไม่สามารถรับคำสั่งได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_SENT" Ver="1">
+    <VALUE Lang="Common">ส่งคำสั่งแล้ว กรุณาดูผลในช่องแชตระบบ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_WAIT" Ver="1">
+    <VALUE Lang="Common">กำลังรอคำตอบจาก Field...</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_PARTY_SIZE" Ver="1">
+    <VALUE Lang="Common">จำนวนสมาชิกปาร์ตี้ต้องอยู่ระหว่าง 1 ถึง 8</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_ALREADY_PARTY" Ver="1">
+    <VALUE Lang="Common">บอทที่เลือกมีปาร์ตี้อยู่แล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GROUP_UNGROUPED" Ver="1">
+    <VALUE Lang="Common">รวมปาร์ตี้ได้เฉพาะบอทเซิร์ฟเวอร์ที่ยังไม่มีปาร์ตี้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GROUP_REJECT" Ver="1">
+    <VALUE Lang="Common">ระบบปาร์ตี้ไม่ยอมรับกลุ่มบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GROUP_MISMATCH" Ver="1">
+    <VALUE Lang="Common">สมาชิกปาร์ตี้ไม่ตรงกับกลุ่มที่ร้องขอ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GUILD_NAME_CHARS" Ver="1">
+    <VALUE Lang="Common">ชื่อกิลด์บอทใช้ได้เฉพาะตัวอักษรอังกฤษ ตัวเลข และ _</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GUILD_CAPACITY" Ver="1">
+    <VALUE Lang="Common">จำนวนบอทเกินจำนวนสมาชิกที่ระดับกิลด์กำหนด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GUILD_EXISTS" Ver="1">
+    <VALUE Lang="Common">ชื่อกิลด์นี้มีอยู่แล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GUILD_MEMBER" Ver="1">
+    <VALUE Lang="Common">ระบบกิลด์ไม่ยอมรับสมาชิกบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GUILD_REGISTER" Ver="1">
+    <VALUE Lang="Common">ลงทะเบียนกิลด์ไม่สำเร็จ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_SPAWN_INVALID" Ver="1">
+    <VALUE Lang="Common">จำนวน อาชีพ เลเวล หรือโรงเรียนไม่ถูกต้อง หรือมีบอทครบ 100 ตัวแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_SPAWN_MAP" Ver="1">
+    <VALUE Lang="Common">Field นี้ยังไม่ได้โหลดแมพสำหรับสร้างบอท</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_CLASS_SKILL" Ver="1">
+    <VALUE Lang="Common">สกิลที่ตั้งไว้ใช้กับอาชีพบอทนี้ไม่ได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EQUIP_INVALID" Ver="1">
+    <VALUE Lang="Common">อุปกรณ์ไม่ตรงเงื่อนไขอาชีพ เลเวล หรือช่องสวมใส่</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_CREATE_FAIL" Ver="1">
+    <VALUE Lang="Common">สร้างตัวละครบอทไม่สำเร็จ กรุณาตรวจ log ของ Server และแมพ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_PARTIAL" Ver="1">
+    <VALUE Lang="Common">หยุดสร้างบอทและสั่งนำบอทที่สร้างไปแล้วออก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_LONG" Ver="1">
+    <VALUE Lang="Common">คำสั่งบอทยาวเกินกำหนด</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_REQUIRE30" Ver="1">
+    <VALUE Lang="Common">Fake AI ใช้ได้เฉพาะ GM ระดับ 30</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MANY_ARGS" Ver="1">
+    <VALUE Lang="Common">ระบุจำนวนพารามิเตอร์มากเกินไป</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_HELP" Ver="1">
+    <VALUE Lang="Common">คำสั่งบอท: เลือกหมวด Fake AI เพื่อดูรูปแบบและวิธีใช้แต่ละคำสั่ง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_PARTY_SAVED" Ver="1">
+    <VALUE Lang="Common">บันทึกขนาดปาร์ตี้สำหรับบอทที่จะสร้างครั้งถัดไปแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_TEAM_SAVED" Ver="1">
+    <VALUE Lang="Common">บันทึกทีม CTF สำหรับบอทที่จะสร้างครั้งถัดไปแล้ว บอทเดิมยังอยู่ทีมเดิม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_RESET" Ver="1">
+    <VALUE Lang="Common">รีเซ็ตการตั้งค่าสำหรับการสร้างบอทครั้งถัดไปแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GUILD_INVALID" Ver="1">
+    <VALUE Lang="Common">ชื่อกิลด์ไม่ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_RANK_INVALID" Ver="1">
+    <VALUE Lang="Common">ระดับกิลด์ไม่ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_GUILD_SAVED" Ver="1">
+    <VALUE Lang="Common">บันทึกกิลด์สำหรับบอทที่จะสร้างครั้งถัดไปแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_POINT_HERE" Ver="1">
+    <VALUE Lang="Common">กำหนดจุดสร้างบอทเป็นตำแหน่งปัจจุบันแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MAP_MISSING" Ver="1">
+    <VALUE Lang="Common">Field นี้ยังไม่ได้โหลดแมพที่เลือก</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_POINT_SAVED" Ver="1">
+    <VALUE Lang="Common">บันทึกจุดสร้างบอทแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_ITEM_MISSING" Ver="1">
+    <VALUE Lang="Common">ไม่พบข้อมูลไอเท็ม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_ITEM_SAVED" Ver="1">
+    <VALUE Lang="Common">บันทึกอุปกรณ์สำหรับบอทที่จะสร้างครั้งถัดไปแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_SKILL_INVALID" Ver="1">
+    <VALUE Lang="Common">ข้อมูลหรือเลเวลสกิลไม่ถูกต้อง</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_SKILL_SAVED" Ver="1">
+    <VALUE Lang="Common">บันทึกสกิลสำหรับบอทที่จะสร้างครั้งถัดไปแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MODE_SAVED" Ver="1">
+    <VALUE Lang="Common">เปลี่ยนโหมดบอทแล้ว การต่อสู้ยังผ่านการตรวจสอบของเซิร์ฟเวอร์ตามปกติ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_NO_EVENT" Ver="1">
+    <VALUE Lang="Common">ไม่มีบอทที่ผ่านเงื่อนไขเข้าร่วมกิจกรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_CLEARED" Ver="1">
+    <VALUE Lang="Common">ส่งคำสั่งนำบอทเซิร์ฟเวอร์ทั้งหมดออกจากโลกแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_INVALID" Ver="1">
+    <VALUE Lang="Common">คำสั่งบอทไม่ถูกต้อง ใช้ bot help เพื่อดูวิธีใช้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_STATE" Ver="1">
+    <VALUE Lang="Common">กิจกรรมต้องอยู่ระหว่างรับสมัครหรือแข่งขัน และบอทต้องอยู่ในแมพกิจกรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_LEVEL" Ver="1">
+    <VALUE Lang="Common">เลเวลบอทไม่ถึงเงื่อนไขเข้าร่วมกิจกรรม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_OWNER" Ver="1">
+    <VALUE Lang="Common">เฉพาะบอทของเซิร์ฟเวอร์ที่ยังมีชีวิตเท่านั้นที่สมัครกิจกรรมได้</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_TYRANNY_FULL" Ver="1">
+    <VALUE Lang="Common">จำนวนผู้เข้าร่วม Tyranny ของโรงเรียนนี้เต็มแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_SCHOOL_FULL" Ver="1">
+    <VALUE Lang="Common">จำนวนผู้เข้าร่วม School Wars ของโรงเรียนนี้เต็มแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_CTF_TEAM" Ver="1">
+    <VALUE Lang="Common">กำหนดทีมด้วย bot team 0 หรือ bot team 1 ก่อนสมัคร CTF</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_CTF_FULL" Ver="1">
+    <VALUE Lang="Common">จำนวนผู้เข้าร่วมทีม CTF เต็มแล้ว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_WOE_GUILD" Ver="1">
+    <VALUE Lang="Common">บอท WoE ต้องเป็นสมาชิกกิลด์ของเซิร์ฟเวอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_CLUB_GUILD" Ver="1">
+    <VALUE Lang="Common">Club DM ต้องมีกิลด์ที่ผ่านเงื่อนไขระดับกิลด์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_PBG_PARTY" Ver="1">
+    <VALUE Lang="Common">บอท Party Battle Grounds ต้องเป็นสมาชิกปาร์ตี้ของเซิร์ฟเวอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_UNKNOWN" Ver="1">
+    <VALUE Lang="Common">ชื่อกิจกรรมไม่ถูกต้อง: tyranny, schoolwars, ctf, woe, clubdm หรือ pbg</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_EVENT_FAILED" Ver="1">
+    <VALUE Lang="Common">ระบบกิจกรรมไม่สร้างข้อมูลผู้เข้าร่วม</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_COUNT_FMT" Ver="1">
+    <VALUE Lang="Common">สร้างบอทแล้ว %u ตัว | บอททั้งหมด %u/100 ตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_STATUS_FMT" Ver="1">
+    <VALUE Lang="Common">บอท %u/100 ตัว | ปาร์ตี้ %u คน | โหมด %s</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MOVE_FMT" Ver="1">
+    <VALUE Lang="Common">รับคำสั่งให้บอท %u ตัวเดินไปจุดโจมตี</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_JOIN_FMT" Ver="1">
+    <VALUE Lang="Common">ลงทะเบียนบอทเข้ากิจกรรมสำเร็จ %u ตัว</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MODE_STAND" Ver="1">
+    <VALUE Lang="Common">ยืนเฉย</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MODE_HUNT" Ver="1">
+    <VALUE Lang="Common">ล่ามอนสเตอร์</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MODE_PVP" Ver="1">
+    <VALUE Lang="Common">ต่อสู้ PvP</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_AI_MODE_UNKNOWN" Ver="1">
+    <VALUE Lang="Common">ไม่ทราบ</VALUE>
+  </SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_HELP" Ver="1"><VALUE Lang="Common">เลือกหมวดและกดปุ่มที่ต้องการ อ่านผลของแต่ละปุ่มทางขวา</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_BACK" Ver="1"><VALUE Lang="Common">ย้อนกลับ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_SEND" Ver="1"><VALUE Lang="Common">ยืนยันส่ง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_INPUT" Ver="1"><VALUE Lang="Common">แป้นบนจอ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_SKIP" Ver="1"><VALUE Lang="Common">ข้าม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_TARGET" Ver="1"><VALUE Lang="Common">เลือกผู้เล่นที่เล็ง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_TARGET_FMT" Ver="1"><VALUE Lang="Common">เลือกผู้เล่นที่เล็ง: %s</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ALL_CHANNELS" Ver="1"><VALUE Lang="Common">ทุกแชนแนล (เลือกแชนแนลไม่ได้)</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_CROWS" Ver="1"><VALUE Lang="Common">ลบมอนสเตอร์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_MATERIALS" Ver="1"><VALUE Lang="Common">ลบวัตถุ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ALL_CHANNELS_SHORT" Ver="1"><VALUE Lang="Common">ทุกแชนแนล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_THIS_CHANNEL" Ver="1"><VALUE Lang="Common">เฉพาะแชนแนลนี้</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_TEAM_0" Ver="1"><VALUE Lang="Common">ทีม 0</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_TEAM_1" Ver="1"><VALUE Lang="Common">ทีม 1</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_KEYPAGE" Ver="1"><VALUE Lang="Common">เปลี่ยนแป้น</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_DELETE" Ver="1"><VALUE Lang="Common">ลบตัวท้าย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_CLEAR" Ver="1"><VALUE Lang="Common">ล้างค่า</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ACCEPT" Ver="1"><VALUE Lang="Common">ยืนยันค่า</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_SPACE" Ver="1"><VALUE Lang="Common">เว้นวรรค</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_UNAVAILABLE" Ver="1"><VALUE Lang="Common">คำสั่งนี้ยังไม่รองรับการเลือกค่า</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_KEYBOARD_FMT" Ver="1"><VALUE Lang="Common">กรอก %s ด้วยแป้นบนจอ (หน้า %u/5)</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_KEY_HINT" Ver="1"><VALUE Lang="Common">เลือกอักษรบนจอ แล้วกดยืนยันค่า</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_PARAM_FMT" Ver="1"><VALUE Lang="Common">ขั้นตอน %u/%u : %s</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_INPUT_HINT" Ver="1"><VALUE Lang="Common">กดแป้นบนจอเพื่อระบุค่า</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_PICK_HINT" Ver="1"><VALUE Lang="Common">เลือกค่าที่ต้องการจากรายการ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_READY" Ver="1"><VALUE Lang="Common">พร้อมส่งคำสั่ง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_SEND_HINT" Ver="1"><VALUE Lang="Common">ตรวจสอบคำสั่ง แล้วกดยืนยันส่ง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_INVALID" Ver="1"><VALUE Lang="Common">ค่าไม่ถูกต้อง หรือข้อมูลยังไม่ครบ กรุณาตรวจสอบ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_UNKNOWN" Ver="1"><VALUE Lang="Common">ค่าที่ต้องระบุ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_092_NAME" Ver="1"><VALUE Lang="Common">ควบคุมขั้นตอนกิจกรรม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_092_DESC" Ver="1"><VALUE Lang="Common">เลือกชนิดและขั้นควบคุมกิจกรรม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CMD_092_USAGE" Ver="1"><VALUE Lang="Common">TW และ EMP: ลงทะเบียน เริ่ม จบต่อสู้ จบช่วงรางวัล; CW: เริ่มหรือจบ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_000" Ver="1"><VALUE Lang="Common">รหัสบัญชี</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_001" Ver="1"><VALUE Lang="Common">ชื่อบัญชี</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_002" Ver="1"><VALUE Lang="Common">ประเภทการดำเนินการ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_003" Ver="1"><VALUE Lang="Common">จำนวน</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_004" Ver="1"><VALUE Lang="Common">เวลาบูสเตอร์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_005" Ver="1"><VALUE Lang="Common">รหัสตัวละคร</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_006" Ver="1"><VALUE Lang="Common">ชื่อตัวละคร</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_007" Ver="1"><VALUE Lang="Common">ชื่อตัวละคร หรือปิด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_008" Ver="1"><VALUE Lang="Common">รหัสอาชีพ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_009" Ver="1"><VALUE Lang="Common">รหัสมอนสเตอร์หลัก</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_010" Ver="1"><VALUE Lang="Common">รหัสมอนสเตอร์ย่อย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_011" Ver="1"><VALUE Lang="Common">ระยะเวลากิจกรรม (นาที)</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_012" Ver="1"><VALUE Lang="Common">อัตราค่าประสบการณ์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_013" Ver="1"><VALUE Lang="Common">เลเวลเริ่มต้น</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_014" Ver="1"><VALUE Lang="Common">รหัสประตู</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_015" Ver="1"><VALUE Lang="Common">ชั่วโมง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_016" Ver="1"><VALUE Lang="Common">แชนแนล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_017" Ver="1"><VALUE Lang="Common">รหัสไอเท็มหลัก</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_018" Ver="1"><VALUE Lang="Common">อัตราดรอปไอเท็ม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_019" Ver="1"><VALUE Lang="Common">รหัสไอเท็มย่อย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_020" Ver="1"><VALUE Lang="Common">เลเวลสุดท้าย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_021" Ver="1"><VALUE Lang="Common">เลเวล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_022" Ver="1"><VALUE Lang="Common">ชื่อไฟล์เลเวล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_023" Ver="1"><VALUE Lang="Common">รหัสแมพหลัก</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_024" Ver="1"><VALUE Lang="Common">รหัสแมพย่อย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_025" Ver="1"><VALUE Lang="Common">ข้อความ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_026" Ver="1"><VALUE Lang="Common">จำนวนนาที</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_027" Ver="1"><VALUE Lang="Common">รหัสมอนสเตอร์หลัก</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_028" Ver="1"><VALUE Lang="Common">รหัสมอนสเตอร์ย่อย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_029" Ver="1"><VALUE Lang="Common">เดือน</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_030" Ver="1"><VALUE Lang="Common">ตัวคูณ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_031" Ver="1"><VALUE Lang="Common">ชื่อ หรือปิด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_032" Ver="1"><VALUE Lang="Common">รหัสปาร์ตี้</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_033" Ver="1"><VALUE Lang="Common">รหัสผ่าน GM</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_034" Ver="1"><VALUE Lang="Common">เวลาเล่น</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_035" Ver="1"><VALUE Lang="Common">ระยะ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_036" Ver="1"><VALUE Lang="Common">อันดับ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_037" Ver="1"><VALUE Lang="Common">อัตรา</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_038" Ver="1"><VALUE Lang="Common">เหตุผล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_039" Ver="1"><VALUE Lang="Common">รหัสรางวัลหลัก</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_040" Ver="1"><VALUE Lang="Common">รหัสรางวัลย่อย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_041" Ver="1"><VALUE Lang="Common">โรงเรียน</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_042" Ver="1"><VALUE Lang="Common">จำนวนวินาที</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_043" Ver="1"><VALUE Lang="Common">รหัสสกิลหลัก</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_044" Ver="1"><VALUE Lang="Common">รหัสสกิลย่อย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_045" Ver="1"><VALUE Lang="Common">ช่อง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_046" Ver="1"><VALUE Lang="Common">เลเวลเป้าหมาย</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_047" Ver="1"><VALUE Lang="Common">พิกัด X</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_048" Ver="1"><VALUE Lang="Common">พิกัด Y</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_049" Ver="1"><VALUE Lang="Common">พิกัด Z</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_050" Ver="1"><VALUE Lang="Common">เลเวลเริ่มนับจากศูนย์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_051" Ver="1"><VALUE Lang="Common">ระดับซูม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_052" Ver="1"><VALUE Lang="Common">เลือกลำดับ 1 ถึง 8</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_053" Ver="1"><VALUE Lang="Common">เลือกค่า 0 หรือ 1</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_054" Ver="1"><VALUE Lang="Common">ประเภท</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_055" Ver="1"><VALUE Lang="Common">ขอบเขตแชนแนล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_056" Ver="1"><VALUE Lang="Common">สภาพอากาศ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_057" Ver="1"><VALUE Lang="Common">ประเภทข้อมูล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_058" Ver="1"><VALUE Lang="Common">ประเภทข้อความ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_059" Ver="1"><VALUE Lang="Common">ประเภทข้อมูลแสดง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_060" Ver="1"><VALUE Lang="Common">เลือกเปิดหรือปิด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_061" Ver="1"><VALUE Lang="Common">เลือกสถานะ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_062" Ver="1"><VALUE Lang="Common">ค่าสถานะ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_063" Ver="1"><VALUE Lang="Common">ประเภทความเร็ว</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_064" Ver="1"><VALUE Lang="Common">กิจกรรม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_065" Ver="1"><VALUE Lang="Common">ตำแหน่ง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_066" Ver="1"><VALUE Lang="Common">ขอบเขตการลบมอนสเตอร์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_067" Ver="1"><VALUE Lang="Common">ขอบเขตแชนแนล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_068" Ver="1"><VALUE Lang="Common">เลือกกิจกรรม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_ARG_069" Ver="1"><VALUE Lang="Common">เลือกขั้นตอนกิจกรรม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_000" Ver="1"><VALUE Lang="Common">ตำแหน่งปัจจุบัน</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_001" Ver="1"><VALUE Lang="Common">ระบุพิกัด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_002" Ver="1"><VALUE Lang="Common">ทั้งหมด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_003" Ver="1"><VALUE Lang="Common">ระบุรหัส</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_004" Ver="1"><VALUE Lang="Common">เปิด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_005" Ver="1"><VALUE Lang="Common">ปิด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_006" Ver="1"><VALUE Lang="Common">ไม่กำหนด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_007" Ver="1"><VALUE Lang="Common">อากาศปกติ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_008" Ver="1"><VALUE Lang="Common">ฝน</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_009" Ver="1"><VALUE Lang="Common">หิมะ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_010" Ver="1"><VALUE Lang="Common">ละออง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_011" Ver="1"><VALUE Lang="Common">ใบไม้</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_012" Ver="1"><VALUE Lang="Common">มอนสเตอร์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_013" Ver="1"><VALUE Lang="Common">เอ็นพีซี</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_014" Ver="1"><VALUE Lang="Common">ชื่อพื้นที่</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_015" Ver="1"><VALUE Lang="Common">ชื่อประตู</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_016" Ver="1"><VALUE Lang="Common">ทั่วไป</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_017" Ver="1"><VALUE Lang="Common">ส่วนตัว</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_018" Ver="1"><VALUE Lang="Common">ปาร์ตี้</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_019" Ver="1"><VALUE Lang="Common">กิลด์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_020" Ver="1"><VALUE Lang="Common">ประกาศทั้งหมด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_021" Ver="1"><VALUE Lang="Common">พันธมิตร</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_022" Ver="1"><VALUE Lang="Common">ระบบ</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_023" Ver="1"><VALUE Lang="Common">คอนโซล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_024" Ver="1"><VALUE Lang="Common">เฟรมเรต</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_025" Ver="1"><VALUE Lang="Common">ประตู</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_026" Ver="1"><VALUE Lang="Common">ผู้เล่น</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_027" Ver="1"><VALUE Lang="Common">ผู้เล่นทั้งหมด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_028" Ver="1"><VALUE Lang="Common">กิจกรรม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_029" Ver="1"><VALUE Lang="Common">พลัง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_030" Ver="1"><VALUE Lang="Common">ความคล่องตัว</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_031" Ver="1"><VALUE Lang="Common">สติปัญญา</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_032" Ver="1"><VALUE Lang="Common">ความอึด</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_033" Ver="1"><VALUE Lang="Common">ความแข็งแกร่ง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_034" Ver="1"><VALUE Lang="Common">ความเร็วเดิน</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_035" Ver="1"><VALUE Lang="Common">ความเร็วโจมตี</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_036" Ver="1"><VALUE Lang="Common">โจมตี</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_037" Ver="1"><VALUE Lang="Common">Tyranny</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_038" Ver="1"><VALUE Lang="Common">สงครามโรงเรียน</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_039" Ver="1"><VALUE Lang="Common">ชิงธง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_040" Ver="1"><VALUE Lang="Common">คลับเดธแมตช์</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_041" Ver="1"><VALUE Lang="Common">สนามประลอง</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_042" Ver="1"><VALUE Lang="Common">สงครามชิงปราสาท</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_043" Ver="1"><VALUE Lang="Common">Tyranny</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_044" Ver="1"><VALUE Lang="Common">Club War</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_045" Ver="1"><VALUE Lang="Common">สงครามชิงปราสาท</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_046" Ver="1"><VALUE Lang="Common">เปิดรับสมัคร</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_047" Ver="1"><VALUE Lang="Common">เริ่มกิจกรรม</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_048" Ver="1"><VALUE Lang="Common">จบการต่อสู้</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_OPT_049" Ver="1"><VALUE Lang="Common">จบช่วงรับรางวัล</VALUE></SENTENSE>
+  <SENTENSE Id="TH_GMC_CHOICE_TARGET_CHANGED" Ver="1"><VALUE Lang="Common">เป้าหมายเปลี่ยนแล้ว กรุณาตรวจชื่อและเลือกอีกครั้ง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_PARAM_FMT" Ver="1"><VALUE Lang="Common">เลือกค่า: %s</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_VALUE_FMT" Ver="1"><VALUE Lang="Common">%s %s</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_LIST_FMT" Ver="1"><VALUE Lang="Common">%s | หน้า %u/%u</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_PICK_FMT" Ver="1"><VALUE Lang="Common">เลือก %s สำหรับคำสั่งนี้</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_SPAWN_AMOUNT_FMT" Ver="1"><VALUE Lang="Common">สร้างบอท %s ตัวตามเงื่อนไข Field</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_VISIBLE_ON" Ver="1"><VALUE Lang="Common">แสดงตัวเองตามปกติ</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_VISIBLE_OFF" Ver="1"><VALUE Lang="Common">ทำให้ภาพตัวเองโปร่งครึ่งหนึ่ง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_VISIBLE_NONE" Ver="1"><VALUE Lang="Common">ซ่อนภาพตัวเองทั้งหมด</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_PVP_REGISTER" Ver="1"><VALUE Lang="Common">เปิดรับสมัครเข้ากิจกรรม</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_PVP_START" Ver="1"><VALUE Lang="Common">เริ่มการต่อสู้ของกิจกรรม</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_PVP_END" Ver="1"><VALUE Lang="Common">จบการต่อสู้เข้าสู่ช่วงรางวัล</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_PVP_CW_END" Ver="1"><VALUE Lang="Common">จบ Club War และคำนวณรางวัล</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_PVP_REWARD" Ver="1"><VALUE Lang="Common">จบช่วงรับรางวัลและปิดกิจกรรม</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_MAP_PICK_FMT" Ver="1"><VALUE Lang="Common">เลือกแมพนี้ (ID %u/%u)</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_ITEM_PICK_FMT" Ver="1"><VALUE Lang="Common">เลือกไอเท็มนี้ (ID %u/%u)</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_ITEM_LOADING_FMT" Ver="1"><VALUE Lang="Common">กำลังโหลดรายชื่อไอเท็ม %u%%</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_SKILL_PICK_FMT" Ver="1"><VALUE Lang="Common">เลือกสกิลนี้ (ID %u/%u)</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_CROW_PICK_FMT" Ver="1"><VALUE Lang="Common">เลือกมอน/NPC นี้ (ID %u/%u)</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_SKILL_LOADING_FMT" Ver="1"><VALUE Lang="Common">กำลังโหลดรายชื่อสกิล %u%%</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_CROW_LOADING_FMT" Ver="1"><VALUE Lang="Common">กำลังโหลดรายชื่อมอน/NPC %u%%</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_SKILL_EMPTY" Ver="1"><VALUE Lang="Common">ไม่พบรายชื่อสกิลที่เลือกได้</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_CROW_EMPTY" Ver="1"><VALUE Lang="Common">ไม่พบรายชื่อมอน/NPC ที่เลือกได้</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_ITEM_EMPTY" Ver="1"><VALUE Lang="Common">ไม่พบไอเท็มที่เลือกได้</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_MAP_EMPTY" Ver="1"><VALUE Lang="Common">ไม่พบรายชื่อแมพที่เลือกได้</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_DIRECT_STALE" Ver="1"><VALUE Lang="Common">ข้อมูลเปลี่ยน กรุณาเลือกรายการอีกครั้ง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_00" Ver="1"><VALUE Lang="Common">นักสู้ชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_01" Ver="1"><VALUE Lang="Common">นักดาบชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_02" Ver="1"><VALUE Lang="Common">นักธนูหญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_03" Ver="1"><VALUE Lang="Common">หมอผีหญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_04" Ver="1"><VALUE Lang="Common">เอ็กซ์ตรีมชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_05" Ver="1"><VALUE Lang="Common">เอ็กซ์ตรีมหญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_06" Ver="1"><VALUE Lang="Common">นักสู้หญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_07" Ver="1"><VALUE Lang="Common">นักดาบหญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_08" Ver="1"><VALUE Lang="Common">นักธนูชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_09" Ver="1"><VALUE Lang="Common">หมอผีชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_10" Ver="1"><VALUE Lang="Common">มือปืนชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_11" Ver="1"><VALUE Lang="Common">มือปืนหญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_12" Ver="1"><VALUE Lang="Common">แอสซาซินชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_13" Ver="1"><VALUE Lang="Common">แอสซาซินหญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_14" Ver="1"><VALUE Lang="Common">ทริกเกอร์ชาย</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_CLASS_15" Ver="1"><VALUE Lang="Common">ทริกเกอร์หญิง</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_SCHOOL_00" Ver="1"><VALUE Lang="Common">เซนต์เกต (SG)</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_SCHOOL_01" Ver="1"><VALUE Lang="Common">มิสติกพีค (MP)</VALUE></SENTENSE>
+<SENTENSE Id="TH_GMC_PRESET_SCHOOL_02" Ver="1"><VALUE Lang="Common">ฟีนิกซ์ (PHX)</VALUE></SENTENSE>
+</TEXT>

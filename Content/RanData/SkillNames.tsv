@@ -1,0 +1,823 @@
+0,0	Weapon Mastery
+0,1	Heavy Punch
+0,2	Tokkan Punch
+0,3	Mirage Punch
+0,4	Kick Punch Combo
+0,5	Critical Punch
+0,6	Shintendouchi
+0,7	Force Punch
+0,8	Deadly Seven
+0,9	Evasive Dance
+0,10	Dance of the Warrior
+0,11	TaiChi
+0,12	Tai Shi Wave
+0,13	Furious Eagle Claw
+0,14	Shake Boxer
+0,15	Towering Strike
+0,16	Secret Move: C.Q Smash
+0,17	Dragon's Wrath
+0,18	Sturdy Vise of Frost
+0,19	God Strike
+0,20	Shadow Strike
+1,0	Side Kick
+1,1	Spinning Kick
+1,2	Chain Kick
+1,3	Sonic Slash
+1,4	Gyro Crush
+1,5	Agility Boost
+1,6	Tornado Kick
+1,7	Concentration
+1,8	Power Kick
+1,9	Elevated Kick
+1,10	Makaze Kick
+1,11	Ankle Crush
+1,12	Upper Jab
+1,13	Rays Cyclone
+1,14	Dragon's Arc
+1,15	Whirlwind Dragon Kick
+1,16	Dragon Slayer Kick
+1,17	Bloody Dragon Smash
+1,18	Triple Shadow Kick
+1,19	Nightmare of Asura
+1,20	Hypersonic Kick
+1,21	Twister Kick
+2,0	Head Crush
+2,1	Meditation
+2,2	Elbow Crush
+2,3	Double Attack
+2,4	Power Tackle
+2,5	Chi Finger Blast
+2,6	Engulf
+2,7	Genocide Breaker
+2,8	Power Up
+2,9	Blood Lust
+2,11	Earthquake Strike
+2,12	Dynamite Punch
+2,13	Force Roar
+2,15	Force Push
+2,16	Dragon Rising
+2,17	Soul Destroyer
+2,18	Demon Palm
+2,19	Triple Blow
+2,20	Convultion Blast
+2,21	Cyclone Blast
+2,22	King Woo's Vengeance
+2,23	Thousand Strikes
+2,24	Flame Blast
+3,0	Regeneration
+3,2	Fist Mastery
+3,3	Evasion
+3,4	Lightspeed
+3,5	Sonic Craze
+3,6	พลังมหาศาล ขั้น 1
+3,7	พลังมหาศาล ขั้น 2
+3,8	Raging Dragon Riser
+3,9	Blunt Vortex
+3,10	Aeigs of Artifice
+3,11	Titan Fill
+3,13	Tiger Claw I
+3,14	Tiger Claw II
+3,15	Tiger Claw III
+3,16	Tiger Claw IV
+3,17	Tiger Claw V
+3,18	Tiger Claw VI
+3,19	Titan's Mettle
+3,20	Titan's Arcanum
+4,0	Sword Stab
+4,1	Multi Slash
+4,2	Sword Mastery
+4,3	Lightning Slash
+4,4	Explosion Attack
+4,5	Sunken Strike
+4,6	Thunder Strike
+4,7	Explosive Strike
+4,8	Inferno Attack
+4,9	Profanes Suddenly
+4,10	Guardian Blade
+4,11	Corkscrew Blade
+4,12	Spirit Sword Strike
+4,13	Nether Slash
+4,14	Relentless Assault
+4,15	Assassinate
+4,16	Lemures
+4,17	Gust of Sword
+4,18	Electric Sparkler
+4,19	Veno's Wrath
+5,0	Divine Shield
+5,1	Shogun Swing
+5,2	Tranquility
+5,3	Aikido
+5,4	Kamikaze
+5,5	Metal Body
+5,6	Revolving Slash
+5,7	Lightning Strike
+5,8	Cyclone Slash
+5,9	Cresent Slash
+5,11	Ronin Slash
+5,12	Shockwave Burst
+5,13	Blood Rain
+5,14	Rising Edge
+5,15	Whirlwind Sword Strike
+5,16	Crazy Wind Slash
+5,17	Full Moon Strike
+5,18	Earth Splitter
+5,19	Dark Incarnation
+5,20	Glacier Tornado
+5,21	Electrocute
+6,0	X Strike
+6,1	Dual Slash
+6,2	Kick Slash
+6,3	Jumping Slash
+6,4	Critical Slash
+6,5	Spinning Slash
+6,6	Blood Lust
+6,7	Fury
+6,8	Vacuum Slash
+6,9	Tornado Slash
+6,10	Windmill Kill
+6,11	Soul Reaver
+6,12	Art of Destroyer Blade
+6,13	Red Thunder Dance
+6,14	Sword Boomerang
+6,15	Cutting Edge
+6,16	Flash Strike
+6,17	Cyclone Slash
+6,18	Ascension
+6,19	Devastate
+7,0	Regeneration
+7,3	Blade Mastery
+7,4	Lightspeed
+7,5	Light Armor
+7,6	พลังมหาศาล ขั้น 1
+7,7	พลังมหาศาล ขั้น 2
+7,8	Madness Blow
+7,9	Sand Gale
+7,10	Aegis of Precision
+7,11	Titan Fill
+7,13	Demon Behead I
+7,14	Demon Behead II
+7,15	Demon Behead III
+7,16	Demon Behead IV
+7,17	Demon Behead V
+7,18	Demon Behead VI
+7,19	Titan's Mettle
+7,20	Titan's Arcanum
+8,0	Arrow Assault
+8,1	Kawasu
+8,2	Arrow Storm
+8,3	Evasive Chant
+8,4	Arrow of Armaggedon
+8,5	Tripple Shot
+8,6	Star Fall
+8,7	Slow
+8,8	Cripple Shot
+8,9	Spirit Dance
+8,10	Guardian Shot
+8,11	Illusion Charge
+8,12	Illusion Chain
+8,13	Arrow of Destructive Lightning
+8,14	Emperor's Wrath
+8,15	Rising Assault
+8,16	Wind Slicer
+8,17	Heartbreaker
+8,18	Soaring Rod
+8,19	Dozen Projectile
+8,20	Firebolt Arrow
+9,0	Force Shot
+9,1	Bow Strike
+9,2	Armor Piercing Shot
+9,3	Amazon's Fury
+9,4	Enhanced Force Shot
+9,5	Hunter's Snare
+9,6	Arrow Bombardment
+9,7	Tiger's Rage
+9,8	Bow Mastery
+9,9	Pheonix Strike
+9,10	Anger Shot
+9,11	Tri-Force
+9,12	Bow Slash
+9,13	Blue Dragon Riser
+9,14	Blue Rising Dragon
+9,15	Wind Spirit Strike
+9,16	Vaporize
+9,17	Piercing Light
+9,18	Ghastly Tempest
+9,19	Cobra Triad
+9,20	Enhanced Twister Arrow
+9,21	Blazing Gear
+10,0	Shockwave
+10,1	Sacrifice
+10,2	Eagle's Sight
+10,3	Vampiric Arrow
+10,4	Dust Cloud
+10,5	Soul Arrow
+10,6	Gaia's Blessing
+10,9	Energy Arrow
+10,10	Split Fire
+10,11	Force of Gaia
+10,12	Force of Illusion
+10,13	Light Pierce
+10,14	Kiss Of Death
+10,15	Dimension Illusion
+10,16	Illusion Squall
+10,17	Fire Spirit Arrow
+10,18	Medusa's Eye
+10,19	Cluster Assault
+10,20	Guided Arrow
+10,21	Rainbow Sceptre
+10,22	Fatal Arrow
+10,23	Octagon Arrow
+11,0	Regeneration
+11,1	Focus
+11,3	Range Mastery
+11,4	Lightspeed
+11,6	Chrono Shift
+11,7	พลังมหาศาล ขั้น 1
+11,8	พลังมหาศาล ขั้น 2
+11,9	Spirit Ball Strike
+11,10	Soul Gasher
+11,11	Aegis of Evasion
+11,12	Titan Fill
+11,13	Broken Spirit I
+11,14	Broken Spirit II
+11,15	Broken Spirit III
+11,16	Broken Spirit IV
+11,17	Broken Spirit V
+11,18	Broken Spirit VI
+11,19	Titan's Mettle
+11,20	Titan's Arcanum
+12,0	Rapid Pierce
+12,1	Spear Mastery
+12,2	Enhanced Drilling Strike
+12,3	Moon Strike
+12,4	Spinning Yari
+12,5	Shin Ryuu Attack
+12,6	Shadow Peirce
+12,7	Stomp Attack
+12,8	Wing Piece
+12,9	Gift of Life
+12,10	Demon Dance
+12,11	Drilling Strike
+12,12	Crescent Moon Raging Winds
+12,13	Shadow Spear
+12,14	Dance of Phoenix
+12,15	Nine-Spectral Demon Spear
+12,16	Impale
+12,17	Executioner
+12,18	Scorching Strike
+12,19	Incise Regiment
+12,20	Lance of Melancholy
+12,21	Spectre of Spear
+13,0	Incineration
+13,1	Weaken
+13,2	MP Regeneration
+13,3	Gaia Dragon Strike
+13,4	Frost Dragon Strike
+13,5	Scroll Of Frost
+13,6	Scroll Of Poison
+13,7	Scroll Of Stone
+13,8	Oni Summoning
+13,9	Amplified Effect
+13,10	Scroll Of Chi
+13,11	Enhanced Scroll Of Weakening
+13,12	Wrath Of Gaia
+13,13	Gravity
+13,14	Meteor Smash
+13,15	Rising Corona
+13,16	Frost Stardust
+13,17	Absolute Zero
+13,18	Lightning Bolt
+13,19	Frostbite
+13,20	Deafening Flash
+13,21	Frozen Thunderbolt
+13,22	Flame Cyclone
+14,0	Breath of Life
+14,1	Vampiric Attack
+14,2	Sacrificial Ritual
+14,3	Enhanced Vampiric Attack
+14,4	Fortify
+14,5	Revitalize
+14,6	Inspire
+14,7	Haste
+14,8	Heaven`s Treatment
+14,9	Rampage
+14,10	Confusion Strike
+14,11	Massive Haste
+14,12	MP Regeneration
+14,13	Lava Eruption
+14,14	Berserk Aura
+14,15	Resurrection
+14,16	Spear Summoning
+14,17	Paralysed
+14,18	Will o' Wisp
+14,19	Soul Burning Flame
+14,20	Million Elements
+14,21	Divine Punishment
+14,22	Abyssal Scythe
+14,23	Armament
+14,24	Bagua Outbreak
+14,25	Nine Bagua
+14,26	Taichi Stream
+15,2	Spear Mastery
+15,3	Magnetic Shaft
+15,4	พลังมหาศาล ขั้น 1
+15,5	พลังมหาศาล ขั้น 2
+15,6	Vibra Blast
+15,7	Soul Burn
+15,8	Aegis of Blessing
+15,9	Titan Fill
+15,13	Thunder Blast I
+15,14	Thunder Blast II
+15,15	Thunder Blast III
+15,16	Thunder Blast IV
+15,17	Thunder Blast V
+15,18	Thunder Blast VI
+15,19	Titan's Mettle
+15,20	Titan's Arcanum
+16,23	mugongpa
+16,24	flydragon
+16,25	knifeshot
+17,3	knifewind
+17,4	dokukdan
+17,5	gumhwan
+17,6	jungryungsohwan
+17,7	wheorigerang
+17,8	jesubigmuripo
+17,9	whodinimuri
+17,10	areashoteffect
+17,11	whodini
+17,12	sangsungkuk
+17,13	gijul
+17,14	downhitrate
+17,15	downattack
+17,16	dokgaru
+17,17	machinearm
+17,18	areamachinearm
+17,19	bomb
+24,16	Dark Crisis
+24,17	Zonk
+24,18	Schizo
+24,19	Chimera
+24,20	Neurotoxin
+24,21	Breakdown
+24,22	Thunderstruck
+24,23	Dispersion
+24,24	Incapacitation
+24,25	Havoc
+24,26	Deadly Venom
+24,27	Severe Firing
+24,28	Electric Shockwave
+24,29	Fatal Venom
+24,30	Fatal Shockwave
+25,30	Shine
+25,31	Weak
+25,32	Tied
+25,33	Gas
+25,34	Radiation
+26,0	พักใจ
+26,1	ฟื้นสภาพ
+26,2	พลังแกร่ง
+26,3	กันกระสุน
+26,4	อิ่มเสมอ
+26,5	สถิตนิรันดร
+26,6	เก็บกวาด
+26,7	เพรียกหา
+26,8	เรียกน้ำยา
+26,9	ร่ำรวย
+26,10	ขุดแร่
+27,0	Self-destruction
+27,1	Screw-cut
+27,3	Stoning
+27,4	Close Attack
+27,5	Lightwave
+27,6	Slam
+27,7	Scissor Lock
+27,8	Yellow Sonic
+27,9	Anger Attack
+27,10	Toxic Gas
+27,11	Vine Whip
+27,12	Short Range Attack
+27,13	Laser Wave
+27,14	Rocky Blow
+27,15	Thunder Seismic
+27,16	The destruction of Abyss
+27,17	Half Moon Lightwave
+27,18	Fatal Blow
+27,19	Thunder Sword
+27,20	Angry strom shockwave
+27,21	Flame Sword
+27,22	Illusion
+27,23	Dark Light Critical Attack
+30,0	Heavy Punch
+30,1	Side Kick
+30,2	Tokkan Punch
+30,3	Double Attack
+30,4	Kick Punch Combo
+30,5	Earthquake Strike
+30,6	Sonic Slash
+30,7	Chi Finger Blast
+30,8	Shintendouchi
+30,9	Tornado Kick
+30,10	Dynamite Punch
+30,11	Deadly Seven
+30,12	Force Roar
+30,13	Force Punch
+30,14	Ankle Crush
+30,15	TaiChi
+30,16	Force Push
+30,17	Upper Jab
+30,18	Tai Shi Wave
+30,19	Golden Punch
+30,20	Anger Kick
+30,21	Fist Mastery
+30,22	Evasion
+30,23	Lightspeed
+30,24	พลังมหาศาล ขั้น 1
+30,25	พลังมหาศาล ขั้น 2
+30,26	Turo
+30,27	Furious Anger Roar
+30,28	Aegis of Haste
+30,29	Titan Fill
+30,30	Wind Kick I
+30,31	Wind Kick II
+30,32	Wind Kick III
+30,33	Wind Kick IV
+30,34	Wind Kick V
+30,36	Determination
+30,37	Identification
+30,38	Anger
+30,39	Mysterious Icicle Breaker
+30,40	Titan's Mettle
+30,41	Titan's Arcanum
+30,42	Fist Barrage
+30,43	Triple Deity Strike
+30,44	Bloody Hurricane
+31,0	X Strike
+31,1	Dual Slash
+31,2	Multi Slash
+31,3	Shogun Swing
+31,4	Kick Slash
+31,5	Cyclone Slash
+31,6	Lightning Slash
+31,7	Arcane Punch
+31,8	Sword Explosion
+31,9	Hurricane Slash
+31,10	Lighting Strike
+31,11	Explosive Strike
+31,12	Crescent Slash
+31,13	Thunder Strike
+31,14	Vaccum Slash
+31,15	Inferno Attack
+31,16	Blood Rain
+31,17	Tornado Slash
+31,18	Guardian Blade
+31,19	Illusion Sword
+31,20	Whirlwind Blade
+31,21	Blade Mastery
+31,22	Light Armor
+31,23	Light Speed
+31,24	พลังมหาศาล ขั้น 1
+31,25	พลังมหาศาล ขั้น 2
+31,26	N-knight One
+31,27	Heaven and Earth Destruction
+31,28	Aegis of Precision
+31,29	Titan Fill
+31,30	Aura Blade I
+31,31	Aura Blade II
+31,32	Aura Blade III
+31,33	Aura Blade IV
+31,34	Aura Blade V
+31,35	Aura Blade VI
+31,36	King's eyes
+31,37	Block
+31,38	Invincibility
+31,39	Spirit Sword Dance
+31,40	Titan's Mettle
+31,41	Titan's Arcanum
+31,42	Secret Technique: Sakura
+31,43	Moon Dragon Ascent
+31,44	Fatal Thrust
+32,0	Shockwave
+32,1	Arrow Assault
+32,2	Cripple Shot
+32,3	Energy Arrow
+32,4	Arrow Storm
+32,5	Vampiric Arrow
+32,6	Illusion Charge
+32,7	Burst Fire
+32,8	Hunter's Snare
+32,9	Star Fall
+32,10	Force of Gaia
+32,11	Slow
+32,12	Force of Illusion
+32,13	Dance of Death
+32,14	Wrath of the Phoenix
+32,15	Anger Shot
+32,16	Dimension Illusion
+32,17	Guardian Shot
+32,18	Blue Dragon Riser
+32,19	Fury Shoot
+32,20	Mirror Shot
+32,21	Range Mastery
+32,22	Focus
+32,23	Light Speed
+32,24	พลังมหาศาล ขั้น 1
+32,25	พลังมหาศาล ขั้น 2
+32,26	Dip-eye
+32,27	Flame Rising Dragon
+32,28	Aegis of Agility
+32,29	Titan Fill
+32,30	Divine Arrow I
+32,31	Divine Arrow II
+32,32	Divine Arrow III
+32,33	Divine Arrow IV
+32,34	Divine Arrow V
+32,35	Divine Arrow VI
+32,36	Detection
+32,37	Concentrate Evasion
+32,38	Raid
+32,39	Mad Rage Fire Kill
+32,40	Titan's Mettle
+32,41	Titan's Arcanum
+32,42	Rain of Arrows
+32,43	Wind Cutter
+32,44	Ghastly Tempest
+33,0	Incineration
+33,1	Vampiric Attack
+33,2	Gaia Dragon Strike
+33,3	Lunar Catastrophe
+33,4	Enhanced Vampiric Attack
+33,5	Radial Spear Strike
+33,6	Frost Incantation
+33,7	Spectral Pierce
+33,8	Magma Explosion
+33,9	Petrify
+33,10	Tremor
+33,11	Dark Souls
+33,12	Flight of the Crane
+33,13	Spear Guardian's Wrath
+33,14	Infernal Punishment
+33,15	Gravity
+33,16	Demon Spear Dance
+33,17	Angel's Tear
+33,18	Will o' Wisp
+33,19	Glacial Cage
+33,20	Devil's Tornado
+33,21	Spear Mastery
+33,22	Amplified Effect
+33,23	Light Speed
+33,24	พลังมหาศาล ขั้น 1
+33,25	พลังมหาศาล ขั้น 2
+33,26	OpSea
+33,27	Days of Flame
+33,28	Aegis of Blessing
+33,29	Titan Fill
+33,30	Ground Explosion I
+33,31	Ground Explosion II
+33,32	Ground Explosion III
+33,33	Ground Explosion IV
+33,34	Ground Explosion V
+33,35	Ground Explosion VI
+33,36	Absorption
+33,37	Reviver
+33,38	Horror Wall
+33,39	Sacred Hall
+33,40	Titan's Mettle
+33,41	Titan's Arcanum
+33,42	Celestial Descent
+33,43	Heatblast
+33,44	Taichi Stream
+34,11	vibe-gukto
+34,12	mix-archer
+34,13	goldbulge-knight
+34,15	Raging Sword
+34,16	Instantaneous evasion
+34,17	Excitement
+36,0	ยิงกรด
+36,1	ยิง slow
+36,2	ยิงแก๊สน้ำตา
+36,3	ยิงพิษร้าย
+36,4	ยิงแก๊สพิษ
+36,5	ยิงกราดสารเคมี
+36,6	ยิงพิฆาตม่วง
+36,7	สายน้ำโลหิต
+36,8	แสงพิฆาต
+36,9	โลหิตพิฆาต
+36,10	เงาพิฆาต
+36,11	แมงมุมพิฆาต
+36,12	พลังแห่งสสาร
+36,13	พลังสารเคมี
+36,14	พลังแห่งมวลสาร
+36,15	ลูกปืนพิษ
+36,16	ระเบิดพิฆาต
+36,17	กระสุนพิฆาต
+36,18	Synthesized Shell
+36,19	Sonic Blaster
+36,20	Lightning Bluster
+37,0	แม่นทะลุ
+37,1	แพร่เชื้อ
+37,2	กระสุนรักษา
+37,3	กระสุนทำลาย
+37,4	กระสุนแสงรักษา
+37,5	กระสุนเลเซอร์
+37,6	การบำบัดแสง
+37,7	กระสุนสะกดปีศาจ
+37,8	กระสุนยิงสาด
+37,9	กระสุนก่อกวน
+37,10	ระเบิดอาวุธชีวภาพ
+37,11	กระสุนแบคทีเรีย
+37,12	กระสุนไฟฟ้า
+37,13	กระสุนสวรรค์
+37,14	กระสุนชีวะ
+37,15	กระสุนผลปีศาจ
+37,16	ลูกปืนแห่งแสง
+37,17	ปืนแห่งไฟ
+37,18	กระสุนสั่นสะเทือน
+37,19	White Hole
+37,20	Anarchy Flame
+37,21	Infernal Inspire
+38,0	ไอออน บีม
+38,1	ส่องยิง
+38,2	แคนนอน
+38,3	Crow
+38,4	กระสุนออโตบอท
+38,5	กระสุนลำแสง
+38,6	กระสุนช่วงเวลา
+38,7	Plant Pair
+38,8	All Dare
+38,9	B Robot
+38,10	Pain
+38,11	Despair
+38,12	กระสุนไมโคร
+38,13	ไอรอนพิฆาต
+38,14	กระสุนนิวเคลีย
+38,15	คุกแห่งแสง
+38,16	ปืนเทพแห่งไฟ
+38,17	กระสุนเรดาร์
+38,18	Death Shade
+38,19	Science Delusion
+38,20	Shadowy Burst
+39,0	Meditation
+39,1	Shooting
+39,2	ไขว้ยิงปืนคู่
+39,3	ไขว้ยิงปืนสไนเปอร์
+39,4	พลังมหาศาล ขั้น 1
+39,5	ยิงรั่วปืนคู่
+39,6	ยิงรั่วปืนสไนเปอร์
+39,7	พลังมหาศาล ขั้น 2
+39,8	Instant Acceleration
+39,9	ว่องไว
+39,10	เงาปีศาจ
+39,11	พลังมหาศาล ขั้น 3
+39,12	Air Strike I
+39,13	Air Strike II
+39,14	Air Strike III
+39,15	Air Strike IV
+39,16	Air Strike V
+39,17	Air Strike VI
+39,18	พลังมหาศาล ขั้น 4
+39,19	พลังมหาศาล ขั้น 5
+39,20	Protection Shoot
+40,0	Fury Potion
+40,1	Hardness Potion
+40,2	Concentraion Potion
+40,3	Evasion Potion
+40,4	Furious Potion
+40,5	Metal Potion
+40,6	Sweet Egg Soup
+40,7	Spicy Chicken Burger
+40,8	Kimchi Dumpling
+40,9	Spaghetti
+40,10	Fried Shrimp
+40,11	Hot Vegetables Dumpling
+40,12	Premium Lunch Box
+40,13	Hot Meat Dumpling
+40,14	Hot Roll Sandwich
+40,15	Skewered Vegetables
+40,16	Kimbab
+40,17	Spicy Chicken
+40,18	Special Lunch Box
+40,19	Curry Rice
+40,20	Bibimbab
+40,21	Delicious Lunch Box
+40,22	Spicy Pork
+40,23	MP+SP Recovery Lunch Box
+40,24	Warrior's Lunch Box
+40,25	Murakano's Lunch Box
+40,26	Forbidden Lunch Box
+40,27	EXP Random Lunch Box
+40,28	EXP Lunch Box
+40,29	Attack Speed Lunch Box
+40,30	Movement Speed Lunch Box
+40,34	Lunch Box (Att + Def)
+40,35	EXP Lunch Box
+40,36	Upgraded Fury Potion
+40,37	Upgraded Hardness Potion
+40,38	Upgraded Concentraion Potion
+40,39	Upgraded Evasion Potion
+40,40	Upgraded Furious Potion
+40,41	Upgraded Metal Potion
+40,42	Upgraded Energy Potion
+41,0	Clay
+41,1	Strong Grace
+41,2	Temple
+41,3	Bloodthirsty Clay
+41,4	Rough Strong Grace
+41,5	Lightning Slaughter Clay
+41,6	Berserk Strong Grace
+43,0	Incision
+43,1	Insanity
+43,2	Punishment
+43,3	Confrontation
+43,4	Convulsion
+43,5	Soul Detection
+43,6	Severe Traverse
+43,7	Assimilation
+43,8	Awaken
+43,9	Devastation
+43,10	Demon Hunter
+43,11	Stigma
+43,12	Transcend
+43,13	Exoneration
+43,14	Blackhole
+43,15	Extortion
+43,16	Distortion
+43,17	War Dance
+43,18	Undertaker
+43,19	Purgatory
+44,0	Deluge
+44,1	Mutilate
+44,2	Squall
+44,3	Skulk
+44,4	Immersion
+44,5	Tiger Claw
+44,6	Chain
+44,7	Raid
+44,8	Enticement
+44,9	Red Storm
+44,10	Disguise
+44,11	Air Raid
+44,12	Cloaking
+44,13	Genocide
+44,14	Enrapture
+44,15	Silent Walk
+44,16	Egoist
+44,17	Provocation
+44,18	Demount
+44,19	Hitch
+44,20	Cyclone
+45,0	Standoff
+45,1	Bloodshed
+45,2	Incineration
+45,3	Shift
+45,4	Tease
+45,5	Toxic Blow
+45,6	Febrility
+45,7	Heat Wave
+45,8	Somatoxin
+45,9	Shadow Infection
+45,10	Telepathy
+45,11	Rendezvous
+45,12	Smoke Screen
+45,13	Fireport
+45,14	Convertoxin
+45,15	Backflow
+45,16	Smoke Grenade
+45,17	Berserker
+45,18	Baitoxin
+45,19	Mastermind
+46,0	Dark Divination I
+46,1	Black Panther - Dash
+46,2	Anima Trace
+46,3	Columnas De Fuego ฅฐ
+46,4	Titan's Will
+46,5	Titan's Force
+46,6	Dark Divination II
+46,7	Columnas De Fuego ฅฑ
+46,8	Titan's Vigor
+46,9	Columnas De Fuego ฅฒ
+46,10	Dragon Fire ฅฐ
+46,11	Dragon Fire ฅฑ
+46,12	Dragon Fire ฅฒ
+46,13	Poltergeist
+46,14	Black Panther - Raid
+46,15	Black Panther - Extortion
+46,16	Titan's Mettle
+46,17	Titan's Arcanum
+51,0	Blessing of Courage
+51,1	Blessing of Vitality
+51,3	Fortune of Victory
+51,4	Luck of Victory
+51,5	Joy of Victory
+51,6	Shouts of Victory
+51,7	Passion of Victory
+51,8	Pleasure of Victory
+51,9	Retrieval of Victory
+51,10	Strength of Victory
+51,11	Vitality of Victory
+51,12	Energy of Victory
+51,13	Dialogue of Victory
+52,5	Decoy (General skill effect)
+52,6	Serpent's Venom (DeBuff skill effect)
+52,7	Serpent's Venom (DeBuff skill effect)
+52,8	Serpent's Venom (DeBuff skill effect)
