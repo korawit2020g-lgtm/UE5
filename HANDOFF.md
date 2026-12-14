@@ -13,7 +13,7 @@
 3. **48 Modular `.cps` Gear/Weapon Meshes + 3D Upgrade Auras:** Imported in `/Game/RanChars/Gear/`, mapped via `Content/RanData/ItemCpsMap.tsv` (`10,689` items), wired to `PUTON` in `RanGameMode.cpp` + `RanPlayerCharacter.cpp` with emissive aura shells (`M_Aura_Plus7_Cyan`, `M_Aura_Plus9_Gold`, `M_Aura_Plus11_Crimson`).
 4. **Authentic RAN Online PC Client UI & Hotkeys:**
    - Clean name-only Thai+English Screen-Space Slate nameplates (`UWidgetComponent`, Tahoma.ttf, no `[]` brackets, no dark box).
-   - Exact PC Client hotkeys: `Left-Click` Move/Target/Attack, `SpaceBar` Pickup, `Q/W/E/A/S/D` Quick Potions 1–6, `1–9` Skills, `F1–F4` Skill Pages, `I/C/K/P/G/F/T/M/V/B/U/L/H/O/Esc` windows.
+   - Exact Juver2010 `NSRProfile.cpp` + `InnerInterface.cpp` PC Client hotkeys: `Left-Click` Move/Target/Attack, `SpaceBar` Pickup, `Tab` Target Nearest, `Q/W/E/A/S/D` Quick Potions 1–6, `1–9` Skills, `F1–F4` Skill Pages, `` ` ``/`Y` Skill Tray, `I` Inven, `C` Char, `K` Skill, `P` Party, `T` Quest, `G` Club, `F` Friend, `M` Map, `B` ItemBank/Mall, `R` Run/Walk, `H` Help/AutoBot, `L` Pet, `X` AttackMode, `Z` PKMode, `U` Upgrade/Shop, `J` Locker, `O` Settings, `N`/`V` Vehicle, `Esc` Close/Settings, `F9` Day/Night.
 5. **Packaged Shipping Build & Release:**
    - Playable exe: `Packaged_Shipping\Windows\UEZEST\Binaries\Win64\UEZEST-Win64-Shipping.exe` (`Play-UEZEST.bat`)
    - Release archive: `Release\UEZEST_v2.4.0_Win64_Shipping.zip` (`935.54 MB`) + `Release\release_manifest.json`
@@ -23,5 +23,8 @@
 - **UAT Packaging:** Always cook with `-cook -skipstage`, delete `Build\Windows\FileOpenOrder\*.log`, then run `-skipcook -stage -pak -archive`, and delete `Packaged_Shipping\Windows\ue.projectstore`.
 - **Screenshots:** Capture via `PrintWindow($hwnd, $hdc, 2)`. Run `-windowed -ResX=1280 -ResY=720 -RanAutoTest` to verify live online login automatically.
 
-## Known Polish Item for Next Session
-- On Sacred Gate (`SM_w_school_01_Tex`), the dragon-gate plaza behind the dragon statue still has one pitch-black untextured/dark material section that needs its exact material slot identified and replaced with a bright textured stone/water material.
+## Next Planned Phases (`v2.5.0`)
+1. **Fix pitch-black dragon-gate plaza section on Sacred Gate (`SM_w_school_01_Tex`)** + audit textures on other main maps (Market, 3 Schools, Fields).
+2. **Per-weapon `.bin` combat/skill animations + per-skill `Effect.rcc` / Niagara VFX** + improved `.chf` mob animations.
+3. **Full live server wiring for Private Market, Trade, Storage/Locker, Party, and Club UI windows.**
+4. **Wire `UEZEST-Launcher.ps1` auto-updater to GitHub Releases + package `UEZEST_v2.5.0_Win64_Shipping.zip`.**
