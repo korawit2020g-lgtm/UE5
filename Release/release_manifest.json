@@ -1,9 +1,9 @@
 ﻿{
-    "changelog":  "Rebuild authentic playable Female Master (anime face, alpha-masked hair, pleated school uniform, 21 female .bin clips, zero NPC bow/hood), add 11 modular Female 3D armor pieces, fix BoneXX skirt cross-collision, expand rigged skeletal mobs/bosses from 23 to 48 types, update 3D CharSelect female preview.",
-    "version":  "3.0.0",
+    "changelog":  "Fix Female character 11.5-deg sideways lean (straightened Bip01 bind rotation to exact upright across SKM_RanPlayer_Female and all 11 SKM_FArmor pieces); verified Client cVer.bin still Patch=83 / Game=1051.",
+    "version":  "3.0.1",
     "sizeMB":  964.9,
-    "sha256":  "379DF3EA5DB95CE07560996E5B804C093A7440337F493FB8CBD58A9ADE4ADD72",
-    "sizeBytes":  1011764086,
-    "releaseDate":  "2026-12-15T03:47:50+07:00",
-    "zipFile":  "UEZEST_v3.0.0_Win64_Shipping.zip"
+    "sha256":  "090F218D114202B4B997B65ECA5A81380DC7156A94D27762713F253EF57251BB",
+    "sizeBytes":  1011760705,
+    "releaseDate":  "2026-12-15T04:00:18+07:00",
+    "zipFile":  "UEZEST_v3.0.1_Win64_Shipping.zip"
 }
