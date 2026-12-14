@@ -3629,32 +3629,38 @@ void ARanPlayerController::UpdateTargetRing()
 		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (AActor* Ring = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), Target->GetActorLocation(), FRotator::ZeroRotator, SP))
 		{
-			UStaticMeshComponent* RingComp = NewObject<UStaticMeshComponent>(Ring, TEXT("TargetRing"));
-			if (UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")))
+			USceneComponent* RingRoot = NewObject<USceneComponent>(Ring, TEXT("TargetRingRoot"));
+			Ring->SetRootComponent(RingRoot);
+			RingRoot->RegisterComponent();
+
+			UStaticMesh* CubeMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+			UMaterialInterface* GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson"));
+			if (!GlowMat) GlowMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+
+			// Build a crisp 16-segment hollow glowing RAN target ring (ZERO flat square / ZERO checkerboard!)
+			if (CubeMesh)
 			{
-				RingComp->SetStaticMesh(Plane);
-			}
-			RingComp->SetWorldScale3D(FVector(1.35f, 1.35f, 1.0f));
-			RingComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			RingComp->SetCastShadow(false);
-			if (UMaterialInterface* AddMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_RAN_Effect_Additive.M_RAN_Effect_Additive")))
-			{
-				if (UMaterialInstanceDynamic* M = UMaterialInstanceDynamic::Create(AddMat, Ring))
+				constexpr int32 NumSegs = 16;
+				constexpr float Radius = 54.0f;
+				for (int32 s = 0; s < NumSegs; ++s)
 				{
-					M->SetVectorParameterValue(TEXT("Color"), FLinearColor(1.0f, 0.22f, 0.12f));
-					if (UTexture2D* CircleTex = LoadObject<UTexture2D>(nullptr, TEXT("/Game/RanEffects/T_Eff_Circle1.T_Eff_Circle1")))
+					const float AngRad = (2.0f * PI * s) / NumSegs;
+					const float Deg = FMath::RadiansToDegrees(AngRad);
+					const FName SegName(*FString::Printf(TEXT("RingSeg_%d"), s));
+					if (UStaticMeshComponent* Seg = NewObject<UStaticMeshComponent>(Ring, SegName))
 					{
-						M->SetTextureParameterValue(TEXT("EffectTex"), CircleTex);
+						Seg->SetupAttachment(RingRoot);
+						Seg->SetStaticMesh(CubeMesh);
+						Seg->SetRelativeLocation(FVector(FMath::Cos(AngRad) * Radius, FMath::Sin(AngRad) * Radius, 0.0f));
+						Seg->SetRelativeRotation(FRotator(0.0f, Deg + 90.0f, 0.0f));
+						Seg->SetRelativeScale3D(FVector(0.20f, 0.045f, 0.015f));
+						Seg->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						Seg->SetCastShadow(false);
+						if (GlowMat) Seg->SetMaterial(0, GlowMat);
+						Seg->RegisterComponent();
 					}
-					RingComp->SetMaterial(0, M);
 				}
 			}
-			else if (UMaterialInterface* AuraMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson")))
-			{
-				RingComp->SetMaterial(0, AuraMat);
-			}
-			Ring->SetRootComponent(RingComp);
-			RingComp->RegisterComponent();
 			TargetRingActor = Ring;
 		}
 	}
