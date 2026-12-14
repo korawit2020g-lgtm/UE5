@@ -25,6 +25,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/WidgetComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -7629,22 +7630,45 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		if (WasInputKeyJustPressed(EKeys::F3)) SwitchSkillTrayPage(2);
 		if (WasInputKeyJustPressed(EKeys::F4)) SwitchSkillTrayPage(3);
 
-		// Authentic RAN PC Client Window Hotkeys:
-		// I=Inventory, C=Character, K=Skill, P=Party, G=Club/Guild, F=Friend, T=Quest, M=Map, V=Vehicle, B=ItemBank/Mall, U=Upgrade, L=Locker, H=AutoBot, O/Esc=Settings
+		// Exact Juver2010 NSRProfile.cpp MenuShortcut[0..16] + InnerInterface.cpp hotkeys:
+		// I=Inven, C=Char, K=Skill, P=Party, T=Quest, G=Club, F=Friend, M=Map,
+		// B=ItemBank/Mall, R=Run/Walk, H=Help/AutoBot, L=Pet, X=AttackMode, Z=PKMode,
+		// U=ItemShop/Upgrade, J=Locker/Macro, O=Settings, N/V=Vehicle, Y/`=SkillTray
 		if (WasInputKeyJustPressed(EKeys::I)) ToggleInventoryWindow();
 		if (WasInputKeyJustPressed(EKeys::C)) ToggleCharacterWindow();
 		if (WasInputKeyJustPressed(EKeys::K)) ToggleSkillWindow();
-		if (WasInputKeyJustPressed(EKeys::P)) ToggleSocialWindow(1); // Party
-		if (WasInputKeyJustPressed(EKeys::G)) ToggleSocialWindow(2); // Club / Guild
-		if (WasInputKeyJustPressed(EKeys::F)) ToggleSocialWindow(4); // Friend
-		if (WasInputKeyJustPressed(EKeys::T)) ToggleQuestWindow();
-		if (WasInputKeyJustPressed(EKeys::M)) ToggleLargeMapWindow();
-		if (WasInputKeyJustPressed(EKeys::V)) RanChar->ToggleVehicle();
-		if (WasInputKeyJustPressed(EKeys::B)) ToggleItemMallWindow();
-		if (WasInputKeyJustPressed(EKeys::U)) ToggleUpgradeWindow();
-		if (WasInputKeyJustPressed(EKeys::L)) ToggleStorageWindow();
-		if (WasInputKeyJustPressed(EKeys::H)) OnToggleAutoBotClicked();
-		if (WasInputKeyJustPressed(EKeys::O)) ToggleSettingsWindow();
+		if (WasInputKeyJustPressed(EKeys::P)) ToggleSocialWindow(1); // SHORTCUT_PARTY
+		if (WasInputKeyJustPressed(EKeys::T)) ToggleQuestWindow();   // SHORTCUT_QUEST
+		if (WasInputKeyJustPressed(EKeys::G)) ToggleSocialWindow(2); // SHORTCUT_CLUB
+		if (WasInputKeyJustPressed(EKeys::F)) ToggleSocialWindow(4); // SHORTCUT_FRIEND
+		if (WasInputKeyJustPressed(EKeys::M)) ToggleLargeMapWindow();// SHORTCUT_MAP
+		if (WasInputKeyJustPressed(EKeys::B)) ToggleItemMallWindow();// SHORTCUT_ITEMBANK
+		if (WasInputKeyJustPressed(EKeys::R)) // SHORTCUT_RUN (Walk/Run toggle)
+		{
+			if (UCharacterMovementComponent* MC = RanChar->GetCharacterMovement())
+			{
+				const bool bNowRun = (MC->MaxWalkSpeed < 400.0f);
+				MC->MaxWalkSpeed = bNowRun ? 520.0f : 240.0f;
+				AppendChatLine(bNowRun ? TEXT("[การเคลื่อนที่] โหมดวิ่ง (Run)") : TEXT("[การเคลื่อนที่] โหมดเดิน (Walk)"), 6);
+			}
+		}
+		if (WasInputKeyJustPressed(EKeys::H)) OnToggleAutoBotClicked(); // SHORTCUT_HELP / Auto-Bot
+		if (WasInputKeyJustPressed(EKeys::L)) RanChar->TogglePet();     // SHORTCUT_PET
+		if (WasInputKeyJustPressed(EKeys::X)) // SHORTCUT_ATTACKMODE (Toggle Attack / Auto-Attack)
+		{
+			if (SelectedTargetID <= 0) TargetNearestMob();
+			bAutoAttackActive = !bAutoAttackActive;
+			AppendChatLine(bAutoAttackActive ? TEXT("[โหมดต่อสู้] เปิดโหมดโจมตี") : TEXT("[โหมดต่อสู้] โหมดปกติ (Peace)"), 6);
+		}
+		if (WasInputKeyJustPressed(EKeys::Z)) // SHORTCUT_PKMODE
+		{
+			AppendChatLine(TEXT("[PK] สลับโหมด PK (กด Z)"), 6);
+		}
+		if (WasInputKeyJustPressed(EKeys::U)) ToggleUpgradeWindow(); // SHORTCUT_ITEMSHOP / Upgrade
+		if (WasInputKeyJustPressed(EKeys::J)) ToggleStorageWindow(); // SHORTCUT_CHATMACRO / Locker
+		if (WasInputKeyJustPressed(EKeys::O)) ToggleSettingsWindow();// SHORTCUT_SUMMON / Settings
+		if (WasInputKeyJustPressed(EKeys::N) || WasInputKeyJustPressed(EKeys::V)) RanChar->ToggleVehicle(); // InnerInterface.cpp DIK_N Vehicle
+		if (WasInputKeyJustPressed(EKeys::Y) || WasInputKeyJustPressed(EKeys::Tilde)) OnCycleSkillTrayPageClicked(); // InnerInterface.cpp DIK_GRAVE/DIK_Y
 		if (WasInputKeyJustPressed(EKeys::Escape))
 		{
 			if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || ActiveSocialMode != 0)
@@ -7659,14 +7683,14 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			}
 		}
 
-		// N = Toggle Day / Moonlit Night lighting
-		if (WasInputKeyJustPressed(EKeys::N))
+		// F9 = Toggle Day / Moonlit Night lighting
+		if (WasInputKeyJustPressed(EKeys::F9))
 		{
 			ApplyDayNightLighting(!bNightMode);
 			RefreshSettingsUI();
 			AppendChatLine(bNightMode
-				? TEXT("[Environment] เปลี่ยนเป็นฉากกลางคืน (Moonlit Night — กด N เพื่อสลับกลางวัน)")
-				: TEXT("[Environment] เปลี่ยนเป็นฉากกลางวัน (Golden Day — กด N เพื่อสลับกลางคืน)"), 6);
+				? TEXT("[Environment] เปลี่ยนเป็นฉากกลางคืน (Moonlit Night — กด F9 เพื่อสลับกลางวัน)")
+				: TEXT("[Environment] เปลี่ยนเป็นฉากกลางวัน (Golden Day — กด F9 เพื่อสลับกลางคืน)"), 6);
 		}
 
 		// Live Auto-Potion system (auto-drinks from PotionHotbar[0] when HP < 55%)
