@@ -176,7 +176,7 @@ private:
 	FVector ClickTargetLocation = FVector::ZeroVector;
 	float CameraYaw = 0.0f;
 	float CameraPitch = -26.0f;
-	float TargetArmLen = 540.0f;
+	float TargetArmLen = 380.0f;
 
 	float AttackAnimTimer = 0.0f;
 	float MoveSyncTimer = 0.0f;

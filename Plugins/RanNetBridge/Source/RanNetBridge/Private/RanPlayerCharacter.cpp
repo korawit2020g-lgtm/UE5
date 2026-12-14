@@ -19,7 +19,7 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
-	GetCapsuleComponent()->InitCapsuleSize(30.0f, 70.0f);
+	GetCapsuleComponent()->InitCapsuleSize(22.0f, 52.0f);
 
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
@@ -89,9 +89,9 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 		{
 			SkelMesh->SetSkeletalMesh(SkelMeshFinder.Object);
 		}
-		SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+		SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
 		SkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-		SkelMesh->SetRelativeScale3D(FVector(0.74f));
+		SkelMesh->SetRelativeScale3D(FVector(0.54f));
 		SkelMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 		SkelMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		SkelMesh->SetCastShadow(true);
@@ -121,11 +121,12 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	}
 	EquippedWeaponMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 0.0f));
 	EquippedWeaponMesh->SetRelativeRotation(FRotator(78.0f, 0.0f, -15.0f));
-	// Prevent inheriting glTF bone 100x scale -> keep exact 1:1 weapon size (106 cm blade)!
+	// Prevent inheriting glTF bone 100x scale -> keep exact 1:1 Client weapon proportion at 0.54x hero scale!
 	EquippedWeaponMesh->SetUsingAbsoluteScale(true);
-	EquippedWeaponMesh->SetWorldScale3D(FVector(0.64f));
+	EquippedWeaponMesh->SetWorldScale3D(FVector(0.46f));
 	EquippedWeaponMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EquippedWeaponMesh->SetCastShadow(true);
+	EquippedWeaponMesh->SetVisibility(false, true);
 
 	// Dynamic Upgrade Glow Aura Shell + PointLight attached to weapon (+7 Cyan, +9 Gold, +11 Crimson-Violet)
 	WeaponAuraShellMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("WeaponAuraShellMesh"));
@@ -147,9 +148,9 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	{
 		EquippedHeadMesh->SetupAttachment(RootComponent);
 	}
-	EquippedHeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 6.0f));
+	EquippedHeadMesh->SetRelativeLocation(FVector(0.0f, 0.0f, 4.0f));
 	EquippedHeadMesh->SetUsingAbsoluteScale(true);
-	EquippedHeadMesh->SetWorldScale3D(FVector(0.68f));
+	EquippedHeadMesh->SetWorldScale3D(FVector(0.50f));
 	EquippedHeadMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	EquippedHeadMesh->SetCastShadow(true);
 	EquippedHeadMesh->SetVisibility(false);
@@ -269,17 +270,17 @@ void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 	{
 		CameraPitch = -10.0f;
 		CameraYaw = LobbyYaw;
-		TargetArmLen = 270.0f;
+		TargetArmLen = 200.0f;
 		if (CameraBoom)
 		{
-			// Frame the 0.74x Client-proportioned hero cleanly on the right of the Login box
-			CameraBoom->SocketOffset = FVector(0.0f, -85.0f, 16.0f);
+			// Frame the 0.54x exact 1:1 Client-proportioned hero cleanly on the right of the Login box
+			CameraBoom->SocketOffset = FVector(0.0f, -62.0f, 12.0f);
 		}
 	}
 	else
 	{
 		CameraPitch = -26.0f;
-		TargetArmLen = 540.0f;
+		TargetArmLen = 380.0f;
 		if (CameraBoom)
 		{
 			CameraBoom->SocketOffset = FVector::ZeroVector;
@@ -296,10 +297,10 @@ void ARanPlayerCharacter::SetCloseUpInspectCamera()
 {
 	CameraPitch = -10.0f;
 	CameraYaw = 155.0f;
-	TargetArmLen = 155.0f;
+	TargetArmLen = 115.0f;
 	if (CameraBoom)
 	{
-		CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 4.0f);
+		CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 2.0f);
 		CameraBoom->TargetArmLength = TargetArmLen;
 		CameraBoom->SetRelativeRotation(FRotator(CameraPitch, CameraYaw, 0.0f));
 	}
@@ -309,6 +310,10 @@ void ARanPlayerCharacter::SetGenderFemale(bool bFemale)
 {
 	if (bIsFemaleCharacter == bFemale) return;
 	bIsFemaleCharacter = bFemale;
+	if (bIsFemaleCharacter)
+	{
+		for (int32 s : {1, 2, 3, 4, 14}) ClearBodyArmorSlot(s);
+	}
 	SetClassMesh(CurrentWeaponClassIdx);
 }
 
@@ -332,14 +337,14 @@ void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 		if (World->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_WorldStatic, Params) ||
 			World->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, Params))
 		{
-			UEPos.Z = Hit.ImpactPoint.Z + 74.0;
+			UEPos.Z = Hit.ImpactPoint.Z + 53.0;
 			bSnappedToGround = true;
 		}
 	}
 
 	if (!bSnappedToGround)
 	{
-		UEPos.Z = FMath::Max(UEPos.Z + 80.0, MapOrigin.Z + 74.0);
+		UEPos.Z = FMath::Max(UEPos.Z + 60.0, MapOrigin.Z + 53.0);
 	}
 
 	LastValidGroundPos = UEPos;
@@ -428,8 +433,8 @@ void ARanPlayerCharacter::ToggleVehicle(int32 StyleIdx)
 			if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, AssetPath))
 			{
 				VehicleMesh->SetStaticMesh(M);
-				VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -92.0f));
-				VehicleMesh->SetRelativeScale3D(FVector(0.72f));
+				VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+				VehicleMesh->SetRelativeScale3D(FVector(0.54f));
 			}
 			else if (UStaticMesh* Fallback = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
 			{
@@ -461,8 +466,8 @@ void ARanPlayerCharacter::ToggleWings()
 			if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanChars/Accessories/SM_RanWings_Phoenix.SM_RanWings_Phoenix")))
 			{
 				WingsMesh->SetStaticMesh(M);
-				WingsMesh->SetRelativeLocation(FVector(-22.0f, 0.0f, 20.0f));
-				WingsMesh->SetRelativeScale3D(FVector(0.58f));
+				WingsMesh->SetRelativeLocation(FVector(-16.0f, 0.0f, 14.0f));
+				WingsMesh->SetRelativeScale3D(FVector(0.44f));
 				if (UMaterialInterface* GoldWingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
 				{
 					const int32 NumWM = FMath::Max(1, WingsMesh->GetNumMaterials());
@@ -532,8 +537,8 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	{
 		GetMesh()->SetSkeletalMesh(MasterMesh);
 	}
-	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
-	GetMesh()->SetRelativeScale3D(FVector(0.74f));
+	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+	GetMesh()->SetRelativeScale3D(FVector(bIsFemaleCharacter ? 0.52f : 0.54f));
 
 	const TCHAR* Pref = WeaponAnimPrefixes[Clamped];
 	const FString AnimDir = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/"), MeshStem, MeshStem);
@@ -579,34 +584,34 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 
 	UStaticMesh* TargetMesh = WeaponMeshSword;
 	FRotator RelRot(78.0f, 0.0f, -15.0f);
-	FVector WorldScale(0.64f);
+	FVector WorldScale(0.46f);
 
 	switch (CurrentWeaponClassIdx)
 	{
 	case 0: // Brawler -> Glove
 		if (WeaponMeshGlove) TargetMesh = WeaponMeshGlove;
 		RelRot = FRotator(0.0f, 0.0f, 0.0f);
-		WorldScale = FVector(0.68f);
+		WorldScale = FVector(0.42f);
 		break;
 	case 1: // Swordsman -> Sword
 		if (WeaponMeshSword) TargetMesh = WeaponMeshSword;
 		RelRot = FRotator(78.0f, 0.0f, -15.0f);
-		WorldScale = FVector(0.64f);
+		WorldScale = FVector(0.46f);
 		break;
 	case 2: // Archer -> Bow
 		if (WeaponMeshBow) TargetMesh = WeaponMeshBow;
 		RelRot = FRotator(15.0f, 90.0f, 0.0f);
-		WorldScale = FVector(0.64f);
+		WorldScale = FVector(0.46f);
 		break;
 	case 3: // Shaman -> Staff
 		if (WeaponMeshStaff) TargetMesh = WeaponMeshStaff;
 		RelRot = FRotator(80.0f, 0.0f, -10.0f);
-		WorldScale = FVector(0.66f);
+		WorldScale = FVector(0.48f);
 		break;
 	case 4: // Gunner -> Gun
 		if (WeaponMeshGun) TargetMesh = WeaponMeshGun;
 		RelRot = FRotator(0.0f, 90.0f, 0.0f);
-		WorldScale = FVector(0.64f);
+		WorldScale = FVector(0.46f);
 		break;
 	default:
 		break;
@@ -614,6 +619,7 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 
 	if (TargetMesh)
 	{
+		const bool bWasVisible = EquippedWeaponMesh->IsVisible();
 		// Clear any dynamic material override before swapping mesh so the new mesh's default MI is restored
 		EquippedWeaponMesh->EmptyOverrideMaterials();
 		WeaponAuraDynMat = nullptr;
@@ -621,7 +627,7 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 		EquippedWeaponMesh->SetRelativeRotation(RelRot);
 		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
 		EquippedWeaponMesh->SetWorldScale3D(WorldScale);
-		EquippedWeaponMesh->SetVisibility(true, true);
+		EquippedWeaponMesh->SetVisibility(bWasVisible, true);
 	}
 
 	// Re-apply active upgrade glow aura on the newly equipped weapon
@@ -638,7 +644,7 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName)
 		WeaponAuraDynMat = nullptr;
 		EquippedWeaponMesh->SetStaticMesh(CustomMesh);
 		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
-		EquippedWeaponMesh->SetWorldScale3D(FVector(0.66f));
+		EquippedWeaponMesh->SetWorldScale3D(FVector(0.48f));
 		EquippedWeaponMesh->SetVisibility(true, true);
 		SetWeaponUpgradeAura(CurrentWeaponUpgradeGrade);
 	}
@@ -896,7 +902,7 @@ void ARanPlayerCharacter::AddCameraOrbit(float YawDelta, float PitchDelta)
 
 void ARanPlayerCharacter::AddCameraZoom(float WheelDelta)
 {
-	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 70.0f, 160.0f, 1800.0f);
+	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 55.0f, 110.0f, 1400.0f);
 	if (CameraBoom)
 	{
 		CameraBoom->TargetArmLength = TargetArmLen;
@@ -931,9 +937,9 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 				if (World->LineTraceSingleByChannel(Hit, LocalStart, LocalEnd, ECC_WorldStatic, Params) ||
 					World->LineTraceSingleByChannel(Hit, LocalStart, LocalEnd, ECC_Visibility, Params))
 				{
-					if (Cur.Z < Hit.ImpactPoint.Z + 85.0)
+					if (Cur.Z < Hit.ImpactPoint.Z + 62.0)
 					{
-						Cur.Z = Hit.ImpactPoint.Z + 100.0;
+						Cur.Z = Hit.ImpactPoint.Z + 55.0;
 						SetActorLocation(Cur, false, nullptr, ETeleportType::TeleportPhysics);
 						LastValidGroundPos = Cur;
 						bHasValidGroundPos = true;
@@ -1034,7 +1040,8 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 			SkelMesh->SetPlayRate(FMath::Clamp(Speed / 220.0f, 0.9f, 2.2f));
 		}
 
-		const float BaseZ = bVehicleMounted ? -74.0f : -96.0f;
+		// v2.9.1 FIX: BaseZ MUST match Capsule HalfHeight (-52.0f) so soles rest flush on the floor (no sunken feet!)
+		const float BaseZ = bVehicleMounted ? -34.0f : -52.0f;
 		if (AttackAnimTimer > 0.0f)
 		{
 			AttackAnimTimer = FMath::Max(0.0f, AttackAnimTimer - DeltaTime);

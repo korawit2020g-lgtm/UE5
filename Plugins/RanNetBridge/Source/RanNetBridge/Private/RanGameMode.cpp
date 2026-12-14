@@ -1486,19 +1486,28 @@ void ARanPlayerController::BuildSlateUI()
 					.VAlign(VAlign_Fill)
 					[
 						SNew(SOverlay)
-						+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(2.0f)
 						[
-							SAssignNew(PotionHotbar[i].IconImage, SImage)
-							.Visibility(EVisibility::Collapsed)
+							SNew(SBox).WidthOverride(30.0f).HeightOverride(30.0f)
+							[
+								SAssignNew(PotionHotbar[i].IconImage, SImage)
+								.Visibility(EVisibility::Collapsed)
+							]
 						]
-						+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(2.0f, 0.0f)
+						+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(1.0f, 1.0f)
 						[
-							SNew(STextBlock)
-							.Font(TinyFont)
-							.Text(FText::FromString(QuickItemKeys[i]))
-							.ColorAndOpacity(FSlateColor(RanSRGB(235, 240, 248, 255)))
-							.ShadowOffset(FVector2D(1.0f, 1.0f))
-							.ShadowColorAndOpacity(FLinearColor::Black)
+							SNew(SBorder)
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(RanSRGB(10, 14, 20, 205))
+							.Padding(FMargin(2.0f, 0.0f))
+							[
+								SNew(STextBlock)
+								.Font(TinyFont)
+								.Text(FText::FromString(QuickItemKeys[i]))
+								.ColorAndOpacity(FSlateColor(RanSRGB(255, 240, 160, 255)))
+								.ShadowOffset(FVector2D(1.0f, 1.0f))
+								.ShadowColorAndOpacity(FLinearColor::Black)
+							]
 						]
 						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.0f, 0.0f, 2.0f, 0.0f)
 						[
@@ -1528,7 +1537,7 @@ void ARanPlayerController::BuildSlateUI()
 			[
 				SNew(STextBlock)
 				.Font(TinyFont)
-				.Text(FText::FromString(TEXT("⇄")))
+				.Text(FText::FromString(TEXT(">")))
 				.ColorAndOpacity(FSlateColor(RanSRGB(245, 246, 250, 255)))
 			]
 		]
@@ -1627,14 +1636,20 @@ void ARanPlayerController::BuildSlateUI()
 					PotionTrayRow
 				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(6.0f, 4.0f, 0.0f, 0.0f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(2.0f, 3.0f, 0.0f, 0.0f)
 			[
-				SAssignNew(HudInfoTextBlock, STextBlock)
-				.Font(TinyFont)
-				.Text(FText::FromString(TEXT("SacredGate | GaeaID=0")))
-				.ColorAndOpacity(FSlateColor(RanSRGB(255, 235, 140, 255)))
-				.ShadowOffset(FVector2D(1.0f, 1.0f))
-				.ShadowColorAndOpacity(FLinearColor::Black)
+				SNew(SBorder)
+				.BorderImage(WhiteBrush)
+				.BorderBackgroundColor(RanSRGB(14, 18, 26, 185))
+				.Padding(FMargin(6.0f, 2.0f))
+				[
+					SAssignNew(HudInfoTextBlock, STextBlock)
+					.Font(TinyFont)
+					.Text(FText::FromString(TEXT("SacredGate | GaeaID=0")))
+					.ColorAndOpacity(FSlateColor(RanSRGB(255, 238, 155, 255)))
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
 			]
 		]
 	];
@@ -3446,9 +3461,9 @@ AActor* ARanPlayerController::SpawnStylizedHumanoid(const FVector& Location, UTe
 
 	Actor->Tags.Add(EntityTag);
 
-	// Clickable Capsule Root (v2.9.0 authentic Client scale 0.74x -> half-height 70)
+	// Clickable Capsule Root (v2.9.1 exact 1:1 Client scale 0.54x -> half-height 52)
 	UCapsuleComponent* HitCapsule = NewObject<UCapsuleComponent>(Actor, TEXT("HitCapsule"));
-	HitCapsule->InitCapsuleSize(32.0f * MeshScale, 70.0f);
+	HitCapsule->InitCapsuleSize(24.0f * MeshScale, 52.0f);
 	HitCapsule->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	HitCapsule->SetCollisionResponseToAllChannels(ECR_Ignore);
 	HitCapsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
@@ -3503,9 +3518,9 @@ AActor* ARanPlayerController::SpawnStylizedHumanoid(const FVector& Location, UTe
 
 	USkeletalMeshComponent* SkelComp = NewObject<USkeletalMeshComponent>(Actor, TEXT("SkeletalMesh"));
 	SkelComp->SetupAttachment(HitCapsule);
-	SkelComp->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+	SkelComp->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
 	SkelComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-	SkelComp->SetRelativeScale3D(FVector(MeshScale * 0.74f));
+	SkelComp->SetRelativeScale3D(FVector(MeshScale * 0.54f));
 	SkelComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SkelComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	SkelComp->SetCastShadow(true);
@@ -4338,7 +4353,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 {
 	if (SpawnedCrows.Contains(CrowInfo.GlobID)) return;
 
-	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 70.0), 70.0f);
+	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 52.0), 52.0f);
 	FString CrowRealName = FString::Printf(TEXT("NPC/Mob (%d,%d)"), CrowInfo.NativeMainID, CrowInfo.NativeSubID);
 	FString ChfAssetName;
 	if (UGameInstance* GI = GetGameInstance())
@@ -4395,10 +4410,10 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 				{
 					SkelMesh->SetSkeletalMesh(RiggedCrow);
 					SkelMesh->SetVisibility(true, true);
-					// Lift crouching wrestler (Kneels Fields) proportionately at 0.74x scale so feet rest solidly on terrain!
+					// Lift crouching wrestler (Kneels Fields) proportionately at 0.54x scale so feet rest solidly on terrain!
 					if (RigName.Equals(TEXT("SKM_CrowMxf_s_mob_ssireum"), ESearchCase::IgnoreCase))
 					{
-						SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -36.0f));
+						SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -26.0f));
 					}
 					if (UAnimSequence* RigIdle = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), RigName, TEXT("Idle")))
 					{
@@ -4422,9 +4437,9 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 					{
 						CrowRealComp->SetupAttachment(Actor->GetRootComponent());
 						CrowRealComp->SetStaticMesh(RealCrowMesh);
-						CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -70.0f));
+						CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
 						CrowRealComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-						CrowRealComp->SetRelativeScale3D(FVector(MeshScale * 0.74f));
+						CrowRealComp->SetRelativeScale3D(FVector(MeshScale * 0.54f));
 						CrowRealComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 						CrowRealComp->SetCastShadow(true);
 						CrowRealComp->RegisterComponent();
@@ -4438,7 +4453,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		if (UWidgetComponent* NameWidget = NewObject<UWidgetComponent>(Actor, TEXT("ThaiNameplateWidget")))
 		{
 			NameWidget->SetupAttachment(Actor->GetRootComponent());
-			NameWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bIsBoss ? 132.0f : 90.0f));
+			NameWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bIsBoss ? 98.0f : 68.0f));
 			NameWidget->SetWidgetSpace(EWidgetSpace::Screen);
 			NameWidget->SetDrawAtDesiredSize(true);
 			NameWidget->SetPivot(FVector2D(0.5f, 1.0f));
@@ -4486,7 +4501,7 @@ void ARanPlayerController::HandleCrowMoved(int32 GlobID, FVector CurPos, FVector
 {
 	if (FSyncedEntity* Found = SpawnedCrows.Find(GlobID))
 	{
-		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 70.0), 70.0f);
+		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 52.0), 52.0f);
 	}
 }
 
@@ -4494,7 +4509,7 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 {
 	if (PlayerInfo.GaeaID == CurrentGaeaID || SpawnedPlayers.Contains(PlayerInfo.GaeaID)) return;
 
-	const FVector PlayerUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(PlayerInfo.RanPos) + FVector(0.0, 0.0, 70.0), 70.0f);
+	const FVector PlayerUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(PlayerInfo.RanPos) + FVector(0.0, 0.0, 52.0), 52.0f);
 	const FString BaseName = PlayerInfo.PlayerName;
 	const FName Tag(*FString::Printf(TEXT("PC_%d"), PlayerInfo.GaeaID));
 	const FLinearColor PCColor(0.08f, 0.78f, 0.92f);
@@ -4555,7 +4570,7 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 					RW->SetStaticMesh(WMesh);
 					RW->SetRelativeRotation(WIdx == 4 ? FRotator(0.0f, 90.0f, 0.0f) : FRotator(78.0f, 0.0f, -15.0f));
 					RW->SetUsingAbsoluteScale(true);
-					RW->SetWorldScale3D(FVector(0.64f));
+					RW->SetWorldScale3D(FVector(0.46f));
 					RW->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					RW->SetCastShadow(true);
 					RW->RegisterComponent();
@@ -4615,7 +4630,7 @@ void ARanPlayerController::HandlePlayerMoved(int32 GaeaID, FVector CurPos, FVect
 {
 	if (FSyncedEntity* Found = SpawnedPlayers.Find(GaeaID))
 	{
-		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 70.0), 70.0f);
+		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 52.0), 52.0f);
 	}
 }
 
@@ -4945,7 +4960,17 @@ void ARanPlayerController::HandleInvenItemReceived(const FRanInvenItemInfo& Item
 	}
 	RefreshInventoryUI();
 
-	// Auto-populate Q/E/R potion slots with stacked consumable items (or first 3 inventory items)
+	// v2.9.1 FIX: Only auto-populate Q/W/E/A/S/D quick-potion bar with actual consumable drugs (EMITEM_TYPE::ITEM_CURE == 2)!
+	// Never dump gift boxes, weapons, armor, or non-consumable items into the potion bar!
+	bool bIsConsumableCure = false;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		FString Stem; int32 IX = 0, IY = 0, IType = -1;
+		if (Net->GetItemIconInfo(ItemInfo.MainID, ItemInfo.SubID, Stem, IX, IY, IType))
+		{
+			bIsConsumableCure = (IType == 2); // ITEM_CURE
+		}
+	}
 	for (int32 i = 0; i < PotionHotbar.Num(); ++i)
 	{
 		if (PotionHotbar[i].PosX == ItemInfo.PosX && PotionHotbar[i].PosY == ItemInfo.PosY)
@@ -4955,17 +4980,21 @@ void ARanPlayerController::HandleInvenItemReceived(const FRanInvenItemInfo& Item
 			return;
 		}
 	}
-	for (int32 i = 0; i < PotionHotbar.Num(); ++i)
+	if (bIsConsumableCure)
 	{
-		if (PotionHotbar[i].PosX < 0 || (ItemInfo.TurnNum > 1 && PotionHotbar[i].Count <= 1))
+		for (int32 i = 0; i < PotionHotbar.Num(); ++i)
 		{
-			PotionHotbar[i].PosX = ItemInfo.PosX;
-			PotionHotbar[i].PosY = ItemInfo.PosY;
-			PotionHotbar[i].MainID = ItemInfo.MainID;
-			PotionHotbar[i].SubID = ItemInfo.SubID;
-			PotionHotbar[i].Count = ItemInfo.TurnNum;
-			RefreshHotbarUI();
-			return;
+			if (PotionHotbar[i].PosX < 0)
+			{
+				PotionHotbar[i].PosX = ItemInfo.PosX;
+				PotionHotbar[i].PosY = ItemInfo.PosY;
+				PotionHotbar[i].MainID = ItemInfo.MainID;
+				PotionHotbar[i].SubID = ItemInfo.SubID;
+				PotionHotbar[i].Count = ItemInfo.TurnNum;
+				PotionHotbar[i].IconBrush.Reset();
+				RefreshHotbarUI();
+				return;
+			}
 		}
 	}
 }
@@ -5199,7 +5228,7 @@ void ARanPlayerController::RefreshHotbarUI()
 			FString Stem; int32 IX = 0, IY = 0, IType = 0;
 			if (Net->GetItemIconInfo(P.MainID, P.SubID, Stem, IX, IY, IType))
 			{
-				P.IconBrush = MakeRanIconBrush(Stem, IX, IY, 44.0f);
+				P.IconBrush = MakeRanIconBrush(Stem, IX, IY, 30.0f);
 			}
 		}
 		if (P.IconImage.IsValid())
@@ -5729,21 +5758,27 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 		SkillPointFooterTextBlock->SetText(FText::FromString(FString::Printf(TEXT("แต้มสกิลคงเหลือ: %d"), Profile.SkillPoint)));
 	}
 	int32 ClassIdx = 1; // Default Swordsman
-	if (Profile.ClassFlags & (0x0001 | 0x0040)) ClassIdx = 0;      // Brawler
-	else if (Profile.ClassFlags & (0x0002 | 0x0080)) ClassIdx = 1; // Swordsman
-	else if (Profile.ClassFlags & (0x0004 | 0x0100)) ClassIdx = 2; // Archer
-	else if (Profile.ClassFlags & (0x0008 | 0x0200)) ClassIdx = 3; // Shaman
-	else if (Profile.ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4; // Gunner
+	if (Profile.ClassFlags & (0x0001 | 0x0040)) ClassIdx = 0;                  // Brawler (M/W)
+	else if (Profile.ClassFlags & (0x0002 | 0x0080 | 0x0010 | 0x0020 | 0x1000 | 0x2000)) ClassIdx = 1; // Swordsman / Extreme / Assassin
+	else if (Profile.ClassFlags & (0x0004 | 0x0100)) ClassIdx = 2;             // Archer (W/M)
+	else if (Profile.ClassFlags & (0x0008 | 0x0200 | 0x4000 | 0x8000)) ClassIdx = 3; // Shaman / Tricker
+	else if (Profile.ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4;             // Gunner (M/W)
 	if (PlayerPortraitImg.IsValid() && ClassIconBrushes[ClassIdx].IsValid())
 	{
 		PlayerPortraitImg->SetImage(ClassIconBrushes[ClassIdx].Get());
 	}
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
-		const bool bIsFemale = (Profile.ClassFlags & (0x0040 | 0x0080 | 0x0100 | 0x0200 | 0x0800)) != 0;
+		// Exact Juver2010 GLCharDefine.h female bitmask:
+		// ARCHER_W(0x0004) | SHAMAN_W(0x0008) | EXTREME_W(0x0020) | BRAWLER_W(0x0040) |
+		// SWORDSMAN_W(0x0080) | GUNNER_W(0x0800) | ASSASSIN_W(0x2000) | TRICKER_W(0x8000)
+		const bool bIsFemale = (Profile.ClassFlags & (0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)) != 0;
 		RanChar->SetGenderFemale(bIsFemale);
 		RanChar->SetWeaponType(ClassIdx);
-		RanChar->SetWeaponVisible(true);
+		const bool bHasEquippedWeapon = LocalEquippedItems.Contains(5) || LocalEquippedItems.Contains(6) ||
+			LocalEquippedItems.Contains(7) || LocalEquippedItems.Contains(8) ||
+			LocalEquippedItems.Contains(11) || LocalEquippedItems.Contains(12);
+		RanChar->SetWeaponVisible(bHasEquippedWeapon);
 		// Equip clean 3D RAN modular starter outfit if male and no PUTON body slots have been applied yet
 		if (!bIsFemale && !LocalEquippedItems.Contains(1) && !LocalEquippedItems.Contains(2))
 		{
@@ -5812,6 +5847,7 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 				else if (LocalCharProfile.ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4; // Gunner -> Gun
 				RanChar->SetWeaponType(ClassIdx);
 			}
+			RanChar->SetWeaponVisible(true);
 			RanChar->SetWeaponUpgradeAura(RanChar->GetWeaponUpgradeGrade());
 		}
 	}

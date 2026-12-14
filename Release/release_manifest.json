@@ -1,16 +1,9 @@
 ﻿{
-    "version":  "2.9.0",
+    "changelog":  "Fix Bip01_L_Hand parent (zero arm stretch), fix sunken feet (BaseZ=-52), exact 0.54x/0.52x 1:1 Client scale, exact Juver2010 female class bitmask, clean QWEASD ITEM_CURE quick-potion bar, hide unarmed weapon.",
+    "version":  "2.9.1",
     "sizeMB":  961.5,
-    "highlights":  [
-                       "Fixed stretched left arm/hand on modular 3D armor using exact multi-bone Skin-Retarget (zero stretching, millimeter-accurate glove/jacket/pants/boots fit)",
-                       "Fixed gray checkerboard WorldGridMaterial on equipped 3D armor by switching to native UE5 ShowMaterialSection hiding (100% textured glossy leather/school outfits verified close-up)",
-                       "Calibrated character, weapon, capsule, and Crow scale to authentic RAN Online Client proportions (0.74x, ~133 cm) matching Sacred Gate monuments and fences",
-                       "Added Female Player SkeletalMesh (SKM_RanPlayer_Female) with 21 authentic a_w_XX per-weapon .bin animations auto-selected by ClassFlags",
-                       "Fixed SAnimation v0x0100 80-byte aligned SMatrixKey parser and expanded rigged skeletal Crows \u0026 Bosses from 12 to 23 types (including Dark Swordsman, Dark Swordsman Jr., Flame Halogen, Shadow Crow, Blood Hunter/Drinker, Drunkard, Broom\u0027s Head, Ardee Boy, Hime Leader)"
-                   ],
-    "releaseDate":  "2026-12-15 02:48:15",
-    "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
-    "sizeBytes":  1008204412,
-    "archiveName":  "UEZEST_v2.9.0_Win64_Shipping.zip",
-    "sha256":  "68DC01DA394EC22C805AA9B540ADB0F269266ED9D37C0DA6CBF1A57AAEB15CFB"
+    "sha256":  "CCB8700024A894DB2CE4B4D4F565170C7FE56A62D2EC260F03C5AD7D12177588",
+    "sizeBytes":  1008187300,
+    "releaseDate":  "2026-12-15T03:13:24+07:00",
+    "zipFile":  "UEZEST_v2.9.1_Win64_Shipping.zip"
 }
