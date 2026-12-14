@@ -3650,7 +3650,7 @@ void ARanPlayerController::UpdateTargetRing()
 				RingWidget->SetCastShadow(false);
 				RingWidget->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
 				RingWidget->SetSlateWidget(
-					SNew(SImage)
+					SAssignNew(TargetRingImage, SImage)
 					.Image(TargetRingBrush.IsValid() ? TargetRingBrush.Get() : FCoreStyle::Get().GetBrush("WhiteBrush"))
 					.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.28f, 0.78f, 0.96f)))
 				);
@@ -3658,6 +3658,16 @@ void ARanPlayerController::UpdateTargetRing()
 			}
 			TargetRingActor = Ring;
 		}
+	}
+
+	if (TargetRingImage.IsValid())
+	{
+		const FLinearColor RingCol = (SelectedTargetCrowType == 1)
+			? FLinearColor(0.25f, 0.95f, 0.55f, 0.96f)  // Friendly NPC: Green
+			: ((SelectedTargetCrowType == 0)
+				? FLinearColor(0.20f, 0.88f, 1.0f, 0.96f)  // Remote PC: Cyan
+				: FLinearColor(1.0f, 0.28f, 0.78f, 0.96f)); // Monster/Boss: Iconic RAN Pink
+		TargetRingImage->SetColorAndOpacity(RingCol);
 	}
 
 	if (AActor* Ring = TargetRingActor.Get())
@@ -5081,7 +5091,18 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 	if (RanChar) RanChar->TriggerAttackAnim();
 
 	FVector TargetUE = RanChar ? RanChar->GetActorLocation() : FVector::ZeroVector;
-	if (AActor* T = SelectedTargetActor.Get()) TargetUE = T->GetActorLocation();
+	if (AActor* T = SelectedTargetActor.Get())
+	{
+		TargetUE = T->GetActorLocation();
+		if (RanChar)
+		{
+			const FVector Dir = TargetUE - RanChar->GetActorLocation();
+			if (Dir.Size2D() > 5.0f)
+			{
+				RanChar->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
+			}
+		}
+	}
 	const FVector TargetRan = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
 
 	// Per-class authentic dual-layer RAN skill VFX + SFX!
@@ -7608,26 +7629,44 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			TargetNearestMob();
 		}
 
-		// Continuous Auto-Attack ticker while locked onto a living enemy (triggered via Left-Click on mob or Auto-Bot)
+		// Continuous Auto-Attack + Auto-Chase + Auto-Face ticker (classic RAN PC Client combat feel!)
 		if (bAutoAttackActive)
 		{
-			if (SelectedTargetID <= 0 || !SelectedTargetActor.IsValid() || SelectedTargetHP <= 0)
+			AActor* TarActor = SelectedTargetActor.Get();
+			if (SelectedTargetID <= 0 || !TarActor || SelectedTargetHP <= 0)
 			{
 				bAutoAttackActive = false;
 			}
 			else
 			{
-				AutoAttackCooldown -= DeltaTime;
-				if (AutoAttackCooldown <= 0.0f)
+				const int32 WCls = RanChar->GetWeaponClassIdx();
+				const float EngageRange = (WCls == 2 || WCls == 3 || WCls == 4) ? 520.0f : 230.0f;
+				const FVector ToTarget = TarActor->GetActorLocation() - RanChar->GetActorLocation();
+				const float Dist2D = ToTarget.Size2D();
+				if (Dist2D > EngageRange)
 				{
-					AutoAttackCooldown = 1.10f;
-					RanChar->TriggerAttackAnim();
-					PlaySoftVfx(2);
-					if (UGameInstance* GI = GetGameInstance())
+					RanChar->MoveToWorldLocation(TarActor->GetActorLocation());
+				}
+				else
+				{
+					RanChar->StopClickMove();
+					if (Dist2D > 5.0f)
 					{
-						if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+						RanChar->SetActorRotation(FRotator(0.0f, ToTarget.Rotation().Yaw, 0.0f));
+					}
+					AutoAttackCooldown -= DeltaTime;
+					if (AutoAttackCooldown <= 0.0f)
+					{
+						AutoAttackCooldown = 1.05f;
+						RanChar->TriggerAttackAnim();
+						TriggerClassCombatVfx(WCls, TarActor->GetActorLocation());
+						PlaySoftVfx(2);
+						if (UGameInstance* GI = GetGameInstance())
 						{
-							Net->SendAttack(SelectedTargetCrowType, SelectedTargetID);
+							if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+							{
+								Net->SendAttack(SelectedTargetCrowType, SelectedTargetID);
+							}
 						}
 					}
 				}
@@ -7791,18 +7830,23 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 						}
 						else
 						{
-							// Monster / Boss -> classic RAN PC click-to-engage (walk in if far, attack immediately if in range!)
-							const float Dist = FVector::Dist2D(RanChar->GetActorLocation(), HitActor->GetActorLocation());
-							if (Dist > 360.0f)
+							// Monster / Boss -> classic RAN PC click-to-engage: auto-chase into range, auto-face, and attack!
+							bAutoAttackActive = true;
+							const int32 WCls = RanChar->GetWeaponClassIdx();
+							const float EngageRange = (WCls == 2 || WCls == 3 || WCls == 4) ? 520.0f : 230.0f;
+							const FVector ToTarget = HitActor->GetActorLocation() - RanChar->GetActorLocation();
+							if (ToTarget.Size2D() > EngageRange)
 							{
+								AutoAttackCooldown = 0.0f;
 								RanChar->MoveToWorldLocation(HitActor->GetActorLocation());
 							}
 							else
 							{
-								bAutoAttackActive = true;
+								RanChar->StopClickMove();
+								RanChar->SetActorRotation(FRotator(0.0f, ToTarget.Rotation().Yaw, 0.0f));
 								AutoAttackCooldown = 0.95f;
 								RanChar->TriggerAttackAnim();
-								TriggerClassCombatVfx(RanChar->GetWeaponClassIdx(), HitActor->GetActorLocation());
+								TriggerClassCombatVfx(WCls, HitActor->GetActorLocation());
 								if (UGameInstance* GI = GetGameInstance())
 								{
 									if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())

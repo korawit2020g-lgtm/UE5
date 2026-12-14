@@ -625,6 +625,7 @@ private:
 	TWeakObjectPtr<AActor> SelectedTargetActor;
 	TWeakObjectPtr<AActor> TargetRingActor;
 	TSharedPtr<FSlateBrush> TargetRingBrush;
+	TSharedPtr<SImage> TargetRingImage;
 
 	UPROPERTY()
 	TObjectPtr<USkeletalMesh> EntitySkeletalMesh;
