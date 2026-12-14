@@ -586,28 +586,11 @@ void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 
 void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID)
 {
-	// Live PUTON Body Armor / Costume Swapping (Slots: 1=Upper, 2=Lower, 3=Gloves, 4=Shoes, 13=Costume)
-	if (SlotIndex != 1 && SlotIndex != 2 && SlotIndex != 13) return;
-	static const TCHAR* OutfitPaths[5] = {
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Player/SKM_RanChar_Player/SkeletalMeshes/SKM_RanChar_Player.SKM_RanChar_Player"),
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_RemotePC/SKM_RanChar_RemotePC/SkeletalMeshes/SKM_RanChar_RemotePC.SKM_RanChar_RemotePC"),
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Npc2/SKM_RanChar_Npc2/SkeletalMeshes/SKM_RanChar_Npc2.SKM_RanChar_Npc2"),
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Mob2/SKM_RanChar_Mob2/SkeletalMeshes/SKM_RanChar_Mob2.SKM_RanChar_Mob2"),
-		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Npc/SKM_RanChar_Npc/SkeletalMeshes/SKM_RanChar_Npc.SKM_RanChar_Npc")
-	};
-	const int32 VariantIdx = FMath::Abs(MainID * 7 + SubID) % 5;
-	if (USkeletalMeshComponent* SkelMesh = GetMesh())
-	{
-		if (USkeletalMesh* NewOutfit = LoadObject<USkeletalMesh>(nullptr, OutfitPaths[VariantIdx]))
-		{
-			SkelMesh->SetSkeletalMesh(NewOutfit);
-			if (IdleAnim)
-			{
-				SkelMesh->PlayAnimation(IdleAnim, true);
-				bIsPlayingWalk = false;
-			}
-		}
-	}
+	// NOT YET IMPLEMENTED: real per-piece body armor needs the body-part .cps meshes exported as
+	// skeletal meshes on the player skeleton and attached with SetLeaderPoseComponent.
+	// The previous version swapped the WHOLE character to a hash-picked NPC/Mob model, which was wrong.
+	// Keep the class body mesh unchanged and only log the equipped piece.
+	UE_LOG(LogTemp, Verbose, TEXT("[RanPlayer] PUTON body slot %d -> item (%d,%d) (per-piece armor mesh not implemented yet)"), SlotIndex, MainID, SubID);
 }
 
 void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)

@@ -1,16 +1,15 @@
 ﻿{
-    "version":  "2.7.0",
+    "version":  "2.7.1",
     "sizeMB":  935.89,
     "highlights":  [
-                       "6 Rigged Skeletal .chf Mobs (Little Vulgarian, Vulgarian, Punk Head, Little Hime, gg_02, Boss Scarface) with real .bin Walk/Idle/Attack animations",
-                       "Full PUTON Body Armor \u0026 Costume Swapping (Upper/Lower/Costume + Headgear + Modular Weapons + Plus7/9/11 Aura)",
-                       "3D Spatial Combat Audio (PlaySoundAtLocation) + Triple-Layer Per-Class Skill VFX",
-                       "Authentic RAN add_target_a.dds Target Ring (Pink=Mob, Green=NPC, Cyan=PC) + Auto-Face \u0026 Auto-Chase Combat",
-                       "All 47 Maps Cleaned (M_Ran_Invisible removes all untextured/black_jpg boxes)"
+                       "Fix: removed v2.7.0 PUTON body-armor code that swapped the whole character to a random NPC/Mob model",
+                       "Target ring: layered Client add_target_a + add_target_b textures, larger and lifted off the ground (verified on screen)",
+                       "Join banner now shows the real controls (Left-Click attack, Tab target, SpaceBar pickup)",
+                       "Known gaps: per-piece body armor not implemented; only 6 rigged Crow types"
                    ],
-    "releaseDate":  "2026-12-14 21:30:50",
+    "releaseDate":  "2026-12-14 23:49:50",
     "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
-    "sizeBytes":  981349745,
-    "archiveName":  "UEZEST_v2.7.0_Win64_Shipping.zip",
-    "sha256":  "4D272B531C82B31C03A49E10B3D3718A27A1795709B319B79754C021953C467C"
+    "sizeBytes":  981352862,
+    "archiveName":  "UEZEST_v2.7.1_Win64_Shipping.zip",
+    "sha256":  "81669A27E655DC2185FC5093B9B3FDB5AE3C5053E74C30F30DBD5568C9D2EC9E"
 }

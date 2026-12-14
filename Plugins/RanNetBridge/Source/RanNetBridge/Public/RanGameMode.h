@@ -612,6 +612,7 @@ private:
 	int32 CurrentMapSub = 0;
 	int32 UIPhase = 0; // 0=Login, 1=CharSelect, 2=InWorld
 	bool bAutoTestMode = false;
+	float AutoTestTargetTimer = -1.0f; // -RanTestTarget: auto-select nearest mob after joining (verification only)
 
 	FRanPlayerVitals LocalVitals;
 	int64 LocalExp = 0;
@@ -626,7 +627,9 @@ private:
 	TWeakObjectPtr<AActor> SelectedTargetActor;
 	TWeakObjectPtr<AActor> TargetRingActor;
 	TSharedPtr<FSlateBrush> TargetRingBrush;
+	TSharedPtr<FSlateBrush> TargetRingBrushB;
 	TSharedPtr<SImage> TargetRingImage;
+	TSharedPtr<SImage> TargetRingImageB;
 
 	UPROPERTY()
 	TObjectPtr<USkeletalMesh> EntitySkeletalMesh;

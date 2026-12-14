@@ -3634,15 +3634,21 @@ void ARanPlayerController::UpdateTargetRing()
 			RingRoot->RegisterComponent();
 
 			// Authentic RAN Online Client targeting circle image (textures/effect/add_target_a.dds) tinted iconic Pink/Magenta!
+			// Layer the thicker add_target_b arcs under the thin add_target_a arcs so the ring reads clearly in 3D.
+			constexpr float RingPx = 210.0f;
 			if (!TargetRingBrush.IsValid())
 			{
-				TargetRingBrush = MakeRanAtlasBrush(TEXT("add_target_a"), 0, 0, 256, 256, 140.0f, 140.0f);
+				TargetRingBrush = MakeRanAtlasBrush(TEXT("add_target_a"), 0, 0, 256, 256, RingPx, RingPx);
+			}
+			if (!TargetRingBrushB.IsValid())
+			{
+				TargetRingBrushB = MakeRanAtlasBrush(TEXT("add_target_b"), 0, 0, 256, 256, RingPx, RingPx);
 			}
 			if (UWidgetComponent* RingWidget = NewObject<UWidgetComponent>(Ring, TEXT("TargetRingWidget")))
 			{
 				RingWidget->SetupAttachment(RingRoot);
 				RingWidget->SetWidgetSpace(EWidgetSpace::World);
-				RingWidget->SetDrawSize(FVector2D(140.0f, 140.0f));
+				RingWidget->SetDrawSize(FVector2D(RingPx, RingPx));
 				RingWidget->SetPivot(FVector2D(0.5f, 0.5f));
 				RingWidget->SetTwoSided(true);
 				RingWidget->SetBlendMode(EWidgetBlendMode::Transparent);
@@ -3650,9 +3656,19 @@ void ARanPlayerController::UpdateTargetRing()
 				RingWidget->SetCastShadow(false);
 				RingWidget->SetRelativeRotation(FRotator(90.0f, 0.0f, 0.0f));
 				RingWidget->SetSlateWidget(
-					SAssignNew(TargetRingImage, SImage)
-					.Image(TargetRingBrush.IsValid() ? TargetRingBrush.Get() : FCoreStyle::Get().GetBrush("WhiteBrush"))
-					.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.28f, 0.78f, 0.96f)))
+					SNew(SOverlay)
+					+ SOverlay::Slot()
+					[
+						SAssignNew(TargetRingImageB, SImage)
+						.Image(TargetRingBrushB.IsValid() ? TargetRingBrushB.Get() : FCoreStyle::Get().GetBrush("NoBrush"))
+						.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.28f, 0.78f, 0.85f)))
+					]
+					+ SOverlay::Slot()
+					[
+						SAssignNew(TargetRingImage, SImage)
+						.Image(TargetRingBrush.IsValid() ? TargetRingBrush.Get() : FCoreStyle::Get().GetBrush("NoBrush"))
+						.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.55f, 0.88f, 1.0f)))
+					]
 				);
 				RingWidget->RegisterComponent();
 			}
@@ -3667,13 +3683,17 @@ void ARanPlayerController::UpdateTargetRing()
 			: ((SelectedTargetCrowType == 0)
 				? FLinearColor(0.20f, 0.88f, 1.0f, 0.96f)  // Remote PC: Cyan
 				: FLinearColor(1.0f, 0.28f, 0.78f, 0.96f)); // Monster/Boss: Iconic RAN Pink
-		TargetRingImage->SetColorAndOpacity(RingCol);
+		TargetRingImage->SetColorAndOpacity(FLinearColor::LerpUsingHSV(RingCol, FLinearColor::White, 0.25f));
+		if (TargetRingImageB.IsValid())
+		{
+			TargetRingImageB->SetColorAndOpacity(FLinearColor(RingCol.R, RingCol.G, RingCol.B, 0.85f));
+		}
 	}
 
 	if (AActor* Ring = TargetRingActor.Get())
 	{
 		Ring->SetActorHiddenInGame(false);
-		Ring->SetActorLocation(Target->GetActorLocation() + FVector(0.0, 0.0, -93.0));
+		Ring->SetActorLocation(Target->GetActorLocation() + FVector(0.0, 0.0, -88.0));
 		const float RotYaw = GetWorld() ? FMath::Fmod(GetWorld()->GetTimeSeconds() * 75.0f, 360.0f) : 0.0f;
 		Ring->SetActorRotation(FRotator(0.0f, RotYaw, 0.0f));
 	}
@@ -4214,8 +4234,12 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 	NightLanternMats.Reset();
 	ApplyDayNightLighting(bNightMode);
 	const FString JoinedMapName = URanNetBridgeSubsystem::GetRanMapName(MapMainID, MapSubID);
-	ShowSoftBanner(2, FString::Printf(TEXT("เข้าสู่พื้นที่ %s"), *JoinedMapName), TEXT("กด Tab ล็อกเป้า | F โจมตีอัตโนมัติ | F8 สลับตลาด"), 3.5f);
+	ShowSoftBanner(2, FString::Printf(TEXT("เข้าสู่พื้นที่ %s"), *JoinedMapName), TEXT("คลิกซ้ายที่มอนสเตอร์เพื่อโจมตี | Tab ล็อกเป้า | SpaceBar เก็บของ"), 3.5f);
 	PlaySoftVfx(0);
+	if (FParse::Param(FCommandLine::Get(), TEXT("RanTestTarget")))
+	{
+		AutoTestTargetTimer = 3.0f;
+	}
 }
 
 void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
@@ -7631,6 +7655,15 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	UpdateSkillVfx(DeltaTime);
 	UpdateHotbarCooldowns(DeltaTime);
 	UpdateMinimap();
+	if (AutoTestTargetTimer > 0.0f)
+	{
+		AutoTestTargetTimer -= DeltaTime;
+		if (AutoTestTargetTimer <= 0.0f)
+		{
+			TargetNearestMob();
+			UE_LOG(LogTemp, Display, TEXT("[RanAutoTest] Auto-selected nearest mob: ID=%d Type=%d"), SelectedTargetID, SelectedTargetCrowType);
+		}
+	}
 	UpdateTargetRing();
 	TickPhaseRXSystems(DeltaTime);
 
