@@ -2073,14 +2073,14 @@ void ARanPlayerController::BuildSlateUI()
 					SNew(SBox).HeightOverride(22.0f)
 					[
 						SNew(SButton)
-						.ButtonStyle(&SoftGoldButtonStyle)
+						.ButtonStyle(&RanButtonStyle)
 						.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnTogglePrivateMarketClicked))
 						.HAlign(HAlign_Center).VAlign(VAlign_Center)
 						[
 							SAssignNew(PrivateMarketBtnText, STextBlock)
 							.Font(TinyFont)
 							.Text(FText::FromString(TEXT("เปิดร้านตั้งแผง")))
-							.ColorAndOpacity(FSlateColor(RanSRGB(36, 30, 18, 255)))
+							.ColorAndOpacity(FSlateColor(RanSRGB(255, 226, 130, 255)))
 						]
 					]
 				]
@@ -4267,23 +4267,44 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 	UMaterialInstanceDynamic* BodyMat = nullptr;
 	if (AActor* Actor = SpawnStylizedHumanoid(CrowUEPos, ChosenTex, CrowColor, FullLabel, NameColor, Tag, MeshScale, bIsNpc, Nameplate, SkelMesh, BodyMat))
 	{
-		// Step 1: 1:1 Authentic Crow (MainID,SubID) -> Real CHF 3D Mesh from /Game/RanChars/Crows/!
+		// Step 1: 1:1 Authentic Crow (MainID,SubID) -> Rigged Skeletal CHF (with real .bin Walk/Idle/Attack anims!) or Static CHF from /Game/RanChars/Crows/
 		if (!ChfAssetName.IsEmpty())
 		{
-			const FString MeshPath = FString::Printf(TEXT("/Game/RanChars/Crows/%s.%s"), *ChfAssetName, *ChfAssetName);
-			if (UStaticMesh* RealCrowMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath))
+			bool bUsedRiggedChf = false;
+			if (ChfAssetName.StartsWith(TEXT("SM_Crow_")) && SkelMesh)
 			{
-				if (SkelMesh) SkelMesh->SetVisibility(false, true);
-				if (UStaticMeshComponent* CrowRealComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RealCrowChfMesh")))
+				const FString RigName = FString(TEXT("SKM_Crow_")) + ChfAssetName.Mid(8);
+				const FString RigMeshPath = FString::Printf(TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%s.%s"), *RigName, *RigName, *RigName, *RigName);
+				if (USkeletalMesh* RiggedCrow = LoadObject<USkeletalMesh>(nullptr, *RigMeshPath))
 				{
-					CrowRealComp->SetupAttachment(Actor->GetRootComponent());
-					CrowRealComp->SetStaticMesh(RealCrowMesh);
-					CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
-					CrowRealComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-					CrowRealComp->SetRelativeScale3D(FVector(MeshScale));
-					CrowRealComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-					CrowRealComp->SetCastShadow(true);
-					CrowRealComp->RegisterComponent();
+					SkelMesh->SetSkeletalMesh(RiggedCrow);
+					SkelMesh->SetVisibility(true, true);
+					const FString RigIdlePath = FString::Printf(TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%sAnim_Idle.%sAnim_Idle"), *RigName, *RigName, *RigName, *RigName);
+					if (UAnimSequence* RigIdle = LoadObject<UAnimSequence>(nullptr, *RigIdlePath))
+					{
+						SkelMesh->PlayAnimation(RigIdle, true);
+					}
+					bUsedRiggedChf = true;
+				}
+			}
+
+			if (!bUsedRiggedChf)
+			{
+				const FString MeshPath = FString::Printf(TEXT("/Game/RanChars/Crows/%s.%s"), *ChfAssetName, *ChfAssetName);
+				if (UStaticMesh* RealCrowMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath))
+				{
+					if (SkelMesh) SkelMesh->SetVisibility(false, true);
+					if (UStaticMeshComponent* CrowRealComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RealCrowChfMesh")))
+					{
+						CrowRealComp->SetupAttachment(Actor->GetRootComponent());
+						CrowRealComp->SetStaticMesh(RealCrowMesh);
+						CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -96.0f));
+						CrowRealComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+						CrowRealComp->SetRelativeScale3D(FVector(MeshScale));
+						CrowRealComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						CrowRealComp->SetCastShadow(true);
+						CrowRealComp->RegisterComponent();
+					}
 				}
 			}
 		}
@@ -5567,6 +5588,10 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 		{
 			RanChar->SetHeadGearMesh(GearAsset);
 		}
+		else if (SlotIndex == 1 || SlotIndex == 2 || SlotIndex == 13)
+		{
+			RanChar->SetBodyArmorVariant(SlotIndex, MainID, SubID);
+		}
 		else if (SlotIndex == 7 || SlotIndex == 8 || SlotIndex == 11 || SlotIndex == 12)
 		{
 			if (!GearAsset.IsEmpty())
@@ -6101,6 +6126,16 @@ void ARanPlayerController::PlayRanSfx(const FString& SfxName, float Volume)
 	if (USoundWave* SW = LoadObject<USoundWave>(nullptr, *Path))
 	{
 		UGameplayStatics::PlaySound2D(this, SW, Volume);
+	}
+}
+
+void ARanPlayerController::PlayRanSfxAtLocation(const FString& SfxName, const FVector& WorldLoc, float Volume)
+{
+	if (bAudioMuted || !GetWorld()) return;
+	const FString Path = FString::Printf(TEXT("/Game/Audio/%s.%s"), *SfxName, *SfxName);
+	if (USoundWave* SW = LoadObject<USoundWave>(nullptr, *Path))
+	{
+		UGameplayStatics::PlaySoundAtLocation(this, SW, WorldLoc, Volume);
 	}
 }
 
@@ -7378,6 +7413,17 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 						const FString Suffix = bWantWalk ? TEXT("Anim_Walk") : TEXT("Anim_Idle");
 						const FString AnimPath = FString::Printf(
 							TEXT("/Game/RanChars/Skeletal/%s/%s/SkeletalMeshes/%s%s.%s%s"),
+							*Name, *Name, *Name, *Suffix, *Name, *Suffix);
+						if (UAnimSequence* Matched = LoadObject<UAnimSequence>(nullptr, *AnimPath))
+						{
+							return Matched;
+						}
+					}
+					else if (Name.StartsWith(TEXT("SKM_Crow_")))
+					{
+						const FString Suffix = bWantWalk ? TEXT("Anim_Walk") : TEXT("Anim_Idle");
+						const FString AnimPath = FString::Printf(
+							TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%s%s.%s%s"),
 							*Name, *Name, *Name, *Suffix, *Name, *Suffix);
 						if (UAnimSequence* Matched = LoadObject<UAnimSequence>(nullptr, *AnimPath))
 						{

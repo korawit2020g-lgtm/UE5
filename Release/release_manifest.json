@@ -1,16 +1,16 @@
 ﻿{
-    "version":  "2.6.0",
-    "sizeMB":  935.64,
+    "version":  "2.7.0",
+    "sizeMB":  935.89,
     "highlights":  [
-                       "Removed all black untextured/black_jpg collision/occluder boxes across Sacred Gate and all 47 maps (M_Ran_Invisible)",
-                       "Replaced solid target disc with rotating glowing additive RAN target ring (T_Eff_Circle1)",
-                       "Upgraded floating combat/warp text to crisp Screen-Space Thai+English Slate (zero [][] boxes)",
-                       "Authentic RAN PC Client Left-Click to Attack / Auto-Walk into range / Click Friendly NPC to open Dialog",
-                       "Exact Juver2010 NSRProfile.cpp + InnerInterface.cpp hotkeys \u0026 347 relaxed-pose .chf Crow 3D models"
+                       "6 Rigged Skeletal .chf Mobs (Little Vulgarian, Vulgarian, Punk Head, Little Hime, gg_02, Boss Scarface) with real .bin Walk/Idle/Attack animations",
+                       "Full PUTON Body Armor \u0026 Costume Swapping (Upper/Lower/Costume + Headgear + Modular Weapons + Plus7/9/11 Aura)",
+                       "3D Spatial Combat Audio (PlaySoundAtLocation) + Triple-Layer Per-Class Skill VFX",
+                       "Authentic RAN add_target_a.dds Target Ring (Pink=Mob, Green=NPC, Cyan=PC) + Auto-Face \u0026 Auto-Chase Combat",
+                       "All 47 Maps Cleaned (M_Ran_Invisible removes all untextured/black_jpg boxes)"
                    ],
-    "releaseDate":  "2026-12-14 21:09:10",
+    "releaseDate":  "2026-12-14 21:30:50",
     "product":  "UEZEST (RAN Online UE5.8.4 Native Client)",
-    "sizeBytes":  981091625,
-    "archiveName":  "UEZEST_v2.6.0_Win64_Shipping.zip",
-    "sha256":  "F95AFF15741EB46D3609BFA87DDCC1A6061519E2350E73073EFA51DFD6CCF8A9"
+    "sizeBytes":  981349745,
+    "archiveName":  "UEZEST_v2.7.0_Win64_Shipping.zip",
+    "sha256":  "4D272B531C82B31C03A49E10B3D3718A27A1795709B319B79754C021953C467C"
 }

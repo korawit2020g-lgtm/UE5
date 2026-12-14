@@ -303,30 +303,33 @@ void ARanPlayerController::TriggerClassCombatVfx(int32 ClassIdx, const FVector& 
 {
 	switch (FMath::Clamp(ClassIdx, 0, 4))
 	{
-	case 0: // Brawler -> Fiery Orange Inner Burst + Ground Impact Shockwave
-		SpawnSkillVfxRing(TargetPos, FLinearColor(1.0f, 0.36f, 0.08f), 3.6f, 0.48f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 22.0f), FLinearColor(1.0f, 0.72f, 0.18f), 2.2f, 0.34f);
-		PlayRanSfx(TEXT("SFX_Ran_Hit"), 0.65f);
+	case 0: // Brawler -> Fiery Orange Triple Shockwave + 3D Spatial Hit SFX
+		SpawnSkillVfxRing(TargetPos, FLinearColor(1.0f, 0.36f, 0.08f), 3.8f, 0.48f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 24.0f), FLinearColor(1.0f, 0.72f, 0.18f), 2.4f, 0.34f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 55.0f), FLinearColor(1.0f, 0.90f, 0.45f), 1.5f, 0.24f);
+		PlayRanSfxAtLocation(TEXT("SFX_Ran_Hit"), TargetPos, 0.72f);
 		break;
-	case 1: // Swordsman -> Golden Blade Arc + Lightning Ring
-		SpawnSkillVfxRing(TargetPos, FLinearColor(1.0f, 0.86f, 0.22f), 4.0f, 0.52f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 35.0f), FLinearColor(0.55f, 0.85f, 1.0f), 2.8f, 0.38f);
-		PlayRanSfx(TEXT("SFX_Ran_Sword"), 0.68f);
+	case 1: // Swordsman -> Golden Blade Arc + Lightning Ring + 3D Spatial Sword SFX
+		SpawnSkillVfxRing(TargetPos, FLinearColor(1.0f, 0.86f, 0.22f), 4.2f, 0.52f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 35.0f), FLinearColor(0.55f, 0.85f, 1.0f), 3.0f, 0.38f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 65.0f), FLinearColor(1.0f, 0.96f, 0.72f), 1.8f, 0.26f);
+		PlayRanSfxAtLocation(TEXT("SFX_Ran_Sword"), TargetPos, 0.74f);
 		break;
-	case 2: // Archer -> Emerald Wind Burst + Arrow Impact Flash
-		SpawnSkillVfxRing(TargetPos, FLinearColor(0.18f, 0.95f, 0.48f), 3.2f, 0.45f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 18.0f), FLinearColor(0.80f, 1.0f, 0.65f), 1.9f, 0.30f);
-		PlayRanSfx(TEXT("SFX_Ran_Hit"), 0.60f);
+	case 2: // Archer -> Emerald Wind Burst + Arrow Impact Flash + 3D Spatial SFX
+		SpawnSkillVfxRing(TargetPos, FLinearColor(0.18f, 0.95f, 0.48f), 3.4f, 0.45f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 22.0f), FLinearColor(0.80f, 1.0f, 0.65f), 2.1f, 0.30f);
+		PlayRanSfxAtLocation(TEXT("SFX_Ran_Hit"), TargetPos, 0.68f);
 		break;
-	case 3: // Shaman -> Arcane Cyan-Violet Double Nova
-		SpawnSkillVfxRing(TargetPos, FLinearColor(0.45f, 0.35f, 1.0f), 5.0f, 0.68f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 28.0f), FLinearColor(0.20f, 0.90f, 1.0f), 3.4f, 0.52f);
-		PlayRanSfx(TEXT("SFX_Ran_Skill"), 0.72f);
+	case 3: // Shaman -> Arcane Cyan-Violet Triple Nova + 3D Spatial Skill SFX
+		SpawnSkillVfxRing(TargetPos, FLinearColor(0.45f, 0.35f, 1.0f), 5.2f, 0.68f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 30.0f), FLinearColor(0.20f, 0.90f, 1.0f), 3.6f, 0.52f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 70.0f), FLinearColor(0.85f, 0.65f, 1.0f), 2.2f, 0.36f);
+		PlayRanSfxAtLocation(TEXT("SFX_Ran_Skill"), TargetPos, 0.78f);
 		break;
-	default: // Gunner -> Cyan Plasma Impact + High-Energy Core
-		SpawnSkillVfxRing(TargetPos, FLinearColor(0.12f, 0.88f, 1.0f), 3.5f, 0.42f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 25.0f), FLinearColor(0.85f, 0.96f, 1.0f), 2.0f, 0.28f);
-		PlayRanSfx(TEXT("SFX_Ran_Gun"), 0.70f);
+	default: // Gunner -> Cyan Plasma Impact + High-Energy Core + 3D Spatial Gun SFX
+		SpawnSkillVfxRing(TargetPos, FLinearColor(0.12f, 0.88f, 1.0f), 3.6f, 0.42f);
+		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 28.0f), FLinearColor(0.85f, 0.96f, 1.0f), 2.2f, 0.28f);
+		PlayRanSfxAtLocation(TEXT("SFX_Ran_Gun"), TargetPos, 0.76f);
 		break;
 	}
 }

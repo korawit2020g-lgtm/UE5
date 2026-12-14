@@ -584,6 +584,32 @@ void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 	}
 }
 
+void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID)
+{
+	// Live PUTON Body Armor / Costume Swapping (Slots: 1=Upper, 2=Lower, 3=Gloves, 4=Shoes, 13=Costume)
+	if (SlotIndex != 1 && SlotIndex != 2 && SlotIndex != 13) return;
+	static const TCHAR* OutfitPaths[5] = {
+		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Player/SKM_RanChar_Player/SkeletalMeshes/SKM_RanChar_Player.SKM_RanChar_Player"),
+		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_RemotePC/SKM_RanChar_RemotePC/SkeletalMeshes/SKM_RanChar_RemotePC.SKM_RanChar_RemotePC"),
+		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Npc2/SKM_RanChar_Npc2/SkeletalMeshes/SKM_RanChar_Npc2.SKM_RanChar_Npc2"),
+		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Mob2/SKM_RanChar_Mob2/SkeletalMeshes/SKM_RanChar_Mob2.SKM_RanChar_Mob2"),
+		TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Npc/SKM_RanChar_Npc/SkeletalMeshes/SKM_RanChar_Npc.SKM_RanChar_Npc")
+	};
+	const int32 VariantIdx = FMath::Abs(MainID * 7 + SubID) % 5;
+	if (USkeletalMeshComponent* SkelMesh = GetMesh())
+	{
+		if (USkeletalMesh* NewOutfit = LoadObject<USkeletalMesh>(nullptr, OutfitPaths[VariantIdx]))
+		{
+			SkelMesh->SetSkeletalMesh(NewOutfit);
+			if (IdleAnim)
+			{
+				SkelMesh->PlayAnimation(IdleAnim, true);
+				bIsPlayingWalk = false;
+			}
+		}
+	}
+}
+
 void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 {
 	CurrentWeaponUpgradeGrade = FMath::Max(0, Grade);

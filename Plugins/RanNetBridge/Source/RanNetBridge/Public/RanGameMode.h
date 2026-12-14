@@ -194,6 +194,7 @@ private:
 	FReply OnToggleAutoBotClicked();
 	FReply OnMarketSearchClicked();
 	void PlayRanSfx(const FString& SfxName, float Volume = 0.70f);
+	void PlayRanSfxAtLocation(const FString& SfxName, const FVector& WorldLoc, float Volume = 0.75f);
 	void PlayMapBgm(int32 MapMainID);
 	FReply OnToggleAudioMuteClicked();
 	FReply OnToggleSettingsClicked();

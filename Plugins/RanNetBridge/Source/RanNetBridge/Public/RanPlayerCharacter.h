@@ -40,6 +40,7 @@ public:
 	void SetWeaponType(int32 ClassIdx);
 	void SetCustomWeaponMesh(const FString& GearAssetName);
 	void SetHeadGearMesh(const FString& GearAssetName);
+	void SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID);
 	void SetClassMesh(int32 ClassIdx);
 	void SetWeaponUpgradeAura(int32 Grade);
 	int32 GetWeaponUpgradeGrade() const { return CurrentWeaponUpgradeGrade; }
