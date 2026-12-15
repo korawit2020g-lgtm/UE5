@@ -1,138 +1,138 @@
-MainID	SubID	WldStem	DisplayName	BgmName
-0	0	innerzone_01	ศูนย์การศึกษา SG	ran07
-1	0	monaf_sg	War of Emperium	c1
-2	0	w_school_01	สถาบันSacredGate	ran12
-3	0	w_city_01	นอกสถาบัน S.G.	m7a
-4	0	innerzone_21	ศูนย์การศึกษา MP	ran07
-5	0	w_school_02	สถาบันMysticPeak	ran12
-6	0	w_city_02	นอกสถาบัน M.P.	m7a
-7	0	innerzone_31	ศูนย์การศึกษาPnx	ran07
-8	0	w_school_03	สถาบัน Phoenix	ran12
-9	0	w_city_03	นอกสถาบันPhoenix	m7a
-10	0	w_school_04	สถาบัน Tiger	ran11
-11	0	w_4school_inner01	Tiger ชั้น 1	ran11
-12	0	w_4school_inner02	Tiger ชั้น 2	ran11
-13	0	w_4school_inner03	Tiger ชั้น 3	ran11
-14	0	w_4school_under01	ชั้นใต้ดิน 1 TG	ran11
-15	0	w_4school_under02	ชั้นใต้ดิน 2 TG	ran11
-16	0	1city_sportzone	ศูนย์การค้า	m7a
-17	0	city_turnal	อุโมงค์	m7a
-18	0	blue_zone1	ท่าเรือ	m7a
-19	0	bluezone_boss1	Hangout 1F_Ch1	m6a
-20	0	bluezone_boss2	Hangout 2F_Ch1	m6a
-21	0	bluezone_boss3	Hangout 3F_Ch1	m6a
-22	0	mrm_tradezone_new	ตลาดปลอดภาษี	market2020
-23	0	suhak	ลานประลอง	s1
-24	0	suhak	ฉากพิเศษ	m7a
-25	0	ran_event_sibuyae	โตเกียว3	s1
-26	0	city_turnal	อุโมงค์	s1
-27	0	ep2_prison	คุกเอกชน	s1
-28	0	ep2_lost_1city	เขตวินาศภัย	ran09
-29	0	ep2_lost_2city	เขตธรณีพิบัติ	ran09
-30	0	4school_under3boss	ชั้นใต้ดิน 3 TG	ran11
-31	0	wedding_zone	โบสถ์แต่งงาน	NULL
-32	0	ep2_prison_undercave	เขตทดสอบเรือนจำ	s1
-33	0	prison_undercave_bossroom	ห้องทดลอง	s1
-34	0	ran_event_sibuyae	โตเกียว พิเศษ1	s1
-35	0	ep3_boss_2lev	ชั้นที่ 30	s1
-36	0	ep3_boss_2lev	ชั้นที่ 50	s1
-37	0	ep3_boss_3lev	ชั้นที่ 90	s1
-38	0	ep3_boss_bdgside_west	กำแพงด้านซ้าย	s1
-39	0	ep3_boss_bdgside_west	กำแพงด้านขวา	s1
-40	0	ep3_boss_bd_bossempty	ห้องประธาน	s1
-41	0	ep3_boss_bd_boss	ห้องประธาน2	s1
-42	0	ep3_un1_bossheart	ชั้นใต้ดิน	s1
-43	0	ep3_ege4part	ด้านใต้มิติ	s1
-44	0	ege_anotherpart	ใจกลางมิติ	s1
-45	0	ep3_ege4part	ด้านเหนือมิติ	s1
-46	0	ep3_boss_bd_robby	สำนักงานชั้น 1	s1
-47	0	ev_zone_gymnasium	Stadium	m7a
-48	0	ep3_ege4part	Evil Zone	m7a
-49	0	ran_event_sibuyae	Shibuya (with PK)	s1
-50	0	ran_event_sibuyae	Shibuya (without PK)	s1
-51	0	ep3_boss_2lev	ชั้นที่ 51	s1
-52	0	ep3_boss_2lev	ชั้นที่ 52	s1
-53	0	2010_island	Island Lobby	m7a
-54	0	ep2_prison	คุกเอกชน 2	s1
-55	0	2013_msmap	แมพพิเศษ	s1
-56	0	ran_event_sibuyae	โตเกียว พิเศษ2	s1
-57	0	ran_event_sibuyae	โตเกียว พิเศษ3	s1
-58	0	event_city	งานประมูล	event
-59	0	w_4school_under02	ดันเจียนส์ชั้น1	ran11
-60	0	w_4school_under02	ดันเจียนส์ชั้น2	ran11
-61	0	ran_event_sibuyae	ShibuyaIII	s1
-62	0	w_4school_under02	ดันเจียนส์ชั้น3	ran11
-63	0	circle_zone	pbg	c1
-64	0	map_ms_mas1	ฟรอสต์พีค	
-65	0	base_zone	B1	ran11
-66	0	srp_ground	ศูนย์วิจัย	ran11
-67	0	lgej_01	พระราชวัง ชั้น1	ran11
-68	0	lgej_01	พระราชวัง ชั้น2	ran11
-69	0	lgej_01	พระราชวัง ชั้น3	ran11
-70	0	sps_ground	โรงไฟฟ้า	ran11
-71	0	ground_lost	เกาะหายนะ A	ran11
-72	0	ground_zero	เมืองร้าง A	ran11
-73	0	ground_zero	เมืองร้าง B	ran11
-74	0	ground_zero	เมืองร้าง C	ran11
-75	0	gagokaba	กิจกรรม	s1
-87	0	crater	Hidden Canyon	m7a
-88	0	arcade_ground01	Blue Entertainment Room	m7a
-89	0	island_jungle01_ingame	Windy Hill	m7a
-90	0	pvpmap	Battle Royal Coliseum	m7a
-91	0	evcube	แดนแห่งเทพ	m7a
-92	0	evcube	Swordsman Cube	m7a
-93	0	evcube	Shaman Cube	m7a
-94	0	evcube	Center of Cube	m7a
-95	0	evcube	Archer Cube	m7a
-96	0	evcube	Brawler Cube	m7a
-97	0	evcube	Gunner Cube	m7a
-100	0	w_1school_bilding_inner01	อาคารเรียน 1	ran12
-101	0	w_1school_bilding_inner01	อาคารเรียน 2	ran12
-102	0	w_1school_garbagebilding_inner01	หอพัก	ran12
-103	0	w_1school_bilding_inner01	อาคารเรียน 3	ran12
-104	0	w_1school_bilding_inner01	อาคาร History	ran12
-105	0	w_1school_bilding_inner01	ห้องสมุด	ran12
-106	0	w_1school_bilding_inner01	ห้องสังคม	ran12
-107	0	w_1school_bilding_inner01	ห้องวิทยาศาสตร์	ran12
-120	0	w_2school_bilding_inner01	อาคารเรียน 2	ran12
-121	0	w_2school_bilding_inner01	อาคารเรียน 1	ran12
-122	0	w_2school_bilding_inner01	ห้องสมุด	ran12
-123	0	w_2school_bilding_inner01	ห้องศิลปะ	ran12
-124	0	w_2school_bilding_inner01	ห้องเรียน 1	ran12
-125	0	w_2school_bilding_inner01	ห้องเรียน 2	ran12
-126	0	w_2school_garbagebilding_inner01	หอพัก	ran12
-128	0	w_2school_garbagebilding_inner01	หอพักที่ 2	ran12
-130	0	w_3school_bilding_inner01	อาคารเรียน 2	ran12
-131	0	w_3school_bilding_inner01	อาคารเรียน 1	ran12
-132	0	ep2_prison_undercave	PrisonTestZoneII	s1
-134	0	w_3school_garbagebilding_inner01	หอพัก	ran12
-135	0	w_3school_bilding_inner01	ห้องวิทยาศาสตร์	ran12
-136	0	w_3school_bilding_inner01	โรงซ่อม	ran12
-137	0	w_3school_bilding_inner01	ห้องทดลอง	ran12
-138	0	w_3school_bilding_inner01	ห้องฝึกสอน	ran12
-141	0	w_3school_bilding_inner01	ห้องพัสดุ	ran12
-142	0	w_3school_bilding_inner01	ห้องสมุด	ran12
-150	0	bluezone_boss1	Hangout 1F_Ch2	m6a
-151	0	bluezone_boss1	Hangout 1F_Ch3	m6a
-152	0	bluezone_boss2	Hangout 2F_Ch2	m6a
-153	0	bluezone_boss2	Hangout 2F_Ch3	m6a
-154	0	bluezone_boss3	Hangout 3F_Ch2	m6a
-155	0	bluezone_boss3	Hangout 3F_Ch3	m6a
-161	0	ev_underpark	ลานจอดรถใต้ดิน 1	m7a
-162	0	ev_underpark	ลานจอดรถใต้ดิน 2	m7a
-180	0	cdm_rd	Shopping Center (Lobby)	c1
-181	0	cdm_indoor	Shopping Center (Indoor)	c1
-189	0	fs_main01	CaptureTheFlag	ran07
-190	0	rvb_w_school_03	School Wars	ran07
-201	0	clubwar_outzone	ไปห้องคอม SG	m7a
-202	0	clubwar_outzone	ไปห้องคอม MP	m7a
-203	0	clubwar_outzone	ไปห้องคอมPhoenix	m7a
-204	0	clubwar_outzone	ไปห้องคอมTrading	m7a
-211	0	clubwar_inzone	ห้องคอมสถาบัน SG	m7a
-212	0	clubwar_inzone	ห้องคอมสถาบัน MP	m7a
-213	0	clubwar_inzone	ห้องคอม Phoenix	m7a
-214	0	clubwar_inzone	ห้องคอมTrading	m7a
-222	0	monaf_tw	กิจกรรมโรงไฟฟ้า	market
-227	0	ep2_prison	PrisonII	s1
-250	0	iaboratiory	อุโมงค์ 2	s1
-251	0	circle_zone	CDM	c1
+MainID	SubID	WldStem	DisplayName	BgmName	MinimapTex	MapSizeX	MapStartX	MapSizeY	MapStartY	TexW	TexH	PosL	PosT	PosW	PosH
+0	0	innerzone_01	ศูนย์การศึกษา SG	ran07	minimap_innerzone01.dds	1571	-782	1571	-1038	512	512	0	0	512	512
+1	0	monaf_sg	War of Emperium	c1		0	0	0	0	0	0	0	0	0	0
+2	0	w_school_01	สถาบันSacredGate	ran12	minimap_w_school_01.dds	4942	-3091	4958	-2578	1024	1024	0	0	1024	1024
+3	0	w_city_01	นอกสถาบัน S.G.	m7a	minimap_w_city_01.dds	7993	-3517	8000	-4220	512	512	0	0	512	512
+4	0	innerzone_21	ศูนย์การศึกษา MP	ran07	minimap_innerzone21.dds	1590	-791	1590	-1047	512	512	0	0	512	512
+5	0	w_school_02	สถาบันMysticPeak	ran12	minimap_w_school_02.dds	6306	-3613	6330	-3256	1024	1024	0	0	1024	1024
+6	0	w_city_02	นอกสถาบัน M.P.	m7a	minimap_w_city_02.dds	4520	-1560	4520	-4100	512	512	0	0	512	512
+7	0	innerzone_31	ศูนย์การศึกษาPnx	ran07	minimap_innerzone31.dds	1572	-782	1572	-1038	512	512	0	0	512	512
+8	0	w_school_03	สถาบัน Phoenix	ran12	minimap_w_school_03.dds	9095	-5087	9040	-5000	1024	1024	0	0	1024	1024
+9	0	w_city_03	นอกสถาบันPhoenix	m7a	minimap_w_city_03.dds	6400	-2770	6390	-4810	512	512	0	0	512	512
+10	0	w_school_04	สถาบัน Tiger	ran11	w_school_04.dds	5285	-2640	5290	-3240	1024	1024	0	0	1024	1024
+11	0	w_4school_inner01	Tiger ชั้น 1	ran11	4school_inner01.dds	1480	-740	1480	-980	512	512	0	0	512	512
+12	0	w_4school_inner02	Tiger ชั้น 2	ran11	4school_inner02.dds	1420	-710	1420	-980	512	512	0	0	512	512
+13	0	w_4school_inner03	Tiger ชั้น 3	ran11	4school_inner03.dds	1574	-793	1463	-983	512	512	0	0	512	512
+14	0	w_4school_under01	ชั้นใต้ดิน 1 TG	ran11	4school_under01.dds	1020	-510	1020	-510	512	512	0	0	512	512
+15	0	w_4school_under02	ชั้นใต้ดิน 2 TG	ran11	4school_under02.dds	1010	-505	1010	-505	512	512	0	0	512	512
+16	0	1city_sportzone	ศูนย์การค้า	m7a	1CitySporsZone.dds	9780	-4764	9449	220	1024	1024	0	0	1024	1024
+17	0	city_turnal	อุโมงค์	m7a	city_1City_Turnel.dds	5702	-2851	6642	-3324	1024	1024	0	0	1024	1024
+18	0	blue_zone1	ท่าเรือ	m7a	city_bluezone.DDS	7638	-3819	7638	-3819	1024	1024	0	0	1024	1024
+19	0	bluezone_boss1	Hangout 1F_Ch1	m6a	city_bluezone_boss1.DDS	1083	-542	1080	-320	512	512	0	0	512	512
+20	0	bluezone_boss2	Hangout 2F_Ch1	m6a	city_bluezone_boss2.DDS	1083	-542	1080	-540	512	512	0	0	512	512
+21	0	bluezone_boss3	Hangout 3F_Ch1	m6a	city_bluezone_boss3.DDS	1321	-661	1320	-660	512	512	0	0	512	512
+22	0	mrm_tradezone_new	ตลาดปลอดภาษี	market2020	trade_zone.dds	2019	-1031	2019	-676	512	512	0	0	512	512
+23	0	suhak	ลานประลอง	s1	mini_tourzone.DDS	2203	-1122	2200	-860	1024	1024	0	0	1024	1024
+24	0	suhak	ฉากพิเศษ	m7a	mini_tourzone_new.DDS	2203	-1122	2200	-860	1024	1024	0	0	1024	1024
+25	0	ran_event_sibuyae	โตเกียว3	s1	mini_Ev_SBY.dds	4439	-2210	4439	-1281	1024	1024	0	0	1024	1024
+26	0	city_turnal	อุโมงค์	s1	mini_ep2_prison_turnel.dds	6030	-3012	6030	-3012	1024	1024	0	0	1024	1024
+27	0	ep2_prison	คุกเอกชน	s1	mini_Ep2_prison.DDS	5967	-2657	5960	-2980	1024	1024	0	0	1024	1024
+28	0	ep2_lost_1city	เขตวินาศภัย	ran09	mini_Ep2_1city.DDS	9856	-4691	9840	220	1024	1024	0	0	1024	1024
+29	0	ep2_lost_2city	เขตธรณีพิบัติ	ran09	mini_Ep2_2city.DDS	8821	-3981	8800	220	1024	1024	0	0	1024	1024
+30	0	4school_under3boss	ชั้นใต้ดิน 3 TG	ran11	4school_under03.dds	6855	-3424	6887	-3440	1024	1024	0	0	1024	1024
+31	0	wedding_zone	โบสถ์แต่งงาน	NULL	wedding.dds	891	-370	889	-424	512	512	0	0	512	512
+32	0	ep2_prison_undercave	เขตทดสอบเรือนจำ	s1	prison_undercave.dds	10565	-5272	10530	-3280	1024	1024	0	0	1024	1024
+33	0	prison_undercave_bossroom	ห้องทดลอง	s1	prison_undercavebossroom.dds	1598	-638	1602	-580	512	512	0	0	512	512
+34	0	ran_event_sibuyae	โตเกียว พิเศษ1	s1	mini_Ev_SBY.dds	4439	-2210	4439	-1281	1024	1024	0	0	1024	1024
+35	0	ep3_boss_2lev	ชั้นที่ 30	s1	w_ep3_saintB_30F.dds	1922	-840	1919	-939	1024	1024	0	0	1024	1024
+36	0	ep3_boss_2lev	ชั้นที่ 50	s1	w_ep3_saintB_50F.dds	1922	-840	1924	-941	1024	1024	0	0	1024	1024
+37	0	ep3_boss_3lev	ชั้นที่ 90	s1	w_ep3_saintB_90F.dds	1922	-840	1924	-941	1024	1024	0	0	1024	1024
+38	0	ep3_boss_bdgside_west	กำแพงด้านซ้าย	s1	w_ep3_saintB_out.dds	3323	-1660	3324	-662	1024	1024	0	0	1024	1024
+39	0	ep3_boss_bdgside_west	กำแพงด้านขวา	s1	w_ep3_saintB_out.dds	3323	-1660	3324	-662	1024	1024	0	0	1024	1024
+40	0	ep3_boss_bd_bossempty	ห้องประธาน	s1	w_ep3_saintB_boss1.dds	2235	-798	2236	-1093	1024	1024	0	0	1024	1024
+41	0	ep3_boss_bd_boss	ห้องประธาน2	s1	w_ep3_saintB_boss2.dds	2235	-798	2236	-1093	1024	1024	0	0	1024	1024
+42	0	ep3_un1_bossheart	ชั้นใต้ดิน	s1	w_ep3_saintB_1B.dds	4819	-3729	4828	-2385	512	512	0	0	512	512
+43	0	ep3_ege4part	ด้านใต้มิติ	s1	w_ep3_another_1.dds	3215	-1683	3214	-1045	1024	1024	0	0	1024	1024
+44	0	ege_anotherpart	ใจกลางมิติ	s1	w_ep3_another_2.dds	2352	-1175	2352	-850	1024	1024	0	0	1024	1024
+45	0	ep3_ege4part	ด้านเหนือมิติ	s1	w_ep3_another_3.dds	3215	-1683	3214	-1045	1024	1024	0	0	1024	1024
+46	0	ep3_boss_bd_robby	สำนักงานชั้น 1	s1	w_ep3_saintB_1F.dds	2202	-1120	2202	-1080	1024	1024	0	0	1024	1024
+47	0	ev_zone_gymnasium	Stadium	m7a	mini_ev_sports.dds	1205	-600	1206	-601	512	512	0	0	512	512
+48	0	ep3_ege4part	Evil Zone	m7a	w_ep3_another_3.dds	3215	-1683	3214	-1045	1024	1024	0	0	1024	1024
+49	0	ran_event_sibuyae	Shibuya (with PK)	s1	mini_Ev_SBY.dds	4439	-2210	4439	-1281	1024	1024	0	0	1024	1024
+50	0	ran_event_sibuyae	Shibuya (without PK)	s1	mini_Ev_SBY.dds	4439	-2210	4439	-1281	1024	1024	0	0	1024	1024
+51	0	ep3_boss_2lev	ชั้นที่ 51	s1	w_ep3_saintB_51F.dds	1922	-840	1924	-941	1024	1024	0	0	1024	1024
+52	0	ep3_boss_2lev	ชั้นที่ 52	s1	w_ep3_saintB_52F.dds	1922	-840	1924	-941	1024	1024	0	0	1024	1024
+53	0	2010_island	Island Lobby	m7a	2010_island.dds	1500	-750	1500	-750	1024	1024	0	0	1024	1024
+54	0	ep2_prison	คุกเอกชน 2	s1	mini_Ep2_prison2.DDS	5967	-2657	5960	-2980	1024	1024	0	0	1024	1024
+55	0	2013_msmap	แมพพิเศษ	s1	2013_msmap.dds	2000	-1000	2000	-1000	512	512	0	0	512	512
+56	0	ran_event_sibuyae	โตเกียว พิเศษ2	s1	mini_Ev_SBY.dds	4439	-2210	4439	-1281	1024	1024	0	0	1024	1024
+57	0	ran_event_sibuyae	โตเกียว พิเศษ3	s1	mini_Ev_SBY.dds	4439	-2210	4439	-1281	1024	1024	0	0	1024	1024
+58	0	event_city	งานประมูล	event		0	0	0	0	0	0	0	0	0	0
+59	0	w_4school_under02	ดันเจียนส์ชั้น1	ran11	4school_under02.dds	1010	-505	1010	-505	512	512	0	0	512	512
+60	0	w_4school_under02	ดันเจียนส์ชั้น2	ran11	4school_under02.dds	1010	-505	1010	-505	512	512	0	0	512	512
+61	0	ran_event_sibuyae	ShibuyaIII	s1	mini_Ev_SBY.dds	4439	-2210	4439	-1281	1024	1024	0	0	1024	1024
+62	0	w_4school_under02	ดันเจียนส์ชั้น3	ran11	4school_under02.dds	1010	-505	1010	-505	512	512	0	0	512	512
+63	0	circle_zone	pbg	c1	circle_zone_mini.dds	2605	-1300	2605	-1300	512	512	0	0	512	512
+64	0	map_ms_mas1	ฟรอสต์พีค		map_ms.dds	2000	-1000	2000	-1000	1024	1024	0	0	1024	1024
+65	0	base_zone	B1	ran11	base_zone.dds	5694	-2937	8785	-4510	1024	1024	0	0	1024	1024
+66	0	srp_ground	ศูนย์วิจัย	ran11	srp_ground_mini.dds	6052	-2840	6052	-3280	512	512	0	0	512	512
+67	0	lgej_01	พระราชวัง ชั้น1	ran11		0	0	0	0	0	0	0	0	0	0
+68	0	lgej_01	พระราชวัง ชั้น2	ran11		0	0	0	0	0	0	0	0	0	0
+69	0	lgej_01	พระราชวัง ชั้น3	ran11		0	0	0	0	0	0	0	0	0	0
+70	0	sps_ground	โรงไฟฟ้า	ran11	sps_ground_mini.dds	6439	-3226	6212	-3100	512	512	0	0	512	512
+71	0	ground_lost	เกาะหายนะ A	ran11	minimap_ground_lost.dds	8122	1270	8121	-5145	1024	1024	0	0	1024	1024
+72	0	ground_zero	เมืองร้าง A	ran11		0	0	0	0	0	0	0	0	0	0
+73	0	ground_zero	เมืองร้าง B	ran11		0	0	0	0	0	0	0	0	0	0
+74	0	ground_zero	เมืองร้าง C	ran11		0	0	0	0	0	0	0	0	0	0
+75	0	gagokaba	กิจกรรม	s1		0	0	0	0	0	0	0	0	0	0
+87	0	crater	Hidden Canyon	m7a	minimap_Crater.dds	757	-351	757	-370	512	512	0	0	512	512
+88	0	arcade_ground01	Blue Entertainment Room	m7a	minimap_arcade.dds	828	-231	828	-336	512	512	0	0	512	512
+89	0	island_jungle01_ingame	Windy Hill	m7a	island_jungle_minimap.dds	910	-441	910	-478	512	512	0	0	512	512
+90	0	pvpmap	Battle Royal Coliseum	m7a	minimap_Intramuros.dds	1531	-758	1532	-775	512	512	0	0	512	512
+91	0	evcube	แดนแห่งเทพ	m7a	EvCubeminiN.dds	9289	-4640	9289	-4640	1024	1024	0	0	1024	1024
+92	0	evcube	Swordsman Cube	m7a	EvCubeminiN02.dds	9289	-4640	9289	-4640	1024	1024	0	0	1024	1024
+93	0	evcube	Shaman Cube	m7a	EvCubeminin01.dds	9289	-4640	9289	-4640	1024	1024	0	0	1024	1024
+94	0	evcube	Center of Cube	m7a	EvCubeminiN01.dds	9289	-4640	9289	-4640	1024	1024	0	0	1024	1024
+95	0	evcube	Archer Cube	m7a	EvCubeminiN01.dds	9289	-4640	9289	-4640	1024	1024	0	0	1024	1024
+96	0	evcube	Brawler Cube	m7a	EvCubeminiN03.dds	9289	-4640	9289	-4640	1024	1024	0	0	1024	1024
+97	0	evcube	Gunner Cube	m7a	EvCubeminiN03.dds	9289	-4640	9289	-4640	1024	1024	0	0	1024	1024
+100	0	w_1school_bilding_inner01	อาคารเรียน 1	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+101	0	w_1school_bilding_inner01	อาคารเรียน 2	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+102	0	w_1school_garbagebilding_inner01	หอพัก	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+103	0	w_1school_bilding_inner01	อาคารเรียน 3	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+104	0	w_1school_bilding_inner01	อาคาร History	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+105	0	w_1school_bilding_inner01	ห้องสมุด	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+106	0	w_1school_bilding_inner01	ห้องสังคม	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+107	0	w_1school_bilding_inner01	ห้องวิทยาศาสตร์	ran12	1school_addzone.dds	1256	-868	1288	-803	512	512	0	0	512	512
+120	0	w_2school_bilding_inner01	อาคารเรียน 2	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+121	0	w_2school_bilding_inner01	อาคารเรียน 1	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+122	0	w_2school_bilding_inner01	ห้องสมุด	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+123	0	w_2school_bilding_inner01	ห้องศิลปะ	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+124	0	w_2school_bilding_inner01	ห้องเรียน 1	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+125	0	w_2school_bilding_inner01	ห้องเรียน 2	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+126	0	w_2school_garbagebilding_inner01	หอพัก	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+128	0	w_2school_garbagebilding_inner01	หอพักที่ 2	ran12	2school_addzone.dds	1198	-855	1271	-787	512	512	0	0	512	512
+130	0	w_3school_bilding_inner01	อาคารเรียน 2	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+131	0	w_3school_bilding_inner01	อาคารเรียน 1	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+132	0	ep2_prison_undercave	PrisonTestZoneII	s1	prison_undercave.dds	10565	-5272	10530	-3280	1024	1024	0	0	1024	1024
+134	0	w_3school_garbagebilding_inner01	หอพัก	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+135	0	w_3school_bilding_inner01	ห้องวิทยาศาสตร์	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+136	0	w_3school_bilding_inner01	โรงซ่อม	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+137	0	w_3school_bilding_inner01	ห้องทดลอง	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+138	0	w_3school_bilding_inner01	ห้องฝึกสอน	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+141	0	w_3school_bilding_inner01	ห้องพัสดุ	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+142	0	w_3school_bilding_inner01	ห้องสมุด	ran12	3school_addzone.dds	1256	-868	1286	-801	512	512	0	0	512	512
+150	0	bluezone_boss1	Hangout 1F_Ch2	m6a	city_bluezone_boss1.DDS	1083	-542	1080	-320	512	512	0	0	512	512
+151	0	bluezone_boss1	Hangout 1F_Ch3	m6a	city_bluezone_boss1.DDS	1083	-542	1080	-320	512	512	0	0	512	512
+152	0	bluezone_boss2	Hangout 2F_Ch2	m6a	city_bluezone_boss2.DDS	1083	-542	1080	-540	512	512	0	0	512	512
+153	0	bluezone_boss2	Hangout 2F_Ch3	m6a	city_bluezone_boss2.DDS	1083	-542	1080	-540	512	512	0	0	512	512
+154	0	bluezone_boss3	Hangout 3F_Ch2	m6a		0	0	0	0	0	0	0	0	0	0
+155	0	bluezone_boss3	Hangout 3F_Ch3	m6a		0	0	0	0	0	0	0	0	0	0
+161	0	ev_underpark	ลานจอดรถใต้ดิน 1	m7a	mini_park.dds	2830	-1402	2831	-1651	1024	1024	0	0	1024	1024
+162	0	ev_underpark	ลานจอดรถใต้ดิน 2	m7a	mini_park.dds	2830	-1402	2831	-1651	1024	1024	0	0	1024	1024
+180	0	cdm_rd	Shopping Center (Lobby)	c1	CDM_RD_minimap_00.dds	708	-312	707	-357	512	512	0	0	512	512
+181	0	cdm_indoor	Shopping Center (Indoor)	c1	cdm_indoor_minimap_00.dds	3092	-1540	3093	-1411	512	512	0	0	512	512
+189	0	fs_main01	CaptureTheFlag	ran07	FS_Main01_minimap_00.dds	1693	-842	1693	-806	512	512	0	0	512	512
+190	0	rvb_w_school_03	School Wars	ran07	rvb_w_school_03.dds	6232	-2077	9000	-4806	1024	1024	0	0	1024	1024
+201	0	clubwar_outzone	ไปห้องคอม SG	m7a	minimap_w_clubkill_out.dds	2203	-1101	2200	-860	1024	1024	0	0	1024	1024
+202	0	clubwar_outzone	ไปห้องคอม MP	m7a	minimap_w_clubkill_out.dds	2203	-1101	2200	-860	1024	1024	0	0	1024	1024
+203	0	clubwar_outzone	ไปห้องคอมPhoenix	m7a	minimap_w_clubkill_out.dds	2203	-1101	2200	-860	1024	1024	0	0	1024	1024
+204	0	clubwar_outzone	ไปห้องคอมTrading	m7a	minimap_w_clubkill_out.dds	2203	-1101	2200	-860	512	512	0	0	512	512
+211	0	clubwar_inzone	ห้องคอมสถาบัน SG	m7a	minimap_w_clubkill_in.dds	2965	-1481	2963	-1320	1024	1024	0	0	1024	1024
+212	0	clubwar_inzone	ห้องคอมสถาบัน MP	m7a	minimap_w_clubkill_in.dds	2965	-1481	2963	-1320	1024	1024	0	0	1024	1024
+213	0	clubwar_inzone	ห้องคอม Phoenix	m7a	minimap_w_clubkill_in.dds	2965	-1481	2963	-1320	1024	1024	0	0	1024	1024
+214	0	clubwar_inzone	ห้องคอมTrading	m7a	clubwar_inzone_minimap_00.dds	2965	-1481	2963	-1320	512	512	0	0	512	512
+222	0	monaf_tw	กิจกรรมโรงไฟฟ้า	market		0	0	0	0	0	0	0	0	0	0
+227	0	ep2_prison	PrisonII	s1	mini_Ep2_prison2.DDS	5967	-2657	5960	-2980	1024	1024	0	0	1024	1024
+250	0	iaboratiory	อุโมงค์ 2	s1	SD_N4city_turnel.dds	5452	-2589	5419	-3390	1024	1024	0	0	1024	1024
+251	0	circle_zone	CDM	c1	circle_zone_mini.dds	2605	-1300	2605	-1300	512	512	0	0	512	512

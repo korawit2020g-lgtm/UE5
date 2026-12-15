@@ -1,9 +1,9 @@
 {
-    "version": "3.6.0",
-    "zipFile": "UEZEST_v3.6.0_Win64_Shipping.zip",
-    "sizeBytes": 1385673985,
-    "sizeMB": 1321.5,
-    "sha256": "FD9C2C0809B3D5A5DB9AF49FAF37EF464A62BA9977AB01CDE0C21786E44C6762",
-    "releaseDate": "2026-12-15T19:47:13+07:00",
-    "changelog": "Step 6 (v3.6.0): Server-synced Q W E A S D (sACTIONQUICK[6] 8B stride) and 1-9 / F1-F4 (sSKILLQUICK[40] stride-10) quickbars via SNETLOBBY_CHARJOIN (1006B), REQ_SKILLQ_ACTIVE/SET/RESET/FB, REQ_INVEN_TO_HOLD -> SLOT_HOLD(20) -> REQ_ACTIONQ_SET/RESET/FB (18B) + full-bag SendHoldToInven recovery, live INVEN_INSERT/DELETE/DEL_INSERT/ITEM_UPDATE/DRUG_UPDATE sync, dynamic (MainID, SubID) inventory resolution, FRanQuickbarDragDropOp & SRanQuickSlotCell Drag-Drop + RMB bind/clear, LOBBY_CHAR_ITEM MainID>2000 fix, and -RanTestQuickbar live relog persistence."
+    "version": "3.7.0",
+    "zipFile": "UEZEST_v3.7.0_Win64_Shipping.zip",
+    "sizeBytes": 1387536514,
+    "sizeMB": 1323.3,
+    "sha256": "FCDEBD7248A3172618CE314254A3D117FC8494552FE18BA8C76147ABA209DCA5",
+    "releaseDate": "2026-12-15T21:14:14+07:00",
+    "changelog": "Step 7 (v3.7.0): Extracted 7 client binary data tables (ItemStats 17419, SkillMeta 991, QuestRegistry 779, NpcTalkRegistry 12301, CrowSaleRegistry 3321, CrowSpawnRegistry 965, MapRegistry GLMapAxisInfo cols 5..15); replaced flat NpcDialogBox/ShopPanelBox bars with XML-faithful DIALOGUE_WINDOW (12x12 topic icons, EM_PAGE_MOVE, quest/shop/exchange dispatch), 3-tab 6x8 MARKET_WINDOW (comparison tooltips, Buy 3351, 2-step Sell 3304->3352), NPCSHOP_WINDOW (2-col x 10-row + SHOP_OPTION 4607/4608), and NPC_ITEM_EXCHANGE_WINDOW (REQ_0..4 -> RES + 4673/4674); upgraded [I] (split 3314, grind 3304->3502->3503 leftover stack return, comparison tooltips), [K] (authentic 30..33/36..39/43..46/56..59 class tabs, 3402/3404), [C] (full stats + 2485 gear), [T] (2447/2446/3656 CByteStream + 3652/3675/3674), [M] (UV-projected minimaps, boss/NPC/gate markers, warp, 3051/3058/3059 friends), [B] (3580..3584 Item Bank), and [Esc/O] GAME_MENU."
 }

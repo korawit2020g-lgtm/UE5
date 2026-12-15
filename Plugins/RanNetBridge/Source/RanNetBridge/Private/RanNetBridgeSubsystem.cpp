@@ -16,6 +16,150 @@ namespace
 	const char* GRanTeaKeyStr = "XAtMVealQjDSGUIuWinhsbrv";
 	TMap<uint32, FRanMapRegistryEntry> GRanMapRegistryCache;
 
+	int32 ParseIntFlexible(const FString& Raw)
+	{
+		const FString S = Raw.TrimStartAndEnd();
+		if (S.IsEmpty()) return 0;
+		if (S.StartsWith(TEXT("0x"), ESearchCase::IgnoreCase))
+		{
+			return static_cast<int32>(FCString::Strtoui64(*S + 2, nullptr, 16));
+		}
+		return FCString::Atoi(*S);
+	}
+
+	FString DecodeRanBytes(const uint8* Bytes, int32 MaxBytes)
+	{
+		FString Out;
+		if (!Bytes || MaxBytes <= 0) return Out;
+		for (int32 i = 0; i < MaxBytes; ++i)
+		{
+			const uint8 Ch = Bytes[i];
+			if (Ch == 0) break;
+			if (Ch >= 0xA1 && Ch <= 0xFB) Out.AppendChar(static_cast<TCHAR>(0x0E00 + (Ch - 0xA0)));
+			else if (Ch >= 0x20 && Ch < 0x7F) Out.AppendChar(static_cast<TCHAR>(Ch));
+		}
+		return Out;
+	}
+
+	template<typename TItemStruct>
+	void DecodeSItemCustom80(const uint8* Custom80, TItemStruct& OutItem)
+	{
+		if (!Custom80) return;
+		uint16 MID = 0xFFFF, SID = 0xFFFF, DisM = 0xFFFF, DisS = 0xFFFF;
+		uint16 TurnNum = 1, Color1 = 32767, Color2 = 32767, SetID = 0;
+		FMemory::Memcpy(&MID, Custom80 + 0, 2);
+		FMemory::Memcpy(&SID, Custom80 + 2, 2);
+		FMemory::Memcpy(&DisM, Custom80 + 4, 2);
+		FMemory::Memcpy(&DisS, Custom80 + 6, 2);
+		FMemory::Memcpy(&TurnNum, Custom80 + 32, 2);
+		FMemory::Memcpy(&Color1, Custom80 + 66, 2);
+		FMemory::Memcpy(&Color2, Custom80 + 68, 2);
+		FMemory::Memcpy(&SetID, Custom80 + 72, 2);
+
+		OutItem.MainID = (MID != 0xFFFF && SID != 0xFFFF) ? static_cast<int32>(MID) : -1;
+		OutItem.SubID = (MID != 0xFFFF && SID != 0xFFFF) ? static_cast<int32>(SID) : -1;
+		OutItem.DisguiseMainID = (DisM != 0xFFFF && DisS != 0xFFFF) ? static_cast<int32>(DisM) : -1;
+		OutItem.DisguiseSubID = (DisM != 0xFFFF && DisS != 0xFFFF) ? static_cast<int32>(DisS) : -1;
+		OutItem.TurnNum = FMath::Max<int32>(1, static_cast<int32>(TurnNum));
+
+		OutItem.cDAMAGE = static_cast<int32>(Custom80[37]);
+		OutItem.cDEFENSE = static_cast<int32>(Custom80[38]);
+		OutItem.cRESIST_FIRE = static_cast<int32>(Custom80[39]);
+		OutItem.cRESIST_ICE = static_cast<int32>(Custom80[40]);
+		OutItem.cRESIST_ELEC = static_cast<int32>(Custom80[41]);
+		OutItem.cRESIST_POISON = static_cast<int32>(Custom80[42]);
+		OutItem.cRESIST_SPIRIT = static_cast<int32>(Custom80[43]);
+
+		OutItem.OptType.SetNum(4);
+		OutItem.OptValue.SetNum(4);
+		for (int32 i = 0; i < 4; ++i)
+		{
+			OutItem.OptType[i] = static_cast<int32>(Custom80[44 + i]);
+			int16 Val = 0;
+			FMemory::Memcpy(&Val, Custom80 + 48 + i * 2, 2);
+			OutItem.OptValue[i] = static_cast<int32>(Val);
+		}
+
+		OutItem.Color1 = static_cast<int32>(Color1);
+		OutItem.Color2 = static_cast<int32>(Color2);
+		OutItem.SetItemID = static_cast<int32>(SetID);
+	}
+
+	bool DecodeQuestStepStreamBytes(const uint8* Data, int32 Len, int32& InOutOff, FRanQuestProgressInfo& InOutInfo)
+	{
+		auto ReadVal = [&](auto& OutVal) -> bool
+		{
+			const int32 Sz = static_cast<int32>(sizeof(OutVal));
+			if (InOutOff + Sz > Len) return false;
+			FMemory::Memcpy(&OutVal, Data + InOutOff, Sz);
+			InOutOff += Sz;
+			return true;
+		};
+		uint32 StepVer = 0;
+		if (!ReadVal(StepVer)) return false;
+		uint8 bTalk = 1, bQItem = 1, bMobAll = 1, bGuardDeath = 0, bReach = 1, bDefBegin = 1, bDefComp = 1, bLv = 1;
+		uint32 NumMob = 0;
+		float DefTimer = 0.0f;
+		if (!ReadVal(bTalk) || !ReadVal(bQItem) || !ReadVal(bMobAll) || !ReadVal(NumMob)
+			|| !ReadVal(bGuardDeath) || !ReadVal(bReach) || !ReadVal(bDefBegin) || !ReadVal(bDefComp) || !ReadVal(DefTimer))
+		{
+			return false;
+		}
+		if (StepVer >= 0x0002)
+		{
+			ReadVal(bLv);
+		}
+		InOutInfo.bTalk = (bTalk != 0);
+		InOutInfo.bQItem = (bQItem != 0);
+		InOutInfo.bMobKillAll = (bMobAll != 0);
+		InOutInfo.NumMobKill = static_cast<int32>(NumMob);
+		InOutInfo.bReachZone = (bReach != 0);
+		InOutInfo.bLevel = (bLv != 0);
+		return true;
+	}
+
+	bool DecodeQuestProgStreamBytes(const uint8* Data, int32 Len, FRanQuestProgressInfo& OutInfo)
+	{
+		if (!Data || Len < 32) return false;
+		int32 Off = 0;
+		auto ReadVal = [&](auto& OutVal) -> bool
+		{
+			const int32 Sz = static_cast<int32>(sizeof(OutVal));
+			if (Off + Sz > Len) return false;
+			FMemory::Memcpy(&OutVal, Data + Off, Sz);
+			Off += Sz;
+			return true;
+		};
+		uint32 Ver = 0, QuestID = 0, EditVer = 0, Flags = 0, Count = 0, Step = 0;
+		uint8 bComplete = 0;
+		float LapsTime = 0.0f;
+		int64 StartTime = 0, EndTime = 0;
+		if (!ReadVal(Ver) || !ReadVal(QuestID) || !ReadVal(EditVer) || !ReadVal(Flags)
+			|| !ReadVal(Count) || !ReadVal(bComplete) || !ReadVal(LapsTime) || !ReadVal(Step))
+		{
+			return false;
+		}
+		if (Ver >= 0x0002)
+		{
+			if (!ReadVal(StartTime)) return false;
+		}
+		if (Ver >= 0x0200)
+		{
+			if (!ReadVal(EndTime)) return false;
+		}
+		OutInfo.QuestID = static_cast<int32>(QuestID);
+		OutInfo.EditVer = static_cast<int32>(EditVer);
+		OutInfo.Flags = static_cast<int32>(Flags);
+		OutInfo.AttemptCount = static_cast<int32>(Count);
+		OutInfo.bComplete = (bComplete != 0);
+		OutInfo.LapsTime = LapsTime;
+		OutInfo.CurrentStep = static_cast<int32>(Step);
+		OutInfo.StartTime = StartTime;
+		OutInfo.EndTime = EndTime;
+		DecodeQuestStepStreamBytes(Data, Len, Off, OutInfo);
+		return true;
+	}
+
 	void RanTeaEncryptWords(uint32* v, uint32 n, const uint32* k)
 	{
 		if (n < 2) return;
@@ -218,6 +362,12 @@ void URanNetBridgeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	Super::Initialize(Collection);
 	CachedSkillQuick.Init(FRanQuickbarSkillSlot(), 40);
 	CachedActionQuick.Init(FRanQuickbarActionSlot(), 6);
+	EquippedPutOnItems.SetNum(20);
+	for (int32 i = 0; i < 20; ++i)
+	{
+		EquippedPutOnItems[i].SlotIndex = i;
+		EquippedPutOnItems[i].Reset();
+	}
 	LoadRanStringTables();
 	TickerHandle = FTSTicker::GetCoreTicker().AddTicker(
 		FTickerDelegate::CreateUObject(this, &URanNetBridgeSubsystem::TickSocket), 0.05f);
@@ -370,6 +520,21 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 				Entry.WldStem = Cols[2].TrimStartAndEnd();
 				Entry.DisplayName = Cols[3].TrimStartAndEnd();
 				Entry.BgmName = (Cols.Num() >= 5) ? Cols[4].TrimStartAndEnd() : FString();
+				if (Cols.Num() >= 16)
+				{
+					Entry.MinimapTex = Cols[5].TrimStartAndEnd();
+					Entry.MapSizeX = FCString::Atof(*Cols[6].TrimStartAndEnd());
+					Entry.MapStartX = FCString::Atof(*Cols[7].TrimStartAndEnd());
+					Entry.MapSizeY = FCString::Atof(*Cols[8].TrimStartAndEnd());
+					Entry.MapStartY = FCString::Atof(*Cols[9].TrimStartAndEnd());
+					Entry.TexW = FCString::Atof(*Cols[10].TrimStartAndEnd());
+					Entry.TexH = FCString::Atof(*Cols[11].TrimStartAndEnd());
+					Entry.PosL = FCString::Atof(*Cols[12].TrimStartAndEnd());
+					Entry.PosT = FCString::Atof(*Cols[13].TrimStartAndEnd());
+					Entry.PosW = FCString::Atof(*Cols[14].TrimStartAndEnd());
+					Entry.PosH = FCString::Atof(*Cols[15].TrimStartAndEnd());
+					Entry.bHasAxisInfo = (Entry.MapSizeX > 0.0f && Entry.MapSizeY > 0.0f && Entry.TexW > 0.0f && Entry.TexH > 0.0f);
+				}
 				const uint32 Key = MakeNativeKey(Entry.MainID, Entry.SubID);
 				MapRegistry.Add(Key, Entry);
 				GRanMapRegistryCache.Add(Key, Entry);
@@ -497,6 +662,444 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 
 	UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] Loaded RAN Tables from '%s': Crows=%d Items=%d Skills=%d SkillHashes=%d SkillIcons=%d ItemIcons=%d Maps=%d LightStems=%d Gates=%d Audio=%d"),
 		*DataDir, CrowNameMap.Num(), ItemNameMap.Num(), SkillNameMap.Num(), SkillHashMap.Num(), SkillIconMap.Num(), ItemIconMap.Num(), MapRegistry.Num(), MapIndoorFlags.Num(), GateRegistry.Num(), AudioRegistryMap.Num());
+
+	// Step 7: Load ItemStats.tsv
+	ItemStatsMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("ItemStats.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			ItemStatsMap.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 27) continue;
+				const FString MainS = Cols[0].TrimStartAndEnd();
+				if (!MainS.IsNumeric()) continue;
+
+				FRanItemStatMeta M;
+				M.MainID = FCString::Atoi(*MainS);
+				M.SubID = FCString::Atoi(*Cols[1].TrimStartAndEnd());
+				M.ItemType = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				M.SuitType = FCString::Atoi(*Cols[3].TrimStartAndEnd());
+				M.Grade = FCString::Atoi(*Cols[4].TrimStartAndEnd());
+				M.ReqClassFlags = ParseIntFlexible(Cols[5]);
+				M.ReqLevel = FCString::Atoi(*Cols[6].TrimStartAndEnd());
+				M.ReqPow = FCString::Atoi(*Cols[7].TrimStartAndEnd());
+				M.ReqDex = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+				M.ReqInt = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+				M.ReqStr = FCString::Atoi(*Cols[10].TrimStartAndEnd());
+				M.ReqSpi = FCString::Atoi(*Cols[11].TrimStartAndEnd());
+				M.ReqStm = FCString::Atoi(*Cols[12].TrimStartAndEnd());
+				M.AttackLow = FCString::Atoi(*Cols[13].TrimStartAndEnd());
+				M.AttackHigh = FCString::Atoi(*Cols[14].TrimStartAndEnd());
+				M.Defense = FCString::Atoi(*Cols[15].TrimStartAndEnd());
+				M.ResistFire = FCString::Atoi(*Cols[16].TrimStartAndEnd());
+				M.ResistIce = FCString::Atoi(*Cols[17].TrimStartAndEnd());
+				M.ResistElec = FCString::Atoi(*Cols[18].TrimStartAndEnd());
+				M.ResistPoison = FCString::Atoi(*Cols[19].TrimStartAndEnd());
+				M.ResistSpirit = FCString::Atoi(*Cols[20].TrimStartAndEnd());
+				M.BuyPrice = FCString::Atoi64(*Cols[21].TrimStartAndEnd());
+				M.SellPrice = FCString::Atoi64(*Cols[22].TrimStartAndEnd());
+				M.TurnNum = FCString::Atoi(*Cols[23].TrimStartAndEnd());
+				M.MaxPile = FCString::Atoi(*Cols[24].TrimStartAndEnd());
+				M.Weight = FCString::Atoi(*Cols[25].TrimStartAndEnd());
+				M.FlagsMask = ParseIntFlexible(Cols[26]);
+				if (Cols.Num() >= 29)
+				{
+					M.SkillBookMainID = FCString::Atoi(*Cols[27].TrimStartAndEnd());
+					M.SkillBookSubID = FCString::Atoi(*Cols[28].TrimStartAndEnd());
+				}
+				if (Cols.Num() >= 30)
+				{
+					M.BoxItems = Cols[29].TrimStartAndEnd();
+				}
+				ItemStatsMap.Add(MakeNativeKey(M.MainID, M.SubID), M);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] ItemStats.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Step 7: Load SkillMeta.tsv
+	SkillMetaMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("SkillMeta.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			SkillMetaMap.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 29) continue;
+				const FString MainS = Cols[0].TrimStartAndEnd();
+				if (!MainS.IsNumeric()) continue;
+
+				FRanSkillMeta M;
+				M.MainID = FCString::Atoi(*MainS);
+				M.SubID = FCString::Atoi(*Cols[1].TrimStartAndEnd());
+				M.SkillClassIdx = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				M.RoleType = FCString::Atoi(*Cols[3].TrimStartAndEnd());
+				M.Grade = FCString::Atoi(*Cols[4].TrimStartAndEnd());
+				M.MaxLevel = FCString::Atoi(*Cols[5].TrimStartAndEnd());
+				M.ActionType = FCString::Atoi(*Cols[6].TrimStartAndEnd());
+				M.TargetType = FCString::Atoi(*Cols[7].TrimStartAndEnd());
+				M.TargetRange = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+				M.ApplyRange = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+				M.ImpactSide = FCString::Atoi(*Cols[10].TrimStartAndEnd());
+				M.LearnReqLevel = FCString::Atoi(*Cols[11].TrimStartAndEnd());
+				M.LearnReqSkillPoint = FCString::Atoi(*Cols[12].TrimStartAndEnd());
+				M.LearnReqMainID = FCString::Atoi(*Cols[13].TrimStartAndEnd());
+				M.LearnReqSubID = FCString::Atoi(*Cols[14].TrimStartAndEnd());
+				M.LearnReqSkillLevel = FCString::Atoi(*Cols[15].TrimStartAndEnd());
+				M.LearnReqPow = FCString::Atoi(*Cols[16].TrimStartAndEnd());
+				M.LearnReqDex = FCString::Atoi(*Cols[17].TrimStartAndEnd());
+				M.LearnReqInt = FCString::Atoi(*Cols[18].TrimStartAndEnd());
+				M.LearnReqStr = FCString::Atoi(*Cols[19].TrimStartAndEnd());
+				M.LearnReqSpi = FCString::Atoi(*Cols[20].TrimStartAndEnd());
+				M.LearnReqStm = FCString::Atoi(*Cols[21].TrimStartAndEnd());
+				M.UseSp = FCString::Atoi(*Cols[22].TrimStartAndEnd());
+				M.UseMp = FCString::Atoi(*Cols[23].TrimStartAndEnd());
+				M.UseHp = FCString::Atoi(*Cols[24].TrimStartAndEnd());
+				M.CooldownSec = FCString::Atof(*Cols[25].TrimStartAndEnd());
+				M.DurationSec = FCString::Atof(*Cols[26].TrimStartAndEnd());
+				M.BasicValLv0 = FCString::Atof(*Cols[27].TrimStartAndEnd());
+				M.BasicValLvMax = FCString::Atof(*Cols[28].TrimStartAndEnd());
+				if (Cols.Num() >= 31)
+				{
+					M.IconMain = FCString::Atoi(*Cols[29].TrimStartAndEnd());
+					M.IconSub = FCString::Atoi(*Cols[30].TrimStartAndEnd());
+				}
+				if (Cols.Num() >= 32)
+				{
+					M.Desc = Cols[31].TrimStartAndEnd();
+				}
+				SkillMetaMap.Add(MakeNativeKey(M.MainID, M.SubID), M);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] SkillMeta.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Step 7: Load QuestRegistry.tsv
+	QuestMetaMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("QuestRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			QuestMetaMap.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 3) continue;
+				const FString QIdStr = Cols[0].TrimStartAndEnd();
+				if (!QIdStr.IsNumeric()) continue;
+
+				FRanQuestMeta Q;
+				Q.QuestID = FCString::Atoi(*QIdStr);
+				Q.QuestFile = Cols[1].TrimStartAndEnd();
+				Q.Title = Cols[2].TrimStartAndEnd();
+				if (Cols.Num() >= 4) Q.Desc = Cols[3].TrimStartAndEnd();
+				if (Cols.Num() >= 5) Q.LimitTime = FCString::Atoi(*Cols[4].TrimStartAndEnd());
+				if (Cols.Num() >= 6) Q.LimitParty = FCString::Atoi(*Cols[5].TrimStartAndEnd());
+				if (Cols.Num() >= 7) Q.bRepeat = (FCString::Atoi(*Cols[6].TrimStartAndEnd()) != 0) || Cols[6].TrimStartAndEnd().Equals(TEXT("true"), ESearchCase::IgnoreCase);
+				if (Cols.Num() >= 8) Q.bGiveUp = (FCString::Atoi(*Cols[7].TrimStartAndEnd()) != 0) || Cols[7].TrimStartAndEnd().Equals(TEXT("true"), ESearchCase::IgnoreCase);
+				if (Cols.Num() >= 10)
+				{
+					Q.StartMapMain = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+					Q.StartMapSub = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+				}
+				if (Cols.Num() >= 12)
+				{
+					Q.StartNpcMain = FCString::Atoi(*Cols[10].TrimStartAndEnd());
+					Q.StartNpcSub = FCString::Atoi(*Cols[11].TrimStartAndEnd());
+				}
+				if (Cols.Num() >= 13) Q.StepCount = FCString::Atoi(*Cols[12].TrimStartAndEnd());
+				if (Cols.Num() >= 14) Q.StepTitles = Cols[13].TrimStartAndEnd();
+				if (Cols.Num() >= 15) Q.StepObjectives = Cols[14].TrimStartAndEnd();
+				if (Cols.Num() >= 16) Q.RewardExp = FCString::Atoi64(*Cols[15].TrimStartAndEnd());
+				if (Cols.Num() >= 17) Q.RewardMoney = FCString::Atoi64(*Cols[16].TrimStartAndEnd());
+				if (Cols.Num() >= 18) Q.RewardSkillPoints = FCString::Atoi(*Cols[17].TrimStartAndEnd());
+				if (Cols.Num() >= 19) Q.RewardStats = FCString::Atoi(*Cols[18].TrimStartAndEnd());
+				if (Cols.Num() >= 20) Q.RewardItems = Cols[19].TrimStartAndEnd();
+				QuestMetaMap.Add(Q.QuestID, Q);
+			}
+		}
+	}
+
+	// Step 7: Load NpcTalkRegistry.tsv
+	NpcDialogueMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("NpcTalkRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 8) continue;
+				const FString TalkFile = FPaths::GetCleanFilename(Cols[0].TrimStartAndEnd()).ToLower();
+				if (TalkFile.IsEmpty() || TalkFile.Equals(TEXT("talkfile"))) continue;
+
+				const int32 BasicMask = ParseIntFlexible(Cols[1]);
+				const int32 DialogID = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				const FString TalkText = Cols[3].TrimStartAndEnd();
+
+				TMap<int32, FRanNpcDialoguePage>& Pages = NpcDialogueMap.FindOrAdd(TalkFile);
+				FRanNpcDialoguePage& Page = Pages.FindOrAdd(DialogID);
+				Page.TalkFile = TalkFile;
+				Page.BasicFlagsMask = BasicMask;
+				Page.DialogID = DialogID;
+				if (!TalkText.IsEmpty() && Page.TalkText.IsEmpty())
+				{
+					Page.TalkText = TalkText;
+				}
+
+				FRanNpcTalkAnswer Ans;
+				Ans.AnswerIdx = FCString::Atoi(*Cols[4].TrimStartAndEnd());
+				Ans.GlobID = FCString::Atoi(*Cols[5].TrimStartAndEnd());
+				Ans.ActionType = FCString::Atoi(*Cols[6].TrimStartAndEnd());
+				Ans.ActionNo = FCString::Atoi(*Cols[7].TrimStartAndEnd());
+				if (Cols.Num() >= 9) Ans.ActionParam1 = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+				if (Cols.Num() >= 10) Ans.ActionParam2 = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+				if (Cols.Num() >= 11) Ans.BusFile = Cols[10].TrimStartAndEnd();
+				if (Cols.Num() >= 12) Ans.NeedItems = Cols[11].TrimStartAndEnd();
+				if (Cols.Num() >= 13) Ans.ResultItems = Cols[12].TrimStartAndEnd();
+				if (Cols.Num() >= 14) Ans.QuestStartIDs = Cols[13].TrimStartAndEnd();
+				if (Cols.Num() >= 15) Ans.QuestStepID = FCString::Atoi(*Cols[14].TrimStartAndEnd());
+				if (Cols.Num() >= 16) Ans.RandomPageIDs = Cols[15].TrimStartAndEnd();
+				if (Cols.Num() >= 17) Ans.AnswerText = Cols[16].TrimStartAndEnd();
+				if (!Ans.AnswerText.IsEmpty() || Ans.ActionType != 0 || Ans.ActionNo != 0)
+				{
+					Page.Answers.Add(Ans);
+				}
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] NpcTalkRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Step 7: Load CrowSaleRegistry.tsv
+	CrowSaleMetaMap.Reset();
+	CrowSaleItemsByFile.Reset();
+	NpcShopItemsByFile.Reset();
+	ExchangeRecipesByFile.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("CrowSaleRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 5) continue;
+				const FString CrowMainS = Cols[0].TrimStartAndEnd();
+				if (CrowMainS.Equals(TEXT("CrowMain"), ESearchCase::IgnoreCase)) continue;
+
+				const int32 CrowMain = FCString::Atoi(*CrowMainS);
+				const int32 CrowSub = FCString::Atoi(*Cols[1].TrimStartAndEnd());
+				const FString Kind = Cols[2].TrimStartAndEnd().ToUpper();
+				const FString SaleFileRaw = Cols[3].TrimStartAndEnd();
+				const FString SaleFileLower = FPaths::GetCleanFilename(SaleFileRaw).ToLower();
+				const int32 TabIdx = FCString::Atoi(*Cols[4].TrimStartAndEnd());
+				const FString TabName = (Cols.Num() >= 6) ? Cols[5].TrimStartAndEnd() : FString();
+
+				if (Kind == TEXT("CROW_META") && CrowMain >= 0 && CrowSub >= 0)
+				{
+					FRanCrowSaleMeta& Meta = CrowSaleMetaMap.FindOrAdd(MakeNativeKey(CrowMain, CrowSub));
+					Meta.CrowMain = CrowMain;
+					Meta.CrowSub = CrowSub;
+
+					// Support single-file or delimited multi-file tokens in SaleFile (and optional TabName/ReqItems)
+					TArray<FString> Tokens;
+					SaleFileRaw.ParseIntoArray(Tokens, TEXT("|"), true);
+					if (Tokens.Num() == 1 && SaleFileRaw.Contains(TEXT(",")))
+					{
+						SaleFileRaw.ParseIntoArray(Tokens, TEXT(","), true);
+					}
+					if (!TabName.IsEmpty() && (TabName.Contains(TEXT(".")) || TabName.Contains(TEXT("|"))))
+					{
+						TArray<FString> Extra;
+						TabName.ParseIntoArray(Extra, TEXT("|"), true);
+						Tokens.Append(Extra);
+					}
+					for (const FString& TokRaw : Tokens)
+					{
+						const FString Tok = FPaths::GetCleanFilename(TokRaw.TrimStartAndEnd()).ToLower();
+						if (Tok.IsEmpty()) continue;
+						if (Tok.EndsWith(TEXT(".ntk")))
+						{
+							Meta.TalkFile = Tok;
+						}
+						else if (Tok.EndsWith(TEXT(".crowsale")))
+						{
+							Meta.CrowSaleFiles.AddUnique(Tok);
+						}
+						else if (Tok.EndsWith(TEXT(".npcshop")))
+						{
+							Meta.NpcShopFile = Tok;
+						}
+						else if (Tok.EndsWith(TEXT(".npcex")))
+						{
+							Meta.ExchangeFile = Tok;
+						}
+					}
+				}
+				else if (Kind == TEXT("CROWSALE") && Cols.Num() >= 20)
+				{
+					FRanCrowSaleItemEntry Item;
+					Item.SaleFile = SaleFileLower;
+					Item.TabIdx = TabIdx;
+					Item.TabName = TabName;
+					Item.PosX = FCString::Atoi(*Cols[6].TrimStartAndEnd());
+					Item.PosY = FCString::Atoi(*Cols[7].TrimStartAndEnd());
+					Item.MainID = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+					Item.SubID = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+					Item.TurnNum = FMath::Max(1, FCString::Atoi(*Cols[10].TrimStartAndEnd()));
+					Item.cDmg = FCString::Atoi(*Cols[11].TrimStartAndEnd());
+					Item.cDef = FCString::Atoi(*Cols[12].TrimStartAndEnd());
+					Item.cResF = FCString::Atoi(*Cols[13].TrimStartAndEnd());
+					Item.cResI = FCString::Atoi(*Cols[14].TrimStartAndEnd());
+					Item.cResE = FCString::Atoi(*Cols[15].TrimStartAndEnd());
+					Item.cResP = FCString::Atoi(*Cols[16].TrimStartAndEnd());
+					Item.cResS = FCString::Atoi(*Cols[17].TrimStartAndEnd());
+					Item.NpcSellValue = FCString::Atoi64(*Cols[18].TrimStartAndEnd());
+					Item.Price = FCString::Atoi64(*Cols[19].TrimStartAndEnd());
+					if (!SaleFileLower.IsEmpty())
+					{
+						CrowSaleItemsByFile.FindOrAdd(SaleFileLower).Add(Item);
+					}
+					if (CrowMain >= 0 && CrowSub >= 0)
+					{
+						FRanCrowSaleMeta& Meta = CrowSaleMetaMap.FindOrAdd(MakeNativeKey(CrowMain, CrowSub));
+						Meta.CrowMain = CrowMain;
+						Meta.CrowSub = CrowSub;
+						if (!SaleFileLower.IsEmpty()) Meta.CrowSaleFiles.AddUnique(SaleFileLower);
+						Meta.CrowSaleItems.Add(Item);
+					}
+				}
+				else if (Kind == TEXT("NPCSHOP") && Cols.Num() >= 20)
+				{
+					FRanNpcShopItemEntry Item;
+					Item.SaleFile = SaleFileLower;
+					Item.ShopType = TabIdx;
+					Item.CategoryName = TabName;
+					Item.MainID = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+					Item.SubID = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+					Item.TurnNum = FMath::Max(1, FCString::Atoi(*Cols[10].TrimStartAndEnd()));
+					Item.Price = FCString::Atoi64(*Cols[19].TrimStartAndEnd());
+					Item.ShopOption = (Cols.Num() >= 22) ? FCString::Atoi(*Cols[21].TrimStartAndEnd()) : 0;
+					if (!SaleFileLower.IsEmpty())
+					{
+						NpcShopItemsByFile.FindOrAdd(SaleFileLower).Add(Item);
+					}
+					if (CrowMain >= 0 && CrowSub >= 0)
+					{
+						FRanCrowSaleMeta& Meta = CrowSaleMetaMap.FindOrAdd(MakeNativeKey(CrowMain, CrowSub));
+						Meta.CrowMain = CrowMain;
+						Meta.CrowSub = CrowSub;
+						if (!SaleFileLower.IsEmpty() && Meta.NpcShopFile.IsEmpty()) Meta.NpcShopFile = SaleFileLower;
+						Meta.NpcShopItems.Add(Item);
+					}
+				}
+				else if (Kind == TEXT("EXCHANGE") && Cols.Num() >= 21)
+				{
+					FRanExchangeRecipeEntry Rec;
+					Rec.SaleFile = SaleFileLower;
+					Rec.TradeID = (TabIdx > 0) ? TabIdx : FCString::Atoi(*Cols[6].TrimStartAndEnd());
+					Rec.ResMain = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+					Rec.ResSub = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+					Rec.ResNum = FMath::Max(1, FCString::Atoi(*Cols[10].TrimStartAndEnd()));
+					Rec.Price = FCString::Atoi64(*Cols[19].TrimStartAndEnd());
+					Rec.ReqItems = Cols[20].TrimStartAndEnd();
+					if (!SaleFileLower.IsEmpty())
+					{
+						ExchangeRecipesByFile.FindOrAdd(SaleFileLower).Add(Rec);
+					}
+					if (CrowMain >= 0 && CrowSub >= 0)
+					{
+						FRanCrowSaleMeta& Meta = CrowSaleMetaMap.FindOrAdd(MakeNativeKey(CrowMain, CrowSub));
+						Meta.CrowMain = CrowMain;
+						Meta.CrowSub = CrowSub;
+						if (!SaleFileLower.IsEmpty() && Meta.ExchangeFile.IsEmpty()) Meta.ExchangeFile = SaleFileLower;
+						Meta.ExchangeRecipes.Add(Rec);
+					}
+				}
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] CrowSaleRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Step 7: Load CrowSpawnRegistry.tsv
+	CrowSpawnMap.Reset();
+	TotalCrowSpawnCount = 0;
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("CrowSpawnRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 9) continue;
+				const FString StemLower = Cols[0].TrimStartAndEnd().ToLower();
+				if (StemLower.IsEmpty() || StemLower.Equals(TEXT("wldstem"))) continue;
+
+				FRanCrowSpawnEntry S;
+				S.WldStem = StemLower;
+				S.CrowMain = FCString::Atoi(*Cols[1].TrimStartAndEnd());
+				S.CrowSub = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				S.CrowType = FCString::Atoi(*Cols[3].TrimStartAndEnd());
+				S.bIsBoss = (FCString::Atoi(*Cols[4].TrimStartAndEnd()) != 0) || Cols[4].TrimStartAndEnd().Equals(TEXT("true"), ESearchCase::IgnoreCase);
+				S.RanPos = FVector(
+					FCString::Atof(*Cols[5].TrimStartAndEnd()),
+					FCString::Atof(*Cols[6].TrimStartAndEnd()),
+					FCString::Atof(*Cols[7].TrimStartAndEnd()));
+				S.RegenSec = FCString::Atof(*Cols[8].TrimStartAndEnd());
+				if (Cols.Num() >= 10) S.Label = Cols[9].TrimStartAndEnd();
+				CrowSpawnMap.FindOrAdd(StemLower).Add(S);
+				TotalCrowSpawnCount++;
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] CrowSpawnRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	UE_LOG(LogRanNetBridge, Display,
+		TEXT("[RanNetBridge] Step 7 Tables: ItemStats=%d SkillMeta=%d Quests=%d NpcTalkFiles=%d CrowSaleMeta=%d CrowSpawns=%d"),
+		ItemStatsMap.Num(), SkillMetaMap.Num(), QuestMetaMap.Num(), NpcDialogueMap.Num(), CrowSaleMetaMap.Num(), TotalCrowSpawnCount);
 }
 
 bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
@@ -534,6 +1137,158 @@ TArray<FRanGateRegistryEntry> URanNetBridgeSubsystem::GetMapGates(int32 MapMain,
 		return *Found;
 	}
 	return TArray<FRanGateRegistryEntry>();
+}
+
+bool URanNetBridgeSubsystem::GetItemStatMeta(int32 MainID, int32 SubID, FRanItemStatMeta& OutMeta) const
+{
+	if (const FRanItemStatMeta* Found = ItemStatsMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		OutMeta = *Found;
+		return true;
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::GetSkillMeta(int32 MainID, int32 SubID, FRanSkillMeta& OutMeta) const
+{
+	if (const FRanSkillMeta* Found = SkillMetaMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		OutMeta = *Found;
+		return true;
+	}
+	return false;
+}
+
+TArray<FRanSkillMeta> URanNetBridgeSubsystem::GetSkillsForClassIndexRange(int32 MinClassIdx, int32 MaxClassIdx) const
+{
+	TArray<FRanSkillMeta> Out;
+	for (const auto& Pair : SkillMetaMap)
+	{
+		if (Pair.Value.SkillClassIdx >= MinClassIdx && Pair.Value.SkillClassIdx <= MaxClassIdx)
+		{
+			Out.Add(Pair.Value);
+		}
+	}
+	Out.Sort([](const FRanSkillMeta& A, const FRanSkillMeta& B)
+	{
+		if (A.Grade != B.Grade) return A.Grade < B.Grade;
+		if (A.MainID != B.MainID) return A.MainID < B.MainID;
+		return A.SubID < B.SubID;
+	});
+	return Out;
+}
+
+bool URanNetBridgeSubsystem::GetQuestMeta(int32 QuestID, FRanQuestMeta& OutMeta) const
+{
+	if (const FRanQuestMeta* Found = QuestMetaMap.Find(QuestID))
+	{
+		OutMeta = *Found;
+		return true;
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::GetNpcDialoguePage(const FString& TalkFile, int32 DialogID, FRanNpcDialoguePage& OutPage) const
+{
+	const FString Key = FPaths::GetCleanFilename(TalkFile.TrimStartAndEnd()).ToLower();
+	if (const TMap<int32, FRanNpcDialoguePage>* Pages = NpcDialogueMap.Find(Key))
+	{
+		if (const FRanNpcDialoguePage* Found = Pages->Find(DialogID))
+		{
+			OutPage = *Found;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::GetCrowSaleData(int32 CrowMain, int32 CrowSub, FRanCrowSaleMeta& OutData) const
+{
+	if (const FRanCrowSaleMeta* Found = CrowSaleMetaMap.Find(MakeNativeKey(CrowMain, CrowSub)))
+	{
+		OutData = *Found;
+		if (OutData.CrowSaleItems.Num() == 0 && OutData.CrowSaleFiles.Num() > 0)
+		{
+			for (int32 TabIdx = 0; TabIdx < OutData.CrowSaleFiles.Num(); ++TabIdx)
+			{
+				const FString& FileKey = OutData.CrowSaleFiles[TabIdx];
+				if (const TArray<FRanCrowSaleItemEntry>* FileItems = CrowSaleItemsByFile.Find(FileKey))
+				{
+					for (FRanCrowSaleItemEntry Entry : *FileItems)
+					{
+						if (Entry.TabIdx == 0 && TabIdx > 0) Entry.TabIdx = TabIdx;
+						OutData.CrowSaleItems.Add(Entry);
+					}
+				}
+			}
+		}
+		if (OutData.NpcShopItems.Num() == 0 && !OutData.NpcShopFile.IsEmpty())
+		{
+			if (const TArray<FRanNpcShopItemEntry>* FoundShop = NpcShopItemsByFile.Find(OutData.NpcShopFile))
+			{
+				OutData.NpcShopItems = *FoundShop;
+			}
+		}
+		if (OutData.ExchangeRecipes.Num() == 0 && !OutData.ExchangeFile.IsEmpty())
+		{
+			if (const TArray<FRanExchangeRecipeEntry>* FoundEx = ExchangeRecipesByFile.Find(OutData.ExchangeFile))
+			{
+				OutData.ExchangeRecipes = *FoundEx;
+			}
+		}
+		return true;
+	}
+	return false;
+}
+
+TArray<FRanCrowSaleItemEntry> URanNetBridgeSubsystem::GetCrowSaleItems(int32 CrowMain, int32 CrowSub) const
+{
+	FRanCrowSaleMeta Meta;
+	if (GetCrowSaleData(CrowMain, CrowSub, Meta))
+	{
+		return Meta.CrowSaleItems;
+	}
+	return TArray<FRanCrowSaleItemEntry>();
+}
+
+TArray<FRanNpcShopItemEntry> URanNetBridgeSubsystem::GetCrowNpcShopItems(int32 CrowMain, int32 CrowSub) const
+{
+	FRanCrowSaleMeta Meta;
+	if (GetCrowSaleData(CrowMain, CrowSub, Meta))
+	{
+		return Meta.NpcShopItems;
+	}
+	return TArray<FRanNpcShopItemEntry>();
+}
+
+TArray<FRanExchangeRecipeEntry> URanNetBridgeSubsystem::GetCrowExchangeRecipes(int32 CrowMain, int32 CrowSub) const
+{
+	FRanCrowSaleMeta Meta;
+	if (GetCrowSaleData(CrowMain, CrowSub, Meta))
+	{
+		return Meta.ExchangeRecipes;
+	}
+	return TArray<FRanExchangeRecipeEntry>();
+}
+
+TArray<FRanCrowSpawnEntry> URanNetBridgeSubsystem::GetMapSpawnsForStem(const FString& WldStem) const
+{
+	const FString Key = WldStem.TrimStartAndEnd().ToLower();
+	if (const TArray<FRanCrowSpawnEntry>* Found = CrowSpawnMap.Find(Key))
+	{
+		return *Found;
+	}
+	return TArray<FRanCrowSpawnEntry>();
+}
+
+bool URanNetBridgeSubsystem::GetMapAxisInfo(int32 MainID, int32 SubID, FRanMapRegistryEntry& OutEntry) const
+{
+	if (const FRanMapRegistryEntry* Found = MapRegistry.Find(MakeNativeKey(MainID, SubID)))
+	{
+		OutEntry = *Found;
+		return true;
+	}
+	return false;
 }
 
 FString URanNetBridgeSubsystem::GetMapWldStem(int32 MainID, int32 SubID) const
@@ -746,6 +1501,7 @@ void URanNetBridgeSubsystem::DisconnectField()
 	NearbyPlayerCount = 0;
 	bLoggedFirstDropPc = false;
 	RemotePlayers.Empty();
+	CachedCrows.Empty();
 }
 
 void URanNetBridgeSubsystem::Disconnect()
@@ -866,6 +1622,8 @@ bool URanNetBridgeSubsystem::RequestCharacterList()
 bool URanNetBridgeSubsystem::JoinGameWithCharacter(int32 CharacterId)
 {
 	if (!IsConnected()) return false;
+	LocalCharID = CharacterId;
+	LocalUserID = PendingUserId;
 	ResetQuickbarState(true);
 	SetStatus(FString::Printf(TEXT("Sending GameJoin for Character ID %d..."), CharacterId));
 	uint8 Body[4];
@@ -931,7 +1689,8 @@ bool URanNetBridgeSubsystem::SendDeleteCharacter(int32 CharacterId, const FStrin
 bool URanNetBridgeSubsystem::SendGrindingRequest(int32 InvenPosX, int32 InvenPosY)
 {
 	if (!IsFieldConnected()) return false;
-	uint8 Body[8] = {};
+	// SNET_INVEN_GRINDING (12B): 8B header + 4B body (WORD wPosX, WORD wPosY)
+	uint8 Body[4] = {};
 	const uint16 X = static_cast<uint16>(FMath::Max(0, InvenPosX));
 	const uint16 Y = static_cast<uint16>(FMath::Max(0, InvenPosY));
 	FMemory::Memcpy(Body + 0, &X, 2);
@@ -947,14 +1706,65 @@ bool URanNetBridgeSubsystem::SendActiveVehicle(bool bActive)
 	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_ACTIVE_VEHICLE, Body, sizeof(Body));
 }
 
-bool URanNetBridgeSubsystem::SendQuestAction(int32 QuestID, bool bComplete)
+bool URanNetBridgeSubsystem::SendQuestAction(int32 QuestID, bool bComplete, int32 NpcGlobID, int32 TalkID)
+{
+	if (bComplete)
+	{
+		return SendQuestComplete(QuestID);
+	}
+	return SendQuestStart(NpcGlobID, TalkID, QuestID);
+}
+
+bool URanNetBridgeSubsystem::SendQuestStart(int32 NpcGlobID, int32 TalkID, int32 QuestID)
 {
 	if (!IsFieldConnected()) return false;
-	uint8 Body[8] = {};
+	// SNETPC_REQ_QUEST_START (20B): 8B header + 12B body (dwNpcID, dwTalkID, dwQuestID)
+	uint8 Body[12] = {};
+	const uint32 NpcID = static_cast<uint32>(FMath::Max(0, NpcGlobID));
+	const uint32 TID = static_cast<uint32>(FMath::Max(0, TalkID));
+	const uint32 QID = static_cast<uint32>(FMath::Max(0, QuestID));
+	FMemory::Memcpy(Body + 0, &NpcID, 4);
+	FMemory::Memcpy(Body + 4, &TID, 4);
+	FMemory::Memcpy(Body + 8, &QID, 4);
+	SetStatus(FString::Printf(TEXT("Requesting Quest Start -> QID=%u NPC=%u Talk=%u"), QID, NpcID, TID));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_QUEST_START, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendQuestNpcTalk(int32 NpcGlobID, int32 TalkID, int32 QuestID)
+{
+	if (!IsFieldConnected()) return false;
+	// SNET_QUEST_STEP_NPC_TALK (20B): 8B header + 12B body (dwNpcID, dwTalkID, dwQUESTID)
+	uint8 Body[12] = {};
+	const uint32 NpcID = static_cast<uint32>(FMath::Max(0, NpcGlobID));
+	const uint32 TID = static_cast<uint32>(FMath::Max(0, TalkID));
+	const uint32 QID = static_cast<uint32>(FMath::Max(0, QuestID));
+	FMemory::Memcpy(Body + 0, &NpcID, 4);
+	FMemory::Memcpy(Body + 4, &TID, 4);
+	FMemory::Memcpy(Body + 8, &QID, 4);
+	SetStatus(FString::Printf(TEXT("Sending Quest NPC Talk -> QID=%u NPC=%u Talk=%u"), QID, NpcID, TID));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_QUEST_PROG_NPCTALK, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendQuestAbandon(int32 QuestID)
+{
+	if (!IsFieldConnected()) return false;
+	// SNET_QUEST_PROG_GIVEUP (12B): 8B header + 4B body (dwQUESTID)
+	uint8 Body[4] = {};
 	const uint32 QID = static_cast<uint32>(FMath::Max(0, QuestID));
 	FMemory::Memcpy(Body + 0, &QID, 4);
-	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex,
-		bComplete ? RAN_MSG_GCTRL_REQ_QUEST_COMPLETE : RAN_MSG_GCTRL_REQ_QUEST_START, Body, sizeof(Body));
+	SetStatus(FString::Printf(TEXT("Abandoning Quest -> QID=%u"), QID));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_QUEST_PROG_GIVEUP, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendQuestComplete(int32 QuestID)
+{
+	if (!IsFieldConnected()) return false;
+	// SNETPC_REQ_QUEST_COMPLETE (12B): 8B header + 4B body (dwQID)
+	uint8 Body[4] = {};
+	const uint32 QID = static_cast<uint32>(FMath::Max(0, QuestID));
+	FMemory::Memcpy(Body + 0, &QID, 4);
+	SetStatus(FString::Printf(TEXT("Completing Quest -> QID=%u"), QID));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_QUEST_COMPLETE, Body, sizeof(Body));
 }
 
 bool URanNetBridgeSubsystem::SendTyrannyRegister(int32 CharID, int32 Level)
@@ -1154,6 +1964,7 @@ void URanNetBridgeSubsystem::ResetQuickbarState(bool bBroadcast)
 	bHasHoldItem = false;
 	HoldMainID = -1;
 	HoldSubID = -1;
+	HoldTurnNum = 0;
 	ActionBindState = ERanActionBindState::Idle;
 	PendingActionBindSlot = -1;
 	bGotActionFB = false;
@@ -1170,6 +1981,33 @@ void URanNetBridgeSubsystem::ResetQuickbarState(bool bBroadcast)
 	LastCharJoinNumInven = 0;
 	LastCharJoinNumSkill = 0;
 	CachedInventory.Reset();
+
+	HoldActionMode = ERanHoldActionMode::None;
+	HoldPendingStep = 0;
+	PendingHoldOrigPosX = -1;
+	PendingHoldOrigPosY = -1;
+	PendingSellNpcMainID = -1;
+	PendingSellNpcSubID = -1;
+	PendingSellNpcGlobID = 0;
+	PendingGrindTargetPosX = -1;
+	PendingGrindTargetPosY = -1;
+	HoldArmTimeSec = 0.0;
+
+	EquippedPutOnItems.SetNum(20);
+	for (int32 i = 0; i < 20; ++i)
+	{
+		EquippedPutOnItems[i].SlotIndex = i;
+		EquippedPutOnItems[i].Reset();
+	}
+	CachedCrows.Reset();
+	LastCharJoinNumQuestProc = 0;
+	LastCharJoinNumQuestEnd = 0;
+	LastCharJoinNumChargeItem = 0;
+	ActiveQuests.Reset();
+	CompletedQuests.Reset();
+	FriendList.Reset();
+	ChargedItems.Reset();
+	NextChargedRowID = 1;
 
 	if (bBroadcast)
 	{
@@ -1256,6 +2094,96 @@ void URanNetBridgeSubsystem::CheckActionBindTimeout()
 	bGotHoldRelease = false;
 	bGotInvenReturn = false;
 	PendingSwap.Reset();
+	if (HoldActionMode == ERanHoldActionMode::QuickbarBind)
+	{
+		HoldActionMode = ERanHoldActionMode::None;
+		HoldPendingStep = 0;
+		PendingHoldOrigPosX = -1;
+		PendingHoldOrigPosY = -1;
+	}
+}
+
+void URanNetBridgeSubsystem::CheckHoldActionTimeout()
+{
+	if (HoldActionMode != ERanHoldActionMode::NpcSell && HoldActionMode != ERanHoldActionMode::InvenGrind)
+	{
+		return;
+	}
+	const double Elapsed = FPlatformTime::Seconds() - HoldArmTimeSec;
+	if (Elapsed < 2.0)
+	{
+		return;
+	}
+
+	const ERanHoldActionMode TimedOutMode = HoldActionMode;
+	const int32 OrigX = PendingHoldOrigPosX;
+	const int32 OrigY = PendingHoldOrigPosY;
+
+	HoldActionMode = ERanHoldActionMode::None;
+	HoldPendingStep = 0;
+	PendingHoldOrigPosX = -1;
+	PendingHoldOrigPosY = -1;
+	PendingSellNpcMainID = -1;
+	PendingSellNpcSubID = -1;
+	PendingSellNpcGlobID = 0;
+	PendingGrindTargetPosX = -1;
+	PendingGrindTargetPosY = -1;
+
+	if (bHasHoldItem)
+	{
+		RecoverHoldItemToInven(OrigX, OrigY);
+	}
+
+	const FString Msg = (TimedOutMode == ERanHoldActionMode::NpcSell)
+		? TEXT("[Shop] ขายไอเท็มไม่สำเร็จ หรือห่างจาก NPC เกินไป — คืนไอเท็มกลับเข้ากระเป๋าแล้ว")
+		: TEXT("[Upgrade] การตีบวกไม่สำเร็จหรือไม่ตรงเงื่อนไข — คืนหินตีบวกกลับเข้ากระเป๋าแล้ว");
+	UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] HoldAction timeout mode=%d recovered Hold=(%d,%d)"),
+		static_cast<int32>(TimedOutMode), HoldMainID, HoldSubID);
+	SetStatus(Msg);
+	OnQuickbarNotice.Broadcast(Msg);
+	if (TimedOutMode == ERanHoldActionMode::NpcSell)
+	{
+		OnNpcSellResult.Broadcast(false, Msg);
+	}
+	else if (TimedOutMode == ERanHoldActionMode::InvenGrind)
+	{
+		OnGrindingResult.Broadcast(false, false, false, 0, 0);
+	}
+}
+
+bool URanNetBridgeSubsystem::FindFirstFreeInventorySlot(int32& OutPosX, int32& OutPosY) const
+{
+	for (int32 r = 0; r < 10; ++r)
+	{
+		for (int32 c = 0; c < 6; ++c)
+		{
+			if (!CachedInventory.Contains(MakeNativeKey(c, r)))
+			{
+				OutPosX = c;
+				OutPosY = r;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::RecoverHoldItemToInven(int32 PreferredPosX, int32 PreferredPosY)
+{
+	if (!IsFieldConnected() || !bHasHoldItem) return false;
+	int32 TargetX = PreferredPosX;
+	int32 TargetY = PreferredPosY;
+	if (TargetX < 0 || TargetY < 0 || CachedInventory.Contains(MakeNativeKey(TargetX, TargetY)))
+	{
+		if (!FindFirstFreeInventorySlot(TargetX, TargetY))
+		{
+			const FString Msg = TEXT("[Inventory] กระเป๋าเต็ม ไม่สามารถคืนไอเท็มจากมือ (SLOT_HOLD) ได้อัตโนมัติ");
+			SetStatus(Msg);
+			OnQuickbarNotice.Broadcast(Msg);
+			return false;
+		}
+	}
+	return SendHoldToInvenInternal(TargetX, TargetY);
 }
 
 void URanNetBridgeSubsystem::TryCompleteActionBind()
@@ -1268,6 +2196,13 @@ void URanNetBridgeSubsystem::TryCompleteActionBind()
 	bGotActionFB = false;
 	bGotHoldRelease = false;
 	bGotInvenReturn = false;
+	if (HoldActionMode == ERanHoldActionMode::QuickbarBind)
+	{
+		HoldActionMode = ERanHoldActionMode::None;
+		HoldPendingStep = 0;
+		PendingHoldOrigPosX = -1;
+		PendingHoldOrigPosY = -1;
+	}
 
 	if (PendingSwap.bActive)
 	{
@@ -1337,11 +2272,12 @@ bool URanNetBridgeSubsystem::SendSkillQuickReset(int32 Slot)
 bool URanNetBridgeSubsystem::SendActionQuickBindFromInven(int32 Slot, int32 InvenPosX, int32 InvenPosY)
 {
 	CheckActionBindTimeout();
+	CheckHoldActionTimeout();
 	if (!IsFieldConnected() || Slot < 0 || Slot >= 6 || InvenPosX < 0 || InvenPosY < 0) return false;
 
-	if (bHasHoldItem)
+	if (bHasHoldItem || HoldActionMode != ERanHoldActionMode::None)
 	{
-		const FString Msg = TEXT("[QuickBar] มีไอเท็มค้างอยู่ในมือ (SLOT_HOLD) — คลิกช่องว่างในกระเป๋าเพื่อวางคืนก่อน");
+		const FString Msg = TEXT("[QuickBar] มีไอเท็มค้างอยู่ในมือ (SLOT_HOLD) หรือกำลังทำรายการอื่นอยู่");
 		SetStatus(Msg);
 		OnQuickbarNotice.Broadcast(Msg);
 		return false;
@@ -1383,6 +2319,10 @@ bool URanNetBridgeSubsystem::SendActionQuickBindFromInven(int32 Slot, int32 Inve
 	FMemory::Memcpy(Body + 2, &Y, 2);
 
 	ActionBindState = ERanActionBindState::AwaitingPutOnHold;
+	HoldActionMode = ERanHoldActionMode::QuickbarBind;
+	HoldPendingStep = 1;
+	PendingHoldOrigPosX = InvenPosX;
+	PendingHoldOrigPosY = InvenPosY;
 	PendingActionBindSlot = Slot;
 	bGotActionFB = false;
 	bGotHoldRelease = false;
@@ -1392,6 +2332,10 @@ bool URanNetBridgeSubsystem::SendActionQuickBindFromInven(int32 Slot, int32 Inve
 	if (!SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_INVEN_TO_HOLD, Body, sizeof(Body)))
 	{
 		ActionBindState = ERanActionBindState::Idle;
+		HoldActionMode = ERanHoldActionMode::None;
+		HoldPendingStep = 0;
+		PendingHoldOrigPosX = -1;
+		PendingHoldOrigPosY = -1;
 		PendingActionBindSlot = -1;
 		return false;
 	}
@@ -1509,7 +2453,7 @@ bool URanNetBridgeSubsystem::SendActionQuickReset(int32 Slot)
 	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_ACTIONQ_RESET, Body, sizeof(Body));
 }
 
-bool URanNetBridgeSubsystem::SendHoldToInven(int32 PosX, int32 PosY)
+bool URanNetBridgeSubsystem::SendHoldToInvenInternal(int32 PosX, int32 PosY)
 {
 	if (!IsFieldConnected() || PosX < 0 || PosY < 0) return false;
 
@@ -1524,6 +2468,295 @@ bool URanNetBridgeSubsystem::SendHoldToInven(int32 PosX, int32 PosY)
 
 	SetStatus(FString::Printf(TEXT("Placing Hold Item into Inventory (%u,%u)"), X, Y));
 	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_HOLD_TO_INVEN, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendHoldToInven(int32 PosX, int32 PosY)
+{
+	if (IsHoldActionBusy())
+	{
+		UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] Blocked SendHoldToInven(%d,%d) while HoldActionMode=%d is active"),
+			PosX, PosY, static_cast<int32>(HoldActionMode));
+		return false;
+	}
+	return SendHoldToInvenInternal(PosX, PosY);
+}
+
+TArray<FRanInvenItemInfo> URanNetBridgeSubsystem::GetCachedInventoryItems() const
+{
+	TArray<FRanInvenItemInfo> Out;
+	Out.Reserve(CachedInventory.Num());
+	for (const auto& Pair : CachedInventory)
+	{
+		Out.Add(Pair.Value);
+	}
+	return Out;
+}
+
+bool URanNetBridgeSubsystem::GetEquippedPutOnItem(int32 SlotIndex, FRanPutOnItemInfo& OutItem) const
+{
+	if (EquippedPutOnItems.IsValidIndex(SlotIndex))
+	{
+		OutItem = EquippedPutOnItems[SlotIndex];
+		return OutItem.IsValid();
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::SendSellItemToNpcViaHold(int32 CrowGlobID, int32 PosX, int32 PosY)
+{
+	int32 NpcMain = -1;
+	int32 NpcSub = -1;
+	if (const FRanCrowInfo* FoundCrow = CachedCrows.Find(CrowGlobID))
+	{
+		NpcMain = FoundCrow->NativeMainID;
+		NpcSub = FoundCrow->NativeSubID;
+	}
+	if (NpcMain < 0 || NpcSub < 0)
+	{
+		const FString Msg = TEXT("[Shop] ไม่พบข้อมูล NPC เป้าหมายในฉาก");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		OnNpcSellResult.Broadcast(false, Msg);
+		return false;
+	}
+	return SendSellItemToNpcWithIdViaHold(NpcMain, NpcSub, CrowGlobID, PosX, PosY);
+}
+
+bool URanNetBridgeSubsystem::SendSellItemToNpcWithIdViaHold(int32 NpcMainID, int32 NpcSubID, int32 CrowGlobID, int32 PosX, int32 PosY)
+{
+	CheckActionBindTimeout();
+	CheckHoldActionTimeout();
+	if (!IsFieldConnected() || NpcMainID < 0 || NpcSubID < 0 || CrowGlobID <= 0 || PosX < 0 || PosY < 0) return false;
+
+	if (bHasHoldItem || IsHoldActionBusy())
+	{
+		const FString Msg = TEXT("[Shop] ไม่สามารถขายได้ขณะนี้: มีไอเท็มค้างอยู่ในมือ (SLOT_HOLD) หรือกำลังทำรายการอื่นอยู่");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		OnNpcSellResult.Broadcast(false, Msg);
+		return false;
+	}
+
+	FRanInvenItemInfo InvItem;
+	if (!FindCachedInventoryItemAtPos(PosX, PosY, InvItem) || InvItem.TurnNum <= 0)
+	{
+		const FString Msg = TEXT("[Shop] ไม่พบไอเท็มในช่องกระเป๋าที่เลือก");
+		SetStatus(Msg);
+		OnNpcSellResult.Broadcast(false, Msg);
+		return false;
+	}
+
+	uint8 Body[4] = {};
+	const uint16 X = static_cast<uint16>(PosX);
+	const uint16 Y = static_cast<uint16>(PosY);
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+
+	HoldActionMode = ERanHoldActionMode::NpcSell;
+	HoldPendingStep = 1;
+	PendingHoldOrigPosX = PosX;
+	PendingHoldOrigPosY = PosY;
+	PendingSellNpcMainID = NpcMainID;
+	PendingSellNpcSubID = NpcSubID;
+	PendingSellNpcGlobID = CrowGlobID;
+	HoldArmTimeSec = FPlatformTime::Seconds();
+
+	if (!SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_INVEN_TO_HOLD, Body, sizeof(Body)))
+	{
+		HoldActionMode = ERanHoldActionMode::None;
+		HoldPendingStep = 0;
+		PendingHoldOrigPosX = -1;
+		PendingHoldOrigPosY = -1;
+		return false;
+	}
+
+	SetStatus(FString::Printf(TEXT("Selling item (%u,%u) to NPC #%d (%d,%d) via SLOT_HOLD..."), X, Y, CrowGlobID, NpcMainID, NpcSubID));
+	return true;
+}
+
+bool URanNetBridgeSubsystem::SendGrindItemViaHold(int32 StonePosX, int32 StonePosY, int32 TargetPosX, int32 TargetPosY)
+{
+	CheckActionBindTimeout();
+	CheckHoldActionTimeout();
+	if (!IsFieldConnected() || StonePosX < 0 || StonePosY < 0 || TargetPosX < 0 || TargetPosY < 0) return false;
+	if (StonePosX == TargetPosX && StonePosY == TargetPosY) return false;
+
+	if (bHasHoldItem || IsHoldActionBusy())
+	{
+		const FString Msg = TEXT("[Upgrade] ไม่สามารถตีบวกได้ขณะนี้: มีไอเท็มค้างอยู่ในมือ (SLOT_HOLD) หรือกำลังทำรายการอื่นอยู่");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+
+	FRanInvenItemInfo StoneItem, TargetItem;
+	if (!FindCachedInventoryItemAtPos(StonePosX, StonePosY, StoneItem) || !FindCachedInventoryItemAtPos(TargetPosX, TargetPosY, TargetItem))
+	{
+		const FString Msg = TEXT("[Upgrade] ไม่พบหินตีบวกหรือไอเท็มเป้าหมายในกระเป๋า");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+
+	uint8 Body[4] = {};
+	const uint16 X = static_cast<uint16>(StonePosX);
+	const uint16 Y = static_cast<uint16>(StonePosY);
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+
+	HoldActionMode = ERanHoldActionMode::InvenGrind;
+	HoldPendingStep = 1;
+	PendingHoldOrigPosX = StonePosX;
+	PendingHoldOrigPosY = StonePosY;
+	PendingGrindTargetPosX = TargetPosX;
+	PendingGrindTargetPosY = TargetPosY;
+	HoldArmTimeSec = FPlatformTime::Seconds();
+
+	if (!SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_INVEN_TO_HOLD, Body, sizeof(Body)))
+	{
+		HoldActionMode = ERanHoldActionMode::None;
+		HoldPendingStep = 0;
+		PendingHoldOrigPosX = -1;
+		PendingHoldOrigPosY = -1;
+		PendingGrindTargetPosX = -1;
+		PendingGrindTargetPosY = -1;
+		return false;
+	}
+
+	SetStatus(FString::Printf(TEXT("Grinding item (%d,%d) using stone (%u,%u) via SLOT_HOLD..."), TargetPosX, TargetPosY, X, Y));
+	return true;
+}
+
+bool URanNetBridgeSubsystem::SendNpcShopPurchaseMoney(int32 CrowMainID, int32 CrowSubID, int32 ItemMainID, int32 ItemSubID, int32 ShopType)
+{
+	if (!IsFieldConnected() || CrowMainID < 0 || CrowSubID < 0 || ItemMainID < 0 || ItemSubID < 0) return false;
+	// SNETPC_REQ_NPCSHOP_PURCHASE_MONEY (18B): 8B header + 10B body (sidCrow(4), sidItem(4), wShopType(2))
+	uint8 Body[10] = {};
+	const uint16 CM = static_cast<uint16>(CrowMainID);
+	const uint16 CS = static_cast<uint16>(CrowSubID);
+	const uint16 IM = static_cast<uint16>(ItemMainID);
+	const uint16 IS = static_cast<uint16>(ItemSubID);
+	const uint16 ST = static_cast<uint16>(FMath::Max(0, ShopType));
+	FMemory::Memcpy(Body + 0, &CM, 2);
+	FMemory::Memcpy(Body + 2, &CS, 2);
+	FMemory::Memcpy(Body + 4, &IM, 2);
+	FMemory::Memcpy(Body + 6, &IS, 2);
+	FMemory::Memcpy(Body + 8, &ST, 2);
+	SetStatus(FString::Printf(TEXT("NpcShop Purchase (%u,%u) from NPC (%u,%u) Type=%u"), IM, IS, CM, CS, ST));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_NPCSHOP_PURCHASE_MONEY, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendNpcItemExchangeTrade(int32 CrowMainID, int32 CrowSubID, int32 TradeID)
+{
+	if (!IsFieldConnected() || CrowMainID < 0 || CrowSubID < 0 || TradeID < 0) return false;
+	// SNETPC_REQ_NPC_ITEM_EXCHANGE_TRADE (14B): 8B header + 6B body (sid_NPC(4), wTradeID(2))
+	uint8 Body[6] = {};
+	const uint16 CM = static_cast<uint16>(CrowMainID);
+	const uint16 CS = static_cast<uint16>(CrowSubID);
+	const uint16 TID = static_cast<uint16>(TradeID);
+	FMemory::Memcpy(Body + 0, &CM, 2);
+	FMemory::Memcpy(Body + 2, &CS, 2);
+	FMemory::Memcpy(Body + 4, &TID, 2);
+	SetStatus(FString::Printf(TEXT("NpcItemExchange TradeID=%u at NPC (%u,%u)"), TID, CM, CS));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_NPC_ITEM_EXCHANGE_TRADE, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendInvenSplit(int32 PosX, int32 PosY, int32 SplitCount)
+{
+	if (!IsFieldConnected() || PosX < 0 || PosY < 0 || SplitCount <= 0) return false;
+	// SNETPC_REQ_INVEN_SPLIT (14B): 8B header + 6B body (wPosX(2), wPosY(2), wSplit(2))
+	uint8 Body[6] = {};
+	const uint16 X = static_cast<uint16>(PosX);
+	const uint16 Y = static_cast<uint16>(PosY);
+	const uint16 Cnt = static_cast<uint16>(SplitCount);
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+	FMemory::Memcpy(Body + 4, &Cnt, 2);
+	SetStatus(FString::Printf(TEXT("Splitting Inventory (%u,%u) x%u"), X, Y, Cnt));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_INVEN_SPLIT, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendLearnSkill(int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected() || PosX < 0 || PosY < 0) return false;
+	// SNETPC_REQ_LEARNSKILL (12B): 8B header + 4B body (wPosX(2), wPosY(2))
+	uint8 Body[4] = {};
+	const uint16 X = static_cast<uint16>(PosX);
+	const uint16 Y = static_cast<uint16>(PosY);
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+	SetStatus(FString::Printf(TEXT("Learning Skillbook at Inventory (%u,%u)"), X, Y));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_LEARNSKILL, Body, sizeof(Body));
+}
+
+TArray<FRanQuestProgressInfo> URanNetBridgeSubsystem::GetActiveQuests() const
+{
+	TArray<FRanQuestProgressInfo> Out;
+	ActiveQuests.GenerateValueArray(Out);
+	Out.Sort([](const FRanQuestProgressInfo& A, const FRanQuestProgressInfo& B) { return A.QuestID < B.QuestID; });
+	return Out;
+}
+
+TArray<FRanQuestProgressInfo> URanNetBridgeSubsystem::GetCompletedQuests() const
+{
+	TArray<FRanQuestProgressInfo> Out;
+	CompletedQuests.GenerateValueArray(Out);
+	Out.Sort([](const FRanQuestProgressInfo& A, const FRanQuestProgressInfo& B) { return A.QuestID < B.QuestID; });
+	return Out;
+}
+
+bool URanNetBridgeSubsystem::FindActiveQuest(int32 QuestID, FRanQuestProgressInfo& OutQuest) const
+{
+	if (const FRanQuestProgressInfo* Found = ActiveQuests.Find(QuestID))
+	{
+		OutQuest = *Found;
+		return true;
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::SendReqFriendList()
+{
+	if (!IsConnected()) return false;
+	// SNETPC_REQ_FRIENDLIST (8B header -> AgentServer Socket)
+	SetStatus(TEXT("Requesting Friend List from AgentServer..."));
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_REQ_FRIENDLIST, nullptr, 0);
+}
+
+bool URanNetBridgeSubsystem::SendGetChargedItemFromDB()
+{
+	const FString UseUID = !LocalUserID.IsEmpty() ? LocalUserID : PendingUserId;
+	return SendGetChargedItemFromDBWithInfo(LocalCharID, UseUID);
+}
+
+bool URanNetBridgeSubsystem::SendGetChargedItemFromDBWithInfo(int32 CharID, const FString& UserID)
+{
+	if (!IsFieldConnected() || UserID.IsEmpty()) return false;
+	// SNET_GET_CHARGEDITEM_FROMDB (33B): 8B header + 25B body (dwCharID(4), szUID[21])
+	ChargedItems.Reset();
+	NextChargedRowID = 1;
+	uint8 Body[25] = {};
+	const uint32 CID = static_cast<uint32>(FMath::Max(0, CharID));
+	FMemory::Memcpy(Body + 0, &CID, 4);
+	FTCHARToUTF8 Utf8(*UserID);
+	const int32 Len = FMath::Min(Utf8.Length(), 20);
+	if (Len > 0) FMemory::Memcpy(Body + 4, Utf8.Get(), Len);
+	SetStatus(FString::Printf(TEXT("Requesting Item Bank (Charged Items) for CharID=%u UID=%s"), CID, *UserID));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_GET_CHARGEDITEM_FROMDB, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendChargedItemGet(int32 DwID, const FString& PurKey)
+{
+	if (!IsFieldConnected() || PurKey.IsEmpty()) return false;
+	// SNET_CHARGED_ITEM_GET (43B): 8B header + 35B body (DWORD dwID(4), char szPurKey[31])
+	uint8 Body[35] = {};
+	const uint32 ID = static_cast<uint32>(DwID);
+	FMemory::Memcpy(Body + 0, &ID, 4);
+	FTCHARToUTF8 Utf8(*PurKey);
+	const int32 Len = FMath::Min(Utf8.Length(), 30);
+	if (Len > 0) FMemory::Memcpy(Body + 4, Utf8.Get(), Len);
+	SetStatus(FString::Printf(TEXT("Claiming Charged Item dwID=%u PurKey=%s"), ID, *PurKey));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CHARGED_ITEM_GET, Body, sizeof(Body));
 }
 
 bool URanNetBridgeSubsystem::SendUseRecall(int32 PosX, int32 PosY)
@@ -2240,6 +3473,7 @@ bool URanNetBridgeSubsystem::TickSocket(float DeltaTime)
 	PumpSocket(Socket, RecvBuffer, false);
 	PumpSocket(FieldSocket, FieldRecvBuffer, true);
 	CheckActionBindTimeout();
+	CheckHoldActionTimeout();
 	return true;
 }
 
@@ -2553,6 +3787,11 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&PosX, PacketData + 41, 4);
 		FMemory::Memcpy(&PosY, PacketData + 45, 4);
 		FMemory::Memcpy(&PosZ, PacketData + 49, 4);
+		const FString ParsedUserId = DecodeRanBytes(PacketData + 8, 20);
+		if (!ParsedUserId.IsEmpty())
+		{
+			LocalUserID = ParsedUserId;
+		}
 
 		LastRanWorldPos = FVector(PosX, PosY, PosZ);
 		SetStatus(FString::Printf(TEXT("JOINED WORLD! GaeaID=%u ClientID=%u Map=(%u,%u) RanPos=(%.2f, %.2f, %.2f)"),
@@ -2582,31 +3821,51 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			}
 			Prof.CharName = DecodedName;
 
-			uint32 ClassVal = 0, SkillPt = 0;
-			uint16 SchoolVal = 0, HairVal = 0, HairColorVal = 0, FaceVal = 0, LvVal = 1, StatsPt = 0, APVal = 0, DPVal = 0;
+			uint32 CharIdVal = 0, ClassVal = 0, SkillPt = 0, ContribPt = 0, ActivityPt = 0;
+			int32 BrightVal = 0, LivingVal = 0;
+			uint16 SchoolVal = 0, HairVal = 0, HairColorVal = 0, FaceVal = 0, LvVal = 1, StatsPt = 0, APVal = 0, DPVal = 0, PAVal = 0, SAVal = 0, MAVal = 0, PKVal = 0;
 			uint16 StatsArr[6] = { 0 };
 			int64 MoneyVal = 0, ExpNowVal = 0, ExpMaxVal = 100;
 
+			FMemory::Memcpy(&CharIdVal, CD + 76, 4);
 			FMemory::Memcpy(&ClassVal, CD + 120, 4);
 			FMemory::Memcpy(&SchoolVal, CD + 124, 2);
 			FMemory::Memcpy(&HairVal, CD + 128, 2);
 			FMemory::Memcpy(&HairColorVal, CD + 130, 2);
 			FMemory::Memcpy(&FaceVal, CD + 132, 2);
+			FMemory::Memcpy(&BrightVal, CD + 136, 4);
+			FMemory::Memcpy(&LivingVal, CD + 140, 4);
 			FMemory::Memcpy(&LvVal, CD + 144, 2);
 			FMemory::Memcpy(&MoneyVal, CD + 152, 8);
 			FMemory::Memcpy(StatsArr, CD + 240, 12);
 			FMemory::Memcpy(&StatsPt, CD + 252, 2);
 			FMemory::Memcpy(&APVal, CD + 254, 2);
 			FMemory::Memcpy(&DPVal, CD + 256, 2);
+			FMemory::Memcpy(&PAVal, CD + 258, 2);
+			FMemory::Memcpy(&SAVal, CD + 260, 2);
+			FMemory::Memcpy(&MAVal, CD + 262, 2);
 			FMemory::Memcpy(&ExpNowVal, CD + 264, 8);
 			FMemory::Memcpy(&ExpMaxVal, CD + 272, 8);
 			FMemory::Memcpy(&SkillPt, CD + 288, 4);
+			if (PacketSize >= 53 + 412)
+			{
+				FMemory::Memcpy(&PKVal, CD + 322, 2);
+				FMemory::Memcpy(&ContribPt, CD + 404, 4);
+				FMemory::Memcpy(&ActivityPt, CD + 408, 4);
+			}
 
+			if (CharIdVal > 0)
+			{
+				LocalCharID = static_cast<int32>(CharIdVal);
+			}
+			Prof.CharID = LocalCharID;
 			Prof.ClassFlags = static_cast<int32>(ClassVal);
 			Prof.School = static_cast<int32>(SchoolVal);
 			Prof.HairIdx = static_cast<int32>(HairVal);
 			Prof.FaceIdx = static_cast<int32>(FaceVal);
 			Prof.HairColor = static_cast<int32>(HairColorVal);
+			Prof.Bright = BrightVal;
+			Prof.Living = LivingVal;
 			Prof.Level = FMath::Max<int32>(1, static_cast<int32>(LvVal));
 			Prof.Money = MoneyVal;
 			Prof.Pow = StatsArr[0];
@@ -2619,6 +3878,12 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			Prof.SkillPoint = static_cast<int32>(SkillPt);
 			Prof.AP = APVal;
 			Prof.DP = DPVal;
+			Prof.PA = PAVal;
+			Prof.SA = SAVal;
+			Prof.MA = MAVal;
+			Prof.PKCount = PKVal;
+			Prof.ContributionPoint = static_cast<int32>(ContribPt);
+			Prof.ActivityPoint = static_cast<int32>(ActivityPt);
 			Prof.ExpNow = ExpNowVal;
 			Prof.ExpMax = FMath::Max<int64>(1, ExpMaxVal);
 
@@ -2680,11 +3945,21 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 				LastCharJoinPacketSize = PacketSize;
 				LastCharJoinNumInven = static_cast<int32>(NumInven);
 				LastCharJoinNumSkill = static_cast<int32>(NumSkill);
+				if (QuickBase + 234 <= PacketSize)
+				{
+					uint32 NumQProc = 0, NumQEnd = 0, NumCharge = 0;
+					FMemory::Memcpy(&NumQProc, PacketData + QuickBase + 222, 4);
+					FMemory::Memcpy(&NumQEnd, PacketData + QuickBase + 226, 4);
+					FMemory::Memcpy(&NumCharge, PacketData + QuickBase + 230, 4);
+					LastCharJoinNumQuestProc = static_cast<int32>(NumQProc);
+					LastCharJoinNumQuestEnd = static_cast<int32>(NumQEnd);
+					LastCharJoinNumChargeItem = static_cast<int32>(NumCharge);
+				}
 				bQuickbarSyncedFromServer = true;
 
 				UE_LOG(LogRanNetBridge, Display,
-					TEXT("[RanNetBridge] CHARJOIN_QUICKBAR: Size=%d QuickBase=%d ActiveSlot=%u NumInven=%u NumSkill=%u BoundSkills=%d BoundActions=%d"),
-					PacketSize, QuickBase, ActiveSlot, NumInven, NumSkill, BoundSkills, BoundActions);
+					TEXT("[RanNetBridge] CHARJOIN_QUICKBAR: Size=%d QuickBase=%d ActiveSlot=%u NumInven=%u NumSkill=%u QProc=%d QEnd=%d Charge=%d BoundSkills=%d BoundActions=%d"),
+					PacketSize, QuickBase, ActiveSlot, NumInven, NumSkill, LastCharJoinNumQuestProc, LastCharJoinNumQuestEnd, LastCharJoinNumChargeItem, BoundSkills, BoundActions);
 
 				OnQuickbarSynced.Broadcast(CachedSkillQuickActive, CachedSkillQuick, CachedActionQuick);
 			}
@@ -2701,22 +3976,54 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	}
 	else if (MsgType == RAN_MSG_LOBBY_CHAR_PUTON_EX && PacketSize >= 16)
 	{
-		// #pragma pack(1) SNETLOBBY_CHARPUTON_EX: [0..7]=nmg, [8..11]=int nSlot, [12..13]=MainID, [14..15]=SubID
+		// #pragma pack(1) SNETLOBBY_CHARPUTON_EX (92B): [0..7]=nmg, [8..11]=int nSlot, [12..91]=SITEMCUSTOM(80B)
 		int32 SlotIdx = -1;
-		uint16 MainID = 0xFFFF, SubID = 0xFFFF;
 		FMemory::Memcpy(&SlotIdx, PacketData + 8, 4);
-		FMemory::Memcpy(&MainID, PacketData + 12, 2);
-		FMemory::Memcpy(&SubID, PacketData + 14, 2);
-		if (SlotIdx == 20 && MainID != 0xFFFF && SubID != 0xFFFF)
+		FRanPutOnItemInfo PutOn;
+		PutOn.SlotIndex = SlotIdx;
+		if (PacketSize >= 92)
+		{
+			DecodeSItemCustom80(PacketData + 12, PutOn);
+		}
+		else
+		{
+			uint16 MID = 0xFFFF, SID = 0xFFFF;
+			FMemory::Memcpy(&MID, PacketData + 12, 2);
+			FMemory::Memcpy(&SID, PacketData + 14, 2);
+			if (MID != 0xFFFF && SID != 0xFFFF)
+			{
+				PutOn.MainID = MID;
+				PutOn.SubID = SID;
+			}
+		}
+
+		if (SlotIdx == 20 && PutOn.IsValid())
 		{
 			bHasHoldItem = true;
-			HoldMainID = static_cast<int32>(MainID);
-			HoldSubID = static_cast<int32>(SubID);
+			HoldMainID = PutOn.MainID;
+			HoldSubID = PutOn.SubID;
+			HoldTurnNum = PutOn.TurnNum;
 			OnHoldItemChanged.Broadcast(true, HoldMainID, HoldSubID);
 		}
-		if (SlotIdx >= 0 && SlotIdx < 24 && MainID != 0xFFFF && SubID != 0xFFFF)
+		if (SlotIdx >= 0 && SlotIdx < 20)
 		{
-			OnPutOnItemReceived.Broadcast(SlotIdx, static_cast<int32>(MainID), static_cast<int32>(SubID));
+			if (EquippedPutOnItems.IsValidIndex(SlotIdx))
+			{
+				EquippedPutOnItems[SlotIdx] = PutOn;
+			}
+			if (PutOn.IsValid())
+			{
+				OnPutOnItemReceived.Broadcast(SlotIdx, PutOn.MainID, PutOn.SubID);
+				OnPutOnItemInfoUpdated.Broadcast(SlotIdx, PutOn);
+			}
+			else
+			{
+				OnPutOnItemReleased.Broadcast(SlotIdx);
+			}
+		}
+		else if (SlotIdx >= 20 && SlotIdx < 24 && PutOn.IsValid())
+		{
+			OnPutOnItemReceived.Broadcast(SlotIdx, PutOn.MainID, PutOn.SubID);
 		}
 	}
 	else if (MsgType == RAN_MSG_LOBBY_CHAR_SKILL && PacketSize >= 12)
@@ -2753,25 +4060,36 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	}
 	else if (MsgType == RAN_MSG_LOBBY_CHAR_ITEM && PacketSize >= 50)
 	{
-		// SNETLOBBY_INVENITEM (104B): [8..9]=wPosX, [10..11]=wPosY, [12..15]=align pad, [16..17]=MainID, [18..19]=SubID, [48..49]=wTurnNum
-		uint16 PosX = 0, PosY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 1;
+		// SNETLOBBY_INVENITEM (104B): [8..9]=wPosX, [10..11]=wPosY, [12..15]=align pad, [16..95]=SITEMCUSTOM(80B)
+		uint16 PosX = 0, PosY = 0;
 		FMemory::Memcpy(&PosX, PacketData + 8, 2);
 		FMemory::Memcpy(&PosY, PacketData + 10, 2);
-		FMemory::Memcpy(&MainID, PacketData + 16, 2);
-		FMemory::Memcpy(&SubID, PacketData + 18, 2);
-		FMemory::Memcpy(&TurnNum, PacketData + 48, 2);
-		if (MainID != 0xFFFF && SubID != 0xFFFF && PosX < 64 && PosY < 64)
+		if (PosX < 64 && PosY < 64)
 		{
 			FRanInvenItemInfo Item;
 			Item.PosX = PosX;
 			Item.PosY = PosY;
-			Item.MainID = MainID;
-			Item.SubID = SubID;
-			Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
-			UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] LOBBY_CHAR_ITEM: Slot(%u,%u) Item=(%u,%u) x%d"),
-				PosX, PosY, MainID, SubID, Item.TurnNum);
-			UpsertCachedInventoryItem(Item);
-			OnInvenItemReceived.Broadcast(Item);
+			if (PacketSize >= 96)
+			{
+				DecodeSItemCustom80(PacketData + 16, Item);
+			}
+			else
+			{
+				uint16 MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 1;
+				FMemory::Memcpy(&MainID, PacketData + 16, 2);
+				FMemory::Memcpy(&SubID, PacketData + 18, 2);
+				FMemory::Memcpy(&TurnNum, PacketData + 48, 2);
+				Item.MainID = (MainID != 0xFFFF && SubID != 0xFFFF) ? static_cast<int32>(MainID) : -1;
+				Item.SubID = (MainID != 0xFFFF && SubID != 0xFFFF) ? static_cast<int32>(SubID) : -1;
+				Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
+			}
+			if (Item.MainID >= 0 && Item.SubID >= 0)
+			{
+				UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] LOBBY_CHAR_ITEM: Slot(%u,%u) Item=(%d,%d) x%d Dmg+%d Def+%d"),
+					PosX, PosY, Item.MainID, Item.SubID, Item.TurnNum, Item.cDAMAGE, Item.cDEFENSE);
+				UpsertCachedInventoryItem(Item);
+				OnInvenItemReceived.Broadcast(Item);
+			}
 		}
 	}
 	else if (MsgType == RAN_MSG_GCTRL_INVEN_DRUG_UPDATE && PacketSize >= 18)
@@ -2788,6 +4106,7 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			if (TurnNum == 0)
 			{
 				RemoveCachedInventoryItem(PosX, PosY);
+				OnInvenItemRemoved.Broadcast(static_cast<int32>(PosX), static_cast<int32>(PosY));
 			}
 			else if (FRanInvenItemInfo* Found = CachedInventory.Find(MakeNativeKey(PosX, PosY)))
 			{
@@ -2796,31 +4115,53 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			OnDrugCountUpdated.Broadcast(PosX, PosY, TurnNum);
 		}
 	}
+	else if (MsgType == RAN_MSG_GCTRL_PUTON_DRUG_UPDATE && PacketSize >= 14)
+	{
+		// SNETPC_PUTON_DRUG_UPDATE (14B): [8..11]=EMSLOT emSlot, [12..13]=WORD wTurnNum
+		int32 SlotIdx = -1;
+		uint16 TurnNum = 0;
+		FMemory::Memcpy(&SlotIdx, PacketData + 8, 4);
+		FMemory::Memcpy(&TurnNum, PacketData + 12, 2);
+		if (SlotIdx == 20)
+		{
+			HoldTurnNum = static_cast<int32>(TurnNum);
+			if (TurnNum == 0)
+			{
+				bHasHoldItem = false;
+				HoldMainID = -1;
+				HoldSubID = -1;
+				OnHoldItemChanged.Broadcast(false, -1, -1);
+			}
+		}
+		else if (SlotIdx >= 0 && SlotIdx < 20 && EquippedPutOnItems.IsValidIndex(SlotIdx))
+		{
+			EquippedPutOnItems[SlotIdx].TurnNum = static_cast<int32>(TurnNum);
+			OnPutOnItemInfoUpdated.Broadcast(SlotIdx, EquippedPutOnItems[SlotIdx]);
+		}
+	}
 	else if (MsgType == RAN_MSG_GCTRL_INVEN_INSERT && PacketSize >= 109)
 	{
-		// SNETPC_INVEN_INSERT: [8..9]=wPosX, [10..11]=wPosY, [16..17]=MainID, [18..19]=SubID, [48..49]=wTurnNum, [104..107]=BOOL bVietnamInven
-		uint16 PosX = 0, PosY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 1;
+		// SNETPC_INVEN_INSERT (109B): [8..9]=wPosX, [10..11]=wPosY, [16..95]=SITEMCUSTOM(80B), [104..107]=BOOL bVietnamInven
+		uint16 PosX = 0, PosY = 0;
 		int32 bVietnamInven = 0;
 		FMemory::Memcpy(&PosX, PacketData + 8, 2);
 		FMemory::Memcpy(&PosY, PacketData + 10, 2);
-		FMemory::Memcpy(&MainID, PacketData + 16, 2);
-		FMemory::Memcpy(&SubID, PacketData + 18, 2);
-		FMemory::Memcpy(&TurnNum, PacketData + 48, 2);
 		FMemory::Memcpy(&bVietnamInven, PacketData + 104, 4);
-		if (bVietnamInven == 0 && MainID != 0xFFFF && SubID != 0xFFFF && PosX < 64 && PosY < 64)
+		if (bVietnamInven == 0 && PosX < 64 && PosY < 64)
 		{
 			FRanInvenItemInfo Item;
 			Item.PosX = PosX;
 			Item.PosY = PosY;
-			Item.MainID = MainID;
-			Item.SubID = SubID;
-			Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
-			UpsertCachedInventoryItem(Item);
-			OnInvenItemReceived.Broadcast(Item);
-			if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+			DecodeSItemCustom80(PacketData + 16, Item);
+			if (Item.MainID >= 0 && Item.SubID >= 0)
 			{
-				bGotInvenReturn = true;
-				TryCompleteActionBind();
+				UpsertCachedInventoryItem(Item);
+				OnInvenItemReceived.Broadcast(Item);
+				if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+				{
+					bGotInvenReturn = true;
+					TryCompleteActionBind();
+				}
 			}
 		}
 	}
@@ -2840,48 +4181,44 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	}
 	else if (MsgType == RAN_MSG_GCTRL_INVEN_DEL_INSERT && PacketSize >= 112)
 	{
-		// SNETPC_INVEN_DEL_AND_INSERT: [8..9]=wDelX, [10..11]=wDelY, [12..15]=BOOL bVietnamInven, [16..111]=SINVENITEM sInsert
-		uint16 DelX = 0, DelY = 0, InsX = 0, InsY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 1;
+		// SNETPC_INVEN_DEL_AND_INSERT (112B): [8..9]=wDelX, [10..11]=wDelY, [12..15]=BOOL bVietnamInven, [16..111]=SINVENITEM ([16..17]=InsX, [18..19]=InsY, [24..103]=SITEMCUSTOM 80B)
+		uint16 DelX = 0, DelY = 0, InsX = 0, InsY = 0;
 		int32 bVietnamInven = 0;
 		FMemory::Memcpy(&DelX, PacketData + 8, 2);
 		FMemory::Memcpy(&DelY, PacketData + 10, 2);
 		FMemory::Memcpy(&bVietnamInven, PacketData + 12, 4);
 		FMemory::Memcpy(&InsX, PacketData + 16, 2);
 		FMemory::Memcpy(&InsY, PacketData + 18, 2);
-		FMemory::Memcpy(&MainID, PacketData + 24, 2);
-		FMemory::Memcpy(&SubID, PacketData + 26, 2);
-		FMemory::Memcpy(&TurnNum, PacketData + 56, 2);
 		if (bVietnamInven == 0)
 		{
 			RemoveCachedInventoryItem(DelX, DelY);
 			OnInvenItemRemoved.Broadcast(static_cast<int32>(DelX), static_cast<int32>(DelY));
-			if (MainID != 0xFFFF && SubID != 0xFFFF && InsX < 64 && InsY < 64)
+			if (InsX < 64 && InsY < 64)
 			{
 				FRanInvenItemInfo Item;
 				Item.PosX = InsX;
 				Item.PosY = InsY;
-				Item.MainID = MainID;
-				Item.SubID = SubID;
-				Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
-				UpsertCachedInventoryItem(Item);
-				OnInvenItemReceived.Broadcast(Item);
-				if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+				DecodeSItemCustom80(PacketData + 24, Item);
+				if (Item.MainID >= 0 && Item.SubID >= 0)
 				{
-					bGotInvenReturn = true;
-					TryCompleteActionBind();
+					UpsertCachedInventoryItem(Item);
+					OnInvenItemReceived.Broadcast(Item);
+					if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+					{
+						bGotInvenReturn = true;
+						TryCompleteActionBind();
+					}
 				}
 			}
 		}
 	}
 	else if (MsgType == RAN_MSG_GCTRL_INVEN_ITEM_UPDATE && PacketSize >= 97)
 	{
-		// SNET_INVEN_ITEM_UPDATE: [8..9]=wPosX, [10..11]=wPosY, [12..91]=SITEMCUSTOM, [92..95]=BOOL bVietnamInven, [96]=bool bChangeID
-		uint16 PosX = 0, PosY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 0;
+		// SNET_INVEN_ITEM_UPDATE (97B): [8..9]=wPosX, [10..11]=wPosY, [12..91]=SITEMCUSTOM(80B), [92..95]=BOOL bVietnamInven, [96]=bool bChangeID
+		uint16 PosX = 0, PosY = 0, TurnNum = 0;
 		int32 bVietnamInven = 0;
 		FMemory::Memcpy(&PosX, PacketData + 8, 2);
 		FMemory::Memcpy(&PosY, PacketData + 10, 2);
-		FMemory::Memcpy(&MainID, PacketData + 12, 2);
-		FMemory::Memcpy(&SubID, PacketData + 14, 2);
 		FMemory::Memcpy(&TurnNum, PacketData + 44, 2);
 		FMemory::Memcpy(&bVietnamInven, PacketData + 92, 4);
 		const bool bChangeID = (PacketData[96] != 0);
@@ -2895,22 +4232,23 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			}
 			else if (bChangeID || !Existing)
 			{
-				if (MainID != 0xFFFF && SubID != 0xFFFF)
+				FRanInvenItemInfo Item;
+				Item.PosX = PosX;
+				Item.PosY = PosY;
+				DecodeSItemCustom80(PacketData + 12, Item);
+				if (Item.MainID >= 0 && Item.SubID >= 0)
 				{
-					FRanInvenItemInfo Item;
-					Item.PosX = PosX;
-					Item.PosY = PosY;
-					Item.MainID = MainID;
-					Item.SubID = SubID;
-					Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
 					UpsertCachedInventoryItem(Item);
 					OnInvenItemReceived.Broadcast(Item);
 				}
 			}
 			else
 			{
-				Existing->TurnNum = TurnNum;
-				OnDrugCountUpdated.Broadcast(static_cast<int32>(PosX), static_cast<int32>(PosY), static_cast<int32>(TurnNum));
+				DecodeSItemCustom80(PacketData + 12, *Existing);
+				Existing->PosX = PosX;
+				Existing->PosY = PosY;
+				OnInvenItemReceived.Broadcast(*Existing);
+				OnDrugCountUpdated.Broadcast(static_cast<int32>(PosX), static_cast<int32>(PosY), static_cast<int32>(Existing->TurnNum));
 			}
 		}
 	}
@@ -2924,49 +4262,74 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			bHasHoldItem = false;
 			HoldMainID = -1;
 			HoldSubID = -1;
+			HoldTurnNum = 0;
 			OnHoldItemChanged.Broadcast(false, -1, -1);
 			if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
 			{
 				bGotHoldRelease = true;
 				TryCompleteActionBind();
 			}
+			if (HoldActionMode == ERanHoldActionMode::NpcSell && HoldPendingStep == 2)
+			{
+				HoldActionMode = ERanHoldActionMode::None;
+				HoldPendingStep = 0;
+				PendingHoldOrigPosX = -1;
+				PendingHoldOrigPosY = -1;
+				PendingSellNpcMainID = -1;
+				PendingSellNpcSubID = -1;
+				PendingSellNpcGlobID = 0;
+				const FString Msg = TEXT("[Shop] ขายไอเท็มให้ NPC สำเร็จ");
+				SetStatus(Msg);
+				OnNpcSellResult.Broadcast(true, Msg);
+			}
 		}
 		else if (SlotIdx >= 0 && SlotIdx < 20)
 		{
+			if (EquippedPutOnItems.IsValidIndex(SlotIdx))
+			{
+				EquippedPutOnItems[SlotIdx].Reset();
+			}
 			OnPutOnItemReleased.Broadcast(SlotIdx);
 		}
 	}
 	else if (MsgType == RAN_MSG_GCTRL_PUTON_UPDATE && PacketSize >= 96)
 	{
-		// SNETPC_PUTON_UPDATE: [8..11]=emSlotRelease, [12..15]=emSlot, [16..95]=SITEMCUSTOM ([16..17]=MainID, [18..19]=SubID)
+		// SNETPC_PUTON_UPDATE (96B): [8..11]=emSlotRelease, [12..15]=emSlot, [16..95]=SITEMCUSTOM(80B)
 		int32 ReleaseSlot = -1, SlotIdx = -1;
-		uint16 MainID = 0xFFFF, SubID = 0xFFFF;
 		FMemory::Memcpy(&ReleaseSlot, PacketData + 8, 4);
 		FMemory::Memcpy(&SlotIdx, PacketData + 12, 4);
-		FMemory::Memcpy(&MainID, PacketData + 16, 2);
-		FMemory::Memcpy(&SubID, PacketData + 18, 2);
+
+		FRanPutOnItemInfo PutOn;
+		PutOn.SlotIndex = SlotIdx;
+		DecodeSItemCustom80(PacketData + 16, PutOn);
 
 		if (ReleaseSlot == 20 && SlotIdx != 20)
 		{
 			bHasHoldItem = false;
 			HoldMainID = -1;
 			HoldSubID = -1;
+			HoldTurnNum = 0;
 			OnHoldItemChanged.Broadcast(false, -1, -1);
 		}
 		else if (ReleaseSlot >= 0 && ReleaseSlot < 20 && ReleaseSlot != SlotIdx)
 		{
+			if (EquippedPutOnItems.IsValidIndex(ReleaseSlot))
+			{
+				EquippedPutOnItems[ReleaseSlot].Reset();
+			}
 			OnPutOnItemReleased.Broadcast(ReleaseSlot);
 		}
 
 		if (SlotIdx == 20)
 		{
-			const bool bValidHold = (MainID != 0xFFFF && SubID != 0xFFFF);
+			const bool bValidHold = PutOn.IsValid();
 			bHasHoldItem = bValidHold;
-			HoldMainID = bValidHold ? static_cast<int32>(MainID) : -1;
-			HoldSubID = bValidHold ? static_cast<int32>(SubID) : -1;
+			HoldMainID = bValidHold ? PutOn.MainID : -1;
+			HoldSubID = bValidHold ? PutOn.SubID : -1;
+			HoldTurnNum = bValidHold ? PutOn.TurnNum : 0;
 			OnHoldItemChanged.Broadcast(bHasHoldItem, HoldMainID, HoldSubID);
 
-			if (bValidHold && ActionBindState == ERanActionBindState::AwaitingPutOnHold)
+			if (bValidHold && HoldActionMode == ERanHoldActionMode::QuickbarBind && ActionBindState == ERanActionBindState::AwaitingPutOnHold)
 			{
 				if (PendingActionBindSlot >= 0 && PendingActionBindSlot < 6)
 				{
@@ -2984,6 +4347,8 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 					if (!SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_ACTIONQ_SET, Body, sizeof(Body)))
 					{
 						ActionBindState = ERanActionBindState::Idle;
+						HoldActionMode = ERanHoldActionMode::None;
+						HoldPendingStep = 0;
 						PendingActionBindSlot = -1;
 						PendingSwap.Reset();
 					}
@@ -2991,16 +4356,47 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 				else
 				{
 					ActionBindState = ERanActionBindState::Idle;
+					HoldActionMode = ERanHoldActionMode::None;
+					HoldPendingStep = 0;
 					PendingActionBindSlot = -1;
 					PendingSwap.Reset();
+				}
+			}
+			else if (bValidHold && HoldActionMode == ERanHoldActionMode::NpcSell && HoldPendingStep == 1)
+			{
+				HoldPendingStep = 2;
+				HoldArmTimeSec = FPlatformTime::Seconds();
+				if (!SendSellToNpc(PendingSellNpcMainID, PendingSellNpcSubID, PendingSellNpcGlobID))
+				{
+					RecoverHoldItemToInven(PendingHoldOrigPosX, PendingHoldOrigPosY);
+					HoldActionMode = ERanHoldActionMode::None;
+					HoldPendingStep = 0;
+					OnNpcSellResult.Broadcast(false, TEXT("[Shop] ส่งคำสั่งขายให้ NPC ไม่สำเร็จ"));
+				}
+			}
+			else if (bValidHold && HoldActionMode == ERanHoldActionMode::InvenGrind && HoldPendingStep == 1)
+			{
+				HoldPendingStep = 2;
+				HoldArmTimeSec = FPlatformTime::Seconds();
+				if (!SendGrindingRequest(PendingGrindTargetPosX, PendingGrindTargetPosY))
+				{
+					RecoverHoldItemToInven(PendingHoldOrigPosX, PendingHoldOrigPosY);
+					HoldActionMode = ERanHoldActionMode::None;
+					HoldPendingStep = 0;
+					OnGrindingResult.Broadcast(false, false, false, 0, 0);
 				}
 			}
 		}
 		else if (SlotIdx >= 0 && SlotIdx < 20)
 		{
-			if (MainID != 0xFFFF && SubID != 0xFFFF)
+			if (EquippedPutOnItems.IsValidIndex(SlotIdx))
 			{
-				OnPutOnItemReceived.Broadcast(SlotIdx, static_cast<int32>(MainID), static_cast<int32>(SubID));
+				EquippedPutOnItems[SlotIdx] = PutOn;
+			}
+			if (PutOn.IsValid())
+			{
+				OnPutOnItemReceived.Broadcast(SlotIdx, PutOn.MainID, PutOn.SubID);
+				OnPutOnItemInfoUpdated.Broadcast(SlotIdx, PutOn);
 			}
 			else
 			{
@@ -3020,6 +4416,8 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			{
 				UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] REQ_HOLD_FB cancelled ActionBind: Msg=%d FB=%d"), HoldMsg, HoldFB);
 				ActionBindState = ERanActionBindState::Idle;
+				HoldActionMode = ERanHoldActionMode::None;
+				HoldPendingStep = 0;
 				PendingActionBindSlot = -1;
 				bGotActionFB = false;
 				bGotHoldRelease = false;
@@ -3028,6 +4426,24 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 				const FString Msg = TEXT("[QuickBar] ไม่สามารถหยิบไอเท็มขึ้นมือได้");
 				SetStatus(Msg);
 				OnQuickbarNotice.Broadcast(Msg);
+			}
+			else if (HoldActionMode == ERanHoldActionMode::NpcSell && HoldPendingStep == 1)
+			{
+				HoldActionMode = ERanHoldActionMode::None;
+				HoldPendingStep = 0;
+				const FString Msg = TEXT("[Shop] ไม่สามารถหยิบไอเท็มเพื่อขายได้");
+				SetStatus(Msg);
+				OnQuickbarNotice.Broadcast(Msg);
+				OnNpcSellResult.Broadcast(false, Msg);
+			}
+			else if (HoldActionMode == ERanHoldActionMode::InvenGrind && HoldPendingStep == 1)
+			{
+				HoldActionMode = ERanHoldActionMode::None;
+				HoldPendingStep = 0;
+				const FString Msg = TEXT("[Upgrade] ไม่สามารถหยิบหินตีบวกขึ้นมือได้");
+				SetStatus(Msg);
+				OnQuickbarNotice.Broadcast(Msg);
+				OnGrindingResult.Broadcast(false, false, false, 0, 0);
 			}
 		}
 	}
@@ -3123,6 +4539,7 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			NearbyCrowCount = 0;
 			NearbyPlayerCount = 0;
 			RemotePlayers.Empty();
+			CachedCrows.Empty();
 			LastRanWorldPos = NewRanPos;
 			SetStatus(FString::Printf(TEXT("MAP WARP OK -> %s (%u,%u) Pos=(%.1f, %.1f, %.1f)"),
 				*GetRanMapName(NewMapMain, NewMapSub), NewMapMain, NewMapSub, NX, NY, NZ));
@@ -3165,6 +4582,7 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		Crow.RanPos = FVector(CX, CY, CZ);
 		Crow.NowHP = static_cast<int32>(NowHP);
 		Crow.NowMP = static_cast<int32>(NowMP);
+		CachedCrows.Add(Crow.GlobID, Crow);
 
 		NearbyCrowCount++;
 		if (NearbyCrowCount <= 10)
@@ -3694,6 +5112,10 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			{
 				RemotePlayers.Remove(static_cast<int32>(EntityID));
 			}
+			else if (CrowType == 1 || CrowType == 2)
+			{
+				CachedCrows.Remove(static_cast<int32>(EntityID));
+			}
 			OnEntityRemoved.Broadcast(static_cast<int32>(CrowType), static_cast<int32>(EntityID));
 		}
 	}
@@ -3730,16 +5152,344 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	}
 	else if (MsgType == RAN_MSG_GCTRL_REQ_SKILLUP_FB && PacketSize >= 18)
 	{
-		// SNETPC_REQ_SKILLUP_FB: [8..9]=MainID, [10..11]=SubID, [12..13]=wLevel, [14..17]=emCHECK
+		// SNETPC_REQ_SKILLUP_FB (36B):
+		// [8..31]=SCHARSKILL(24B: [8..9]=MainID, [10..11]=SubID, [12..15]=ItemID, [16..17]=wLevel, [24..31]=tBORNTIME), [32..35]=emCHECK
 		uint16 SkillMain = 0, SkillSub = 0, NewLv = 0;
 		int32 CheckCode = 0;
 		FMemory::Memcpy(&SkillMain, PacketData + 8, 2);
 		FMemory::Memcpy(&SkillSub, PacketData + 10, 2);
-		FMemory::Memcpy(&NewLv, PacketData + 12, 2);
-		const int32 CheckOffset = (PacketSize >= 20) ? 16 : 14;
-		FMemory::Memcpy(&CheckCode, PacketData + CheckOffset, 4);
+		if (PacketSize >= 36)
+		{
+			FMemory::Memcpy(&NewLv, PacketData + 16, 2);
+			FMemory::Memcpy(&CheckCode, PacketData + 32, 4);
+		}
+		else
+		{
+			FMemory::Memcpy(&NewLv, PacketData + 12, 2);
+			const int32 CheckOffset = (PacketSize >= 20) ? 16 : 14;
+			FMemory::Memcpy(&CheckCode, PacketData + CheckOffset, 4);
+		}
 		SetStatus(FString::Printf(TEXT("SKILLUP_FB: (%u,%u) Lv.%u Check=%d"), SkillMain, SkillSub, NewLv, CheckCode));
 		OnSkillUpFeedback.Broadcast(SkillMain, SkillSub, NewLv, CheckCode);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_REQ_LEARNSKILL_FB && PacketSize >= 28)
+	{
+		// SNETPC_REQ_LEARNSKILL_FB (28B): [8..11]=skill_id, [12..19]=tBORNTIME, [20..23]=item_id, [24..27]=emCHECK
+		uint16 SkillM = 0, SkillS = 0, ItemM = 0, ItemS = 0;
+		int32 CheckCode = 0;
+		FMemory::Memcpy(&SkillM, PacketData + 8, 2);
+		FMemory::Memcpy(&SkillS, PacketData + 10, 2);
+		FMemory::Memcpy(&ItemM, PacketData + 20, 2);
+		FMemory::Memcpy(&ItemS, PacketData + 22, 2);
+		FMemory::Memcpy(&CheckCode, PacketData + 24, 4);
+		SetStatus(FString::Printf(TEXT("LEARNSKILL_FB: Skill(%u,%u) Item(%u,%u) Check=%d"), SkillM, SkillS, ItemM, ItemS, CheckCode));
+		OnLearnSkillFeedback.Broadcast(SkillM, SkillS, ItemM, ItemS, CheckCode);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_INVEN_GRINDING_FB && PacketSize >= 18)
+	{
+		// SNET_INVEN_GRINDING_FB (18B): [8]=bRESET, [9]=bTERMINATE, [10..13]=emANTIDISAPPEAR, [14..17]=emGrindFB
+		const bool bReset = (PacketData[8] != 0);
+		const bool bTerminate = (PacketData[9] != 0);
+		int32 AntiDisappear = 0, GrindFB = 0;
+		FMemory::Memcpy(&AntiDisappear, PacketData + 10, 4);
+		FMemory::Memcpy(&GrindFB, PacketData + 14, 4);
+		const bool bSucceeded = (GrindFB == 1);
+
+		SetStatus(FString::Printf(TEXT("GRINDING_FB: Success=%d Reset=%d Terminate=%d Anti=%d"),
+			bSucceeded ? 1 : 0, bReset ? 1 : 0, bTerminate ? 1 : 0, AntiDisappear));
+
+		if (HoldActionMode == ERanHoldActionMode::InvenGrind)
+		{
+			const int32 OrigX = PendingHoldOrigPosX;
+			const int32 OrigY = PendingHoldOrigPosY;
+			HoldActionMode = ERanHoldActionMode::None;
+			HoldPendingStep = 0;
+			PendingHoldOrigPosX = -1;
+			PendingHoldOrigPosY = -1;
+			PendingGrindTargetPosX = -1;
+			PendingGrindTargetPosY = -1;
+			if (bHasHoldItem)
+			{
+				RecoverHoldItemToInven(OrigX, OrigY);
+			}
+		}
+		OnGrindingResult.Broadcast(bSucceeded, bReset, bTerminate, AntiDisappear, GrindFB);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_NPCSHOP_PURCHASE_MONEY_FB && PacketSize >= 12)
+	{
+		int32 FbCode = 0;
+		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
+		const bool bOk = (FbCode == 0);
+		const FString Msg = bOk ? TEXT("[NpcShop] ซื้อไอเท็มสำเร็จ") : FString::Printf(TEXT("[NpcShop] ซื้อไม่สำเร็จ (Code=%d)"), FbCode);
+		SetStatus(Msg);
+		OnNpcShopPurchaseResult.Broadcast(bOk, FbCode, Msg);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_NPC_ITEM_EXCHANGE_TRADE_FB && PacketSize >= 12)
+	{
+		int32 FbCode = 0;
+		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
+		const bool bOk = (FbCode == 0);
+		const FString Msg = bOk ? TEXT("[Exchange] แลกเปลี่ยนไอเท็มสำเร็จ") : FString::Printf(TEXT("[Exchange] แลกเปลี่ยนไม่สำเร็จ (Code=%d)"), FbCode);
+		SetStatus(Msg);
+		OnNpcExchangeResult.Broadcast(bOk, FbCode, Msg);
+	}
+	else if ((MsgType == RAN_MSG_LOBBY_QUEST_PROG || MsgType == RAN_MSG_LOBBY_QUEST_END
+		|| MsgType == RAN_MSG_GCTRL_QUEST_PROG_STREAM || MsgType == RAN_MSG_GCTRL_QUEST_END_STREAM) && PacketSize >= 12)
+	{
+		uint32 StreamLen = 0;
+		FMemory::Memcpy(&StreamLen, PacketData + 8, 4);
+		const int32 Avail = FMath::Min<int32>(static_cast<int32>(StreamLen), PacketSize - 12);
+		FRanQuestProgressInfo Info;
+		if (Avail > 0 && DecodeQuestProgStreamBytes(PacketData + 12, Avail, Info))
+		{
+			const bool bEnd = (MsgType == RAN_MSG_LOBBY_QUEST_END || MsgType == RAN_MSG_GCTRL_QUEST_END_STREAM);
+			Info.bIsEndedList = bEnd;
+			if (bEnd)
+			{
+				Info.bComplete = true;
+				ActiveQuests.Remove(Info.QuestID);
+				CompletedQuests.Add(Info.QuestID, Info);
+			}
+			else
+			{
+				ActiveQuests.Add(Info.QuestID, Info);
+			}
+			UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] QUEST_STREAM (%d): QID=%d Step=%d Complete=%d"),
+				MsgType, Info.QuestID, Info.CurrentStep, Info.bComplete ? 1 : 0);
+			OnQuestProgressUpdated.Broadcast(Info);
+			OnQuestListUpdated.Broadcast();
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_QUEST_PROG_STEP_STREAM && PacketSize >= 24)
+	{
+		uint32 QID = 0, QStep = 0, Flag = 0, StreamLen = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		FMemory::Memcpy(&QStep, PacketData + 12, 4);
+		FMemory::Memcpy(&Flag, PacketData + 16, 4);
+		FMemory::Memcpy(&StreamLen, PacketData + 20, 4);
+		FRanQuestProgressInfo& Info = ActiveQuests.FindOrAdd(static_cast<int32>(QID));
+		Info.QuestID = static_cast<int32>(QID);
+		Info.CurrentStep = static_cast<int32>(QStep);
+		Info.Flags = static_cast<int32>(Flag);
+		const int32 Avail = FMath::Min<int32>(static_cast<int32>(StreamLen), PacketSize - 24);
+		int32 Off = 0;
+		if (Avail > 0)
+		{
+			DecodeQuestStepStreamBytes(PacketData + 24, Avail, Off, Info);
+		}
+		OnQuestProgressUpdated.Broadcast(Info);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_QUEST_PROG_NPCTALK_FB && PacketSize >= 16)
+	{
+		uint32 QID = 0, QStep = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		FMemory::Memcpy(&QStep, PacketData + 12, 4);
+		if (FRanQuestProgressInfo* Info = ActiveQuests.Find(static_cast<int32>(QID)))
+		{
+			Info->CurrentStep = static_cast<int32>(QStep);
+			Info->bTalk = true;
+			OnQuestProgressUpdated.Broadcast(*Info);
+		}
+	}
+	else if ((MsgType == RAN_MSG_GCTRL_QUEST_PROG_MOBKILL || MsgType == RAN_MSG_GCTRL_QUEST_PARTY_PROG_MOBKILL) && PacketSize >= 17)
+	{
+		uint32 QID = 0, QStep = 0, MobKill = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		FMemory::Memcpy(&QStep, PacketData + 12, 4);
+		const bool bAll = (PacketData[16] != 0);
+		if (MsgType == RAN_MSG_GCTRL_QUEST_PROG_MOBKILL && PacketSize >= 21)
+		{
+			FMemory::Memcpy(&MobKill, PacketData + 17, 4);
+		}
+		if (FRanQuestProgressInfo* Info = ActiveQuests.Find(static_cast<int32>(QID)))
+		{
+			Info->CurrentStep = static_cast<int32>(QStep);
+			Info->bMobKillAll = bAll;
+			if (MsgType == RAN_MSG_GCTRL_QUEST_PROG_MOBKILL)
+			{
+				Info->NumMobKill = static_cast<int32>(MobKill);
+			}
+			OnQuestProgressUpdated.Broadcast(*Info);
+		}
+	}
+	else if ((MsgType == RAN_MSG_GCTRL_QUEST_PROG_QITEM || MsgType == RAN_MSG_GCTRL_QUEST_PARTY_PROG_QITEM) && PacketSize >= 17)
+	{
+		uint32 QID = 0, QStep = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		FMemory::Memcpy(&QStep, PacketData + 12, 4);
+		const bool bQItem = (PacketData[16] != 0);
+		if (FRanQuestProgressInfo* Info = ActiveQuests.Find(static_cast<int32>(QID)))
+		{
+			Info->CurrentStep = static_cast<int32>(QStep);
+			Info->bQItem = bQItem;
+			OnQuestProgressUpdated.Broadcast(*Info);
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_QUEST_PROG_REACHZONE && PacketSize >= 17)
+	{
+		uint32 QID = 0, QStep = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		FMemory::Memcpy(&QStep, PacketData + 12, 4);
+		const bool bReach = (PacketData[16] != 0);
+		if (FRanQuestProgressInfo* Info = ActiveQuests.Find(static_cast<int32>(QID)))
+		{
+			Info->CurrentStep = static_cast<int32>(QStep);
+			Info->bReachZone = bReach;
+			OnQuestProgressUpdated.Broadcast(*Info);
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_QUEST_PROG_DEL && PacketSize >= 12)
+	{
+		uint32 QID = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		ActiveQuests.Remove(static_cast<int32>(QID));
+		OnQuestListUpdated.Broadcast();
+	}
+	else if (MsgType == RAN_MSG_GCTRL_QUEST_END_DEL && PacketSize >= 12)
+	{
+		uint32 QID = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		CompletedQuests.Remove(static_cast<int32>(QID));
+		OnQuestListUpdated.Broadcast();
+	}
+	else if (MsgType == RAN_MSG_GCTRL_REQ_QUEST_START_FB && PacketSize >= 12)
+	{
+		int32 FbCode = 0;
+		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
+		SetStatus(FString::Printf(TEXT("QUEST_START_FB: Code=%d"), FbCode));
+		OnQuestActionFeedback.Broadcast(MsgType, -1, FbCode);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_QUEST_COMPLETE_FB && PacketSize >= 16)
+	{
+		uint32 QID = 0;
+		int32 FbCode = 0;
+		FMemory::Memcpy(&QID, PacketData + 8, 4);
+		FMemory::Memcpy(&FbCode, PacketData + 12, 4);
+		SetStatus(FString::Printf(TEXT("QUEST_COMPLETE_FB: QID=%u Code=%d"), QID, FbCode));
+		OnQuestCompleteFeedback.Broadcast(static_cast<int32>(QID), FbCode);
+		OnQuestActionFeedback.Broadcast(MsgType, static_cast<int32>(QID), FbCode);
+	}
+	else if (MsgType == RAN_MSG_FRIENDINFO && PacketSize >= 72)
+	{
+		// SNETPC_REQ_FRIENDINFO (72B): [8..11]=nCharID, [12..15]=nCharFlag, [16..49]=szCharName[34], [50..63]=szPhoneNumber[14], [64]=bONLINE, [65..67]=pad, [68..71]=nCHANNEL
+		FRanFriendInfo F;
+		FMemory::Memcpy(&F.CharID, PacketData + 8, 4);
+		FMemory::Memcpy(&F.CharFlag, PacketData + 12, 4);
+		F.CharName = DecodeRanBytes(PacketData + 16, 33);
+		F.PhoneNumber = DecodeRanBytes(PacketData + 50, 13);
+		F.bOnline = (PacketData[64] != 0);
+		FMemory::Memcpy(&F.Channel, PacketData + 68, 4);
+
+		bool bUpdated = false;
+		for (FRanFriendInfo& Existing : FriendList)
+		{
+			if ((!F.CharName.IsEmpty() && Existing.CharName == F.CharName) || (F.CharID > 0 && Existing.CharID == F.CharID))
+			{
+				Existing = F;
+				bUpdated = true;
+				break;
+			}
+		}
+		if (!bUpdated && !F.CharName.IsEmpty())
+		{
+			FriendList.Add(F);
+		}
+		OnFriendListUpdated.Broadcast(FriendList);
+	}
+	else if (MsgType == RAN_MSG_FRIENDSTATE && PacketSize >= 51)
+	{
+		// SNETPC_REQ_FRIENDSTATE (51B): [8..41]=szCHAR[34], [42..45]=nChaFlag, [46]=bONLINE, [47..50]=nCHANNEL
+		const FString CharName = DecodeRanBytes(PacketData + 8, 33);
+		int32 ChaFlag = 0, Channel = 0;
+		FMemory::Memcpy(&ChaFlag, PacketData + 42, 4);
+		const bool bOnline = (PacketData[46] != 0);
+		FMemory::Memcpy(&Channel, PacketData + 47, 4);
+
+		bool bFound = false;
+		for (FRanFriendInfo& Existing : FriendList)
+		{
+			if (Existing.CharName == CharName)
+			{
+				Existing.CharFlag = ChaFlag;
+				Existing.bOnline = bOnline;
+				Existing.Channel = Channel;
+				bFound = true;
+				break;
+			}
+		}
+		if (!bFound && !CharName.IsEmpty())
+		{
+			FRanFriendInfo F;
+			F.CharName = CharName;
+			F.CharFlag = ChaFlag;
+			F.bOnline = bOnline;
+			F.Channel = Channel;
+			FriendList.Add(F);
+		}
+		OnFriendListUpdated.Broadcast(FriendList);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_GET_CHARGEDITEM_FROMDB_FB && PacketSize >= 47)
+	{
+		// SNET_GET_CHARGEDITEM_FROMDB_FB (47B): [8..11]=emFB (0=END, 1=OK), [12..42]=szPurKey[31], [43..46]=nidITEM
+		int32 FbCode = 0;
+		uint16 MainID = 0xFFFF, SubID = 0xFFFF;
+		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
+		FMemory::Memcpy(&MainID, PacketData + 43, 2);
+		FMemory::Memcpy(&SubID, PacketData + 45, 2);
+		if (FbCode == 1 && MainID != 0xFFFF && SubID != 0xFFFF)
+		{
+			FRanChargedItemInfo CItem;
+			CItem.DwID = NextChargedRowID++;
+			CItem.PurKey = DecodeRanBytes(PacketData + 12, 30);
+			CItem.MainID = static_cast<int32>(MainID);
+			CItem.SubID = static_cast<int32>(SubID);
+			ChargedItems.Add(CItem);
+		}
+		else if (FbCode == 0)
+		{
+			OnChargedItemListUpdated.Broadcast(ChargedItems);
+		}
+	}
+	else if (MsgType == RAN_MSG_LOBBY_CHARGE_ITEM && PacketSize >= 43)
+	{
+		// SNETLOBBY_CHARGE_ITEM (43B): [8..38]=szPurKey[31], [39..42]=nidITEM
+		uint16 MainID = 0xFFFF, SubID = 0xFFFF;
+		FMemory::Memcpy(&MainID, PacketData + 39, 2);
+		FMemory::Memcpy(&SubID, PacketData + 41, 2);
+		if (MainID != 0xFFFF && SubID != 0xFFFF)
+		{
+			FRanChargedItemInfo CItem;
+			CItem.DwID = NextChargedRowID++;
+			CItem.PurKey = DecodeRanBytes(PacketData + 8, 30);
+			CItem.MainID = static_cast<int32>(MainID);
+			CItem.SubID = static_cast<int32>(SubID);
+			ChargedItems.Add(CItem);
+			OnChargedItemListUpdated.Broadcast(ChargedItems);
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_CHARGED_ITEM_GET_FB && PacketSize >= 16)
+	{
+		// SNET_CHARGED_ITEM_GET_FB (16B): [8..11]=emFB, [12..15]=nidITEM
+		int32 FbCode = 0;
+		uint16 MainID = 0xFFFF, SubID = 0xFFFF;
+		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
+		FMemory::Memcpy(&MainID, PacketData + 12, 2);
+		FMemory::Memcpy(&SubID, PacketData + 14, 2);
+		OnChargedItemGetFeedback.Broadcast(FbCode, static_cast<int32>(MainID), static_cast<int32>(SubID));
+	}
+	else if (MsgType == RAN_MSG_GCTRL_CHARGED_ITEM_DEL && PacketSize >= 12)
+	{
+		// SNET_CHARGED_ITEM_DEL (12B): [8..11]=DWORD dwID
+		uint32 DelID = 0;
+		FMemory::Memcpy(&DelID, PacketData + 8, 4);
+		const int32 Removed = ChargedItems.RemoveAll([DelID](const FRanChargedItemInfo& Item)
+		{
+			return static_cast<uint32>(Item.DwID) == DelID;
+		});
+		if (Removed > 0)
+		{
+			OnChargedItemListUpdated.Broadcast(ChargedItems);
+		}
 	}
 	else if (MsgType == RAN_MSG_GCTRL_PARTY_LURE_TAR && PacketSize >= 28)
 	{

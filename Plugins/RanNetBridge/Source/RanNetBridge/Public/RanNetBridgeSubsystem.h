@@ -150,6 +150,12 @@ struct RANNETBRIDGE_API FRanInvenItemInfo
 {
 	GENERATED_BODY()
 
+	FRanInvenItemInfo()
+	{
+		OptType.Init(0, 4);
+		OptValue.Init(0, 4);
+	}
+
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 PosX = 0;
 
@@ -164,6 +170,140 @@ struct RANNETBRIDGE_API FRanInvenItemInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 TurnNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseMainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseSubID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDAMAGE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDEFENSE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_FIRE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ICE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ELEC = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_POISON = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_SPIRIT = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptType;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptValue;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SetItemID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color1 = 32767;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color2 = 32767;
+
+	int32 GetMaxGrade() const { return FMath::Max(cDAMAGE, cDEFENSE); }
+	bool IsValid() const { return MainID >= 0 && SubID >= 0 && TurnNum > 0; }
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanPutOnItemInfo
+{
+	GENERATED_BODY()
+
+	FRanPutOnItemInfo()
+	{
+		OptType.Init(0, 4);
+		OptValue.Init(0, 4);
+	}
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SlotIndex = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TurnNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseMainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseSubID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDAMAGE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDEFENSE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_FIRE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ICE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ELEC = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_POISON = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_SPIRIT = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptType;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptValue;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SetItemID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color1 = 32767;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color2 = 32767;
+
+	int32 GetMaxGrade() const { return FMath::Max(cDAMAGE, cDEFENSE); }
+	bool IsValid() const { return MainID >= 0 && SubID >= 0; }
+	void Reset()
+	{
+		MainID = -1;
+		SubID = -1;
+		TurnNum = 1;
+		DisguiseMainID = -1;
+		DisguiseSubID = -1;
+		cDAMAGE = 0;
+		cDEFENSE = 0;
+		cRESIST_FIRE = 0;
+		cRESIST_ICE = 0;
+		cRESIST_ELEC = 0;
+		cRESIST_POISON = 0;
+		cRESIST_SPIRIT = 0;
+		OptType.Init(0, 4);
+		OptValue.Init(0, 4);
+		SetItemID = 0;
+		Color1 = 32767;
+		Color2 = 32767;
+	}
 };
 
 USTRUCT(BlueprintType)
@@ -373,6 +513,33 @@ struct RANNETBRIDGE_API FRanCharProfile
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int64 ExpMax = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Bright = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Living = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PKCount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ContributionPoint = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ActivityPoint = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -541,6 +708,42 @@ struct RANNETBRIDGE_API FRanMapRegistryEntry
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	FString BgmName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString MinimapTex;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float MapSizeX = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float MapStartX = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float MapSizeY = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float MapStartY = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float TexW = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float TexH = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float PosL = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float PosT = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float PosW = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float PosH = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bHasAxisInfo = false;
 };
 
 USTRUCT(BlueprintType)
@@ -618,6 +821,624 @@ enum class ERanActionBindState : uint8
 	Idle = 0,
 	AwaitingPutOnHold = 1,
 	AwaitingActionFBAndRelease = 2
+};
+
+UENUM(BlueprintType)
+enum class ERanHoldActionMode : uint8
+{
+	None = 0,
+	QuickbarBind = 1,
+	NpcSell = 2,
+	InvenGrind = 3
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanItemStatMeta
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ItemType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SuitType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Grade = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqClassFlags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqLevel = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqPow = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqDex = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqInt = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqStr = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqSpi = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ReqStm = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AttackLow = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AttackHigh = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Defense = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistFire = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistIce = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistElec = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistPoison = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistSpirit = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 BuyPrice = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 SellPrice = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TurnNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MaxPile = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Weight = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 FlagsMask = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SkillBookMainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SkillBookSubID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString BoxItems;
+
+	bool CanSell() const { return (FlagsMask & 0x01) != 0; }
+	bool CanTrade() const { return (FlagsMask & 0x02) != 0; }
+	bool CanDrop() const { return (FlagsMask & 0x04) != 0; }
+	bool IsCostume() const { return (FlagsMask & 0x08) != 0; }
+	bool IsGrindable() const { return (FlagsMask & 0x10) != 0; }
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanSkillMeta
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SkillClassIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 RoleType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Grade = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MaxLevel = 9;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ActionType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TargetType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TargetRange = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ApplyRange = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ImpactSide = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqLevel = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqSkillPoint = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqMainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqSubID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqSkillLevel = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqPow = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqDex = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqInt = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqStr = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqSpi = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LearnReqStm = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 UseSp = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 UseMp = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 UseHp = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float CooldownSec = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float DurationSec = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float BasicValLv0 = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float BasicValLvMax = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 IconMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 IconSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Desc;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanQuestMeta
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 QuestID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString QuestFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Title;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Desc;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LimitTime = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LimitParty = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bRepeat = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bGiveUp = true;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 StartMapMain = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 StartMapSub = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 StartNpcMain = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 StartNpcSub = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 StepCount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString StepTitles;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString StepObjectives;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 RewardExp = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 RewardMoney = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 RewardSkillPoints = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 RewardStats = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString RewardItems;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanNpcTalkAnswer
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AnswerIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 GlobID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ActionType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ActionNo = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ActionParam1 = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ActionParam2 = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString BusFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString NeedItems;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString ResultItems;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString QuestStartIDs;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 QuestStepID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString RandomPageIDs;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString AnswerText;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanNpcDialoguePage
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TalkFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 BasicFlagsMask = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DialogID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TalkText;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanNpcTalkAnswer> Answers;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanCrowSaleItemEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SaleFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TabIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TabName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PosX = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PosY = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TurnNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDmg = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDef = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cResF = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cResI = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cResE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cResP = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cResS = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 NpcSellValue = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 Price = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanNpcShopItemEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SaleFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ShopType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CategoryName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TurnNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 Price = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ShopOption = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanExchangeRecipeEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SaleFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TradeID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 Price = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString ReqItems;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanCrowSaleMeta
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CrowMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CrowSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TalkFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FString> CrowSaleFiles;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString NpcShopFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString ExchangeFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanCrowSaleItemEntry> CrowSaleItems;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanNpcShopItemEntry> NpcShopItems;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanExchangeRecipeEntry> ExchangeRecipes;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanCrowSpawnEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString WldStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CrowMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CrowSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CrowType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bIsBoss = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FVector RanPos = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RegenSec = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Label;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanQuestProgressInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 QuestID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 EditVer = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Flags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AttemptCount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bComplete = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bIsEndedList = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float LapsTime = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CurrentStep = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 StartTime = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 EndTime = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bTalk = true;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bQItem = true;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bMobKillAll = true;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 NumMobKill = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bReachZone = true;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bLevel = true;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanFriendInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharFlag = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CharName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString PhoneNumber;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bOnline = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Channel = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanChargedItemInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DwID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString PurKey;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
 };
 
 USTRUCT(BlueprintType)
@@ -710,6 +1531,19 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanInvenItemRemoved, int32, PosX
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanHoldItemChanged, bool, bHolding, int32, MainID, int32, SubID);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPutOnItemReleased, int32, SlotIndex);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanQuickbarNotice, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanPutOnItemInfoUpdated, int32, SlotIndex, const FRanPutOnItemInfo&, ItemInfo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FOnRanGrindingResult, bool, bSucceeded, bool, bReset, bool, bTerminate, int32, AntiDisappear, int32, GrindFB);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanNpcSellResult, bool, bSuccess, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanNpcShopPurchaseResult, bool, bSuccess, int32, FeedbackCode, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanNpcExchangeResult, bool, bSuccess, int32, FeedbackCode, const FString&, Message);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FOnRanLearnSkillFeedback, int32, SkillMainID, int32, SkillSubID, int32, ItemMainID, int32, ItemSubID, int32, CheckCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanQuestProgressUpdated, const FRanQuestProgressInfo&, QuestInfo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanQuestListUpdated);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanQuestCompleteFeedback, int32, QuestID, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanQuestActionFeedback, int32, MsgType, int32, QuestID, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanFriendListUpdated, const TArray<FRanFriendInfo>&, Friends);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanChargedItemListUpdated, const TArray<FRanChargedItemInfo>&, Items);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanChargedItemGetFeedback, int32, FeedbackCode, int32, ItemMainID, int32, ItemSubID);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -769,7 +1603,20 @@ public:
 
 	/** Send real Juver2010 Quest Start/Complete (3647 / 3675). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
-	bool SendQuestAction(int32 QuestID, bool bComplete);
+	bool SendQuestAction(int32 QuestID, bool bComplete, int32 NpcGlobID = 0, int32 TalkID = 0);
+
+	/** Step 7: Quest [T] protocol actions (3647 / 3662 / 3652 / 3675). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendQuestStart(int32 NpcGlobID, int32 TalkID, int32 QuestID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendQuestNpcTalk(int32 NpcGlobID, int32 TalkID, int32 QuestID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendQuestAbandon(int32 QuestID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendQuestComplete(int32 QuestID);
 
 	/** Send real Juver2010 Tyranny War Register (NET_MSG_GCTRL_TYRANNY_C2A_REGISTER_REQ = 4639). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -853,14 +1700,92 @@ public:
 	int32 GetHoldSubID() const { return HoldSubID; }
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetHoldTurnNum() const { return HoldTurnNum; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	ERanActionBindState GetActionBindState() const { return ActionBindState; }
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
-	bool IsActionBindBusy() const { return ActionBindState != ERanActionBindState::Idle || PendingSwap.bActive; }
+	ERanHoldActionMode GetHoldActionMode() const { return HoldActionMode; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsHoldActionBusy() const { return HoldActionMode != ERanHoldActionMode::None || ActionBindState != ERanActionBindState::Idle || PendingSwap.bActive; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsActionBindBusy() const { return IsHoldActionBusy(); }
 
 	bool FindCachedInventoryItemByID(int32 MainID, int32 SubID, FRanInvenItemInfo& OutItem) const;
 	bool FindCachedInventoryItemAtPos(int32 PosX, int32 PosY, FRanInvenItemInfo& OutItem) const;
 	int32 GetCachedInventoryCountByID(int32 MainID, int32 SubID) const;
+	TArray<FRanInvenItemInfo> GetCachedInventoryItems() const;
+
+	/** Step 7: Equipped PutOn items (0..19) decoded from full 80B SITEMCUSTOM (2485 / 3206 / 3204). */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanPutOnItemInfo> GetEquippedPutOnItems() const { return EquippedPutOnItems; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetEquippedPutOnItem(int32 SlotIndex, FRanPutOnItemInfo& OutItem) const;
+
+	/** Step 7: Unified SLOT_HOLD = 20 transactions for NPC Sell (3304->3352) & Grinding (3304->3502->3503). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendSellItemToNpcViaHold(int32 CrowGlobID, int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendSellItemToNpcWithIdViaHold(int32 NpcMainID, int32 NpcSubID, int32 CrowGlobID, int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendGrindItemViaHold(int32 StonePosX, int32 StonePosY, int32 TargetPosX, int32 TargetPosY);
+
+	/** Step 7: Special NPC Shop (4607), Item Exchange (4673), Inventory Split (3314), Skillbook Learn (3402). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendNpcShopPurchaseMoney(int32 CrowMainID, int32 CrowSubID, int32 ItemMainID, int32 ItemSubID, int32 ShopType = 0);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendNpcItemExchangeTrade(int32 CrowMainID, int32 CrowSubID, int32 TradeID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendInvenSplit(int32 PosX, int32 PosY, int32 SplitCount);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendLearnSkill(int32 PosX, int32 PosY);
+
+	/** Step 7: Quest [T] state queries. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanQuestProgressInfo> GetActiveQuests() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanQuestProgressInfo> GetCompletedQuests() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool FindActiveQuest(int32 QuestID, FRanQuestProgressInfo& OutQuest) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLastCharJoinNumQuestProc() const { return LastCharJoinNumQuestProc; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLastCharJoinNumQuestEnd() const { return LastCharJoinNumQuestEnd; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLastCharJoinNumChargeItem() const { return LastCharJoinNumChargeItem; }
+
+	/** Step 7: Friends (3051/3058/3059) & Item Bank (3580..3584, 2448). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendReqFriendList();
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanFriendInfo> GetFriendList() const { return FriendList; }
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendGetChargedItemFromDB();
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendGetChargedItemFromDBWithInfo(int32 CharID, const FString& UserID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendChargedItemGet(int32 DwID, const FString& PurKey);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanChargedItemInfo> GetChargedItemList() const { return ChargedItems; }
 
 	/** Send gate warp request (NET_MSG_GCTRL_REQ_GATEOUT_REQ) to FieldServer. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -1027,6 +1952,60 @@ public:
 	TArray<FRanMapLightFixtureEntry> GetMapLightFixtures(const FString& WldStem) const;
 
 	TArray<FRanGateRegistryEntry> GetMapGates(int32 MapMain, int32 MapSub) const;
+
+	/** Step 7: Extended TSV lookup APIs (ItemStats, SkillMeta, QuestRegistry, NpcTalkRegistry, CrowSaleRegistry, CrowSpawnRegistry, MapAxisInfo). */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetItemStatMeta(int32 MainID, int32 SubID, FRanItemStatMeta& OutMeta) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetSkillMeta(int32 MainID, int32 SubID, FRanSkillMeta& OutMeta) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanSkillMeta> GetSkillsForClassIndexRange(int32 MinClassIdx, int32 MaxClassIdx) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetQuestMeta(int32 QuestID, FRanQuestMeta& OutMeta) const;
+
+	const TMap<int32, FRanQuestMeta>& GetQuestMetaMap() const { return QuestMetaMap; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetNpcDialoguePage(const FString& TalkFile, int32 DialogID, FRanNpcDialoguePage& OutPage) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetCrowSaleData(int32 CrowMain, int32 CrowSub, FRanCrowSaleMeta& OutData) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanCrowSaleItemEntry> GetCrowSaleItems(int32 CrowMain, int32 CrowSub) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanNpcShopItemEntry> GetCrowNpcShopItems(int32 CrowMain, int32 CrowSub) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanExchangeRecipeEntry> GetCrowExchangeRecipes(int32 CrowMain, int32 CrowSub) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanCrowSpawnEntry> GetMapSpawnsForStem(const FString& WldStem) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetMapAxisInfo(int32 MainID, int32 SubID, FRanMapRegistryEntry& OutEntry) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetItemStatsCount() const { return ItemStatsMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSkillMetaCount() const { return SkillMetaMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetQuestMetaCount() const { return QuestMetaMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetNpcTalkFileCount() const { return NpcDialogueMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetCrowSaleMetaCount() const { return CrowSaleMetaMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetCrowSpawnCount() const { return TotalCrowSpawnCount; }
 
 	/** Resolve real RAN Online NPC/Monster name from CrowNames.tsv. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
@@ -1286,6 +2265,45 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanQuickbarNotice OnQuickbarNotice;
 
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPutOnItemInfoUpdated OnPutOnItemInfoUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanGrindingResult OnGrindingResult;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanNpcSellResult OnNpcSellResult;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanNpcShopPurchaseResult OnNpcShopPurchaseResult;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanNpcExchangeResult OnNpcExchangeResult;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanLearnSkillFeedback OnLearnSkillFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanQuestProgressUpdated OnQuestProgressUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanQuestListUpdated OnQuestListUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanQuestCompleteFeedback OnQuestCompleteFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanQuestActionFeedback OnQuestActionFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanFriendListUpdated OnFriendListUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanChargedItemListUpdated OnChargedItemListUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanChargedItemGetFeedback OnChargedItemGetFeedback;
+
 private:
 	struct FPendingActionSwap
 	{
@@ -1313,6 +2331,10 @@ private:
 
 	void ResetQuickbarState(bool bBroadcast = true);
 	void TryCompleteActionBind();
+	void CheckHoldActionTimeout();
+	bool SendHoldToInvenInternal(int32 PosX, int32 PosY);
+	bool RecoverHoldItemToInven(int32 PreferredPosX, int32 PreferredPosY);
+	bool FindFirstFreeInventorySlot(int32& OutPosX, int32& OutPosY) const;
 	void UpsertCachedInventoryItem(const FRanInvenItemInfo& Item);
 	void RemoveCachedInventoryItem(int32 PosX, int32 PosY);
 	FSocket* CreateAndConnectTcp(const FString& Ip, int32 Port, const TCHAR* SocketName);
@@ -1376,6 +2398,7 @@ private:
 	bool bHasHoldItem = false;
 	int32 HoldMainID = -1;
 	int32 HoldSubID = -1;
+	int32 HoldTurnNum = 0;
 	ERanActionBindState ActionBindState = ERanActionBindState::Idle;
 	int32 PendingActionBindSlot = -1;
 	bool bGotActionFB = false;
@@ -1384,6 +2407,42 @@ private:
 	double ActionBindArmTimeSec = 0.0;
 	FPendingActionSwap PendingSwap;
 	TMap<uint32, FRanInvenItemInfo> CachedInventory;
+
+	// Step 7: Unified SLOT_HOLD mutex, PutOn items, Crow cache, Quest/Friend/ItemBank state & Step 7 TSV tables
+	ERanHoldActionMode HoldActionMode = ERanHoldActionMode::None;
+	int32 HoldPendingStep = 0; // 0=Idle, 1=AwaitingPutOnHold, 2=AwaitingActionResult
+	int32 PendingHoldOrigPosX = -1;
+	int32 PendingHoldOrigPosY = -1;
+	int32 PendingSellNpcMainID = -1;
+	int32 PendingSellNpcSubID = -1;
+	int32 PendingSellNpcGlobID = 0;
+	int32 PendingGrindTargetPosX = -1;
+	int32 PendingGrindTargetPosY = -1;
+	double HoldArmTimeSec = 0.0;
+
+	TArray<FRanPutOnItemInfo> EquippedPutOnItems;
+	TMap<int32, FRanCrowInfo> CachedCrows;
+	int32 LocalCharID = 0;
+	FString LocalUserID;
+	int32 LastCharJoinNumQuestProc = 0;
+	int32 LastCharJoinNumQuestEnd = 0;
+	int32 LastCharJoinNumChargeItem = 0;
+	TMap<int32, FRanQuestProgressInfo> ActiveQuests;
+	TMap<int32, FRanQuestProgressInfo> CompletedQuests;
+	TArray<FRanFriendInfo> FriendList;
+	TArray<FRanChargedItemInfo> ChargedItems;
+	int32 NextChargedRowID = 1;
+
+	TMap<uint32, FRanItemStatMeta> ItemStatsMap;
+	TMap<uint32, FRanSkillMeta> SkillMetaMap;
+	TMap<int32, FRanQuestMeta> QuestMetaMap;
+	TMap<FString, TMap<int32, FRanNpcDialoguePage>> NpcDialogueMap;
+	TMap<uint32, FRanCrowSaleMeta> CrowSaleMetaMap;
+	TMap<FString, TArray<FRanCrowSaleItemEntry>> CrowSaleItemsByFile;
+	TMap<FString, TArray<FRanNpcShopItemEntry>> NpcShopItemsByFile;
+	TMap<FString, TArray<FRanExchangeRecipeEntry>> ExchangeRecipesByFile;
+	TMap<FString, TArray<FRanCrowSpawnEntry>> CrowSpawnMap;
+	int32 TotalCrowSpawnCount = 0;
 
 	struct FRanIconAtlasRef
 	{
@@ -1581,4 +2640,41 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_INFO_2CLT = RAN_NET_MSG_GCTRL + 732;     // 3733
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_2CLT = RAN_NET_MSG_GCTRL + 734;   // 3735
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_NOTICE_REQ = RAN_NET_MSG_GCTRL + 821;    // 3822
+
+	// Step 7 Protocol Opcodes (verified against Juver2010 s_NetMsgDefine.h)
+	static constexpr int32 RAN_MSG_LOBBY_QUEST_END = RAN_NET_MSG_LOBBY + 395;          // 2446
+	static constexpr int32 RAN_MSG_LOBBY_QUEST_PROG = RAN_NET_MSG_LOBBY + 396;         // 2447
+	static constexpr int32 RAN_MSG_LOBBY_CHARGE_ITEM = RAN_NET_MSG_LOBBY + 397;        // 2448
+	static constexpr int32 RAN_MSG_REQ_FRIENDLIST = RAN_NET_MSG_GCTRL + 50;            // 3051
+	static constexpr int32 RAN_MSG_FRIENDINFO = RAN_NET_MSG_GCTRL + 57;                // 3058
+	static constexpr int32 RAN_MSG_FRIENDSTATE = RAN_NET_MSG_GCTRL + 58;               // 3059
+	static constexpr int32 RAN_MSG_GCTRL_PUTON_DRUG_UPDATE = RAN_NET_MSG_GCTRL + 208;  // 3209
+	static constexpr int32 RAN_MSG_GCTRL_REQ_INVEN_SPLIT = RAN_NET_MSG_GCTRL + 313;    // 3314
+	static constexpr int32 RAN_MSG_GCTRL_REQ_LEARNSKILL = RAN_NET_MSG_GCTRL + 401;     // 3402
+	static constexpr int32 RAN_MSG_GCTRL_REQ_LEARNSKILL_FB = RAN_NET_MSG_GCTRL + 402;  // 3403
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_GRINDING_FB = RAN_NET_MSG_GCTRL + 502;  // 3503
+	static constexpr int32 RAN_MSG_GCTRL_GET_CHARGEDITEM_FROMDB = RAN_NET_MSG_GCTRL + 579;    // 3580
+	static constexpr int32 RAN_MSG_GCTRL_GET_CHARGEDITEM_FROMDB_FB = RAN_NET_MSG_GCTRL + 580; // 3581
+	static constexpr int32 RAN_MSG_GCTRL_CHARGED_ITEM_GET = RAN_NET_MSG_GCTRL + 581;          // 3582
+	static constexpr int32 RAN_MSG_GCTRL_CHARGED_ITEM_GET_FB = RAN_NET_MSG_GCTRL + 582;       // 3583
+	static constexpr int32 RAN_MSG_GCTRL_CHARGED_ITEM_DEL = RAN_NET_MSG_GCTRL + 583;          // 3584
+	static constexpr int32 RAN_MSG_GCTRL_REQ_QUEST_START_FB = RAN_NET_MSG_GCTRL + 647;        // 3648
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_GIVEUP = RAN_NET_MSG_GCTRL + 651;         // 3652
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_DEL = RAN_NET_MSG_GCTRL + 652;            // 3653
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_END_DEL = RAN_NET_MSG_GCTRL + 653;             // 3654
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_END_STREAM = RAN_NET_MSG_GCTRL + 654;          // 3655
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_STREAM = RAN_NET_MSG_GCTRL + 655;         // 3656
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_STEP_STREAM = RAN_NET_MSG_GCTRL + 656;    // 3657
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_NPCTALK = RAN_NET_MSG_GCTRL + 661;        // 3662
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_NPCTALK_FB = RAN_NET_MSG_GCTRL + 662;     // 3663
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_MOBKILL = RAN_NET_MSG_GCTRL + 663;        // 3664
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PARTY_PROG_MOBKILL = RAN_NET_MSG_GCTRL + 664;  // 3665
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_QITEM = RAN_NET_MSG_GCTRL + 665;          // 3666
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PARTY_PROG_QITEM = RAN_NET_MSG_GCTRL + 666;    // 3667
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_PROG_REACHZONE = RAN_NET_MSG_GCTRL + 667;      // 3668
+	static constexpr int32 RAN_MSG_GCTRL_QUEST_COMPLETE_FB = RAN_NET_MSG_GCTRL + 673;         // 3674
+	static constexpr int32 RAN_MSG_GCTRL_NPCSHOP_PURCHASE_MONEY = RAN_NET_MSG_GCTRL + 1606;   // 4607
+	static constexpr int32 RAN_MSG_GCTRL_NPCSHOP_PURCHASE_MONEY_FB = RAN_NET_MSG_GCTRL + 1607;// 4608
+	static constexpr int32 RAN_MSG_GCTRL_NPC_ITEM_EXCHANGE_TRADE = RAN_NET_MSG_GCTRL + 1672;  // 4673
+	static constexpr int32 RAN_MSG_GCTRL_NPC_ITEM_EXCHANGE_TRADE_FB = RAN_NET_MSG_GCTRL + 1673;// 4674
 };

@@ -26,6 +26,7 @@ class FRanNpcAnimHelper;
 class FRanMapVisualsHelper;
 class FRanVfxAudioManager;
 class FRanQuickbarSync;
+class FRanParityWindows;
 class SRanQuickSlotCell;
 class UNiagaraSystem;
 class USoundWave;
@@ -48,6 +49,7 @@ class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 	friend class FRanMapVisualsHelper;
 	friend class FRanVfxAudioManager;
 	friend class FRanQuickbarSync;
+	friend class FRanParityWindows;
 
 public:
 	ARanPlayerController();
@@ -519,6 +521,48 @@ private:
 	UFUNCTION()
 	void HandleQuickbarNotice(const FString& Message);
 
+	UFUNCTION()
+	void HandlePutOnItemInfoUpdated(int32 SlotIndex, const FRanPutOnItemInfo& ItemInfo);
+
+	UFUNCTION()
+	void HandlePutOnItemReleased(int32 SlotIndex);
+
+	UFUNCTION()
+	void HandleGrindingResult(bool bSucceeded, bool bReset, bool bTerminate, int32 AntiDisappear, int32 GrindFB);
+
+	UFUNCTION()
+	void HandleNpcSellResult(bool bSuccess, const FString& Message);
+
+	UFUNCTION()
+	void HandleNpcShopPurchaseResult(bool bSuccess, int32 FeedbackCode, const FString& Message);
+
+	UFUNCTION()
+	void HandleNpcExchangeResult(bool bSuccess, int32 FeedbackCode, const FString& Message);
+
+	UFUNCTION()
+	void HandleLearnSkillFeedback(int32 SkillMainID, int32 SkillSubID, int32 ItemMainID, int32 ItemSubID, int32 CheckCode);
+
+	UFUNCTION()
+	void HandleQuestProgressUpdated(const FRanQuestProgressInfo& QuestInfo);
+
+	UFUNCTION()
+	void HandleQuestListUpdated();
+
+	UFUNCTION()
+	void HandleQuestCompleteFeedback(int32 QuestID, int32 FeedbackCode);
+
+	UFUNCTION()
+	void HandleQuestActionFeedback(int32 MsgType, int32 QuestID, int32 FeedbackCode);
+
+	UFUNCTION()
+	void HandleFriendListUpdated(const TArray<FRanFriendInfo>& Friends);
+
+	UFUNCTION()
+	void HandleChargedItemListUpdated(const TArray<FRanChargedItemInfo>& Items);
+
+	UFUNCTION()
+	void HandleChargedItemGetFeedback(int32 FeedbackCode, int32 ItemMainID, int32 ItemSubID);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -578,6 +622,10 @@ private:
 	bool bQuestWindowOpen = false;
 	bool bUpgradeWindowOpen = false;
 	bool bItemMallOpen = false;
+	bool bNpcShopOpen = false;
+	bool bNpcExchangeOpen = false;
+	bool bItemBankOpen = false;
+	bool bGameMenuOpen = false;
 	bool bAutoBotEnabled = false;
 	float AutoBotSkillTimer = 0.0f;
 	float TyrannyTimerSeconds = 1800.0f;
@@ -875,6 +923,7 @@ private:
 	TArray<FWarpGatePortal> SpawnedWarpGates;
 	TSharedPtr<FRanRemotePlayerManager> RemotePlayerManager;
 	TSharedPtr<FRanNpcAnimHelper> NpcAnimHelper;
+	TSharedPtr<FRanParityWindows> ParityWindows;
 };
 
 UCLASS()

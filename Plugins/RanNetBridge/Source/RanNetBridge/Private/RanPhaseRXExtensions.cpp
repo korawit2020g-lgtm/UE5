@@ -3,6 +3,7 @@
 #include "RanMapVisualsHelper.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanNpcAnimHelper.h"
+#include "RanParityWindows.h"
 #include "RanPlayerCharacter.h"
 #include "RanRemotePlayerManager.h"
 #include "RanVfxAudioManager.h"
@@ -95,113 +96,14 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 		]
 	];
 
-	// 2. Phase R: NPC Dialog Window
-	SAssignNew(NpcDialogBox, SBox)
-	.WidthOverride(300.0f)
-	[
-		MakeCard(TEXT("สนทนากับ NPC"),
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 8)
-			[
-				SAssignNew(NpcDialogTitleText, STextBlock)
-				.Font(BodyFont)
-				.Text(FText::FromString(TEXT("สวัสดีนักเรียน! ต้องการรับบริการด้านใด?")))
-				.ColorAndOpacity(FSlateColor(RxSRGB(232, 236, 244)))
-				.AutoWrapText(true)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("1. เปิดร้านค้า NPC (ซื้อ/ขายไอเท็ม)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcDialogAction, 1)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("2. รับ/ส่งเควสต์ประจำสถาบัน [T]"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcDialogAction, 2)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("3. เปิดคลังเก็บของ (Locker/Item Bank) [L]"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcDialogAction, 3)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("4. รถบัสวาร์ปไปตลาดปลอดภาษี (Market)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcDialogAction, 4)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("5. ตีบวกอาวุธ / ผสมไอเท็ม [U]"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcDialogAction, 5)) ],
-			FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcDialogAction, 0))
-	];
-
-	// 3. Phase R: Quest Tracker Window [T]
-	SAssignNew(QuestPanelBox, SBox)
-	.WidthOverride(320.0f)
-	[
-		MakeCard(TEXT("ภารกิจ / เควสต์ [T]"),
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 8)
-			[
-				SAssignNew(QuestBodyText, STextBlock)
-				.Font(BodyFont)
-				.Text(FText::FromString(TEXT("[กำลังทำ] เควสต์ฝึกหัดสถาบัน Sacred Gate\n• กำจัดอันธพาลในลานโรงเรียน: 3 / 10\n• รางวัล: +5,000 EXP | +10,000 Gold\n\n[เควสต์รอง] ส่งของที่ตลาดปลอดภาษี (Market Place)")))
-				.ColorAndOpacity(FSlateColor(RxSRGB(230, 236, 245)))
-				.AutoWrapText(true)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("รับรางวัลเควสต์ / อัปเดตภารกิจ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnQuestActionClicked, 1)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("วาร์ปไปจุดทำเควสต์"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnQuestActionClicked, 2)) ],
-			FOnClicked::CreateUObject(this, &ARanPlayerController::OnQuestActionClicked, 0))
-	];
-
-	// 4. Phase U: Grinding / Weapon Upgrade & Compound Window [U]
-	SAssignNew(UpgradePanelBox, SBox)
-	.WidthOverride(320.0f)
-	[
-		MakeCard(TEXT("ตีบวกอาวุธ & ผสมไอเท็ม [U]"),
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 8)
-			[
-				SAssignNew(UpgradeStatusText, STextBlock)
-				.Font(BodyFont)
-				.Text(FText::FromString(TEXT("อาวุธปัจจุบัน: ระดับ +0\nออร่าตีบวก: +7 ฟ้า | +9 ทอง | +11 ม่วงแดง | +15 โซลาร์\nอัตราสำเร็จ: 100% (โหมดทดสอบ UE5)")))
-				.ColorAndOpacity(FSlateColor(RxSRGB(255, 232, 160)))
-				.AutoWrapText(true)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 3)[ MakeRxBtn(TEXT("ตีบวกอาวุธ +1 ระดับ (Grind)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnUpgradeAttemptClicked)) ],
-			FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcDialogAction, 10))
-	];
-
-	// 5. Phase S/U/X: Item Mall, Vehicles, Wings, Pet & Market Search Window [B]
-	SAssignNew(ItemMallPanelBox, SBox)
-	.WidthOverride(350.0f)
-	[
-		MakeCard(TEXT("Item Mall • พาหนะ • สัตว์เลี้ยง • ค้นหาตลาด [B]"),
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 6)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
-				[
-					SAssignNew(MarketSearchBox, SEditableTextBox)
-					.Font(BodyFont)
-					.HintText(FText::FromString(TEXT("ค้นหาไอเท็มในตลาดปลอดภาษี...")))
-				]
-				+ SHorizontalBox::Slot().AutoWidth()
-				[
-					MakeRxBtn(TEXT("ค้นหา"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnMarketSearchClicked))
-				]
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)
-			[
-				SAssignNew(MarketSearchResultText, STextBlock)
-				.Font(TinyFont)
-				.Text(FText::FromString(TEXT("เลือกสวมใส่พาหนะ ปีก สัตว์เลี้ยง หรือกด [V] เพื่อขี่รถทันที")))
-				.ColorAndOpacity(FSlateColor(RxSRGB(180, 225, 255)))
-				.AutoWrapText(true)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("ขี่มอเตอร์ไซค์ Astral Bike 3D [V] (ความเร็ว +80%)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnItemMallSelectClicked, 1)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("ขี่บอร์ด Hoverboard 3D (ความเร็ว +80%)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnItemMallSelectClicked, 2)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("สวม/ถอด ปีกฟีนิกซ์ 3D (Phoenix Wings)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnItemMallSelectClicked, 3)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("เรียก/เก็บ สัตว์เลี้ยง 3D (เก็บของอัตโนมัติ)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnItemMallSelectClicked, 4)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeRxBtn(TEXT("รับของขวัญจาก Item Bank (ส่งลิงก์ลงแชท)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnItemMallSelectClicked, 5)) ]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 2)
-			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ลองสวมชุดเกราะ & คอสตูม 3D แยกชิ้น (SetLeaderPoseComponent):")))
-				.ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 130)))
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 2, 0)[ MakeRxBtn(TEXT("ชุด Dandy"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTryArmorPresetClicked, 3)) ]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(2, 0, 2, 0)[ MakeRxBtn(TEXT("ชุดนักเรียน"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTryArmorPresetClicked, 1)) ]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(2, 0, 2, 0)[ MakeRxBtn(TEXT("ชุด 10Y"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTryArmorPresetClicked, 2)) ]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(2, 0, 0, 0)[ MakeRxBtn(TEXT("ถอด"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTryArmorPresetClicked, 0)) ]
-			],
-			FOnClicked::CreateUObject(this, &ARanPlayerController::OnItemMallSelectClicked, 0))
-	];
+	// 2..5 Replaced by Step 7 XML-Faithful Parity Windows (FRanParityWindows::BuildWindows):
+	// DIALOGUE_WINDOW, MARKET_WINDOW, NPCSHOP_WINDOW, NPC_ITEM_EXCHANGE_WINDOW,
+	// QUEST_WINDOW [T], LARGEMAP_WINDOW [M], ITEMBANK_WINDOW [B], GrindWindowBox [U], GAME_MENU [Esc/O].
+	if (!ParityWindows.IsValid())
+	{
+		ParityWindows = MakeShared<FRanParityWindows>();
+	}
+	ParityWindows->BuildWindows(this, RootOverlayWidget);
 
 	// 6. Step 3: Upgraded Private Market Window (ตั้งร้านตลาดปลอดภาษี & เดินดูร้านผู้เล่นอื่น)
 	SAssignNew(PMarketWindowBox, SBox)
@@ -453,10 +355,6 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.0f, 4.0f, 0.0f, 0.0f)[ TyrannyHudBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(62.0f, 132.0f, 0.0f, 0.0f)[ PartyOverlayHudBox.ToSharedRef() ];
-	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ NpcDialogBox.ToSharedRef() ];
-	RootOverlayRef->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(18.0f, 0.0f, 0.0f, 0.0f)[ QuestPanelBox.ToSharedRef() ];
-	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.0f, 0.0f, 180.0f, 0.0f)[ UpgradePanelBox.ToSharedRef() ];
-	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(180.0f, 0.0f, 0.0f, 0.0f)[ ItemMallPanelBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(64.0f, 0.0f, 0.0f, 0.0f)[ PMarketWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ TradeFullWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0.0f, 0.0f, 64.0f, 0.0f)[ LockerFullWindowBox.ToSharedRef() ];
@@ -467,14 +365,11 @@ void ARanPlayerController::RefreshPhaseRXVisibility()
 {
 	if (TyrannyHudBox.IsValid()) TyrannyHudBox->SetVisibility(UIPhase == 2 ? EVisibility::Visible : EVisibility::Collapsed);
 	if (PartyOverlayHudBox.IsValid()) PartyOverlayHudBox->SetVisibility((UIPhase == 2 && PartyMembers.Num() > 0) ? EVisibility::Visible : EVisibility::Collapsed);
-	if (NpcDialogBox.IsValid()) NpcDialogBox->SetVisibility((UIPhase == 2 && bNpcDialogOpen) ? EVisibility::Visible : EVisibility::Collapsed);
-	if (QuestPanelBox.IsValid()) QuestPanelBox->SetVisibility((UIPhase == 2 && bQuestWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
-	if (UpgradePanelBox.IsValid()) UpgradePanelBox->SetVisibility((UIPhase == 2 && bUpgradeWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
-	if (ItemMallPanelBox.IsValid()) ItemMallPanelBox->SetVisibility((UIPhase == 2 && bItemMallOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (PMarketWindowBox.IsValid()) PMarketWindowBox->SetVisibility((UIPhase == 2 && bPMarketWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (TradeFullWindowBox.IsValid()) TradeFullWindowBox->SetVisibility((UIPhase == 2 && bTradeWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (LockerFullWindowBox.IsValid()) LockerFullWindowBox->SetVisibility((UIPhase == 2 && bStorageOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (ClubFullWindowBox.IsValid()) ClubFullWindowBox->SetVisibility((UIPhase == 2 && bClubFullWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ParityWindows.IsValid()) ParityWindows->RefreshVisibility(this);
 }
 
 void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
@@ -524,7 +419,12 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		}
 	}
 
-	// Optional verification switches (-RanTestArmor / -RanTestPanels)
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->Tick(this, DeltaTime);
+	}
+
+	// Optional verification switches (-RanTestArmor / -RanTestFace / -RanTestHair / -RanTestWeapon / -RanTestGrade / -RanTestCloseUp)
 	static bool bTestHooksRan = false;
 	static float TestHookDelay = 0.0f;
 	if (!bTestHooksRan)
@@ -574,13 +474,6 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 				{
 					RC->SetCloseUpInspectCamera();
 				}
-			}
-			if (FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")))
-			{
-				bPMarketWindowOpen = true;
-				bStorageOpen = true;
-				RefreshPhase3EconomyUI();
-				RefreshUIState();
 			}
 		}
 	}
@@ -926,56 +819,43 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		FFileHelper::SaveStringArrayToFile({ VfxLine, AudioLine }, *(FPaths::ProjectSavedDir() / TEXT("Logs/RanStep5Audit.txt")));
 	}
 
-	// Hotkeys for Phases R/S/U/X
-	const bool bTyping = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
-	if (!bTyping)
-	{
-		if (WasInputKeyJustPressed(EKeys::L)) ToggleStorageWindow();
-		if (WasInputKeyJustPressed(EKeys::V))
-		{
-			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
-			{
-				RanChar->ToggleVehicle(-1);
-				if (UGameInstance* GI = GetGameInstance())
-				{
-					if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
-					{
-						Net->SendActiveVehicle(RanChar->IsVehicleMounted());
-					}
-				}
-				PlayRanSfx(TEXT("SFX_Ran_Warp"), 0.55f);
-				AppendChatLine(RanChar->IsVehicleMounted() ? TEXT("[Vehicle] เรียกพาหนะ 3D สำเร็จ (ส่ง ACTIVE_VEHICLE 4421)") : TEXT("[Vehicle] ลงจากพาหนะแล้ว"), 6);
-			}
-		}
-		if (WasInputKeyJustPressed(EKeys::T)) ToggleQuestWindow();
-		if (WasInputKeyJustPressed(EKeys::U)) ToggleUpgradeWindow();
-		if (WasInputKeyJustPressed(EKeys::B)) ToggleItemMallWindow();
-	}
+	// Step 7: Duplicate L, V, T, U, B hotkeys removed (handled cleanly once in RanGameMode.cpp PlayerTick)
 }
 
 void ARanPlayerController::OpenNpcDialog(const FString& NpcName, int32 NpcGlobID)
 {
 	ActiveNpcDialogName = NpcName;
-	bNpcDialogOpen = true;
-	if (NpcDialogTitleText.IsValid())
+	const int32 TargetNpcID = (NpcGlobID > 0) ? NpcGlobID : (SelectedTargetCrowType == 1 ? SelectedTargetID : 0);
+	int32 NpcMainID = -1;
+	int32 NpcSubID = -1;
+	if (const FSyncedEntity* CrowEnt = SpawnedCrows.Find(TargetNpcID))
 	{
-		NpcDialogTitleText->SetText(FText::FromString(FString::Printf(TEXT("[%s]\nสวัสดีนักเรียน! ต้องการรับบริการด้านใด?"), *NpcName)));
+		NpcMainID = CrowEnt->NativeMainID;
+		NpcSubID = CrowEnt->NativeSubID;
 	}
-	if (NpcAnimHelper.IsValid())
+	if (ParityWindows.IsValid())
 	{
-		const int32 TargetNpcID = (NpcGlobID > 0) ? NpcGlobID : (SelectedTargetCrowType == 1 ? SelectedTargetID : 0);
-		if (TargetNpcID > 0)
-		{
-			NpcAnimHelper->PlayNpcTalkAnimation(this, TargetNpcID);
-		}
+		ParityWindows->OpenDialogueForNpc(this, NpcName, TargetNpcID, NpcMainID, NpcSubID);
+	}
+	else
+	{
+		bNpcDialogOpen = true;
+		RefreshUIState();
+	}
+	if (NpcAnimHelper.IsValid() && TargetNpcID > 0)
+	{
+		NpcAnimHelper->PlayNpcTalkAnimation(this, TargetNpcID);
 	}
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.60f);
-	RefreshUIState();
 }
 
 void ARanPlayerController::ToggleQuestWindow()
 {
 	bQuestWindowOpen = !bQuestWindowOpen;
+	if (bQuestWindowOpen && ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshQuestWindow(this);
+	}
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
 	RefreshUIState();
 }
@@ -983,6 +863,10 @@ void ARanPlayerController::ToggleQuestWindow()
 void ARanPlayerController::ToggleUpgradeWindow()
 {
 	bUpgradeWindowOpen = !bUpgradeWindowOpen;
+	if (bUpgradeWindowOpen && ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshUpgradeWindow(this);
+	}
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
 	RefreshUIState();
 }
@@ -990,6 +874,18 @@ void ARanPlayerController::ToggleUpgradeWindow()
 void ARanPlayerController::ToggleItemMallWindow()
 {
 	bItemMallOpen = !bItemMallOpen;
+	bItemBankOpen = bItemMallOpen;
+	if (bItemMallOpen)
+	{
+		if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+		{
+			Net->SendGetChargedItemFromDB();
+		}
+		if (ParityWindows.IsValid())
+		{
+			ParityWindows->RefreshItemBankWindow(this);
+		}
+	}
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
 	RefreshUIState();
 }
@@ -1911,4 +1807,143 @@ FReply ARanPlayerController::OnClubSaveNoticeClicked()
 	AppendChatLine(FString::Printf(TEXT("[Club] อัปเดตประกาศคลับ: %s"), *Notice), 3);
 	RefreshPhase3EconomyUI();
 	return FReply::Handled();
+}
+
+// ============================================================================
+// Step 7 Delegate Handlers -> FRanParityWindows
+// ============================================================================
+
+void ARanPlayerController::HandlePutOnItemInfoUpdated(int32 SlotIndex, const FRanPutOnItemInfo& ItemInfo)
+{
+	if (ItemInfo.IsValid())
+	{
+		HandlePutOnItemReceived(SlotIndex, ItemInfo.MainID, ItemInfo.SubID);
+	}
+	else
+	{
+		LocalEquippedItems.Remove(SlotIndex);
+	}
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshCharacterWindow(this);
+	}
+}
+
+void ARanPlayerController::HandlePutOnItemReleased(int32 SlotIndex)
+{
+	if (SlotIndex >= 0 && SlotIndex < 20)
+	{
+		LocalEquippedItems.Remove(SlotIndex);
+		if (ParityWindows.IsValid())
+		{
+			ParityWindows->RefreshCharacterWindow(this);
+		}
+	}
+}
+
+void ARanPlayerController::HandleGrindingResult(bool bSucceeded, bool bReset, bool bTerminate, int32 AntiDisappear, int32 GrindFB)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnGrindingResult(this, bSucceeded, bReset, bTerminate, AntiDisappear, GrindFB);
+	}
+	RefreshInventoryUI();
+}
+
+void ARanPlayerController::HandleNpcSellResult(bool bSuccess, const FString& Message)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnNpcSellResult(this, bSuccess, Message);
+	}
+	AppendChatLine(FString::Printf(TEXT("[Sell] %s"), *Message), 6);
+}
+
+void ARanPlayerController::HandleNpcShopPurchaseResult(bool bSuccess, int32 FeedbackCode, const FString& Message)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnNpcShopPurchaseResult(this, bSuccess, FeedbackCode, Message);
+	}
+	AppendChatLine(FString::Printf(TEXT("[NpcShop] %s (Code=%d)"), *Message, FeedbackCode), 6);
+}
+
+void ARanPlayerController::HandleNpcExchangeResult(bool bSuccess, int32 FeedbackCode, const FString& Message)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnNpcExchangeResult(this, bSuccess, FeedbackCode, Message);
+	}
+	AppendChatLine(FString::Printf(TEXT("[Exchange] %s (Code=%d)"), *Message, FeedbackCode), 6);
+}
+
+void ARanPlayerController::HandleLearnSkillFeedback(int32 SkillMainID, int32 SkillSubID, int32 ItemMainID, int32 ItemSubID, int32 CheckCode)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnLearnSkillFeedback(this, SkillMainID, SkillSubID, ItemMainID, ItemSubID, CheckCode);
+	}
+}
+
+void ARanPlayerController::HandleQuestProgressUpdated(const FRanQuestProgressInfo& QuestInfo)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshQuestWindow(this);
+	}
+}
+
+void ARanPlayerController::HandleQuestListUpdated()
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshQuestWindow(this);
+	}
+}
+
+void ARanPlayerController::HandleQuestCompleteFeedback(int32 QuestID, int32 FeedbackCode)
+{
+	ShowSoftBanner(FeedbackCode == 1 ? 0 : 1, TEXT("ส่งภารกิจ (Quest Complete)"),
+		FString::Printf(TEXT("Quest #%d Code=%d"), QuestID, FeedbackCode), 2.8f);
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshQuestWindow(this);
+	}
+}
+
+void ARanPlayerController::HandleQuestActionFeedback(int32 MsgType, int32 QuestID, int32 FeedbackCode)
+{
+	AppendChatLine(FString::Printf(TEXT("[Quest] Msg=%d Quest=#%d Code=%d"), MsgType, QuestID, FeedbackCode), 6);
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshQuestWindow(this);
+	}
+}
+
+void ARanPlayerController::HandleFriendListUpdated(const TArray<FRanFriendInfo>& Friends)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnFriendListUpdated(this, Friends);
+	}
+	if (ActiveSocialMode == 4)
+	{
+		RefreshSocialWindowUI();
+	}
+}
+
+void ARanPlayerController::HandleChargedItemListUpdated(const TArray<FRanChargedItemInfo>& Items)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnChargedItemListUpdated(this, Items);
+	}
+}
+
+void ARanPlayerController::HandleChargedItemGetFeedback(int32 FeedbackCode, int32 ItemMainID, int32 ItemSubID)
+{
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnChargedItemGetFeedback(this, FeedbackCode, ItemMainID, ItemSubID);
+	}
 }
