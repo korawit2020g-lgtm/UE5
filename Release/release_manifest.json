@@ -1,9 +1,9 @@
-﻿{
-    "changelog":  "Step 3 (v3.3.0): All 223 rigged skeletal Crows & Bosses (/Game/RanChars/CrowsRigged/) and 100 rigged animated NPCs (/Game/RanChars/NpcRigged/, Idle/Talk/Walk) mapped via CrowChfMap.tsv Cols[3] RiggedAssetPath (851 mapped rows: 532 Crow + 319 NPC), unified FRanNpcAnimHelper replacing the 48-entry whitelist, live NPC Talk <-> Idle dialogue animations (OpenNpcDialog, OnNpcDialogAction, ESC close, map warp cleanup), and -RanTestNpcTalk CLI verification flag.",
-    "version":  "3.3.0",
-    "sizeMB":  981.8,
-    "sha256":  "50602DB45936D4AB965629A627D137555065B9A30A62F96491F45EB78FCA8185",
-    "sizeBytes":  1029536409,
-    "releaseDate":  "2026-12-15T13:13:53+07:00",
-    "zipFile":  "UEZEST_v3.3.0_Win64_Shipping.zip"
+{
+    "version": "3.4.0",
+    "zipFile": "UEZEST_v3.4.0_Win64_Shipping.zip",
+    "sizeBytes": 1193075993,
+    "sizeMB": 1137.8,
+    "sha256": "F305A9DF4C3D4CD54B71FDAC7AD12129636EFE231A984A37BE0D9D6A2B6372CF",
+    "releaseDate": "2026-12-15T17:14:24+07:00",
+    "changelog": "Step 4 (v3.4.0): Full 74/74 MapRegistry maps (all remaining .wld0/.wld/.wld2 dungeon, war, tower, and boss maps), UE5 Lumen reflective water & glass shaders (M_RanWater_Lumen, M_RanGlass_Lumen), black terrain/polygon & edge-hole fixes across Market Place/Sacred Gate/dungeons, and MapLightsRegistry.tsv + SM_RanStreetLamp natural night lighting (45 indoor maps 0-pole, architectural DxLight/MeshFixture PointLights first, sleek perimeter/road-edge poles)."
 }

@@ -353,12 +353,32 @@ void ARanPlayerCharacter::SetMapCalibration(const FVector& InMapOrigin, float In
 	MapScale = InMapScale;
 }
 
+void ARanPlayerCharacter::SetActiveMapBounds(const FBox& InBounds)
+{
+	ActiveMapBounds = InBounds;
+	bHasActiveMapBounds = InBounds.IsValid != 0;
+}
+
+void ARanPlayerCharacter::SetSafeGroundLocation(const FVector& InGroundActorPos, bool bIsGrounded)
+{
+	LastValidGroundPos = InGroundActorPos;
+	bHasValidGroundPos = bIsGrounded;
+	LastSyncedUEPos = InGroundActorPos;
+	bHasClickTarget = false;
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->StopMovementImmediately();
+		MoveComp->SetMovementMode(MOVE_Walking);
+	}
+	SetActorLocation(InGroundActorPos, false, nullptr, ETeleportType::TeleportPhysics);
+}
+
 void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 {
 	FVector UEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(RanPos, MapOrigin, MapScale);
 	const double ExpectedGroundZ = UEPos.Z;
 	double SnappedGroundZ = ExpectedGroundZ;
-	const bool bSnappedToGround = FRanRemotePlayerManager::FindWalkableFloorZ(
+	bool bSnappedToGround = FRanRemotePlayerManager::FindWalkableFloorZ(
 		GetWorld(),
 		UEPos.X,
 		UEPos.Y,
@@ -367,6 +387,19 @@ void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 		ExpectedGroundZ,
 		this,
 		SnappedGroundZ);
+
+	if (!bSnappedToGround && bHasActiveMapBounds)
+	{
+		bSnappedToGround = FRanRemotePlayerManager::FindWalkableFloorZ(
+			GetWorld(),
+			UEPos.X,
+			UEPos.Y,
+			ActiveMapBounds.Max.Z + 800.0,
+			ActiveMapBounds.Min.Z - 800.0,
+			ActiveMapBounds.GetCenter().Z,
+			this,
+			SnappedGroundZ);
+	}
 
 	if (bSnappedToGround)
 	{
@@ -989,10 +1022,44 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	// Bulletproof Anti-Fall-Through Floor Safety Net: tracks last solid floor and uses local trace so roofs never hijack!
+	// Bulletproof Anti-Fall-Through Floor & Edge Boundary Safety Net: keeps pawn inside map skirt and snaps onto solid floor!
 	if (UWorld* World = GetWorld())
 	{
 		FVector Cur = GetActorLocation();
+		if (bHasActiveMapBounds)
+		{
+			const double EdgePad = 60.0;
+			const double MinClampX = ActiveMapBounds.Min.X + EdgePad;
+			const double MaxClampX = ActiveMapBounds.Max.X - EdgePad;
+			const double MinClampY = ActiveMapBounds.Min.Y + EdgePad;
+			const double MaxClampY = ActiveMapBounds.Max.Y - EdgePad;
+			if (MinClampX < MaxClampX && MinClampY < MaxClampY)
+			{
+				const bool bOutOfXY = (Cur.X < MinClampX || Cur.X > MaxClampX || Cur.Y < MinClampY || Cur.Y > MaxClampY);
+				if (bOutOfXY)
+				{
+					Cur.X = FMath::Clamp(Cur.X, MinClampX, MaxClampX);
+					Cur.Y = FMath::Clamp(Cur.Y, MinClampY, MaxClampY);
+					double EdgeFloorZ = 0.0;
+					if (FRanRemotePlayerManager::FindWalkableFloorZ(World, Cur.X, Cur.Y, ActiveMapBounds.Max.Z + 500.0, ActiveMapBounds.Min.Z - 500.0, Cur.Z - 52.0, this, EdgeFloorZ))
+					{
+						Cur.Z = EdgeFloorZ + 55.0;
+					}
+					else if (bHasValidGroundPos)
+					{
+						Cur = LastValidGroundPos + FVector(0.0, 0.0, 12.0);
+					}
+					SetActorLocation(Cur, false, nullptr, ETeleportType::TeleportPhysics);
+					bHasClickTarget = false;
+					if (UCharacterMovementComponent* EdgeMove = GetCharacterMovement())
+					{
+						EdgeMove->Velocity.X = 0.0f;
+						EdgeMove->Velocity.Y = 0.0f;
+					}
+				}
+			}
+		}
+
 		UCharacterMovementComponent* MoveComp = GetCharacterMovement();
 		if (MoveComp && MoveComp->IsMovingOnGround())
 		{
@@ -1003,11 +1070,14 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 		{
 			const bool bFallingFast = MoveComp && MoveComp->IsFalling() && MoveComp->Velocity.Z < -120.0f;
 			const bool bBelowLastFloor = bHasValidGroundPos && (Cur.Z < LastValidGroundPos.Z - 260.0);
-			if (bFallingFast || bBelowLastFloor || Cur.Z < MapOrigin.Z - 2500.0)
+			const bool bBelowMapMin = bHasActiveMapBounds && (Cur.Z < ActiveMapBounds.Min.Z - 180.0);
+			if (bFallingFast || bBelowLastFloor || bBelowMapMin || Cur.Z < MapOrigin.Z - 2500.0)
 			{
 				double SnappedFloorZ = 0.0;
-				if (FRanRemotePlayerManager::FindWalkableFloorZ(World, Cur.X, Cur.Y, Cur.Z + 140.0, Cur.Z - 1200.0, Cur.Z - 52.0, this, SnappedFloorZ) &&
-					SnappedFloorZ <= Cur.Z + 10.0)
+				const double SearchTop = bHasActiveMapBounds ? FMath::Max(Cur.Z + 180.0, ActiveMapBounds.Max.Z + 300.0) : (Cur.Z + 140.0);
+				const double SearchBot = bHasActiveMapBounds ? FMath::Min(Cur.Z - 1200.0, ActiveMapBounds.Min.Z - 500.0) : (Cur.Z - 1200.0);
+				if (FRanRemotePlayerManager::FindWalkableFloorZ(World, Cur.X, Cur.Y, SearchTop, SearchBot, Cur.Z - 52.0, this, SnappedFloorZ) &&
+					SnappedFloorZ <= Cur.Z + 180.0)
 				{
 					if (Cur.Z < SnappedFloorZ + 62.0)
 					{

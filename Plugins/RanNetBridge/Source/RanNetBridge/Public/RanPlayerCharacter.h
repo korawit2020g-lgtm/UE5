@@ -34,6 +34,8 @@ public:
 	void AddCameraZoom(float WheelDelta);
 	void SetMapCalibration(const FVector& InMapOrigin, float InMapScale);
 	void SetMapMeshGroundOffsetZ(double InOffsetZ) { MapMeshGroundOffsetZ = InOffsetZ; }
+	void SetActiveMapBounds(const FBox& InBounds);
+	void SetSafeGroundLocation(const FVector& InGroundActorPos, bool bIsGrounded);
 	void TeleportToRanPos(const FVector& RanPos);
 	void TriggerAttackAnim();
 	void TriggerSkillAnim();
@@ -209,6 +211,8 @@ private:
 	FVector LastSyncedUEPos = FVector::ZeroVector;
 	FVector LastValidGroundPos = FVector::ZeroVector;
 	bool bHasValidGroundPos = false;
+	FBox ActiveMapBounds = FBox(EForceInit::ForceInit);
+	bool bHasActiveMapBounds = false;
 	bool bFieldSynced = false;
 	double MapMeshGroundOffsetZ = 0.0;
 };

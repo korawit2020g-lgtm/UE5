@@ -374,8 +374,128 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 		}
 	}
 
-	UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] Loaded RAN Tables from '%s': Crows=%d Items=%d Skills=%d SkillHashes=%d SkillIcons=%d ItemIcons=%d Maps=%d"),
-		*DataDir, CrowNameMap.Num(), ItemNameMap.Num(), SkillNameMap.Num(), SkillHashMap.Num(), SkillIconMap.Num(), ItemIconMap.Num(), MapRegistry.Num());
+	// Load MapLightsRegistry.tsv (WldStem\tIsIndoor\tSource\tUEX\tUEY\tUEZ\tRangeUE\tR\tG\tB)
+	MapIndoorFlags.Reset();
+	MapLightFixtures.Reset();
+	{
+		TArray<FString> LightLines;
+		const FString LightsPath = FPaths::Combine(DataDir, TEXT("MapLightsRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(LightLines, *LightsPath))
+		{
+			for (const FString& RawLine : LightLines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 2) continue;
+				const FString StemLower = Cols[0].TrimStartAndEnd().ToLower();
+				if (StemLower.IsEmpty() || StemLower.Equals(TEXT("wldstem"))) continue;
+
+				const FString IndoorStr = Cols[1].TrimStartAndEnd();
+				const bool bIndoor = IndoorStr.Equals(TEXT("1"))
+					|| IndoorStr.Equals(TEXT("true"), ESearchCase::IgnoreCase)
+					|| IndoorStr.Equals(TEXT("indoor"), ESearchCase::IgnoreCase);
+				MapIndoorFlags.Add(StemLower, bIndoor);
+
+				if (Cols.Num() >= 10)
+				{
+					const FString SourceStr = Cols[2].TrimStartAndEnd();
+					if (!SourceStr.IsEmpty() && !SourceStr.Equals(TEXT("None"), ESearchCase::IgnoreCase))
+					{
+						FRanMapLightFixtureEntry Fix;
+						Fix.WldStem = StemLower;
+						Fix.bIsIndoor = bIndoor;
+						Fix.Source = SourceStr;
+						Fix.UEX = FCString::Atof(*Cols[3].TrimStartAndEnd());
+						Fix.UEY = FCString::Atof(*Cols[4].TrimStartAndEnd());
+						Fix.UEZ = FCString::Atof(*Cols[5].TrimStartAndEnd());
+						Fix.RangeUE = FCString::Atof(*Cols[6].TrimStartAndEnd());
+						Fix.R = FCString::Atof(*Cols[7].TrimStartAndEnd());
+						Fix.G = FCString::Atof(*Cols[8].TrimStartAndEnd());
+						Fix.B = FCString::Atof(*Cols[9].TrimStartAndEnd());
+						MapLightFixtures.FindOrAdd(StemLower).Add(Fix);
+					}
+				}
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] MapLightsRegistry.tsv not found at '%s'"), *LightsPath);
+		}
+	}
+
+	// Load GateRegistry.tsv (MapMain\tMapSub\tGateID\tRanX\tRanY\tRanZ\tDestMain\tDestSub\tLabel)
+	GateRegistry.Reset();
+	{
+		TArray<FString> GateLines;
+		const FString GatePath = FPaths::Combine(DataDir, TEXT("GateRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(GateLines, *GatePath))
+		{
+			for (const FString& RawLine : GateLines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 8) continue;
+				const FString MainStr = Cols[0].TrimStartAndEnd();
+				if (!MainStr.IsNumeric()) continue;
+				FRanGateRegistryEntry G;
+				G.MapMain = FCString::Atoi(*MainStr);
+				G.MapSub = FCString::Atoi(*Cols[1].TrimStartAndEnd());
+				G.GateID = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				G.RanPos = FVector(
+					FCString::Atof(*Cols[3].TrimStartAndEnd()),
+					FCString::Atof(*Cols[4].TrimStartAndEnd()),
+					FCString::Atof(*Cols[5].TrimStartAndEnd()));
+				G.DestMain = FCString::Atoi(*Cols[6].TrimStartAndEnd());
+				G.DestSub = FCString::Atoi(*Cols[7].TrimStartAndEnd());
+				G.Label = (Cols.Num() >= 9) ? Cols[8].TrimStartAndEnd() : FString();
+				GateRegistry.FindOrAdd(MakeNativeKey(G.MapMain, G.MapSub)).Add(G);
+			}
+		}
+	}
+
+	UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] Loaded RAN Tables from '%s': Crows=%d Items=%d Skills=%d SkillHashes=%d SkillIcons=%d ItemIcons=%d Maps=%d LightStems=%d Gates=%d"),
+		*DataDir, CrowNameMap.Num(), ItemNameMap.Num(), SkillNameMap.Num(), SkillHashMap.Num(), SkillIconMap.Num(), ItemIconMap.Num(), MapRegistry.Num(), MapIndoorFlags.Num(), GateRegistry.Num());
+}
+
+bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
+{
+	const FString Key = WldStem.TrimStartAndEnd().ToLower();
+	return !Key.IsEmpty() && MapIndoorFlags.Contains(Key);
+}
+
+bool URanNetBridgeSubsystem::IsMapIndoor(const FString& WldStem, bool& bOutKnownIndoor) const
+{
+	const FString Key = WldStem.TrimStartAndEnd().ToLower();
+	if (const bool* Found = MapIndoorFlags.Find(Key))
+	{
+		bOutKnownIndoor = *Found;
+		return true;
+	}
+	bOutKnownIndoor = false;
+	return false;
+}
+
+TArray<FRanMapLightFixtureEntry> URanNetBridgeSubsystem::GetMapLightFixtures(const FString& WldStem) const
+{
+	const FString Key = WldStem.TrimStartAndEnd().ToLower();
+	if (const TArray<FRanMapLightFixtureEntry>* Found = MapLightFixtures.Find(Key))
+	{
+		return *Found;
+	}
+	return TArray<FRanMapLightFixtureEntry>();
+}
+
+TArray<FRanGateRegistryEntry> URanNetBridgeSubsystem::GetMapGates(int32 MapMain, int32 MapSub) const
+{
+	if (const TArray<FRanGateRegistryEntry>* Found = GateRegistry.Find(MakeNativeKey(MapMain, MapSub)))
+	{
+		return *Found;
+	}
+	return TArray<FRanGateRegistryEntry>();
 }
 
 FString URanNetBridgeSubsystem::GetMapWldStem(int32 MainID, int32 SubID) const

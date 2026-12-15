@@ -1,5 +1,6 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
+#include "RanMapVisualsHelper.h"
 #include "RanNpcAnimHelper.h"
 #include "RanPlayerCharacter.h"
 #include "RanMinimapWidget.h"
@@ -200,15 +201,21 @@ void ARanPlayerController::BeginPlay()
 	PlayMapBgm(-1); // Play authentic RAN Online intro.ogg at Login / Character Select!
 
 	// Place pawn on the live 3D UE5 Lumen Hero Plaza (Market Center if L_RanMarket, else Sacred Gate Plaza)!
+	const bool bIsMarketLevel = GetWorld() && GetWorld()->GetMapName().Contains(TEXT("L_RanMarket"));
+	if (bIsMarketLevel)
+	{
+		bShowingMarketGeometry = true;
+		ActiveStreamedMapId = 22;
+		ActiveStreamedMapKey = TEXT("mrm_tradezone_new");
+		CurrentMapMain = 22;
+		CurrentMapSub = 0;
+	}
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
-		const bool bIsMarketLevel = GetWorld() && GetWorld()->GetMapName().Contains(TEXT("L_RanMarket"));
 		if (bIsMarketLevel)
 		{
-			bShowingMarketGeometry = true;
-			CurrentMapMain = 22;
-			CurrentMapSub = 0;
-			RanChar->TeleportToRanPos(FVector(0.0f, 10.0f, 150.0f));
+			const bool bFlipMarketY = FRanMapVisualsHelper::ShouldFlipActiveMapY(this);
+			RanChar->TeleportToRanPos(FVector(0.0f, 10.0f, bFlipMarketY ? -150.0f : 150.0f));
 			RanChar->SetLobbyCameraMode(true, 180.0f);
 		}
 		else
@@ -232,6 +239,9 @@ void ARanPlayerController::BeginPlay()
 		OnOfflineExploreClicked();
 		CurrentMapMain = 22; CurrentMapSub = 0;
 		SwitchMapVisualGeometryByStem(TEXT("mrm_tradezone_new"), 22, 0);
+		CurrentMapMain = 22; CurrentMapSub = 0;
+		TeleportPlayerToSafeGroundOnCurrentMap(22, TEXT("mrm_tradezone_new"));
+		SpawnWarpGatesForCurrentMap();
 		if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 		{
 			RanChar->SetWeaponType(1);
@@ -239,7 +249,12 @@ void ARanPlayerController::BeginPlay()
 		}
 		PlayMapBgm(22);
 		RefreshUIState();
+		FRanMapVisualsHelper::ClearNightLamps(this);
+		ApplyDayNightLighting(bNightMode);
 	}
+
+	// Re-apply day/night lighting & night streetlamps after bIsMarketLevel / -RanTestMarket ActiveStreamedMapKey initialization
+	ApplyDayNightLighting(bNightMode);
 }
 
 void ARanPlayerController::SetupNextGenEnvironment()
@@ -354,298 +369,12 @@ void ARanPlayerController::SetupNextGenEnvironment()
 
 void ARanPlayerController::ApplyDayNightLighting(bool bNight)
 {
-	bNightMode = bNight;
-	UWorld* World = GetWorld();
-	if (!World) return;
-
-	// 1. Directional Light (Golden Sunlight vs Cool Silver-Blue Moonlight)
-	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
-	{
-		if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
-		{
-			if (bNight)
-			{
-				It->SetActorRotation(FRotator(-34.0f, 135.0f, 0.0f));
-				DLC->SetAtmosphereSunLight(false);
-				DLC->SetUseTemperature(false);
-				DLC->SetLightColor(FLinearColor(0.32f, 0.48f, 0.92f));
-				DLC->SetIntensity(1.35f);
-			}
-			else
-			{
-				It->SetActorRotation(FRotator(-38.0f, -45.0f, 0.0f));
-				DLC->SetAtmosphereSunLight(true);
-				DLC->SetUseTemperature(true);
-				DLC->SetTemperature(5800.0f);
-				DLC->SetLightColor(FLinearColor::White);
-				DLC->SetIntensity(7.5f);
-			}
-		}
-	}
-
-	// 2. SkyLight (Rich Indigo Night Bounce vs Bright Day Bounce)
-	for (TActorIterator<ASkyLight> It(World); It; ++It)
-	{
-		if (USkyLightComponent* SLC = It->GetLightComponent())
-		{
-			if (bNight)
-			{
-				SLC->SetLightColor(FLinearColor(0.24f, 0.36f, 0.72f));
-				SLC->LowerHemisphereColor = FLinearColor(0.05f, 0.08f, 0.16f, 1.0f);
-				SLC->SetIntensity(1.15f);
-			}
-			else
-			{
-				SLC->SetLightColor(FLinearColor::White);
-				SLC->LowerHemisphereColor = FLinearColor(0.32f, 0.34f, 0.38f, 1.0f);
-				SLC->SetIntensity(2.4f);
-			}
-			SLC->RecaptureSky();
-		}
-	}
-
-	// 3. Atmospheric Fog (Moonlit Midnight Mist vs Crisp Daylight Haze)
-	for (TActorIterator<AExponentialHeightFog> It(World); It; ++It)
-	{
-		if (UExponentialHeightFogComponent* FC = It->GetComponent())
-		{
-			if (bNight)
-			{
-				FC->SetFogDensity(0.011f);
-				FC->SetFogInscatteringColor(FLinearColor(0.04f, 0.08f, 0.20f));
-				FC->SetStartDistance(1200.0f);
-			}
-			else
-			{
-				FC->SetFogDensity(0.006f);
-				FC->SetFogInscatteringColor(FLinearColor(0.45f, 0.58f, 0.78f));
-				FC->SetStartDistance(2200.0f);
-			}
-		}
-	}
-
-	// 4. Post-Process Exposure & Bloom tuning for dramatic Night vs Day
-	for (TActorIterator<APostProcessVolume> It(World); It; ++It)
-	{
-		FPostProcessSettings& S = It->Settings;
-		if (bNight)
-		{
-			S.AutoExposureBias = -0.10f;
-			S.BloomIntensity = 0.95f;
-			S.BloomThreshold = 0.85f;
-			S.VignetteIntensity = 0.30f;
-			S.ColorSaturation = FVector4(1.06, 1.08, 1.16, 1.0);
-		}
-		else
-		{
-			S.AutoExposureBias = 0.35f;
-			S.BloomIntensity = 0.35f;
-			S.BloomThreshold = 1.25f;
-			S.VignetteIntensity = 0.20f;
-			S.ColorSaturation = FVector4(1.08, 1.08, 1.08, 1.0);
-		}
-	}
-
-	// 5. Real 3D Campus Streetlamp Posts + Fountain & Building Accent Lights!
-	EnsureCampusLampsSpawned();
-	for (TWeakObjectPtr<UPointLightComponent>& LC : NightLampLightComps)
-	{
-		if (UPointLightComponent* Comp = LC.Get())
-		{
-			Comp->SetVisibility(bNight);
-		}
-	}
-	for (TWeakObjectPtr<UMaterialInstanceDynamic>& MatPtr : NightLanternMats)
-	{
-		if (UMaterialInstanceDynamic* Mat = MatPtr.Get())
-		{
-			Mat->SetVectorParameterValue(TEXT("Color"),
-				bNight ? FLinearColor(6.0f, 4.4f, 1.8f) : FLinearColor(0.18f, 0.20f, 0.22f));
-		}
-	}
+	FRanMapVisualsHelper::ApplyDayNightLightingState(this, bNight);
 }
 
 void ARanPlayerController::EnsureCampusLampsSpawned()
 {
-	if (NightLampActors.Num() > 0) return;
-	UWorld* World = GetWorld();
-	if (!World) return;
-
-	UStaticMesh* CylMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	UStaticMesh* SphereMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
-	UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
-	if (!CylMesh || !SphereMesh || !BaseMat) return;
-
-	FVector CenterPos = URanNetBridgeSubsystem::RanPosToUnrealPos(FVector(-25.0f, -150.0f, 1130.0f));
-	if (APawn* P = GetPawn())
-	{
-		CenterPos = P->GetActorLocation();
-	}
-
-	// Automatically scan the ENTIRE map's static mesh bounds so streetlamps cover EVERY zone (Sports Field, Plaza, Walkways, Buildings)!
-	FBox MapBounds(EForceInit::ForceInit);
-	for (TActorIterator<AActor> It(World); It; ++It)
-	{
-		AActor* A = *It;
-		if (!A || A == GetPawn() || A->Tags.Num() > 0) continue;
-		if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
-		{
-			if (SMC->GetStaticMesh())
-			{
-				MapBounds += SMC->Bounds.GetBox();
-			}
-		}
-	}
-	if (!MapBounds.IsValid)
-	{
-		MapBounds = FBox(CenterPos - FVector(8000.0, 8000.0, 1000.0), CenterPos + FVector(8000.0, 8000.0, 1000.0));
-	}
-
-	// Clamp search bounds to a sensible campus extent around MapBounds center
-	const double MinX = FMath::Max(MapBounds.Min.X + 400.0, CenterPos.X - 18000.0);
-	const double MaxX = FMath::Min(MapBounds.Max.X - 400.0, CenterPos.X + 18000.0);
-	const double MinY = FMath::Max(MapBounds.Min.Y + 400.0, CenterPos.Y - 18000.0);
-	const double MaxY = FMath::Min(MapBounds.Max.Y - 400.0, CenterPos.Y + 18000.0);
-	const double TraceTopZ = MapBounds.Max.Z + 500.0;
-	const double TraceBotZ = MapBounds.Min.Z - 500.0;
-	const double WalkableMinZ = CenterPos.Z - 750.0;
-	const double WalkableMaxZ = CenterPos.Z + 850.0;
-
-	auto SpawnLampAt = [&](const FVector& GroundPos, float LightIntensity, float LightRadius)
-	{
-		FActorSpawnParameters SP;
-		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		AActor* LampActor = World->SpawnActor<AActor>(AActor::StaticClass(), GroundPos, FRotator::ZeroRotator, SP);
-		if (!LampActor) return;
-
-		// Cast-iron base pedestal
-		UStaticMeshComponent* BaseComp = NewObject<UStaticMeshComponent>(LampActor, TEXT("LampBase"));
-		BaseComp->SetStaticMesh(CylMesh);
-		BaseComp->SetRelativeScale3D(FVector(0.36f, 0.36f, 0.50f));
-		BaseComp->SetRelativeLocation(FVector(0.0f, 0.0f, 25.0f));
-		BaseComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (UMaterialInstanceDynamic* IronMat = UMaterialInstanceDynamic::Create(BaseMat, LampActor))
-		{
-			IronMat->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.06f, 0.07f, 0.09f));
-			BaseComp->SetMaterial(0, IronMat);
-		}
-		LampActor->SetRootComponent(BaseComp);
-		BaseComp->RegisterComponent();
-		LampActor->SetActorLocationAndRotation(GroundPos + FVector(0.0, 0.0, 25.0), FRotator::ZeroRotator);
-
-		// Tall dark-iron lamp pole (~3.8m tall)
-		UStaticMeshComponent* PoleComp = NewObject<UStaticMeshComponent>(LampActor, TEXT("LampPole"));
-		PoleComp->SetStaticMesh(CylMesh);
-		PoleComp->SetupAttachment(BaseComp);
-		PoleComp->SetRelativeLocation(FVector(0.0f, 0.0f, 360.0f));
-		PoleComp->SetRelativeScale3D(FVector(0.30f, 0.30f, 7.20f));
-		PoleComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (UMaterialInstanceDynamic* PoleMat = UMaterialInstanceDynamic::Create(BaseMat, LampActor))
-		{
-			PoleMat->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.08f, 0.09f, 0.11f));
-			PoleComp->SetMaterial(0, PoleMat);
-		}
-		PoleComp->RegisterComponent();
-
-		// Bright glowing warm-golden lantern globe on top (HDR color triggers UE5 Bloom!)
-		UStaticMeshComponent* GlobeComp = NewObject<UStaticMeshComponent>(LampActor, TEXT("LanternGlobe"));
-		GlobeComp->SetStaticMesh(SphereMesh);
-		GlobeComp->SetupAttachment(BaseComp);
-		GlobeComp->SetRelativeLocation(FVector(0.0f, 0.0f, 735.0f));
-		GlobeComp->SetRelativeScale3D(FVector(1.25f, 1.25f, 1.00f));
-		GlobeComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		if (UMaterialInstanceDynamic* LanternMat = UMaterialInstanceDynamic::Create(BaseMat, LampActor))
-		{
-			LanternMat->SetVectorParameterValue(TEXT("Color"),
-				bNightMode ? FLinearColor(6.0f, 4.4f, 1.8f) : FLinearColor(0.18f, 0.20f, 0.22f));
-			GlobeComp->SetMaterial(0, LanternMat);
-			NightLanternMats.Add(LanternMat);
-		}
-		GlobeComp->RegisterComponent();
-
-		// Warm wide-throw PointLight with distance culling so entire map runs smoothly at 60+ FPS!
-		UPointLightComponent* LightComp = NewObject<UPointLightComponent>(LampActor, TEXT("LampLight"));
-		LightComp->SetupAttachment(BaseComp);
-		LightComp->SetRelativeLocation(FVector(0.0f, 0.0f, 760.0f));
-		LightComp->SetMobility(EComponentMobility::Movable);
-		LightComp->bUseInverseSquaredFalloff = false;
-		LightComp->SetLightFalloffExponent(2.3f);
-		LightComp->SetLightColor(FLinearColor(1.0f, 0.74f, 0.34f));
-		LightComp->SetIntensity(LightIntensity);
-		LightComp->SetAttenuationRadius(LightRadius);
-		LightComp->SetSourceRadius(36.0f);
-		LightComp->MaxDrawDistance = 9500.0f;
-		LightComp->MaxDistanceFadeRange = 2000.0f;
-		LightComp->SetCastShadows(false);
-		LightComp->SetVisibility(bNightMode);
-		LightComp->RegisterComponent();
-
-		NightLampActors.Add(LampActor);
-		NightLampLightComps.Add(LightComp);
-	};
-
-	// Uniformly place streetlamps across EVERY flat walkable surface of the ENTIRE map (every 18m, capped at 96 poles for 60+ FPS!)
-	constexpr double GridStep = 1800.0;
-	int32 SpawnedCount = 0;
-	for (double X = MinX; X <= MaxX && SpawnedCount < 96; X += GridStep)
-	{
-		for (double Y = MinY; Y <= MaxY && SpawnedCount < 96; Y += GridStep)
-		{
-			FHitResult Hit;
-			if (World->LineTraceSingleByChannel(Hit, FVector(X, Y, TraceTopZ), FVector(X, Y, TraceBotZ), ECC_Visibility))
-			{
-				// Only place on flat walkable ground/walkways/fields (skip tall roofs, steep slopes, cliffs)
-				if (Hit.ImpactNormal.Z > 0.85f && Hit.ImpactPoint.Z >= WalkableMinZ && Hit.ImpactPoint.Z <= WalkableMaxZ)
-				{
-					// Avoid spawning a lamp pole right on top of the player spawn/close-up inspection area
-					if (FVector::Dist2D(Hit.ImpactPoint, CenterPos) < 220.0)
-					{
-						continue;
-					}
-					if (APawn* P = GetPawn())
-					{
-						if (FVector::Dist2D(Hit.ImpactPoint, P->GetActorLocation()) < 220.0)
-						{
-							continue;
-						}
-					}
-					SpawnLampAt(Hit.ImpactPoint, 15.0f, 2500.0f);
-					SpawnedCount++;
-				}
-			}
-		}
-	}
-
-	// Ensure 4 Mystical Cyan Fountain Lights around the central Plaza too
-	FActorSpawnParameters SP;
-	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	const FVector FountainOffsets[4] = {
-		FVector(  260.0,   260.0, 140.0),
-		FVector( -260.0,   260.0, 140.0),
-		FVector(  260.0,  -260.0, 140.0),
-		FVector( -260.0,  -260.0, 140.0)
-	};
-	for (int32 a = 0; a < 4; ++a)
-	{
-		const FVector Pos = CenterPos + FountainOffsets[a];
-		if (APointLight* PL = World->SpawnActor<APointLight>(APointLight::StaticClass(), Pos, FRotator::ZeroRotator, SP))
-		{
-			if (UPointLightComponent* PLC = PL->PointLightComponent)
-			{
-				PLC->SetMobility(EComponentMobility::Movable);
-				PLC->bUseInverseSquaredFalloff = false;
-				PLC->SetLightFalloffExponent(2.6f);
-				PLC->SetLightColor(FLinearColor(0.22f, 0.78f, 1.00f));
-				PLC->SetIntensity(11.0f);
-				PLC->SetAttenuationRadius(1400.0f);
-				PLC->MaxDrawDistance = 6500.0f;
-				PLC->SetCastShadows(false);
-				PLC->SetVisibility(bNightMode);
-				NightLampLightComps.Add(PLC);
-			}
-			NightLampActors.Add(PL);
-		}
-	}
+	FRanMapVisualsHelper::SpawnNightLampsForActiveMap(this, bNightMode);
 }
 
 void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -4394,11 +4123,8 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 		RanChar->SetLobbyCameraMode(false);
 		RanChar->TeleportToRanPos(RanWorldPos);
 	}
-	// Respawn grounded campus streetlamps & plaza accent lights centered around the joined map plaza!
-	for (TWeakObjectPtr<AActor>& A : NightLampActors) { if (AActor* Ptr = A.Get()) Ptr->Destroy(); }
-	NightLampActors.Reset();
-	NightLampLightComps.Reset();
-	NightLanternMats.Reset();
+	// Respawn grounded campus streetlamps & architectural night lights centered around the joined map plaza!
+	FRanMapVisualsHelper::ClearNightLamps(this);
 	ApplyDayNightLighting(bNightMode);
 	const FString JoinedMapName = URanNetBridgeSubsystem::GetRanMapName(MapMainID, MapSubID);
 	ShowSoftBanner(2, FString::Printf(TEXT("เข้าสู่พื้นที่ %s"), *JoinedMapName), TEXT("คลิกซ้ายที่มอนสเตอร์เพื่อโจมตี | Tab ล็อกเป้า | SpaceBar เก็บของ"), 3.5f);
@@ -4552,6 +4278,32 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		E.NowHP = InitHP;
 		E.MaxHP = InitHP;
 		SpawnedCrows.Add(CrowInfo.GlobID, E);
+		if (bIsNpc)
+		{
+			for (int32 LampIdx = NightLampActors.Num() - 1; LampIdx >= 0; --LampIdx)
+			{
+				AActor* Lamp = NightLampActors[LampIdx].Get();
+				if (!Lamp)
+				{
+					NightLampActors.RemoveAtSwap(LampIdx);
+					continue;
+				}
+				if (Lamp->Tags.Contains(TEXT("RAN_NIGHT_POLE")) && FVector::Dist2D(Lamp->GetActorLocation(), CrowUEPos) < 250.0f)
+				{
+					TArray<UPointLightComponent*> LampLights;
+					Lamp->GetComponents<UPointLightComponent>(LampLights);
+					for (UPointLightComponent* PLC : LampLights)
+					{
+						NightLampLightComps.RemoveAll([PLC](const TWeakObjectPtr<UPointLightComponent>& Ptr) {
+							return !Ptr.IsValid() || Ptr.Get() == PLC;
+						});
+					}
+					Lamp->Destroy();
+					NightLampActors.RemoveAtSwap(LampIdx);
+					if (LastNightPoleCount > 0) --LastNightPoleCount;
+				}
+			}
+		}
 		HandleStatusChanged(CurrentStatus);
 	}
 }
@@ -5474,9 +5226,14 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 	UStaticMesh* CylMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 
+	const bool bFlipY = FRanMapVisualsHelper::ShouldFlipActiveMapY(this);
 	for (const FGateDef& Def : Gates)
 	{
-		const FVector UEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(Def.RanPos) + FVector(0.0, 0.0, 12.0);
+		FVector UEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(Def.RanPos) + FVector(0.0, 0.0, 12.0);
+		if (bFlipY)
+		{
+			UEPos.Y = -UEPos.Y;
+		}
 		FActorSpawnParameters SP;
 		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		AActor* Portal = World->SpawnActor<AActor>(AActor::StaticClass(), UEPos, FRotator::ZeroRotator, SP);
@@ -6571,58 +6328,71 @@ void ARanPlayerController::TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainI
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
 	if (!RanChar) return;
 
+	const FBox ActiveBounds = FRanMapVisualsHelper::ComputeActiveMapBounds(this);
+	RanChar->SetActiveMapBounds(ActiveBounds);
+
+	auto RefreshLampsIfNight = [&]()
+	{
+		if (bNightMode)
+		{
+			FRanMapVisualsHelper::ClearNightLamps(this);
+			FRanMapVisualsHelper::SpawnNightLampsForActiveMap(this, true);
+		}
+	};
+
 	if (MapMainID == 2 && (WldStem.IsEmpty() || WldStem.Equals(TEXT("w_school_01"), ESearchCase::IgnoreCase)))
 	{
 		RanChar->TeleportToRanPos(FVector(-25.0f, -150.0f, 1130.0f));
+		RefreshLampsIfNight();
 		return;
 	}
 	if (MapMainID == 22 || WldStem.Equals(TEXT("mrm_tradezone_new"), ESearchCase::IgnoreCase))
 	{
-		RanChar->TeleportToRanPos(FVector(0.0f, 10.0f, 150.0f));
+		const bool bFlipMarketY = FRanMapVisualsHelper::ShouldFlipActiveMapY(this);
+		RanChar->TeleportToRanPos(FVector(0.0f, 10.0f, bFlipMarketY ? -150.0f : 150.0f));
+		RefreshLampsIfNight();
 		return;
 	}
 	if (MapMainID == 5 || MapMainID == 8 || MapMainID == 3 || MapMainID == 6 || MapMainID == 9 || MapMainID == 33)
 	{
 		RanChar->TeleportToRanPos(FVector(0.0f, 50.0f, 0.0f));
+		RefreshLampsIfNight();
 		return;
 	}
 
 	// For any dynamically streamed RanWorld map, line-trace onto the active Opaque StaticMesh bounds for a safe landing!
 	UWorld* World = GetWorld();
-	FVector ProbeCenter(0.0f, 0.0f, 0.0f);
-	float ProbeTopZ = 50000.0f;
-	float ProbeBotZ = -50000.0f;
-	if (const TArray<TWeakObjectPtr<AActor>>* Actors = SpawnedDynamicMapActors.Find(ActiveStreamedMapKey))
-	{
-		if (Actors->Num() > 0 && (*Actors)[0].IsValid())
-		{
-			FVector Origin, Extent;
-			(*Actors)[0]->GetActorBounds(false, Origin, Extent);
-			ProbeCenter = Origin;
-			ProbeTopZ = Origin.Z + Extent.Z + 1000.0f;
-			ProbeBotZ = Origin.Z - Extent.Z - 1000.0f;
-		}
-	}
+	FVector ProbeCenter = ActiveBounds.IsValid ? ActiveBounds.GetCenter() : FVector(0.0f, 0.0f, 0.0f);
+	double ProbeTopZ = ActiveBounds.IsValid ? (ActiveBounds.Max.Z + 1000.0) : 50000.0;
+	double ProbeBotZ = ActiveBounds.IsValid ? (ActiveBounds.Min.Z - 1000.0) : -50000.0;
 
 	if (World)
 	{
 		double FoundFloorZ = 0.0;
-		if (FRanRemotePlayerManager::FindWalkableFloorZ(World, ProbeCenter.X, ProbeCenter.Y, ProbeTopZ, ProbeBotZ, ProbeCenter.Z, RanChar, FoundFloorZ))
+		const FVector2D Offsets[] = {
+			FVector2D(ProbeCenter.X, ProbeCenter.Y),
+			FVector2D(0.0, 0.0),
+			FVector2D(ProbeCenter.X + 500.0, ProbeCenter.Y),
+			FVector2D(ProbeCenter.X - 500.0, ProbeCenter.Y),
+			FVector2D(ProbeCenter.X, ProbeCenter.Y + 500.0),
+			FVector2D(ProbeCenter.X, ProbeCenter.Y - 500.0),
+			FVector2D(ProbeCenter.X + 1200.0, ProbeCenter.Y + 1200.0),
+			FVector2D(ProbeCenter.X - 1200.0, ProbeCenter.Y - 1200.0)
+		};
+		for (const FVector2D& XY : Offsets)
 		{
-			RanChar->SetMapMeshGroundOffsetZ(0.0);
-			RanChar->SetActorLocation(FVector(ProbeCenter.X, ProbeCenter.Y, FoundFloorZ + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
-			return;
-		}
-		// Try world origin (0,0) as secondary probe
-		if (FRanRemotePlayerManager::FindWalkableFloorZ(World, 0.0, 0.0, ProbeTopZ, ProbeBotZ, ProbeCenter.Z, RanChar, FoundFloorZ))
-		{
-			RanChar->SetMapMeshGroundOffsetZ(0.0);
-			RanChar->SetActorLocation(FVector(0.0, 0.0, FoundFloorZ + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
-			return;
+			if (FRanRemotePlayerManager::FindWalkableFloorZ(World, XY.X, XY.Y, ProbeTopZ, ProbeBotZ, ProbeCenter.Z, RanChar, FoundFloorZ))
+			{
+				RanChar->SetMapMeshGroundOffsetZ(0.0);
+				RanChar->SetSafeGroundLocation(FVector(XY.X, XY.Y, FoundFloorZ + 70.0), true);
+				RefreshLampsIfNight();
+				return;
+			}
 		}
 	}
 	RanChar->SetMapMeshGroundOffsetZ(0.0);
-	RanChar->SetActorLocation(FVector(ProbeCenter.X, ProbeCenter.Y, ProbeCenter.Z + 250.0), false, nullptr, ETeleportType::TeleportPhysics);
+	RanChar->SetSafeGroundLocation(FVector(ProbeCenter.X, ProbeCenter.Y, ProbeCenter.Z + 150.0), false);
+	RefreshLampsIfNight();
 }
 
 FReply ARanPlayerController::OnSettingsWarpQuickTravelClicked(int32 EntryIndex)
@@ -7348,76 +7118,15 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		return;
 	}
 
-	// Determine target map key & Opaque/Alpha StaticMesh paths
-	FString TargetKey = TEXT("w_school_01");
-	FString OpaquePath, AlphaPath;
-	FString AltOpaquePath, AltAlphaPath;
-	bool bIsNativeSchool = false;
-
-	if ((MapMainID == 2 && MapSubID == 0) || InWldStem.Equals(TEXT("w_school_01"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("w_school_01");
-		bIsNativeSchool = true;
-	}
-	else if (MapMainID == 22 || InWldStem.Equals(TEXT("mrm_tradezone_new"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("mrm_tradezone_new");
-		OpaquePath = TEXT("/Game/Maps/RanMarket/SM_RanMarket_Opaque.SM_RanMarket_Opaque");
-		AlphaPath  = TEXT("/Game/Maps/RanMarket/SM_RanMarket_Alpha.SM_RanMarket_Alpha");
-	}
-	else if (MapMainID == 5 || InWldStem.Equals(TEXT("w_school_02"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("w_school_02");
-		OpaquePath = TEXT("/Game/Maps/RanMysticPeak/SM_RanMystic_Opaque.SM_RanMystic_Opaque");
-		AlphaPath  = TEXT("/Game/Maps/RanMysticPeak/SM_RanMystic_Alpha.SM_RanMystic_Alpha");
-	}
-	else if (MapMainID == 8 || InWldStem.Equals(TEXT("w_school_03"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("w_school_03");
-		OpaquePath = TEXT("/Game/Maps/RanPhoenix/SM_RanPhoenix_Opaque.SM_RanPhoenix_Opaque");
-		AlphaPath  = TEXT("/Game/Maps/RanPhoenix/SM_RanPhoenix_Alpha.SM_RanPhoenix_Alpha");
-	}
-	else if (MapMainID == 3 || InWldStem.Equals(TEXT("w_city_01"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("w_city_01");
-		OpaquePath = TEXT("/Game/Maps/RanFieldSG/SM_RanFieldSG_Opaque.SM_RanFieldSG_Opaque");
-		AlphaPath  = TEXT("/Game/Maps/RanFieldSG/SM_RanFieldSG_Alpha.SM_RanFieldSG_Alpha");
-	}
-	else if (MapMainID == 6 || InWldStem.Equals(TEXT("w_city_02"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("w_city_02");
-		OpaquePath = TEXT("/Game/Maps/RanFieldMP/SM_RanFieldMP_Opaque.SM_RanFieldMP_Opaque");
-		AlphaPath  = TEXT("/Game/Maps/RanFieldMP/SM_RanFieldMP_Alpha.SM_RanFieldMP_Alpha");
-	}
-	else if (MapMainID == 9 || InWldStem.Equals(TEXT("w_city_03"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("w_city_03");
-		OpaquePath = TEXT("/Game/Maps/RanFieldPH/SM_RanFieldPH_Opaque.SM_RanFieldPH_Opaque");
-		AlphaPath  = TEXT("/Game/Maps/RanFieldPH/SM_RanFieldPH_Alpha.SM_RanFieldPH_Alpha");
-	}
-	else if (MapMainID == 33 || InWldStem.Equals(TEXT("prison_undercave_bossroom"), ESearchCase::IgnoreCase))
-	{
-		TargetKey = TEXT("prison_undercave_bossroom");
-		OpaquePath = TEXT("/Game/Maps/RanPrisonBoss/SM_RanPrisonBoss_Opaque.SM_RanPrisonBoss_Opaque");
-		AlphaPath  = TEXT("");
-	}
-	else if (!InWldStem.IsEmpty())
-	{
-		TargetKey = InWldStem.ToLower();
-		OpaquePath = FString::Printf(TEXT("/Game/Maps/RanWorld/%s/SM_%s_Opaque.SM_%s_Opaque"), *InWldStem, *InWldStem, *InWldStem);
-		AlphaPath  = FString::Printf(TEXT("/Game/Maps/RanWorld/%s/SM_%s_Alpha.SM_%s_Alpha"), *InWldStem, *InWldStem, *InWldStem);
-		const FString UpperStem = InWldStem.ToUpper();
-		if (UpperStem != InWldStem)
-		{
-			AltOpaquePath = FString::Printf(TEXT("/Game/Maps/RanWorld/%s/SM_%s_Opaque.SM_%s_Opaque"), *UpperStem, *UpperStem, *UpperStem);
-			AltAlphaPath  = FString::Printf(TEXT("/Game/Maps/RanWorld/%s/SM_%s_Alpha.SM_%s_Alpha"), *UpperStem, *UpperStem, *UpperStem);
-		}
-	}
-	else
-	{
-		TargetKey = TEXT("w_school_01");
-		bIsNativeSchool = true;
-	}
+	// Determine target map key & Opaque/Alpha StaticMesh paths via FRanMapVisualsHelper (100% of MapRegistry.tsv)
+	const FRanMapVisualsHelper::FMapMeshResolution Resolved = FRanMapVisualsHelper::ResolveMapMeshPaths(InWldStem, MapMainID, MapSubID);
+	FString TargetKey = Resolved.TargetKey;
+	FString OpaquePath = Resolved.OpaquePath;
+	FString AlphaPath = Resolved.AlphaPath;
+	FString AltOpaquePath = Resolved.AltOpaquePath;
+	FString AltAlphaPath = Resolved.AltAlphaPath;
+	bool bIsNativeSchool = Resolved.bIsNativeSchool;
+	bLastMapLoadUsedFallback = false;
 
 	if (TargetKey == ActiveStreamedMapKey)
 	{
@@ -7431,10 +7140,15 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		{
 			AActor* A = *It;
 			if (!A || A == GetPawn()) continue;
-			if (A->Tags.Contains(TEXT("RAN_MARKET_MAP")) || A->Tags.Contains(TEXT("RAN_EXTRA_MAP")) || A->Tags.Contains(TEXT("RAN_NIGHT_LAMP"))) continue;
-			if (A->FindComponentByClass<UStaticMeshComponent>() && A->GetName().Contains(TEXT("StaticMeshActor")))
+			if (A->Tags.Contains(TEXT("RAN_MARKET_MAP")) || A->Tags.Contains(TEXT("RAN_EXTRA_MAP")) || A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))) continue;
+			if (A->GetName().Contains(TEXT("SkySphere"), ESearchCase::IgnoreCase)) continue;
+			if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
 			{
-				CachedSchoolMapActors.Add(A);
+				if (SMC->GetStaticMesh() && SMC->GetStaticMesh()->GetName().Contains(TEXT("SkySphere"), ESearchCase::IgnoreCase)) continue;
+				if (A->GetName().Contains(TEXT("StaticMeshActor")))
+				{
+					CachedSchoolMapActors.Add(A);
+				}
 			}
 		}
 	}
@@ -7462,6 +7176,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		{
 			UE_LOG(LogTemp, Warning, TEXT("[RanMapStream] Mesh not found for Map (%d,%d) stem='%s' (%s); falling back to Sacred Gate."),
 				MapMainID, MapSubID, *InWldStem, *OpaquePath);
+			bLastMapLoadUsedFallback = true;
 			TargetKey = TEXT("w_school_01");
 			bIsNativeSchool = true;
 			if (TargetKey == ActiveStreamedMapKey)
@@ -7471,16 +7186,19 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		}
 	}
 
-	// Hide all currently visible dynamic maps
-	for (auto& Pair : SpawnedDynamicMapActors)
+	// Destroy previous dynamic map actors so streamed world geometry never leaks/accumulates across sweeps
+	for (auto It = SpawnedDynamicMapActors.CreateIterator(); It; ++It)
 	{
-		for (TWeakObjectPtr<AActor>& Ptr : Pair.Value)
+		if (It.Key() != TargetKey)
 		{
-			if (AActor* A = Ptr.Get())
+			for (TWeakObjectPtr<AActor>& Ptr : It.Value())
 			{
-				A->SetActorHiddenInGame(true);
-				A->SetActorEnableCollision(false);
+				if (AActor* A = Ptr.Get())
+				{
+					A->Destroy();
+				}
 			}
+			It.RemoveCurrent();
 		}
 	}
 
@@ -7562,6 +7280,10 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	ActiveStreamedMapKey = TargetKey;
 	ActiveStreamedMapId = (MapMainID >= 0) ? MapMainID : 2;
 	bShowingMarketGeometry = (TargetKey == TEXT("mrm_tradezone_new"));
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->SetActiveMapBounds(FRanMapVisualsHelper::ComputeActiveMapBounds(this));
+	}
 
 	// Re-snap any existing remote players & crows onto the newly streamed map floor
 	URanNetBridgeSubsystem* NetSub = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
@@ -7590,10 +7312,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	}
 
 	// Rebuild grounded night streetlamps to match the active map geometry!
-	for (TWeakObjectPtr<AActor>& A : NightLampActors) { if (AActor* Ptr = A.Get()) Ptr->Destroy(); }
-	NightLampActors.Reset();
-	NightLampLightComps.Reset();
-	NightLanternMats.Reset();
+	FRanMapVisualsHelper::ClearNightLamps(this);
 	ApplyDayNightLighting(bNightMode);
 }
 
@@ -7620,6 +7339,11 @@ void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubI
 	}
 
 	SpawnWarpGatesForCurrentMap();
+	if (bNightMode)
+	{
+		FRanMapVisualsHelper::ClearNightLamps(this);
+		ApplyDayNightLighting(true);
+	}
 	HandleStatusChanged(CurrentStatus);
 	ShowSoftBanner(2, FString::Printf(TEXT("เดินทางถึง %s"), *MapName), FString::Printf(TEXT("Map (%d, %d)"), NewMapMainID, NewMapSubID), 3.2f);
 	PlaySoftVfx(0);

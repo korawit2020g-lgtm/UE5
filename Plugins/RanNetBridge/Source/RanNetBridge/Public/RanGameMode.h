@@ -23,6 +23,7 @@ class UTexture2D;
 class SRanMinimapWidget;
 class FRanRemotePlayerManager;
 class FRanNpcAnimHelper;
+class FRanMapVisualsHelper;
 
 /**
  * RAN-style PlayerController (Phase 1 Upgraded):
@@ -39,6 +40,7 @@ class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 	GENERATED_BODY()
 	friend class FRanRemotePlayerManager;
 	friend class FRanNpcAnimHelper;
+	friend class FRanMapVisualsHelper;
 
 public:
 	ARanPlayerController();
@@ -570,7 +572,12 @@ private:
 	TArray<TWeakObjectPtr<AActor>> NightLampActors;
 	TArray<TWeakObjectPtr<class UPointLightComponent>> NightLampLightComps;
 	TArray<TWeakObjectPtr<UMaterialInstanceDynamic>> NightLanternMats;
+	FString LastNightLampMapKey;
+	int32 LastNightFixtureCount = 0;
+	int32 LastNightPoleCount = 0;
+	bool bLastNightMapIndoor = false;
 	bool bShowingMarketGeometry = false;
+	bool bLastMapLoadUsedFallback = false;
 	int32 ActiveStreamedMapId = 2; // 2=SacredGate, 5=MysticPeak, 8=Phoenix, 22=Market
 	FString ActiveStreamedMapKey = TEXT("w_school_01");
 	TArray<TWeakObjectPtr<AActor>> CachedSchoolMapActors;

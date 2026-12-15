@@ -543,6 +543,69 @@ struct RANNETBRIDGE_API FRanMapRegistryEntry
 	FString BgmName;
 };
 
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanMapLightFixtureEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString WldStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bIsIndoor = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Source;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float UEX = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float UEY = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float UEZ = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RangeUE = 1200.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float R = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float G = 0.76f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float B = 0.42f;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanGateRegistryEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MapMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MapSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 GateID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FVector RanPos = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DestMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DestSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Label;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanStatusChanged, const FString&, StatusMessage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanVersionVerified, int32, ServerPatchVer, int32, ServerGameVer);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanServerListReceived, const TArray<FRanGameServerInfo>&, Servers);
@@ -814,6 +877,21 @@ public:
 
 	/** Return full MapRegistry table loaded from Content/RanData/MapRegistry.tsv. */
 	const TMap<uint32, FRanMapRegistryEntry>& GetMapRegistry() const { return MapRegistry; }
+
+	/** Step 4.4: Query MapLightsRegistry.tsv loaded from Content/RanData/MapLightsRegistry.tsv. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetMapLightRegistryCount() const { return MapIndoorFlags.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool HasMapLightEntry(const FString& WldStem) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsMapIndoor(const FString& WldStem, bool& bOutKnownIndoor) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanMapLightFixtureEntry> GetMapLightFixtures(const FString& WldStem) const;
+
+	TArray<FRanGateRegistryEntry> GetMapGates(int32 MapMain, int32 MapSub) const;
 
 	/** Resolve real RAN Online NPC/Monster name from CrowNames.tsv. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
@@ -1112,6 +1190,9 @@ private:
 	TMap<uint32, FRanIconAtlasRef> SkillIconMap;
 	TMap<uint32, FRanIconAtlasRef> ItemIconMap;
 	TMap<uint32, FRanMapRegistryEntry> MapRegistry;
+	TMap<FString, bool> MapIndoorFlags;
+	TMap<FString, TArray<FRanMapLightFixtureEntry>> MapLightFixtures;
+	TMap<uint32, TArray<FRanGateRegistryEntry>> GateRegistry;
 
 	// Juver2010 BUILD_BASE protocol constants (NET_MSG_BASE = 1101)
 	static constexpr int32 RAN_NET_MSG_BASE = 1101;

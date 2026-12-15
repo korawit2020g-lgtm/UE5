@@ -1,5 +1,6 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
+#include "RanMapVisualsHelper.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanNpcAnimHelper.h"
 #include "RanPlayerCharacter.h"
@@ -18,6 +19,7 @@
 #include "Widgets/Notifications/SProgressBar.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
 #include "Animation/AnimSequence.h"
 #include "Styling/CoreStyle.h"
 
@@ -625,6 +627,219 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 				SelectTarget(1, BestNpcID, BestNpcName, NpcEnt->Actor.Get(), NpcEnt->NowHP, NpcEnt->MaxHP);
 				OpenNpcDialog(BestNpcName, BestNpcID);
 				UE_LOG(LogTemp, Display, TEXT("[RanTestNpcTalk] Triggered Talk on NPC #%d (%s)"), BestNpcID, *BestNpcName);
+			}
+		}
+	}
+
+	// Optional Step 4 verification switch (-RanTestMapSweep / -RanTestMapSweepAll):
+	// Sweeps representative (or all 74) maps from MapRegistry.tsv, verifies zero fallbacks, ground snap, and auto night lamps.
+	if (UIPhase == 2 && TestHookDelay >= 2.5f && FParse::Param(FCommandLine::Get(), TEXT("RanTestMapSweep")))
+	{
+		struct FSweepStep
+		{
+			int32 MainID = 0;
+			int32 SubID = 0;
+			FString Stem;
+		};
+		static bool bSweepInitialized = false;
+		static bool bSweepFinished = false;
+		static bool bSweepStreetLampOk = false;
+		static int32 SweepLightsRegistryCount = 0;
+		static int32 SweepIndoorPoleViolations = 0;
+		static int32 SweepCursor = 0;
+		static int32 SweepFallbackCount = 0;
+		static int32 SweepTotalLamps = 0;
+		static float SweepTimer = 0.0f;
+		static TArray<FSweepStep> SweepQueue;
+		static TArray<FString> SweepReportLines;
+
+		if (!bSweepInitialized)
+		{
+			bSweepInitialized = true;
+			SweepQueue.Reset();
+			SweepReportLines.Reset();
+			SweepIndoorPoleViolations = 0;
+			SweepCursor = 0;
+			SweepFallbackCount = 0;
+			SweepTotalLamps = 0;
+			SweepTimer = 10.0f;
+
+			UStaticMesh* StreetLampMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanEffects/SM_RanStreetLamp.SM_RanStreetLamp"));
+			bSweepStreetLampOk = (StreetLampMesh != nullptr);
+			check(StreetLampMesh != nullptr);
+			if (!bSweepStreetLampOk)
+			{
+				const FString Err = TEXT("[RanMapSweep] ASSERT FAIL: /Game/RanEffects/SM_RanStreetLamp.SM_RanStreetLamp failed to load!");
+				UE_LOG(LogTemp, Error, TEXT("%s"), *Err);
+				SweepReportLines.Add(Err);
+			}
+
+			SweepLightsRegistryCount = 0;
+			if (UGameInstance* GI = GetGameInstance())
+			{
+				if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+				{
+					SweepLightsRegistryCount = Net->GetMapLightRegistryCount();
+				}
+			}
+			check(SweepLightsRegistryCount >= 74);
+			if (SweepLightsRegistryCount < 74)
+			{
+				const FString Err = FString::Printf(TEXT("[RanMapSweep] ASSERT FAIL: MapLightsRegistry loaded %d/74 stems!"), SweepLightsRegistryCount);
+				UE_LOG(LogTemp, Error, TEXT("%s"), *Err);
+				SweepReportLines.Add(Err);
+			}
+
+			TSet<FString> AddedStems;
+			auto AddStep = [&](int32 M, int32 S, const TCHAR* FallbackStem)
+			{
+				FString ActualStem = FallbackStem;
+				if (UGameInstance* GI = GetGameInstance())
+				{
+					if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+					{
+						const FString RegStem = Net->GetMapWldStem(M, S);
+						if (!RegStem.IsEmpty()) ActualStem = RegStem;
+					}
+				}
+				const FString Key = ActualStem.ToLower();
+				if (!AddedStems.Contains(Key))
+				{
+					AddedStems.Add(Key);
+					SweepQueue.Add({ M, S, ActualStem });
+				}
+			};
+
+			// Representative campus, market (Lumen water/glass), field, prison, dungeon/lab/island, tower, and war maps
+			AddStep(2,   0, TEXT("w_school_01"));
+			AddStep(5,   0, TEXT("w_school_02"));
+			AddStep(8,   0, TEXT("w_school_03"));
+			AddStep(10,  0, TEXT("w_school_04"));
+			AddStep(22,  0, TEXT("mrm_tradezone_new"));
+			AddStep(3,   0, TEXT("w_city_01"));
+			AddStep(6,   0, TEXT("w_city_02"));
+			AddStep(9,   0, TEXT("w_city_03"));
+			AddStep(27,  0, TEXT("ep2_prison"));
+			AddStep(33,  0, TEXT("prison_undercave_bossroom"));
+			AddStep(53,  0, TEXT("2010_island"));
+			AddStep(70,  0, TEXT("sps_ground"));
+			AddStep(250, 0, TEXT("iaboratiory"));
+			AddStep(37,  0, TEXT("ep3_boss_3lev"));
+			AddStep(1,   0, TEXT("monaf_sg"));
+			AddStep(211, 0, TEXT("clubwar_inzone"));
+
+			if (FParse::Param(FCommandLine::Get(), TEXT("RanTestMapSweepAll")))
+			{
+				if (UGameInstance* GI = GetGameInstance())
+				{
+					if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+					{
+						TArray<uint32> Keys;
+						Net->GetMapRegistry().GetKeys(Keys);
+						Keys.Sort();
+						for (uint32 K : Keys)
+						{
+							const FRanMapRegistryEntry& Entry = Net->GetMapRegistry()[K];
+							const FString Key = Entry.WldStem.ToLower();
+							if (!Key.IsEmpty() && !AddedStems.Contains(Key))
+							{
+								AddedStems.Add(Key);
+								SweepQueue.Add({ Entry.MainID, Entry.SubID, Entry.WldStem });
+							}
+						}
+					}
+				}
+			}
+		}
+
+		if (!bSweepFinished && SweepQueue.Num() > 0)
+		{
+			const bool bAllMode = FParse::Param(FCommandLine::Get(), TEXT("RanTestMapSweepAll"));
+			const float StepInterval = bAllMode ? 0.25f : 1.10f;
+			SweepTimer += DeltaTime;
+			if (SweepTimer >= StepInterval)
+			{
+				SweepTimer = 0.0f;
+				if (SweepCursor < SweepQueue.Num())
+				{
+					const FSweepStep& Step = SweepQueue[SweepCursor];
+					CurrentMapMain = Step.MainID;
+					CurrentMapSub = Step.SubID;
+					SwitchMapVisualGeometryByStem(Step.Stem, Step.MainID, Step.SubID);
+					TeleportPlayerToSafeGroundOnCurrentMap(Step.MainID, Step.Stem);
+
+					const bool bLoadedOk = !bLastMapLoadUsedFallback && ActiveStreamedMapKey.Equals(Step.Stem, ESearchCase::IgnoreCase);
+					if (!bLoadedOk) SweepFallbackCount++;
+
+					const FBox Bounds = FRanMapVisualsHelper::ComputeActiveMapBounds(this);
+					const double PawnZ = GetPawn() ? GetPawn()->GetActorLocation().Z : 0.0;
+					const int32 LampCount = NightLampActors.Num();
+					bool bIndoorMap = bLastNightMapIndoor;
+					if (!bNightMode)
+					{
+						if (UGameInstance* GI = GetGameInstance())
+						{
+							if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+							{
+								Net->IsMapIndoor(Step.Stem, bIndoorMap);
+							}
+						}
+					}
+					const int32 FixtureLights = LastNightFixtureCount;
+					const int32 SupplementalPoles = LastNightPoleCount;
+					if (bIndoorMap && SupplementalPoles != 0)
+					{
+						SweepIndoorPoleViolations++;
+						UE_LOG(LogTemp, Error, TEXT("[RanMapSweep] ASSERT FAIL: Indoor map '%s' has SupplementalPoles=%d (expected 0)"),
+							*Step.Stem, SupplementalPoles);
+					}
+					SweepTotalLamps += LampCount;
+
+					const FString Line = FString::Printf(
+						TEXT("[RanMapSweep] [%d/%d] Map=(%d,%d) stem='%s' Loaded=%s Bounds=%s GroundZ=%.1f Type=%s FixtureLights=%d SupplementalPoles=%d Lamps=%d"),
+						SweepCursor + 1, SweepQueue.Num(), Step.MainID, Step.SubID, *Step.Stem,
+						bLoadedOk ? TEXT("OK") : TEXT("FALLBACK"),
+						Bounds.IsValid ? TEXT("OK") : TEXT("INVALID"),
+						PawnZ,
+						bIndoorMap ? TEXT("Indoor") : TEXT("Outdoor"),
+						FixtureLights, SupplementalPoles, LampCount);
+					SweepReportLines.Add(Line);
+					UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+					AppendChatLine(Line, 6);
+					CurrentStatus = Line;
+					RefreshVitalsHUD();
+					ShowSoftBanner(2, FString::Printf(TEXT("MapSweep %d/%d"), SweepCursor + 1, SweepQueue.Num()),
+						FString::Printf(TEXT("%s (%s) %s Fix=%d Pole=%d"), *Step.Stem, bLoadedOk ? TEXT("OK") : TEXT("FALLBACK"),
+							bIndoorMap ? TEXT("Indoor") : TEXT("Outdoor"), FixtureLights, SupplementalPoles), 1.4f);
+
+					SweepCursor++;
+					FFileHelper::SaveStringArrayToFile(SweepReportLines, *(FPaths::ProjectSavedDir() / TEXT("Logs/RanMapSweep.txt")));
+				}
+				else
+				{
+					bSweepFinished = true;
+					const FString SummaryLine = FString::Printf(
+						TEXT("[RanMapSweep] COMPLETE Total=%d LoadedOK=%d FallbackCount=%d NightMode=%d StreetLampAsset=%s MapLightsRegistry=%d/74 IndoorPoleViolations=%d TotalLamps=%d"),
+						SweepQueue.Num(), SweepQueue.Num() - SweepFallbackCount, SweepFallbackCount, bNightMode ? 1 : 0,
+						bSweepStreetLampOk ? TEXT("OK") : TEXT("MISSING"),
+						SweepLightsRegistryCount,
+						SweepIndoorPoleViolations,
+						SweepTotalLamps);
+					SweepReportLines.Add(SummaryLine);
+					if (!bSweepStreetLampOk || SweepLightsRegistryCount < 74 || SweepIndoorPoleViolations > 0)
+					{
+						UE_LOG(LogTemp, Error, TEXT("%s"), *SummaryLine);
+					}
+					else
+					{
+						UE_LOG(LogTemp, Display, TEXT("%s"), *SummaryLine);
+					}
+					AppendChatLine(SummaryLine, 6);
+					CurrentStatus = SummaryLine;
+					RefreshVitalsHUD();
+					ShowSoftBanner(0, TEXT("MapSweep Complete"), SummaryLine, 6.0f);
+					FFileHelper::SaveStringArrayToFile(SweepReportLines, *(FPaths::ProjectSavedDir() / TEXT("Logs/RanMapSweep.txt")));
+				}
 			}
 		}
 	}
