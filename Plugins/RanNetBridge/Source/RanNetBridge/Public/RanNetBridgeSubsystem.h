@@ -1858,6 +1858,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool ConnectLoginServer(const FString& Ip = TEXT("140.99.98.179"), int32 Port = 7001, int32 PatchVer = 83, int32 GameVer = 1051);
 
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSyncedPatchVer() const { return SyncedPatchVer; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSyncedGameVer() const { return SyncedGameVer; }
+
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool ConnectAgentAndLogin(const FString& AgentIp, int32 AgentPort, const FString& UserId, const FString& Password, int32 Channel = 0);
 
@@ -2988,6 +2994,10 @@ private:
 	TMap<FString, TArray<FRanExchangeRecipeEntry>> ExchangeRecipesByFile;
 	TMap<FString, TArray<FRanCrowSpawnEntry>> CrowSpawnMap;
 	int32 TotalCrowSpawnCount = 0;
+
+	// Step 9: Synced cVer.bin metadata loaded from Content/RanData/client_sync_meta.json (fallback 83 / 1051)
+	int32 SyncedPatchVer = 83;
+	int32 SyncedGameVer = 1051;
 
 	struct FRanIconAtlasRef
 	{

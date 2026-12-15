@@ -17,7 +17,8 @@ public class RanNetBridge : ModuleRules
 			"Slate",
 			"SlateCore",
 			"UMG",
-			"Niagara"
+			"Niagara",
+			"Json"
 		});
 	}
 }

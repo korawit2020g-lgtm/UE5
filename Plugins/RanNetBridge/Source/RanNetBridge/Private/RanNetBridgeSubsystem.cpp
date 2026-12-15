@@ -6,6 +6,9 @@
 #include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
+#include "Dom/JsonObject.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRanNetBridge, Log, All);
 
@@ -401,6 +404,45 @@ void URanNetBridgeSubsystem::LoadTsvTable(const FString& FilePath, TMap<uint32, 
 void URanNetBridgeSubsystem::LoadRanStringTables()
 {
 	const FString DataDir = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("RanData"));
+
+	// Step 9: Load synced cVer.bin metadata from Content/RanData/client_sync_meta.json (safe fallback to 83 / 1051)
+	SyncedPatchVer = 83;
+	SyncedGameVer = 1051;
+	{
+		const FString MetaPath = FPaths::Combine(DataDir, TEXT("client_sync_meta.json"));
+		FString JsonStr;
+		if (FFileHelper::LoadFileToString(JsonStr, *MetaPath))
+		{
+			TSharedPtr<FJsonObject> RootObj;
+			const TSharedRef<TJsonReader<>> Reader = TJsonReaderFactory<>::Create(JsonStr);
+			if (FJsonSerializer::Deserialize(Reader, RootObj) && RootObj.IsValid())
+			{
+				int32 ParsedPatch = 0;
+				int32 ParsedGame = 0;
+				const bool bHasPatch = RootObj->TryGetNumberField(TEXT("patchVer"), ParsedPatch);
+				const bool bHasGame = RootObj->TryGetNumberField(TEXT("gameVer"), ParsedGame);
+				if (bHasPatch && bHasGame && ParsedPatch > 0 && ParsedGame > 0)
+				{
+					SyncedPatchVer = ParsedPatch;
+					SyncedGameVer = ParsedGame;
+					UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] Loaded client_sync_meta.json: PatchVer=%d GameVer=%d"), SyncedPatchVer, SyncedGameVer);
+				}
+				else
+				{
+					UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] Invalid patchVer/gameVer in '%s'; using fallback %d/%d"), *MetaPath, SyncedPatchVer, SyncedGameVer);
+				}
+			}
+			else
+			{
+				UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] Failed to parse '%s'; using fallback %d/%d"), *MetaPath, SyncedPatchVer, SyncedGameVer);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] client_sync_meta.json not present at '%s'; using fallback PatchVer=%d GameVer=%d"), *MetaPath, SyncedPatchVer, SyncedGameVer);
+		}
+	}
+
 	LoadTsvTable(FPaths::Combine(DataDir, TEXT("CrowNames.tsv")), CrowNameMap);
 	// Load 1:1 Crow (MainID,SubID) -> Real CHF 3D Asset Name & RiggedAssetPath (CrowChfMap.tsv)
 	CrowChfAssetMap.Reset();

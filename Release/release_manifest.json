@@ -1,9 +1,9 @@
 ﻿{
-    "version":  "3.8.0",
-    "zipFile":  "UEZEST_v3.8.0_Win64_Shipping.zip",
-    "sizeBytes":  1388562251,
-    "sizeMB":  1324.2,
-    "sha256":  "305381E922A2FA75CA5C52827F09A2AD0DFF5889E7B6FDCF78A306E190AE8197",
-    "releaseDate":  "2026-12-15T23:24:10+07:00",
-    "changelog":  "Step 8 (v3.8.0): Club_Tex.dec + Club_00_00/01_00.dds atlas \u0026 RanClubEmblemManager UTexture2D cache (107 clubs, [G] UI, 427B Notice); 35 VehicleAnims \u0026 Bike/Board mount (4421..4425) + remote VEHICLE_BRD; Companion Pet (4031 SDROPPET 320B, 4035..4080, Pet [J] auto-loot \u0026 Item Mall toggle); Tyranny \u0026 Club War live HUD/scoreboard \u0026 3-tower map (4631..4666, 4717..4731, 4232..4238, 5722, 180B TYRANNY_SCHED_NEXT); 1x1 Juver2010 item.isf footprint across Trade/Storage/Bag; PMarket Title (3702) vs Open (3708); 3-channel Locker [L] \u0026 Party [P]."
+    "version":  "3.9.0",
+    "zipFile":  "UEZEST_v3.9.0_Win64_Shipping.zip",
+    "sizeBytes":  1388613186,
+    "sizeMB":  1324.3,
+    "sha256":  "BDA2AC54D4F2A045C334DA72E491A376D7BE1AA06E28A39C378139D21B55B211",
+    "releaseDate":  "2026-12-16T00:30:28+07:00",
+    "changelog":  "Step 9 (v3.9.0): Standalone Tools/sync_client_data.py (--check/--sync, RAN_KEY_DIR/--key-dir key isolation, RANKEY26 + CRijndael v1..11 + RCryptByteArray2021 #else, cp874-first StrTable decoding, 19/19 TSV regression guard, client_sync_meta.json PatchVer=83/GameVer=1051); RanNetBridgeSubsystem GetSyncedPatchVer/GameVer JSON wiring into login; RanGraphicsOptimizer (Low 512MB / Medium 1024MB / High 1536MB / Epic 2560MB via ECVF_SetByCode, ResolveSavedGraphicsPreset restart recovery, DefaultScalability.ini, selective LOD/cull distance/point-light draw distances with LocalPawn + monolithic map/alpha exemptions, [O] Display re-apply)."
 }

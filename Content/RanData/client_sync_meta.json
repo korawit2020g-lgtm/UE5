@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "patchVer": 83,
+  "gameVer": 1051,
+  "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
+  "syncedAt": "2026-12-16T00:17:51+07:00",
+  "archives": {
+    "cVer.bin": {
+      "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
+      "bytes": 8
+    },
+    "GLogic.rcc": {
+      "sha256": "862c4f361d7c3bd9492120ca9aa81ea098297b3e285cb5f8f88fc33da5b8cb51",
+      "bytes": 33334415
+    },
+    "NpcTalk.rcc": {
+      "sha256": "cd32e4e862107bb9c71c6cee601d06869d42c9dc33377af977b4d4d690f6a738",
+      "bytes": 4340047
+    },
+    "Quest.rcc": {
+      "sha256": "ca06ed432bef204d28379e8fdc1287e457459d2031de0b6250fa32928aca909b",
+      "bytes": 1753880
+    },
+    "Map.rcc": {
+      "sha256": "89483c7b67d0dfcf5519efcd54a6a70ba0bd445b1fcdf72b96b9b2925292c60d",
+      "bytes": 133260
+    },
+    "Level.rcc": {
+      "sha256": "9dc4849c195f64279dd6177592516efd65b3bfbbaa16220c74de22dfaadd69cd",
+      "bytes": 53022304
+    }
+  },
+  "tables": {
+    "ItemStats.tsv": {
+      "rows": 17419,
+      "lines": 17420,
+      "sha256": "f9edc4bc2f54f2a5439c1f34c9d19c3662c35365e41b726b4175857f84fbc096"
+    },
+    "SkillMeta.tsv": {
+      "rows": 991,
+      "lines": 992,
+      "sha256": "576eb22ace60f41f7b11be7735ad0d5d7d09bea405a52ef59d3492e809aa919b"
+    },
+    "QuestRegistry.tsv": {
+      "rows": 779,
+      "lines": 780,
+      "sha256": "7b0e14fbd8f11c13232c8531446363576a52aacda340d1fcdb09d4dfcd987d3c"
+    },
+    "NpcTalkRegistry.tsv": {
+      "rows": 12301,
+      "lines": 12302,
+      "sha256": "e3230b70af8b200982795a1667cc790af5e2731d669f8c2878e714e4d722887f"
+    },
+    "CrowSaleRegistry.tsv": {
+      "rows": 3321,
+      "lines": 3322,
+      "sha256": "fad5f3b73967f0a0d2bd68038703616a36338909c352da023c6dc2b5e678f215"
+    },
+    "CrowSpawnRegistry.tsv": {
+      "rows": 965,
+      "lines": 966,
+      "sha256": "e27e1a8d03131c2af58857f82fc2f0ad9ba5c239b290b886fce0cd49f266e250"
+    },
+    "MapRegistry.tsv": {
+      "rows": 137,
+      "lines": 138,
+      "sha256": "00e7d7c8b83ff9ffb34132df57b29eddbf3d02f122e4ab3fd1d242793ac398b9"
+    },
+    "ItemNames.tsv": {
+      "rows": 16674,
+      "lines": 16674,
+      "sha256": "d2d0b42732542685947feca0ced21f1a7b5d2dfc98f69b3f4ce59b22341e3850"
+    },
+    "SkillNames.tsv": {
+      "rows": 823,
+      "lines": 823,
+      "sha256": "56a8d7a8271e2c5bacbf49d67327d1db70d5ac03d36ec50d35b63858bd70a073"
+    },
+    "CrowNames.tsv": {
+      "rows": 1223,
+      "lines": 1223,
+      "sha256": "f4bad75847651d2bbee368d68fda6aeb0d6bda3dcb4c27575ffc6e06a04b9415"
+    },
+    "ItemIcons.tsv": {
+      "rows": 17419,
+      "lines": 17419,
+      "sha256": "7dbedd4d5ba3753070160a651318468763ece1d09b06bd5a6d557215239aacd1"
+    },
+    "SkillIcons.tsv": {
+      "rows": 991,
+      "lines": 991,
+      "sha256": "e82a36babe66e94be8356ccb72ede556d40e931ccc92163406f7496e9f4ef4c8"
+    },
+    "AudioRegistry.tsv": {
+      "rows": 87,
+      "lines": 88,
+      "sha256": "2543db805831c74a6b0c5debba38a08843517e1b859956073eab70a65e505cd4"
+    },
+    "CrowChfMap.tsv": {
+      "rows": 1328,
+      "lines": 1329,
+      "sha256": "55f8fd6bb324ad180b1ea38224459a4ba458cfdbba6002ff2b7cb05674703df5"
+    },
+    "GateRegistry.tsv": {
+      "rows": 14,
+      "lines": 15,
+      "sha256": "2bca76c7e66f6731c030e4e69a45b43b8615b573f263df2f5cd8becb0a7abca3"
+    },
+    "GuiXmlRegistry.tsv": {
+      "rows": 9128,
+      "lines": 9129,
+      "sha256": "93ff20f316c080849b980ff02298dcab2912883ae33fdc841788690d5823fb3a"
+    },
+    "ItemCpsMap.tsv": {
+      "rows": 10689,
+      "lines": 10690,
+      "sha256": "a047b82101104be74065cee51df04e3bc906188d3dd4861b94929c4598c4d2a9"
+    },
+    "MapLightsRegistry.tsv": {
+      "rows": 7129,
+      "lines": 7130,
+      "sha256": "434868e5489caf34240c1d619b00714300795b76191aba2d60a8ef59d75852d7"
+    },
+    "SkillHashes.tsv": {
+      "rows": 991,
+      "lines": 991,
+      "sha256": "dad2ceb190b330c85d5f3d9c7479e0aa67c1f5aa1e6d4e8d77cea072cd78d83c"
+    }
+  }
+}

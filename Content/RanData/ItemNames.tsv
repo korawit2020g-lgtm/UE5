@@ -3270,170 +3270,6 @@
 99,102	มีดเหล็กไหล (ไฟฟ้ารุนแรง)(DG)
 99,103	มีดเหล็กไหล (น้ำแข็งรุนแรง)(DG)
 99,104	มีดเหล็กไหล (พิษรุนแรง)(DG)
-1000,0	Starting Armors
-1000,1	Mithril Robe
-1000,2	Mithril Pants
-1000,3	Mithril Shoes
-1000,4	Mithril Gloves
-1000,5	Damascus Vest
-1000,6	Damascus Pants
-1000,7	Damascus Shoes
-1000,8	Damascus Gloves
-1000,9	Crystal Suit
-1000,10	Crystal Pants
-1000,11	Crystal Shoes
-1000,12	Crystal Gloves
-1000,13	Ebony Coat
-1000,14	Ebony Pants
-1000,15	Ebony Shoes
-1000,16	Ebony Gloves
-1000,17	Strom Shirt
-1000,18	Strom Pant
-1000,19	Strom Shoes
-1000,20	Strom Gloves
-1000,21	Ether Suit
-1000,22	Ether Pants
-1000,23	Ether Boots
-1000,24	Ether Gloves
-1000,29	Episode 6 Gameplay
-1000,30	Amplified Mercenary Robe [A](7วัน)
-1000,31	Amplified Mercenary Pants [A](7วัน)
-1000,32	Amplified Mercenary Shoes [A](7วัน)
-1000,33	Amplified Mercenary Gloves [A](7วัน)
-1000,34	Amplified Drifter Coat [A](7วัน)
-1000,35	Amplified Drifter Pants [A](7วัน)
-1000,36	Amplified Drifter Shoes [A](7วัน)
-1000,37	Amplified Drifter Gloves [A](7วัน)
-1000,38	Amplified Assassin Suit [A](7วัน)
-1000,39	Amplified Assassin Pants [A](7วัน)
-1000,40	Amplified Assassin Shoes [A](7วัน)
-1000,41	Amplified Assassin Gloves [A](7วัน)
-1000,42	Amplified Ritual Cloth [A](7วัน)
-1000,43	Amplified Ritual Pants [A](7วัน)
-1000,44	Amplified Ritual Shoes [A](7วัน)
-1000,45	Amplified Ritual Gloves [A](7วัน)
-1001,0	Starting Weapons
-1001,1	Purplish Tough Glv(7วัน)
-1001,2	Purplish Lite Tough Glv(7วัน)
-1001,3	Purplish Hvy. Tough Glv(7วัน)
-1001,4	Purplish Dragon Swrd(7วัน)
-1001,5	Purplish Lite Dragon Swrd(7วัน)
-1001,6	Purplish Slayer Dag.(7วัน)
-1001,7	Purplish Ugrd. Iron Bow(7วัน)
-1001,8	Purplish Spar Lite Aly Bow(7วัน)
-1001,9	Purplish Spar Aly Bow(7วัน)
-1001,10	Purplish Spirits Spear(7วัน)
-1001,11	Purplish Dragon Wand(7วัน)
-1001,12	Purplish Sterling Shotgun(7วัน)
-1001,13	Purplish Easy-Aim Electron Gun(7วัน)
-1001,14	Purplish Easy-Aim Sniper Rifle(7วัน)
-1001,15	Starting Weapons EP6
-1001,16	Dragon Swrd(7วัน)
-1001,17	Lite Dragon Sword(7วัน)
-1001,18	Starting Weapons EP9
-1001,19	Purplish Mighty Fist (7วัน)
-1001,20	Purplish Bizarre Fist (7วัน)
-1001,21	Purplish Nimble Fist (7วัน)
-1001,22	Starting Weapons EP9
-1001,23	Combat Fist
-1001,24	Slayer Blade(7วัน)
-1001,25	Tough Gauntlets(7วัน)
-1001,26	Lite Tough Gauntlets(7วัน)
-1001,27	Heavy Tough Gauntlets(7วัน)
-1001,28	Sparring Bow(7วัน)
-1001,29	Lite Sparring Bow(7วัน)
-1001,30	Sparring Alloy Bow(7วัน)
-1001,31	Spirit Spear(7วัน)
-1001,32	Dragon Wand(7วัน)
-1002,0	Starting Consumables
-1002,1	Megaphone [20]
-1002,2	Contribution Card (50)(Free)
-1002,3	Ultima Training Rosary [1ชั่วโมง]
-1002,4	Medium Ugraded HP Recovery Potion
-1002,5	Big Upgraded MP Recovery Potion
-1002,6	Big Upgraded SP Recovery Potion
-1003,0	Starting Box
-1003,1	Brawler Class Gift Box
-1003,2	Swordsman Class Gift Box
-1003,3	Archer Class Gift Box
-1003,4	Shaman Class Gift Box
-1003,5	Extreme Class Gift Box
-1003,6	Gunner Class Gift Box
-1003,7	Student Starter Freebie Giftbox
-1003,8	Starting SetWeapon Box
-1003,9	Assassin Class Gift Box
-1003,10	Cap Reward Armors
-1003,11	Cap Reward Giftbox
-1004,0	Cap Reward Armors
-1004,1	Superior Osteal Brawler Robe [R]
-1004,2	Superior Osteal Brawler Pants [R]
-1004,3	Superior Osteal Brawler Shoes [R]
-1004,4	Superior Osteal Brawler Gloves [R]
-1004,5	Superior Osteal Swordie Vest [R]
-1004,6	Superior Osteal Swordie Pants [R]
-1004,7	Superior Osteal Swordie Shoes [R]
-1004,8	Superior Osteal Swordie Gloves [R]
-1004,9	Superior Osteal Archer Coat [R]
-1004,10	Superior Osteal Archer Pants [R]
-1004,11	Superior Osteal Archer Shoes [R]
-1004,12	Superior Osteal Archer Gloves [R]
-1004,13	Superior Osteal Shaman Suit [R]
-1004,14	Superior Osteal Shaman Leggings [R]
-1004,15	Superior Osteal Shaman Shoes [R]
-1004,16	Superior Osteal Shaman Mittens [R]
-1004,17	Enhanced Supreme Strom Shirt [C]
-1004,18	Enhanced Supreme Strom Pant [C]
-1004,19	Enhanced Supreme Strom Shoes [C]
-1004,20	Enhanced Supreme Strom Gloves [C]
-1004,21	Superior Osteal Gunner Suit [R]
-1004,22	Superior Osteal Gunner Pants [R]
-1004,23	Superior Osteal Gunner Shoes [R]
-1004,24	Superior Osteal Gunner Gloves [R]
-1005,0	Cap Reward Weapons
-1005,1	Dynamic White Tiger Gauntlets [1วัน]
-1005,2	Dynamic Lite White Tiger Gauntlets [1วัน]
-1005,3	Dynamic Heavy Gold Gauntlets [1วัน]
-1005,4	Dynamic Chu King Sword [1วัน]
-1005,5	Dynamic Lite Chu Wang Sword [1วัน]
-1005,6	Dynamic Treasure Blade [1วัน]
-1005,7	Dynamic High Bow [1วัน]
-1005,8	Dynamic Lite Lightning Bow [1วัน]
-1005,9	Dynamic Rit Bow [1วัน]
-1005,10	Dynamic Deadly Spirit Wand [1วัน]
-1005,11	Dynamic Purple Spear [1วัน]
-1005,12	Defense Shotgun(Dynamic) [1วัน]
-1005,13	Gravity  Electron Gun(Dynamic) [1วัน]
-1005,14	Gravity Sniper Rifle(Dynamic) [1วัน]
-1005,15	Cap Weapons EP9
-1005,16	Dynamic Mighty Fist [1วัน]
-1005,17	Dynamic Bizarre Fist [1วัน]
-1005,18	Dynamic Bizarre Fist [1วัน]
-1006,0	Cap Reward Box
-1006,1	Brawler Cap Reward Box
-1006,2	Swordsman Cap Reward Box
-1006,3	Archer Cap Reward Box
-1006,4	Shaman Cap Reward Box
-1006,5	Extreme Cap Reward Box
-1006,6	Gunner Cap Reward Box
-1006,7	Assassin Cap Reward Box
-1007,0	PVP
-1007,1	PVP Victory Medal
-1007,2	PVP Participation Medal
-1007,3	เหรียญ PVP
-1007,4	กล่องเหรียญ PVP
-1007,5	กล่องเหรียญ PVP
-1007,6	CTF Gold Box
-1007,7	CTF Silver Box
-1007,8	M Necklace
-1007,9	SW Gold Box
-1007,10	SW Silver Box
-1007,21	MADNESS Time Fate Box (5mins)
-1007,22	Guild Winner Reward Box
-1007,23	Emperium Player Reward Box
-1007,24	Emperium Resu Reward Box
-1007,25	เหรียญ Emp
-1007,26	CDM Gold Box
-1007,27	CDM Silver Box
 100,0	RareItem (Bow)
 100,1	The Bend Bow (มีการเปลี่ยนแปลง)
 100,2	Bend Bow (ธาตุไฟ)
@@ -14430,27 +14266,6 @@
 270,202	ถุงมือ (7วัน)
 270,203	ชุด (7 วัน)
 271,0	กล่องรวมส่วมผสม
-3001,0	Premium Supplies
-3001,1	Special Protected Necklace
-3001,2	Protected Necklace Random Box
-3001,3	กระดาษห่อของขวัญ
-3001,4	Wrapped
-3001,5	Non-Drop Card
-3001,6	Change Name Card
-3001,7	Change School Card
-3001,8	Locker Rental Card Box [7วัน]
-3001,9	Emergency Locker Link Card Box [7วัน]
-3006,0	Premium Vehicle
-3006,1	Attack Tron Bike +10 [7วัน]
-3006,2	Attack Tron Bike +10 Box [7วัน]
-3006,3	Accuracy Tron Bike +10 [7วัน]
-3006,4	Accuracy Tron Bike +10 Box [7วัน]
-3006,5	Defense Tron Bike +10 [7วัน]
-3006,6	Defense Tron Bike +10 Box [7วัน]
-3006,7	Evasion Tron Bike +10 [7วัน]
-3006,8	Evasion Tron Bike +10 Box [7วัน]
-3006,9	Energy Tron Bike +10 [7วัน]
-3006,10	Energy Tron Bike +10 Box [7วัน]
 300,0	Weapon Tier2
 300,1	กระบี่ปลิดชีพ ควันดำ [Tier2]
 300,2	ดาบฟ้าคลั่ง ควันดำ [Tier2]
@@ -15485,128 +15300,6 @@
 309,16	Bibimbab
 309,17	Delicious Lunch Box
 309,18	Spicy Pork
-3100,0	Premium Costume Headgear
-3100,1	Herald's Glasses I [7วัน]
-3100,2	Herald's Glasses II [7วัน]
-3100,3	Herald's Glasses III [7วัน]
-3100,4	Herald's Glasses IV [7วัน]
-3100,5	Herald's Glasses Random Box [Attk] [7วัน]
-3100,6	Herald's Beret Green I [7วัน]
-3100,7	Herald's Beret Green II [7วัน]
-3100,8	Herald's Beret Green III [7วัน]
-3100,9	Herald's Beret Green IV [7วัน]
-3100,10	Herald's Beret Green Random Box [Def] [7วัน]
-3101,0	Premium Costume Set
-3101,1	Dragonium Helm [7วัน]
-3101,2	Dragonium Armor [7วัน]
-3101,3	Dragonium Leg Armor[7วัน]
-3101,4	Dragonium Gauntlets [7วัน]
-3101,5	Dragonium Boots[7วัน]
-3101,6	Dragonium Cape [7วัน]
-3101,7	Dragonium Costume Set Box [7วัน]
-3102,0	Premium Costume Weapon
-3102,1	Attack Dragonium Gauntlet
-3102,2	Attack Dragonium Sword
-3102,3	Attack Dragonium Bow
-3102,4	Attack Dragonium Staff
-3102,5	Attack Dragonium Gun
-3102,6	Attack Dragonium Riffle
-3102,7	Dragonium Weapon Costume (ATTACK)[7วัน]
-3102,8	Defense Dragonium Gauntlet
-3102,9	Defense Dragonium Sword
-3102,10	Defense Dragonium Bow
-3102,11	Defense Dragonium Staff
-3102,12	Defense Dragonium Gun
-3102,13	Defense Dragonium Riffle
-3102,14	Dragonium Weapon Costume (DEFENSE)[7วัน]
-3102,15	Energy Dragonium Gauntlet
-3102,16	Energy Dragonium Sword
-3102,17	Energy Dragonium Bow
-3102,18	Energy Dragonium Staff
-3102,19	Energy Dragonium Gun
-3102,20	Energy Dragonium Riffle
-3102,21	Dragonium Weapon Costume (ENERGY)[7วัน]
-3102,22	Attack Demon Bone Gauntlet
-3102,23	Attack Demon Bone Shield
-3102,24	Attack Demon Bone Sword
-3102,25	Attack Demon Bone Katana
-3102,26	Attack Demon Bone Bow
-3102,27	Attack Demon Bone Staff
-3102,28	Attack Demon Bone Gun
-3102,29	Attack Demon Bone Riffle
-3102,30	Demon Bone Weapon Costume (ATTACK)[7วัน]
-3102,31	Defense Demon Bone Gauntlet
-3102,32	Defense Demon Bone Shield
-3102,33	Defense Demon Bone Sword
-3102,34	Defense Demon Bone Katana
-3102,35	Defense Demon Bone Bow
-3102,36	Defense Demon Bone Staff
-3102,37	Defense Demon Bone Gun
-3102,38	Defense Demon Bone Riffle
-3102,39	Demon Bone Weapon Costume (DEFENSE)[7วัน]
-3102,40	Energy Demon Bone Gauntlet
-3102,41	Energy Demon Bone Shield
-3102,42	Energy Demon Bone Sword
-3102,43	Energy Demon Bone Katana
-3102,44	Energy Demon Bone Bow
-3102,45	Energy Demon Bone Staff
-3102,46	Energy Demon Bone Gun
-3102,47	Energy Demon Bone Riffle
-3102,48	Demon Bone Weapon Costume (ENERGY)[7วัน]
-3102,49	Attack Cherry Blossom Gauntlet
-3102,50	Attack Cherry Blossom Fist
-3102,51	Attack Cherry Blossom Sword
-3102,52	Attack Cherry Blossom Katana
-3102,53	Attack Cherry Blossom Bow
-3102,54	Attack Cherry Blossom Staff
-3102,55	Attack Cherry Blossom Gun
-3102,56	Attack Cherry Blossom Riffle
-3102,57	Cherry Blossom Weapon Costume (ATTACK)[7วัน]
-3102,58	Defense Cherry Blossom Gauntlet
-3102,59	Defense Cherry Blossom Fist
-3102,60	Defense Cherry Blossom Sword
-3102,61	Defense Cherry Blossom Katana
-3102,62	Defense Cherry Blossom Bow
-3102,63	Defense Cherry Blossom Staff
-3102,64	Defense Cherry Blossom Gun
-3102,65	Defense Cherry Blossom Riffle
-3102,66	Cherry Blossom Weapon Costume (DEFENSE)[7วัน]
-3102,67	Energy Cherry Blossom Gauntlet
-3102,68	Energy Cherry Blossom Fist
-3102,69	Energy Cherry Blossom Sword
-3102,70	Energy Cherry Blossom Katana
-3102,71	Energy Cherry Blossom Bow
-3102,72	Energy Cherry Blossom Staff
-3102,73	Energy Cherry Blossom Gun
-3102,74	Energy Cherry Blossom Riffle
-3102,75	Cherry Blossom Weapon Costume (ENERGY)[7วัน]
-3102,76	Attack Gold Dragon Gauntlet
-3102,77	Attack Gold Dragon Fist
-3102,78	Attack Gold Dragon Sword
-3102,79	Attack Gold Dragon Katana
-3102,80	Attack Gold Dragon Bow
-3102,81	Attack Gold Dragon Staff
-3102,82	Attack Gold Dragon Gun
-3102,83	Attack Gold Dragon Riffle
-3102,84	Gold Dragon Weapon Costume (ATTACK)[7วัน]
-3102,85	Defense Gold Dragon Gauntlet
-3102,86	Defense Gold Dragon Fist
-3102,87	Defense Gold Dragon Sword
-3102,88	Defense Gold Dragon Katana
-3102,89	Defense Gold Dragon Bow
-3102,90	Defense Gold Dragon Staff
-3102,91	Defense Gold Dragon Gun
-3102,92	Defense Gold Dragon Riffle
-3102,93	Gold Dragon Weapon Costume (DEFENSE)[7วัน]
-3102,94	Energy Gold Dragon Gauntlet
-3102,95	Energy Gold Dragon Fist
-3102,96	Energy Gold Dragon Sword
-3102,97	Energy Gold Dragon Katana
-3102,98	Energy Gold Dragon Bow
-3102,99	Energy Gold Dragon Staff
-3102,100	Energy Gold Dragon Gun
-3102,101	Energy Gold Dragon Riffle
-3102,102	Gold Dragon Weapon Costume (ENERGY)[7วัน]
 310,0	Production items (Top)
 311,0	Production items (Pants)
 312,0	Production items (Shoes)
@@ -15615,235 +15308,6 @@
 315,1	Useless belt
 315,2	Durable belt
 315,3	Strong belt
-4000,0	x---BETA ITEMS---x
-4000,1	Dark Lunar Brawler Robe [R]
-4000,2	Dark Lunar Brawler Pants [R]
-4000,3	Dark Lunar Brawler Gloves [R]
-4000,4	Dark Lunar Brawler Shoes [R]
-4000,5	Dark Lunar Brawler [R] Box
-4000,6	Dark Lunar Swordie Vest [R]
-4000,7	Dark Lunar Swordie Pants [R]
-4000,8	Dark Lunar Swordie Gloves [R]
-4000,9	Dark Lunar Swordie Shoes [R]
-4000,10	Dark Lunar Swordie [R] Box
-4000,11	Dark Lunar Archer Coat [R]
-4000,12	Dark Lunar Archer Pants [R]
-4000,13	Dark Lunar Archer Gloves [R]
-4000,14	Dark Lunar Archer Shoes [R]
-4000,15	Dark Lunar Archer [R] Box
-4000,16	Dark Lunar Shaman Suit [R]
-4000,17	Dark Lunar Shaman Leggings [R]
-4000,18	Dark Lunar Shaman Mittens [R]
-4000,19	Dark Lunar Shaman Shoes [R]
-4000,20	Dark Lunar Shaman [R] Box
-4000,21	Dark Lunar Research Suit [R]
-4000,22	Dark Lunar Research Pants [R]
-4000,23	Dark Lunar Research Gloves [R]
-4000,24	Dark Lunar Research Shoes [R]
-4000,25	Dark Lunar Research [R] Box
-4000,26	Forsaken Brawler Coat [R]
-4000,27	Forsaken Brawler Pants [R]
-4000,28	Forsaken Brawler Gloves [R]
-4000,29	Forsaken Brawler Shoes [R]
-4000,30	Forsaken Brawler [R] Box
-4000,31	Forsaken Swordie Vest [R]
-4000,32	Forsaken Swordie Pants [R]
-4000,33	Forsaken Swordie Gloves [R]
-4000,34	Forsaken Swordie Shoes [R]
-4000,35	Forsaken Swordie [R] Box
-4000,36	Forsaken Archer Coat [R]
-4000,37	Forsaken Archer Pants [R]
-4000,38	Forsaken Archer Gloves [R]
-4000,39	Forsaken Archer Shoes [R]
-4000,40	Forsaken Archer [R] Box
-4000,41	Forsaken Shaman Suit [R]
-4000,42	Forsaken Shaman Leggings [R]
-4000,43	Forsaken Shaman Mittens [R]
-4000,44	Forsaken Shaman Shoes [R]
-4000,45	Forsaken Shaman [R] Box
-4000,46	Forsaken Research Suit [R]
-4000,47	Forsaken Research Pants [R]
-4000,48	Forsaken Research Gloves [R]
-4000,49	Forsaken Research Shoes [R]
-4000,50	Forsaken Research [R] Box
-4000,51	Crimson Sword of Ruin
-4000,52	Lite Crimson Sword of Ruin
-4000,53	Crimson Blade of Ruin
-4000,54	Crimson Gauntlet of Ruin
-4000,55	Lite Crimson Gauntlet of Ruin
-4000,56	Heavy Crimson Gauntlet of Ruin
-4000,57	Crimson Bow of Ruin
-4000,58	Lite Crimson Bow of Ruin
-4000,59	Crimson Bow of Devastation
-4000,60	Crimson Staff of Brilliance
-4000,61	Crimson Spear of Ruin
-4000,62	Crimson Shotgun of Ruin
-4000,63	Crimson Gun of Ruin
-4000,64	Crimson Rifle of Ruin
-4000,65	Crimson Choice Box
-4000,66	Special Vambrace of Assailant (Soul) (7วัน)
-4000,67	Special Heavy Vambrace of Assailant (Soul) (7วัน)
-4000,68	Special Vital Vambrace of Assailant (Soul) (7วัน)
-4000,69	Special Vital Vambrace of Assailant (Soul) (7วัน)
-4000,70	Special Azure Sword (Soul) (7วัน)
-4000,71	Special Azure Sword (Soul) (7วัน)
-4000,72	Special Vital Azure Sword (Soul) (7วัน)
-4000,73	Special Vital Azure Sword (Soul) (7วัน)
-4000,74	Special Seven Blade (Soul) (7วัน)
-4000,75	Special General Meck's Bow (Soul) (7วัน)
-4000,76	Special Cannon Bow (Soul) (7วัน)
-4000,77	Special Cannon Bow (Soul) (7วัน)
-4000,78	Special Vital Cannon Bow (Soul) (7วัน)
-4000,79	Special Vital Cannon Bow (Soul) (7วัน)
-4000,80	Special Hermit's Aero Spear (Soul) (7วัน)
-4000,81	Special Hermit's Aero Spear (Soul) (7วัน)
-4000,82	Special Staff of Soul Ravager (Soul) (7วัน)
-4000,83	Special Blast Gun (Soul) (7วัน)
-4000,84	Special Magnetic Railgun (Soul) (7วัน)
-4000,85	Special Magnetic Portal Gun (Soul) (7วัน)
-4000,86	Soul Weapons Choice Box
-4000,87	Special Bloody Mask (1วัน)
-4000,88	Special Twilight Mask (1วัน)
-4000,89	Special Angel Mask (1วัน)
-4000,90	Special Heavenly Mask (1วัน)
-4000,91	Perfect Special Solitary Ring (7วัน)
-4000,92	Perfect Special Eden Ring (7วัน)
-4000,93	Perfect Special Noble Ring (7วัน)
-4000,94	Herald`s Solitary Ring (1วัน)
-4000,95	Herald`s Eden Ring (1วัน)
-4000,96	Herald`s Noble Ring (1วัน)
-4000,97	Fine Red Rally Chain [7วัน]
-4000,98	Fine Blue Rally Chain [7วัน]
-4000,99	Fine Guru Chain [7วัน]
-4000,100	Fine Sage Chain [7วัน]
-4000,101	Fine Kingcraft Bracelet [7วัน]
-4000,102	Fine Providence Bracelet [7วัน]
-4000,103	Fine Guidance Bracelet [7วัน]
-4000,104	Fine Red War Tassel [7วัน]
-4000,105	Fine Blue War Tassel [7วัน]
-4000,106	Fine Tempered Silver Ring [7วัน]
-4000,107	Fine Tempered Gold Ring [7วัน]
-4000,108	x--- DYNAMIC CLASSIC ---x
-4000,109	Dynamic Mithril Robe [C]
-4000,110	Dynamic Damascus Vest [C]
-4000,111	Dynamic Crystal Suit [C]
-4000,112	Dynamic Ebony Coat [C]
-4000,113	Dynamic Mithril Pants [C]
-4000,114	Dynamic Damascus Pants [C]
-4000,115	Dynamic Crystal Pants [C]
-4000,116	Dynamic Ebony Pants [C]
-4000,117	Dynamic Mithril Shoes [C]
-4000,118	Dynamic Damascus Shoes [C]
-4000,119	Dynamic Crystal Shoes [C]
-4000,120	Dynamic Ebony Shoes [C]
-4000,121	Dynamic Mithril Gloves [C]
-4000,122	Dynamic Damascus Gloves [C]
-4000,123	Dynamic Crystal Gloves [C]
-4000,124	Dynamic Ebony Gloves [C]
-4000,125	x--- ENHANCE CLASSIC ---x
-4000,126	Enhanced Mithril Robe [C]
-4000,127	Enhanced Damascus Vest [C]
-4000,128	Enhanced Crystal Suit [C]
-4000,129	Enhanced Ebony Coat [C]
-4000,130	Enhanced Mithril Pants [C]
-4000,131	Enhanced Damascus Pants [C]
-4000,132	Enhanced Crystal Pants [C]
-4000,133	Enhanced Ebony Pants [C]
-4000,134	Enhanced Mithril Gloves [C]
-4000,135	Enhanced Damascus Gloves [C]
-4000,136	Enhanced Crystal Gloves [C]
-4000,137	Enhanced Ebony Gloves [C]
-4000,138	Enhanced Mithril Shoes [C]
-4000,139	Enhanced Damascus Shoes [C]
-4000,140	Enhanced Crystal Shoes [C]
-4000,141	Enhanced Ebony Shoes [C]
-4000,142	x--- GAUNT CLASSIC ---x
-4000,143	White Tiger Gauntlets [Blaze]
-4000,144	White Tiger Gauntlets [Lightning]
-4000,145	White Tiger Gauntlets [Glacier]
-4000,146	White Tiger Gauntlets [Venom]
-4000,147	White Tiger Gauntlets [Flint]
-4000,148	Heavy Gold Gauntlets [Blaze]
-4000,149	Heavy Gold Gauntlets [Lightning]
-4000,150	Heavy Gold Gauntlets [Glacier]
-4000,151	Heavy Gold Gauntlets [Venom]
-4000,152	Heavy Gold Gauntlets [Flint]
-4000,153	Lite White Tiger Gauntlets [Blaze]
-4000,154	Lite White Tiger Gauntlets [Lightning]
-4000,155	Lite White Tiger Gauntlets [Glacier]
-4000,156	Lite White Tiger Gauntlets [Venom]
-4000,157	Lite White Tiger Gauntlets [Flint]
-4000,158	x--- BOW CLASSIC ---x
-4000,159	High Bow [Blaze]
-4000,160	High Bow [Lightning]
-4000,161	High Bow [Glacier]
-4000,162	High Bow [Venom]
-4000,163	High Bow [Flint]
-4000,164	Rit Bow [Blaze]
-4000,165	Rit Bow [Lightning]
-4000,166	Rit Bow [Glacier]
-4000,167	Rit Bow [Venom]
-4000,168	Rit Bow [Flint]
-4000,169	Lite Lightning Bow [Blaze]
-4000,170	Lite Lightning Bow [Lightning]
-4000,171	Lite Lightning Bow [Glacier]
-4000,172	Lite Lightning Bow [Venom]
-4000,173	Lite Lightning Bow [Flint]
-4000,174	x--- SWORD CLASSIC ---x
-4000,175	Chu King Sword [Blaze]
-4000,176	Chu King Sword [Lightning]
-4000,177	Chu King Sword [Glacier]
-4000,178	Chu King Sword [Venom]
-4000,179	Chu King Sword [Flint]
-4000,180	Treasure Blade [Blaze]
-4000,181	Treasure Blade [Lightning]
-4000,182	Treasure Blade [Glacier]
-4000,183	Treasure Blade [Venom]
-4000,184	Treasure Blade [Flint]
-4000,185	Lite Chu Wang Sword [Blaze]
-4000,186	Lite Chu Wang Sword [Lightning]
-4000,187	Lite Chu Wang Sword [Glacier]
-4000,188	Lite Chu Wang Sword [Venom]
-4000,189	Lite Chu Wang Sword [Flint]
-4000,190	x--- STAFF CLASSIC ---x
-4000,191	Purple Spear [Blaze]
-4000,192	Purple Spear [Lightning]
-4000,193	Purple Spear [Glacier]
-4000,194	Purple Spear [Venom]
-4000,195	Purple Spear [Flint]
-4000,196	Deadly Spirit Wand [Blaze]
-4000,197	Deadly Spirit Wand [Lightning]
-4000,198	Deadly Spirit Wand [Glacier]
-4000,199	Deadly Spirit Wand [Venom]
-4000,200	Deadly Spirit Wand [Flint]
-4000,201	x--- CHOICE BOX CLASSIC ---x
-4000,202	Brawler Weapon Choice Box (Beta Only)
-4000,203	Swordsman Weapon Choice Box (Beta Only)
-4000,204	Archer Weapon Choice Box (Beta Only)
-4000,205	Shaman Weapon Choice Box (Beta Only)
-4001,0	x---BETA ITEMS---x
-4001,1	Beta Gold Coin [100M]
-4001,2	Perfect Ganil Piece(Beta Only)
-4001,3	Perfect Bail Piece(Beta Only)
-4001,4	Reform Card
-4001,5	Sealed Card Single
-4001,6	Sealed Card Dual
-4001,7	Sealed Card Tripple
-4001,8	Enhancement Box
-4001,9	Armor Refining Stone Box
-4001,10	Weapon Refining Stone Box
-4001,11	Accessory Refining Stone Box
-4001,12	Forsaken Fragment Box
-4001,13	Crimson Fragment Box
-4001,14	Anklet Shards Box
-4001,15	Contribution Card (Beta Only)
-4001,16	Fine Iron
-4001,17	Fine Sodium
-4001,18	Fine Crystal
-4001,19	Fine Silver
-4001,20	Opulent Bone Powder
-4001,21	Perfect Armor Coating Oil [+1]
-4001,22	Perfect Weapon Grindstone [+1]
 400,0	Kr_Billing
 400,443	Monkey (Permanent) Box
 400,444	Pixie (Permanent) Box
@@ -16672,3 +16136,539 @@
 999,29	Item Lock Change Pin Card (Free)
 999,30	Item Lock Recover Pin Card (Free)
 999,31	Platinum Earrings [5วัน]
+1000,0	Starting Armors
+1000,1	Mithril Robe
+1000,2	Mithril Pants
+1000,3	Mithril Shoes
+1000,4	Mithril Gloves
+1000,5	Damascus Vest
+1000,6	Damascus Pants
+1000,7	Damascus Shoes
+1000,8	Damascus Gloves
+1000,9	Crystal Suit
+1000,10	Crystal Pants
+1000,11	Crystal Shoes
+1000,12	Crystal Gloves
+1000,13	Ebony Coat
+1000,14	Ebony Pants
+1000,15	Ebony Shoes
+1000,16	Ebony Gloves
+1000,17	Strom Shirt
+1000,18	Strom Pant
+1000,19	Strom Shoes
+1000,20	Strom Gloves
+1000,21	Ether Suit
+1000,22	Ether Pants
+1000,23	Ether Boots
+1000,24	Ether Gloves
+1000,29	Episode 6 Gameplay
+1000,30	Amplified Mercenary Robe [A](7วัน)
+1000,31	Amplified Mercenary Pants [A](7วัน)
+1000,32	Amplified Mercenary Shoes [A](7วัน)
+1000,33	Amplified Mercenary Gloves [A](7วัน)
+1000,34	Amplified Drifter Coat [A](7วัน)
+1000,35	Amplified Drifter Pants [A](7วัน)
+1000,36	Amplified Drifter Shoes [A](7วัน)
+1000,37	Amplified Drifter Gloves [A](7วัน)
+1000,38	Amplified Assassin Suit [A](7วัน)
+1000,39	Amplified Assassin Pants [A](7วัน)
+1000,40	Amplified Assassin Shoes [A](7วัน)
+1000,41	Amplified Assassin Gloves [A](7วัน)
+1000,42	Amplified Ritual Cloth [A](7วัน)
+1000,43	Amplified Ritual Pants [A](7วัน)
+1000,44	Amplified Ritual Shoes [A](7วัน)
+1000,45	Amplified Ritual Gloves [A](7วัน)
+1001,0	Starting Weapons
+1001,1	Purplish Tough Glv(7วัน)
+1001,2	Purplish Lite Tough Glv(7วัน)
+1001,3	Purplish Hvy. Tough Glv(7วัน)
+1001,4	Purplish Dragon Swrd(7วัน)
+1001,5	Purplish Lite Dragon Swrd(7วัน)
+1001,6	Purplish Slayer Dag.(7วัน)
+1001,7	Purplish Ugrd. Iron Bow(7วัน)
+1001,8	Purplish Spar Lite Aly Bow(7วัน)
+1001,9	Purplish Spar Aly Bow(7วัน)
+1001,10	Purplish Spirits Spear(7วัน)
+1001,11	Purplish Dragon Wand(7วัน)
+1001,12	Purplish Sterling Shotgun(7วัน)
+1001,13	Purplish Easy-Aim Electron Gun(7วัน)
+1001,14	Purplish Easy-Aim Sniper Rifle(7วัน)
+1001,15	Starting Weapons EP6
+1001,16	Dragon Swrd(7วัน)
+1001,17	Lite Dragon Sword(7วัน)
+1001,18	Starting Weapons EP9
+1001,19	Purplish Mighty Fist (7วัน)
+1001,20	Purplish Bizarre Fist (7วัน)
+1001,21	Purplish Nimble Fist (7วัน)
+1001,22	Starting Weapons EP9
+1001,23	Combat Fist
+1001,24	Slayer Blade(7วัน)
+1001,25	Tough Gauntlets(7วัน)
+1001,26	Lite Tough Gauntlets(7วัน)
+1001,27	Heavy Tough Gauntlets(7วัน)
+1001,28	Sparring Bow(7วัน)
+1001,29	Lite Sparring Bow(7วัน)
+1001,30	Sparring Alloy Bow(7วัน)
+1001,31	Spirit Spear(7วัน)
+1001,32	Dragon Wand(7วัน)
+1002,0	Starting Consumables
+1002,1	Megaphone [20]
+1002,2	Contribution Card (50)(Free)
+1002,3	Ultima Training Rosary [1ชั่วโมง]
+1002,4	Medium Ugraded HP Recovery Potion
+1002,5	Big Upgraded MP Recovery Potion
+1002,6	Big Upgraded SP Recovery Potion
+1003,0	Starting Box
+1003,1	Brawler Class Gift Box
+1003,2	Swordsman Class Gift Box
+1003,3	Archer Class Gift Box
+1003,4	Shaman Class Gift Box
+1003,5	Extreme Class Gift Box
+1003,6	Gunner Class Gift Box
+1003,7	Student Starter Freebie Giftbox
+1003,8	Starting SetWeapon Box
+1003,9	Assassin Class Gift Box
+1003,10	Cap Reward Armors
+1003,11	Cap Reward Giftbox
+1004,0	Cap Reward Armors
+1004,1	Superior Osteal Brawler Robe [R]
+1004,2	Superior Osteal Brawler Pants [R]
+1004,3	Superior Osteal Brawler Shoes [R]
+1004,4	Superior Osteal Brawler Gloves [R]
+1004,5	Superior Osteal Swordie Vest [R]
+1004,6	Superior Osteal Swordie Pants [R]
+1004,7	Superior Osteal Swordie Shoes [R]
+1004,8	Superior Osteal Swordie Gloves [R]
+1004,9	Superior Osteal Archer Coat [R]
+1004,10	Superior Osteal Archer Pants [R]
+1004,11	Superior Osteal Archer Shoes [R]
+1004,12	Superior Osteal Archer Gloves [R]
+1004,13	Superior Osteal Shaman Suit [R]
+1004,14	Superior Osteal Shaman Leggings [R]
+1004,15	Superior Osteal Shaman Shoes [R]
+1004,16	Superior Osteal Shaman Mittens [R]
+1004,17	Enhanced Supreme Strom Shirt [C]
+1004,18	Enhanced Supreme Strom Pant [C]
+1004,19	Enhanced Supreme Strom Shoes [C]
+1004,20	Enhanced Supreme Strom Gloves [C]
+1004,21	Superior Osteal Gunner Suit [R]
+1004,22	Superior Osteal Gunner Pants [R]
+1004,23	Superior Osteal Gunner Shoes [R]
+1004,24	Superior Osteal Gunner Gloves [R]
+1005,0	Cap Reward Weapons
+1005,1	Dynamic White Tiger Gauntlets [1วัน]
+1005,2	Dynamic Lite White Tiger Gauntlets [1วัน]
+1005,3	Dynamic Heavy Gold Gauntlets [1วัน]
+1005,4	Dynamic Chu King Sword [1วัน]
+1005,5	Dynamic Lite Chu Wang Sword [1วัน]
+1005,6	Dynamic Treasure Blade [1วัน]
+1005,7	Dynamic High Bow [1วัน]
+1005,8	Dynamic Lite Lightning Bow [1วัน]
+1005,9	Dynamic Rit Bow [1วัน]
+1005,10	Dynamic Deadly Spirit Wand [1วัน]
+1005,11	Dynamic Purple Spear [1วัน]
+1005,12	Defense Shotgun(Dynamic) [1วัน]
+1005,13	Gravity  Electron Gun(Dynamic) [1วัน]
+1005,14	Gravity Sniper Rifle(Dynamic) [1วัน]
+1005,15	Cap Weapons EP9
+1005,16	Dynamic Mighty Fist [1วัน]
+1005,17	Dynamic Bizarre Fist [1วัน]
+1005,18	Dynamic Bizarre Fist [1วัน]
+1006,0	Cap Reward Box
+1006,1	Brawler Cap Reward Box
+1006,2	Swordsman Cap Reward Box
+1006,3	Archer Cap Reward Box
+1006,4	Shaman Cap Reward Box
+1006,5	Extreme Cap Reward Box
+1006,6	Gunner Cap Reward Box
+1006,7	Assassin Cap Reward Box
+1007,0	PVP
+1007,1	PVP Victory Medal
+1007,2	PVP Participation Medal
+1007,3	เหรียญ PVP
+1007,4	กล่องเหรียญ PVP
+1007,5	กล่องเหรียญ PVP
+1007,6	CTF Gold Box
+1007,7	CTF Silver Box
+1007,8	M Necklace
+1007,9	SW Gold Box
+1007,10	SW Silver Box
+1007,21	MADNESS Time Fate Box (5mins)
+1007,22	Guild Winner Reward Box
+1007,23	Emperium Player Reward Box
+1007,24	Emperium Resu Reward Box
+1007,25	เหรียญ Emp
+1007,26	CDM Gold Box
+1007,27	CDM Silver Box
+3001,0	Premium Supplies
+3001,1	Special Protected Necklace
+3001,2	Protected Necklace Random Box
+3001,3	กระดาษห่อของขวัญ
+3001,4	Wrapped
+3001,5	Non-Drop Card
+3001,6	Change Name Card
+3001,7	Change School Card
+3001,8	Locker Rental Card Box [7วัน]
+3001,9	Emergency Locker Link Card Box [7วัน]
+3006,0	Premium Vehicle
+3006,1	Attack Tron Bike +10 [7วัน]
+3006,2	Attack Tron Bike +10 Box [7วัน]
+3006,3	Accuracy Tron Bike +10 [7วัน]
+3006,4	Accuracy Tron Bike +10 Box [7วัน]
+3006,5	Defense Tron Bike +10 [7วัน]
+3006,6	Defense Tron Bike +10 Box [7วัน]
+3006,7	Evasion Tron Bike +10 [7วัน]
+3006,8	Evasion Tron Bike +10 Box [7วัน]
+3006,9	Energy Tron Bike +10 [7วัน]
+3006,10	Energy Tron Bike +10 Box [7วัน]
+3100,0	Premium Costume Headgear
+3100,1	Herald's Glasses I [7วัน]
+3100,2	Herald's Glasses II [7วัน]
+3100,3	Herald's Glasses III [7วัน]
+3100,4	Herald's Glasses IV [7วัน]
+3100,5	Herald's Glasses Random Box [Attk] [7วัน]
+3100,6	Herald's Beret Green I [7วัน]
+3100,7	Herald's Beret Green II [7วัน]
+3100,8	Herald's Beret Green III [7วัน]
+3100,9	Herald's Beret Green IV [7วัน]
+3100,10	Herald's Beret Green Random Box [Def] [7วัน]
+3101,0	Premium Costume Set
+3101,1	Dragonium Helm [7วัน]
+3101,2	Dragonium Armor [7วัน]
+3101,3	Dragonium Leg Armor[7วัน]
+3101,4	Dragonium Gauntlets [7วัน]
+3101,5	Dragonium Boots[7วัน]
+3101,6	Dragonium Cape [7วัน]
+3101,7	Dragonium Costume Set Box [7วัน]
+3102,0	Premium Costume Weapon
+3102,1	Attack Dragonium Gauntlet
+3102,2	Attack Dragonium Sword
+3102,3	Attack Dragonium Bow
+3102,4	Attack Dragonium Staff
+3102,5	Attack Dragonium Gun
+3102,6	Attack Dragonium Riffle
+3102,7	Dragonium Weapon Costume (ATTACK)[7วัน]
+3102,8	Defense Dragonium Gauntlet
+3102,9	Defense Dragonium Sword
+3102,10	Defense Dragonium Bow
+3102,11	Defense Dragonium Staff
+3102,12	Defense Dragonium Gun
+3102,13	Defense Dragonium Riffle
+3102,14	Dragonium Weapon Costume (DEFENSE)[7วัน]
+3102,15	Energy Dragonium Gauntlet
+3102,16	Energy Dragonium Sword
+3102,17	Energy Dragonium Bow
+3102,18	Energy Dragonium Staff
+3102,19	Energy Dragonium Gun
+3102,20	Energy Dragonium Riffle
+3102,21	Dragonium Weapon Costume (ENERGY)[7วัน]
+3102,22	Attack Demon Bone Gauntlet
+3102,23	Attack Demon Bone Shield
+3102,24	Attack Demon Bone Sword
+3102,25	Attack Demon Bone Katana
+3102,26	Attack Demon Bone Bow
+3102,27	Attack Demon Bone Staff
+3102,28	Attack Demon Bone Gun
+3102,29	Attack Demon Bone Riffle
+3102,30	Demon Bone Weapon Costume (ATTACK)[7วัน]
+3102,31	Defense Demon Bone Gauntlet
+3102,32	Defense Demon Bone Shield
+3102,33	Defense Demon Bone Sword
+3102,34	Defense Demon Bone Katana
+3102,35	Defense Demon Bone Bow
+3102,36	Defense Demon Bone Staff
+3102,37	Defense Demon Bone Gun
+3102,38	Defense Demon Bone Riffle
+3102,39	Demon Bone Weapon Costume (DEFENSE)[7วัน]
+3102,40	Energy Demon Bone Gauntlet
+3102,41	Energy Demon Bone Shield
+3102,42	Energy Demon Bone Sword
+3102,43	Energy Demon Bone Katana
+3102,44	Energy Demon Bone Bow
+3102,45	Energy Demon Bone Staff
+3102,46	Energy Demon Bone Gun
+3102,47	Energy Demon Bone Riffle
+3102,48	Demon Bone Weapon Costume (ENERGY)[7วัน]
+3102,49	Attack Cherry Blossom Gauntlet
+3102,50	Attack Cherry Blossom Fist
+3102,51	Attack Cherry Blossom Sword
+3102,52	Attack Cherry Blossom Katana
+3102,53	Attack Cherry Blossom Bow
+3102,54	Attack Cherry Blossom Staff
+3102,55	Attack Cherry Blossom Gun
+3102,56	Attack Cherry Blossom Riffle
+3102,57	Cherry Blossom Weapon Costume (ATTACK)[7วัน]
+3102,58	Defense Cherry Blossom Gauntlet
+3102,59	Defense Cherry Blossom Fist
+3102,60	Defense Cherry Blossom Sword
+3102,61	Defense Cherry Blossom Katana
+3102,62	Defense Cherry Blossom Bow
+3102,63	Defense Cherry Blossom Staff
+3102,64	Defense Cherry Blossom Gun
+3102,65	Defense Cherry Blossom Riffle
+3102,66	Cherry Blossom Weapon Costume (DEFENSE)[7วัน]
+3102,67	Energy Cherry Blossom Gauntlet
+3102,68	Energy Cherry Blossom Fist
+3102,69	Energy Cherry Blossom Sword
+3102,70	Energy Cherry Blossom Katana
+3102,71	Energy Cherry Blossom Bow
+3102,72	Energy Cherry Blossom Staff
+3102,73	Energy Cherry Blossom Gun
+3102,74	Energy Cherry Blossom Riffle
+3102,75	Cherry Blossom Weapon Costume (ENERGY)[7วัน]
+3102,76	Attack Gold Dragon Gauntlet
+3102,77	Attack Gold Dragon Fist
+3102,78	Attack Gold Dragon Sword
+3102,79	Attack Gold Dragon Katana
+3102,80	Attack Gold Dragon Bow
+3102,81	Attack Gold Dragon Staff
+3102,82	Attack Gold Dragon Gun
+3102,83	Attack Gold Dragon Riffle
+3102,84	Gold Dragon Weapon Costume (ATTACK)[7วัน]
+3102,85	Defense Gold Dragon Gauntlet
+3102,86	Defense Gold Dragon Fist
+3102,87	Defense Gold Dragon Sword
+3102,88	Defense Gold Dragon Katana
+3102,89	Defense Gold Dragon Bow
+3102,90	Defense Gold Dragon Staff
+3102,91	Defense Gold Dragon Gun
+3102,92	Defense Gold Dragon Riffle
+3102,93	Gold Dragon Weapon Costume (DEFENSE)[7วัน]
+3102,94	Energy Gold Dragon Gauntlet
+3102,95	Energy Gold Dragon Fist
+3102,96	Energy Gold Dragon Sword
+3102,97	Energy Gold Dragon Katana
+3102,98	Energy Gold Dragon Bow
+3102,99	Energy Gold Dragon Staff
+3102,100	Energy Gold Dragon Gun
+3102,101	Energy Gold Dragon Riffle
+3102,102	Gold Dragon Weapon Costume (ENERGY)[7วัน]
+4000,0	x---BETA ITEMS---x
+4000,1	Dark Lunar Brawler Robe [R]
+4000,2	Dark Lunar Brawler Pants [R]
+4000,3	Dark Lunar Brawler Gloves [R]
+4000,4	Dark Lunar Brawler Shoes [R]
+4000,5	Dark Lunar Brawler [R] Box
+4000,6	Dark Lunar Swordie Vest [R]
+4000,7	Dark Lunar Swordie Pants [R]
+4000,8	Dark Lunar Swordie Gloves [R]
+4000,9	Dark Lunar Swordie Shoes [R]
+4000,10	Dark Lunar Swordie [R] Box
+4000,11	Dark Lunar Archer Coat [R]
+4000,12	Dark Lunar Archer Pants [R]
+4000,13	Dark Lunar Archer Gloves [R]
+4000,14	Dark Lunar Archer Shoes [R]
+4000,15	Dark Lunar Archer [R] Box
+4000,16	Dark Lunar Shaman Suit [R]
+4000,17	Dark Lunar Shaman Leggings [R]
+4000,18	Dark Lunar Shaman Mittens [R]
+4000,19	Dark Lunar Shaman Shoes [R]
+4000,20	Dark Lunar Shaman [R] Box
+4000,21	Dark Lunar Research Suit [R]
+4000,22	Dark Lunar Research Pants [R]
+4000,23	Dark Lunar Research Gloves [R]
+4000,24	Dark Lunar Research Shoes [R]
+4000,25	Dark Lunar Research [R] Box
+4000,26	Forsaken Brawler Coat [R]
+4000,27	Forsaken Brawler Pants [R]
+4000,28	Forsaken Brawler Gloves [R]
+4000,29	Forsaken Brawler Shoes [R]
+4000,30	Forsaken Brawler [R] Box
+4000,31	Forsaken Swordie Vest [R]
+4000,32	Forsaken Swordie Pants [R]
+4000,33	Forsaken Swordie Gloves [R]
+4000,34	Forsaken Swordie Shoes [R]
+4000,35	Forsaken Swordie [R] Box
+4000,36	Forsaken Archer Coat [R]
+4000,37	Forsaken Archer Pants [R]
+4000,38	Forsaken Archer Gloves [R]
+4000,39	Forsaken Archer Shoes [R]
+4000,40	Forsaken Archer [R] Box
+4000,41	Forsaken Shaman Suit [R]
+4000,42	Forsaken Shaman Leggings [R]
+4000,43	Forsaken Shaman Mittens [R]
+4000,44	Forsaken Shaman Shoes [R]
+4000,45	Forsaken Shaman [R] Box
+4000,46	Forsaken Research Suit [R]
+4000,47	Forsaken Research Pants [R]
+4000,48	Forsaken Research Gloves [R]
+4000,49	Forsaken Research Shoes [R]
+4000,50	Forsaken Research [R] Box
+4000,51	Crimson Sword of Ruin
+4000,52	Lite Crimson Sword of Ruin
+4000,53	Crimson Blade of Ruin
+4000,54	Crimson Gauntlet of Ruin
+4000,55	Lite Crimson Gauntlet of Ruin
+4000,56	Heavy Crimson Gauntlet of Ruin
+4000,57	Crimson Bow of Ruin
+4000,58	Lite Crimson Bow of Ruin
+4000,59	Crimson Bow of Devastation
+4000,60	Crimson Staff of Brilliance
+4000,61	Crimson Spear of Ruin
+4000,62	Crimson Shotgun of Ruin
+4000,63	Crimson Gun of Ruin
+4000,64	Crimson Rifle of Ruin
+4000,65	Crimson Choice Box
+4000,66	Special Vambrace of Assailant (Soul) (7วัน)
+4000,67	Special Heavy Vambrace of Assailant (Soul) (7วัน)
+4000,68	Special Vital Vambrace of Assailant (Soul) (7วัน)
+4000,69	Special Vital Vambrace of Assailant (Soul) (7วัน)
+4000,70	Special Azure Sword (Soul) (7วัน)
+4000,71	Special Azure Sword (Soul) (7วัน)
+4000,72	Special Vital Azure Sword (Soul) (7วัน)
+4000,73	Special Vital Azure Sword (Soul) (7วัน)
+4000,74	Special Seven Blade (Soul) (7วัน)
+4000,75	Special General Meck's Bow (Soul) (7วัน)
+4000,76	Special Cannon Bow (Soul) (7วัน)
+4000,77	Special Cannon Bow (Soul) (7วัน)
+4000,78	Special Vital Cannon Bow (Soul) (7วัน)
+4000,79	Special Vital Cannon Bow (Soul) (7วัน)
+4000,80	Special Hermit's Aero Spear (Soul) (7วัน)
+4000,81	Special Hermit's Aero Spear (Soul) (7วัน)
+4000,82	Special Staff of Soul Ravager (Soul) (7วัน)
+4000,83	Special Blast Gun (Soul) (7วัน)
+4000,84	Special Magnetic Railgun (Soul) (7วัน)
+4000,85	Special Magnetic Portal Gun (Soul) (7วัน)
+4000,86	Soul Weapons Choice Box
+4000,87	Special Bloody Mask (1วัน)
+4000,88	Special Twilight Mask (1วัน)
+4000,89	Special Angel Mask (1วัน)
+4000,90	Special Heavenly Mask (1วัน)
+4000,91	Perfect Special Solitary Ring (7วัน)
+4000,92	Perfect Special Eden Ring (7วัน)
+4000,93	Perfect Special Noble Ring (7วัน)
+4000,94	Herald`s Solitary Ring (1วัน)
+4000,95	Herald`s Eden Ring (1วัน)
+4000,96	Herald`s Noble Ring (1วัน)
+4000,97	Fine Red Rally Chain [7วัน]
+4000,98	Fine Blue Rally Chain [7วัน]
+4000,99	Fine Guru Chain [7วัน]
+4000,100	Fine Sage Chain [7วัน]
+4000,101	Fine Kingcraft Bracelet [7วัน]
+4000,102	Fine Providence Bracelet [7วัน]
+4000,103	Fine Guidance Bracelet [7วัน]
+4000,104	Fine Red War Tassel [7วัน]
+4000,105	Fine Blue War Tassel [7วัน]
+4000,106	Fine Tempered Silver Ring [7วัน]
+4000,107	Fine Tempered Gold Ring [7วัน]
+4000,108	x--- DYNAMIC CLASSIC ---x
+4000,109	Dynamic Mithril Robe [C]
+4000,110	Dynamic Damascus Vest [C]
+4000,111	Dynamic Crystal Suit [C]
+4000,112	Dynamic Ebony Coat [C]
+4000,113	Dynamic Mithril Pants [C]
+4000,114	Dynamic Damascus Pants [C]
+4000,115	Dynamic Crystal Pants [C]
+4000,116	Dynamic Ebony Pants [C]
+4000,117	Dynamic Mithril Shoes [C]
+4000,118	Dynamic Damascus Shoes [C]
+4000,119	Dynamic Crystal Shoes [C]
+4000,120	Dynamic Ebony Shoes [C]
+4000,121	Dynamic Mithril Gloves [C]
+4000,122	Dynamic Damascus Gloves [C]
+4000,123	Dynamic Crystal Gloves [C]
+4000,124	Dynamic Ebony Gloves [C]
+4000,125	x--- ENHANCE CLASSIC ---x
+4000,126	Enhanced Mithril Robe [C]
+4000,127	Enhanced Damascus Vest [C]
+4000,128	Enhanced Crystal Suit [C]
+4000,129	Enhanced Ebony Coat [C]
+4000,130	Enhanced Mithril Pants [C]
+4000,131	Enhanced Damascus Pants [C]
+4000,132	Enhanced Crystal Pants [C]
+4000,133	Enhanced Ebony Pants [C]
+4000,134	Enhanced Mithril Gloves [C]
+4000,135	Enhanced Damascus Gloves [C]
+4000,136	Enhanced Crystal Gloves [C]
+4000,137	Enhanced Ebony Gloves [C]
+4000,138	Enhanced Mithril Shoes [C]
+4000,139	Enhanced Damascus Shoes [C]
+4000,140	Enhanced Crystal Shoes [C]
+4000,141	Enhanced Ebony Shoes [C]
+4000,142	x--- GAUNT CLASSIC ---x
+4000,143	White Tiger Gauntlets [Blaze]
+4000,144	White Tiger Gauntlets [Lightning]
+4000,145	White Tiger Gauntlets [Glacier]
+4000,146	White Tiger Gauntlets [Venom]
+4000,147	White Tiger Gauntlets [Flint]
+4000,148	Heavy Gold Gauntlets [Blaze]
+4000,149	Heavy Gold Gauntlets [Lightning]
+4000,150	Heavy Gold Gauntlets [Glacier]
+4000,151	Heavy Gold Gauntlets [Venom]
+4000,152	Heavy Gold Gauntlets [Flint]
+4000,153	Lite White Tiger Gauntlets [Blaze]
+4000,154	Lite White Tiger Gauntlets [Lightning]
+4000,155	Lite White Tiger Gauntlets [Glacier]
+4000,156	Lite White Tiger Gauntlets [Venom]
+4000,157	Lite White Tiger Gauntlets [Flint]
+4000,158	x--- BOW CLASSIC ---x
+4000,159	High Bow [Blaze]
+4000,160	High Bow [Lightning]
+4000,161	High Bow [Glacier]
+4000,162	High Bow [Venom]
+4000,163	High Bow [Flint]
+4000,164	Rit Bow [Blaze]
+4000,165	Rit Bow [Lightning]
+4000,166	Rit Bow [Glacier]
+4000,167	Rit Bow [Venom]
+4000,168	Rit Bow [Flint]
+4000,169	Lite Lightning Bow [Blaze]
+4000,170	Lite Lightning Bow [Lightning]
+4000,171	Lite Lightning Bow [Glacier]
+4000,172	Lite Lightning Bow [Venom]
+4000,173	Lite Lightning Bow [Flint]
+4000,174	x--- SWORD CLASSIC ---x
+4000,175	Chu King Sword [Blaze]
+4000,176	Chu King Sword [Lightning]
+4000,177	Chu King Sword [Glacier]
+4000,178	Chu King Sword [Venom]
+4000,179	Chu King Sword [Flint]
+4000,180	Treasure Blade [Blaze]
+4000,181	Treasure Blade [Lightning]
+4000,182	Treasure Blade [Glacier]
+4000,183	Treasure Blade [Venom]
+4000,184	Treasure Blade [Flint]
+4000,185	Lite Chu Wang Sword [Blaze]
+4000,186	Lite Chu Wang Sword [Lightning]
+4000,187	Lite Chu Wang Sword [Glacier]
+4000,188	Lite Chu Wang Sword [Venom]
+4000,189	Lite Chu Wang Sword [Flint]
+4000,190	x--- STAFF CLASSIC ---x
+4000,191	Purple Spear [Blaze]
+4000,192	Purple Spear [Lightning]
+4000,193	Purple Spear [Glacier]
+4000,194	Purple Spear [Venom]
+4000,195	Purple Spear [Flint]
+4000,196	Deadly Spirit Wand [Blaze]
+4000,197	Deadly Spirit Wand [Lightning]
+4000,198	Deadly Spirit Wand [Glacier]
+4000,199	Deadly Spirit Wand [Venom]
+4000,200	Deadly Spirit Wand [Flint]
+4000,201	x--- CHOICE BOX CLASSIC ---x
+4000,202	Brawler Weapon Choice Box (Beta Only)
+4000,203	Swordsman Weapon Choice Box (Beta Only)
+4000,204	Archer Weapon Choice Box (Beta Only)
+4000,205	Shaman Weapon Choice Box (Beta Only)
+4001,0	x---BETA ITEMS---x
+4001,1	Beta Gold Coin [100M]
+4001,2	Perfect Ganil Piece(Beta Only)
+4001,3	Perfect Bail Piece(Beta Only)
+4001,4	Reform Card
+4001,5	Sealed Card Single
+4001,6	Sealed Card Dual
+4001,7	Sealed Card Tripple
+4001,8	Enhancement Box
+4001,9	Armor Refining Stone Box
+4001,10	Weapon Refining Stone Box
+4001,11	Accessory Refining Stone Box
+4001,12	Forsaken Fragment Box
+4001,13	Crimson Fragment Box
+4001,14	Anklet Shards Box
+4001,15	Contribution Card (Beta Only)
+4001,16	Fine Iron
+4001,17	Fine Sodium
+4001,18	Fine Crystal
+4001,19	Fine Silver
+4001,20	Opulent Bone Powder
+4001,21	Perfect Armor Coating Oil [+1]
+4001,22	Perfect Weapon Grindstone [+1]

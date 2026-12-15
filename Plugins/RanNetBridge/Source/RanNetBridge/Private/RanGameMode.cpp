@@ -1,6 +1,7 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
 #include "RanClubEmblemManager.h"
+#include "RanGraphicsOptimizer.h"
 #include "RanMapVisualsHelper.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
@@ -41,7 +42,10 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/AudioComponent.h"
 #include "Sound/SoundWave.h"
+#include "HAL/FileManager.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
+#include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ImageUtils.h"
 #include "Widgets/SOverlay.h"
@@ -101,6 +105,17 @@ void ARanPlayerController::BeginPlay()
 
 	bAutoTestMode = FParse::Param(FCommandLine::Get(), TEXT("RanAutoTest"));
 	bNightMode = FParse::Param(FCommandLine::Get(), TEXT("RanNight"));
+	bGraphicsTestEnabled = FParse::Param(FCommandLine::Get(), TEXT("RanTestGraphics"));
+	if (bGraphicsTestEnabled)
+	{
+		int32 ParsedPreset = -1;
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestGraphicsPreset="), ParsedPreset) && ParsedPreset >= 0 && ParsedPreset <= 3)
+		{
+			bGraphicsTestHasPreset = true;
+			GraphicsTestForcedPreset = ParsedPreset;
+		}
+	}
+	ActiveGraphicsQuality = FRanGraphicsOptimizer::ResolveSavedGraphicsPreset(UGameUserSettings::GetGameUserSettings());
 
 	FString CliRanUser;
 	if (FParse::Value(FCommandLine::Get(), TEXT("RanUser="), CliRanUser) && !CliRanUser.TrimStartAndEnd().IsEmpty())
@@ -227,7 +242,7 @@ void ARanPlayerController::BeginPlay()
 
 			if (bAutoTestMode)
 			{
-				Net->ConnectLoginServer(TEXT("140.99.98.179"), 7001, 83, 1051);
+				Net->ConnectLoginServer(TEXT("140.99.98.179"), 7001, Net->GetSyncedPatchVer(), Net->GetSyncedGameVer());
 			}
 		}
 	}
@@ -252,6 +267,7 @@ void ARanPlayerController::BeginPlay()
 	LootItemTex = RanProceduralTextures::CreateLootTexture(false);
 
 	SetupNextGenEnvironment();
+	FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, false);
 	FRanVfxAudioManager::PreloadAllAssets(this);
 	PlayMapBgm(-1, 0); // Play authentic RAN Online intro.ogg at Login / Character Select!
 
@@ -313,6 +329,8 @@ void ARanPlayerController::BeginPlay()
 
 	// Re-apply day/night lighting & night streetlamps after bIsMarketLevel / -RanTestMarket ActiveStreamedMapKey initialization
 	ApplyDayNightLighting(bNightMode);
+	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
+	RefreshSettingsUI();
 }
 
 void ARanPlayerController::SetupNextGenEnvironment()
@@ -428,11 +446,24 @@ void ARanPlayerController::SetupNextGenEnvironment()
 void ARanPlayerController::ApplyDayNightLighting(bool bNight)
 {
 	FRanMapVisualsHelper::ApplyDayNightLightingState(this, bNight);
+	OptimizeNightLampActors();
 }
 
 void ARanPlayerController::EnsureCampusLampsSpawned()
 {
 	FRanMapVisualsHelper::SpawnNightLampsForActiveMap(this, bNightMode);
+	OptimizeNightLampActors();
+}
+
+void ARanPlayerController::OptimizeNightLampActors()
+{
+	for (const TWeakObjectPtr<AActor>& LampPtr : NightLampActors)
+	{
+		if (AActor* Lamp = LampPtr.Get())
+		{
+			FRanGraphicsOptimizer::OptimizeActor(Lamp, ActiveGraphicsQuality);
+		}
+	}
 }
 
 void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -3709,7 +3740,7 @@ FReply ARanPlayerController::OnLoginClicked()
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
-			Net->ConnectLoginServer(Ip, Port, 83, 1051);
+			Net->ConnectLoginServer(Ip, Port, Net->GetSyncedPatchVer(), Net->GetSyncedGameVer());
 		}
 	}
 	return FReply::Handled();
@@ -4435,6 +4466,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 			}
 		}
 		HandleStatusChanged(CurrentStatus);
+		FRanGraphicsOptimizer::OptimizeActor(Actor, ActiveGraphicsQuality);
 	}
 }
 
@@ -4457,6 +4489,13 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 	FRanClubEmblemManager::Get().EnsureInitialized();
 	}
 	RemotePlayerManager->SpawnOrUpdateRemotePlayer(this, PlayerInfo);
+	if (const FSyncedEntity* Ent = SpawnedPlayers.Find(PlayerInfo.GaeaID))
+	{
+		if (AActor* RemoteActor = Ent->Actor.Get())
+		{
+			FRanGraphicsOptimizer::OptimizeActor(RemoteActor, ActiveGraphicsQuality);
+		}
+	}
 }
 
 void ARanPlayerController::HandleRemotePutOnUpdated(int32 GaeaID, int32 SlotIndex, int32 ReleaseSlot)
@@ -4464,6 +4503,13 @@ void ARanPlayerController::HandleRemotePutOnUpdated(int32 GaeaID, int32 SlotInde
 	if (RemotePlayerManager.IsValid())
 	{
 		RemotePlayerManager->HandlePutOnUpdated(this, GaeaID, SlotIndex, ReleaseSlot);
+		if (const FSyncedEntity* Ent = SpawnedPlayers.Find(GaeaID))
+		{
+			if (AActor* RemoteActor = Ent->Actor.Get())
+			{
+				FRanGraphicsOptimizer::OptimizeActor(RemoteActor, ActiveGraphicsQuality);
+			}
+		}
 	}
 }
 
@@ -4472,6 +4518,13 @@ void ARanPlayerController::HandleRemotePutOnReleased(int32 GaeaID, int32 SlotInd
 	if (RemotePlayerManager.IsValid())
 	{
 		RemotePlayerManager->HandlePutOnReleased(this, GaeaID, SlotIndex);
+		if (const FSyncedEntity* Ent = SpawnedPlayers.Find(GaeaID))
+		{
+			if (AActor* RemoteActor = Ent->Actor.Get())
+			{
+				FRanGraphicsOptimizer::OptimizeActor(RemoteActor, ActiveGraphicsQuality);
+			}
+		}
 	}
 }
 
@@ -4480,6 +4533,13 @@ void ARanPlayerController::HandleRemotePutOnChanged(int32 GaeaID, bool bUseArmSu
 	if (RemotePlayerManager.IsValid())
 	{
 		RemotePlayerManager->HandlePutOnChanged(this, GaeaID, bUseArmSub);
+		if (const FSyncedEntity* Ent = SpawnedPlayers.Find(GaeaID))
+		{
+			if (AActor* RemoteActor = Ent->Actor.Get())
+			{
+				FRanGraphicsOptimizer::OptimizeActor(RemoteActor, ActiveGraphicsQuality);
+			}
+		}
 	}
 }
 
@@ -4496,6 +4556,13 @@ void ARanPlayerController::HandleRemoteVehicleChanged(int32 GaeaID, bool bActive
 	if (RemotePlayerManager.IsValid())
 	{
 		RemotePlayerManager->HandleVehicleChanged(this, GaeaID, bActive);
+		if (const FSyncedEntity* Ent = SpawnedPlayers.Find(GaeaID))
+		{
+			if (AActor* RemoteActor = Ent->Actor.Get())
+			{
+				FRanGraphicsOptimizer::OptimizeActor(RemoteActor, ActiveGraphicsQuality);
+			}
+		}
 	}
 }
 
@@ -4771,6 +4838,7 @@ void ARanPlayerController::HandleDropItemSpawned(const FRanDropItemInfo& ItemInf
 	if (AActor* Actor = SpawnDroppedLootActor(Pos, false, Label, Tag, Nameplate))
 	{
 		SpawnedItems.Add(ItemInfo.GlobID, { Actor, Nameplate, 3, ItemInfo.GlobID, Label });
+		FRanGraphicsOptimizer::OptimizeActor(Actor, ActiveGraphicsQuality);
 		AppendChatLine(FString::Printf(TEXT("[Drop] %s dropped! (Click or press G)"), *Label));
 		RefreshVitalsHUD();
 	}
@@ -4788,6 +4856,7 @@ void ARanPlayerController::HandleDropMoneySpawned(const FRanDropMoneyInfo& Money
 	if (AActor* Actor = SpawnDroppedLootActor(Pos, true, Label, Tag, Nameplate))
 	{
 		SpawnedMoney.Add(MoneyInfo.GlobID, { Actor, Nameplate, 4, MoneyInfo.GlobID, Label });
+		FRanGraphicsOptimizer::OptimizeActor(Actor, ActiveGraphicsQuality);
 		AppendChatLine(FString::Printf(TEXT("[Drop] %s dropped! (Click or press G)"), *Label));
 		RefreshVitalsHUD();
 	}
@@ -5817,6 +5886,7 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 		Label->RegisterComponent();
 
 		SpawnedWarpGates.Add({ Portal, Label, Def.ID, Def.Name });
+		FRanGraphicsOptimizer::OptimizeActor(Portal, ActiveGraphicsQuality);
 	}
 }
 
@@ -6754,16 +6824,20 @@ void ARanPlayerController::RefreshSettingsUI()
 	{
 		if (UGameUserSettings* GUS = UGameUserSettings::GetGameUserSettings())
 		{
-			static const TCHAR* QNames[] = { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Epic"), TEXT("Cinematic") };
-			const int32 QL = FMath::Clamp(GUS->GetOverallScalabilityLevel(), 0, 4);
+			static const TCHAR* QNames[] = { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Epic") };
+			const int32 RawOverall = GUS->GetOverallScalabilityLevel();
+			const int32 QL = (RawOverall < 0)
+				? FMath::Clamp(ActiveGraphicsQuality, 0, 3)
+				: FMath::Clamp(RawOverall, 0, 3);
+			const FRanGraphicsStats GStats = FRanGraphicsOptimizer::GetCurrentStats(GetWorld());
 			const FIntPoint Res = GUS->GetScreenResolution();
 			const TCHAR* ModeStr = (GUS->GetFullscreenMode() == EWindowMode::Fullscreen) ? TEXT("Fullscreen") : TEXT("Windowed");
 			const TCHAR* VSyncStr = GUS->IsVSyncEnabled() ? TEXT("On") : TEXT("Off");
 			const float FpsLim = GUS->GetFrameRateLimit();
 			const FString FpsStr = (FpsLim <= 0.1f) ? TEXT("Max") : FString::Printf(TEXT("%d"), FMath::RoundToInt(FpsLim));
 			GraphicsStatusTextBlock->SetText(FText::FromString(FString::Printf(
-				TEXT("Quality: %s | %dx%d | %s | VSync: %s | FPS: %s"),
-				QNames[QL], Res.X, Res.Y, ModeStr, VSyncStr, *FpsStr)));
+				TEXT("Quality: %s (%dMB) | %dx%d | %s | VSync: %s | FPS: %s"),
+				QNames[QL], GStats.StreamingPoolMB, Res.X, Res.Y, ModeStr, VSyncStr, *FpsStr)));
 		}
 	}
 }
@@ -6958,6 +7032,7 @@ void ARanPlayerController::TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainI
 		{
 			FRanMapVisualsHelper::ClearNightLamps(this);
 			FRanMapVisualsHelper::SpawnNightLampsForActiveMap(this, true);
+			OptimizeNightLampActors();
 		}
 	};
 
@@ -7103,14 +7178,12 @@ FReply ARanPlayerController::OnSettingsWeaponAuraClicked(int32 Grade)
 
 FReply ARanPlayerController::OnSettingsGraphicsQualityClicked(int32 QualityLevel)
 {
-	if (UGameUserSettings* GUS = UGameUserSettings::GetGameUserSettings())
-	{
-		GUS->SetOverallScalabilityLevel(FMath::Clamp(QualityLevel, 0, 3));
-		GUS->ApplySettings(false);
-		RefreshSettingsUI();
-		static const TCHAR* QNames[] = { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Epic") };
-		ShowSoftBanner(0, FString::Printf(TEXT("Graphics: %s"), QNames[FMath::Clamp(QualityLevel, 0, 3)]), TEXT("ปรับระดับคุณภาพกราฟิก UE5 เรียบร้อยแล้ว"), 2.2f);
-	}
+	ActiveGraphicsQuality = FMath::Clamp(QualityLevel, 0, 3);
+	FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, true);
+	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
+	RefreshSettingsUI();
+	static const TCHAR* QNames[] = { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Epic") };
+	ShowSoftBanner(0, FString::Printf(TEXT("Graphics: %s"), QNames[ActiveGraphicsQuality]), TEXT("ปรับระดับคุณภาพกราฟิก UE5 เรียบร้อยแล้ว"), 2.2f);
 	return FReply::Handled();
 }
 
@@ -7120,6 +7193,8 @@ FReply ARanPlayerController::OnSettingsResolutionClicked(int32 Width, int32 Heig
 	{
 		GUS->SetScreenResolution(FIntPoint(Width, Height));
 		GUS->ApplySettings(false);
+		GUS->SaveSettings();
+		FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, false, false);
 		RefreshSettingsUI();
 		ShowSoftBanner(0, FString::Printf(TEXT("Resolution: %dx%d"), Width, Height), TEXT("เปลี่ยนความละเอียดหน้าจอแล้ว"), 2.2f);
 	}
@@ -7133,6 +7208,8 @@ FReply ARanPlayerController::OnSettingsToggleFullscreenClicked()
 		const bool bWasFull = (GUS->GetFullscreenMode() == EWindowMode::Fullscreen);
 		GUS->SetFullscreenMode(bWasFull ? EWindowMode::Windowed : EWindowMode::Fullscreen);
 		GUS->ApplySettings(false);
+		GUS->SaveSettings();
+		FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, false, false);
 		RefreshSettingsUI();
 		ShowSoftBanner(0, bWasFull ? TEXT("Windowed Mode") : TEXT("Fullscreen Mode"), TEXT("สลับโหมดหน้าจอแล้ว"), 2.0f);
 	}
@@ -7146,6 +7223,8 @@ FReply ARanPlayerController::OnSettingsToggleVSyncClicked()
 		const bool bNewVSync = !GUS->IsVSyncEnabled();
 		GUS->SetVSyncEnabled(bNewVSync);
 		GUS->ApplySettings(false);
+		GUS->SaveSettings();
+		FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, false, false);
 		RefreshSettingsUI();
 		ShowSoftBanner(0, bNewVSync ? TEXT("VSync: ON") : TEXT("VSync: OFF"), TEXT("อัปเดตค่า VSync เรียบร้อยแล้ว"), 2.0f);
 	}
@@ -7158,6 +7237,8 @@ FReply ARanPlayerController::OnSettingsFpsCapClicked(int32 FpsCap)
 	{
 		GUS->SetFrameRateLimit(static_cast<float>(FMath::Max(0, FpsCap)));
 		GUS->ApplySettings(false);
+		GUS->SaveSettings();
+		FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, false, false);
 		RefreshSettingsUI();
 		const FString Label = (FpsCap <= 0) ? TEXT("FPS Cap: Max (Unlimited)") : FString::Printf(TEXT("FPS Cap: %d"), FpsCap);
 		ShowSoftBanner(0, Label, TEXT("อัปเดตขีดจำกัดเฟรมเรตแล้ว"), 2.0f);
@@ -7970,6 +8051,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	// Rebuild grounded night streetlamps to match the active map geometry!
 	FRanMapVisualsHelper::ClearNightLamps(this);
 	ApplyDayNightLighting(bNightMode);
+	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(World, ActiveGraphicsQuality);
 }
 
 void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubID, FVector NewRanWorldPos, int32 FeedbackCode)
@@ -8299,6 +8381,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	UpdateTargetRing();
 	TickPhaseRXSystems(DeltaTime);
 	FRanQuickbarSync::TickTestHook(this, DeltaTime);
+	TickGraphicsTestHook(DeltaTime);
 
 	const bool bTypingChat = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
@@ -8657,5 +8740,202 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	else if (WasInputKeyJustPressed(EKeys::MouseScrollDown))
 	{
 		RanChar->AddCameraZoom(-1.0f);
+	}
+}
+
+void ARanPlayerController::TickGraphicsTestHook(float DeltaTime)
+{
+	if (!bGraphicsTestEnabled || bGraphicsTestDone)
+	{
+		return;
+	}
+
+	GraphicsTestTimer += DeltaTime;
+	const float InitialDelay = bAutoTestMode ? 4.0f : 2.0f;
+	if (GraphicsTestTimer < InitialDelay)
+	{
+		return;
+	}
+	if (bAutoTestMode && SpawnedCrows.Num() == 0 && GraphicsTestTimer < 8.0f)
+	{
+		return;
+	}
+
+	auto WriteStep9AuditLine = [this](const FString& Line, bool bAddToChat = true)
+	{
+		const FString AuditLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanStep9Audit.txt"));
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(AuditLogPath), true);
+		FFileHelper::SaveStringToFile(
+			Line + LINE_TERMINATOR,
+			*AuditLogPath,
+			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+			&IFileManager::Get(),
+			FILEWRITE_Append);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		if (bAddToChat)
+		{
+			AppendChatLine(Line, 6);
+		}
+	};
+
+	int32 SyncPatch = 83;
+	int32 SyncGame = 1051;
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			SyncPatch = Net->GetSyncedPatchVer();
+			SyncGame = Net->GetSyncedGameVer();
+		}
+	}
+
+	static bool bSyncAuditLogged = false;
+	if (!bSyncAuditLogged)
+	{
+		bSyncAuditLogged = true;
+		WriteStep9AuditLine(FString::Printf(TEXT("[Step9SyncAudit] SyncedPatchVer=%d SyncedGameVer=%d"), SyncPatch, SyncGame));
+	}
+
+	auto RunPresetAudit = [&](int32 PresetLevel, bool bIsFinalStep)
+	{
+		ActiveGraphicsQuality = FMath::Clamp(PresetLevel, 0, 3);
+		FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, bGraphicsTestHasPreset);
+		const int32 CulledCount = FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
+		RefreshSettingsUI();
+
+		const FString AuditLine = FRanGraphicsOptimizer::FormatDiagnosticsLog(GetWorld());
+		WriteStep9AuditLine(AuditLine);
+
+		bool bExemptionsOk = true;
+		float LocalPawnMaxLD = 0.0f;
+		float OpaqueMaxLD = -1.0f;
+		float AlphaMaxLD = -1.0f;
+
+		if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+		{
+			TInlineComponentArray<UPrimitiveComponent*> PlayerPrims;
+			RanChar->GetComponents(PlayerPrims);
+			for (const UPrimitiveComponent* Prim : PlayerPrims)
+			{
+				if (Prim)
+				{
+					LocalPawnMaxLD = FMath::Max(LocalPawnMaxLD, Prim->LDMaxDrawDistance);
+					if (Prim->LDMaxDrawDistance != 0.0f)
+					{
+						bExemptionsOk = false;
+						WriteStep9AuditLine(FString::Printf(
+							TEXT("[Step9GraphicsAudit] LocalPlayer exemption failed on %s (LDMaxDrawDistance=%.1f)"),
+							*Prim->GetName(), Prim->LDMaxDrawDistance));
+					}
+				}
+			}
+		}
+
+		if (UWorld* W = GetWorld())
+		{
+			for (TActorIterator<AActor> It(W); It; ++It)
+			{
+				AActor* A = *It;
+				if (!A) continue;
+				TInlineComponentArray<UStaticMeshComponent*> SMCs;
+				A->GetComponents(SMCs);
+				for (const UStaticMeshComponent* SMC : SMCs)
+				{
+					if (!SMC) continue;
+					const FString CName = SMC->GetName();
+					if (CName.Equals(TEXT("RanExtraOpaqueComp"), ESearchCase::IgnoreCase))
+					{
+						OpaqueMaxLD = (OpaqueMaxLD < 0.0f) ? SMC->LDMaxDrawDistance : FMath::Max(OpaqueMaxLD, SMC->LDMaxDrawDistance);
+						if (SMC->LDMaxDrawDistance != 0.0f)
+						{
+							bExemptionsOk = false;
+							WriteStep9AuditLine(FString::Printf(
+								TEXT("[Step9GraphicsAudit] Map exemption failed on %s.%s (LDMaxDrawDistance=%.1f)"),
+								*A->GetName(), *CName, SMC->LDMaxDrawDistance));
+						}
+					}
+					else if (CName.Equals(TEXT("RanExtraAlphaComp"), ESearchCase::IgnoreCase))
+					{
+						AlphaMaxLD = (AlphaMaxLD < 0.0f) ? SMC->LDMaxDrawDistance : FMath::Max(AlphaMaxLD, SMC->LDMaxDrawDistance);
+						if (SMC->LDMaxDrawDistance != 0.0f)
+						{
+							bExemptionsOk = false;
+							WriteStep9AuditLine(FString::Printf(
+								TEXT("[Step9GraphicsAudit] Map exemption failed on %s.%s (LDMaxDrawDistance=%.1f)"),
+								*A->GetName(), *CName, SMC->LDMaxDrawDistance));
+						}
+					}
+				}
+			}
+		}
+
+		WriteStep9AuditLine(FString::Printf(
+			TEXT("[Step9GraphicsAudit] Exemptions Preset=%d LocalPawnLDMax=%.1f RanExtraOpaqueLDMax=%.1f RanExtraAlphaLDMax=%.1f ExemptionsOK=%d"),
+			ActiveGraphicsQuality, LocalPawnMaxLD, OpaqueMaxLD, AlphaMaxLD, bExemptionsOk ? 1 : 0));
+
+		const FRanGraphicsStats S = FRanGraphicsOptimizer::GetCurrentStats(GetWorld());
+		static const int32 ExpectedPool[4] = { 512, 1024, 1536, 2560 };
+		static const float ExpectedViewDist[4] = { 0.55f, 0.75f, 1.00f, 1.25f };
+		static const int32 ExpectedBias[4] = { 2, 1, 0, 0 };
+		static const int32 ExpectedLumen[4] = { 0, 1, 1, 1 };
+		const bool bCVarsOk = (S.StreamingPoolMB == ExpectedPool[ActiveGraphicsQuality])
+			&& FMath::IsNearlyEqual(S.ViewDistanceScale, ExpectedViewDist[ActiveGraphicsQuality], 0.01f)
+			&& (S.SkeletalMeshLODBias == ExpectedBias[ActiveGraphicsQuality])
+			&& ((S.bLumenEnabled ? 1 : 0) == ExpectedLumen[ActiveGraphicsQuality]);
+
+		const double EffDt = FMath::Max(0.0001, FMath::Max(static_cast<double>(DeltaTime), FApp::GetDeltaTime()));
+		const double FrameMs = EffDt * 1000.0;
+		const double Fps = 1.0 / EffDt;
+
+		WriteStep9AuditLine(FString::Printf(
+			TEXT("[Step9GraphicsAudit] Verify Preset=%d CVarsOK=%d ExemptionsOK=%d CulledComps=%d FrameMs=%.2f FPS=%.1f"),
+			ActiveGraphicsQuality, bCVarsOk ? 1 : 0, bExemptionsOk ? 1 : 0, CulledCount, FrameMs, Fps));
+
+		if (bIsFinalStep)
+		{
+			if (GraphicsStatusTextBlock.IsValid())
+			{
+				if (UGameUserSettings* GUS = UGameUserSettings::GetGameUserSettings())
+				{
+					const FIntPoint Res = GUS->GetScreenResolution();
+					const TCHAR* ModeStr = (GUS->GetFullscreenMode() == EWindowMode::Fullscreen) ? TEXT("Fullscreen") : TEXT("Windowed");
+					const TCHAR* VSyncStr = GUS->IsVSyncEnabled() ? TEXT("On") : TEXT("Off");
+					const float FpsLim = GUS->GetFrameRateLimit();
+					const FString FpsStr = (FpsLim <= 0.1f) ? TEXT("Max") : FString::Printf(TEXT("%d"), FMath::RoundToInt(FpsLim));
+					GraphicsStatusTextBlock->SetText(FText::FromString(FString::Printf(
+						TEXT("Quality: %s (%dMB) | %dx%d | %s | VSync: %s | FPS: %s | Audit:%s Culled=%d"),
+						*S.PresetName, S.StreamingPoolMB, Res.X, Res.Y, ModeStr, VSyncStr, *FpsStr,
+						(bCVarsOk && bExemptionsOk) ? TEXT("PASS") : TEXT("WARN"), CulledCount)));
+				}
+			}
+			ShowSoftBanner(
+				(bCVarsOk && bExemptionsOk) ? 0 : 3,
+				FString::Printf(TEXT("Step 9 Audit: %s (%dMB)"), *S.PresetName, S.StreamingPoolMB),
+				FString::Printf(TEXT("Culled=%d | Sync=%d/%d | %.1fms (%.0f FPS)"), CulledCount, SyncPatch, SyncGame, FrameMs, Fps),
+				4.0f);
+		}
+	};
+
+	if (bGraphicsTestHasPreset)
+	{
+		RunPresetAudit(GraphicsTestForcedPreset, true);
+		bGraphicsTestDone = true;
+		return;
+	}
+
+	const float StepThreshold = InitialDelay + (static_cast<float>(GraphicsTestCycleIndex) * 0.75f);
+	if (GraphicsTestTimer >= StepThreshold)
+	{
+		const bool bIsFinal = (GraphicsTestCycleIndex == 3);
+		RunPresetAudit(GraphicsTestCycleIndex, bIsFinal);
+		GraphicsTestCycleIndex++;
+		if (GraphicsTestCycleIndex > 3)
+		{
+			bGraphicsTestDone = true;
+			const double EffDt = FMath::Max(0.0001, FMath::Max(static_cast<double>(DeltaTime), FApp::GetDeltaTime()));
+			WriteStep9AuditLine(FString::Printf(
+				TEXT("[Step9GraphicsAudit] CycleComplete=1 FinalPreset=%d FrameMs=%.2f FPS=%.1f"),
+				ActiveGraphicsQuality, EffDt * 1000.0, 1.0 / EffDt));
+		}
 	}
 }

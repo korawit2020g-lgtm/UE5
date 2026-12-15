@@ -172,6 +172,8 @@ private:
 	void SetupNextGenEnvironment();
 	void ApplyDayNightLighting(bool bNight);
 	void EnsureCampusLampsSpawned();
+	void OptimizeNightLampActors();
+	void TickGraphicsTestHook(float DeltaTime);
 	void UpdateMinimap();
 	void RefreshUIState();
 	void RefreshVitalsHUD();
@@ -794,6 +796,13 @@ private:
 	TSharedPtr<SImage> NightModeCheckboxImg;
 	TSharedPtr<SImage> AutoAtkCheckboxImg;
 	TSharedPtr<STextBlock> GraphicsStatusTextBlock;
+	int32 ActiveGraphicsQuality = 2;
+	bool bGraphicsTestEnabled = false;
+	bool bGraphicsTestDone = false;
+	bool bGraphicsTestHasPreset = false;
+	int32 GraphicsTestForcedPreset = 2;
+	int32 GraphicsTestCycleIndex = 0;
+	float GraphicsTestTimer = 0.0f;
 	TSharedPtr<SWidget> StoragePanelBox;
 	TSharedPtr<SWidget> TradeDialogBox;
 	TSharedPtr<STextBlock> TradeDialogTextBlock;
