@@ -11,6 +11,9 @@ class UWidgetComponent;
 class UMaterialInstanceDynamic;
 class UAnimSequence;
 class STextBlock;
+class SBox;
+class SImage;
+struct FSlateBrush;
 
 /**
  * Step 1 (v3.1.0): Manages remote player (SDROP_CHAR) visual representation,
@@ -29,6 +32,8 @@ public:
 	void HandleRemoteSkill(ARanPlayerController* Controller, int32 CasterGaeaID, int32 SkillMainID, int32 SkillSubID, const FVector& TargetRanPos);
 	void HandleVehicleChanged(ARanPlayerController* Controller, int32 GaeaID, bool bActive);
 	void HandlePMarketStateChanged(ARanPlayerController* Controller, int32 SellerGaeaID, bool bOpen, const FString& StallTitle);
+	void HandleRemoteClubUpdated(ARanPlayerController* Controller, int32 GaeaID, int32 ClubID, int32 MarkVer, const FString& NickName);
+	void RefreshClubEmblems(ARanPlayerController* Controller, int32 TargetClubID = -1);
 	void RemoveRemotePlayer(int32 GaeaID);
 	void ClearAll();
 
@@ -66,6 +71,9 @@ private:
 		TWeakObjectPtr<UStaticMeshComponent> WingsComp;
 		TWeakObjectPtr<UWidgetComponent> MarketSignWidget;
 		TSharedPtr<STextBlock> MarketSignText;
+		TSharedPtr<SBox> ClubEmblemBox;
+		TSharedPtr<SImage> ClubEmblemImage;
+		TSharedPtr<FSlateBrush> ClubEmblemBrushHold;
 		TWeakObjectPtr<UMaterialInstanceDynamic> WeaponAuraDynMat;
 	};
 
@@ -73,6 +81,7 @@ private:
 	void ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisualState& State, int32 Grade);
 	void UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State);
 	void UpdateMarketSignVisual(ARanPlayerController* Controller, AActor* OwnerActor, FRemotePcVisualState& State);
+	void UpdateRemoteEmblem(ARanPlayerController* Controller, FRemotePcVisualState& State);
 
 	TMap<int32, FRemotePcVisualState> VisualStates;
 };

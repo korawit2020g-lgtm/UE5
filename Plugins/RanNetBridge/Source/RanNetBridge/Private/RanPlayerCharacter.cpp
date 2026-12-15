@@ -1,5 +1,6 @@
 #include "RanPlayerCharacter.h"
 #include "RanCharacterAppearance.h"
+#include "RanClubEmblemManager.h"
 #include "RanGameMode.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanRemotePlayerManager.h"
@@ -11,12 +12,19 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/WidgetComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/GameInstance.h"
 #include "Animation/AnimSequence.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Text/STextBlock.h"
+#include "Styling/CoreStyle.h"
 
 ARanPlayerCharacter::ARanPlayerCharacter()
 {
@@ -254,6 +262,16 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	RanCharMesh->SetVisibility(false, true);
 	RanCharMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	bUsingRanStaticModel = false;
+
+	// Step 8: Overhead local PcThaiNameplateWidget with 16x11 Club Emblem
+	PcThaiNameplateWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("PcThaiNameplateWidget"));
+	PcThaiNameplateWidget->SetupAttachment(RootComponent);
+	PcThaiNameplateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 118.0f));
+	PcThaiNameplateWidget->SetWidgetSpace(EWidgetSpace::Screen);
+	PcThaiNameplateWidget->SetDrawAtDesiredSize(true);
+	PcThaiNameplateWidget->SetPivot(FVector2D(0.5f, 1.0f));
+	PcThaiNameplateWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PcThaiNameplateWidget->SetVisibility(false, true);
 }
 
 void ARanPlayerCharacter::ApplyMeshColor(UStaticMeshComponent* Comp, const FLinearColor& Color)
@@ -441,12 +459,18 @@ void ARanPlayerCharacter::StopClickMove()
 
 void ARanPlayerCharacter::TriggerAttackAnim()
 {
+	if (bVehicleMounted)
+	{
+		AttackAnimTimer = 0.0f;
+		return;
+	}
 	AttackAnimTimer = 0.45f;
 	if (USkeletalMeshComponent* SkelMesh = GetMesh())
 	{
 		if (AttackAnim)
 		{
 			SkelMesh->PlayAnimation(AttackAnim, false);
+			LastAppliedAnim = AttackAnim;
 			bIsPlayingWalk = false;
 		}
 	}
@@ -454,12 +478,18 @@ void ARanPlayerCharacter::TriggerAttackAnim()
 
 void ARanPlayerCharacter::TriggerSkillAnim()
 {
+	if (bVehicleMounted)
+	{
+		AttackAnimTimer = 0.0f;
+		return;
+	}
 	AttackAnimTimer = 0.70f;
 	if (USkeletalMeshComponent* SkelMesh = GetMesh())
 	{
 		if (SkillAnim)
 		{
 			SkelMesh->PlayAnimation(SkillAnim, false);
+			LastAppliedAnim = SkillAnim;
 			bIsPlayingWalk = false;
 		}
 	}
@@ -485,25 +515,124 @@ void ARanPlayerCharacter::SetWeaponVisible(bool bVisible)
 	}
 }
 
-void ARanPlayerCharacter::ToggleVehicle(int32 StyleIdx)
+UAnimSequence* ARanPlayerCharacter::ResolveVehicleAnim(bool bFemale, int32 InVehicleType, const TCHAR* ActionName)
 {
-	if (StyleIdx >= 0)
+	const TCHAR* GenderTag = bFemale ? TEXT("W") : TEXT("M");
+	const bool bIsBoard = (InVehicleType == 0);
+	const TCHAR* VehicleTag = bIsBoard ? TEXT("Board") : TEXT("BikeFront");
+
+	FString EffAction = ActionName ? FString(ActionName) : FString(TEXT("Stay"));
+	if (bIsBoard && EffAction.Equals(TEXT("Booster"), ESearchCase::IgnoreCase))
 	{
-		VehicleStyleIdx = FMath::Clamp(StyleIdx, 0, 1);
-		bVehicleMounted = true;
+		EffAction = TEXT("Run");
 	}
-	else
+
+	auto TryLoadClip = [](const FString& ClipName) -> UAnimSequence*
 	{
-		bVehicleMounted = !bVehicleMounted;
+		const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/VehicleAnims/%s.%s"), *ClipName, *ClipName);
+		return LoadObject<UAnimSequence>(nullptr, *FullPath);
+	};
+
+	// 1) Primary match: Anim_{M,W}_{Board|BikeFront}_{Action}
+	if (UAnimSequence* Seq = TryLoadClip(FString::Printf(TEXT("Anim_%s_%s_%s"), GenderTag, VehicleTag, *EffAction)))
+	{
+		return Seq;
 	}
+	// 2) Fallback: Walk <-> Run <-> Stay within same gender & vehicle type
+	if (EffAction.Equals(TEXT("Walk"), ESearchCase::IgnoreCase))
+	{
+		if (UAnimSequence* Seq = TryLoadClip(FString::Printf(TEXT("Anim_%s_%s_Run"), GenderTag, VehicleTag)))
+		{
+			return Seq;
+		}
+	}
+	if (EffAction.Equals(TEXT("Run"), ESearchCase::IgnoreCase))
+	{
+		if (UAnimSequence* Seq = TryLoadClip(FString::Printf(TEXT("Anim_%s_%s_Walk"), GenderTag, VehicleTag)))
+		{
+			return Seq;
+		}
+	}
+	if (UAnimSequence* Seq = TryLoadClip(FString::Printf(TEXT("Anim_%s_%s_Stay"), GenderTag, VehicleTag)))
+	{
+		return Seq;
+	}
+	// 3) Fallback to Anim_{M,W}_17_{Action}
+	if (UAnimSequence* Seq = TryLoadClip(FString::Printf(TEXT("Anim_%s_17_%s"), GenderTag, *EffAction)))
+	{
+		return Seq;
+	}
+	// 4) Cross-gender fallback
+	if (bFemale)
+	{
+		if (UAnimSequence* Seq = TryLoadClip(FString::Printf(TEXT("Anim_M_%s_%s"), VehicleTag, *EffAction)))
+		{
+			return Seq;
+		}
+		return TryLoadClip(FString::Printf(TEXT("Anim_M_%s_Stay"), VehicleTag));
+	}
+	return nullptr;
+}
+
+void ARanPlayerCharacter::AuditVehicleAnims(FString& OutSummary) const
+{
+	const TCHAR* ClipNames[] = {
+		TEXT("Anim_M_BikeFront_Stay"), TEXT("Anim_M_BikeFront_Walk"), TEXT("Anim_M_BikeFront_Run"), TEXT("Anim_M_BikeFront_Booster"), TEXT("Anim_M_BikeFront_Die"),
+		TEXT("Anim_W_BikeFront_Stay"), TEXT("Anim_W_BikeFront_Walk"), TEXT("Anim_W_BikeFront_Run"), TEXT("Anim_W_BikeFront_Booster"), TEXT("Anim_W_BikeFront_Die"),
+		TEXT("Anim_M_Board_Stay"), TEXT("Anim_M_Board_Walk"), TEXT("Anim_M_Board_Run"), TEXT("Anim_M_Board_Die"),
+		TEXT("Anim_W_Board_Stay"), TEXT("Anim_W_Board_Walk"), TEXT("Anim_W_Board_Run"), TEXT("Anim_W_Board_Die"),
+		TEXT("Anim_M_17_Stay"), TEXT("Anim_M_17_Walk"), TEXT("Anim_M_17_Run"),
+		TEXT("Anim_W_17_Stay"), TEXT("Anim_W_17_Walk"), TEXT("Anim_W_17_Run")
+	};
+	int32 Loaded = 0;
+	const int32 Total = UE_ARRAY_COUNT(ClipNames);
+	for (const TCHAR* Name : ClipNames)
+	{
+		const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/VehicleAnims/%s.%s"), Name, Name);
+		if (LoadObject<UAnimSequence>(nullptr, *FullPath) != nullptr)
+		{
+			++Loaded;
+		}
+	}
+	const bool bMBike = ResolveVehicleAnim(false, 1, TEXT("Stay")) != nullptr;
+	const bool bWBike = ResolveVehicleAnim(true, 1, TEXT("Stay")) != nullptr;
+	const bool bMBoard = ResolveVehicleAnim(false, 0, TEXT("Stay")) != nullptr;
+	const bool bWBoard = ResolveVehicleAnim(true, 0, TEXT("Stay")) != nullptr;
+	OutSummary = FString::Printf(TEXT("Loaded=%d/%d M_Bike=%s W_Bike=%s M_Board=%s W_Board=%s Mounted=%d Type=%d"),
+		Loaded, Total,
+		bMBike ? TEXT("OK") : TEXT("FAIL"),
+		bWBike ? TEXT("OK") : TEXT("FAIL"),
+		bMBoard ? TEXT("OK") : TEXT("FAIL"),
+		bWBoard ? TEXT("OK") : TEXT("FAIL"),
+		bVehicleMounted ? 1 : 0, VehicleType);
+}
+
+void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicleType)
+{
+	const bool bWasMounted = bVehicleMounted;
+	bVehicleMounted = bActive;
+
+	if (InVehicleType >= 0)
+	{
+		VehicleType = InVehicleType;
+		VehicleStyleIdx = (VehicleType == 0) ? 1 : 0;
+	}
+	else if (bActive && !bWasMounted && VehicleType < 0)
+	{
+		// Only default VehicleType on false -> true transition when never previously known
+		VehicleType = (VehicleStyleIdx == 1) ? 0 : 1;
+	}
+
+	const int32 EffType = (VehicleType >= 0) ? VehicleType : (VehicleStyleIdx == 1 ? 0 : 1);
+	const bool bIsBoard = (EffType == 0);
 
 	if (VehicleMesh)
 	{
 		if (bVehicleMounted)
 		{
-			const TCHAR* AssetPath = (VehicleStyleIdx == 0)
-				? TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Bike.SM_RanVehicle_Bike")
-				: TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Board.SM_RanVehicle_Board");
+			const TCHAR* AssetPath = bIsBoard
+				? TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Board.SM_RanVehicle_Board")
+				: TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Bike.SM_RanVehicle_Bike");
 			if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, AssetPath))
 			{
 				VehicleMesh->SetStaticMesh(M);
@@ -521,12 +650,56 @@ void ARanPlayerCharacter::ToggleVehicle(int32 StyleIdx)
 	}
 	if (VehicleThrusterLight)
 	{
-		VehicleThrusterLight->SetLightColor(VehicleStyleIdx == 0 ? FLinearColor(0.15f, 0.85f, 1.0f) : FLinearColor(1.0f, 0.72f, 0.18f));
+		VehicleThrusterLight->SetLightColor(bIsBoard ? FLinearColor(1.0f, 0.72f, 0.18f) : FLinearColor(0.15f, 0.85f, 1.0f));
 		VehicleThrusterLight->SetVisibility(bVehicleMounted);
 	}
 	if (UCharacterMovementComponent* Move = GetCharacterMovement())
 	{
-		Move->MaxWalkSpeed = bVehicleMounted ? 860.0f : 480.0f;
+		Move->MaxWalkSpeed = bVehicleMounted ? 860.0f : 520.0f;
+	}
+
+	if (USkeletalMeshComponent* SkelMesh = GetMesh())
+	{
+		const float BaseZ = bVehicleMounted ? (bIsBoard ? -42.0f : -34.0f) : -52.0f;
+		SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
+		const bool bMoving = GetVelocity().Size2D() > 25.0f;
+		UAnimSequence* TargetAnim = nullptr;
+		if (bVehicleMounted)
+		{
+			AttackAnimTimer = 0.0f;
+			TargetAnim = ResolveVehicleAnim(bIsFemaleCharacter, EffType, bMoving ? TEXT("Run") : TEXT("Stay"));
+		}
+		else
+		{
+			TargetAnim = bMoving ? (WalkAnim ? WalkAnim.Get() : IdleAnim.Get()) : IdleAnim.Get();
+		}
+		if (TargetAnim)
+		{
+			SkelMesh->PlayAnimation(TargetAnim, true);
+			SkelMesh->SetPlayRate(1.0f);
+			LastAppliedAnim = TargetAnim;
+			bIsPlayingWalk = bMoving;
+			SkelMesh->TickAnimation(0.0f, false);
+			SkelMesh->RefreshBoneTransforms();
+		}
+	}
+}
+
+void ARanPlayerCharacter::ToggleVehicle(int32 StyleIdx)
+{
+	if (StyleIdx >= 0)
+	{
+		const int32 ClampedStyle = FMath::Clamp(StyleIdx, 0, 1);
+		SetVehicleStateFromServer(true, (ClampedStyle == 0) ? 1 : 0);
+	}
+	else if (!bVehicleMounted)
+	{
+		const int32 NextType = (VehicleType >= 0) ? VehicleType : ((VehicleStyleIdx == 1) ? 0 : 1);
+		SetVehicleStateFromServer(true, NextType);
+	}
+	else
+	{
+		SetVehicleStateFromServer(false, VehicleType);
 	}
 }
 
@@ -562,9 +735,13 @@ void ARanPlayerCharacter::ToggleWings()
 	}
 }
 
-void ARanPlayerCharacter::TogglePet()
+void ARanPlayerCharacter::SetPetActiveFromServer(bool bActive, int32 PetType)
 {
-	bPetActive = !bPetActive;
+	if (bPetActive == bActive && PetMesh && PetMesh->IsVisible() == bActive)
+	{
+		return;
+	}
+	bPetActive = bActive;
 	if (PetMesh)
 	{
 		if (bPetActive)
@@ -583,6 +760,85 @@ void ARanPlayerCharacter::TogglePet()
 		}
 		PetMesh->SetVisibility(bPetActive);
 	}
+}
+
+void ARanPlayerCharacter::UpdateLocalNameplate(const FString& InCharName, int32 InClubID, int32 InMarkVer, URanNetBridgeSubsystem* Net, bool bShowNameplate)
+{
+	CachedNameplateCharName = InCharName;
+	CachedNameplateClubID = InClubID;
+	CachedNameplateMarkVer = InMarkVer;
+
+	if (!PcThaiNameplateWidget)
+	{
+		return;
+	}
+
+	if (!LocalNameplateText.IsValid())
+	{
+		FSlateFontInfo FontInfo = FCoreStyle::GetDefaultFontStyle("Regular", 9);
+		if (ARanPlayerController* PC = Cast<ARanPlayerController>(GetController()))
+		{
+			FontInfo = PC->GetThaiFont(9);
+		}
+		const FSlateBrush* WBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
+		PcThaiNameplateWidget->SetSlateWidget(
+			SNew(SBorder)
+			.BorderImage(WBrush)
+			.BorderBackgroundColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.0f))
+			.Padding(FMargin(2.0f, 1.0f))
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 4.0f, 0.0f)
+				[
+					SAssignNew(LocalEmblemBox, SBox)
+					.WidthOverride(16.0f)
+					.HeightOverride(11.0f)
+					.Visibility(EVisibility::Collapsed)
+					[
+						SAssignNew(LocalEmblemImage, SImage)
+					]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SAssignNew(LocalNameplateText, STextBlock)
+					.Font(FontInfo)
+					.Text(FText::FromString(InCharName))
+					.ColorAndOpacity(FSlateColor(FLinearColor(0.92f, 0.98f, 1.0f, 1.0f)))
+					.Justification(ETextJustify::Center)
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
+			]
+		);
+	}
+
+	if (LocalNameplateText.IsValid())
+	{
+		LocalNameplateText->SetText(FText::FromString(InCharName));
+	}
+
+	LocalEmblemBrushHold = (InClubID > 0)
+		? FRanClubEmblemManager::Get().GetOrRequestEmblemBrush(InClubID, InMarkVer, Net)
+		: nullptr;
+	if (LocalEmblemImage.IsValid() && LocalEmblemBox.IsValid())
+	{
+		if (LocalEmblemBrushHold.IsValid())
+		{
+			LocalEmblemImage->SetImage(LocalEmblemBrushHold.Get());
+			LocalEmblemBox->SetVisibility(EVisibility::Visible);
+		}
+		else
+		{
+			LocalEmblemBox->SetVisibility(EVisibility::Collapsed);
+		}
+	}
+
+	PcThaiNameplateWidget->SetVisibility(bShowNameplate && !InCharName.IsEmpty(), true);
+}
+
+void ARanPlayerCharacter::TogglePet()
+{
+	SetPetActiveFromServer(!bPetActive, 0);
 }
 
 void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
@@ -621,9 +877,17 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	if (UAnimSequence* A = LoadWeaponClip(TEXT("Attack"))) AttackAnim = A;
 	if (UAnimSequence* A = LoadWeaponClip(TEXT("Skill")))  SkillAnim = A;
 
-	if (IdleAnim)
+	const int32 EffType = (VehicleType >= 0) ? VehicleType : (VehicleStyleIdx == 1 ? 0 : 1);
+	const float BaseZ = bVehicleMounted ? (EffType == 0 ? -42.0f : -34.0f) : -52.0f;
+	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
+
+	UAnimSequence* InitialClip = bVehicleMounted
+		? ResolveVehicleAnim(bIsFemaleCharacter, EffType, TEXT("Stay"))
+		: IdleAnim.Get();
+	if (InitialClip)
 	{
-		GetMesh()->PlayAnimation(IdleAnim, true);
+		GetMesh()->PlayAnimation(InitialClip, true);
+		LastAppliedAnim = InitialClip;
 		bIsPlayingWalk = false;
 		GetMesh()->TickAnimation(0.0f, false);
 		GetMesh()->RefreshBoneTransforms();
@@ -1166,26 +1430,34 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 	{
 		const float Speed = GetVelocity().Size2D();
 		const bool bShouldWalk = (Speed > 25.0f);
-		if (bShouldWalk && !bIsPlayingWalk && WalkAnim)
+		const int32 EffType = (VehicleType >= 0) ? VehicleType : (VehicleStyleIdx == 1 ? 0 : 1);
+		UAnimSequence* TargetIdle = bVehicleMounted
+			? ResolveVehicleAnim(bIsFemaleCharacter, EffType, TEXT("Stay"))
+			: IdleAnim.Get();
+		UAnimSequence* TargetWalk = bVehicleMounted
+			? ResolveVehicleAnim(bIsFemaleCharacter, EffType, (Speed > 420.0f) ? TEXT("Run") : TEXT("Walk"))
+			: WalkAnim.Get();
+		UAnimSequence* DesiredClip = bShouldWalk ? (TargetWalk ? TargetWalk : TargetIdle) : TargetIdle;
+
+		if (DesiredClip && LastAppliedAnim.Get() != DesiredClip)
 		{
-			SkelMesh->PlayAnimation(WalkAnim, true);
-			bIsPlayingWalk = true;
-		}
-		else if (!bShouldWalk && bIsPlayingWalk && IdleAnim)
-		{
-			SkelMesh->PlayAnimation(IdleAnim, true);
-			SkelMesh->SetPlayRate(1.0f);
-			bIsPlayingWalk = false;
+			SkelMesh->PlayAnimation(DesiredClip, true);
+			LastAppliedAnim = DesiredClip;
+			bIsPlayingWalk = bShouldWalk;
+			if (!bShouldWalk)
+			{
+				SkelMesh->SetPlayRate(1.0f);
+			}
 		}
 
-		if (bIsPlayingWalk)
+		if (bShouldWalk)
 		{
-			SkelMesh->SetPlayRate(FMath::Clamp(Speed / 220.0f, 0.9f, 2.2f));
+			SkelMesh->SetPlayRate(bVehicleMounted ? FMath::Clamp(Speed / 360.0f, 0.9f, 1.8f) : FMath::Clamp(Speed / 220.0f, 0.9f, 2.2f));
 		}
 
-		// v2.9.1 FIX: BaseZ MUST match Capsule HalfHeight (-52.0f) so soles rest flush on the floor (no sunken feet!)
-		const float BaseZ = bVehicleMounted ? -34.0f : -52.0f;
-		if (AttackAnimTimer > 0.0f)
+		// v2.9.1 / Step 8: BaseZ matches Capsule (-52.0 standing, -42.0 Board deck, -34.0 Bike saddle)
+		const float BaseZ = bVehicleMounted ? (EffType == 0 ? -42.0f : -34.0f) : -52.0f;
+		if (!bVehicleMounted && AttackAnimTimer > 0.0f)
 		{
 			const float PrevTimer = AttackAnimTimer;
 			AttackAnimTimer = FMath::Max(0.0f, AttackAnimTimer - DeltaTime);
@@ -1212,14 +1484,19 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 				SkelMesh->SetRelativeLocation(FVector(Alpha * 34.0f, 0.0f, BaseZ));
 				SkelMesh->SetRelativeRotation(FRotator(Alpha * 12.0f, -90.0f + Alpha * 22.0f, 0.0f));
 			}
-			if (PrevTimer > 0.0f && AttackAnimTimer <= 0.0f && !bShouldWalk && IdleAnim)
+			if (PrevTimer > 0.0f && AttackAnimTimer <= 0.0f && !bShouldWalk && TargetIdle)
 			{
-				SkelMesh->PlayAnimation(IdleAnim, true);
+				SkelMesh->PlayAnimation(TargetIdle, true);
 				SkelMesh->SetPlayRate(1.0f);
+				LastAppliedAnim = TargetIdle;
 			}
 		}
 		else
 		{
+			if (bVehicleMounted)
+			{
+				AttackAnimTimer = 0.0f;
+			}
 			SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
 			SkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
 		}

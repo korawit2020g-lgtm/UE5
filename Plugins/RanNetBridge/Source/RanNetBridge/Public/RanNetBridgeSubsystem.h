@@ -609,12 +609,36 @@ struct RANNETBRIDGE_API FRanPartyMemberInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 MaxMP = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClassFlags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 School = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bConfront = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MapMainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MapSubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FVector RanPos = FVector::ZeroVector;
 };
 
 USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanStorageItemInfo
 {
 	GENERATED_BODY()
+
+	FRanStorageItemInfo()
+	{
+		OptType.Init(0, 4);
+		OptValue.Init(0, 4);
+	}
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 Channel = 0;
@@ -633,12 +657,60 @@ struct RANNETBRIDGE_API FRanStorageItemInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 TurnNum = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseMainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseSubID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDAMAGE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDEFENSE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_FIRE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ICE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ELEC = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_POISON = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_SPIRIT = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptType;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptValue;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SetItemID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color1 = 32767;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color2 = 32767;
 };
 
 USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanPMarketItemInfo
 {
 	GENERATED_BODY()
+
+	FRanPMarketItemInfo()
+	{
+		OptType.Init(0, 4);
+		OptValue.Init(0, 4);
+	}
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 SellerGaeaID = 0;
@@ -648,6 +720,12 @@ struct RANNETBRIDGE_API FRanPMarketItemInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 SaleY = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 InvenPosX = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 InvenPosY = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 MainID = 0;
@@ -663,6 +741,63 @@ struct RANNETBRIDGE_API FRanPMarketItemInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	bool bSold = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseMainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DisguiseSubID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDAMAGE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cDEFENSE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_FIRE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ICE = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_ELEC = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_POISON = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 cRESIST_SPIRIT = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptType;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> OptValue;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SetItemID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color1 = 32767;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Color2 = 32767;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanClubMemberInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Flags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString MemberName;
 };
 
 USTRUCT(BlueprintType)
@@ -677,16 +812,154 @@ struct RANNETBRIDGE_API FRanClubInfo
 	FString ClubName;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString NickName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MasterID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	FString MasterName;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	FString Notice;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CDCert = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 Rank = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MarkVer = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	TArray<FString> MemberNames;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanTyrannyStateInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 State = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RemainTimeSec = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float NextStartRemainTimeSec = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 NextMapMainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 NextMapSubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SchoolWinner = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bRegistered = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LastRegisterFeedback = -1;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanTyrannyPlayerRankEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Rank = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CharName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 School = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClassFlags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ScoreKill = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ScoreDeath = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ScoreDamage = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ScoreHeal = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ScoreResu = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TotalPoint = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 RewardPoint = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanWarClubRankEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Rank = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Kills = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Deaths = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Points = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString ClubName;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanWarPlayerRankEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Rank = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 School = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClassFlags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Kills = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Deaths = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Points = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CharName;
 };
 
 USTRUCT(BlueprintType)
@@ -829,7 +1102,9 @@ enum class ERanHoldActionMode : uint8
 	None = 0,
 	QuickbarBind = 1,
 	NpcSell = 2,
-	InvenGrind = 3
+	InvenGrind = 3,
+	StorageDeposit = 4,
+	StorageWithdraw = 5
 };
 
 USTRUCT(BlueprintType)
@@ -1544,6 +1819,28 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanQuestActionFeedback, int32,
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanFriendListUpdated, const TArray<FRanFriendInfo>&, Friends);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanChargedItemListUpdated, const TArray<FRanChargedItemInfo>&, Items);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanChargedItemGetFeedback, int32, FeedbackCode, int32, ItemMainID, int32, ItemSubID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanStorageListUpdated, int32, Channel, const TArray<FRanStorageItemInfo>&, Items);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanStorageItemRemoved, int32, Channel, int32, PosX, int32, PosY);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanStorageOpenFeedback, int32, FeedbackCode, int32, PosX, int32, PosY);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanTradeAnswerFeedback, int32, TargetGaeaID, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanTradeItemRemoved, int32, OwnerGaeaID, int32, TradePosX, int32, TradePosY);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanPMarketFeedback, int32, MsgType, int32, FeedbackCode, const FString&, Info);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FOnRanPMarketItemUpdated, int32, SellerGaeaID, int32, SaleX, int32, SaleY, int32, RemainNum, bool, bSold);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanPartyOptionsUpdated, int32, PartyID, int32, GetItemRule, int32, GetMoneyRule, bool, bPrivateParty);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanPartyMasterChanged, int32, PartyID, int32, NewMasterID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanClubInviteReceived, int32, MasterGaeaID, const FString&, ClubName, const FString&, MasterName);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanClubMembersUpdated, const TArray<FRanClubMemberInfo>&, Members);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubNoticeUpdated, int32, FeedbackCode, const FString&, Notice);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanClubMarkReceived, int32, ClubID, int32, MarkVer, const TArray<uint8>&, MarkPixelsBGRA);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanRemoteClubUpdated, int32, GaeaID, int32, ClubID, int32, MarkVer, const FString&, NickName);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanLocalVehicleChanged, bool, bActive, int32, VehicleType, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FiveParams(FOnRanPetStateChanged, bool, bActive, int32, PetGUID, int32, PetID, int32, PetType, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanPetRightOfItem, int32, FeedbackCode, bool, bIsSkillB);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanTyrannyStateChanged, const FRanTyrannyStateInfo&, StateInfo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanTyrannyRegisterFeedback, int32, MsgType, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanTyrannyTowerUpdated, int32, TowerIndex, int32, OwnerSchool, int32, OwnerClubID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanTyrannyRankingUpdated);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanClubWarRankingUpdated);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -1620,7 +1917,7 @@ public:
 
 	/** Send real Juver2010 Tyranny War Register (NET_MSG_GCTRL_TYRANNY_C2A_REGISTER_REQ = 4639). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
-	bool SendTyrannyRegister(int32 CharID, int32 Level);
+	bool SendTyrannyRegister(int32 CharID, int32 Level, bool bRegister = true);
 
 	/** Send basic attack packet (NET_MSG_GCTRL_ATTACK) to FieldServer. TargetCrowType: 0=PC, 1=NPC, 2=MOB. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -1628,7 +1925,7 @@ public:
 
 	/** Send pickup packet (NET_MSG_GCTRL_REQ_FIELD_TO_INVEN) to FieldServer. CrowType: 3=ITEM, 4=MONEY. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
-	bool SendPickupField(int32 CrowType, int32 GlobID);
+	bool SendPickupField(int32 CrowType, int32 GlobID, bool bPet = false);
 
 	/** Send skill cast packet (NET_MSG_GCTRL_REQ_SKILL) to FieldServer. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -1843,9 +2140,20 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendTradeCancel();
 
-	/** Set Private Market title and open stall (PMARKET_TITLE + PMARKET_OPEN -> FieldServer). */
+	/** Set Private Market title (NET_MSG_GCTRL_PMARKET_TITLE = 3702 -> FieldServer). Call before registering items. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
-	bool SendPrivateMarketOpen(const FString& Title);
+	bool SendPrivateMarketTitle(const FString& Title);
+
+	/** Open Private Market stall using ITEM_PRIVATEMARKET card (NET_MSG_GCTRL_PMARKET_OPEN = 3708 -> FieldServer). Does NOT send 3702 (which resets m_mapSALE). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPrivateMarketOpen(const FString& Title = TEXT(""));
+
+	/** Resolve RAN Online inventory grid footprint (Width x Height cells) for an item. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FIntPoint GetItemGridFootprint(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	static FIntPoint GetItemGridFootprintByType(int32 ItemType, int32 SuitType);
 
 	/** Close Private Market stall (NET_MSG_GCTRL_PMARKET_CLOSE -> FieldServer). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -1897,12 +2205,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendTradeAgree();
 
-	/** Step 3: Storage/Locker item & gold deposit/withdraw. */
+	/** Step 3 / Step 8: Storage/Locker item & gold deposit/withdraw. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
-	bool SendStorageDepositItem(int32 Channel, int32 PosX, int32 PosY);
+	bool SendStorageDepositItem(int32 Channel, int32 PosX, int32 PosY, int32 NpcGlobID = 0);
 
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
-	bool SendStorageWithdrawItem(int32 Channel, int32 PosX, int32 PosY);
+	bool SendStorageWithdrawItem(int32 Channel, int32 PosX, int32 PosY, int32 NpcGlobID = 0);
 
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendStorageSaveMoney(int64 GoldAmount, int32 NpcGlobID = 0);
@@ -1910,9 +2218,139 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendStorageDrawMoney(int64 GoldAmount, int32 NpcGlobID = 0);
 
-	/** Step 3: Club Notice update (NET_MSG_GCTRL_CLUB_NOTICE_REQ). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendStorageOpenCard(int32 InvenPosX, int32 InvenPosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendStorageCloseCard();
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 ResolveNearbyLockerNpcGlobID(float MaxDist = 160.0f) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanStorageItemInfo> GetCachedStorageItems(int32 Channel = -1) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int64 GetCachedStorageMoney() const { return CachedStorageMoney; }
+
+	/** Step 3 / Step 8: Club Notice, Invite Answer, Mark Request & Queries. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendClubNotice(const FString& NoticeText);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubInviteAnswer(int32 MasterGaeaID, bool bAccept);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendRequestClubMark(int32 ClubID);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FRanClubInfo GetActiveClubInfo() const { return ActiveClubInfo; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanClubMemberInfo> GetCachedClubMembers() const { return CachedClubMembers; }
+
+	/** Step 8: Trade remove item & Party leader/state queries. */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTradeRemoveItem(int32 TradePosX, int32 TradePosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPartyTransferLeader(int32 PartyID, int32 TargetGaeaID);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetActivePartyID() const { return ActivePartyID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetPartyMasterID() const { return PartyMasterID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanPartyMemberInfo> GetCachedPartyMembers() const { return CachedPartyMembers; }
+
+	/** Step 8: Vehicle state getters. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsLocalVehicleActive() const { return bLocalVehicleActive; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLocalVehicleType() const { return LocalVehicleType; }
+
+	/** Step 8: Auto-Loot Pet protocol (4033..4036, 4054/4055, 4154..4157). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPetUseCard(int32 PosX, int32 PosY, bool bCheckDelay = false);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPetUnuseCard(int32 PetGUID = -1, int32 PetID = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPetGoto(FVector CurRanPos, FVector TarRanPos, int32 MoveFlag = 0);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPetStop(FVector CurRanPos = FVector::ZeroVector, int32 MoveFlag = 0, bool bStopAttack = true);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPetGetRightOfItemA(bool bEnable);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendPetGetRightOfItemB(bool bEnable);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsPetActive() const { return bPetActive; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetActivePetGUID() const { return ActivePetGUID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetActivePetID() const { return ActivePetID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetActivePetType() const { return ActivePetType; }
+
+	/** Step 8: Tyranny War & Club War protocol (4631..4666, 4717..4731, 4232..4238, 5722). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTyrannyLateJoin(int32 CharID, int32 Level);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTyrannyRejoin();
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTyrannyMapExit();
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTyrannyRevive();
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTyrannyTowerInfoReq();
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTyrannyRankingReq(int32 MapID = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTyrannyClubRankingReq(int32 MapID = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubWarRankingReq(int32 MapID = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubWarClubRankingReq(int32 MapID = -1);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FRanTyrannyStateInfo GetTyrannyState() const { return TyrannyState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<int32> GetTyrannyTowerSchools() const { return TyrannyTowerSchools; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<int32> GetTyrannyTowerClubs() const { return TyrannyTowerClubs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanTyrannyPlayerRankEntry> GetTyrannyPlayerRankings() const { return TyrannyPlayerRankings; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanWarClubRankEntry> GetTyrannyClubRankings() const { return TyrannyClubRankings; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanWarPlayerRankEntry> GetClubWarPlayerRankings() const { return ClubWarPlayerRankings; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanWarClubRankEntry> GetClubWarClubRankings() const { return ClubWarClubRankings; }
 
 	/** Resolve human-readable RAN Online Map Name from (MainID, SubID), consulting MapRegistry.tsv. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
@@ -2304,6 +2742,72 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanChargedItemGetFeedback OnChargedItemGetFeedback;
 
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanStorageListUpdated OnStorageListUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanStorageItemRemoved OnStorageItemRemoved;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanStorageOpenFeedback OnStorageOpenFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTradeAnswerFeedback OnTradeAnswerFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTradeItemRemoved OnTradeItemRemoved;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPMarketFeedback OnPMarketFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPMarketItemUpdated OnPMarketItemUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPartyOptionsUpdated OnPartyOptionsUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPartyMasterChanged OnPartyMasterChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubInviteReceived OnClubInviteReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubMembersUpdated OnClubMembersUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubNoticeUpdated OnClubNoticeUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubMarkReceived OnClubMarkReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanRemoteClubUpdated OnRemoteClubUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanLocalVehicleChanged OnLocalVehicleChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPetStateChanged OnPetStateChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPetRightOfItem OnPetRightOfItem;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTyrannyStateChanged OnTyrannyStateChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTyrannyRegisterFeedback OnTyrannyRegisterFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTyrannyTowerUpdated OnTyrannyTowerUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTyrannyRankingUpdated OnTyrannyRankingUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubWarRankingUpdated OnClubWarRankingUpdated;
+
 private:
 	struct FPendingActionSwap
 	{
@@ -2334,7 +2838,11 @@ private:
 	void CheckHoldActionTimeout();
 	bool SendHoldToInvenInternal(int32 PosX, int32 PosY);
 	bool RecoverHoldItemToInven(int32 PreferredPosX, int32 PreferredPosY);
-	bool FindFirstFreeInventorySlot(int32& OutPosX, int32& OutPosY) const;
+	bool FindFirstFreeInventorySlot(int32& OutPosX, int32& OutPosY, int32 NeedW = 1, int32 NeedH = 1) const;
+	bool FindFirstFreeStorageSlot(int32 Channel, int32& OutPosX, int32& OutPosY, int32 NeedW = 1, int32 NeedH = 1) const;
+	void UpsertCachedStorageItem(const FRanStorageItemInfo& Item);
+	void RemoveCachedStorageItem(int32 Channel, int32 PosX, int32 PosY);
+	static FString MakeTyrannyHash(int32 CharID);
 	void UpsertCachedInventoryItem(const FRanInvenItemInfo& Item);
 	void RemoveCachedInventoryItem(int32 PosX, int32 PosY);
 	FSocket* CreateAndConnectTcp(const FString& Ip, int32 Port, const TCHAR* SocketName);
@@ -2418,7 +2926,44 @@ private:
 	int32 PendingSellNpcGlobID = 0;
 	int32 PendingGrindTargetPosX = -1;
 	int32 PendingGrindTargetPosY = -1;
+	int32 PendingStorageChannel = 0;
+	int32 PendingStoragePosX = -1;
+	int32 PendingStoragePosY = -1;
+	int32 PendingStorageNpcGlobID = 0;
 	double HoldArmTimeSec = 0.0;
+
+	// Step 8: Storage, Party, Club, Vehicle, Pet, Tyranny & Club War state
+	bool bStorageCardOpen = false;
+	int64 CachedStorageMoney = 0;
+	TMap<int32, TArray<FRanStorageItemInfo>> CachedStorageByChannel;
+
+	int32 ActivePartyID = -1;
+	int32 PartyMasterID = 0;
+	TArray<FRanPartyMemberInfo> CachedPartyMembers;
+
+	FRanClubInfo ActiveClubInfo;
+	TArray<FRanClubMemberInfo> CachedClubMembers;
+
+	bool bLocalVehicleActive = false;
+	int32 LocalVehicleType = -1;
+	int32 LocalVehicleGUID = -1;
+	int32 LocalVehicleMainID = -1;
+	int32 LocalVehicleSubID = -1;
+
+	bool bPetActive = false;
+	int32 ActivePetGUID = -1;
+	int32 ActivePetID = -1;
+	int32 ActivePetType = -1;
+	int32 ActivePetMainID = -1;
+	int32 ActivePetSubID = -1;
+
+	FRanTyrannyStateInfo TyrannyState;
+	TArray<int32> TyrannyTowerSchools;
+	TArray<int32> TyrannyTowerClubs;
+	TArray<FRanTyrannyPlayerRankEntry> TyrannyPlayerRankings;
+	TArray<FRanWarClubRankEntry> TyrannyClubRankings;
+	TArray<FRanWarPlayerRankEntry> ClubWarPlayerRankings;
+	TArray<FRanWarClubRankEntry> ClubWarClubRankings;
 
 	TArray<FRanPutOnItemInfo> EquippedPutOnItems;
 	TMap<int32, FRanCrowInfo> CachedCrows;
@@ -2593,9 +3138,11 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_PMARKET_OPEN = RAN_NET_MSG_GCTRL + 707;       // 3708
 	static constexpr int32 RAN_MSG_GCTRL_PMARKET_CLOSE = RAN_NET_MSG_GCTRL + 710;      // 3711
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_NEW = RAN_NET_MSG_GCTRL + 720;           // 3721
-	static constexpr int32 RAN_MSG_GCTRL_CLUB_NEW_FB = RAN_NET_MSG_GCTRL + 722;        // 3723
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_NEW_FB = RAN_NET_MSG_GCTRL + 724;        // 3725
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_REQ = RAN_NET_MSG_GCTRL + 755;    // 3756
-	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_REQ_FB = RAN_NET_MSG_GCTRL + 756; // 3757
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_REQ_ASK = RAN_NET_MSG_GCTRL + 756;// 3757
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_REQ_ANS = RAN_NET_MSG_GCTRL + 757;// 3758
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_REQ_FB = RAN_NET_MSG_GCTRL + 759; // 3760
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_SECEDE = RAN_NET_MSG_GCTRL + 769; // 3770
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_SECEDE_FB = RAN_NET_MSG_GCTRL + 770; // 3771
 	static constexpr int32 RAN_MSG_GCTRL_INVEN_GRINDING = RAN_NET_MSG_GCTRL + 501;     // 3502
@@ -2677,4 +3224,106 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_NPCSHOP_PURCHASE_MONEY_FB = RAN_NET_MSG_GCTRL + 1607;// 4608
 	static constexpr int32 RAN_MSG_GCTRL_NPC_ITEM_EXCHANGE_TRADE = RAN_NET_MSG_GCTRL + 1672;  // 4673
 	static constexpr int32 RAN_MSG_GCTRL_NPC_ITEM_EXCHANGE_TRADE_FB = RAN_NET_MSG_GCTRL + 1673;// 4674
+
+	// Step 8 Protocol Opcodes (verified against Juver2010 s_NetMsgDefine.h)
+	// Locker / Storage
+	static constexpr int32 RAN_MSG_GCTRL_REQ_GETSTORAGE_FB = RAN_NET_MSG_GCTRL + 442;         // 3443
+	static constexpr int32 RAN_MSG_GCTRL_REQ_GETSTORAGE_ITEM = RAN_NET_MSG_GCTRL + 443;       // 3444
+	static constexpr int32 RAN_MSG_GCTRL_STORAGE_DEL_INSERT = RAN_NET_MSG_GCTRL + 451;        // 3452
+	static constexpr int32 RAN_MSG_GCTRL_STORAGE_DRUG_UPDATE = RAN_NET_MSG_GCTRL + 452;       // 3453
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_STORAGEOPEN = RAN_NET_MSG_GCTRL + 566;         // 3567
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_STORAGEOPEN_FB = RAN_NET_MSG_GCTRL + 567;      // 3568
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_STORAGECLOSE = RAN_NET_MSG_GCTRL + 568;        // 3569
+	static constexpr int32 RAN_MSG_GCTRL_STORAGE_ITEM_UPDATE = RAN_NET_MSG_GCTRL + 1260;      // 4261
+	// Trade
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_ITEM_REMOVE = RAN_NET_MSG_GCTRL + 489;         // 3490
+	static constexpr int32 RAN_MSG_GCTRL_TRADE_ITEM_REMOVE_TAR = RAN_NET_MSG_GCTRL + 490;     // 3491
+	// Private Market
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_TITLE_FB = RAN_NET_MSG_GCTRL + 702;          // 3703
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_REGITEM_FB = RAN_NET_MSG_GCTRL + 704;        // 3705
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_DISITEM_FB = RAN_NET_MSG_GCTRL + 706;        // 3707
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_OPEN_FB = RAN_NET_MSG_GCTRL + 708;           // 3709
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_BUY_FB = RAN_NET_MSG_GCTRL + 714;            // 3715
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_ITEM_UPDATE_BRD = RAN_NET_MSG_GCTRL + 717;   // 3718
+	// Party
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_AUTHORITY = RAN_NET_MSG_GCTRL + 469;           // 3470
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_MBR_MOVEMAP = RAN_NET_MSG_GCTRL + 473;         // 3474
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_MBR_POS = RAN_NET_MSG_GCTRL + 475;             // 3476
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_MASTER_RENEW = RAN_NET_MSG_GCTRL + 478;        // 3479
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_OPTIONTOPARTY = RAN_NET_MSG_GCTRL + 635;       // 3636
+	// Club
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_DISSOLUTION_FB = RAN_NET_MSG_GCTRL + 727;       // 3728
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_DEL_2CLT = RAN_NET_MSG_GCTRL + 729;             // 3730
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_INFO_BRD = RAN_NET_MSG_GCTRL + 735;             // 3736
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_INFO_MARK_BRD = RAN_NET_MSG_GCTRL + 736;        // 3737
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_MARK_INFO = RAN_NET_MSG_GCTRL + 740;            // 3741
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_MARK_INFO_FB = RAN_NET_MSG_GCTRL + 741;         // 3742
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_NOTICE_FB = RAN_NET_MSG_GCTRL + 822;            // 3823
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_NOTICE_CLT = RAN_NET_MSG_GCTRL + 824;           // 3825
+	// Vehicles
+	static constexpr int32 RAN_MSG_GCTRL_ACTIVE_VEHICLE_FB = RAN_NET_MSG_GCTRL + 1421;        // 4422
+	static constexpr int32 RAN_MSG_GCTRL_GET_VEHICLE_FB = RAN_NET_MSG_GCTRL + 1424;           // 4425
+	static constexpr int32 RAN_MSG_GCTRL_GET_VEHICLE_BRD = RAN_NET_MSG_GCTRL + 1425;          // 4426
+	// Auto-Loot Pets
+	static constexpr int32 RAN_MSG_PET_DROPPET = RAN_NET_MSG_GCTRL + 1030;                    // 4031
+	static constexpr int32 RAN_MSG_PET_REQ_USECARD = RAN_NET_MSG_GCTRL + 1032;                // 4033
+	static constexpr int32 RAN_MSG_PET_REQ_USECARD_FB = RAN_NET_MSG_GCTRL + 1033;             // 4034
+	static constexpr int32 RAN_MSG_PET_REQ_UNUSECARD = RAN_NET_MSG_GCTRL + 1034;              // 4035
+	static constexpr int32 RAN_MSG_PET_REQ_UNUSECARD_FB = RAN_NET_MSG_GCTRL + 1035;           // 4036
+	static constexpr int32 RAN_MSG_PET_REQ_GOTO = RAN_NET_MSG_GCTRL + 1053;                   // 4054
+	static constexpr int32 RAN_MSG_PET_REQ_STOP = RAN_NET_MSG_GCTRL + 1054;                   // 4055
+	static constexpr int32 RAN_MSG_PET_GETRIGHTOFITEM_A = RAN_NET_MSG_GCTRL + 1153;           // 4154
+	static constexpr int32 RAN_MSG_PET_GETRIGHTOFITEM_A_FB = RAN_NET_MSG_GCTRL + 1154;        // 4155
+	static constexpr int32 RAN_MSG_PET_GETRIGHTOFITEM_B = RAN_NET_MSG_GCTRL + 1155;           // 4156
+	static constexpr int32 RAN_MSG_PET_GETRIGHTOFITEM_B_FB = RAN_NET_MSG_GCTRL + 1156;        // 4157
+	// Tyranny
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_STATE_REGISTER = RAN_NET_MSG_GCTRL + 1630;   // 4631
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_STATE_BATTLE = RAN_NET_MSG_GCTRL + 1631;     // 4632
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_STATE_REWARD = RAN_NET_MSG_GCTRL + 1632;     // 4633
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_STATE_ENDED = RAN_NET_MSG_GCTRL + 1633;      // 4634
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_TOBATTLE_TIME = RAN_NET_MSG_GCTRL + 1634;    // 4635
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2FC_NEXTSCHED = RAN_NET_MSG_GCTRL + 1635;       // 4636
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_BATTLEINFO_PC = RAN_NET_MSG_GCTRL + 1637;    // 4638
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_REGISTER_FB = RAN_NET_MSG_GCTRL + 1639;      // 4640
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_QUEUE_MOVED = RAN_NET_MSG_GCTRL + 1640;      // 4641
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_QUEUE_UPDATE = RAN_NET_MSG_GCTRL + 1641;     // 4642
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_REJOIN_REQ = RAN_NET_MSG_GCTRL + 1643;       // 4644 (C2A_REJOIN_REQ)
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_REJOIN_FB = RAN_NET_MSG_GCTRL + 1644;        // 4645
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2A_MAPEXIT_REQ = RAN_NET_MSG_GCTRL + 1645;      // 4646
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_F2C_TOWER_CAPTURE = RAN_NET_MSG_GCTRL + 1649;    // 4650
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2A_TOWER_INFO_REQ = RAN_NET_MSG_GCTRL + 1650;   // 4651
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_TOWER_INFO = RAN_NET_MSG_GCTRL + 1651;       // 4652
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_F2A_TOWER_SCORE = RAN_NET_MSG_GCTRL + 1652;      // 4653
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_F2C_TOWER_WINNER = RAN_NET_MSG_GCTRL + 1654;     // 4655
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2F_REVIVE_REQ = RAN_NET_MSG_GCTRL + 1655;       // 4656
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_F2C_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 1656;   // 4657
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_F2C_RANKING_END = RAN_NET_MSG_GCTRL + 1657;      // 4658
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_RANKINFO_PC = RAN_NET_MSG_GCTRL + 1659;      // 4660
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2A_LATE_JOIN_REQ = RAN_NET_MSG_GCTRL + 1664;    // 4665
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_A2C_LATE_JOIN_FB = RAN_NET_MSG_GCTRL + 1665;     // 4666
+	// Tyranny mini-rankings & guild capture
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_RANK_POINT_UPDATE = RAN_NET_MSG_GCTRL + 1716;    // 4717
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_MYRANK_UPDATE = RAN_NET_MSG_GCTRL + 1717;        // 4718
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 1718;       // 4719
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2F_RANKING_REQ = RAN_NET_MSG_GCTRL + 1719;      // 4720
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_MYRANK_RESU_UPDATE = RAN_NET_MSG_GCTRL + 1720;   // 4721
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_RANKING_RESU_UPDATE = RAN_NET_MSG_GCTRL + 1721;  // 4722
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2F_RANKING_RESU_REQ = RAN_NET_MSG_GCTRL + 1722; // 4723
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_CLUB_RANK_POINT_UPDATE = RAN_NET_MSG_GCTRL + 1723; // 4724
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_CLUB_MYRANK_UPDATE = RAN_NET_MSG_GCTRL + 1724;   // 4725
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_CLUB_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 1725;  // 4726
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2F_CLUB_RANKING_REQ = RAN_NET_MSG_GCTRL + 1726; // 4727
+	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_F2C_GUILD_TOWER_CAPTURE = RAN_NET_MSG_GCTRL + 2721; // 5722
+	// Club War
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_MYRANK_RESU_UPDATE = RAN_NET_MSG_GCTRL + 1231;   // 4232
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_RANKING_RESU_UPDATE = RAN_NET_MSG_GCTRL + 1232;  // 4233
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_C2F_RANKING_RESU_REQ = RAN_NET_MSG_GCTRL + 1233; // 4234
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_CLUB_RANK_POINT_UPDATE = RAN_NET_MSG_GCTRL + 1234; // 4235
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_CLUB_MYRANK_UPDATE = RAN_NET_MSG_GCTRL + 1235;   // 4236
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_CLUB_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 1236;  // 4237
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_C2F_CLUB_RANKING_REQ = RAN_NET_MSG_GCTRL + 1237; // 4238
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_RANK_POINT_UPDATE = RAN_NET_MSG_GCTRL + 1727;    // 4728
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_MYRANK_UPDATE = RAN_NET_MSG_GCTRL + 1728;        // 4729
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 1729;       // 4730
+	static constexpr int32 RAN_MSG_GCTRL_CLUBWAR_C2F_RANKING_REQ = RAN_NET_MSG_GCTRL + 1730;      // 4731
 };

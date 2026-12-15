@@ -13,6 +13,8 @@ class SEditableTextBox;
 class STextBlock;
 class SProgressBar;
 class SImage;
+class SBox;
+class SBorder;
 struct FSlateBrush;
 class UTextRenderComponent;
 class USkeletalMeshComponent;
@@ -27,6 +29,7 @@ class FRanMapVisualsHelper;
 class FRanVfxAudioManager;
 class FRanQuickbarSync;
 class FRanParityWindows;
+class FRanWarAndPetHelper;
 class SRanQuickSlotCell;
 class UNiagaraSystem;
 class USoundWave;
@@ -50,6 +53,7 @@ class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 	friend class FRanVfxAudioManager;
 	friend class FRanQuickbarSync;
 	friend class FRanParityWindows;
+	friend class FRanWarAndPetHelper;
 
 public:
 	ARanPlayerController();
@@ -57,6 +61,8 @@ public:
 	bool IsAudioMuted() const { return bAudioMuted; }
 	bool IsInWorldGameplay() const { return UIPhase == 2; }
 	void PlayFootstepSfx(const FVector& WorldLoc);
+	void InspectRemotePMarket(int32 SellerGaeaID);
+	FSlateFontInfo GetThaiFont(int32 Size) const;
 
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -193,18 +199,25 @@ private:
 	FReply OnPMarketRegisterBagItem(int32 PosX, int32 PosY);
 	FReply OnPMarketOpenStallClicked();
 	FReply OnPMarketCloseStallClicked();
+	FReply OnPMarketDisItemClicked(int32 SaleX, int32 SaleY);
 	FReply OnPMarketInspectSellerClicked(int32 SellerGaeaID);
-	FReply OnPMarketBuyItemClicked(int32 SellerGaeaID, int32 SaleX, int32 SaleY);
+	FReply OnPMarketBuyItemClicked(int32 SellerGaeaID, int32 SaleX, int32 SaleY, int32 Num);
 	FReply OnTradeOfferBagItemClicked(int32 PosX, int32 PosY);
+	FReply OnTradeRemoveMyItemClicked(int32 TradePosX, int32 TradePosY);
 	FReply OnTradeSetGoldClicked();
 	FReply OnTradeLockClicked();
 	FReply OnTradeAgreeClicked();
+	bool FindFreeTradeGridSlot(int32 SizeX, int32 SizeY, int32& OutX, int32& OutY) const;
 	FReply OnStorageChannelClicked(int32 ChannelIdx);
 	FReply OnStorageDepositBagItemClicked(int32 PosX, int32 PosY);
 	FReply OnStorageWithdrawItemClicked(int32 Channel, int32 PosX, int32 PosY);
 	FReply OnStorageSaveGoldClicked();
 	FReply OnStorageDrawGoldClicked();
+	FReply OnPartyKickMemberClicked(int32 TargetGaeaID);
+	FReply OnPartyTransferLeaderClicked(int32 TargetGaeaID);
 	FReply OnClubSaveNoticeClicked();
+	FReply OnClubInviteAnswerClicked(bool bAccept);
+	void RefreshLocalPlayerNameplate();
 	FReply OnTryArmorPresetClicked(int32 PresetIdx);
 	void ShowSoftBanner(int32 BannerType, const FString& Title, const FString& SubText, float Duration = 3.2f);
 	void PlaySoftVfx(int32 VfxType, const FVector& WorldPos = FVector::ZeroVector, bool bUseWorldPos = false);
@@ -330,7 +343,6 @@ private:
 	void ClearTarget();
 	void UpdateTargetRing();
 	void PickupNearestLoot();
-	FSlateFontInfo GetThaiFont(int32 Size) const;
 
 	FReply OnLoginClicked();
 	FReply OnOfflineExploreClicked();
@@ -563,6 +575,73 @@ private:
 	UFUNCTION()
 	void HandleChargedItemGetFeedback(int32 FeedbackCode, int32 ItemMainID, int32 ItemSubID);
 
+	// Step 8: Storage, Trade, PMarket, Party, Club, Vehicle, Pet, Tyranny & Club War handlers
+	UFUNCTION()
+	void HandleStorageListUpdated(int32 Channel, const TArray<FRanStorageItemInfo>& Items);
+
+	UFUNCTION()
+	void HandleStorageItemRemoved(int32 Channel, int32 PosX, int32 PosY);
+
+	UFUNCTION()
+	void HandleStorageOpenFeedback(int32 FeedbackCode, int32 PosX, int32 PosY);
+
+	UFUNCTION()
+	void HandleTradeAnswerFeedback(int32 TargetGaeaID, int32 FeedbackCode);
+
+	UFUNCTION()
+	void HandleTradeItemRemoved(int32 OwnerGaeaID, int32 TradePosX, int32 TradePosY);
+
+	UFUNCTION()
+	void HandlePMarketFeedback(int32 MsgType, int32 FeedbackCode, const FString& Info);
+
+	UFUNCTION()
+	void HandlePMarketItemUpdated(int32 SellerGaeaID, int32 SaleX, int32 SaleY, int32 RemainNum, bool bSold);
+
+	UFUNCTION()
+	void HandlePartyOptionsUpdated(int32 PartyID, int32 GetItemRule, int32 GetMoneyRule, bool bPrivateParty);
+
+	UFUNCTION()
+	void HandlePartyMasterChanged(int32 PartyID, int32 NewMasterID);
+
+	UFUNCTION()
+	void HandleClubInviteReceived(int32 MasterGaeaID, const FString& ClubName, const FString& MasterName);
+
+	UFUNCTION()
+	void HandleClubMembersUpdated(const TArray<FRanClubMemberInfo>& Members);
+
+	UFUNCTION()
+	void HandleClubNoticeUpdated(int32 FeedbackCode, const FString& Notice);
+
+	UFUNCTION()
+	void HandleClubMarkReceived(int32 ClubID, int32 MarkVer, const TArray<uint8>& MarkPixelsBGRA);
+
+	UFUNCTION()
+	void HandleRemoteClubUpdated(int32 GaeaID, int32 ClubID, int32 MarkVer, const FString& NickName);
+
+	UFUNCTION()
+	void HandleLocalVehicleChanged(bool bActive, int32 VehicleType, int32 FeedbackCode);
+
+	UFUNCTION()
+	void HandlePetStateChanged(bool bActive, int32 PetGUID, int32 PetID, int32 PetType, int32 FeedbackCode);
+
+	UFUNCTION()
+	void HandlePetRightOfItem(int32 FeedbackCode, bool bIsSkillB);
+
+	UFUNCTION()
+	void HandleTyrannyStateChanged(const FRanTyrannyStateInfo& StateInfo);
+
+	UFUNCTION()
+	void HandleTyrannyRegisterFeedback(int32 MsgType, int32 FeedbackCode);
+
+	UFUNCTION()
+	void HandleTyrannyTowerUpdated(int32 TowerIndex, int32 OwnerSchool, int32 OwnerClubID);
+
+	UFUNCTION()
+	void HandleTyrannyRankingUpdated();
+
+	UFUNCTION()
+	void HandleClubWarRankingUpdated();
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -738,8 +817,22 @@ private:
 	TMap<int32, FString> NearbyPMarketStalls; // SellerGaeaID -> StallTitle
 	TArray<FRanPMarketItemInfo> ActiveBrowsePMarketItems;
 	TArray<FRanPMarketItemInfo> MyStallItems;
+	struct FTradeOfferSlot
+	{
+		int32 PosX = 0;
+		int32 PosY = 0;
+		int32 SizeX = 1;
+		int32 SizeY = 1;
+		int32 MainID = 0;
+		int32 SubID = 0;
+		FString Label;
+	};
+
 	int32 ActiveInspectSellerID = 0;
+	int32 ActiveTradePartnerGaeaID = 0;
 	FString ActiveTradePartnerName;
+	TArray<FTradeOfferSlot> MyTradeOfferSlots;
+	TArray<FTradeOfferSlot> PartnerTradeOfferSlots;
 	TArray<FString> MyTradeOfferLabels;
 	TArray<FString> PartnerTradeOfferLabels;
 	int64 MyTradeGold = 0;
@@ -748,7 +841,23 @@ private:
 	bool bPartnerTradeLocked = false;
 	bool bMyTradeAgreed = false;
 	bool bPartnerTradeAgreed = false;
+	int32 PendingPMarketInvenX = -1;
+	int32 PendingPMarketInvenY = -1;
+	int64 PendingPMarketPrice = 0;
+	int32 ActivePartyGetItemRule = 0;
+	int32 ActivePartyGetMoneyRule = 0;
+	bool bActivePartyPrivate = false;
 	FRanClubInfo LocalClubInfo;
+	TArray<FRanClubMemberInfo> CachedClubMembersList;
+	int32 PendingClubInviteMasterID = 0;
+	FString PendingClubInviteName;
+	FString PendingClubInviteMasterName;
+	TSharedPtr<SBox> ClubEmblemBox;
+	TSharedPtr<SImage> ClubEmblemImage;
+	TSharedPtr<FSlateBrush> ClubEmblemBrushHold;
+	TSharedPtr<SWidget> ClubInviteBannerBox;
+	TSharedPtr<STextBlock> ClubInviteBannerText;
+	TSharedPtr<SBorder> LockerChannelTabBorders[3];
 
 	TSharedPtr<SWidget> PMarketWindowBox;
 	TSharedPtr<SEditableTextBox> PMarketTitleInputBox;
@@ -924,6 +1033,7 @@ private:
 	TSharedPtr<FRanRemotePlayerManager> RemotePlayerManager;
 	TSharedPtr<FRanNpcAnimHelper> NpcAnimHelper;
 	TSharedPtr<FRanParityWindows> ParityWindows;
+	TSharedPtr<FRanWarAndPetHelper> WarAndPetHelper;
 };
 
 UCLASS()

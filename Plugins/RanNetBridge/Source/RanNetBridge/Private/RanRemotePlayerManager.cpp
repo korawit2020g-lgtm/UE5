@@ -1,5 +1,6 @@
 #include "RanRemotePlayerManager.h"
 #include "RanCharacterAppearance.h"
+#include "RanClubEmblemManager.h"
 #include "RanGameMode.h"
 #include "RanPlayerCharacter.h"
 #include "RanVfxAudioManager.h"
@@ -17,6 +18,10 @@
 #include "Materials/MaterialInterface.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
+#include "Widgets/Layout/SBox.h"
+#include "Widgets/SBoxPanel.h"
+#include "Widgets/Images/SImage.h"
+#include "Widgets/Input/SButton.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -294,8 +299,10 @@ void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Co
 	}
 	Actor->SetActorLocation(PlayerUEPos);
 
-	// Screen-space Thai+English Slate Nameplate
+	// Screen-space Thai+English Slate Nameplate + 16x11 Club Emblem
 	TSharedPtr<STextBlock> PcNameText;
+	TSharedPtr<SBox> PcEmblemBox;
+	TSharedPtr<SImage> PcEmblemImage;
 	if (UWidgetComponent* NameWidget = NewObject<UWidgetComponent>(Actor, TEXT("PcThaiNameplateWidget")))
 	{
 		NameWidget->SetupAttachment(Actor->GetRootComponent());
@@ -311,13 +318,27 @@ void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Co
 			.BorderBackgroundColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.0f))
 			.Padding(FMargin(2.0f, 1.0f))
 			[
-				SAssignNew(PcNameText, STextBlock)
-				.Font(Controller->GetThaiFont(9))
-				.Text(FText::FromString(BaseName))
-				.ColorAndOpacity(FSlateColor(FLinearColor(0.35f, 0.92f, 1.0f, 1.0f)))
-				.Justification(ETextJustify::Center)
-				.ShadowOffset(FVector2D(1.0f, 1.0f))
-				.ShadowColorAndOpacity(FLinearColor::Black)
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 4.0f, 0.0f)
+				[
+					SAssignNew(PcEmblemBox, SBox)
+					.WidthOverride(16.0f)
+					.HeightOverride(11.0f)
+					.Visibility(EVisibility::Collapsed)
+					[
+						SAssignNew(PcEmblemImage, SImage)
+					]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SAssignNew(PcNameText, STextBlock)
+					.Font(Controller->GetThaiFont(9))
+					.Text(FText::FromString(BaseName))
+					.ColorAndOpacity(FSlateColor(FLinearColor(0.35f, 0.92f, 1.0f, 1.0f)))
+					.Justification(ETextJustify::Center)
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
 			]
 		);
 		NameWidget->RegisterComponent();
@@ -340,6 +361,8 @@ void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Co
 
 	FRemotePcVisualState& State = VisualStates.FindOrAdd(PlayerInfo.GaeaID);
 	State.Info = PlayerInfo;
+	State.ClubEmblemBox = PcEmblemBox;
+	State.ClubEmblemImage = PcEmblemImage;
 	ApplyAppearanceAndEquipment(Controller, PlayerInfo.GaeaID, State);
 
 	if (PlayerInfo.bPrivateMarketOpen)
@@ -383,7 +406,15 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	State.WeaponClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(State.Info.ClassFlags, RCpsFile, RGear);
 	State.ScaleRange = FMath::Clamp(State.Info.ScaleRange <= 0.01f ? 1.0f : State.Info.ScaleRange, 0.75f, 1.35f);
 	State.bVehicleMounted = State.Info.bVehicle;
-	State.VehicleType = State.Info.VehicleType;
+	if (State.Info.VehicleType >= 0)
+	{
+		State.VehicleType = State.Info.VehicleType;
+	}
+	else if (State.bVehicleMounted && State.VehicleType < 0)
+	{
+		State.VehicleType = 1;
+	}
+	UpdateRemoteEmblem(Controller, State);
 	State.bPrivateMarketOpen = State.Info.bPrivateMarketOpen;
 	if (State.bPrivateMarketOpen)
 	{
@@ -412,7 +443,8 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	}
 	const float BaseScale = State.bIsFemale ? 0.52f : 0.54f;
 	SkelMesh->SetRelativeScale3D(FVector(BaseScale * State.ScaleRange));
-	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? -34.0f : -52.0f));
+	const float MountedBaseZ = (State.VehicleType == 0) ? -42.0f : -34.0f;
+	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? MountedBaseZ : -52.0f));
 	SkelMesh->SetVisibility(true, true);
 
 	if (UAnimSequence* IdleSeq = ResolveRemoteAnim(GaeaID, TEXT("Idle")))
@@ -780,7 +812,8 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 void FRanRemotePlayerManager::UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State)
 {
 	if (!OwnerActor || !SkelMesh) return;
-	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? -34.0f : -52.0f));
+	const float MountedBaseZ = (State.VehicleType == 0) ? -42.0f : -34.0f;
+	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? MountedBaseZ : -52.0f));
 
 	if (State.bVehicleMounted)
 	{
@@ -866,23 +899,36 @@ void FRanRemotePlayerManager::UpdateMarketSignVisual(ARanPlayerController* Contr
 		const FSlateBrush* WBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
 		TSharedPtr<STextBlock> SignTextBlock;
 		Sign->SetSlateWidget(
-			SNew(SBorder)
-			.BorderImage(WBrush)
-			.BorderBackgroundColor(FLinearColor(0.95f, 0.72f, 0.16f, 0.95f))
-			.Padding(FMargin(1.5f))
+			SNew(SButton)
+			.ButtonStyle(&Controller->RanButtonStyle)
+			.ContentPadding(FMargin(0.0f))
+			.OnClicked_Lambda([Controller, SellerID = State.Info.GaeaID]() -> FReply
+			{
+				if (Controller)
+				{
+					Controller->InspectRemotePMarket(SellerID);
+				}
+				return FReply::Handled();
+			})
 			[
 				SNew(SBorder)
 				.BorderImage(WBrush)
-				.BorderBackgroundColor(FLinearColor(0.08f, 0.05f, 0.02f, 0.88f))
-				.Padding(FMargin(7.0f, 3.0f))
+				.BorderBackgroundColor(FLinearColor(0.95f, 0.72f, 0.16f, 0.95f))
+				.Padding(FMargin(1.5f))
 				[
-					SAssignNew(SignTextBlock, STextBlock)
-					.Font(Controller->GetThaiFont(9))
-					.Text(FText::FromString(TitleText))
-					.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.90f, 0.35f, 1.0f)))
-					.Justification(ETextJustify::Center)
-					.ShadowOffset(FVector2D(1.0f, 1.0f))
-					.ShadowColorAndOpacity(FLinearColor::Black)
+					SNew(SBorder)
+					.BorderImage(WBrush)
+					.BorderBackgroundColor(FLinearColor(0.08f, 0.05f, 0.02f, 0.88f))
+					.Padding(FMargin(7.0f, 3.0f))
+					[
+						SAssignNew(SignTextBlock, STextBlock)
+						.Font(Controller->GetThaiFont(9))
+						.Text(FText::FromString(TitleText))
+						.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.90f, 0.35f, 1.0f)))
+						.Justification(ETextJustify::Center)
+						.ShadowOffset(FVector2D(1.0f, 1.0f))
+						.ShadowColorAndOpacity(FLinearColor::Black)
+					]
 				]
 			]
 		);
@@ -1037,23 +1083,70 @@ void FRanRemotePlayerManager::HandleVehicleChanged(ARanPlayerController* Control
 	ARanPlayerController::FSyncedEntity* Entity = Controller->SpawnedPlayers.Find(GaeaID);
 	if (!State || !Entity) return;
 
+	const bool bWasMounted = State->bVehicleMounted;
 	State->Info.bVehicle = bActive;
 	State->bVehicleMounted = bActive;
-	if (bActive && State->VehicleType < 0)
+	if (bActive && !bWasMounted && State->VehicleType < 0)
 	{
-		// Default to Bike if vehicle item wasn't set on SDROP_CHAR
+		// Only default to Bike on false -> true transition if vehicle type was never known
 		State->VehicleType = 1;
 	}
 	UpdateVehicleVisual(Entity->Actor.Get(), Entity->SkelMesh.Get(), *State);
-	if (bActive)
+	if (UAnimSequence* Seq = ResolveRemoteAnim(GaeaID, Entity->bIsWalking ? TEXT("Walk") : TEXT("Idle")))
 	{
-		if (UAnimSequence* IdleSeq = ResolveRemoteAnim(GaeaID, TEXT("Idle")))
+		if (USkeletalMeshComponent* Skel = Entity->SkelMesh.Get())
 		{
-			if (USkeletalMeshComponent* Skel = Entity->SkelMesh.Get())
-			{
-				Skel->PlayAnimation(IdleSeq, true);
-				Entity->bIsWalking = false;
-			}
+			Skel->PlayAnimation(Seq, true);
+		}
+	}
+}
+
+void FRanRemotePlayerManager::UpdateRemoteEmblem(ARanPlayerController* Controller, FRemotePcVisualState& State)
+{
+	if (!State.ClubEmblemImage.IsValid() || !State.ClubEmblemBox.IsValid())
+	{
+		return;
+	}
+	URanNetBridgeSubsystem* Net = (Controller && Controller->GetGameInstance())
+		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
+		: nullptr;
+	State.ClubEmblemBrushHold = (State.Info.ClubID > 0)
+		? FRanClubEmblemManager::Get().GetOrRequestEmblemBrush(State.Info.ClubID, State.Info.ClubMarkVer, Net)
+		: nullptr;
+	if (State.ClubEmblemBrushHold.IsValid())
+	{
+		State.ClubEmblemImage->SetImage(State.ClubEmblemBrushHold.Get());
+		State.ClubEmblemBox->SetVisibility(EVisibility::Visible);
+	}
+	else
+	{
+		State.ClubEmblemBox->SetVisibility(EVisibility::Collapsed);
+	}
+}
+
+void FRanRemotePlayerManager::HandleRemoteClubUpdated(ARanPlayerController* Controller, int32 GaeaID, int32 ClubID, int32 MarkVer, const FString& NickName)
+{
+	FRemotePcVisualState* State = VisualStates.Find(GaeaID);
+	if (!State)
+	{
+		return;
+	}
+	State->Info.ClubID = ClubID;
+	State->Info.ClubMarkVer = MarkVer;
+	if (!NickName.IsEmpty())
+	{
+		State->Info.ClubName = NickName;
+	}
+	UpdateRemoteEmblem(Controller, *State);
+}
+
+void FRanRemotePlayerManager::RefreshClubEmblems(ARanPlayerController* Controller, int32 TargetClubID)
+{
+	for (auto& Pair : VisualStates)
+	{
+		if (TargetClubID <= 0 || Pair.Value.Info.ClubID == TargetClubID)
+		{
+			UpdateRemoteEmblem(Controller, Pair.Value);
 		}
 	}
 }
@@ -1099,14 +1192,19 @@ UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TC
 	const bool bIsFemale = State ? State->bIsFemale : false;
 	const int32 WeaponIdx = State ? State->WeaponClassIdx : 1;
 
-	// While mounted on a vehicle, keep riding/idle pose instead of running in mid-air
-	const TCHAR* EffectiveSuffix = (State && State->bVehicleMounted && FCString::Stricmp(Suffix, TEXT("Walk")) == 0)
-		? TEXT("Idle")
-		: Suffix;
+	if (State && State->bVehicleMounted)
+	{
+		const int32 EffType = (State->VehicleType >= 0) ? State->VehicleType : 1;
+		const TCHAR* Action = (Suffix && FCString::Stricmp(Suffix, TEXT("Walk")) == 0) ? TEXT("Run") : TEXT("Stay");
+		if (UAnimSequence* VehicleSeq = ARanPlayerCharacter::ResolveVehicleAnim(bIsFemale, EffType, Action))
+		{
+			return VehicleSeq;
+		}
+	}
 
 	const TCHAR* MeshStem = bIsFemale ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
 	const TCHAR* Pref = FRanCharacterAppearance::GetWeaponGripSpec(WeaponIdx).AnimPrefix;
-	const FString ClipName = FString::Printf(TEXT("%s%s_%s"), MeshStem, Pref, EffectiveSuffix);
+	const FString ClipName = FString::Printf(TEXT("%s%s_%s"), MeshStem, Pref, Suffix);
 	const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%s.%s"), MeshStem, MeshStem, *ClipName, *ClipName);
 	if (UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *FullPath))
 	{
@@ -1116,7 +1214,7 @@ UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TC
 	{
 		const FString FallbackMale = FString::Printf(
 			TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master%s_%s.SKM_RanPlayer_Master%s_%s"),
-			Pref, EffectiveSuffix, Pref, EffectiveSuffix);
+			Pref, Suffix, Pref, Suffix);
 		return LoadObject<UAnimSequence>(nullptr, *FallbackMale);
 	}
 	return nullptr;

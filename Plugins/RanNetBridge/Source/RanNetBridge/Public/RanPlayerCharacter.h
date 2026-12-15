@@ -12,6 +12,12 @@ class UPointLightComponent;
 class UMaterialInstanceDynamic;
 class USkeletalMesh;
 class UAnimSequence;
+class UWidgetComponent;
+class URanNetBridgeSubsystem;
+class SImage;
+class SBox;
+class STextBlock;
+struct FSlateBrush;
 
 /**
  * Third-person RAN-style Player Character using real UE5 Mannequin Skeletal Mesh
@@ -60,14 +66,23 @@ public:
 	int32 GetWeaponUpgradeGrade() const { return CurrentWeaponUpgradeGrade; }
 	void SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw = 155.0f);
 
-	// Phase S: 3D Vehicle (Bike/Board [V]), Phoenix Wings, and Companion Pet
+	// Phase S / Step 8: 3D Vehicle (Bike/Board [V]) with sitting anims, Phoenix Wings, Companion Pet, Local Nameplate+Emblem
 	void ToggleVehicle(int32 StyleIdx = -1);
+	void SetVehicleStateFromServer(bool bActive, int32 InVehicleType);
 	bool IsVehicleMounted() const { return bVehicleMounted; }
+	int32 GetVehicleType() const { return VehicleType; }
+	static UAnimSequence* ResolveVehicleAnim(bool bFemale, int32 InVehicleType, const TCHAR* ActionName);
+	void AuditVehicleAnims(FString& OutSummary) const;
+
 	void ToggleWings();
 	bool IsWingsEquipped() const { return bWingsEquipped; }
 	void TogglePet();
+	void SetPetActiveFromServer(bool bActive, int32 PetType = 0);
 	bool IsPetActive() const { return bPetActive; }
 	int32 GetWeaponClassIdx() const { return CurrentWeaponClassIdx; }
+
+	/** Step 8: Update local player overhead PcThaiNameplateWidget with 16x11 Club Emblem when ClubID > 0. */
+	void UpdateLocalNameplate(const FString& InCharName, int32 InClubID, int32 InMarkVer, URanNetBridgeSubsystem* Net = nullptr, bool bShowNameplate = true);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RanPlayer")
 	FVector MapOrigin = FVector(0.0, 0.0, 2500.0);
@@ -144,8 +159,20 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UStaticMeshComponent> PetMesh;
 
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UWidgetComponent> PcThaiNameplateWidget;
+
+	TSharedPtr<SBox> LocalEmblemBox;
+	TSharedPtr<SImage> LocalEmblemImage;
+	TSharedPtr<STextBlock> LocalNameplateText;
+	TSharedPtr<FSlateBrush> LocalEmblemBrushHold;
+	FString CachedNameplateCharName;
+	int32 CachedNameplateClubID = 0;
+	int32 CachedNameplateMarkVer = 0;
+
 	bool bVehicleMounted = false;
 	int32 VehicleStyleIdx = 0; // 0=Astral Bike, 1=Hoverboard
+	int32 VehicleType = -1;    // GLVehicle VEHICLE_TYPE_* (0=Board, 1=Bike, -1=Unset)
 	bool bWingsEquipped = false;
 	bool bPetActive = false;
 	float PetOrbitTime = 0.0f;
@@ -198,6 +225,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> AttackAnim;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> LastAppliedAnim;
 
 	bool bIsPlayingWalk = false;
 	bool bHasClickTarget = false;

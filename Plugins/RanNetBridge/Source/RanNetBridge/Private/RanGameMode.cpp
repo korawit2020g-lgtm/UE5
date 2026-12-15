@@ -1,5 +1,6 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
+#include "RanClubEmblemManager.h"
 #include "RanMapVisualsHelper.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
@@ -9,6 +10,7 @@
 #include "RanQuickbarSync.h"
 #include "RanRemotePlayerManager.h"
 #include "RanVfxAudioManager.h"
+#include "RanWarAndPetHelper.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "Engine/DirectionalLight.h"
@@ -115,6 +117,8 @@ void ARanPlayerController::BeginPlay()
 
 	RemotePlayerManager = MakeShared<FRanRemotePlayerManager>();
 	NpcAnimHelper = MakeShared<FRanNpcAnimHelper>();
+	WarAndPetHelper = MakeShared<FRanWarAndPetHelper>();
+	FRanClubEmblemManager::Get().EnsureInitialized();
 
 	FInputModeGameAndUI InputMode;
 	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
@@ -198,6 +202,28 @@ void ARanPlayerController::BeginPlay()
 			Net->OnFriendListUpdated.AddDynamic(this, &ARanPlayerController::HandleFriendListUpdated);
 			Net->OnChargedItemListUpdated.AddDynamic(this, &ARanPlayerController::HandleChargedItemListUpdated);
 			Net->OnChargedItemGetFeedback.AddDynamic(this, &ARanPlayerController::HandleChargedItemGetFeedback);
+			Net->OnStorageListUpdated.AddDynamic(this, &ARanPlayerController::HandleStorageListUpdated);
+			Net->OnStorageItemRemoved.AddDynamic(this, &ARanPlayerController::HandleStorageItemRemoved);
+			Net->OnStorageOpenFeedback.AddDynamic(this, &ARanPlayerController::HandleStorageOpenFeedback);
+			Net->OnTradeAnswerFeedback.AddDynamic(this, &ARanPlayerController::HandleTradeAnswerFeedback);
+			Net->OnTradeItemRemoved.AddDynamic(this, &ARanPlayerController::HandleTradeItemRemoved);
+			Net->OnPMarketFeedback.AddDynamic(this, &ARanPlayerController::HandlePMarketFeedback);
+			Net->OnPMarketItemUpdated.AddDynamic(this, &ARanPlayerController::HandlePMarketItemUpdated);
+			Net->OnPartyOptionsUpdated.AddDynamic(this, &ARanPlayerController::HandlePartyOptionsUpdated);
+			Net->OnPartyMasterChanged.AddDynamic(this, &ARanPlayerController::HandlePartyMasterChanged);
+			Net->OnClubInviteReceived.AddDynamic(this, &ARanPlayerController::HandleClubInviteReceived);
+			Net->OnClubMembersUpdated.AddDynamic(this, &ARanPlayerController::HandleClubMembersUpdated);
+			Net->OnClubNoticeUpdated.AddDynamic(this, &ARanPlayerController::HandleClubNoticeUpdated);
+			Net->OnClubMarkReceived.AddDynamic(this, &ARanPlayerController::HandleClubMarkReceived);
+			Net->OnRemoteClubUpdated.AddDynamic(this, &ARanPlayerController::HandleRemoteClubUpdated);
+			Net->OnLocalVehicleChanged.AddDynamic(this, &ARanPlayerController::HandleLocalVehicleChanged);
+			Net->OnPetStateChanged.AddDynamic(this, &ARanPlayerController::HandlePetStateChanged);
+			Net->OnPetRightOfItem.AddDynamic(this, &ARanPlayerController::HandlePetRightOfItem);
+			Net->OnTyrannyStateChanged.AddDynamic(this, &ARanPlayerController::HandleTyrannyStateChanged);
+			Net->OnTyrannyRegisterFeedback.AddDynamic(this, &ARanPlayerController::HandleTyrannyRegisterFeedback);
+			Net->OnTyrannyTowerUpdated.AddDynamic(this, &ARanPlayerController::HandleTyrannyTowerUpdated);
+			Net->OnTyrannyRankingUpdated.AddDynamic(this, &ARanPlayerController::HandleTyrannyRankingUpdated);
+			Net->OnClubWarRankingUpdated.AddDynamic(this, &ARanPlayerController::HandleClubWarRankingUpdated);
 
 			if (bAutoTestMode)
 			{
@@ -4224,6 +4250,7 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 		RanChar->SetLobbyCameraMode(false);
 		RanChar->TeleportToRanPos(RanWorldPos);
 	}
+	RefreshLocalPlayerNameplate();
 	// Respawn grounded campus streetlamps & architectural night lights centered around the joined map plaza!
 	FRanMapVisualsHelper::ClearNightLamps(this);
 	ApplyDayNightLighting(bNightMode);
@@ -4426,6 +4453,8 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 	{
 		RemotePlayerManager = MakeShared<FRanRemotePlayerManager>();
 	NpcAnimHelper = MakeShared<FRanNpcAnimHelper>();
+	WarAndPetHelper = MakeShared<FRanWarAndPetHelper>();
+	FRanClubEmblemManager::Get().EnsureInitialized();
 	}
 	RemotePlayerManager->SpawnOrUpdateRemotePlayer(this, PlayerInfo);
 }
@@ -6162,6 +6191,7 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 	}
 	RefreshVitalsHUD();
 	RefreshCharacterUI();
+	RefreshLocalPlayerNameplate();
 	HandleStatusChanged(CurrentStatus);
 	AppendChatLine(FString::Printf(TEXT("[Char] %s (Lv.%d) | POW:%d STR:%d SPI:%d DEX:%d STM:%d | แต้มสกิล:%d"),
 		*Profile.CharName, Profile.Level, Profile.Pow, Profile.Str, Profile.Spi, Profile.Dex, Profile.Sta, Profile.SkillPoint), 6);
@@ -7181,6 +7211,7 @@ FReply ARanPlayerController::OnTradeRequestClicked()
 			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 			{
 				Net->SendTradeRequest(SelectedTargetID);
+				ActiveTradePartnerGaeaID = SelectedTargetID;
 				ActiveTradePartnerName = SelectedTargetName;
 				AppendChatLine(FString::Printf(TEXT("[Trade] ส่งคำขอแลกเปลี่ยนไปยัง %s (GaeaID=%d)"), *SelectedTargetName, SelectedTargetID), 6);
 				ShowSoftBanner(2, TEXT("ส่งคำขอแลกเปลี่ยนแล้ว"), SelectedTargetName, 2.4f);
@@ -7189,10 +7220,8 @@ FReply ARanPlayerController::OnTradeRequestClicked()
 	}
 	else
 	{
-		ActiveTradePartnerName = TEXT("(รอเลือกผู้เล่นเป้าหมาย)");
-		ShowSoftBanner(3, TEXT("เปิดหน้าต่างแลกเปลี่ยน 2 ฝั่ง"), TEXT("คลิกผู้เล่นอื่นแล้วกด 'ขอแลกเปลี่ยน' เพื่อเริ่มส่งแพ็กเก็ต"), 2.4f);
+		ShowSoftBanner(3, TEXT("กรุณาเลือกผู้เล่นเป้าหมาย"), TEXT("คลิกผู้เล่นอื่นแล้วกด 'ขอแลกเปลี่ยน' เพื่อเริ่มส่งแพ็กเก็ต"), 2.4f);
 	}
-	ToggleTradeWindow(true);
 	return FReply::Handled();
 }
 
@@ -7204,14 +7233,17 @@ FReply ARanPlayerController::OnTradeAcceptClicked()
 		{
 			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 			{
-				Net->SendTradeAnswer(PendingTradeRequesterID, 0); // EMTRADE_OK = 0
+				Net->SendTradeAnswer(PendingTradeRequesterID, 0); // EMTRADE_OK = 0; window opens on server TRADE_FB
+				ActiveTradePartnerGaeaID = PendingTradeRequesterID;
 				ActiveTradePartnerName = FString::Printf(TEXT("ผู้เล่น #%d"), PendingTradeRequesterID);
+				if (const FSyncedEntity* Found = SpawnedPlayers.Find(PendingTradeRequesterID))
+				{
+					ActiveTradePartnerName = Found->DisplayName;
+				}
 				AppendChatLine(FString::Printf(TEXT("[Trade] ตอบรับคำขอแลกเปลี่ยนจาก GaeaID=%d"), PendingTradeRequesterID), 6);
-				ShowSoftBanner(0, TEXT("ยอมรับการแลกเปลี่ยน"), TEXT("เปิดหน้าต่างแลกเปลี่ยน 2 ฝั่งแล้ว"), 2.4f);
 			}
 		}
 		PendingTradeRequesterID = 0;
-		ToggleTradeWindow(true);
 		RefreshUIState();
 	}
 	return FReply::Handled();
@@ -7973,6 +8005,8 @@ void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubI
 	{
 		ParityWindows->RefreshWorldMapWindow(this, true);
 	}
+	FRanClubEmblemManager::Get().ResetPendingRequests();
+	RefreshLocalPlayerNameplate();
 	ShowSoftBanner(2, FString::Printf(TEXT("เดินทางถึง %s"), *MapName), FString::Printf(TEXT("Map (%d, %d)"), NewMapMainID, NewMapSubID), 3.2f);
 	PlaySoftVfx(0);
 }
@@ -8393,7 +8427,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			}
 		}
 		if (WasInputKeyJustPressed(EKeys::H)) OnToggleAutoBotClicked(); // SHORTCUT_HELP / Auto-Bot
-		if (WasInputKeyJustPressed(EKeys::L)) RanChar->TogglePet();     // SHORTCUT_PET
+		if (WasInputKeyJustPressed(EKeys::L)) ToggleStorageWindow();   // Locker [L]
 		if (WasInputKeyJustPressed(EKeys::X)) // SHORTCUT_ATTACKMODE (Toggle Attack / Auto-Attack)
 		{
 			if (SelectedTargetID <= 0) TargetNearestMob();
@@ -8405,7 +8439,17 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			AppendChatLine(TEXT("[PK] สลับโหมด PK (กด Z)"), 6);
 		}
 		if (WasInputKeyJustPressed(EKeys::U)) ToggleUpgradeWindow(); // SHORTCUT_ITEMSHOP / Upgrade
-		if (WasInputKeyJustPressed(EKeys::J)) ToggleStorageWindow(); // SHORTCUT_CHATMACRO / Locker
+		if (WasInputKeyJustPressed(EKeys::J)) // Companion Pet + Auto-Loot HUD [J]
+		{
+			if (WarAndPetHelper.IsValid())
+			{
+				WarAndPetHelper->TogglePet(this);
+			}
+			else
+			{
+				RanChar->TogglePet();
+			}
+		}
 		if (WasInputKeyJustPressed(EKeys::O)) ToggleSettingsWindow();// SHORTCUT_SUMMON / Settings
 		if (WasInputKeyJustPressed(EKeys::N) || WasInputKeyJustPressed(EKeys::V))
 		{
@@ -8423,11 +8467,16 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		if (WasInputKeyJustPressed(EKeys::Y) || WasInputKeyJustPressed(EKeys::Tilde)) OnCycleSkillTrayPageClicked(); // InnerInterface.cpp DIK_GRAVE/DIK_Y
 		if (WasInputKeyJustPressed(EKeys::Escape))
 		{
-			if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || ActiveSocialMode != 0)
+			const bool bWarOpen = WarAndPetHelper.IsValid() && WarAndPetHelper->IsWarScoreboardOpen();
+			if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || bWarOpen || ActiveSocialMode != 0)
 			{
 				const bool bWasNpcInteractionOpen = (bNpcDialogOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen);
 				bInventoryOpen = bCharacterOpen = bSkillWindowOpen = bLargeMapOpen = bSettingsOpen = bStorageOpen = bShopOpen = bNpcShopOpen = bNpcExchangeOpen = bNpcDialogOpen = bQuestWindowOpen = bUpgradeWindowOpen = bItemMallOpen = bItemBankOpen = bGameMenuOpen = bPMarketWindowOpen = bTradeWindowOpen = bClubFullWindowOpen = false;
 				ActiveSocialMode = 0;
+				if (WarAndPetHelper.IsValid())
+				{
+					WarAndPetHelper->SetWarScoreboardOpen(this, false);
+				}
 				if (ParityWindows.IsValid())
 				{
 					ParityWindows->CloseSplitModal();
@@ -8569,6 +8618,10 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 					if (const FSyncedEntity* E = SpawnedPlayers.Find(Id))
 					{
 						SelectTarget(0, Id, E->DisplayName, HitActor, E->NowHP, E->MaxHP);
+						if (NearbyPMarketStalls.Contains(Id))
+						{
+							InspectRemotePMarket(Id);
+						}
 						bHandled = true;
 					}
 				}

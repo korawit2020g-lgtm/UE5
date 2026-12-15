@@ -1,9 +1,9 @@
-{
-    "version": "3.7.0",
-    "zipFile": "UEZEST_v3.7.0_Win64_Shipping.zip",
-    "sizeBytes": 1387536514,
-    "sizeMB": 1323.3,
-    "sha256": "FCDEBD7248A3172618CE314254A3D117FC8494552FE18BA8C76147ABA209DCA5",
-    "releaseDate": "2026-12-15T21:14:14+07:00",
-    "changelog": "Step 7 (v3.7.0): Extracted 7 client binary data tables (ItemStats 17419, SkillMeta 991, QuestRegistry 779, NpcTalkRegistry 12301, CrowSaleRegistry 3321, CrowSpawnRegistry 965, MapRegistry GLMapAxisInfo cols 5..15); replaced flat NpcDialogBox/ShopPanelBox bars with XML-faithful DIALOGUE_WINDOW (12x12 topic icons, EM_PAGE_MOVE, quest/shop/exchange dispatch), 3-tab 6x8 MARKET_WINDOW (comparison tooltips, Buy 3351, 2-step Sell 3304->3352), NPCSHOP_WINDOW (2-col x 10-row + SHOP_OPTION 4607/4608), and NPC_ITEM_EXCHANGE_WINDOW (REQ_0..4 -> RES + 4673/4674); upgraded [I] (split 3314, grind 3304->3502->3503 leftover stack return, comparison tooltips), [K] (authentic 30..33/36..39/43..46/56..59 class tabs, 3402/3404), [C] (full stats + 2485 gear), [T] (2447/2446/3656 CByteStream + 3652/3675/3674), [M] (UV-projected minimaps, boss/NPC/gate markers, warp, 3051/3058/3059 friends), [B] (3580..3584 Item Bank), and [Esc/O] GAME_MENU."
+﻿{
+    "version":  "3.8.0",
+    "zipFile":  "UEZEST_v3.8.0_Win64_Shipping.zip",
+    "sizeBytes":  1388562251,
+    "sizeMB":  1324.2,
+    "sha256":  "305381E922A2FA75CA5C52827F09A2AD0DFF5889E7B6FDCF78A306E190AE8197",
+    "releaseDate":  "2026-12-15T23:24:10+07:00",
+    "changelog":  "Step 8 (v3.8.0): Club_Tex.dec + Club_00_00/01_00.dds atlas \u0026 RanClubEmblemManager UTexture2D cache (107 clubs, [G] UI, 427B Notice); 35 VehicleAnims \u0026 Bike/Board mount (4421..4425) + remote VEHICLE_BRD; Companion Pet (4031 SDROPPET 320B, 4035..4080, Pet [J] auto-loot \u0026 Item Mall toggle); Tyranny \u0026 Club War live HUD/scoreboard \u0026 3-tower map (4631..4666, 4717..4731, 4232..4238, 5722, 180B TYRANNY_SCHED_NEXT); 1x1 Juver2010 item.isf footprint across Trade/Storage/Bag; PMarket Title (3702) vs Open (3708); 3-channel Locker [L] \u0026 Party [P]."
 }
