@@ -22,6 +22,7 @@ class UMaterialInstanceDynamic;
 class UTexture2D;
 class SRanMinimapWidget;
 class FRanRemotePlayerManager;
+class FRanNpcAnimHelper;
 
 /**
  * RAN-style PlayerController (Phase 1 Upgraded):
@@ -37,6 +38,7 @@ class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 	friend class FRanRemotePlayerManager;
+	friend class FRanNpcAnimHelper;
 
 public:
 	ARanPlayerController();
@@ -210,7 +212,7 @@ private:
 	void BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayWidget);
 	void RefreshPhaseRXVisibility();
 	void TickPhaseRXSystems(float DeltaTime);
-	void OpenNpcDialog(const FString& NpcName);
+	void OpenNpcDialog(const FString& NpcName, int32 NpcGlobID = 0);
 	void ToggleQuestWindow();
 	void ToggleUpgradeWindow();
 	void ToggleItemMallWindow();
@@ -810,6 +812,7 @@ private:
 	TArray<FPotionSlot> PotionHotbar;
 	TArray<FWarpGatePortal> SpawnedWarpGates;
 	TSharedPtr<FRanRemotePlayerManager> RemotePlayerManager;
+	TSharedPtr<FRanNpcAnimHelper> NpcAnimHelper;
 };
 
 UCLASS()

@@ -823,6 +823,9 @@ public:
 	FString GetCrowChfAsset(int32 MainID, int32 SubID) const;
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetCrowRigAssetPath(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemCpsAsset(int32 MainID, int32 SubID) const;
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
@@ -1100,6 +1103,7 @@ private:
 
 	TMap<uint32, FString> CrowNameMap;
 	TMap<uint32, FString> CrowChfAssetMap;
+	TMap<uint32, FString> CrowRigAssetMap;
 	TMap<uint32, FString> ItemCpsAssetMap;
 	TMap<uint32, FString> ItemCpsFileMap;
 	TMap<uint32, FString> ItemNameMap;

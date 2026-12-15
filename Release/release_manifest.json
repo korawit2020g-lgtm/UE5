@@ -1,9 +1,9 @@
 ﻿{
-    "changelog":  "Step 2 (v3.2.0): All 28 Male/Female Faces & 45 Hairstyles (SetLeaderPoseComponent + hidden base sections), 144 direct ItemCpsMap modular armors (80 Male SKM_Armor_Cps_* + 64 Female SKM_FArmor_Cps_*), 7 weapon archetypes (Glove, Sword, Bow, Staff, Gun, Scythe, Dagger) with skeleton-specific MaleSpecs/FemaleSpecs palm grips, +7/+9/+11/+15 Solar auras (M_Aura_Plus15_Solar + tuned WeaponAuraLight), 3D CharCreate Face/Hair selectors, SNETLOBBY_CHARJOIN/SCHARINFO_LOBBY/SDROP_CHAR full appearance sync, and -RanTestFace/-RanTestHair/-RanTestWeapon/-RanTestGrade CLI flags.",
-    "version":  "3.2.0",
-    "sizeMB":  956.5,
-    "sha256":  "7677172017BAB8E1026D655E9E3975C860F06D0562676350BCEE60C09BD4C233",
-    "sizeBytes":  1002943611,
-    "releaseDate":  "2026-12-15T12:11:00+07:00",
-    "zipFile":  "UEZEST_v3.2.0_Win64_Shipping.zip"
+    "changelog":  "Step 3 (v3.3.0): All 223 rigged skeletal Crows & Bosses (/Game/RanChars/CrowsRigged/) and 100 rigged animated NPCs (/Game/RanChars/NpcRigged/, Idle/Talk/Walk) mapped via CrowChfMap.tsv Cols[3] RiggedAssetPath (851 mapped rows: 532 Crow + 319 NPC), unified FRanNpcAnimHelper replacing the 48-entry whitelist, live NPC Talk <-> Idle dialogue animations (OpenNpcDialog, OnNpcDialogAction, ESC close, map warp cleanup), and -RanTestNpcTalk CLI verification flag.",
+    "version":  "3.3.0",
+    "sizeMB":  981.8,
+    "sha256":  "50602DB45936D4AB965629A627D137555065B9A30A62F96491F45EB78FCA8185",
+    "sizeBytes":  1029536409,
+    "releaseDate":  "2026-12-15T13:13:53+07:00",
+    "zipFile":  "UEZEST_v3.3.0_Win64_Shipping.zip"
 }

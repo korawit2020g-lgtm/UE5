@@ -1,6 +1,7 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
 #include "RanNetBridgeSubsystem.h"
+#include "RanNpcAnimHelper.h"
 #include "RanPlayerCharacter.h"
 #include "RanRemotePlayerManager.h"
 #include "Engine/GameInstance.h"
@@ -578,6 +579,56 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		}
 	}
 
+	// Optional Step 3 verification switch (-RanTestNpcTalk): wait until an NPC crow is spawned, then trigger Talk anim & NPC dialog
+	static bool bTestNpcTalkRan = false;
+	if (!bTestNpcTalkRan && UIPhase == 2 && TestHookDelay >= 3.5f && SpawnedCrows.Num() > 0 && FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcTalk")))
+	{
+		int32 BestNpcID = 0;
+		float BestScore = FLT_MAX;
+		FString BestNpcName;
+		FVector PlayerPos = GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector;
+		for (const auto& Pair : SpawnedCrows)
+		{
+			if (Pair.Value.CrowType != 1 || Pair.Value.bIsDead) continue;
+			AActor* NpcActor = Pair.Value.Actor.Get();
+			if (!NpcActor) continue;
+			const USkeletalMeshComponent* Skel = Pair.Value.SkelMesh.Get();
+			const USkeletalMesh* SM = Skel ? Skel->GetSkeletalMeshAsset() : nullptr;
+			const bool bIsRiggedNpc = SM && SM->GetName().StartsWith(TEXT("SKM_Npc_"));
+			const float Dist = FVector::Dist2D(PlayerPos, NpcActor->GetActorLocation());
+			const float Score = bIsRiggedNpc ? Dist : (Dist + 100000.0f);
+			if (Score < BestScore)
+			{
+				BestScore = Score;
+				BestNpcID = Pair.Key;
+				BestNpcName = Pair.Value.DisplayName;
+			}
+		}
+		if (BestNpcID > 0)
+		{
+			bTestNpcTalkRan = true;
+			const FSyncedEntity* NpcEnt = SpawnedCrows.Find(BestNpcID);
+			if (NpcEnt && NpcEnt->Actor.IsValid())
+			{
+				if (FParse::Param(FCommandLine::Get(), TEXT("RanTestCloseUp")))
+				{
+					if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+					{
+						const FVector NpcPos = NpcEnt->Actor->GetActorLocation();
+						const FVector OffsetDir = NpcEnt->Actor->GetActorForwardVector().GetSafeNormal2D();
+						const FVector StandPos = NpcPos + (OffsetDir.IsNearlyZero() ? FVector(150.0f, 0.0f, 0.0f) : OffsetDir * 150.0f);
+						RC->SetActorLocation(StandPos);
+						RC->SetActorRotation(FRotator(0.0f, (NpcPos - StandPos).Rotation().Yaw, 0.0f));
+						RC->SetCloseUpInspectCamera();
+					}
+				}
+				SelectTarget(1, BestNpcID, BestNpcName, NpcEnt->Actor.Get(), NpcEnt->NowHP, NpcEnt->MaxHP);
+				OpenNpcDialog(BestNpcName, BestNpcID);
+				UE_LOG(LogTemp, Display, TEXT("[RanTestNpcTalk] Triggered Talk on NPC #%d (%s)"), BestNpcID, *BestNpcName);
+			}
+		}
+	}
+
 	// Hotkeys for Phases R/S/U/X
 	const bool bTyping = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
 	if (!bTyping)
@@ -605,13 +656,21 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 	}
 }
 
-void ARanPlayerController::OpenNpcDialog(const FString& NpcName)
+void ARanPlayerController::OpenNpcDialog(const FString& NpcName, int32 NpcGlobID)
 {
 	ActiveNpcDialogName = NpcName;
 	bNpcDialogOpen = true;
 	if (NpcDialogTitleText.IsValid())
 	{
 		NpcDialogTitleText->SetText(FText::FromString(FString::Printf(TEXT("[%s]\nสวัสดีนักเรียน! ต้องการรับบริการด้านใด?"), *NpcName)));
+	}
+	if (NpcAnimHelper.IsValid())
+	{
+		const int32 TargetNpcID = (NpcGlobID > 0) ? NpcGlobID : (SelectedTargetCrowType == 1 ? SelectedTargetID : 0);
+		if (TargetNpcID > 0)
+		{
+			NpcAnimHelper->PlayNpcTalkAnimation(this, TargetNpcID);
+		}
 	}
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.60f);
 	RefreshUIState();
@@ -676,9 +735,16 @@ void ARanPlayerController::TriggerClassCombatVfx(int32 ClassIdx, const FVector& 
 FReply ARanPlayerController::OnNpcDialogAction(int32 ActionIdx)
 {
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.60f);
-	if (ActionIdx == 0) { bNpcDialogOpen = false; RefreshUIState(); return FReply::Handled(); }
+	if (ActionIdx == 0)
+	{
+		bNpcDialogOpen = false;
+		if (NpcAnimHelper.IsValid()) NpcAnimHelper->RestoreNpcIdleAnimation(this);
+		RefreshUIState();
+		return FReply::Handled();
+	}
 	if (ActionIdx == 10) { bUpgradeWindowOpen = false; RefreshUIState(); return FReply::Handled(); }
 	bNpcDialogOpen = false;
+	if (NpcAnimHelper.IsValid()) NpcAnimHelper->RestoreNpcIdleAnimation(this);
 	if (ActionIdx == 1) ToggleShopWindow();
 	else if (ActionIdx == 2) ToggleQuestWindow();
 	else if (ActionIdx == 3) ToggleStorageWindow();
@@ -875,24 +941,13 @@ void ARanPlayerController::HandleCrowAttacked(int32 CrowGlobID, int32 TargetCrow
 	{
 		if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
 		{
-			const FString Name = SM->GetName();
-			if (Name.StartsWith(TEXT("SKM_Crow")))
+			const TCHAR* Clip = (AttackType >= 1) ? TEXT("Skill") : TEXT("Attack");
+			if (UAnimSequence* Seq = FRanNpcAnimHelper::LoadEntityClip(SM, Clip))
 			{
-				const TCHAR* Clip = (AttackType >= 1) ? TEXT("Skill") : TEXT("Attack");
-				const FString Base = FString::Printf(TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/"), *Name, *Name);
-				UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *FString::Printf(TEXT("%s%s%s.%s%s"), *Base, *Name, Clip, *Name, Clip));
-				if (!Seq) Seq = LoadObject<UAnimSequence>(nullptr, *FString::Printf(TEXT("%s%sAnim_%s.%sAnim_%s"), *Base, *Name, Clip, *Name, Clip));
-				if (!Seq && AttackType >= 1)
-				{
-					Seq = LoadObject<UAnimSequence>(nullptr, *FString::Printf(TEXT("%s%sAttack.%sAttack"), *Base, *Name, *Name));
-				}
-				if (Seq)
-				{
-					Skel->PlayAnimation(Seq, false);
-					Skel->SetPlayRate(1.15f);
-					Crow->ActionAnimTimer = 0.85f;
-					Crow->bIsWalking = false;
-				}
+				Skel->PlayAnimation(Seq, false);
+				Skel->SetPlayRate(1.15f);
+				Crow->ActionAnimTimer = 0.85f;
+				Crow->bIsWalking = false;
 			}
 		}
 	}

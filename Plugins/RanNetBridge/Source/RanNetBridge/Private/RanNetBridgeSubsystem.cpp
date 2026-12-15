@@ -249,8 +249,9 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 {
 	const FString DataDir = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("RanData"));
 	LoadTsvTable(FPaths::Combine(DataDir, TEXT("CrowNames.tsv")), CrowNameMap);
-	// Load 1:1 Crow (MainID,SubID) -> Real CHF 3D Asset Name (CrowChfMap.tsv)
+	// Load 1:1 Crow (MainID,SubID) -> Real CHF 3D Asset Name & RiggedAssetPath (CrowChfMap.tsv)
 	CrowChfAssetMap.Reset();
+	CrowRigAssetMap.Reset();
 	{
 		TArray<FString> ChfLines;
 		if (FFileHelper::LoadFileToStringArray(ChfLines, *FPaths::Combine(DataDir, TEXT("CrowChfMap.tsv"))))
@@ -259,11 +260,24 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 			{
 				TArray<FString> Cols;
 				L.ParseIntoArray(Cols, TEXT("\t"), false);
-				if (Cols.Num() < 3 || Cols[2].TrimStartAndEnd().IsEmpty()) continue;
+				if (Cols.Num() < 3) continue;
 				FString MainS, SubS;
 				if (Cols[0].Split(TEXT(","), &MainS, &SubS) && MainS.IsNumeric() && SubS.IsNumeric())
 				{
-					CrowChfAssetMap.Add(MakeNativeKey(FCString::Atoi(*MainS), FCString::Atoi(*SubS)), Cols[2].TrimStartAndEnd());
+					const uint32 Key = MakeNativeKey(FCString::Atoi(*MainS), FCString::Atoi(*SubS));
+					const FString ChfAsset = Cols[2].TrimStartAndEnd();
+					if (!ChfAsset.IsEmpty())
+					{
+						CrowChfAssetMap.Add(Key, ChfAsset);
+					}
+					if (Cols.Num() >= 4)
+					{
+						const FString RigAsset = Cols[3].TrimStartAndEnd();
+						if (!RigAsset.IsEmpty())
+						{
+							CrowRigAssetMap.Add(Key, RigAsset);
+						}
+					}
 				}
 			}
 		}
@@ -385,6 +399,15 @@ FString URanNetBridgeSubsystem::GetCrowName(int32 MainID, int32 SubID) const
 FString URanNetBridgeSubsystem::GetCrowChfAsset(int32 MainID, int32 SubID) const
 {
 	if (const FString* Found = CrowChfAssetMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return *Found;
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetCrowRigAssetPath(int32 MainID, int32 SubID) const
+{
+	if (const FString* Found = CrowRigAssetMap.Find(MakeNativeKey(MainID, SubID)))
 	{
 		return *Found;
 	}

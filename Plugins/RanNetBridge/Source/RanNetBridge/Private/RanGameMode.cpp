@@ -1,5 +1,6 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
+#include "RanNpcAnimHelper.h"
 #include "RanPlayerCharacter.h"
 #include "RanMinimapWidget.h"
 #include "RanProceduralTextures.h"
@@ -73,77 +74,7 @@ ARanPlayerController::ARanPlayerController()
 	if (WalkFinder.Succeeded()) EntityWalkAnim = WalkFinder.Object;
 }
 
-// Rigged Crow helpers: imported clip names differ between pipelines ("<Mesh>Anim_Idle" vs "<Mesh>Idle"), so try both.
-static FString RanRigNameFromChfAsset(const FString& ChfAssetName)
-{
-	// v3.0.0: Enable all 48 verified rigged Crow & Boss skeletal meshes (each with its own authentic .bin Idle/Walk/Attack/Skill/Die clips & 100% bound textures).
-	static const TCHAR* VerifiedRigAssets[] = {
-		TEXT("SM_CrowMxf_s_mob_ssireum"),
-		TEXT("SM_CrowMxf_s_mob_mask"),
-		TEXT("SM_CrowMxf_s_mob_boxer"),
-		TEXT("SM_CrowMxf_s_mob_boxer_rd"),
-		TEXT("SM_CrowMxf_s_mob_henchman"),
-		TEXT("SM_CrowMxf_s_mob_gips"),
-		TEXT("SM_CrowMxf_s_mob_skinhead"),
-		TEXT("SM_CrowMxf_s_mob_cy01"),
-		TEXT("SM_CrowMxf_s_mob_cy02"),
-		TEXT("SM_CrowMxf_s_mob_ac_01"),
-		TEXT("SM_CrowMxf_s_gum_boss01"),
-		TEXT("SM_CrowMxf_s_mob_1d_03"),
-		TEXT("SM_CrowMxf_s_mob_2d_01"),
-		TEXT("SM_CrowMxf_s_mob_3d_01"),
-		TEXT("SM_CrowMxf_s_mob_ark"),
-		TEXT("SM_CrowMxf_s_mob_bd_01"),
-		TEXT("SM_CrowMxf_s_mob_beno"),
-		TEXT("SM_CrowMxf_s_mob_bg_01"),
-		TEXT("SM_CrowMxf_s_mob_bi_01"),
-		TEXT("SM_CrowMxf_s_mob_bl_01"),
-		TEXT("SM_CrowMxf_s_mob_bl_02"),
-		TEXT("SM_CrowMxf_s_mob_bo_01"),
-		TEXT("SM_CrowMxf_s_mob_bp_01"),
-		TEXT("SM_CrowMxf_s_mob_by_01"),
-		TEXT("SM_CrowMxf_s_mob_by_02"),
-		TEXT("SM_CrowMxf_s_mob_by_03"),
-		TEXT("SM_CrowMxf_s_mob_bz_01"),
-		TEXT("SM_CrowMxf_s_mob_cannon"),
-		TEXT("SM_CrowMxf_s_mob_cat"),
-		TEXT("SM_CrowMxf_s_mob_cd_01"),
-		TEXT("SM_CrowMxf_s_mob_ce_01"),
-		TEXT("SM_CrowMxf_s_mob_cg_01"),
-		TEXT("SM_CrowMxf_s_mob_cg_02"),
-		TEXT("SM_CrowMxf_s_mob_chain"),
-		TEXT("SM_Crow_mob_ch_01"),
-		TEXT("SM_Crow_mob_ch_02"),
-		TEXT("SM_Crow_mob_mm_01"),
-		TEXT("SM_Crow_mob_mm_02"),
-		TEXT("SM_Crow_mob_mm_03"),
-		TEXT("SM_Crow_mob_gg_01"),
-		TEXT("SM_Crow_mob_gg_02"),
-		TEXT("SM_Crow_mob_gg_03"),
-		TEXT("SM_Crow_mob_hd01"),
-		TEXT("SM_Crow_mob_cd_01_fire"),
-		TEXT("SM_Crow_mob_cw_01"),
-		TEXT("SM_Crow_gum_boss01"),
-		TEXT("SM_Crow_gum_boss_jr")
-	};
-	for (const TCHAR* Allowed : VerifiedRigAssets)
-	{
-		if (ChfAssetName.Equals(Allowed, ESearchCase::IgnoreCase))
-		{
-			return FString(TEXT("SK")) + ChfAssetName.Mid(1);
-		}
-	}
-	return FString();
-}
-
-static UAnimSequence* RanLoadRigClip(const FString& RootFolder, const FString& MeshName, const TCHAR* Clip)
-{
-	const FString Base = FString::Printf(TEXT("%s/%s/%s/SkeletalMeshes/"), *RootFolder, *MeshName, *MeshName);
-	const FString A = FString::Printf(TEXT("%s%sAnim_%s.%sAnim_%s"), *Base, *MeshName, Clip, *MeshName, Clip);
-	if (UAnimSequence* S = LoadObject<UAnimSequence>(nullptr, *A)) return S;
-	const FString B = FString::Printf(TEXT("%s%s%s.%s%s"), *Base, *MeshName, Clip, *MeshName, Clip);
-	return LoadObject<UAnimSequence>(nullptr, *B);
-}
+// Rigged Crow / NPC helpers delegated to FRanNpcAnimHelper (Public/RanNpcAnimHelper.h)
 
 FSlateFontInfo ARanPlayerController::GetThaiFont(int32 Size) const
 {
@@ -179,6 +110,7 @@ void ARanPlayerController::BeginPlay()
 	}
 
 	RemotePlayerManager = MakeShared<FRanRemotePlayerManager>();
+	NpcAnimHelper = MakeShared<FRanNpcAnimHelper>();
 
 	FInputModeGameAndUI InputMode;
 	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
@@ -4506,10 +4438,12 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 52.0), 52.0f, GetPawn());
 	FString CrowRealName = FString::Printf(TEXT("NPC/Mob (%d,%d)"), CrowInfo.NativeMainID, CrowInfo.NativeSubID);
 	FString ChfAssetName;
+	URanNetBridgeSubsystem* NetSubsystem = nullptr;
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
+			NetSubsystem = Net;
 			CrowRealName = Net->GetCrowName(CrowInfo.NativeMainID, CrowInfo.NativeSubID);
 			ChfAssetName = Net->GetCrowChfAsset(CrowInfo.NativeMainID, CrowInfo.NativeSubID);
 		}
@@ -4548,52 +4482,26 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 	UMaterialInstanceDynamic* BodyMat = nullptr;
 	if (AActor* Actor = SpawnStylizedHumanoid(CrowUEPos, ChosenTex, CrowColor, FullLabel, NameColor, Tag, MeshScale, bIsNpc, Nameplate, SkelMesh, BodyMat))
 	{
-		// Step 1: 1:1 Authentic Crow (MainID,SubID) -> Rigged Skeletal CHF (with real .bin Walk/Idle/Attack anims!) or Static CHF from /Game/RanChars/Crows/
-		if (!ChfAssetName.IsEmpty())
-		{
-			bool bUsedRiggedChf = false;
-			const FString RigName = RanRigNameFromChfAsset(ChfAssetName);
-			if (!RigName.IsEmpty() && SkelMesh)
-			{
-				const FString RigMeshPath = FString::Printf(TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%s.%s"), *RigName, *RigName, *RigName, *RigName);
-				if (USkeletalMesh* RiggedCrow = LoadObject<USkeletalMesh>(nullptr, *RigMeshPath))
-				{
-					SkelMesh->SetSkeletalMesh(RiggedCrow);
-					SkelMesh->SetVisibility(true, true);
-					// Lift crouching wrestler (Kneels Fields) proportionately at 0.54x scale so feet rest solidly on terrain!
-					if (RigName.Equals(TEXT("SKM_CrowMxf_s_mob_ssireum"), ESearchCase::IgnoreCase))
-					{
-						SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -26.0f));
-					}
-					if (UAnimSequence* RigIdle = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), RigName, TEXT("Idle")))
-					{
-						SkelMesh->PlayAnimation(RigIdle, true);
-					}
-					else
-					{
-						UE_LOG(LogTemp, Warning, TEXT("[RanCrow] Rigged mesh %s has no Idle clip"), *RigName);
-					}
-					bUsedRiggedChf = true;
-				}
-			}
+		// Step 3 (v3.3.0): 1:1 Authentic Crow (MainID,SubID) -> ALL 223 CrowsRigged & 100 NpcRigged skeletal meshes via CrowRigAssetMap, else Static CHF fallback
+		const bool bUsedRiggedChf = FRanNpcAnimHelper::ApplyRiggedCrowOrNpcVisual(
+			NetSubsystem, CrowInfo.NativeMainID, CrowInfo.NativeSubID, ChfAssetName, SkelMesh, Actor, MeshScale);
 
-			if (!bUsedRiggedChf)
+		if (!bUsedRiggedChf && !ChfAssetName.IsEmpty())
+		{
+			const FString MeshPath = FString::Printf(TEXT("/Game/RanChars/Crows/%s.%s"), *ChfAssetName, *ChfAssetName);
+			if (UStaticMesh* RealCrowMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath))
 			{
-				const FString MeshPath = FString::Printf(TEXT("/Game/RanChars/Crows/%s.%s"), *ChfAssetName, *ChfAssetName);
-				if (UStaticMesh* RealCrowMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath))
+				if (SkelMesh) SkelMesh->SetVisibility(false, true);
+				if (UStaticMeshComponent* CrowRealComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RealCrowChfMesh")))
 				{
-					if (SkelMesh) SkelMesh->SetVisibility(false, true);
-					if (UStaticMeshComponent* CrowRealComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RealCrowChfMesh")))
-					{
-						CrowRealComp->SetupAttachment(Actor->GetRootComponent());
-						CrowRealComp->SetStaticMesh(RealCrowMesh);
-						CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
-						CrowRealComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-						CrowRealComp->SetRelativeScale3D(FVector(MeshScale * 0.54f));
-						CrowRealComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-						CrowRealComp->SetCastShadow(true);
-						CrowRealComp->RegisterComponent();
-					}
+					CrowRealComp->SetupAttachment(Actor->GetRootComponent());
+					CrowRealComp->SetStaticMesh(RealCrowMesh);
+					CrowRealComp->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+					CrowRealComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+					CrowRealComp->SetRelativeScale3D(FVector(MeshScale * 0.54f));
+					CrowRealComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					CrowRealComp->SetCastShadow(true);
+					CrowRealComp->RegisterComponent();
 				}
 			}
 		}
@@ -4662,6 +4570,7 @@ void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo&
 	if (!RemotePlayerManager.IsValid())
 	{
 		RemotePlayerManager = MakeShared<FRanRemotePlayerManager>();
+	NpcAnimHelper = MakeShared<FRanNpcAnimHelper>();
 	}
 	RemotePlayerManager->SpawnOrUpdateRemotePlayer(this, PlayerInfo);
 }
@@ -4866,24 +4775,10 @@ void ARanPlayerController::HandleCrowDamaged(int32 CrowGlobID, int32 Damage, int
 				{
 					if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
 					{
-						const FString Name = SM->GetName();
-						if (Name.StartsWith(TEXT("SKM_Crow")))
+						if (UAnimSequence* DieSeq = FRanNpcAnimHelper::LoadEntityClip(SM, TEXT("Die")))
 						{
-							if (UAnimSequence* DieSeq = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, TEXT("Die")))
-							{
-								Skel->PlayAnimation(DieSeq, false);
-								Skel->SetPlayRate(1.0f);
-							}
-						}
-						else if (Name.StartsWith(TEXT("SKM_RanChar_")))
-						{
-							const FString DiePath = FString::Printf(
-								TEXT("/Game/RanChars/Skeletal/%s/%s/SkeletalMeshes/%sAnim_Die.%sAnim_Die"),
-								*Name, *Name, *Name, *Name);
-							if (UAnimSequence* DieSeq = LoadObject<UAnimSequence>(nullptr, *DiePath))
-							{
-								Skel->PlayAnimation(DieSeq, false);
-							}
+							Skel->PlayAnimation(DieSeq, false);
+							Skel->SetPlayRate(1.0f);
 						}
 					}
 				}
@@ -4999,6 +4894,7 @@ void ARanPlayerController::HandleEntityRemoved(int32 CrowType, int32 EntityID)
 		{
 			if (AActor* A = Crow->Actor.Get()) A->Destroy();
 			SpawnedCrows.Remove(EntityID);
+			if (NpcAnimHelper.IsValid()) NpcAnimHelper->HandleEntityRemoved(EntityID);
 		}
 	}
 	else if (CrowType == 3) // CROW_ITEM
@@ -5139,18 +5035,12 @@ void ARanPlayerController::HandleSkillBroadcast(int32 CasterCrowType, int32 Cast
 				{
 					if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
 					{
-						const FString Name = SM->GetName();
-						if (Name.StartsWith(TEXT("SKM_Crow")))
+						if (UAnimSequence* Seq = FRanNpcAnimHelper::LoadEntityClip(SM, TEXT("Skill")))
 						{
-							UAnimSequence* Seq = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, TEXT("Skill"));
-							if (!Seq) Seq = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, TEXT("Attack"));
-							if (Seq)
-							{
-								Skel->PlayAnimation(Seq, false);
-								Skel->SetPlayRate(1.1f);
-								Crow->ActionAnimTimer = 0.95f;
-								Crow->bIsWalking = false;
-							}
+							Skel->PlayAnimation(Seq, false);
+							Skel->SetPlayRate(1.1f);
+							Crow->ActionAnimTimer = 0.95f;
+							Crow->bIsWalking = false;
 						}
 					}
 				}
@@ -5521,6 +5411,10 @@ void ARanPlayerController::ClearWorldEntities()
 {
 	for (auto& Pair : SpawnedCrows) { if (AActor* A = Pair.Value.Actor.Get()) A->Destroy(); }
 	SpawnedCrows.Empty();
+	if (NpcAnimHelper.IsValid())
+	{
+		NpcAnimHelper->Reset();
+	}
 
 	for (auto& Pair : SpawnedPlayers) { if (AActor* A = Pair.Value.Actor.Get()) A->Destroy(); }
 	SpawnedPlayers.Empty();
@@ -7797,35 +7691,10 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 				if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
 				{
 					const FString Name = SM->GetName();
-					if (Name.StartsWith(TEXT("SKM_RanPlayer_")))
+					if (Name.StartsWith(TEXT("SKM_RanPlayer_")) || Name.StartsWith(TEXT("SKM_RanChar_"))
+						|| Name.StartsWith(TEXT("SKM_Crow")) || Name.StartsWith(TEXT("SKM_Npc_")))
 					{
-						const TCHAR* Stem = Name.Contains(TEXT("Female")) ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
-						const FString ClipPath = bWantWalk
-							? FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%sSword_Walk.%sSword_Walk"), Stem, Stem, Stem, Stem)
-							: FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%sSword_Idle.%sSword_Idle"), Stem, Stem, Stem, Stem);
-						if (UAnimSequence* Matched = LoadObject<UAnimSequence>(nullptr, *ClipPath))
-						{
-							return Matched;
-						}
-					}
-					else if (Name.StartsWith(TEXT("SKM_RanChar_")))
-					{
-						const FString Suffix = bWantWalk ? TEXT("Anim_Walk") : TEXT("Anim_Idle");
-						const FString AnimPath = FString::Printf(
-							TEXT("/Game/RanChars/Skeletal/%s/%s/SkeletalMeshes/%s%s.%s%s"),
-							*Name, *Name, *Name, *Suffix, *Name, *Suffix);
-						if (UAnimSequence* Matched = LoadObject<UAnimSequence>(nullptr, *AnimPath))
-						{
-							return Matched;
-						}
-					}
-					else if (Name.StartsWith(TEXT("SKM_Crow")))
-					{
-						if (UAnimSequence* Matched = RanLoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, bWantWalk ? TEXT("Walk") : TEXT("Idle")))
-						{
-							return Matched;
-						}
-						return nullptr; // never fall back to the mannequin clip on a RAN skeleton (it leaves the mob in bind pose)
+						return FRanNpcAnimHelper::LoadEntityClip(SM, bWantWalk ? TEXT("Walk") : TEXT("Idle"));
 					}
 				}
 				return bWantWalk ? EntityWalkAnim.Get() : EntityIdleAnim.Get();
@@ -8187,8 +8056,13 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		{
 			if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || ActiveSocialMode != 0)
 			{
+				const bool bWasNpcDialogOpen = bNpcDialogOpen;
 				bInventoryOpen = bCharacterOpen = bSkillWindowOpen = bLargeMapOpen = bSettingsOpen = bStorageOpen = bShopOpen = bNpcDialogOpen = bQuestWindowOpen = bUpgradeWindowOpen = bItemMallOpen = false;
 				ActiveSocialMode = 0;
+				if (bWasNpcDialogOpen && NpcAnimHelper.IsValid())
+				{
+					NpcAnimHelper->RestoreNpcIdleAnimation(this);
+				}
 				RefreshUIState();
 			}
 			else
@@ -8277,8 +8151,8 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 						SelectTarget(E->CrowType, Id, E->DisplayName, HitActor, E->NowHP, E->MaxHP);
 						if (E->CrowType == 1)
 						{
-							// Friendly NPC -> open NPC dialog cleanly on click!
-							OpenNpcDialog(E->DisplayName);
+							// Friendly NPC -> open NPC dialog & trigger Talk animation cleanly on click!
+							OpenNpcDialog(E->DisplayName, Id);
 						}
 						else
 						{
