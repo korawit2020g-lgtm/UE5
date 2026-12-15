@@ -5,6 +5,7 @@
 #include "RanPlayerCharacter.h"
 #include "RanMinimapWidget.h"
 #include "RanProceduralTextures.h"
+#include "RanQuickbarSync.h"
 #include "RanRemotePlayerManager.h"
 #include "RanVfxAudioManager.h"
 #include "Engine/Engine.h"
@@ -175,6 +176,13 @@ void ARanPlayerController::BeginPlay()
 			Net->OnRemotePlayerPutOnChanged.AddDynamic(this, &ARanPlayerController::HandleRemotePutOnChanged);
 			Net->OnRemotePlayerAttacked.AddDynamic(this, &ARanPlayerController::HandleRemotePlayerAttacked);
 			Net->OnRemoteVehicleChanged.AddDynamic(this, &ARanPlayerController::HandleRemoteVehicleChanged);
+			Net->OnQuickbarSynced.AddDynamic(this, &ARanPlayerController::HandleQuickbarSynced);
+			Net->OnQuickbarReset.AddDynamic(this, &ARanPlayerController::HandleQuickbarReset);
+			Net->OnSkillQuickUpdated.AddDynamic(this, &ARanPlayerController::HandleSkillQuickUpdated);
+			Net->OnActionQuickUpdated.AddDynamic(this, &ARanPlayerController::HandleActionQuickUpdated);
+			Net->OnInvenItemRemoved.AddDynamic(this, &ARanPlayerController::HandleInvenItemRemoved);
+			Net->OnHoldItemChanged.AddDynamic(this, &ARanPlayerController::HandleHoldItemChanged);
+			Net->OnQuickbarNotice.AddDynamic(this, &ARanPlayerController::HandleQuickbarNotice);
 
 			if (bAutoTestMode)
 			{
@@ -185,6 +193,9 @@ void ARanPlayerController::BeginPlay()
 
 	SkillHotbar.SetNum(9);
 	PotionHotbar.SetNum(6);
+	SkillQuickSlots.Init(FRanQuickbarSkillSlot(), 40);
+	ActionQuickSlots.Init(FRanQuickbarActionSlot(), 6);
+	bQuickbarSyncedFromServer = false;
 
 	// Generate crisp 256x256 procedural PBR textures for clear visual distinction
 	RemotePlayerTex = RanProceduralTextures::CreateCharacterArmorTexture(
@@ -1228,56 +1239,60 @@ void ARanPlayerController::BuildSlateUI()
 				.BorderBackgroundColor(RanSRGB(78, 82, 88, 230))
 				.Padding(FMargin(1.0f))
 				[
-					SNew(SButton)
-					.ButtonStyle(&SlotButtonStyle)
-					.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnPotionSlotClicked, i))
-					.ToolTipText(FText::FromString(FString::Printf(TEXT("ช่องไอเท็มด่วน [%s] (คลิกเพื่อใช้งาน)"), QuickItemKeys[i])))
-					.ContentPadding(FMargin(0.0f))
-					.HAlign(HAlign_Fill)
-					.VAlign(VAlign_Fill)
+					SAssignNew(PotionHotbar[i].QuickCell, SRanQuickSlotCell)
+					.Controller(this)
+					.SlotKind(ERanQuickSlotKind::ActionQuickSlot)
+					.SlotIndex(i)
+					.ToolTipText(FText::FromString(FString::Printf(TEXT("ช่องไอเท็มด่วน [%s] (คลิกซ้ายใช้งาน | คลิกขวาล้าง | ลากสลับ)"), QuickItemKeys[i])))
 					[
-						SNew(SOverlay)
-						+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(2.0f)
+						SNew(SBorder)
+						.BorderImage(WhiteBrush)
+						.BorderBackgroundColor(RanSRGB(18, 20, 24, 232))
+						.Padding(FMargin(0.0f))
 						[
-							SNew(SBox).WidthOverride(30.0f).HeightOverride(30.0f)
+							SNew(SOverlay)
+							+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(2.0f)
 							[
-								SAssignNew(PotionHotbar[i].IconImage, SImage)
-								.Visibility(EVisibility::Collapsed)
+								SNew(SBox).WidthOverride(30.0f).HeightOverride(30.0f)
+								[
+									SAssignNew(PotionHotbar[i].IconImage, SImage)
+									.Visibility(EVisibility::Collapsed)
+								]
 							]
-						]
-						+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(1.0f, 1.0f)
-						[
-							SNew(SBorder)
-							.BorderImage(WhiteBrush)
-							.BorderBackgroundColor(RanSRGB(10, 14, 20, 205))
-							.Padding(FMargin(2.0f, 0.0f))
+							+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(1.0f, 1.0f)
 							[
-								SNew(STextBlock)
+								SNew(SBorder)
+								.BorderImage(WhiteBrush)
+								.BorderBackgroundColor(RanSRGB(10, 14, 20, 205))
+								.Padding(FMargin(2.0f, 0.0f))
+								[
+									SNew(STextBlock)
+									.Font(TinyFont)
+									.Text(FText::FromString(QuickItemKeys[i]))
+									.ColorAndOpacity(FSlateColor(RanSRGB(255, 240, 160, 255)))
+									.ShadowOffset(FVector2D(1.0f, 1.0f))
+									.ShadowColorAndOpacity(FLinearColor::Black)
+								]
+							]
+							+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.0f, 0.0f, 2.0f, 0.0f)
+							[
+								SAssignNew(PotionHotbar[i].LabelText, STextBlock)
 								.Font(TinyFont)
-								.Text(FText::FromString(QuickItemKeys[i]))
-								.ColorAndOpacity(FSlateColor(RanSRGB(255, 240, 160, 255)))
+								.Text(FText::FromString(TEXT("")))
+								.ColorAndOpacity(FSlateColor(RanSRGB(255, 242, 110, 255)))
 								.ShadowOffset(FVector2D(1.0f, 1.0f))
 								.ShadowColorAndOpacity(FLinearColor::Black)
 							]
-						]
-						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.0f, 0.0f, 2.0f, 0.0f)
-						[
-							SAssignNew(PotionHotbar[i].LabelText, STextBlock)
-							.Font(TinyFont)
-							.Text(FText::FromString(TEXT("")))
-							.ColorAndOpacity(FSlateColor(RanSRGB(255, 242, 110, 255)))
-							.ShadowOffset(FVector2D(1.0f, 1.0f))
-							.ShadowColorAndOpacity(FLinearColor::Black)
 						]
 					]
 				]
 			]
 		];
 	}
-	// Right-end Swap / Page button on Q W E A S D Quick-Item Bar (exact RAN Client toggle!)
+	// Right-end Swap / Page button on Q W E A S D Quick-Item Bar (disabled/hidden when server-synced!)
 	PotionTrayRow->AddSlot().AutoWidth().Padding(2.0f, 0.0f, 0.0f, 0.0f)
 	[
-		SNew(SBox).WidthOverride(18.0f).HeightOverride(36.0f)
+		SAssignNew(QuickBarSwapButtonBox, SBox).WidthOverride(18.0f).HeightOverride(36.0f)
 		[
 			SNew(SButton)
 			.ButtonStyle(&RanButtonStyle)
@@ -1569,27 +1584,32 @@ void ARanPlayerController::BuildSlateUI()
 				.BorderBackgroundColor(RanSRGB(82, 86, 92, 230))
 				.Padding(FMargin(1.0f))
 				[
-					SNew(SButton)
-					.ButtonStyle(&SlotButtonStyle)
-					.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnSkillSlotClicked, i))
-					.ContentPadding(FMargin(0.0f))
-					.HAlign(HAlign_Fill)
-					.VAlign(VAlign_Fill)
+					SAssignNew(SkillHotbar[i].QuickCell, SRanQuickSlotCell)
+					.Controller(this)
+					.SlotKind(ERanQuickSlotKind::SkillQuickSlot)
+					.SlotIndex(i)
+					.ToolTipText(FText::FromString(FString::Printf(TEXT("ช่องทักษะ [%d] (คลิกซ้ายใช้ | คลิกขวาล้าง | ลากสลับ)"), i + 1)))
 					[
-						SNew(SOverlay)
-						+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+						SNew(SBorder)
+						.BorderImage(WhiteBrush)
+						.BorderBackgroundColor(RanSRGB(18, 20, 24, 232))
+						.Padding(FMargin(0.0f))
 						[
-							SAssignNew(SkillHotbar[i].IconImage, SImage)
-							.Visibility(EVisibility::Collapsed)
-						]
-						+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.0f, 0.0f, 2.0f, 0.0f)
-						[
-							SAssignNew(SkillHotbar[i].LabelText, STextBlock)
-							.Font(TinyFont)
-							.Text(FText::FromString(FString::Printf(TEXT("%d"), i + 1)))
-							.ColorAndOpacity(FSlateColor(RanSRGB(255, 245, 175, 255)))
-							.ShadowOffset(FVector2D(1.0f, 1.0f))
-							.ShadowColorAndOpacity(FLinearColor::Black)
+							SNew(SOverlay)
+							+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+							[
+								SAssignNew(SkillHotbar[i].IconImage, SImage)
+								.Visibility(EVisibility::Collapsed)
+							]
+							+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(0.0f, 0.0f, 2.0f, 0.0f)
+							[
+								SAssignNew(SkillHotbar[i].LabelText, STextBlock)
+								.Font(TinyFont)
+								.Text(FText::FromString(FString::Printf(TEXT("%d"), i + 1)))
+								.ColorAndOpacity(FSlateColor(RanSRGB(255, 245, 175, 255)))
+								.ShadowOffset(FVector2D(1.0f, 1.0f))
+								.ShadowColorAndOpacity(FLinearColor::Black)
+							]
 						]
 					]
 				]
@@ -3085,22 +3105,47 @@ void ARanPlayerController::RefreshTabVisuals()
 void ARanPlayerController::SwitchSkillTrayPage(int32 NewPage)
 {
 	ActiveSkillTrayPage = FMath::Clamp(NewPage, 0, 3);
-	const int32 BaseIdx = ActiveSkillTrayPage * 9;
-	for (int32 i = 0; i < SkillHotbar.Num(); ++i)
+	if (bQuickbarSyncedFromServer)
 	{
-		const int32 SkillIdx = BaseIdx + i;
-		SkillHotbar[i].IconBrush.Reset();
-		if (LocalSkills.IsValidIndex(SkillIdx))
+		// Authoritative server quickbar uses stride 10 (F1-F4 x 10 slots, preserving Page * 10 + 9 untouched)
+		const int32 BaseIdx = ActiveSkillTrayPage * 10;
+		for (int32 i = 0; i < SkillHotbar.Num(); ++i)
 		{
-			SkillHotbar[i].MainID = LocalSkills[SkillIdx].MainID;
-			SkillHotbar[i].SubID = LocalSkills[SkillIdx].SubID;
-			SkillHotbar[i].Level = LocalSkills[SkillIdx].Level;
+			const int32 GlobalSlot = BaseIdx + i;
+			SkillHotbar[i].IconBrush.Reset();
+			if (SkillQuickSlots.IsValidIndex(GlobalSlot) && SkillQuickSlots[GlobalSlot].IsValid())
+			{
+				SkillHotbar[i].MainID = SkillQuickSlots[GlobalSlot].MainID;
+				SkillHotbar[i].SubID = SkillQuickSlots[GlobalSlot].SubID;
+				SkillHotbar[i].Level = FRanQuickbarSync::FindSkillLevel(this, SkillHotbar[i].MainID, SkillHotbar[i].SubID);
+			}
+			else
+			{
+				SkillHotbar[i].MainID = -1;
+				SkillHotbar[i].SubID = -1;
+				SkillHotbar[i].Level = 0;
+			}
 		}
-		else
+	}
+	else
+	{
+		const int32 BaseIdx = ActiveSkillTrayPage * 9;
+		for (int32 i = 0; i < SkillHotbar.Num(); ++i)
 		{
-			SkillHotbar[i].MainID = -1;
-			SkillHotbar[i].SubID = -1;
-			SkillHotbar[i].Level = 0;
+			const int32 SkillIdx = BaseIdx + i;
+			SkillHotbar[i].IconBrush.Reset();
+			if (LocalSkills.IsValidIndex(SkillIdx))
+			{
+				SkillHotbar[i].MainID = LocalSkills[SkillIdx].MainID;
+				SkillHotbar[i].SubID = LocalSkills[SkillIdx].SubID;
+				SkillHotbar[i].Level = LocalSkills[SkillIdx].Level;
+			}
+			else
+			{
+				SkillHotbar[i].MainID = -1;
+				SkillHotbar[i].SubID = -1;
+				SkillHotbar[i].Level = 0;
+			}
 		}
 	}
 	RefreshTabVisuals();
@@ -3127,6 +3172,10 @@ FReply ARanPlayerController::OnCycleSkillTrayPageClicked()
 
 FReply ARanPlayerController::OnQuickBarSwapClicked()
 {
+	if (bQuickbarSyncedFromServer)
+	{
+		return FReply::Handled();
+	}
 	ActiveQuickBarPage = (ActiveQuickBarPage + 1) % 2;
 	const int32 Offset = ActiveQuickBarPage * 6;
 	for (int32 i = 0; i < PotionHotbar.Num(); ++i)
@@ -4730,14 +4779,33 @@ void ARanPlayerController::HandleEntityRemoved(int32 CrowType, int32 EntityID)
 void ARanPlayerController::HandleSkillsReceived(const TArray<FRanSkillInfo>& Skills)
 {
 	LocalSkills = Skills;
-	SwitchSkillTrayPage(ActiveSkillTrayPage);
+	if (bQuickbarSyncedFromServer)
+	{
+		// Never overwrite server-synced SkillHotbar bindings; only sync skill levels from LocalSkills!
+		for (FHotbarSkillSlot& S : SkillHotbar)
+		{
+			if (S.MainID >= 0 && S.SubID >= 0)
+			{
+				S.Level = FRanQuickbarSync::FindSkillLevel(this, S.MainID, S.SubID);
+			}
+			else
+			{
+				S.Level = 0;
+			}
+		}
+		RefreshHotbarUI();
+	}
+	else
+	{
+		SwitchSkillTrayPage(ActiveSkillTrayPage);
+	}
 	RefreshSkillWindowUI();
 	AppendChatLine(FString::Printf(TEXT("[Skills] โหลดทักษะ %d สกิล (สลับหน้า F1-F4 ได้)"), Skills.Num()), 6);
 }
 
 void ARanPlayerController::HandleInvenItemReceived(const FRanInvenItemInfo& ItemInfo)
 {
-	// Store in full LocalInventory for the Bag [I] window
+	// Upsert in LocalInventory by (PosX, PosY) without duplicating
 	bool bUpdated = false;
 	for (FRanInvenItemInfo& Existing : LocalInventory)
 	{
@@ -4752,10 +4820,18 @@ void ARanPlayerController::HandleInvenItemReceived(const FRanInvenItemInfo& Item
 	{
 		LocalInventory.Add(ItemInfo);
 	}
+	FRanQuickbarSync::NotifyInvenItemReceived(ItemInfo.PosX, ItemInfo.PosY, ItemInfo.MainID, ItemInfo.SubID, ItemInfo.TurnNum);
 	RefreshInventoryUI();
 
-	// v2.9.1 FIX: Only auto-populate Q/W/E/A/S/D quick-potion bar with actual consumable drugs (EMITEM_TYPE::ITEM_CURE == 2)!
-	// Never dump gift boxes, weapons, armor, or non-consumable items into the potion bar!
+	if (bQuickbarSyncedFromServer)
+	{
+		// Authoritative server quickbar: never auto-populate PotionHotbar; recompute live (PosX, PosY) & stack totals
+		FRanQuickbarSync::RecomputePotionHotbarCounts(this);
+		RefreshHotbarUI();
+		return;
+	}
+
+	// Legacy offline fallback (-RanTestMarket etc.): auto-populate Q/W/E/A/S/D with ITEM_CURE (2)
 	bool bIsConsumableCure = false;
 	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 	{
@@ -4805,6 +4881,12 @@ void ARanPlayerController::HandleDrugCountUpdated(int32 PosX, int32 PosY, int32 
 			break;
 		}
 	}
+	if (bQuickbarSyncedFromServer)
+	{
+		FRanQuickbarSync::RecomputePotionHotbarCounts(this);
+		RefreshHotbarUI();
+		return;
+	}
 	for (FPotionSlot& Slot : PotionHotbar)
 	{
 		if (Slot.PosX == PosX && Slot.PosY == PosY)
@@ -4814,6 +4896,210 @@ void ARanPlayerController::HandleDrugCountUpdated(int32 PosX, int32 PosY, int32 
 			break;
 		}
 	}
+}
+
+void ARanPlayerController::HandleQuickbarSynced(int32 ActiveSkillSlot, const TArray<FRanQuickbarSkillSlot>& InSkillQuickSlots, const TArray<FRanQuickbarActionSlot>& InActionQuickSlots)
+{
+	SkillQuickSlots.Init(FRanQuickbarSkillSlot(), 40);
+	for (int32 i = 0; i < FMath::Min(40, InSkillQuickSlots.Num()); ++i)
+	{
+		SkillQuickSlots[i] = InSkillQuickSlots[i];
+	}
+
+	ActionQuickSlots.Init(FRanQuickbarActionSlot(), 6);
+	for (int32 i = 0; i < FMath::Min(6, InActionQuickSlots.Num()); ++i)
+	{
+		ActionQuickSlots[i] = InActionQuickSlots[i];
+	}
+
+	bQuickbarSyncedFromServer = true;
+	ActiveSkillQuickSlot = FMath::Clamp(ActiveSkillSlot, 0, 39);
+	const int32 SyncedPage = FMath::Clamp(ActiveSkillQuickSlot / 10, 0, 3);
+
+	if (QuickBarSwapButtonBox.IsValid())
+	{
+		QuickBarSwapButtonBox->SetEnabled(false);
+		QuickBarSwapButtonBox->SetVisibility(EVisibility::Collapsed);
+	}
+
+	for (int32 i = 0; i < PotionHotbar.Num(); ++i)
+	{
+		const FRanQuickbarActionSlot& Src = ActionQuickSlots.IsValidIndex(i) ? ActionQuickSlots[i] : FRanQuickbarActionSlot();
+		if (Src.IsValid())
+		{
+			if (PotionHotbar[i].MainID != Src.MainID || PotionHotbar[i].SubID != Src.SubID)
+			{
+				PotionHotbar[i].IconBrush.Reset();
+			}
+			PotionHotbar[i].MainID = Src.MainID;
+			PotionHotbar[i].SubID = Src.SubID;
+		}
+		else
+		{
+			PotionHotbar[i].MainID = -1;
+			PotionHotbar[i].SubID = -1;
+			PotionHotbar[i].PosX = -1;
+			PotionHotbar[i].PosY = -1;
+			PotionHotbar[i].Count = 0;
+			PotionHotbar[i].IconBrush.Reset();
+		}
+	}
+
+	FRanQuickbarSync::RecomputePotionHotbarCounts(this);
+	SwitchSkillTrayPage(SyncedPage);
+}
+
+void ARanPlayerController::HandleQuickbarReset()
+{
+	FRanQuickbarSync::NotifyQuickbarReset();
+
+	LocalInventory.Reset();
+	LocalSkills.Reset();
+	SkillQuickSlots.Init(FRanQuickbarSkillSlot(), 40);
+	ActionQuickSlots.Init(FRanQuickbarActionSlot(), 6);
+	bQuickbarSyncedFromServer = false;
+	ActiveSkillQuickSlot = 0;
+	ActiveSkillTrayPage = 0;
+	ActiveQuickBarPage = 0;
+
+	for (FHotbarSkillSlot& S : SkillHotbar)
+	{
+		S.MainID = -1;
+		S.SubID = -1;
+		S.Level = 0;
+		S.CooldownRemaining = 0.0f;
+		S.IconBrush.Reset();
+	}
+	for (FPotionSlot& P : PotionHotbar)
+	{
+		P.PosX = -1;
+		P.PosY = -1;
+		P.MainID = -1;
+		P.SubID = -1;
+		P.Count = 0;
+		P.CooldownRemaining = 0.0f;
+		P.IconBrush.Reset();
+	}
+
+	if (QuickBarSwapButtonBox.IsValid())
+	{
+		QuickBarSwapButtonBox->SetEnabled(true);
+		QuickBarSwapButtonBox->SetVisibility(EVisibility::Visible);
+	}
+
+	RefreshTabVisuals();
+	RefreshHotbarUI();
+	RefreshInventoryUI();
+	RefreshSkillWindowUI();
+}
+
+void ARanPlayerController::HandleSkillQuickUpdated(int32 Slot, int32 MainID, int32 SubID)
+{
+	if (SkillQuickSlots.IsValidIndex(Slot))
+	{
+		SkillQuickSlots[Slot].MainID = MainID;
+		SkillQuickSlots[Slot].SubID = SubID;
+	}
+	if ((Slot / 10) == ActiveSkillTrayPage)
+	{
+		const int32 LocalSlot = Slot % 10;
+		if (SkillHotbar.IsValidIndex(LocalSlot))
+		{
+			SkillHotbar[LocalSlot].IconBrush.Reset();
+			if (MainID >= 0 && SubID >= 0)
+			{
+				SkillHotbar[LocalSlot].MainID = MainID;
+				SkillHotbar[LocalSlot].SubID = SubID;
+				SkillHotbar[LocalSlot].Level = FRanQuickbarSync::FindSkillLevel(this, MainID, SubID);
+			}
+			else
+			{
+				SkillHotbar[LocalSlot].MainID = -1;
+				SkillHotbar[LocalSlot].SubID = -1;
+				SkillHotbar[LocalSlot].Level = 0;
+			}
+			RefreshHotbarUI();
+		}
+	}
+	FRanQuickbarSync::NotifySkillQuickUpdated(Slot, MainID, SubID);
+}
+
+void ARanPlayerController::HandleActionQuickUpdated(int32 Slot, int32 Act, int32 MainID, int32 SubID)
+{
+	if (ActionQuickSlots.IsValidIndex(Slot))
+	{
+		ActionQuickSlots[Slot].Act = Act;
+		ActionQuickSlots[Slot].MainID = MainID;
+		ActionQuickSlots[Slot].SubID = SubID;
+	}
+	if (PotionHotbar.IsValidIndex(Slot))
+	{
+		if (Act != 0 && MainID >= 0 && SubID >= 0)
+		{
+			if (PotionHotbar[Slot].MainID != MainID || PotionHotbar[Slot].SubID != SubID)
+			{
+				PotionHotbar[Slot].IconBrush.Reset();
+			}
+			PotionHotbar[Slot].MainID = MainID;
+			PotionHotbar[Slot].SubID = SubID;
+		}
+		else
+		{
+			PotionHotbar[Slot].PosX = -1;
+			PotionHotbar[Slot].PosY = -1;
+			PotionHotbar[Slot].MainID = -1;
+			PotionHotbar[Slot].SubID = -1;
+			PotionHotbar[Slot].Count = 0;
+			PotionHotbar[Slot].IconBrush.Reset();
+		}
+		FRanQuickbarSync::RecomputePotionHotbarCounts(this);
+		RefreshHotbarUI();
+	}
+	FRanQuickbarSync::NotifyActionQuickUpdated(Slot, Act, MainID, SubID);
+}
+
+void ARanPlayerController::HandleInvenItemRemoved(int32 PosX, int32 PosY)
+{
+	for (int32 i = LocalInventory.Num() - 1; i >= 0; --i)
+	{
+		if (LocalInventory[i].PosX == PosX && LocalInventory[i].PosY == PosY)
+		{
+			LocalInventory.RemoveAt(i);
+		}
+	}
+	RefreshInventoryUI();
+	if (bQuickbarSyncedFromServer)
+	{
+		FRanQuickbarSync::RecomputePotionHotbarCounts(this);
+		RefreshHotbarUI();
+	}
+	else
+	{
+		for (FPotionSlot& Slot : PotionHotbar)
+		{
+			if (Slot.PosX == PosX && Slot.PosY == PosY)
+			{
+				Slot.PosX = -1;
+				Slot.PosY = -1;
+				Slot.Count = 0;
+			}
+		}
+		RefreshHotbarUI();
+	}
+}
+
+void ARanPlayerController::HandleHoldItemChanged(bool bHolding, int32 MainID, int32 SubID)
+{
+	FRanQuickbarSync::NotifyHoldItemChanged(bHolding, MainID, SubID);
+	if (bInventoryOpen)
+	{
+		RefreshInventoryUI();
+	}
+}
+
+void ARanPlayerController::HandleQuickbarNotice(const FString& Message)
+{
+	AppendChatLine(Message, 6);
 }
 
 void ARanPlayerController::HandleSkillBroadcast(int32 CasterCrowType, int32 CasterID, int32 SkillMainID, int32 SkillSubID, FVector TargetRanPos)
@@ -5037,54 +5323,93 @@ TSharedPtr<FSlateBrush> ARanPlayerController::MakeSoftBoxBrush(const FString& So
 void ARanPlayerController::RefreshHotbarUI()
 {
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
-	const TCHAR* PotionKeys[3] = { TEXT("Q"), TEXT("E"), TEXT("R") };
+	if (QuickBarSwapButtonBox.IsValid())
+	{
+		QuickBarSwapButtonBox->SetEnabled(!bQuickbarSyncedFromServer);
+		QuickBarSwapButtonBox->SetVisibility(bQuickbarSyncedFromServer ? EVisibility::Collapsed : EVisibility::Visible);
+	}
+
+	static const TCHAR* QuickItemKeys[6] = { TEXT("Q"), TEXT("W"), TEXT("E"), TEXT("A"), TEXT("S"), TEXT("D") };
 	for (int32 i = 0; i < PotionHotbar.Num(); ++i)
 	{
 		FPotionSlot& P = PotionHotbar[i];
-		if (P.PosX >= 0 && Net && !P.IconBrush.IsValid())
+		FString ItemName;
+		int32 ItemType = -1;
+		if (P.MainID >= 0 && P.SubID >= 0 && Net)
 		{
-			FString Stem; int32 IX = 0, IY = 0, IType = 0;
-			if (Net->GetItemIconInfo(P.MainID, P.SubID, Stem, IX, IY, IType))
+			ItemName = Net->GetItemName(P.MainID, P.SubID);
+			FString Stem; int32 IX = 0, IY = 0;
+			if (Net->GetItemIconInfo(P.MainID, P.SubID, Stem, IX, IY, ItemType))
 			{
-				P.IconBrush = MakeRanIconBrush(Stem, IX, IY, 30.0f);
+				if (!P.IconBrush.IsValid())
+				{
+					P.IconBrush = MakeRanIconBrush(Stem, IX, IY, 30.0f);
+				}
 			}
 		}
 		if (P.IconImage.IsValid())
 		{
-			if (P.IconBrush.IsValid() && P.PosX >= 0)
+			if (P.IconBrush.IsValid() && P.MainID >= 0 && P.SubID >= 0)
 			{
 				P.IconImage->SetImage(P.IconBrush.Get());
 				P.IconImage->SetVisibility(EVisibility::Visible);
+				const bool bAvailable = (P.PosX >= 0 && P.Count > 0);
+				P.IconImage->SetColorAndOpacity(bAvailable ? FLinearColor::White : FLinearColor(0.38f, 0.38f, 0.42f, 0.52f));
 			}
 			else
 			{
 				P.IconImage->SetVisibility(EVisibility::Collapsed);
 			}
 		}
-		if (!P.LabelText.IsValid()) continue;
-		if (P.CooldownRemaining > 0.05f)
+		if (P.LabelText.IsValid())
 		{
-			P.LabelText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), P.CooldownRemaining)));
+			if (P.CooldownRemaining > 0.05f)
+			{
+				P.LabelText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), P.CooldownRemaining)));
+				P.LabelText->SetColorAndOpacity(FSlateColor(RanSRGB(255, 242, 110, 255)));
+			}
+			else if (P.MainID >= 0 && P.SubID >= 0)
+			{
+				P.LabelText->SetText(FText::FromString(FString::FromInt(FMath::Max(0, P.Count))));
+				P.LabelText->SetColorAndOpacity(FSlateColor(P.Count > 0 ? RanSRGB(255, 242, 110, 255) : RanSRGB(165, 170, 180, 200)));
+			}
+			else
+			{
+				P.LabelText->SetText(FText::GetEmpty());
+			}
 		}
-		else if (P.PosX >= 0 && P.Count > 0)
+		if (P.QuickCell.IsValid())
 		{
-			P.LabelText->SetText(FText::FromString(FString::FromInt(P.Count)));
-		}
-		else
-		{
-			P.LabelText->SetText(FText::GetEmpty());
+			P.QuickCell->UpdateSlotPayload(
+				P.MainID,
+				P.SubID,
+				P.PosX,
+				P.PosY,
+				ItemType,
+				FRanQuickbarSync::IsAllowedActionQuickItemType(ItemType),
+				ItemName,
+				P.IconBrush);
+			const FString Tip = (P.MainID >= 0 && P.SubID >= 0)
+				? FString::Printf(TEXT("[%s] %s (คงเหลือ: %d)\n[คลิกซ้าย: ใช้งาน | คลิกขวา: ล้างช่อง | ลากเพื่อย้าย/สลับ]"), QuickItemKeys[i], *ItemName, FMath::Max(0, P.Count))
+				: FString::Printf(TEXT("ช่องไอเท็มด่วน [%s]\n[ลากหรือคลิกขวาไอเท็มในกระเป๋าเพื่อผูก]"), QuickItemKeys[i]);
+			P.QuickCell->SetToolTipText(FText::FromString(Tip));
 		}
 	}
 
 	for (int32 i = 0; i < SkillHotbar.Num(); ++i)
 	{
 		FHotbarSkillSlot& S = SkillHotbar[i];
-		if (S.MainID >= 0 && Net && !S.IconBrush.IsValid())
+		FString SkillName;
+		if (S.MainID >= 0 && S.SubID >= 0 && Net)
 		{
-			FString Stem; int32 IX = 0, IY = 0;
-			if (Net->GetSkillIconInfo(S.MainID, S.SubID, Stem, IX, IY))
+			SkillName = Net->GetSkillName(S.MainID, S.SubID);
+			if (!S.IconBrush.IsValid())
 			{
-				S.IconBrush = MakeRanIconBrush(Stem, IX, IY, 36.0f);
+				FString Stem; int32 IX = 0, IY = 0;
+				if (Net->GetSkillIconInfo(S.MainID, S.SubID, Stem, IX, IY))
+				{
+					S.IconBrush = MakeRanIconBrush(Stem, IX, IY, 36.0f);
+				}
 			}
 		}
 		if (S.IconImage.IsValid())
@@ -5099,14 +5424,24 @@ void ARanPlayerController::RefreshHotbarUI()
 				S.IconImage->SetVisibility(EVisibility::Collapsed);
 			}
 		}
-		if (!S.LabelText.IsValid()) continue;
-		if (S.CooldownRemaining > 0.05f)
+		if (S.LabelText.IsValid())
 		{
-			S.LabelText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), S.CooldownRemaining)));
+			if (S.CooldownRemaining > 0.05f)
+			{
+				S.LabelText->SetText(FText::FromString(FString::Printf(TEXT("%.1f"), S.CooldownRemaining)));
+			}
+			else
+			{
+				S.LabelText->SetText(FText::FromString(FString::FromInt(i + 1)));
+			}
 		}
-		else
+		if (S.QuickCell.IsValid())
 		{
-			S.LabelText->SetText(FText::FromString(FString::FromInt(i + 1)));
+			S.QuickCell->UpdateSlotPayload(S.MainID, S.SubID, -1, -1, -1, false, SkillName, S.IconBrush);
+			const FString Tip = (S.MainID >= 0 && S.SubID >= 0)
+				? FString::Printf(TEXT("[%d] %s (Lv.%d)\n[คลิกซ้าย: ใช้ทักษะ | คลิกขวา: ล้างช่อง | ลากเพื่อย้าย/สลับ]"), i + 1, *SkillName, S.Level)
+				: FString::Printf(TEXT("ช่องทักษะ [%d]\n[ลากหรือคลิกขวาสกิลจากหน้าต่าง [K] เพื่อผูก]"), i + 1);
+			S.QuickCell->SetToolTipText(FText::FromString(Tip));
 		}
 	}
 }
@@ -5183,6 +5518,12 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 		{
 			const FString SkillName = Net->GetSkillName(S.MainID, S.SubID);
 			SpawnFloatingText(TargetUE, SkillName, FColor(80, 230, 255), 30.0f);
+			if (bQuickbarSyncedFromServer)
+			{
+				const int32 GlobalSlot = ActiveSkillTrayPage * 10 + SlotIndex;
+				ActiveSkillQuickSlot = GlobalSlot;
+				Net->SendSkillQuickActive(GlobalSlot);
+			}
 			Net->SendUseSkill(S.MainID, S.SubID, SelectedTargetCrowType, SelectedTargetID, TargetRan);
 		}
 	}
@@ -5194,29 +5535,91 @@ void ARanPlayerController::TriggerPotionSlot(int32 SlotIndex)
 	FPotionSlot& P = PotionHotbar[SlotIndex];
 	if (P.CooldownRemaining > 0.0f) return;
 
-	if (P.PosX < 0 || P.Count <= 0)
+	if (P.MainID < 0 || P.SubID < 0)
 	{
-		AppendChatLine(TEXT("[Potion] No potion available in this slot"));
+		AppendChatLine(TEXT("[QuickBar] ช่องนี้ยังไม่ได้ผูกไอเท็ม (ลากหรือคลิกขวาไอเท็มในกระเป๋าเพื่อผูก)"), 6);
 		return;
 	}
 
-	P.CooldownRemaining = 1.0f;
-	RefreshHotbarUI();
-
-	if (APawn* MyPawn = GetPawn())
+	if (bQuickbarSyncedFromServer)
 	{
-		SpawnSkillVfxRing(MyPawn->GetActorLocation(), FLinearColor(0.20f, 1.0f, 0.45f), 3.2f, 0.55f);
-		PlaySoftVfx(0); // Soft-Tone Ripple Burst!
-		PlayRanSfx(TEXT("SFX_Ran_Potion"), 0.65f);
-		SpawnFloatingText(MyPawn->GetActorLocation(), TEXT("+POTION"), FColor(100, 255, 130), 34.0f);
+		int32 LiveX = -1, LiveY = -1, TotalCount = 0;
+		FRanQuickbarSync::ResolveInventorySlotForItem(this, P.MainID, P.SubID, LiveX, LiveY, TotalCount);
+		P.PosX = LiveX;
+		P.PosY = LiveY;
+		P.Count = TotalCount;
 	}
 
-	if (UGameInstance* GI = GetGameInstance())
+	if (P.PosX < 0 || P.PosY < 0 || P.Count <= 0)
 	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		RefreshHotbarUI();
+		AppendChatLine(TEXT("[Potion] ไม่มีไอเท็มเหลืออยู่ในกระเป๋า"), 6);
+		return;
+	}
+
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	int32 ItemType = 2;
+	if (Net)
+	{
+		FString Stem; int32 IX = 0, IY = 0;
+		Net->GetItemIconInfo(P.MainID, P.SubID, Stem, IX, IY, ItemType);
+	}
+
+	if (ItemType == 2) // ITEM_CURE
+	{
+		P.CooldownRemaining = 1.0f;
+		RefreshHotbarUI();
+		if (APawn* MyPawn = GetPawn())
+		{
+			SpawnSkillVfxRing(MyPawn->GetActorLocation(), FLinearColor(0.20f, 1.0f, 0.45f), 3.2f, 0.55f);
+			PlaySoftVfx(0);
+			PlayRanSfx(TEXT("SFX_Ran_Potion"), 0.65f);
+			SpawnFloatingText(MyPawn->GetActorLocation(), TEXT("+POTION"), FColor(100, 255, 130), 34.0f);
+		}
+		if (Net)
 		{
 			Net->SendUsePotion(P.PosX, P.PosY);
 		}
+	}
+	else if (ItemType == 4) // ITEM_RECALL
+	{
+		P.CooldownRemaining = 1.0f;
+		RefreshHotbarUI();
+		if (APawn* MyPawn = GetPawn())
+		{
+			SpawnSkillVfxRing(MyPawn->GetActorLocation(), FLinearColor(0.35f, 0.78f, 1.0f), 4.0f, 0.70f);
+			PlaySoftVfx(0);
+		}
+		if (Net)
+		{
+			Net->SendUseRecall(P.PosX, P.PosY);
+			AppendChatLine(FString::Printf(TEXT("[QuickBar] ใช้ไอเท็มวาร์ปกลับจุดเซฟ %s"), *Net->GetItemName(P.MainID, P.SubID)), 6);
+		}
+	}
+	else if (ItemType == 51) // ITEM_TELEPORT_CARD
+	{
+		P.CooldownRemaining = 1.0f;
+		RefreshHotbarUI();
+		if (APawn* MyPawn = GetPawn())
+		{
+			SpawnSkillVfxRing(MyPawn->GetActorLocation(), FLinearColor(0.82f, 0.45f, 1.0f), 4.0f, 0.70f);
+			PlaySoftVfx(0);
+		}
+		if (Net)
+		{
+			Net->SendUseTeleport(P.PosX, P.PosY);
+			AppendChatLine(FString::Printf(TEXT("[QuickBar] ใช้การ์ดวาร์ป %s"), *Net->GetItemName(P.MainID, P.SubID)), 6);
+		}
+	}
+	else if (ItemType == 35 || ItemType == 26) // ITEM_PET_CARD / ITEM_QITEM
+	{
+		P.CooldownRemaining = 0.5f;
+		RefreshHotbarUI();
+		AppendChatLine(TEXT("[QuickBar] ไอเท็มประเภทนี้พร้อมใช้งานในระบบ Pet/QItem"), 6);
+	}
+	else
+	{
+		AppendChatLine(FString::Printf(TEXT("[QuickBar] ไอเท็มประเภท %d ไม่รองรับการกดใช้ผ่านช่องด่วน"), ItemType), 6);
 	}
 }
 
@@ -5416,12 +5819,33 @@ FReply ARanPlayerController::OnInventoryItemClicked(int32 PosX, int32 PosY)
 					}
 				}
 			}
-			else
+			else if (FoundItem)
 			{
-				Net->SendUsePotion(PosX, PosY);
-				if (APawn* P = GetPawn())
+				if (ItemType == 2) // ITEM_CURE
 				{
-					SpawnSkillVfxRing(P->GetActorLocation(), FLinearColor(0.20f, 1.0f, 0.45f), 3.0f, 0.50f);
+					Net->SendUsePotion(PosX, PosY);
+					if (APawn* P = GetPawn())
+					{
+						SpawnSkillVfxRing(P->GetActorLocation(), FLinearColor(0.20f, 1.0f, 0.45f), 3.0f, 0.50f);
+					}
+				}
+				else if (ItemType == 4) // ITEM_RECALL
+				{
+					Net->SendUseRecall(PosX, PosY);
+					AppendChatLine(FString::Printf(TEXT("[Inven] ใช้ไอเท็มวาร์ปกลับจุดเซฟ %s"), *ItemName), 6);
+				}
+				else if (ItemType == 51) // ITEM_TELEPORT_CARD
+				{
+					Net->SendUseTeleport(PosX, PosY);
+					AppendChatLine(FString::Printf(TEXT("[Inven] ใช้การ์ดวาร์ป %s"), *ItemName), 6);
+				}
+				else if (ItemType == 35 || ItemType == 26) // ITEM_PET_CARD / ITEM_QITEM
+				{
+					AppendChatLine(TEXT("[QuickBar] ไอเท็มประเภทนี้พร้อมใช้งานในระบบ Pet/QItem"), 6);
+				}
+				else
+				{
+					Net->SendUsePotion(PosX, PosY);
 				}
 			}
 		}
@@ -5437,18 +5861,6 @@ void ARanPlayerController::RefreshInventoryUI()
 
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	const FSlateFontInfo ItemFont = GetThaiFont(9);
-
-	if (LocalInventory.Num() == 0)
-	{
-		InventoryListBox->AddSlot().AutoHeight().Padding(4.0f)
-		[
-			SNew(STextBlock)
-			.Font(ItemFont)
-			.Text(FText::FromString(TEXT("(Bag is empty)")))
-			.ColorAndOpacity(FSlateColor(FLinearColor(0.7f, 0.75f, 0.85f)))
-		];
-		return;
-	}
 
 	// Authentic RAN Online 6x10 Dark Inventory Slot Grid per Page (Page 1: Y=0..9, Page 2: Y=10..19, Page 3: Y=20..29)
 	constexpr int32 ColsPerRow = 6;
@@ -5473,6 +5885,7 @@ void ARanPlayerController::RefreshInventoryUI()
 		TSharedRef<SHorizontalBox> RowBox = SNew(SHorizontalBox);
 		for (int32 c = 0; c < ColsPerRow; ++c)
 		{
+			const int32 GridPosY = PageStartY + r;
 			const FRanInvenItemInfo* const* FoundPtr = GridItems.Find(FIntPoint(c, r));
 			const bool bHasItem = (FoundPtr != nullptr && *FoundPtr != nullptr);
 
@@ -5480,18 +5893,21 @@ void ARanPlayerController::RefreshInventoryUI()
 			{
 				const FRanInvenItemInfo& Item = **FoundPtr;
 				const FString Name = Net ? Net->GetItemName(Item.MainID, Item.SubID) : FString::Printf(TEXT("Item (%d,%d)"), Item.MainID, Item.SubID);
-				const FString Tooltip = FString::Printf(TEXT("%s\nช่อง (%d,%d) | จำนวน: %d\n[คลิกเพื่อใช้งาน]"), *Name, Item.PosX, Item.PosY, Item.TurnNum);
-
+				int32 IType = -1;
 				TSharedPtr<FSlateBrush> Brush;
 				if (Net)
 				{
-					FString Stem; int32 IX = 0, IY = 0, IType = 0;
+					FString Stem; int32 IX = 0, IY = 0;
 					if (Net->GetItemIconInfo(Item.MainID, Item.SubID, Stem, IX, IY, IType))
 					{
 						Brush = MakeRanIconBrush(Stem, IX, IY, 38.0f);
 						if (Brush.IsValid()) InventoryIconBrushes.Add(Brush);
 					}
 				}
+				const bool bAllowedQuick = FRanQuickbarSync::IsAllowedActionQuickItemType(IType);
+				const FString Tooltip = bAllowedQuick
+					? FString::Printf(TEXT("%s\nช่อง (%d,%d) | จำนวน: %d\n[คลิกซ้าย: ใช้งาน | คลิกขวา/ลาก: วางช่อง Q W E A S D]"), *Name, Item.PosX, Item.PosY, Item.TurnNum)
+					: FString::Printf(TEXT("%s\nช่อง (%d,%d) | จำนวน: %d\n[คลิกเพื่อใช้งาน/สวมใส่]"), *Name, Item.PosX, Item.PosY, Item.TurnNum);
 
 				TSharedRef<SOverlay> SlotContent = SNew(SOverlay);
 				if (Brush.IsValid())
@@ -5533,15 +5949,26 @@ void ARanPlayerController::RefreshInventoryUI()
 						.BorderBackgroundColor(RanSRGB(72, 76, 82, 230))
 						.Padding(FMargin(1.0f))
 						[
-							SNew(SButton)
-							.ButtonStyle(&SlotButtonStyle)
-							.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnInventoryItemClicked, Item.PosX, Item.PosY))
+							SNew(SRanQuickSlotCell)
+							.Controller(this)
+							.SlotKind(ERanQuickSlotKind::InventoryItem)
+							.MainID(Item.MainID)
+							.SubID(Item.SubID)
+							.PosX(Item.PosX)
+							.PosY(Item.PosY)
+							.ItemType(IType)
+							.bAllowedActionQuick(bAllowedQuick)
+							.ItemName(Name)
+							.IconBrush(Brush)
 							.ToolTipText(FText::FromString(Tooltip))
-							.ContentPadding(FMargin(0.0f))
-							.HAlign(HAlign_Fill)
-							.VAlign(VAlign_Fill)
 							[
-								SlotContent
+								SNew(SBorder)
+								.BorderImage(WhiteBrush)
+								.BorderBackgroundColor(RanSRGB(18, 20, 24, 232))
+								.Padding(FMargin(0.0f))
+								[
+									SlotContent
+								]
 							]
 						]
 					]
@@ -5549,18 +5976,31 @@ void ARanPlayerController::RefreshInventoryUI()
 			}
 			else
 			{
+				const bool bHolding = (Net && Net->HasHoldItem());
 				RowBox->AddSlot().AutoWidth().Padding(1.0f)
 				[
 					SNew(SBox).WidthOverride(42.0f).HeightOverride(42.0f)
 					[
 						SNew(SBorder)
 						.BorderImage(WhiteBrush)
-						.BorderBackgroundColor(RanSRGB(56, 60, 65, 220))
+						.BorderBackgroundColor(bHolding ? RanSRGB(92, 165, 225, 235) : RanSRGB(56, 60, 65, 220))
 						.Padding(FMargin(1.0f))
 						[
-							SNew(SBorder)
-							.BorderImage(WhiteBrush)
-							.BorderBackgroundColor(RanSRGB(14, 15, 17, 225))
+							SNew(SRanQuickSlotCell)
+							.Controller(this)
+							.SlotKind(ERanQuickSlotKind::InventoryItem)
+							.MainID(-1)
+							.SubID(-1)
+							.PosX(c)
+							.PosY(GridPosY)
+							.ToolTipText(bHolding
+								? FText::FromString(FString::Printf(TEXT("ช่องว่าง (%d,%d) — คลิกซ้ายเพื่อวางไอเท็มจากมือ"), c, GridPosY))
+								: FText::GetEmpty())
+							[
+								SNew(SBorder)
+								.BorderImage(WhiteBrush)
+								.BorderBackgroundColor(RanSRGB(14, 15, 17, 225))
+							]
 						]
 					]
 				];
@@ -5571,7 +6011,8 @@ void ARanPlayerController::RefreshInventoryUI()
 
 	if (InventoryGoldTextBlock.IsValid())
 	{
-		InventoryGoldTextBlock->SetText(FText::FromString(FString::Printf(TEXT("เงิน: %lld Gold | ไอเท็ม: %d ชิ้น"), LocalMoney, LocalInventory.Num())));
+		const FString HoldSuffix = (Net && Net->HasHoldItem()) ? TEXT(" | [ถือไอเท็ม: คลิกช่องว่างเพื่อวาง]") : TEXT("");
+		InventoryGoldTextBlock->SetText(FText::FromString(FString::Printf(TEXT("เงิน: %lld Gold | ไอเท็ม: %d ชิ้น%s"), LocalMoney, LocalInventory.Num(), *HoldSuffix)));
 	}
 }
 
@@ -7024,54 +7465,64 @@ void ARanPlayerController::RefreshSkillWindowUI()
 					.BorderBackgroundColor(RanSRGB(66, 70, 76, 230))
 					.Padding(FMargin(1.0f))
 					[
-						SNew(SButton)
-						.ButtonStyle(&SlotButtonStyle)
-						.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnSkillCardCastClicked, S.MainID, S.SubID))
-						.ContentPadding(FMargin(4.0f, 3.0f))
+						SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::SkillBook)
+						.MainID(S.MainID)
+						.SubID(S.SubID)
+						.ItemName(SkillName)
+						.IconBrush(Brush)
+						.ToolTipText(FText::FromString(FString::Printf(TEXT("%s (Lv.%d)\n[คลิกซ้าย: ใช้สกิล | คลิกขวา/ลาก: วางช่อง 1-9]"), *SkillName, S.Level)))
 						[
-							SNew(SHorizontalBox)
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)
+							SNew(SBorder)
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(RanSRGB(18, 20, 24, 232))
+							.Padding(FMargin(4.0f, 3.0f))
 							[
-								SNew(SBox).WidthOverride(34.0f).HeightOverride(34.0f)
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)
 								[
-									Brush.IsValid()
-									? StaticCastSharedRef<SWidget>(SNew(SImage).Image(Brush.Get()))
-									: StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RanSRGB(28, 30, 36, 240)))
+									SNew(SBox).WidthOverride(34.0f).HeightOverride(34.0f)
+									[
+										Brush.IsValid()
+										? StaticCastSharedRef<SWidget>(SNew(SImage).Image(Brush.Get()))
+										: StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RanSRGB(28, 30, 36, 240)))
+									]
 								]
-							]
-							+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
-							[
-								SNew(SVerticalBox)
-								+ SVerticalBox::Slot().AutoHeight()
+								+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
 								[
-									SNew(STextBlock)
-									.Font(NameFont)
-									.Text(FText::FromString(SkillName))
-									.ColorAndOpacity(FSlateColor(RanSRGB(242, 245, 250, 255)))
-								]
-								+ SVerticalBox::Slot().AutoHeight()
-								[
-									SNew(STextBlock)
-									.Font(SubFont)
-									.Text(FText::FromString(FString::Printf(TEXT("Lv.%d  [%d,%d]"), S.Level, S.MainID, S.SubID)))
-									.ColorAndOpacity(FSlateColor(RanSRGB(185, 205, 225, 255)))
-								]
-							]
-							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4, 0, 0, 0)
-							[
-								SNew(SBox).WidthOverride(22.0f).HeightOverride(22.0f)
-								[
-									SNew(SButton)
-									.ButtonStyle(&RanButtonStyle)
-									.ContentPadding(FMargin(0.0f))
-									.ToolTipText(FText::FromString(TEXT("อัปเกรดสกิล (+1)")))
-									.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnSkillUpClicked, S.MainID, S.SubID))
+									SNew(SVerticalBox)
+									+ SVerticalBox::Slot().AutoHeight()
+									[
+										SNew(STextBlock)
+										.Font(NameFont)
+										.Text(FText::FromString(SkillName))
+										.ColorAndOpacity(FSlateColor(RanSRGB(242, 245, 250, 255)))
+									]
+									+ SVerticalBox::Slot().AutoHeight()
 									[
 										SNew(STextBlock)
 										.Font(SubFont)
-										.Text(FText::FromString(TEXT("+")))
-										.ColorAndOpacity(FSlateColor(RanSRGB(255, 230, 100, 255)))
-										.Justification(ETextJustify::Center)
+										.Text(FText::FromString(FString::Printf(TEXT("Lv.%d  [%d,%d]"), S.Level, S.MainID, S.SubID)))
+										.ColorAndOpacity(FSlateColor(RanSRGB(185, 205, 225, 255)))
+									]
+								]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(4, 0, 0, 0)
+								[
+									SNew(SBox).WidthOverride(22.0f).HeightOverride(22.0f)
+									[
+										SNew(SButton)
+										.ButtonStyle(&RanButtonStyle)
+										.ContentPadding(FMargin(0.0f))
+										.ToolTipText(FText::FromString(TEXT("อัปเกรดสกิล (+1)")))
+										.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnSkillUpClicked, S.MainID, S.SubID))
+										[
+											SNew(STextBlock)
+											.Font(SubFont)
+											.Text(FText::FromString(TEXT("+")))
+											.ColorAndOpacity(FSlateColor(RanSRGB(255, 230, 100, 255)))
+											.Justification(ETextJustify::Center)
+										]
 									]
 								]
 							]
@@ -7651,6 +8102,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	}
 	UpdateTargetRing();
 	TickPhaseRXSystems(DeltaTime);
+	FRanQuickbarSync::TickTestHook(this, DeltaTime);
 
 	const bool bTypingChat = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
@@ -7824,11 +8276,12 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 				: TEXT("[Environment] เปลี่ยนเป็นฉากกลางวัน (Golden Day — กด F9 เพื่อสลับกลางคืน)"), 6);
 		}
 
-		// Live Auto-Potion system (auto-drinks from PotionHotbar[0] when HP < 55%)
+		// Live Auto-Potion system (auto-drinks from PotionHotbar[0] only if ITEM_CURE when HP < 55%)
 		if (AutoPotionCooldown > 0.0f) AutoPotionCooldown -= DeltaTime;
 		if (bAutoPotionEnabled && AutoPotionCooldown <= 0.0f && LocalVitals.HP > 0 && LocalVitals.MaxHP > 0)
 		{
-			if ((LocalVitals.HP * 100) < (LocalVitals.MaxHP * 55) && PotionHotbar.Num() > 0 && PotionHotbar[0].PosX >= 0 && PotionHotbar[0].Count > 0)
+			if ((LocalVitals.HP * 100) < (LocalVitals.MaxHP * 55) && PotionHotbar.Num() > 0 && PotionHotbar[0].PosX >= 0 && PotionHotbar[0].Count > 0
+				&& FRanQuickbarSync::IsCureItem(this, PotionHotbar[0].MainID, PotionHotbar[0].SubID))
 			{
 				AutoPotionCooldown = 1.6f;
 				TriggerPotionSlot(0);

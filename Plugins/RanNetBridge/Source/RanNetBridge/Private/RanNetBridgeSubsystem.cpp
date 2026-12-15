@@ -216,6 +216,8 @@ bool URanNetBridgeSubsystem::Lzo1xDecompressSafe(const uint8* In, int32 InLen, T
 void URanNetBridgeSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
+	CachedSkillQuick.Init(FRanQuickbarSkillSlot(), 40);
+	CachedActionQuick.Init(FRanQuickbarActionSlot(), 6);
 	LoadRanStringTables();
 	TickerHandle = FTSTicker::GetCoreTicker().AddTicker(
 		FTickerDelegate::CreateUObject(this, &URanNetBridgeSubsystem::TickSocket), 0.05f);
@@ -759,6 +761,7 @@ void URanNetBridgeSubsystem::Disconnect()
 	bRequestedServerList = false;
 	bIsAgentConnection = false;
 	bLoginSent = false;
+	ResetQuickbarState(!HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed) && !IsEngineExitRequested());
 }
 
 FSocket* URanNetBridgeSubsystem::CreateAndConnectTcp(const FString& Ip, int32 Port, const TCHAR* SocketName)
@@ -863,6 +866,7 @@ bool URanNetBridgeSubsystem::RequestCharacterList()
 bool URanNetBridgeSubsystem::JoinGameWithCharacter(int32 CharacterId)
 {
 	if (!IsConnected()) return false;
+	ResetQuickbarState(true);
 	SetStatus(FString::Printf(TEXT("Sending GameJoin for Character ID %d..."), CharacterId));
 	uint8 Body[4];
 	FMemory::Memcpy(Body, &CharacterId, 4);
@@ -1143,6 +1147,413 @@ bool URanNetBridgeSubsystem::SendUsePotion(int32 PosX, int32 PosY)
 
 	SetStatus(FString::Printf(TEXT("Using Potion at Inventory (%u,%u)"), X, Y));
 	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_INVENDRUG, Body, sizeof(Body));
+}
+
+void URanNetBridgeSubsystem::ResetQuickbarState(bool bBroadcast)
+{
+	bHasHoldItem = false;
+	HoldMainID = -1;
+	HoldSubID = -1;
+	ActionBindState = ERanActionBindState::Idle;
+	PendingActionBindSlot = -1;
+	bGotActionFB = false;
+	bGotHoldRelease = false;
+	bGotInvenReturn = false;
+	ActionBindArmTimeSec = 0.0;
+	PendingSwap.Reset();
+
+	bQuickbarSyncedFromServer = false;
+	CachedSkillQuickActive = 0;
+	CachedSkillQuick.Init(FRanQuickbarSkillSlot(), 40);
+	CachedActionQuick.Init(FRanQuickbarActionSlot(), 6);
+	LastCharJoinPacketSize = 0;
+	LastCharJoinNumInven = 0;
+	LastCharJoinNumSkill = 0;
+	CachedInventory.Reset();
+
+	if (bBroadcast)
+	{
+		OnQuickbarReset.Broadcast();
+	}
+}
+
+void URanNetBridgeSubsystem::UpsertCachedInventoryItem(const FRanInvenItemInfo& Item)
+{
+	if (Item.PosX < 0 || Item.PosY < 0) return;
+	CachedInventory.Add(MakeNativeKey(Item.PosX, Item.PosY), Item);
+}
+
+void URanNetBridgeSubsystem::RemoveCachedInventoryItem(int32 PosX, int32 PosY)
+{
+	if (PosX < 0 || PosY < 0) return;
+	CachedInventory.Remove(MakeNativeKey(PosX, PosY));
+}
+
+bool URanNetBridgeSubsystem::FindCachedInventoryItemByID(int32 MainID, int32 SubID, FRanInvenItemInfo& OutItem) const
+{
+	if (MainID < 0 || SubID < 0) return false;
+	for (const auto& Pair : CachedInventory)
+	{
+		if (Pair.Value.MainID == MainID && Pair.Value.SubID == SubID && Pair.Value.TurnNum > 0)
+		{
+			OutItem = Pair.Value;
+			return true;
+		}
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::FindCachedInventoryItemAtPos(int32 PosX, int32 PosY, FRanInvenItemInfo& OutItem) const
+{
+	if (PosX < 0 || PosY < 0) return false;
+	if (const FRanInvenItemInfo* Found = CachedInventory.Find(MakeNativeKey(PosX, PosY)))
+	{
+		OutItem = *Found;
+		return true;
+	}
+	return false;
+}
+
+int32 URanNetBridgeSubsystem::GetCachedInventoryCountByID(int32 MainID, int32 SubID) const
+{
+	if (MainID < 0 || SubID < 0) return 0;
+	int32 Total = 0;
+	for (const auto& Pair : CachedInventory)
+	{
+		if (Pair.Value.MainID == MainID && Pair.Value.SubID == SubID && Pair.Value.TurnNum > 0)
+		{
+			Total += Pair.Value.TurnNum;
+		}
+	}
+	return Total;
+}
+
+void URanNetBridgeSubsystem::CheckActionBindTimeout()
+{
+	if (ActionBindState == ERanActionBindState::Idle) return;
+	const double Elapsed = FPlatformTime::Seconds() - ActionBindArmTimeSec;
+	if (Elapsed < 2.0) return;
+
+	if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease && bGotActionFB && bHasHoldItem)
+	{
+		const FString Msg = TEXT("[QuickBar] กระเป๋าเต็ม — คลิกช่องว่างในกระเป๋าเพื่อวางไอเท็มกลับ");
+		UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] ActionBind full-bag recovery (2.0s timeout, Hold=(%d,%d))"), HoldMainID, HoldSubID);
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+	}
+	else
+	{
+		const FString Msg = TEXT("[QuickBar] หมดเวลารอการตอบกลับการผูกช่อง Action Quickbar");
+		UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] ActionBind timed out in state=%d (Slot=%d bHasHold=%d)"),
+			static_cast<int32>(ActionBindState), PendingActionBindSlot, bHasHoldItem ? 1 : 0);
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+	}
+
+	ActionBindState = ERanActionBindState::Idle;
+	PendingActionBindSlot = -1;
+	bGotActionFB = false;
+	bGotHoldRelease = false;
+	bGotInvenReturn = false;
+	PendingSwap.Reset();
+}
+
+void URanNetBridgeSubsystem::TryCompleteActionBind()
+{
+	if (ActionBindState != ERanActionBindState::AwaitingActionFBAndRelease) return;
+	if (!bGotActionFB || !bGotHoldRelease || !bGotInvenReturn || bHasHoldItem) return;
+
+	ActionBindState = ERanActionBindState::Idle;
+	PendingActionBindSlot = -1;
+	bGotActionFB = false;
+	bGotHoldRelease = false;
+	bGotInvenReturn = false;
+
+	if (PendingSwap.bActive)
+	{
+		const FPendingActionSwap Swap = PendingSwap;
+		PendingSwap.Reset();
+
+		if (!Swap.bIsSwap)
+		{
+			SendActionQuickReset(Swap.SrcSlot);
+		}
+		else
+		{
+			FRanInvenItemInfo FreshDstItem;
+			if (FindCachedInventoryItemByID(Swap.DstMainID, Swap.DstSubID, FreshDstItem))
+			{
+				SendActionQuickBindFromInven(Swap.SrcSlot, FreshDstItem.PosX, FreshDstItem.PosY);
+			}
+			else
+			{
+				const FString Msg = TEXT("[QuickBar] สลับช่อง Action ไม่สมบูรณ์: ไม่พบไอเท็มปลายทางในกระเป๋า");
+				SetStatus(Msg);
+				OnQuickbarNotice.Broadcast(Msg);
+			}
+		}
+	}
+}
+
+bool URanNetBridgeSubsystem::SendSkillQuickActive(int32 Slot)
+{
+	if (!IsFieldConnected() || Slot < 0 || Slot >= 40) return false;
+
+	uint8 Body[2] = {};
+	const uint16 WSlot = static_cast<uint16>(Slot);
+	FMemory::Memcpy(Body, &WSlot, 2);
+	CachedSkillQuickActive = Slot;
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_SKILLQ_ACTIVE, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendSkillQuickSet(int32 Slot, int32 MainID, int32 SubID)
+{
+	if (!IsFieldConnected() || Slot < 0 || Slot >= 40 || MainID < 0 || SubID < 0) return false;
+
+	uint8 Body[6] = {};
+	const uint16 WSlot = static_cast<uint16>(Slot);
+	const uint16 MID = static_cast<uint16>(MainID);
+	const uint16 SID = static_cast<uint16>(SubID);
+	FMemory::Memcpy(Body + 0, &WSlot, 2);
+	FMemory::Memcpy(Body + 2, &MID, 2);
+	FMemory::Memcpy(Body + 4, &SID, 2);
+
+	SetStatus(FString::Printf(TEXT("Setting SkillQuick[%d] = (%u,%u)"), Slot, MID, SID));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_SKILLQ_SET, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendSkillQuickReset(int32 Slot)
+{
+	if (!IsFieldConnected() || Slot < 0 || Slot >= 40) return false;
+
+	uint8 Body[2] = {};
+	const uint16 WSlot = static_cast<uint16>(Slot);
+	FMemory::Memcpy(Body, &WSlot, 2);
+
+	SetStatus(FString::Printf(TEXT("Resetting SkillQuick[%d]"), Slot));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_SKILLQ_RESET, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendActionQuickBindFromInven(int32 Slot, int32 InvenPosX, int32 InvenPosY)
+{
+	CheckActionBindTimeout();
+	if (!IsFieldConnected() || Slot < 0 || Slot >= 6 || InvenPosX < 0 || InvenPosY < 0) return false;
+
+	if (bHasHoldItem)
+	{
+		const FString Msg = TEXT("[QuickBar] มีไอเท็มค้างอยู่ในมือ (SLOT_HOLD) — คลิกช่องว่างในกระเป๋าเพื่อวางคืนก่อน");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+
+	if (ActionBindState != ERanActionBindState::Idle)
+	{
+		const FString Msg = TEXT("[QuickBar] กำลังบันทึกช่อง Action Quickbar อยู่ กรุณารอสักครู่");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+
+	FRanInvenItemInfo InvItem;
+	if (!FindCachedInventoryItemAtPos(InvenPosX, InvenPosY, InvItem) || InvItem.TurnNum <= 0)
+	{
+		const FString Msg = TEXT("[QuickBar] ไม่พบไอเท็มในช่องกระเป๋าที่เลือก");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+
+	FString DummyStem;
+	int32 IX = 0, IY = 0, ItemType = -1;
+	const bool bHasType = GetItemIconInfo(InvItem.MainID, InvItem.SubID, DummyStem, IX, IY, ItemType);
+	const bool bAllowedType = (ItemType == 2 || ItemType == 4 || ItemType == 26 || ItemType == 35 || ItemType == 51);
+	if (!bHasType || !bAllowedType)
+	{
+		const FString Msg = TEXT("[QuickBar] ไอเท็มชนิดนี้ไม่สามารถลากวางในช่อง Q W E A S D ได้");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+
+	uint8 Body[4] = {};
+	const uint16 X = static_cast<uint16>(InvenPosX);
+	const uint16 Y = static_cast<uint16>(InvenPosY);
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+
+	ActionBindState = ERanActionBindState::AwaitingPutOnHold;
+	PendingActionBindSlot = Slot;
+	bGotActionFB = false;
+	bGotHoldRelease = false;
+	bGotInvenReturn = false;
+	ActionBindArmTimeSec = FPlatformTime::Seconds();
+
+	if (!SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_INVEN_TO_HOLD, Body, sizeof(Body)))
+	{
+		ActionBindState = ERanActionBindState::Idle;
+		PendingActionBindSlot = -1;
+		return false;
+	}
+
+	SetStatus(FString::Printf(TEXT("Binding ActionQuick[%d] from Inventory (%u,%u) Item=(%d,%d)"),
+		Slot, X, Y, InvItem.MainID, InvItem.SubID));
+	return true;
+}
+
+bool URanNetBridgeSubsystem::SendActionQuickSwap(int32 SrcSlot, int32 DstSlot, int32 SrcInvenPosX, int32 SrcInvenPosY, int32 DstInvenPosX, int32 DstInvenPosY)
+{
+	CheckActionBindTimeout();
+	if (!IsFieldConnected() || SrcSlot < 0 || SrcSlot >= 6 || DstSlot < 0 || DstSlot >= 6 || SrcSlot == DstSlot)
+	{
+		return false;
+	}
+	if (bHasHoldItem || ActionBindState != ERanActionBindState::Idle || PendingSwap.bActive)
+	{
+		const FString Msg = TEXT("[QuickBar] ไม่สามารถสลับช่อง Action ได้ในขณะนี้");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+	if (!CachedActionQuick.IsValidIndex(SrcSlot) || !CachedActionQuick[SrcSlot].IsValid())
+	{
+		return false;
+	}
+
+	const FRanQuickbarActionSlot& SrcEntry = CachedActionQuick[SrcSlot];
+	FRanInvenItemInfo SrcItem;
+	bool bFoundSrc = false;
+	if (SrcInvenPosX >= 0 && SrcInvenPosY >= 0 && FindCachedInventoryItemAtPos(SrcInvenPosX, SrcInvenPosY, SrcItem))
+	{
+		if (SrcItem.MainID == SrcEntry.MainID && SrcItem.SubID == SrcEntry.SubID && SrcItem.TurnNum > 0)
+		{
+			bFoundSrc = true;
+		}
+	}
+	if (!bFoundSrc)
+	{
+		bFoundSrc = FindCachedInventoryItemByID(SrcEntry.MainID, SrcEntry.SubID, SrcItem);
+	}
+	if (!bFoundSrc)
+	{
+		const FString Msg = TEXT("[QuickBar] ย้ายช่องไม่ได้: ไม่มีไอเท็มต้นทางเหลืออยู่ในกระเป๋า");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		return false;
+	}
+
+	PendingSwap.Reset();
+	PendingSwap.bActive = true;
+	PendingSwap.SrcSlot = SrcSlot;
+	PendingSwap.DstSlot = DstSlot;
+	PendingSwap.SrcMainID = SrcEntry.MainID;
+	PendingSwap.SrcSubID = SrcEntry.SubID;
+
+	if (CachedActionQuick.IsValidIndex(DstSlot) && CachedActionQuick[DstSlot].IsValid())
+	{
+		const FRanQuickbarActionSlot& DstEntry = CachedActionQuick[DstSlot];
+		if (DstEntry.MainID == SrcEntry.MainID && DstEntry.SubID == SrcEntry.SubID)
+		{
+			PendingSwap.Reset();
+			return true;
+		}
+
+		FRanInvenItemInfo DstItem;
+		bool bFoundDst = false;
+		if (DstInvenPosX >= 0 && DstInvenPosY >= 0 && FindCachedInventoryItemAtPos(DstInvenPosX, DstInvenPosY, DstItem))
+		{
+			if (DstItem.MainID == DstEntry.MainID && DstItem.SubID == DstEntry.SubID && DstItem.TurnNum > 0)
+			{
+				bFoundDst = true;
+			}
+		}
+		if (!bFoundDst)
+		{
+			bFoundDst = FindCachedInventoryItemByID(DstEntry.MainID, DstEntry.SubID, DstItem);
+		}
+		if (!bFoundDst)
+		{
+			PendingSwap.Reset();
+			const FString Msg = TEXT("[QuickBar] สลับช่องไม่ได้: ไม่มีไอเท็มปลายทางเหลืออยู่ในกระเป๋า");
+			SetStatus(Msg);
+			OnQuickbarNotice.Broadcast(Msg);
+			return false;
+		}
+
+		PendingSwap.bIsSwap = true;
+		PendingSwap.DstMainID = DstEntry.MainID;
+		PendingSwap.DstSubID = DstEntry.SubID;
+	}
+	else
+	{
+		PendingSwap.bIsSwap = false;
+	}
+
+	if (!SendActionQuickBindFromInven(DstSlot, SrcItem.PosX, SrcItem.PosY))
+	{
+		PendingSwap.Reset();
+		return false;
+	}
+	return true;
+}
+
+bool URanNetBridgeSubsystem::SendActionQuickReset(int32 Slot)
+{
+	if (!IsFieldConnected() || Slot < 0 || Slot >= 6) return false;
+
+	uint8 Body[2] = {};
+	const uint16 WSlot = static_cast<uint16>(Slot);
+	FMemory::Memcpy(Body, &WSlot, 2);
+
+	SetStatus(FString::Printf(TEXT("Resetting ActionQuick[%d]"), Slot));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_ACTIONQ_RESET, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendHoldToInven(int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected() || PosX < 0 || PosY < 0) return false;
+
+	// #pragma pack(1) SNETPC_REQ_HOLD_TO_INVEN: 8B header + 8B body (wPosX[2], wPosY[2], bUseVietnamInven[4]) = 16B
+	uint8 Body[8] = {};
+	const uint16 X = static_cast<uint16>(PosX);
+	const uint16 Y = static_cast<uint16>(PosY);
+	const int32 bUseVietnamInven = 0;
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+	FMemory::Memcpy(Body + 4, &bUseVietnamInven, 4);
+
+	SetStatus(FString::Printf(TEXT("Placing Hold Item into Inventory (%u,%u)"), X, Y));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_HOLD_TO_INVEN, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendUseRecall(int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected() || PosX < 0 || PosY < 0) return false;
+
+	// #pragma pack(1) SNETPC_REQ_INVEN_RECALL: 8B header + 4B body (wPosX[2], wPosY[2]) = 12B
+	uint8 Body[4] = {};
+	const uint16 X = static_cast<uint16>(PosX);
+	const uint16 Y = static_cast<uint16>(PosY);
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+
+	SetStatus(FString::Printf(TEXT("Using Recall Item at Inventory (%u,%u)"), X, Y));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_RECALL, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendUseTeleport(int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected() || PosX < 0 || PosY < 0) return false;
+
+	// #pragma pack(1) SNETPC_REQ_INVEN_TELEPORT: 8B header + 4B body (wPosX[2], wPosY[2]) = 12B
+	uint8 Body[4] = {};
+	const uint16 X = static_cast<uint16>(PosX);
+	const uint16 Y = static_cast<uint16>(PosY);
+	FMemory::Memcpy(Body + 0, &X, 2);
+	FMemory::Memcpy(Body + 2, &Y, 2);
+
+	SetStatus(FString::Printf(TEXT("Using Teleport Card at Inventory (%u,%u)"), X, Y));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_TELEPORT, Body, sizeof(Body));
 }
 
 bool URanNetBridgeSubsystem::SendGateOut(int32 GateID, int32 ToIndex)
@@ -1828,6 +2239,7 @@ bool URanNetBridgeSubsystem::TickSocket(float DeltaTime)
 {
 	PumpSocket(Socket, RecvBuffer, false);
 	PumpSocket(FieldSocket, FieldRecvBuffer, true);
+	CheckActionBindTimeout();
 	return true;
 }
 
@@ -2215,6 +2627,75 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			OnCharProfileReceived.Broadcast(Prof);
 		}
 
+		// Step 6: Parse initial Quickbars (wSKILLQUICK_ACT, sSKILLQUICK[40], sACTIONQUICK[6]) + tail cross-check
+		const int32 QuickBase = (PacketSize == 1006) ? 701 : (53 + (PacketSize - 358));
+		if (QuickBase >= 53 + 292 && QuickBase + 222 <= PacketSize)
+		{
+			uint16 ActiveSlot = 0;
+			uint32 NumInven = 0, NumVNInven = 0, NumSkill = 0;
+			FMemory::Memcpy(&ActiveSlot, PacketData + QuickBase + 0, 2);
+			FMemory::Memcpy(&NumInven, PacketData + QuickBase + 210, 4);
+			FMemory::Memcpy(&NumVNInven, PacketData + QuickBase + 214, 4);
+			FMemory::Memcpy(&NumSkill, PacketData + QuickBase + 218, 4);
+
+			const bool bTailValid = (PacketSize == 1006) || (NumInven <= 500 && NumSkill <= 500);
+			if (bTailValid)
+			{
+				CachedSkillQuick.Init(FRanQuickbarSkillSlot(), 40);
+				int32 BoundSkills = 0;
+				for (int32 i = 0; i < 40; ++i)
+				{
+					const int32 Off = QuickBase + 2 + i * 4;
+					uint16 MID = 0xFFFF, SID = 0xFFFF;
+					FMemory::Memcpy(&MID, PacketData + Off + 0, 2);
+					FMemory::Memcpy(&SID, PacketData + Off + 2, 2);
+					if (MID != 0xFFFF && SID != 0xFFFF)
+					{
+						CachedSkillQuick[i].MainID = static_cast<int32>(MID);
+						CachedSkillQuick[i].SubID = static_cast<int32>(SID);
+						BoundSkills++;
+					}
+				}
+
+				CachedActionQuick.Init(FRanQuickbarActionSlot(), 6);
+				int32 BoundActions = 0;
+				for (int32 i = 0; i < 6; ++i)
+				{
+					// SACTION_SLOT (8B): +0=wACT, +2..3=pad, +4=wMainID, +6=wSubID
+					const int32 Off = QuickBase + 162 + i * 8;
+					uint16 Act = 0, MID = 0xFFFF, SID = 0xFFFF;
+					FMemory::Memcpy(&Act, PacketData + Off + 0, 2);
+					FMemory::Memcpy(&MID, PacketData + Off + 4, 2);
+					FMemory::Memcpy(&SID, PacketData + Off + 6, 2);
+					if (Act != 0 && MID != 0xFFFF && SID != 0xFFFF)
+					{
+						CachedActionQuick[i].Act = static_cast<int32>(Act);
+						CachedActionQuick[i].MainID = static_cast<int32>(MID);
+						CachedActionQuick[i].SubID = static_cast<int32>(SID);
+						BoundActions++;
+					}
+				}
+
+				CachedSkillQuickActive = (ActiveSlot < 40) ? static_cast<int32>(ActiveSlot) : 0;
+				LastCharJoinPacketSize = PacketSize;
+				LastCharJoinNumInven = static_cast<int32>(NumInven);
+				LastCharJoinNumSkill = static_cast<int32>(NumSkill);
+				bQuickbarSyncedFromServer = true;
+
+				UE_LOG(LogRanNetBridge, Display,
+					TEXT("[RanNetBridge] CHARJOIN_QUICKBAR: Size=%d QuickBase=%d ActiveSlot=%u NumInven=%u NumSkill=%u BoundSkills=%d BoundActions=%d"),
+					PacketSize, QuickBase, ActiveSlot, NumInven, NumSkill, BoundSkills, BoundActions);
+
+				OnQuickbarSynced.Broadcast(CachedSkillQuickActive, CachedSkillQuick, CachedActionQuick);
+			}
+			else
+			{
+				UE_LOG(LogRanNetBridge, Warning,
+					TEXT("[RanNetBridge] CHARJOIN_QUICKBAR skipped: Size=%d QuickBase=%d failed tail sanity (NumInven=%u NumSkill=%u)"),
+					PacketSize, QuickBase, NumInven, NumSkill);
+			}
+		}
+
 		// Tell FieldServer we're ready to receive nearby PCs/Monsters and send movement!
 		SendFieldReady();
 	}
@@ -2226,6 +2707,13 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&SlotIdx, PacketData + 8, 4);
 		FMemory::Memcpy(&MainID, PacketData + 12, 2);
 		FMemory::Memcpy(&SubID, PacketData + 14, 2);
+		if (SlotIdx == 20 && MainID != 0xFFFF && SubID != 0xFFFF)
+		{
+			bHasHoldItem = true;
+			HoldMainID = static_cast<int32>(MainID);
+			HoldSubID = static_cast<int32>(SubID);
+			OnHoldItemChanged.Broadcast(true, HoldMainID, HoldSubID);
+		}
 		if (SlotIdx >= 0 && SlotIdx < 24 && MainID != 0xFFFF && SubID != 0xFFFF)
 		{
 			OnPutOnItemReceived.Broadcast(SlotIdx, static_cast<int32>(MainID), static_cast<int32>(SubID));
@@ -2265,21 +2753,14 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	}
 	else if (MsgType == RAN_MSG_LOBBY_CHAR_ITEM && PacketSize >= 50)
 	{
+		// SNETLOBBY_INVENITEM (104B): [8..9]=wPosX, [10..11]=wPosY, [12..15]=align pad, [16..17]=MainID, [18..19]=SubID, [48..49]=wTurnNum
 		uint16 PosX = 0, PosY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 1;
 		FMemory::Memcpy(&PosX, PacketData + 8, 2);
 		FMemory::Memcpy(&PosY, PacketData + 10, 2);
-		// SINVENITEM has 4 bytes padding before 8-byte aligned SITEMCUSTOM
 		FMemory::Memcpy(&MainID, PacketData + 16, 2);
 		FMemory::Memcpy(&SubID, PacketData + 18, 2);
 		FMemory::Memcpy(&TurnNum, PacketData + 48, 2);
-		if (MainID == 0xFFFF || MainID > 2000)
-		{
-			// Fallback if packed without 4-byte padding
-			FMemory::Memcpy(&MainID, PacketData + 12, 2);
-			FMemory::Memcpy(&SubID, PacketData + 14, 2);
-			FMemory::Memcpy(&TurnNum, PacketData + 44, 2);
-		}
-		if (MainID != 0xFFFF && PosX < 64 && PosY < 64)
+		if (MainID != 0xFFFF && SubID != 0xFFFF && PosX < 64 && PosY < 64)
 		{
 			FRanInvenItemInfo Item;
 			Item.PosX = PosX;
@@ -2289,16 +2770,315 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
 			UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] LOBBY_CHAR_ITEM: Slot(%u,%u) Item=(%u,%u) x%d"),
 				PosX, PosY, MainID, SubID, Item.TurnNum);
+			UpsertCachedInventoryItem(Item);
 			OnInvenItemReceived.Broadcast(Item);
 		}
 	}
 	else if (MsgType == RAN_MSG_GCTRL_INVEN_DRUG_UPDATE && PacketSize >= 18)
 	{
+		// SNETPC_INVEN_DRUG_UPDATE (18B): [8..9]=wPosX, [10..11]=wPosY, [12..15]=BOOL bVietnamInven, [16..17]=wTurnNum
 		uint16 PosX = 0, PosY = 0, TurnNum = 0;
+		int32 bVietnamInven = 0;
 		FMemory::Memcpy(&PosX, PacketData + 8, 2);
 		FMemory::Memcpy(&PosY, PacketData + 10, 2);
+		FMemory::Memcpy(&bVietnamInven, PacketData + 12, 4);
 		FMemory::Memcpy(&TurnNum, PacketData + 16, 2);
-		OnDrugCountUpdated.Broadcast(PosX, PosY, TurnNum);
+		if (bVietnamInven == 0)
+		{
+			if (TurnNum == 0)
+			{
+				RemoveCachedInventoryItem(PosX, PosY);
+			}
+			else if (FRanInvenItemInfo* Found = CachedInventory.Find(MakeNativeKey(PosX, PosY)))
+			{
+				Found->TurnNum = TurnNum;
+			}
+			OnDrugCountUpdated.Broadcast(PosX, PosY, TurnNum);
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_INVEN_INSERT && PacketSize >= 109)
+	{
+		// SNETPC_INVEN_INSERT: [8..9]=wPosX, [10..11]=wPosY, [16..17]=MainID, [18..19]=SubID, [48..49]=wTurnNum, [104..107]=BOOL bVietnamInven
+		uint16 PosX = 0, PosY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 1;
+		int32 bVietnamInven = 0;
+		FMemory::Memcpy(&PosX, PacketData + 8, 2);
+		FMemory::Memcpy(&PosY, PacketData + 10, 2);
+		FMemory::Memcpy(&MainID, PacketData + 16, 2);
+		FMemory::Memcpy(&SubID, PacketData + 18, 2);
+		FMemory::Memcpy(&TurnNum, PacketData + 48, 2);
+		FMemory::Memcpy(&bVietnamInven, PacketData + 104, 4);
+		if (bVietnamInven == 0 && MainID != 0xFFFF && SubID != 0xFFFF && PosX < 64 && PosY < 64)
+		{
+			FRanInvenItemInfo Item;
+			Item.PosX = PosX;
+			Item.PosY = PosY;
+			Item.MainID = MainID;
+			Item.SubID = SubID;
+			Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
+			UpsertCachedInventoryItem(Item);
+			OnInvenItemReceived.Broadcast(Item);
+			if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+			{
+				bGotInvenReturn = true;
+				TryCompleteActionBind();
+			}
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_INVEN_DELETE && PacketSize >= 16)
+	{
+		// SNETPC_INVEN_DELETE: [8..9]=wPosX, [10..11]=wPosY, [12..15]=BOOL bVietnamInven
+		uint16 PosX = 0, PosY = 0;
+		int32 bVietnamInven = 0;
+		FMemory::Memcpy(&PosX, PacketData + 8, 2);
+		FMemory::Memcpy(&PosY, PacketData + 10, 2);
+		FMemory::Memcpy(&bVietnamInven, PacketData + 12, 4);
+		if (bVietnamInven == 0)
+		{
+			RemoveCachedInventoryItem(PosX, PosY);
+			OnInvenItemRemoved.Broadcast(static_cast<int32>(PosX), static_cast<int32>(PosY));
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_INVEN_DEL_INSERT && PacketSize >= 112)
+	{
+		// SNETPC_INVEN_DEL_AND_INSERT: [8..9]=wDelX, [10..11]=wDelY, [12..15]=BOOL bVietnamInven, [16..111]=SINVENITEM sInsert
+		uint16 DelX = 0, DelY = 0, InsX = 0, InsY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 1;
+		int32 bVietnamInven = 0;
+		FMemory::Memcpy(&DelX, PacketData + 8, 2);
+		FMemory::Memcpy(&DelY, PacketData + 10, 2);
+		FMemory::Memcpy(&bVietnamInven, PacketData + 12, 4);
+		FMemory::Memcpy(&InsX, PacketData + 16, 2);
+		FMemory::Memcpy(&InsY, PacketData + 18, 2);
+		FMemory::Memcpy(&MainID, PacketData + 24, 2);
+		FMemory::Memcpy(&SubID, PacketData + 26, 2);
+		FMemory::Memcpy(&TurnNum, PacketData + 56, 2);
+		if (bVietnamInven == 0)
+		{
+			RemoveCachedInventoryItem(DelX, DelY);
+			OnInvenItemRemoved.Broadcast(static_cast<int32>(DelX), static_cast<int32>(DelY));
+			if (MainID != 0xFFFF && SubID != 0xFFFF && InsX < 64 && InsY < 64)
+			{
+				FRanInvenItemInfo Item;
+				Item.PosX = InsX;
+				Item.PosY = InsY;
+				Item.MainID = MainID;
+				Item.SubID = SubID;
+				Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
+				UpsertCachedInventoryItem(Item);
+				OnInvenItemReceived.Broadcast(Item);
+				if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+				{
+					bGotInvenReturn = true;
+					TryCompleteActionBind();
+				}
+			}
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_INVEN_ITEM_UPDATE && PacketSize >= 97)
+	{
+		// SNET_INVEN_ITEM_UPDATE: [8..9]=wPosX, [10..11]=wPosY, [12..91]=SITEMCUSTOM, [92..95]=BOOL bVietnamInven, [96]=bool bChangeID
+		uint16 PosX = 0, PosY = 0, MainID = 0xFFFF, SubID = 0xFFFF, TurnNum = 0;
+		int32 bVietnamInven = 0;
+		FMemory::Memcpy(&PosX, PacketData + 8, 2);
+		FMemory::Memcpy(&PosY, PacketData + 10, 2);
+		FMemory::Memcpy(&MainID, PacketData + 12, 2);
+		FMemory::Memcpy(&SubID, PacketData + 14, 2);
+		FMemory::Memcpy(&TurnNum, PacketData + 44, 2);
+		FMemory::Memcpy(&bVietnamInven, PacketData + 92, 4);
+		const bool bChangeID = (PacketData[96] != 0);
+		if (bVietnamInven == 0 && PosX < 64 && PosY < 64)
+		{
+			FRanInvenItemInfo* Existing = CachedInventory.Find(MakeNativeKey(PosX, PosY));
+			if (TurnNum == 0)
+			{
+				RemoveCachedInventoryItem(PosX, PosY);
+				OnInvenItemRemoved.Broadcast(static_cast<int32>(PosX), static_cast<int32>(PosY));
+			}
+			else if (bChangeID || !Existing)
+			{
+				if (MainID != 0xFFFF && SubID != 0xFFFF)
+				{
+					FRanInvenItemInfo Item;
+					Item.PosX = PosX;
+					Item.PosY = PosY;
+					Item.MainID = MainID;
+					Item.SubID = SubID;
+					Item.TurnNum = FMath::Max<int32>(TurnNum, 1);
+					UpsertCachedInventoryItem(Item);
+					OnInvenItemReceived.Broadcast(Item);
+				}
+			}
+			else
+			{
+				Existing->TurnNum = TurnNum;
+				OnDrugCountUpdated.Broadcast(static_cast<int32>(PosX), static_cast<int32>(PosY), static_cast<int32>(TurnNum));
+			}
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PUTON_RELEASE && PacketSize >= 13)
+	{
+		// SNETPC_PUTON_RELEASE: [8..11]=int32 emSlot, [12]=bool bRefresh
+		int32 SlotIdx = -1;
+		FMemory::Memcpy(&SlotIdx, PacketData + 8, 4);
+		if (SlotIdx == 20)
+		{
+			bHasHoldItem = false;
+			HoldMainID = -1;
+			HoldSubID = -1;
+			OnHoldItemChanged.Broadcast(false, -1, -1);
+			if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+			{
+				bGotHoldRelease = true;
+				TryCompleteActionBind();
+			}
+		}
+		else if (SlotIdx >= 0 && SlotIdx < 20)
+		{
+			OnPutOnItemReleased.Broadcast(SlotIdx);
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PUTON_UPDATE && PacketSize >= 96)
+	{
+		// SNETPC_PUTON_UPDATE: [8..11]=emSlotRelease, [12..15]=emSlot, [16..95]=SITEMCUSTOM ([16..17]=MainID, [18..19]=SubID)
+		int32 ReleaseSlot = -1, SlotIdx = -1;
+		uint16 MainID = 0xFFFF, SubID = 0xFFFF;
+		FMemory::Memcpy(&ReleaseSlot, PacketData + 8, 4);
+		FMemory::Memcpy(&SlotIdx, PacketData + 12, 4);
+		FMemory::Memcpy(&MainID, PacketData + 16, 2);
+		FMemory::Memcpy(&SubID, PacketData + 18, 2);
+
+		if (ReleaseSlot == 20 && SlotIdx != 20)
+		{
+			bHasHoldItem = false;
+			HoldMainID = -1;
+			HoldSubID = -1;
+			OnHoldItemChanged.Broadcast(false, -1, -1);
+		}
+		else if (ReleaseSlot >= 0 && ReleaseSlot < 20 && ReleaseSlot != SlotIdx)
+		{
+			OnPutOnItemReleased.Broadcast(ReleaseSlot);
+		}
+
+		if (SlotIdx == 20)
+		{
+			const bool bValidHold = (MainID != 0xFFFF && SubID != 0xFFFF);
+			bHasHoldItem = bValidHold;
+			HoldMainID = bValidHold ? static_cast<int32>(MainID) : -1;
+			HoldSubID = bValidHold ? static_cast<int32>(SubID) : -1;
+			OnHoldItemChanged.Broadcast(bHasHoldItem, HoldMainID, HoldSubID);
+
+			if (bValidHold && ActionBindState == ERanActionBindState::AwaitingPutOnHold)
+			{
+				if (PendingActionBindSlot >= 0 && PendingActionBindSlot < 6)
+				{
+					ActionBindState = ERanActionBindState::AwaitingActionFBAndRelease;
+					bGotActionFB = false;
+					bGotHoldRelease = false;
+					bGotInvenReturn = false;
+					ActionBindArmTimeSec = FPlatformTime::Seconds();
+
+					uint8 Body[4] = {};
+					const uint16 WSlot = static_cast<uint16>(PendingActionBindSlot);
+					const uint16 WAct = 1; // EMACT_SLOT_DRUG
+					FMemory::Memcpy(Body + 0, &WSlot, 2);
+					FMemory::Memcpy(Body + 2, &WAct, 2);
+					if (!SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_ACTIONQ_SET, Body, sizeof(Body)))
+					{
+						ActionBindState = ERanActionBindState::Idle;
+						PendingActionBindSlot = -1;
+						PendingSwap.Reset();
+					}
+				}
+				else
+				{
+					ActionBindState = ERanActionBindState::Idle;
+					PendingActionBindSlot = -1;
+					PendingSwap.Reset();
+				}
+			}
+		}
+		else if (SlotIdx >= 0 && SlotIdx < 20)
+		{
+			if (MainID != 0xFFFF && SubID != 0xFFFF)
+			{
+				OnPutOnItemReceived.Broadcast(SlotIdx, static_cast<int32>(MainID), static_cast<int32>(SubID));
+			}
+			else
+			{
+				OnPutOnItemReleased.Broadcast(SlotIdx);
+			}
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_REQ_HOLD_FB && PacketSize >= 16)
+	{
+		// SNETPC_REQ_HOLD_FB: [8..11]=emHoldMsg, [12..15]=emHoldFB
+		int32 HoldMsg = 0, HoldFB = 0;
+		FMemory::Memcpy(&HoldMsg, PacketData + 8, 4);
+		FMemory::Memcpy(&HoldFB, PacketData + 12, 4);
+		if (HoldMsg == RAN_MSG_GCTRL_REQ_INVEN_TO_HOLD && HoldFB != 1)
+		{
+			if (ActionBindState == ERanActionBindState::AwaitingPutOnHold)
+			{
+				UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] REQ_HOLD_FB cancelled ActionBind: Msg=%d FB=%d"), HoldMsg, HoldFB);
+				ActionBindState = ERanActionBindState::Idle;
+				PendingActionBindSlot = -1;
+				bGotActionFB = false;
+				bGotHoldRelease = false;
+				bGotInvenReturn = false;
+				PendingSwap.Reset();
+				const FString Msg = TEXT("[QuickBar] ไม่สามารถหยิบไอเท็มขึ้นมือได้");
+				SetStatus(Msg);
+				OnQuickbarNotice.Broadcast(Msg);
+			}
+		}
+	}
+	else if (MsgType == RAN_MSG_GCTRL_REQ_SKILLQ_FB && PacketSize >= 14)
+	{
+		// SNETPC_REQ_SKILLQUICK_FB: [8..9]=wSLOT, [10..11]=MainID, [12..13]=SubID
+		uint16 WSlot = 0, MainID = 0xFFFF, SubID = 0xFFFF;
+		FMemory::Memcpy(&WSlot, PacketData + 8, 2);
+		FMemory::Memcpy(&MainID, PacketData + 10, 2);
+		FMemory::Memcpy(&SubID, PacketData + 12, 2);
+
+		const int32 Slot = static_cast<int32>(WSlot);
+		const bool bValidSkill = (MainID != 0xFFFF && SubID != 0xFFFF);
+		const int32 MID = bValidSkill ? static_cast<int32>(MainID) : -1;
+		const int32 SID = bValidSkill ? static_cast<int32>(SubID) : -1;
+		if (CachedSkillQuick.IsValidIndex(Slot))
+		{
+			CachedSkillQuick[Slot].MainID = MID;
+			CachedSkillQuick[Slot].SubID = SID;
+		}
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] REQ_SKILLQ_FB: Slot=%d Skill=(%d,%d)"), Slot, MID, SID);
+		OnSkillQuickUpdated.Broadcast(Slot, MID, SID);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_REQ_ACTIONQ_FB && PacketSize >= 18)
+	{
+		// SNETPC_REQ_ACTIONQUICK_FB: [8..9]=wSLOT, [10..11]=wACT, [12..13]=pad, [14..15]=MainID, [16..17]=SubID
+		uint16 WSlot = 0, WAct = 0, MainID = 0xFFFF, SubID = 0xFFFF;
+		FMemory::Memcpy(&WSlot, PacketData + 8, 2);
+		FMemory::Memcpy(&WAct, PacketData + 10, 2);
+		FMemory::Memcpy(&MainID, PacketData + 14, 2);
+		FMemory::Memcpy(&SubID, PacketData + 16, 2);
+
+		const int32 Slot = static_cast<int32>(WSlot);
+		const bool bValidAction = (WAct != 0 && MainID != 0xFFFF && SubID != 0xFFFF);
+		const int32 Act = bValidAction ? static_cast<int32>(WAct) : 0;
+		const int32 MID = bValidAction ? static_cast<int32>(MainID) : -1;
+		const int32 SID = bValidAction ? static_cast<int32>(SubID) : -1;
+		if (CachedActionQuick.IsValidIndex(Slot))
+		{
+			CachedActionQuick[Slot].Act = Act;
+			CachedActionQuick[Slot].MainID = MID;
+			CachedActionQuick[Slot].SubID = SID;
+		}
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] REQ_ACTIONQ_FB: Slot=%d Act=%d Item=(%d,%d)"), Slot, Act, MID, SID);
+		OnActionQuickUpdated.Broadcast(Slot, Act, MID, SID);
+
+		if (ActionBindState == ERanActionBindState::AwaitingActionFBAndRelease)
+		{
+			bGotActionFB = true;
+			TryCompleteActionBind();
+		}
 	}
 	else if (MsgType == RAN_MSG_GCTRL_REQ_SKILL_FB && PacketSize >= 12)
 	{

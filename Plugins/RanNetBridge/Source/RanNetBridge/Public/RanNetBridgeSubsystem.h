@@ -580,6 +580,47 @@ struct RANNETBRIDGE_API FRanMapLightFixtureEntry
 };
 
 USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanQuickbarSkillSlot
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = -1;
+
+	bool IsValid() const { return MainID >= 0 && SubID >= 0; }
+	void Reset() { MainID = -1; SubID = -1; }
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanQuickbarActionSlot
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Act = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = -1;
+
+	bool IsValid() const { return Act != 0 && MainID >= 0 && SubID >= 0; }
+	void Reset() { Act = 0; MainID = -1; SubID = -1; }
+};
+
+UENUM(BlueprintType)
+enum class ERanActionBindState : uint8
+{
+	Idle = 0,
+	AwaitingPutOnHold = 1,
+	AwaitingActionFBAndRelease = 2
+};
+
+USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanGateRegistryEntry
 {
 	GENERATED_BODY()
@@ -661,6 +702,14 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanRemotePutOnReleased, int32, G
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanRemotePutOnChanged, int32, GaeaID, bool, bUseArmSub);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanRemotePlayerAttacked, int32, AttackerGaeaID, int32, TargetCrowType, int32, TargetID, int32, AniSel);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanRemoteVehicleChanged, int32, GaeaID, bool, bActive);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanQuickbarSynced, int32, ActiveSkillSlot, const TArray<FRanQuickbarSkillSlot>&, SkillQuickSlots, const TArray<FRanQuickbarActionSlot>&, ActionQuickSlots);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanQuickbarReset);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanSkillQuickUpdated, int32, Slot, int32, MainID, int32, SubID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanActionQuickUpdated, int32, Slot, int32, Act, int32, MainID, int32, SubID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanInvenItemRemoved, int32, PosX, int32, PosY);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanHoldItemChanged, bool, bHolding, int32, MainID, int32, SubID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPutOnItemReleased, int32, SlotIndex);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanQuickbarNotice, const FString&, Message);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -741,6 +790,77 @@ public:
 	/** Send inventory potion/consumable use packet (NET_MSG_GCTRL_REQ_INVENDRUG) to FieldServer. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendUsePotion(int32 PosX, int32 PosY);
+
+	/** Step 6: Skill & Action Quickbar server sync APIs (3431..3438, 3304, 3309, 3406, 4480). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendSkillQuickActive(int32 Slot);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendSkillQuickSet(int32 Slot, int32 MainID, int32 SubID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendSkillQuickReset(int32 Slot);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendActionQuickBindFromInven(int32 Slot, int32 InvenPosX, int32 InvenPosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendActionQuickSwap(int32 SrcSlot, int32 DstSlot, int32 SrcInvenPosX = -1, int32 SrcInvenPosY = -1, int32 DstInvenPosX = -1, int32 DstInvenPosY = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendActionQuickReset(int32 Slot);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendHoldToInven(int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendUseRecall(int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendUseTeleport(int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	void CheckActionBindTimeout();
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsQuickbarSyncedFromServer() const { return bQuickbarSyncedFromServer; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetCachedSkillQuickActive() const { return CachedSkillQuickActive; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanQuickbarSkillSlot> GetCachedSkillQuick() const { return CachedSkillQuick; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanQuickbarActionSlot> GetCachedActionQuick() const { return CachedActionQuick; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLastCharJoinPacketSize() const { return LastCharJoinPacketSize; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLastCharJoinNumInven() const { return LastCharJoinNumInven; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLastCharJoinNumSkill() const { return LastCharJoinNumSkill; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool HasHoldItem() const { return bHasHoldItem; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetHoldMainID() const { return HoldMainID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetHoldSubID() const { return HoldSubID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	ERanActionBindState GetActionBindState() const { return ActionBindState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsActionBindBusy() const { return ActionBindState != ERanActionBindState::Idle || PendingSwap.bActive; }
+
+	bool FindCachedInventoryItemByID(int32 MainID, int32 SubID, FRanInvenItemInfo& OutItem) const;
+	bool FindCachedInventoryItemAtPos(int32 PosX, int32 PosY, FRanInvenItemInfo& OutItem) const;
+	int32 GetCachedInventoryCountByID(int32 MainID, int32 SubID) const;
 
 	/** Send gate warp request (NET_MSG_GCTRL_REQ_GATEOUT_REQ) to FieldServer. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -1142,7 +1262,59 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanRemoteVehicleChanged OnRemoteVehicleChanged;
 
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanQuickbarSynced OnQuickbarSynced;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanQuickbarReset OnQuickbarReset;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanSkillQuickUpdated OnSkillQuickUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanActionQuickUpdated OnActionQuickUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanInvenItemRemoved OnInvenItemRemoved;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanHoldItemChanged OnHoldItemChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanPutOnItemReleased OnPutOnItemReleased;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanQuickbarNotice OnQuickbarNotice;
+
 private:
+	struct FPendingActionSwap
+	{
+		bool bActive = false;
+		bool bIsSwap = false;
+		int32 SrcSlot = -1;
+		int32 DstSlot = -1;
+		int32 SrcMainID = -1;
+		int32 SrcSubID = -1;
+		int32 DstMainID = -1;
+		int32 DstSubID = -1;
+
+		void Reset()
+		{
+			bActive = false;
+			bIsSwap = false;
+			SrcSlot = -1;
+			DstSlot = -1;
+			SrcMainID = -1;
+			SrcSubID = -1;
+			DstMainID = -1;
+			DstSubID = -1;
+		}
+	};
+
+	void ResetQuickbarState(bool bBroadcast = true);
+	void TryCompleteActionBind();
+	void UpsertCachedInventoryItem(const FRanInvenItemInfo& Item);
+	void RemoveCachedInventoryItem(int32 PosX, int32 PosY);
 	FSocket* CreateAndConnectTcp(const FString& Ip, int32 Port, const TCHAR* SocketName);
 	bool ConnectRawTcp(const FString& Ip, int32 Port);
 	void DisconnectField();
@@ -1191,6 +1363,27 @@ private:
 	int32 NearbyPlayerCount = 0;
 	bool bLoggedFirstDropPc = false;
 	TMap<int32, FRanRemotePlayerInfo> RemotePlayers;
+
+	// Step 6: Server-synced Quickbars, SLOT_HOLD = 20 state machine & live inventory mirror
+	TArray<FRanQuickbarSkillSlot> CachedSkillQuick;
+	int32 CachedSkillQuickActive = 0;
+	TArray<FRanQuickbarActionSlot> CachedActionQuick;
+	bool bQuickbarSyncedFromServer = false;
+	int32 LastCharJoinPacketSize = 0;
+	int32 LastCharJoinNumInven = 0;
+	int32 LastCharJoinNumSkill = 0;
+
+	bool bHasHoldItem = false;
+	int32 HoldMainID = -1;
+	int32 HoldSubID = -1;
+	ERanActionBindState ActionBindState = ERanActionBindState::Idle;
+	int32 PendingActionBindSlot = -1;
+	bool bGotActionFB = false;
+	bool bGotHoldRelease = false;
+	bool bGotInvenReturn = false;
+	double ActionBindArmTimeSec = 0.0;
+	FPendingActionSwap PendingSwap;
+	TMap<uint32, FRanInvenItemInfo> CachedInventory;
 
 	struct FRanIconAtlasRef
 	{
@@ -1279,14 +1472,23 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_UPDATE_EXP = RAN_NET_MSG_GCTRL + 155;    // 3156
 	static constexpr int32 RAN_MSG_GCTRL_UPDATE_MONEY = RAN_NET_MSG_GCTRL + 156;  // 3157
 	static constexpr int32 RAN_MSG_GCTRL_UPDATE_STATE_BRD = RAN_NET_MSG_GCTRL + 161; // 3162
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_INSERT = RAN_NET_MSG_GCTRL + 200;     // 3201
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_DELETE = RAN_NET_MSG_GCTRL + 201;     // 3202
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_DEL_INSERT = RAN_NET_MSG_GCTRL + 202; // 3203
+	static constexpr int32 RAN_MSG_GCTRL_PUTON_RELEASE = RAN_NET_MSG_GCTRL + 203;    // 3204
 	static constexpr int32 RAN_MSG_GCTRL_PUTON_RELEASE_BRD = RAN_NET_MSG_GCTRL + 204; // 3205
+	static constexpr int32 RAN_MSG_GCTRL_PUTON_UPDATE = RAN_NET_MSG_GCTRL + 205;     // 3206
 	static constexpr int32 RAN_MSG_GCTRL_PUTON_UPDATE_BRD = RAN_NET_MSG_GCTRL + 206;  // 3207
 	static constexpr int32 RAN_MSG_GCTRL_INVEN_DRUG_UPDATE = RAN_NET_MSG_GCTRL + 207; // 3208
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_ITEM_UPDATE = RAN_NET_MSG_GCTRL + 209; // 3210
 	static constexpr int32 RAN_MSG_GCTRL_PICKUP_MONEY = RAN_NET_MSG_GCTRL + 221;  // 3222
 	static constexpr int32 RAN_MSG_GCTRL_PICKUP_ITEM = RAN_NET_MSG_GCTRL + 222;   // 3223
 	static constexpr int32 RAN_MSG_GCTRL_REQ_FIELD_TO_INVEN = RAN_NET_MSG_GCTRL + 301; // 3302
+	static constexpr int32 RAN_MSG_GCTRL_REQ_INVEN_TO_HOLD = RAN_NET_MSG_GCTRL + 303;  // 3304
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SLOT_TO_HOLD = RAN_NET_MSG_GCTRL + 305;   // 3306
+	static constexpr int32 RAN_MSG_GCTRL_REQ_HOLD_TO_INVEN = RAN_NET_MSG_GCTRL + 308;  // 3309
 	static constexpr int32 RAN_MSG_GCTRL_REQ_HOLD_TO_SLOT = RAN_NET_MSG_GCTRL + 309;   // 3310
+	static constexpr int32 RAN_MSG_GCTRL_REQ_HOLD_FB = RAN_NET_MSG_GCTRL + 310;        // 3311
 	static constexpr int32 RAN_MSG_GCTRL_REQ_INVEN_TO_SLOT = RAN_NET_MSG_GCTRL + 311;  // 3312
 	static constexpr int32 RAN_MSG_GCTRL_PUTON_CHANGE_BRD = RAN_NET_MSG_GCTRL + 315;   // 3316
 	static constexpr int32 RAN_MSG_GCTRL_REQ_BUY_FROM_NPC = RAN_NET_MSG_GCTRL + 350;   // 3351
@@ -1296,10 +1498,19 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_REQ_INVENDRUG = RAN_NET_MSG_GCTRL + 400;      // 3401
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILLUP = RAN_NET_MSG_GCTRL + 403;        // 3404
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILLUP_FB = RAN_NET_MSG_GCTRL + 404;     // 3405
+	static constexpr int32 RAN_MSG_GCTRL_REQ_RECALL = RAN_NET_MSG_GCTRL + 405;         // 3406
 	static constexpr int32 RAN_MSG_GCTRL_REQ_RECALL_FB = RAN_NET_MSG_GCTRL + 406;      // 3407
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILL = RAN_NET_MSG_GCTRL + 411;          // 3412
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILL_FB = RAN_NET_MSG_GCTRL + 412;       // 3413
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILL_BRD = RAN_NET_MSG_GCTRL + 413;      // 3414
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILLQ_ACTIVE = RAN_NET_MSG_GCTRL + 430;  // 3431
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILLQ_SET = RAN_NET_MSG_GCTRL + 431;     // 3432
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILLQ_RESET = RAN_NET_MSG_GCTRL + 432;   // 3433
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILLQ_FB = RAN_NET_MSG_GCTRL + 433;      // 3434
+	static constexpr int32 RAN_MSG_GCTRL_REQ_ACTIONQ_SET = RAN_NET_MSG_GCTRL + 435;    // 3436
+	static constexpr int32 RAN_MSG_GCTRL_REQ_ACTIONQ_RESET = RAN_NET_MSG_GCTRL + 436;  // 3437
+	static constexpr int32 RAN_MSG_GCTRL_REQ_ACTIONQ_FB = RAN_NET_MSG_GCTRL + 437;     // 3438
+	static constexpr int32 RAN_MSG_GCTRL_REQ_TELEPORT = RAN_NET_MSG_GCTRL + 1479;      // 4480
 	static constexpr int32 RAN_MSG_GCTRL_PARTY_LURE = RAN_NET_MSG_GCTRL + 460;         // 3461
 	static constexpr int32 RAN_MSG_GCTRL_PARTY_LURE_FB = RAN_NET_MSG_GCTRL + 461;      // 3462
 	static constexpr int32 RAN_MSG_GCTRL_PARTY_LURE_TAR = RAN_NET_MSG_GCTRL + 462;     // 3463

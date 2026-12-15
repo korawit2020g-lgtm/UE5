@@ -25,6 +25,8 @@ class FRanRemotePlayerManager;
 class FRanNpcAnimHelper;
 class FRanMapVisualsHelper;
 class FRanVfxAudioManager;
+class FRanQuickbarSync;
+class SRanQuickSlotCell;
 class UNiagaraSystem;
 class USoundWave;
 
@@ -45,6 +47,7 @@ class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 	friend class FRanNpcAnimHelper;
 	friend class FRanMapVisualsHelper;
 	friend class FRanVfxAudioManager;
+	friend class FRanQuickbarSync;
 
 public:
 	ARanPlayerController();
@@ -118,6 +121,7 @@ private:
 		TSharedPtr<STextBlock> LabelText;
 		TSharedPtr<SImage> IconImage;
 		TSharedPtr<FSlateBrush> IconBrush;
+		TSharedPtr<SRanQuickSlotCell> QuickCell;
 	};
 
 	struct FPotionSlot
@@ -131,6 +135,7 @@ private:
 		TSharedPtr<STextBlock> LabelText;
 		TSharedPtr<SImage> IconImage;
 		TSharedPtr<FSlateBrush> IconBrush;
+		TSharedPtr<SRanQuickSlotCell> QuickCell;
 	};
 
 	struct FWarpGatePortal
@@ -493,6 +498,27 @@ private:
 	UFUNCTION()
 	void HandleRemoteVehicleChanged(int32 GaeaID, bool bActive);
 
+	UFUNCTION()
+	void HandleQuickbarSynced(int32 ActiveSkillSlot, const TArray<FRanQuickbarSkillSlot>& InSkillQuickSlots, const TArray<FRanQuickbarActionSlot>& InActionQuickSlots);
+
+	UFUNCTION()
+	void HandleQuickbarReset();
+
+	UFUNCTION()
+	void HandleSkillQuickUpdated(int32 Slot, int32 MainID, int32 SubID);
+
+	UFUNCTION()
+	void HandleActionQuickUpdated(int32 Slot, int32 Act, int32 MainID, int32 SubID);
+
+	UFUNCTION()
+	void HandleInvenItemRemoved(int32 PosX, int32 PosY);
+
+	UFUNCTION()
+	void HandleHoldItemChanged(bool bHolding, int32 MainID, int32 SubID);
+
+	UFUNCTION()
+	void HandleQuickbarNotice(const FString& Message);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -841,6 +867,11 @@ private:
 	TArray<FSkillVfxRing> ActiveSkillVfx;
 	TArray<FHotbarSkillSlot> SkillHotbar;
 	TArray<FPotionSlot> PotionHotbar;
+	TArray<FRanQuickbarSkillSlot> SkillQuickSlots;
+	TArray<FRanQuickbarActionSlot> ActionQuickSlots;
+	bool bQuickbarSyncedFromServer = false;
+	int32 ActiveSkillQuickSlot = 0;
+	TSharedPtr<SWidget> QuickBarSwapButtonBox;
 	TArray<FWarpGatePortal> SpawnedWarpGates;
 	TSharedPtr<FRanRemotePlayerManager> RemotePlayerManager;
 	TSharedPtr<FRanNpcAnimHelper> NpcAnimHelper;
