@@ -1,4 +1,5 @@
 #include "RanGameMode.h"
+#include "RanCharacterAppearance.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanPlayerCharacter.h"
 #include "RanRemotePlayerManager.h"
@@ -529,6 +530,37 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 			{
 				OnTryArmorPresetClicked(3); // Equip modular 4-piece Dandy Jacket+Pants+Gloves+Boots
 			}
+			int32 TestVal = 0;
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestFace="), TestVal))
+			{
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetFaceStyle(TestVal);
+				}
+			}
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestHair="), TestVal))
+			{
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetHairStyle(TestVal);
+				}
+			}
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestWeapon="), TestVal))
+			{
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetWeaponType(TestVal);
+					RC->SetWeaponVisible(true);
+				}
+			}
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestGrade="), TestVal))
+			{
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetWeaponVisible(true);
+					RC->SetWeaponUpgradeAura(TestVal);
+				}
+			}
 			if (FParse::Param(FCommandLine::Get(), TEXT("RanTestCloseUp")))
 			{
 				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
@@ -718,7 +750,7 @@ FReply ARanPlayerController::OnUpgradeAttemptClicked()
 			UpgradeStatusText->SetText(FText::FromString(FString::Printf(
 				TEXT("ตีบวกสำเร็จ! อาวุธปัจจุบัน: +%d\nออร่าตีบวก: %s\nกดตีบวกต่อได้ถึง +15"),
 				NextGrade,
-				NextGrade >= 11 ? TEXT("Crimson-Violet (+11)") : (NextGrade >= 9 ? TEXT("Gold (+9)") : (NextGrade >= 7 ? TEXT("Cyan (+7)") : TEXT("ปกติ"))))));
+				NextGrade >= 15 ? TEXT("Solar (+15)") : (NextGrade >= 11 ? TEXT("Crimson-Violet (+11)") : (NextGrade >= 9 ? TEXT("Gold (+9)") : (NextGrade >= 7 ? TEXT("Cyan (+7)") : TEXT("ปกติ")))))));
 		}
 		AppendChatLine(FString::Printf(TEXT("[Grind] ตีบวกอาวุธสำเร็จ! เลื่อนระดับเป็น +%d"), NextGrade), 6);
 	}
@@ -905,29 +937,36 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
+		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 		int32 ClassIdx = 1;
-		if (Info)
-		{
-			if (Info->ClassFlags & (0x0001 | 0x0040)) ClassIdx = 0;
-			else if (Info->ClassFlags & (0x0002 | 0x0080 | 0x0010 | 0x0020 | 0x1000 | 0x2000)) ClassIdx = 1;
-			else if (Info->ClassFlags & (0x0004 | 0x0100)) ClassIdx = 2;
-			else if (Info->ClassFlags & (0x0008 | 0x0200 | 0x4000 | 0x8000)) ClassIdx = 3;
-			else if (Info->ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4;
-		}
-		const bool bIsFemale = Info && ((Info->ClassFlags & (0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)) != 0);
-		RanChar->SetGenderFemale(bIsFemale);
-		RanChar->SetWeaponType(ClassIdx);
+		FString WeaponCps, WeaponGear;
 		bool bHasLobbyWeapon = false;
-		if (Info && Info->PutOnMainIDs.Num() >= 13)
+		if (Info && Info->PutOnMainIDs.Num() >= 13 && Info->PutOnSubIDs.Num() >= 13)
 		{
 			for (int32 WSlot : { 5, 7, 11, 6, 8, 12 })
 			{
-				if (Info->PutOnMainIDs[WSlot] >= 0) { bHasLobbyWeapon = true; break; }
+				if (Info->PutOnMainIDs[WSlot] >= 0)
+				{
+					bHasLobbyWeapon = true;
+					if (Net && WeaponCps.IsEmpty())
+					{
+						WeaponCps = Net->GetItemCpsFileName(Info->PutOnMainIDs[WSlot], Info->PutOnSubIDs[WSlot]);
+						WeaponGear = Net->GetItemCpsAsset(Info->PutOnMainIDs[WSlot], Info->PutOnSubIDs[WSlot]);
+					}
+				}
 			}
 		}
+		if (Info)
+		{
+			ClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(Info->ClassFlags, WeaponCps, WeaponGear);
+		}
+		const bool bIsFemale = Info && ((Info->ClassFlags & (0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)) != 0);
+		RanChar->SetGenderFemale(bIsFemale);
+		RanChar->SetFaceStyle(Info ? Info->FaceIdx : 0);
+		RanChar->SetHairStyle(Info ? Info->HairIdx : 0, Info ? Info->HairColor : 0);
+		RanChar->SetWeaponType(ClassIdx);
 		RanChar->SetWeaponVisible(bHasLobbyWeapon);
 
-		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 		bool bAppliedAnyArmor = false;
 		if (Info && Info->PutOnMainIDs.Num() >= 13 && Info->PutOnSubIDs.Num() >= 13)
 		{
@@ -951,7 +990,7 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 					const FString WAsset = Net->GetItemCpsAsset(Info->PutOnMainIDs[WSlot], Info->PutOnSubIDs[WSlot]);
 					if (!WAsset.IsEmpty())
 					{
-						RanChar->SetCustomWeaponMesh(WAsset);
+						RanChar->SetCustomWeaponMesh(WAsset, ClassIdx);
 						break;
 					}
 				}

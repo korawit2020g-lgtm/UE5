@@ -1,4 +1,5 @@
 #include "RanGameMode.h"
+#include "RanCharacterAppearance.h"
 #include "RanPlayerCharacter.h"
 #include "RanMinimapWidget.h"
 #include "RanProceduralTextures.h"
@@ -664,6 +665,18 @@ void ARanPlayerController::EnsureCampusLampsSpawned()
 				// Only place on flat walkable ground/walkways/fields (skip tall roofs, steep slopes, cliffs)
 				if (Hit.ImpactNormal.Z > 0.85f && Hit.ImpactPoint.Z >= WalkableMinZ && Hit.ImpactPoint.Z <= WalkableMaxZ)
 				{
+					// Avoid spawning a lamp pole right on top of the player spawn/close-up inspection area
+					if (FVector::Dist2D(Hit.ImpactPoint, CenterPos) < 220.0)
+					{
+						continue;
+					}
+					if (APawn* P = GetPawn())
+					{
+						if (FVector::Dist2D(Hit.ImpactPoint, P->GetActorLocation()) < 220.0)
+						{
+							continue;
+						}
+					}
 					SpawnLampAt(Hit.ImpactPoint, 15.0f, 2500.0f);
 					SpawnedCount++;
 				}
@@ -1463,9 +1476,37 @@ void ARanPlayerController::BuildSlateUI()
 					+ SHorizontalBox::Slot().FillWidth(0.20f).Padding(0, 0, 2, 0)[ MakeRanButton(TEXT("พระ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSelectNewCharClass, 3), 22.0f) ]
 					+ SHorizontalBox::Slot().FillWidth(0.20f)[ MakeRanButton(TEXT("ปืน"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSelectNewCharClass, 4), 22.0f) ]
 				]
-				+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 8)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 4)
 				[
 					MakeRanButton(TEXT("สลับเพศ (ชาย / หญิง)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleNewCharGender), 22.0f)
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 4)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(0.22f).Padding(0, 0, 3, 0)[ MakeRanButton(TEXT("< หน้า"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStepNewCharFace, -1), 22.0f) ]
+					+ SHorizontalBox::Slot().FillWidth(0.56f).VAlign(VAlign_Center)
+					[
+						SAssignNew(NewCharFaceLabel, STextBlock)
+						.Font(TinyFont)
+						.Text(FText::FromString(TEXT("ใบหน้า: 01 / 15")))
+						.ColorAndOpacity(FSlateColor(RanSRGB(235, 240, 248, 255)))
+						.Justification(ETextJustify::Center)
+					]
+					+ SHorizontalBox::Slot().FillWidth(0.22f).Padding(3, 0, 0, 0)[ MakeRanButton(TEXT("หน้า >"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStepNewCharFace, 1), 22.0f) ]
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 8)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(0.22f).Padding(0, 0, 3, 0)[ MakeRanButton(TEXT("< ผม"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStepNewCharHair, -1), 22.0f) ]
+					+ SHorizontalBox::Slot().FillWidth(0.56f).VAlign(VAlign_Center)
+					[
+						SAssignNew(NewCharHairLabel, STextBlock)
+						.Font(TinyFont)
+						.Text(FText::FromString(TEXT("ทรงผม: 01 / 22")))
+						.ColorAndOpacity(FSlateColor(RanSRGB(235, 240, 248, 255)))
+						.Justification(ETextJustify::Center)
+					]
+					+ SHorizontalBox::Slot().FillWidth(0.22f).Padding(3, 0, 0, 0)[ MakeRanButton(TEXT("ผม >"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStepNewCharHair, 1), 22.0f) ]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)
 				[
@@ -2805,14 +2846,16 @@ void ARanPlayerController::BuildSlateUI()
 					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
 					[
 						SNew(SHorizontalBox)
-						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(0, 0, 2, 0)
+						+ SHorizontalBox::Slot().FillWidth(0.14f).Padding(0, 0, 2, 0)
 						[ MakeRanButton(TEXT("+0"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsWeaponAuraClicked, 0), 22.0f) ]
-						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0)
+						+ SHorizontalBox::Slot().FillWidth(0.20f).Padding(2, 0)
 						[ MakeRanButton(TEXT("+7 ฟ้า"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsWeaponAuraClicked, 7), 22.0f) ]
-						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0)
+						+ SHorizontalBox::Slot().FillWidth(0.21f).Padding(2, 0)
 						[ MakeRanButton(TEXT("+9 ทอง"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsWeaponAuraClicked, 9), 22.0f) ]
-						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0, 0, 0)
+						+ SHorizontalBox::Slot().FillWidth(0.22f).Padding(2, 0)
 						[ MakeRanButton(TEXT("+11 ม่วง"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsWeaponAuraClicked, 11), 22.0f) ]
+						+ SHorizontalBox::Slot().FillWidth(0.23f).Padding(2, 0, 0, 0)
+						[ MakeRanButton(TEXT("+15 สุริยะ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsWeaponAuraClicked, 15), 22.0f) ]
 					]
 					// Phase L: Graphics & Display Settings (UGameUserSettings)
 					+ SVerticalBox::Slot().AutoHeight().Padding(8, 6, 8, 2)
@@ -4115,7 +4158,13 @@ void ARanPlayerController::RefreshCharCreateUI()
 {
 	static const TCHAR* SchoolNames[3] = { TEXT("Sacred Gate"), TEXT("Mystic Peak"), TEXT("Phoenix") };
 	static const TCHAR* ClassNames[5] = { TEXT("หมัด"), TEXT("ดาบ"), TEXT("ธนู"), TEXT("พระ"), TEXT("ปืน") };
-	const TCHAR* GenderName = (NewCharSexIdx == 0) ? TEXT("ชาย") : TEXT("หญิง");
+	const bool bIsFemale = (NewCharSexIdx == 1);
+	const TCHAR* GenderName = bIsFemale ? TEXT("หญิง") : TEXT("ชาย");
+	const int32 FaceCount = FRanCharacterAppearance::GetFaceCount(bIsFemale);
+	const int32 HairCount = FRanCharacterAppearance::GetHairCount(bIsFemale);
+	NewCharFaceIdx = FRanCharacterAppearance::NormalizeFaceIndex(bIsFemale, NewCharFaceIdx);
+	NewCharHairIdx = FRanCharacterAppearance::NormalizeHairIndex(bIsFemale, NewCharHairIdx);
+
 	if (NewCharSummaryText.IsValid())
 	{
 		NewCharSummaryText->SetText(FText::FromString(FString::Printf(
@@ -4124,10 +4173,24 @@ void ARanPlayerController::RefreshCharCreateUI()
 			ClassNames[FMath::Clamp(NewCharClassIdx, 0, 4)],
 			GenderName)));
 	}
+	if (NewCharFaceLabel.IsValid())
+	{
+		NewCharFaceLabel->SetText(FText::FromString(FString::Printf(
+			TEXT("ใบหน้า: %02d / %02d"), NewCharFaceIdx + 1, FaceCount)));
+	}
+	if (NewCharHairLabel.IsValid())
+	{
+		NewCharHairLabel->SetText(FText::FromString(FString::Printf(
+			TEXT("ทรงผม: #%02d (%d แบบ)"), NewCharHairIdx, HairCount)));
+	}
 	// Live 3D Character Preview on the Lobby stage!
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
+		RanChar->SetGenderFemale(bIsFemale);
+		RanChar->SetFaceStyle(NewCharFaceIdx);
+		RanChar->SetHairStyle(NewCharHairIdx, NewCharHairColor);
 		RanChar->SetWeaponType(NewCharClassIdx);
+		RanChar->SetWeaponVisible(true);
 	}
 }
 
@@ -4168,6 +4231,34 @@ FReply ARanPlayerController::OnToggleNewCharGender()
 {
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
 	NewCharSexIdx = (NewCharSexIdx == 0) ? 1 : 0;
+	const bool bIsFemale = (NewCharSexIdx == 1);
+	NewCharFaceIdx = FRanCharacterAppearance::NormalizeFaceIndex(bIsFemale, NewCharFaceIdx);
+	NewCharHairIdx = FRanCharacterAppearance::NormalizeHairIndex(bIsFemale, NewCharHairIdx);
+	RefreshCharCreateUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnStepNewCharFace(int32 Delta)
+{
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.50f);
+	const bool bIsFemale = (NewCharSexIdx == 1);
+	NewCharFaceIdx = FRanCharacterAppearance::NormalizeFaceIndex(bIsFemale, NewCharFaceIdx + Delta);
+	RefreshCharCreateUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnStepNewCharHair(int32 Delta)
+{
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.50f);
+	const bool bIsFemale = (NewCharSexIdx == 1);
+	const int32 MaxId = bIsFemale ? 23 : 22;
+	int32 Candidate = NewCharHairIdx + Delta;
+	if (Candidate < 0) Candidate = MaxId;
+	else if (Candidate > MaxId) Candidate = 0;
+	// Skip non-existent IDs (21 for Male, 22 for Female) cleanly in step direction
+	if (!bIsFemale && Candidate == 21) Candidate += (Delta >= 0) ? 1 : -1;
+	if (bIsFemale && Candidate == 22) Candidate += (Delta >= 0) ? 1 : -1;
+	NewCharHairIdx = FRanCharacterAppearance::NormalizeHairIndex(bIsFemale, Candidate);
 	RefreshCharCreateUI();
 	return FReply::Handled();
 }
@@ -4202,7 +4293,7 @@ FReply ARanPlayerController::OnConfirmCharCreateClicked()
 				else if (NewCharClassIdx == 2) JuverIndex = 8; // Archer M
 				else if (NewCharClassIdx == 3) JuverIndex = 9; // Shaman M
 			}
-			Net->SendCreateCharacter(JuverIndex, NewCharSchoolIdx, NewCharSexIdx, 0, 0, CharName);
+			Net->SendCreateCharacter(JuverIndex, NewCharSchoolIdx, NewCharSexIdx, NewCharHairIdx, NewCharFaceIdx, CharName, NewCharHairColor);
 		}
 	}
 	return FReply::Handled();
@@ -5776,15 +5867,10 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 	{
 		SkillPointFooterTextBlock->SetText(FText::FromString(FString::Printf(TEXT("แต้มสกิลคงเหลือ: %d"), Profile.SkillPoint)));
 	}
-	int32 ClassIdx = 1; // Default Swordsman
-	if (Profile.ClassFlags & (0x0001 | 0x0040)) ClassIdx = 0;                  // Brawler (M/W)
-	else if (Profile.ClassFlags & (0x0002 | 0x0080 | 0x0010 | 0x0020 | 0x1000 | 0x2000)) ClassIdx = 1; // Swordsman / Extreme / Assassin
-	else if (Profile.ClassFlags & (0x0004 | 0x0100)) ClassIdx = 2;             // Archer (W/M)
-	else if (Profile.ClassFlags & (0x0008 | 0x0200 | 0x4000 | 0x8000)) ClassIdx = 3; // Shaman / Tricker
-	else if (Profile.ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4;             // Gunner (M/W)
-	if (PlayerPortraitImg.IsValid() && ClassIconBrushes[ClassIdx].IsValid())
+	const int32 ClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(Profile.ClassFlags);
+	if (PlayerPortraitImg.IsValid() && ClassIconBrushes[FMath::Clamp(FRanCharacterAppearance::GetWeaponGripSpec(ClassIdx).AnimClassIdx, 0, 4)].IsValid())
 	{
-		PlayerPortraitImg->SetImage(ClassIconBrushes[ClassIdx].Get());
+		PlayerPortraitImg->SetImage(ClassIconBrushes[FMath::Clamp(FRanCharacterAppearance::GetWeaponGripSpec(ClassIdx).AnimClassIdx, 0, 4)].Get());
 	}
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
@@ -5793,6 +5879,8 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 		// SWORDSMAN_W(0x0080) | GUNNER_W(0x0800) | ASSASSIN_W(0x2000) | TRICKER_W(0x8000)
 		const bool bIsFemale = (Profile.ClassFlags & (0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)) != 0;
 		RanChar->SetGenderFemale(bIsFemale);
+		RanChar->SetFaceStyle(Profile.FaceIdx);
+		RanChar->SetHairStyle(Profile.HairIdx, Profile.HairColor);
 		RanChar->SetWeaponType(ClassIdx);
 		const bool bHasEquippedWeapon = LocalEquippedItems.Contains(5) || LocalEquippedItems.Contains(6) ||
 			LocalEquippedItems.Contains(7) || LocalEquippedItems.Contains(8) ||
@@ -5852,22 +5940,22 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 		}
 		else if (SlotIndex == 5 || SlotIndex == 6 || SlotIndex == 7 || SlotIndex == 8 || SlotIndex == 11 || SlotIndex == 12)
 		{
-			if (!GearAsset.IsEmpty())
+			const FString WeaponCps = Net ? Net->GetItemCpsFileName(MainID, SubID) : FString();
+			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, WeaponCps, GearAsset);
+			if (SlotIndex == 6 || SlotIndex == 12)
 			{
-				RanChar->SetCustomWeaponMesh(GearAsset);
+				RanChar->SetLeftWeaponVisible(true, GearAsset);
 			}
 			else
 			{
-				int32 ClassIdx = 1;
-				if (LocalCharProfile.ClassFlags & (0x0001 | 0x0040)) ClassIdx = 0;      // Brawler -> Glove
-				else if (LocalCharProfile.ClassFlags & (0x0002 | 0x0080)) ClassIdx = 1; // Swordsman -> Sword
-				else if (LocalCharProfile.ClassFlags & (0x0004 | 0x0100)) ClassIdx = 2; // Archer -> Bow
-				else if (LocalCharProfile.ClassFlags & (0x0008 | 0x0200)) ClassIdx = 3; // Shaman -> Staff
-				else if (LocalCharProfile.ClassFlags & (0x0400 | 0x0800)) ClassIdx = 4; // Gunner -> Gun
-				RanChar->SetWeaponType(ClassIdx);
+				RanChar->SetWeaponType(Archetype);
+				if (!GearAsset.IsEmpty())
+				{
+					RanChar->SetCustomWeaponMesh(GearAsset, Archetype);
+				}
+				RanChar->SetWeaponVisible(true);
+				RanChar->SetWeaponUpgradeAura(RanChar->GetWeaponUpgradeGrade());
 			}
-			RanChar->SetWeaponVisible(true);
-			RanChar->SetWeaponUpgradeAura(RanChar->GetWeaponUpgradeGrade());
 		}
 	}
 }
@@ -6718,7 +6806,8 @@ FReply ARanPlayerController::OnSettingsWeaponAuraClicked(int32 Grade)
 		RanChar->SetWeaponUpgradeAura(Grade);
 	}
 	const TCHAR* AuraDesc = TEXT("ไม่มีออร่า (+0)");
-	if (Grade >= 11) AuraDesc = TEXT("ออร่าอาวุธ +11 (Crimson-Violet Glow)");
+	if (Grade >= 15) AuraDesc = TEXT("ออร่าอาวุธ +15 (Solar Inferno Glow)");
+	else if (Grade >= 11) AuraDesc = TEXT("ออร่าอาวุธ +11 (Crimson-Violet Glow)");
 	else if (Grade >= 9) AuraDesc = TEXT("ออร่าอาวุธ +9 (Gold Glow)");
 	else if (Grade >= 7) AuraDesc = TEXT("ออร่าอาวุธ +7 (Cyan Glow)");
 	ShowSoftBanner(Grade >= 7 ? 0 : 2, FString::Printf(TEXT("Weapon Upgrade +%d"), Grade), AuraDesc, 2.6f);

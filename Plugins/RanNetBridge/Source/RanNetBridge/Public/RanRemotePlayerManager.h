@@ -49,6 +49,8 @@ private:
 		bool bPrivateMarketOpen = false;
 		FString MarketTitle;
 
+		TWeakObjectPtr<USkeletalMeshComponent> FaceComp;
+		TWeakObjectPtr<USkeletalMeshComponent> HairComp;
 		TWeakObjectPtr<USkeletalMeshComponent> ArmorUpperComp;
 		TWeakObjectPtr<USkeletalMeshComponent> ArmorLowerComp;
 		TWeakObjectPtr<USkeletalMeshComponent> ArmorHandComp;

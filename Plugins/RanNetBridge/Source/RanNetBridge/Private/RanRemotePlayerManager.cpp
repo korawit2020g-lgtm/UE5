@@ -1,4 +1,5 @@
 #include "RanRemotePlayerManager.h"
+#include "RanCharacterAppearance.h"
 #include "RanGameMode.h"
 #include "RanPlayerCharacter.h"
 #include "Animation/AnimSequence.h"
@@ -19,72 +20,6 @@
 
 namespace
 {
-	const TCHAR* GetWeaponAnimPrefix(int32 WeaponClassIdx)
-	{
-		static const TCHAR* Prefixes[5] = {
-			TEXT("Brawler"),
-			TEXT("Sword"),
-			TEXT("Bow"),
-			TEXT("Staff"),
-			TEXT("Gun")
-		};
-		return Prefixes[FMath::Clamp(WeaponClassIdx, 0, 4)];
-	}
-
-	const TCHAR* GetDefaultWeaponMeshPath(int32 WeaponClassIdx)
-	{
-		static const TCHAR* Paths[5] = {
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Glove.SM_RanWeapon_Glove"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Sword.SM_RanWeapon_Sword"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Staff.SM_RanWeapon_Staff"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Gun.SM_RanWeapon_Gun")
-		};
-		return Paths[FMath::Clamp(WeaponClassIdx, 0, 4)];
-	}
-
-	FRotator GetDefaultWeaponRotation(int32 WeaponClassIdx)
-	{
-		switch (WeaponClassIdx)
-		{
-		case 0: return FRotator(0.0f, 0.0f, 0.0f);
-		case 1: return FRotator(78.0f, 0.0f, -15.0f);
-		case 2: return FRotator(15.0f, 90.0f, 0.0f);
-		case 3: return FRotator(80.0f, 0.0f, -10.0f);
-		case 4: return FRotator(0.0f, 90.0f, 0.0f);
-		default: return FRotator(78.0f, 0.0f, -15.0f);
-		}
-	}
-
-	void SetRemoteBaseBodyRegionVisible(USkeletalMeshComponent* BaseMesh, int32 SlotIndex, bool bVisible)
-	{
-		if (!BaseMesh) return;
-		const TArray<FName> SlotNames = BaseMesh->GetMaterialSlotNames();
-		for (int32 i = 0; i < SlotNames.Num(); ++i)
-		{
-			const FString Low = SlotNames[i].ToString().ToLower();
-			if (Low.Contains(TEXT("face")) || Low.Contains(TEXT("hair"))) continue;
-
-			const bool bIsHand  = Low.Contains(TEXT("hand"));
-			const bool bIsFoot  = Low.Contains(TEXT("foot"));
-			const bool bIsLower = Low.Contains(TEXT("leg")) || (Low.Contains(TEXT("teacher_body")) && i == 0);
-			const bool bIsUpper = Low.Contains(TEXT("body")) || Low.Contains(TEXT("arm")) || Low.Contains(TEXT("kucktoo"));
-
-			bool bMatch = false;
-			if (SlotIndex == 1) bMatch = bIsUpper && !bIsLower && !bIsHand && !bIsFoot;
-			else if (SlotIndex == 2) bMatch = bIsLower || (bIsFoot && Low.Contains(TEXT("w1_bs_foot")));
-			else if (SlotIndex == 3) bMatch = bIsHand;
-			else if (SlotIndex == 4) bMatch = bIsFoot;
-			else if (SlotIndex == 14) bMatch = bIsUpper || bIsLower || bIsFoot;
-			else if (SlotIndex == -1) bMatch = bIsUpper || bIsLower || bIsHand || bIsFoot;
-
-			if (bMatch)
-			{
-				BaseMesh->ShowMaterialSection(i, 0, bVisible, 0);
-			}
-		}
-	}
-
 	bool IsIgnoredFloorActor(const AActor* HitActor, const AActor* ExtraIgnoreActor)
 	{
 		if (!HitActor) return false;
@@ -434,8 +369,17 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
 		: nullptr;
 
+	const int32 RSlot = State.Info.bUseArmSub ? 11 : 5;
+	const int32 LSlot = State.Info.bUseArmSub ? 12 : 6;
+	int32 RMain = -1, RSub = -1, RGrade = 0;
+	const bool bHasRWeapon = State.Info.GetVisualPutOnItem(RSlot, RMain, RSub, RGrade);
+	int32 LMain = -1, LSub = -1, LGrade = 0;
+	const bool bHasLWeapon = State.Info.GetVisualPutOnItem(LSlot, LMain, LSub, LGrade);
+	const FString RCpsFile = (bHasRWeapon && Net) ? Net->GetItemCpsFileName(RMain, RSub) : FString();
+	const FString RGear = (bHasRWeapon && Net) ? Net->GetItemCpsAsset(RMain, RSub) : FString();
+
 	State.bIsFemale = State.Info.IsFemale();
-	State.WeaponClassIdx = State.Info.GetWeaponClassIdx();
+	State.WeaponClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(State.Info.ClassFlags, RCpsFile, RGear);
 	State.ScaleRange = FMath::Clamp(State.Info.ScaleRange <= 0.01f ? 1.0f : State.Info.ScaleRange, 0.75f, 1.35f);
 	State.bVehicleMounted = State.Info.bVehicle;
 	State.VehicleType = State.Info.VehicleType;
@@ -479,9 +423,9 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	}
 
 	// Reset base body visibility before re-applying modular armor slots
-	SetRemoteBaseBodyRegionVisible(SkelMesh, -1, true);
+	FRanCharacterAppearance::SetBaseBodyRegionVisible(SkelMesh, -1, true);
 
-	// 2. Modular 3D Armor Slots (1=Upper, 2=Lower, 3=Hand, 4=Foot, 14=Costume if present)
+	// 2. Modular 3D Face, Hair & Armor Slots (Face, Hair, 1=Upper, 2=Lower, 3=Hand, 4=Foot, 14=Costume if present)
 	auto EnsureArmorComp = [&](TWeakObjectPtr<USkeletalMeshComponent>& Ptr, const TCHAR* CompName) -> USkeletalMeshComponent*
 	{
 		if (USkeletalMeshComponent* Existing = Ptr.Get()) return Existing;
@@ -497,6 +441,41 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		Ptr = Comp;
 		return Comp;
 	};
+
+	bool bAppliedFaceMesh = false;
+	if (USkeletalMeshComponent* FaceComp = EnsureArmorComp(State.FaceComp, TEXT("RemotePcFace")))
+	{
+		const FString FacePath = FRanCharacterAppearance::ResolveFaceMeshPath(State.bIsFemale, State.Info.FaceIdx);
+		if (USkeletalMesh* FaceSkel = LoadObject<USkeletalMesh>(nullptr, *FacePath))
+		{
+			FaceComp->SetSkeletalMesh(FaceSkel);
+			FaceComp->SetLeaderPoseComponent(SkelMesh);
+			FaceComp->SetVisibility(true, true);
+			bAppliedFaceMesh = true;
+		}
+		else
+		{
+			FaceComp->SetVisibility(false, true);
+		}
+	}
+
+	bool bAppliedHairMesh = false;
+	if (USkeletalMeshComponent* HairComp = EnsureArmorComp(State.HairComp, TEXT("RemotePcHair")))
+	{
+		const FString HairPath = FRanCharacterAppearance::ResolveHairMeshPath(State.bIsFemale, State.Info.HairIdx);
+		if (USkeletalMesh* HairSkel = LoadObject<USkeletalMesh>(nullptr, *HairPath))
+		{
+			HairComp->SetSkeletalMesh(HairSkel);
+			HairComp->SetLeaderPoseComponent(SkelMesh);
+			HairComp->SetVisibility(true, true);
+			bAppliedHairMesh = true;
+		}
+		else
+		{
+			HairComp->SetVisibility(false, true);
+		}
+	}
+	FRanCharacterAppearance::SetBaseFaceHairSectionsVisible(SkelMesh, !bAppliedFaceMesh, !bAppliedHairMesh);
 
 	struct FArmorSlotDesc
 	{
@@ -518,7 +497,8 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		bool bEquippedMesh = false;
 		if (bHasItem && ArmorComp)
 		{
-			const FString ArmorPath = ARanPlayerCharacter::ResolveBodyArmorMeshPath(Desc.SlotIdx, VisMain, VisSub, State.bIsFemale);
+			const FString CpsFile = Net ? Net->GetItemCpsFileName(VisMain, VisSub) : FString();
+			const FString ArmorPath = FRanCharacterAppearance::ResolveBodyArmorMeshPath(Desc.SlotIdx, VisMain, VisSub, State.bIsFemale, CpsFile);
 			if (!ArmorPath.IsEmpty())
 			{
 				if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *ArmorPath))
@@ -526,7 +506,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 					ArmorComp->SetSkeletalMesh(ArmorSkel);
 					ArmorComp->SetLeaderPoseComponent(SkelMesh);
 					ArmorComp->SetVisibility(true, true);
-					SetRemoteBaseBodyRegionVisible(SkelMesh, Desc.SlotIdx, false);
+					FRanCharacterAppearance::SetBaseBodyRegionVisible(SkelMesh, Desc.SlotIdx, false);
 					bEquippedMesh = true;
 				}
 			}
@@ -570,12 +550,8 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	}
 
 	// 4. Right & Left Hand Weapons (RHand=5 or 11, LHand=6 or 12 when bUseArmSub)
-	const int32 RSlot = State.Info.bUseArmSub ? 11 : 5;
-	const int32 LSlot = State.Info.bUseArmSub ? 12 : 6;
-	int32 RMain = -1, RSub = -1, RGrade = 0;
-	const bool bHasRWeapon = State.Info.GetVisualPutOnItem(RSlot, RMain, RSub, RGrade);
-	int32 LMain = -1, LSub = -1, LGrade = 0;
-	const bool bHasLWeapon = State.Info.GetVisualPutOnItem(LSlot, LMain, LSub, LGrade);
+	const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(State.WeaponClassIdx, State.bIsFemale);
+	UStaticMesh* RMesh = nullptr;
 
 	if (bHasRWeapon)
 	{
@@ -590,22 +566,24 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			WeaponR->RegisterComponent();
 			State.WeaponCompR = WeaponR;
 		}
-		const FString RGear = Net ? Net->GetItemCpsAsset(RMain, RSub) : FString();
-		UStaticMesh* RMesh = !RGear.IsEmpty()
+		RMesh = !RGear.IsEmpty()
 			? LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *RGear, *RGear))
 			: nullptr;
-		if (!RMesh)
+		if (!RMesh && Grip.MeshPath)
 		{
-			RMesh = LoadObject<UStaticMesh>(nullptr, GetDefaultWeaponMeshPath(State.WeaponClassIdx));
+			RMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
 		}
 		if (RMesh)
 		{
+			const float WScale = ((!RGear.IsEmpty()) ? FMath::Max(Grip.WorldScale, 0.46f) : Grip.WorldScale) * State.ScaleRange;
+			const FVector RelLocR = FRanCharacterAppearance::ComputeHandRelativeLocation(
+				SkelMesh, TEXT("Bip01_R_Hand"), Grip.RightRelRotation, Grip.RightGripPointCm, WScale, Grip.RightPalmOffsetCm * State.ScaleRange);
 			WeaponR->EmptyOverrideMaterials();
 			State.WeaponAuraDynMat = nullptr;
 			WeaponR->SetStaticMesh(RMesh);
-			WeaponR->SetRelativeRotation(GetDefaultWeaponRotation(State.WeaponClassIdx));
-			const float WScale = (!RGear.IsEmpty() || State.WeaponClassIdx == 3) ? 0.48f : (State.WeaponClassIdx == 0 ? 0.42f : 0.46f);
-			WeaponR->SetWorldScale3D(FVector(WScale * State.ScaleRange));
+			WeaponR->SetRelativeLocation(RelLocR);
+			WeaponR->SetRelativeRotation(Grip.RightRelRotation);
+			WeaponR->SetWorldScale3D(FVector(WScale));
 			WeaponR->SetVisibility(true, true);
 		}
 		ApplyWeaponAura(Actor, State, FMath::Max(RGrade, LGrade));
@@ -619,7 +597,8 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		ApplyWeaponAura(Actor, State, 0);
 	}
 
-	if (bHasLWeapon)
+	const bool bShouldShowLeft = bHasLWeapon || (bHasRWeapon && Grip.bDefaultDualWield);
+	if (bShouldShowLeft)
 	{
 		UStaticMeshComponent* WeaponL = State.WeaponCompL.Get();
 		if (!WeaponL)
@@ -632,15 +611,32 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			WeaponL->RegisterComponent();
 			State.WeaponCompL = WeaponL;
 		}
-		const FString LGear = Net ? Net->GetItemCpsAsset(LMain, LSub) : FString();
-		UStaticMesh* LMesh = !LGear.IsEmpty()
-			? LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *LGear, *LGear))
-			: LoadObject<UStaticMesh>(nullptr, GetDefaultWeaponMeshPath(State.WeaponClassIdx));
+		UStaticMesh* LMesh = nullptr;
+		if (bHasLWeapon)
+		{
+			const FString LGear = Net ? Net->GetItemCpsAsset(LMain, LSub) : FString();
+			if (!LGear.IsEmpty())
+			{
+				LMesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *LGear, *LGear));
+			}
+			else if (Grip.MeshPath)
+			{
+				LMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
+			}
+		}
+		else
+		{
+			LMesh = RMesh;
+		}
 		if (LMesh)
 		{
+			const float WScaleL = Grip.WorldScale * State.ScaleRange;
+			const FVector RelLocL = FRanCharacterAppearance::ComputeHandRelativeLocation(
+				SkelMesh, TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, Grip.LeftGripPointCm, WScaleL, Grip.LeftPalmOffsetCm * State.ScaleRange);
 			WeaponL->SetStaticMesh(LMesh);
-			WeaponL->SetRelativeRotation(GetDefaultWeaponRotation(State.WeaponClassIdx));
-			WeaponL->SetWorldScale3D(FVector((State.WeaponClassIdx == 0 ? 0.42f : 0.46f) * State.ScaleRange));
+			WeaponL->SetRelativeLocation(RelLocL);
+			WeaponL->SetRelativeRotation(Grip.LeftRelRotation);
+			WeaponL->SetWorldScale3D(FVector(WScaleL));
 			WeaponL->SetVisibility(true, true);
 		}
 	}
@@ -693,7 +689,8 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 	UStaticMeshComponent* WeaponR = State.WeaponCompR.Get();
 	if (!OwnerActor || !WeaponR) return;
 
-	if (Grade < 7 || !WeaponR->IsVisible())
+	const FRanWeaponAuraSpec AuraSpec = FRanCharacterAppearance::GetWeaponAuraSpec(Grade);
+	if (!AuraSpec.bActive || !WeaponR->IsVisible())
 	{
 		if (UStaticMeshComponent* Shell = State.WeaponAuraShellComp.Get())
 		{
@@ -707,28 +704,11 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 		return;
 	}
 
-	FLinearColor AuraColor(0.10f, 0.85f, 1.0f);
-	float LightIntensity = 4500.0f;
-	float AttenRadius = 240.0f;
-	float EmissiveBoost = 2.2f;
-	const TCHAR* AuraMatPath = TEXT("/Game/RanEffects/M_Aura_Plus7_Cyan.M_Aura_Plus7_Cyan");
-
-	if (Grade >= 11)
-	{
-		AuraColor = FLinearColor(0.88f, 0.12f, 0.95f);
-		LightIntensity = 9000.0f;
-		AttenRadius = 320.0f;
-		EmissiveBoost = 4.5f;
-		AuraMatPath = TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson");
-	}
-	else if (Grade >= 9)
-	{
-		AuraColor = FLinearColor(1.0f, 0.78f, 0.15f);
-		LightIntensity = 6500.0f;
-		AttenRadius = 280.0f;
-		EmissiveBoost = 3.2f;
-		AuraMatPath = TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold");
-	}
+	const FLinearColor AuraColor = AuraSpec.Color;
+	const float LightIntensity = AuraSpec.LightIntensity;
+	const float AttenRadius = AuraSpec.AttenRadius;
+	const float EmissiveBoost = AuraSpec.EmissiveBoost;
+	const TCHAR* AuraMatPath = AuraSpec.MaterialPath;
 
 	UStaticMeshComponent* Shell = State.WeaponAuraShellComp.Get();
 	if (!Shell)
@@ -762,6 +742,9 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 		Light = NewObject<UPointLightComponent>(OwnerActor, TEXT("RemotePcWeaponAuraLight"));
 		Light->SetupAttachment(WeaponR);
 		Light->SetRelativeLocation(FVector(0.0f, 0.0f, 45.0f));
+		Light->bUseInverseSquaredFalloff = false;
+		Light->SetLightFalloffExponent(2.2f);
+		Light->SetSourceRadius(16.0f);
 		Light->SetCastShadows(false);
 		Light->RegisterComponent();
 		State.WeaponAuraLightComp = Light;
@@ -1112,7 +1095,7 @@ UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TC
 		: Suffix;
 
 	const TCHAR* MeshStem = bIsFemale ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
-	const TCHAR* Pref = GetWeaponAnimPrefix(WeaponIdx);
+	const TCHAR* Pref = FRanCharacterAppearance::GetWeaponGripSpec(WeaponIdx).AnimPrefix;
 	const FString ClipName = FString::Printf(TEXT("%s%s_%s"), MeshStem, Pref, EffectiveSuffix);
 	const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%s.%s"), MeshStem, MeshStem, *ClipName, *ClipName);
 	if (UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *FullPath))

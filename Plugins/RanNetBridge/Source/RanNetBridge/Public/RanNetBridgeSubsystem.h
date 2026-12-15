@@ -327,6 +327,15 @@ struct RANNETBRIDGE_API FRanCharProfile
 	int32 School = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 FaceIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairColor = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int64 Money = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
@@ -382,6 +391,15 @@ struct RANNETBRIDGE_API FRanLobbyCharInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 School = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 FaceIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairColor = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 Level = 1;
@@ -609,7 +627,7 @@ public:
 
 	/** Create a new character via NET_MSG_CHA_NEW (2252). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
-	bool SendCreateCharacter(int32 ClassIdx, int32 SchoolIdx, int32 SexIdx, int32 HairIdx, int32 FaceIdx, const FString& CharName);
+	bool SendCreateCharacter(int32 ClassIdx, int32 SchoolIdx, int32 SexIdx, int32 HairIdx, int32 FaceIdx, const FString& CharName, int32 HairColor = 0);
 
 	/** Delete an existing character via NET_MSG_CHA_DEL (2261). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -806,6 +824,9 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemCpsAsset(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsFileName(int32 MainID, int32 SubID) const;
 
 	/** Resolve real RAN Online Item/Potion name from ItemNames.tsv. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
@@ -1080,6 +1101,7 @@ private:
 	TMap<uint32, FString> CrowNameMap;
 	TMap<uint32, FString> CrowChfAssetMap;
 	TMap<uint32, FString> ItemCpsAssetMap;
+	TMap<uint32, FString> ItemCpsFileMap;
 	TMap<uint32, FString> ItemNameMap;
 	TMap<uint32, FString> SkillNameMap;
 	TMap<uint32, FString> SkillHashMap;

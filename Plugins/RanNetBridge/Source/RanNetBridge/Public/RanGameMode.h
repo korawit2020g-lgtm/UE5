@@ -298,6 +298,8 @@ private:
 	FReply OnSelectNewCharSchool(int32 SchoolIdx);
 	FReply OnSelectNewCharClass(int32 ClassIdx);
 	FReply OnToggleNewCharGender();
+	FReply OnStepNewCharFace(int32 Delta);
+	FReply OnStepNewCharHair(int32 Delta);
 	void RefreshCharCreateUI();
 	void SpawnFloatingText(const FVector& WorldPos, const FString& Text, const FColor& Color, float WorldSize = 44.0f);
 	AActor* SpawnStylizedHumanoid(const FVector& Location, UTexture2D* ArmorTex, const FLinearColor& FallbackColor, const FString& LabelText, const FColor& LabelColor, const FName& EntityTag, float MeshScale, bool bAddNpcDiamond, UTextRenderComponent*& OutNameplate, USkeletalMeshComponent*& OutSkelMesh, UMaterialInstanceDynamic*& OutBodyMat);
@@ -549,9 +551,14 @@ private:
 	int32 NewCharSchoolIdx = 0; // 0=SacredGate, 1=MysticPeak, 2=Phoenix
 	int32 NewCharClassIdx = 1;  // 0=Brawler, 1=Sword, 2=Archer, 3=Shaman, 4=Gunner
 	int32 NewCharSexIdx = 0;    // 0=Male, 1=Female
+	int32 NewCharFaceIdx = 0;
+	int32 NewCharHairIdx = 0;
+	int32 NewCharHairColor = 0;
 	TSharedPtr<SWidget> CharCreatePanelBox;
 	TSharedPtr<SEditableTextBox> NewCharNameBox;
 	TSharedPtr<STextBlock> NewCharSummaryText;
+	TSharedPtr<STextBlock> NewCharFaceLabel;
+	TSharedPtr<STextBlock> NewCharHairLabel;
 	bool bInventoryOpen = false;
 	bool bCharacterOpen = false;
 	bool bSkillWindowOpen = false;

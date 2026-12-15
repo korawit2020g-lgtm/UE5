@@ -1,9 +1,9 @@
 ﻿{
-    "changelog":  "Step 1 (v3.1.0): Full SDROP_CHAR (1872B x64 / x86 / pack1) remote player sync via FRanRemotePlayerManager, accurate gender/ScaleRange/ItemCpsMap modular armor & weapons/+7-+11 auras/vehicles/overhead Private Market signplates, broadcast handlers (PUTON_UPDATE/RELEASE/CHANGE_BRD, ATTACK_BRD, ACTIVE_VEHICLE_BRD, REQ_SKILL_BRD, PMARKET_OPEN/CLOSE_BRD), FindWalkableFloorZ winding-aware ground snap + SetRootComponent location fix, MapMeshGroundOffsetZ move calibration, and -RanUser/-RanPass CLI flags.",
-    "version":  "3.1.0",
-    "sizeMB":  945.0,
-    "sha256":  "4E2E9F5EA0879DCA21D15DFFEE12F688B7935580F12CB6661BCA96C8977F79D5",
-    "sizeBytes":  990880743,
-    "releaseDate":  "2026-12-15T07:12:53+07:00",
-    "zipFile":  "UEZEST_v3.1.0_Win64_Shipping.zip"
+    "changelog":  "Step 2 (v3.2.0): All 28 Male/Female Faces & 45 Hairstyles (SetLeaderPoseComponent + hidden base sections), 144 direct ItemCpsMap modular armors (80 Male SKM_Armor_Cps_* + 64 Female SKM_FArmor_Cps_*), 7 weapon archetypes (Glove, Sword, Bow, Staff, Gun, Scythe, Dagger) with skeleton-specific MaleSpecs/FemaleSpecs palm grips, +7/+9/+11/+15 Solar auras (M_Aura_Plus15_Solar + tuned WeaponAuraLight), 3D CharCreate Face/Hair selectors, SNETLOBBY_CHARJOIN/SCHARINFO_LOBBY/SDROP_CHAR full appearance sync, and -RanTestFace/-RanTestHair/-RanTestWeapon/-RanTestGrade CLI flags.",
+    "version":  "3.2.0",
+    "sizeMB":  956.5,
+    "sha256":  "7677172017BAB8E1026D655E9E3975C860F06D0562676350BCEE60C09BD4C233",
+    "sizeBytes":  1002943611,
+    "releaseDate":  "2026-12-15T12:11:00+07:00",
+    "zipFile":  "UEZEST_v3.2.0_Win64_Shipping.zip"
 }

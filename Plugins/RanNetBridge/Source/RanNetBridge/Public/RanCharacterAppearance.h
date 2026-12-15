@@ -1,0 +1,76 @@
+#pragma once
+
+#include "CoreMinimal.h"
+
+class USkeletalMeshComponent;
+
+struct RANNETBRIDGE_API FRanWeaponGripSpec
+{
+	const TCHAR* MeshPath = nullptr;
+	const TCHAR* AnimPrefix = TEXT("Sword");
+	int32 AnimClassIdx = 1; // 0..4 index into RanPlayerV2 clip sets
+	FVector RightGripPointCm = FVector::ZeroVector;
+	FRotator RightRelRotation = FRotator::ZeroRotator;
+	FVector LeftGripPointCm = FVector::ZeroVector;
+	FRotator LeftRelRotation = FRotator::ZeroRotator;
+	float WorldScale = 0.46f;
+	bool bDefaultDualWield = false;
+	FVector RightPalmOffsetCm = FVector::ZeroVector;
+	FVector LeftPalmOffsetCm = FVector::ZeroVector;
+};
+
+struct RANNETBRIDGE_API FRanWeaponAuraSpec
+{
+	bool bActive = false;
+	FLinearColor Color = FLinearColor::White;
+	float LightIntensity = 0.0f;
+	float AttenRadius = 240.0f;
+	float EmissiveBoost = 1.0f;
+	const TCHAR* MaterialPath = nullptr;
+};
+
+/**
+ * Step 2 (v3.2.0): Centralized character appearance resolver for all Male/Female
+ * Faces, Hairstyles, direct ItemCpsMap (.cps) modular armor, 7-class Weapon Grip
+ * socket transforms, and +7/+9/+11/+15 upgrade aura specifications.
+ */
+class RANNETBRIDGE_API FRanCharacterAppearance
+{
+public:
+	static int32 GetFaceCount(bool bFemale);
+	static int32 GetHairCount(bool bFemale);
+	static int32 NormalizeFaceIndex(bool bFemale, int32 FaceIdx);
+	static int32 NormalizeHairIndex(bool bFemale, int32 HairIdx);
+
+	static FString GetFaceStem(bool bFemale, int32 FaceIdx);
+	static FString GetHairStem(bool bFemale, int32 HairIdx);
+	static FString ResolveFaceMeshPath(bool bFemale, int32 FaceIdx);
+	static FString ResolveHairMeshPath(bool bFemale, int32 HairIdx);
+
+	/** Resolves a RAN .cps filename (e.g. "cou0030_m.cps") to an imported SKM_Armor_Cps_* / SKM_FArmor_Cps_* asset path if present. */
+	static FString ResolveCpsArmorMeshPath(const FString& CpsFileName, bool bFemale);
+
+	/** Resolves Slot (1/2/3/4/14) + ItemID + optional .cps filename to modular 3D skeletal armor path, falling back cleanly for unmapped items. */
+	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale, const FString& CpsFileName = FString());
+
+	/** Legacy starter armor fallback path (used when .cps has no direct SKM_*Armor_Cps_* import yet). */
+	static FString ResolveLegacyBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale);
+
+	/** Hides or shows base skeletal mesh face/hair material sections when FaceMesh/HairMesh overrides are attached. */
+	static void SetBaseFaceHairSectionsVisible(USkeletalMeshComponent* BaseMesh, bool bShowFace, bool bShowHair);
+
+	/** Hides or shows base body armor regions (1=Upper, 2=Lower, 3=Hand, 4=Foot, 14=Costume, -1=All Body except Face/Hair). */
+	static void SetBaseBodyRegionVisible(USkeletalMeshComponent* BaseMesh, int32 SlotIndex, bool bVisible);
+
+	/** Detects 7-class weapon archetype (0=Glove, 1=Sword, 2=Bow, 3=Staff, 4=Gun, 5=Scythe, 6=Dagger). */
+	static int32 DetectWeaponArchetype(int32 ClassFlags, const FString& WeaponCpsName = FString(), const FString& GearAssetName = FString());
+
+	/** Returns calibrated Bip01_R_Hand / Bip01_L_Hand grip transforms & anim mapping for WeaponArchetype (0..6). */
+	static const FRanWeaponGripSpec& GetWeaponGripSpec(int32 WeaponArchetype, bool bIsFemale = false);
+
+	/** Converts weapon-local GripPointCm + bone-local PalmOffsetCm into socket RelativeLocation accounting for glTF socket scale. */
+	static FVector ComputeHandRelativeLocation(const USkeletalMeshComponent* SkelMesh, const FName& SocketName, const FRotator& RelRot, const FVector& GripPointCm, float WeaponWorldScale, const FVector& PalmOffsetCm = FVector::ZeroVector);
+
+	/** Returns +7/+9/+11/+15 upgrade aura specification (M_Aura_Plus15_Solar for >= 15). */
+	static FRanWeaponAuraSpec GetWeaponAuraSpec(int32 Grade);
+};

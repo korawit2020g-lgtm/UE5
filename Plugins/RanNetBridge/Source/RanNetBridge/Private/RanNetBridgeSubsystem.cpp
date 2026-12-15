@@ -268,8 +268,9 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 			}
 		}
 	}
-	// Load 1:1 Item (MainID,SubID) -> Modular CPS 3D Asset Name (ItemCpsMap.tsv)
+	// Load 1:1 Item (MainID,SubID) -> Modular CPS filename & 3D Asset Name (ItemCpsMap.tsv)
 	ItemCpsAssetMap.Reset();
+	ItemCpsFileMap.Reset();
 	{
 		TArray<FString> ItemCpsLines;
 		if (FFileHelper::LoadFileToStringArray(ItemCpsLines, *FPaths::Combine(DataDir, TEXT("ItemCpsMap.tsv"))))
@@ -278,11 +279,24 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 			{
 				TArray<FString> Cols;
 				L.ParseIntoArray(Cols, TEXT("\t"), false);
-				if (Cols.Num() < 3 || Cols[2].TrimStartAndEnd().IsEmpty()) continue;
+				if (Cols.Num() < 2) continue;
 				FString MainS, SubS;
 				if (Cols[0].Split(TEXT(","), &MainS, &SubS) && MainS.IsNumeric() && SubS.IsNumeric())
 				{
-					ItemCpsAssetMap.Add(MakeNativeKey(FCString::Atoi(*MainS), FCString::Atoi(*SubS)), Cols[2].TrimStartAndEnd());
+					const uint32 Key = MakeNativeKey(FCString::Atoi(*MainS), FCString::Atoi(*SubS));
+					const FString CpsFile = Cols[1].TrimStartAndEnd();
+					if (!CpsFile.IsEmpty())
+					{
+						ItemCpsFileMap.Add(Key, CpsFile);
+					}
+					if (Cols.Num() >= 3)
+					{
+						const FString AssetName = Cols[2].TrimStartAndEnd();
+						if (!AssetName.IsEmpty())
+						{
+							ItemCpsAssetMap.Add(Key, AssetName);
+						}
+					}
 				}
 			}
 		}
@@ -380,6 +394,15 @@ FString URanNetBridgeSubsystem::GetCrowChfAsset(int32 MainID, int32 SubID) const
 FString URanNetBridgeSubsystem::GetItemCpsAsset(int32 MainID, int32 SubID) const
 {
 	if (const FString* Found = ItemCpsAssetMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return *Found;
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetItemCpsFileName(int32 MainID, int32 SubID) const
+{
+	if (const FString* Found = ItemCpsFileMap.Find(MakeNativeKey(MainID, SubID)))
 	{
 		return *Found;
 	}
@@ -630,7 +653,7 @@ bool URanNetBridgeSubsystem::JoinGameWithCharacter(int32 CharacterId)
 	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_LOBBY_GAME_JOIN, Body, sizeof(Body));
 }
 
-bool URanNetBridgeSubsystem::SendCreateCharacter(int32 ClassIdx, int32 SchoolIdx, int32 SexIdx, int32 HairIdx, int32 FaceIdx, const FString& CharName)
+bool URanNetBridgeSubsystem::SendCreateCharacter(int32 ClassIdx, int32 SchoolIdx, int32 SexIdx, int32 HairIdx, int32 FaceIdx, const FString& CharName, int32 InHairColor)
 {
 	if (!IsConnected() || CharName.TrimStartAndEnd().IsEmpty()) return false;
 
@@ -640,9 +663,9 @@ bool URanNetBridgeSubsystem::SendCreateCharacter(int32 ClassIdx, int32 SchoolIdx
 	uint8 Body[56] = {};
 	const int32 Idx = FMath::Clamp(ClassIdx, 0, 15);
 	const uint16 School = static_cast<uint16>(FMath::Clamp(SchoolIdx, 0, 2));
-	const uint16 Face = static_cast<uint16>(FMath::Clamp(FaceIdx, 0, 10));
-	const uint16 Hair = static_cast<uint16>(FMath::Clamp(HairIdx, 0, 10));
-	const uint16 HairColor = 0;
+	const uint16 Face = static_cast<uint16>(FMath::Clamp(FaceIdx, 0, 31));
+	const uint16 Hair = static_cast<uint16>(FMath::Clamp(HairIdx, 0, 31));
+	const uint16 HairColor = static_cast<uint16>(FMath::Clamp(InHairColor, 0, 65535));
 	const uint16 Sex = static_cast<uint16>(FMath::Clamp(SexIdx, 0, 1));
 	const float ScaleRange = 1.0f;
 
@@ -1774,9 +1797,12 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 
 		// Standard MSVC default-aligned SCHARINFO_LOBBY offsets (verify if packed vs aligned)
 		uint32 ClassVal = 0;
-		uint16 SchoolVal = 0, HPNow = 100, HPMax = 100, LvVal = 1;
+		uint16 SchoolVal = 0, HairVal = 0, FaceVal = 0, HairColorVal = 0, HPNow = 100, HPMax = 100, LvVal = 1;
 		FMemory::Memcpy(&ClassVal, D + 40, 4);
 		FMemory::Memcpy(&SchoolVal, D + 44, 2);
+		FMemory::Memcpy(&HairVal, D + 46, 2);
+		FMemory::Memcpy(&FaceVal, D + 48, 2);
+		FMemory::Memcpy(&HairColorVal, D + 52, 2);
 		FMemory::Memcpy(&HPNow, D + 54, 2);
 		FMemory::Memcpy(&HPMax, D + 56, 2);
 		FMemory::Memcpy(&LvVal, D + 84, 2);
@@ -1785,12 +1811,18 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		{
 			FMemory::Memcpy(&ClassVal, D + 37, 4);
 			FMemory::Memcpy(&SchoolVal, D + 41, 2);
+			FMemory::Memcpy(&HairVal, D + 43, 2);
+			FMemory::Memcpy(&FaceVal, D + 45, 2);
+			FMemory::Memcpy(&HairColorVal, D + 49, 2);
 			FMemory::Memcpy(&HPNow, D + 51, 2);
 			FMemory::Memcpy(&HPMax, D + 53, 2);
 			FMemory::Memcpy(&LvVal, D + 75, 2);
 		}
 		Info.ClassFlags = static_cast<int32>(ClassVal);
 		Info.School = static_cast<int32>(SchoolVal);
+		Info.HairIdx = static_cast<int32>(HairVal);
+		Info.FaceIdx = static_cast<int32>(FaceVal);
+		Info.HairColor = static_cast<int32>(HairColorVal);
 		Info.HPNow = HPNow;
 		Info.HPMax = FMath::Max<int32>(1, HPMax);
 		Info.Level = FMath::Clamp<int32>(LvVal, 1, 500);
@@ -1923,12 +1955,15 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			Prof.CharName = DecodedName;
 
 			uint32 ClassVal = 0, SkillPt = 0;
-			uint16 SchoolVal = 0, LvVal = 1, StatsPt = 0, APVal = 0, DPVal = 0;
+			uint16 SchoolVal = 0, HairVal = 0, HairColorVal = 0, FaceVal = 0, LvVal = 1, StatsPt = 0, APVal = 0, DPVal = 0;
 			uint16 StatsArr[6] = { 0 };
 			int64 MoneyVal = 0, ExpNowVal = 0, ExpMaxVal = 100;
 
 			FMemory::Memcpy(&ClassVal, CD + 120, 4);
 			FMemory::Memcpy(&SchoolVal, CD + 124, 2);
+			FMemory::Memcpy(&HairVal, CD + 128, 2);
+			FMemory::Memcpy(&HairColorVal, CD + 130, 2);
+			FMemory::Memcpy(&FaceVal, CD + 132, 2);
 			FMemory::Memcpy(&LvVal, CD + 144, 2);
 			FMemory::Memcpy(&MoneyVal, CD + 152, 8);
 			FMemory::Memcpy(StatsArr, CD + 240, 12);
@@ -1941,6 +1976,9 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 
 			Prof.ClassFlags = static_cast<int32>(ClassVal);
 			Prof.School = static_cast<int32>(SchoolVal);
+			Prof.HairIdx = static_cast<int32>(HairVal);
+			Prof.FaceIdx = static_cast<int32>(FaceVal);
+			Prof.HairColor = static_cast<int32>(HairColorVal);
 			Prof.Level = FMath::Max<int32>(1, static_cast<int32>(LvVal));
 			Prof.Money = MoneyVal;
 			Prof.Pow = StatsArr[0];

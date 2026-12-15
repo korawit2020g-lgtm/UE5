@@ -39,12 +39,17 @@ public:
 	void TriggerSkillAnim();
 	void SetWeaponVisible(bool bVisible);
 	void SetWeaponType(int32 ClassIdx);
-	void SetCustomWeaponMesh(const FString& GearAssetName);
+	void SetCustomWeaponMesh(const FString& GearAssetName, int32 WeaponArchetypeOverride = -1);
+	void SetLeftWeaponVisible(bool bVisible, const FString& GearAssetName = FString());
 	void SetHeadGearMesh(const FString& GearAssetName);
+	void SetFaceStyle(int32 FaceIdx);
+	void SetHairStyle(int32 HairIdx, int32 HairColor = 0);
+	int32 GetFaceStyle() const { return CurrentFaceIdx; }
+	int32 GetHairStyle() const { return CurrentHairIdx; }
 	void SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID);
 	void ClearBodyArmorSlot(int32 SlotIndex);
 	void SetCostumePreset(int32 PresetIdx); // 0=Off, 1=School Uniform, 2=10Y Suit, 3=Dandy Full Modular Set
-	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale = false);
+	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale = false, const FString& CpsFileName = FString());
 	void SetClassMesh(int32 ClassIdx);
 	void SetGenderFemale(bool bFemale);
 	bool IsFemaleCharacter() const { return bIsFemaleCharacter; }
@@ -90,10 +95,20 @@ private:
 	TObjectPtr<UStaticMeshComponent> EquippedWeaponMesh;
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UStaticMeshComponent> EquippedWeaponMeshL;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UStaticMeshComponent> WeaponAuraShellMesh;
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UStaticMeshComponent> EquippedHeadMesh;
+
+	// Step 2 (v3.2.0): Modular Face & Hair SkeletalMeshes driven by SetLeaderPoseComponent(GetMesh())
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> FaceMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> HairMesh;
 
 	// Step 2: True Per-Piece 3D Modular Body Armor & Costumes driven by SetLeaderPoseComponent(GetMesh())
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
@@ -149,10 +164,20 @@ private:
 	TObjectPtr<UStaticMesh> WeaponMeshGlove;
 
 	UPROPERTY()
+	TObjectPtr<UStaticMesh> WeaponMeshScythe;
+
+	UPROPERTY()
+	TObjectPtr<UStaticMesh> WeaponMeshDagger;
+
+	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> WeaponAuraDynMat;
 
 	int32 CurrentWeaponClassIdx = 1;
 	bool bIsFemaleCharacter = false;
+	bool bLeftHandWeaponActive = false;
+	int32 CurrentFaceIdx = 0;
+	int32 CurrentHairIdx = 0;
+	int32 CurrentHairColor = 0;
 	int32 CurrentWeaponUpgradeGrade = 0;
 	float WeaponAuraBaseIntensity = 0.0f;
 	float WeaponAuraPulseTime = 0.0f;

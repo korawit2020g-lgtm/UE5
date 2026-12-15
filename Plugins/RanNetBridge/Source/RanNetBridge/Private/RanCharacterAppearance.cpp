@@ -1,0 +1,474 @@
+#include "RanCharacterAppearance.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Misc/Paths.h"
+
+namespace
+{
+	static const int32 GValidMaleHairIds[] = {
+		0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+		11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22
+	};
+	static const int32 GValidFemaleHairIds[] = {
+		0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+		11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23
+	};
+
+	const TSet<FString>& GetMaleCpsStemSet()
+	{
+		static const TSet<FString> MaleSet = {
+			TEXT("cfn0044_f"), TEXT("cfn0045_f"), TEXT("cod0030_m"), TEXT("cof0030_m"),
+			TEXT("cou0002"), TEXT("cou0003_m"), TEXT("cou0004"), TEXT("cou0006_m"),
+			TEXT("cou0008"), TEXT("cou0009_m"), TEXT("cou0010_m"), TEXT("cou0011_m"),
+			TEXT("cou0012"), TEXT("cou0015"), TEXT("cou0020_m"), TEXT("cou0030_m"),
+			TEXT("cun0006"), TEXT("cun0007"), TEXT("cun0009"), TEXT("cun0014"),
+			TEXT("cun0015"), TEXT("cun0016"), TEXT("cun0017"), TEXT("cun0018"),
+			TEXT("cun0019"), TEXT("cun0020"), TEXT("cun0021"), TEXT("cun0022"),
+			TEXT("cun0023"), TEXT("cun0080_m"), TEXT("cun0200_m"), TEXT("cun0504_m"),
+			TEXT("gbn0035_f"), TEXT("gbn0036_f"), TEXT("gbn0036_k"), TEXT("gbn0037_f"),
+			TEXT("gbn0037_k"), TEXT("gbn0038_f"), TEXT("gbn0038_k"), TEXT("gbn0039_f"),
+			TEXT("gbn0039_k"), TEXT("gbn0040_f"), TEXT("gbn0040_k"), TEXT("gbn0041_f"),
+			TEXT("gbn0041_k"), TEXT("gbn0080_k_m"), TEXT("gbn0200_f_m"), TEXT("gbn0504_m"),
+			TEXT("gbn0506_m"),
+			TEXT("m_cos_adidas_body_colored"), TEXT("m_cos_anubis_body"), TEXT("m_cos_anubis_hand"),
+			TEXT("m_cos_anubis_legs"), TEXT("m_cos_bikesuit_hand01"), TEXT("m_cos_butler_body"),
+			TEXT("m_cos_dog_su_hand"), TEXT("m_cos_dots_body"), TEXT("m_cos_dots_foot"),
+			TEXT("m_cos_dots_hand"), TEXT("m_cos_dots_leg"), TEXT("m_cos_lion_body"),
+			TEXT("m_cos_magwayen_body"), TEXT("m_cos_magwayen_hand"), TEXT("m_cos_magwayen_leg"),
+			TEXT("m_cos_ninja_body01"), TEXT("m_cos_ninja_body02"), TEXT("m_cos_pirate_body"),
+			TEXT("m_cos_pirate_foot"), TEXT("m_cos_pirate_hand"), TEXT("m_cos_pirate_legs"),
+			TEXT("m_cos_psy_body"), TEXT("m_cos_samurai_body"), TEXT("m_cos_syncmaster_body"),
+			TEXT("m_cos_syncmaster_hand"), TEXT("m_cos_syncmaster_leg"), TEXT("m_cos_vip_admiral_body"),
+			TEXT("m_cos_vip_admiral_foot"), TEXT("m_cos_vip_admiral_hand"), TEXT("m_cos_vip_admiral_leg"),
+			TEXT("m_ez_jacket")
+		};
+		return MaleSet;
+	}
+
+	const TSet<FString>& GetFemaleCpsStemSet()
+	{
+		static const TSet<FString> FemaleSet = {
+			TEXT("cfn0039_a"), TEXT("cfn0041_a"), TEXT("cfn0042_a"), TEXT("cfn0043_a"),
+			TEXT("cfn0043_s"), TEXT("cfn0044_a"), TEXT("cfn0044_s"), TEXT("cfn0045_a"),
+			TEXT("cfn0045_s"), TEXT("cod0001"), TEXT("cod0010_w"), TEXT("cod0020_w"),
+			TEXT("cod0030_w"), TEXT("cof0020_w"), TEXT("cof0030_w"), TEXT("cot0020_w"),
+			TEXT("cot0041"), TEXT("cou0001"), TEXT("cou0003_w"), TEXT("cou0005"),
+			TEXT("cou0007"), TEXT("cou0009_w"), TEXT("cou0010_w"), TEXT("cou0011_w"),
+			TEXT("cou0013"), TEXT("cou0014"), TEXT("cou0016_w"), TEXT("cou0017_w"),
+			TEXT("cou0018_w"), TEXT("cou0020_w"), TEXT("cou0022_w"), TEXT("cou0030_w"),
+			TEXT("cou1003_w"), TEXT("cun0010"), TEXT("cun0011"), TEXT("cun0012"),
+			TEXT("cun0013"), TEXT("cun0024"), TEXT("cun0025"), TEXT("cun0026"),
+			TEXT("cun0027"), TEXT("cun0028"), TEXT("cun0029"), TEXT("cun0030"),
+			TEXT("cun0031"), TEXT("cun0032"), TEXT("cun0033"), TEXT("cun0300_w"),
+			TEXT("cun0400_w"), TEXT("gbn0035_a"), TEXT("gbn0036_a"), TEXT("gbn0036_s"),
+			TEXT("gbn0037_a"), TEXT("gbn0037_s"), TEXT("gbn0038_a"), TEXT("gbn0038_s"),
+			TEXT("gbn0039_a"), TEXT("gbn0039_s"), TEXT("gbn0040_a"), TEXT("gbn0040_s"),
+			TEXT("gbn0041_a"), TEXT("gbn0041_s"), TEXT("gbn0300_a_w"), TEXT("gbn0400_s_w")
+		};
+		return FemaleSet;
+	}
+}
+
+int32 FRanCharacterAppearance::GetFaceCount(bool bFemale)
+{
+	return bFemale ? 13 : 15;
+}
+
+int32 FRanCharacterAppearance::GetHairCount(bool bFemale)
+{
+	return bFemale ? UE_ARRAY_COUNT(GValidFemaleHairIds) : UE_ARRAY_COUNT(GValidMaleHairIds);
+}
+
+int32 FRanCharacterAppearance::NormalizeFaceIndex(bool bFemale, int32 FaceIdx)
+{
+	const int32 Count = GetFaceCount(bFemale);
+	if (Count <= 0) return 0;
+	const int32 Mod = FaceIdx % Count;
+	return (Mod < 0) ? (Mod + Count) : Mod;
+}
+
+int32 FRanCharacterAppearance::NormalizeHairIndex(bool bFemale, int32 HairIdx)
+{
+	const int32* ValidIds = bFemale ? GValidFemaleHairIds : GValidMaleHairIds;
+	const int32 Count = bFemale ? UE_ARRAY_COUNT(GValidFemaleHairIds) : UE_ARRAY_COUNT(GValidMaleHairIds);
+	if (HairIdx >= 0)
+	{
+		for (int32 i = 0; i < Count; ++i)
+		{
+			if (ValidIds[i] == HairIdx)
+			{
+				return ValidIds[i];
+			}
+		}
+	}
+	const int32 Mod = HairIdx % Count;
+	const int32 SafeSlot = (Mod < 0) ? (Mod + Count) : Mod;
+	return ValidIds[SafeSlot];
+}
+
+FString FRanCharacterAppearance::GetFaceStem(bool bFemale, int32 FaceIdx)
+{
+	const int32 SafeIdx = NormalizeFaceIndex(bFemale, FaceIdx);
+	return FString::Printf(TEXT("%s_%02d"), bFemale ? TEXT("SKM_W_Face") : TEXT("SKM_M_Face"), SafeIdx);
+}
+
+FString FRanCharacterAppearance::GetHairStem(bool bFemale, int32 HairIdx)
+{
+	const int32 SafeId = NormalizeHairIndex(bFemale, HairIdx);
+	return FString::Printf(TEXT("%s_%02d"), bFemale ? TEXT("SKM_W_Hair") : TEXT("SKM_M_Hair"), SafeId);
+}
+
+FString FRanCharacterAppearance::ResolveFaceMeshPath(bool bFemale, int32 FaceIdx)
+{
+	const FString Stem = GetFaceStem(bFemale, FaceIdx);
+	return FString::Printf(TEXT("/Game/RanChars/Faces/%s/%s/SkeletalMeshes/%s.%s"), *Stem, *Stem, *Stem, *Stem);
+}
+
+FString FRanCharacterAppearance::ResolveHairMeshPath(bool bFemale, int32 HairIdx)
+{
+	const FString Stem = GetHairStem(bFemale, HairIdx);
+	return FString::Printf(TEXT("/Game/RanChars/Hair/%s/%s/SkeletalMeshes/%s.%s"), *Stem, *Stem, *Stem, *Stem);
+}
+
+FString FRanCharacterAppearance::ResolveCpsArmorMeshPath(const FString& CpsFileName, bool bFemale)
+{
+	if (CpsFileName.IsEmpty())
+	{
+		return FString();
+	}
+	const FString Stem = FPaths::GetBaseFilename(CpsFileName).TrimStartAndEnd().ToLower();
+	if (Stem.IsEmpty())
+	{
+		return FString();
+	}
+
+	if (bFemale)
+	{
+		if (GetFemaleCpsStemSet().Contains(Stem))
+		{
+			const FString AssetStem = FString::Printf(TEXT("SKM_FArmor_Cps_%s"), *Stem);
+			return FString::Printf(TEXT("/Game/RanChars/ArmorFemale/%s/%s/SkeletalMeshes/%s.%s"), *AssetStem, *AssetStem, *AssetStem, *AssetStem);
+		}
+	}
+	else
+	{
+		if (GetMaleCpsStemSet().Contains(Stem))
+		{
+			const FString AssetStem = FString::Printf(TEXT("SKM_Armor_Cps_%s"), *Stem);
+			return FString::Printf(TEXT("/Game/RanChars/Armor/%s/%s/SkeletalMeshes/%s.%s"), *AssetStem, *AssetStem, *AssetStem, *AssetStem);
+		}
+	}
+	return FString();
+}
+
+FString FRanCharacterAppearance::ResolveLegacyBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale)
+{
+	const uint32 KeyHash = static_cast<uint32>(FMath::Abs(MainID * 31 + SubID));
+	if (bFemale)
+	{
+		static const TCHAR* FUpperMeshes[4] = {
+			TEXT("SKM_FArmor_Upper_Dandy01"),
+			TEXT("SKM_FArmor_Upper_Jacket01"),
+			TEXT("SKM_FArmor_Upper_VestSchool"),
+			TEXT("SKM_FArmor_Upper_BadSchool")
+		};
+		static const TCHAR* FLowerMeshes[3] = {
+			TEXT("SKM_FArmor_Lower_CuteSchool"),
+			TEXT("SKM_FArmor_Lower_BadSchool"),
+			TEXT("SKM_FArmor_Lower_Party")
+		};
+		static const TCHAR* FCostumeMeshes[2] = {
+			TEXT("SKM_FArmor_Costume_Party"),
+			TEXT("SKM_FArmor_Costume_10Y")
+		};
+		const TCHAR* Chosen = nullptr;
+		if (SlotIndex == 1) Chosen = FUpperMeshes[KeyHash % 4];
+		else if (SlotIndex == 2) Chosen = FLowerMeshes[KeyHash % 3];
+		else if (SlotIndex == 3) Chosen = TEXT("SKM_FArmor_Hand_Acc01");
+		else if (SlotIndex == 4) Chosen = TEXT("SKM_FArmor_Foot_Dandy01");
+		else if (SlotIndex == 14) Chosen = FCostumeMeshes[KeyHash % 2];
+		if (!Chosen) return FString();
+		return FString::Printf(TEXT("/Game/RanChars/ArmorFemale/%s/%s/SkeletalMeshes/%s.%s"), Chosen, Chosen, Chosen, Chosen);
+	}
+
+	static const TCHAR* UpperMeshes[4] = {
+		TEXT("SKM_Armor_Upper_Dandy01"),
+		TEXT("SKM_Armor_Upper_Dandy02"),
+		TEXT("SKM_Armor_Upper_Dandy03"),
+		TEXT("SKM_Armor_Upper_Jacket01")
+	};
+	static const TCHAR* LowerMeshes[2] = {
+		TEXT("SKM_Armor_Lower_Dandy01"),
+		TEXT("SKM_Armor_Lower_BS")
+	};
+	static const TCHAR* HandMeshes[2] = {
+		TEXT("SKM_Armor_Hand_Acc01"),
+		TEXT("SKM_Armor_Hand_Acc02")
+	};
+	static const TCHAR* FootMeshes[2] = {
+		TEXT("SKM_Armor_Foot_Dandy01"),
+		TEXT("SKM_Armor_Foot_Party")
+	};
+	static const TCHAR* CostumeMeshes[2] = {
+		TEXT("SKM_Armor_Costume_School"),
+		TEXT("SKM_Armor_Costume_10Y")
+	};
+
+	const TCHAR* Chosen = nullptr;
+	if (SlotIndex == 1) Chosen = UpperMeshes[KeyHash % 4];
+	else if (SlotIndex == 2) Chosen = LowerMeshes[KeyHash % 2];
+	else if (SlotIndex == 3) Chosen = HandMeshes[KeyHash % 2];
+	else if (SlotIndex == 4) Chosen = FootMeshes[KeyHash % 2];
+	else if (SlotIndex == 14) Chosen = CostumeMeshes[KeyHash % 2];
+	if (!Chosen) return FString();
+	return FString::Printf(TEXT("/Game/RanChars/Armor/%s/%s/SkeletalMeshes/%s.%s"), Chosen, Chosen, Chosen, Chosen);
+}
+
+FString FRanCharacterAppearance::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale, const FString& CpsFileName)
+{
+	const FString DirectCpsPath = ResolveCpsArmorMeshPath(CpsFileName, bFemale);
+	if (!DirectCpsPath.IsEmpty())
+	{
+		return DirectCpsPath;
+	}
+	return ResolveLegacyBodyArmorMeshPath(SlotIndex, MainID, SubID, bFemale);
+}
+
+void FRanCharacterAppearance::SetBaseFaceHairSectionsVisible(USkeletalMeshComponent* BaseMesh, bool bShowFace, bool bShowHair)
+{
+	if (!BaseMesh) return;
+	const TArray<FName> SlotNames = BaseMesh->GetMaterialSlotNames();
+	for (int32 i = 0; i < SlotNames.Num(); ++i)
+	{
+		const FString Low = SlotNames[i].ToString().ToLower();
+		if (Low.Contains(TEXT("face")))
+		{
+			BaseMesh->ShowMaterialSection(i, 0, bShowFace, 0);
+		}
+		else if (Low.Contains(TEXT("hair")))
+		{
+			BaseMesh->ShowMaterialSection(i, 0, bShowHair, 0);
+		}
+	}
+}
+
+void FRanCharacterAppearance::SetBaseBodyRegionVisible(USkeletalMeshComponent* BaseMesh, int32 SlotIndex, bool bVisible)
+{
+	if (!BaseMesh) return;
+	const TArray<FName> SlotNames = BaseMesh->GetMaterialSlotNames();
+	for (int32 i = 0; i < SlotNames.Num(); ++i)
+	{
+		const FString Low = SlotNames[i].ToString().ToLower();
+		if (Low.Contains(TEXT("face")) || Low.Contains(TEXT("hair")))
+		{
+			continue;
+		}
+
+		const bool bIsHand  = Low.Contains(TEXT("hand"));
+		const bool bIsFoot  = Low.Contains(TEXT("foot"));
+		const bool bIsLower = Low.Contains(TEXT("leg")) || (Low.Contains(TEXT("teacher_body")) && i == 0);
+		const bool bIsUpper = Low.Contains(TEXT("body")) || Low.Contains(TEXT("arm")) || Low.Contains(TEXT("kucktoo"));
+
+		bool bMatch = false;
+		if (SlotIndex == 1) bMatch = bIsUpper && !bIsLower && !bIsHand && !bIsFoot;
+		else if (SlotIndex == 2) bMatch = bIsLower || (bIsFoot && Low.Contains(TEXT("w1_bs_foot")));
+		else if (SlotIndex == 3) bMatch = bIsHand;
+		else if (SlotIndex == 4) bMatch = bIsFoot;
+		else if (SlotIndex == 14) bMatch = bIsUpper || bIsLower || bIsFoot;
+		else if (SlotIndex == -1) bMatch = bIsUpper || bIsLower || bIsHand || bIsFoot;
+
+		if (bMatch)
+		{
+			BaseMesh->ShowMaterialSection(i, 0, bVisible, 0);
+		}
+	}
+}
+
+int32 FRanCharacterAppearance::DetectWeaponArchetype(int32 ClassFlags, const FString& WeaponCpsName, const FString& GearAssetName)
+{
+	const FString Combined = (WeaponCpsName + TEXT(" ") + GearAssetName).ToLower();
+	if (!Combined.TrimStartAndEnd().IsEmpty())
+	{
+		if (Combined.Contains(TEXT("scythe"))) return 5;
+		if (Combined.Contains(TEXT("dagger")) || Combined.Contains(TEXT("katar")) || Combined.Contains(TEXT("dirk"))) return 6;
+		if (Combined.Contains(TEXT("bow")) || Combined.Contains(TEXT("bdn"))) return 2;
+		if (Combined.Contains(TEXT("staff")) || Combined.Contains(TEXT("wand")) || Combined.Contains(TEXT("spear")) || Combined.Contains(TEXT("srn")) || Combined.Contains(TEXT("jipang"))) return 3;
+		if (Combined.Contains(TEXT("gun")) || Combined.Contains(TEXT("rail")) || Combined.Contains(TEXT("portal")) || Combined.Contains(TEXT("pistol")) || Combined.Contains(TEXT("rifle"))) return 4;
+		if (Combined.Contains(TEXT("glove")) || Combined.Contains(TEXT("knuckle")) || Combined.Contains(TEXT("gaunt")) || Combined.Contains(TEXT("fist")) || Combined.Contains(TEXT("ckn")) || Combined.Contains(TEXT("sck"))) return 0;
+		if (Combined.Contains(TEXT("sword")) || Combined.Contains(TEXT("blade")) || Combined.Contains(TEXT("kat")) || Combined.Contains(TEXT("bld"))) return 1;
+	}
+
+	if (ClassFlags & (0x0001 | 0x0040)) return 0;                  // Brawler
+	if (ClassFlags & (0x0004 | 0x0100)) return 2;                  // Archer
+	if (ClassFlags & (0x0008 | 0x0200)) return 3;                  // Shaman
+	if (ClassFlags & (0x0400 | 0x0800)) return 4;                  // Gunner
+	if (ClassFlags & (0x4000 | 0x8000)) return 5;                  // Tricker -> Scythe / Polearm
+	if (ClassFlags & (0x1000 | 0x2000)) return 6;                  // Assassin -> Dagger
+	if (ClassFlags & (0x0002 | 0x0080 | 0x0010 | 0x0020)) return 1; // Swordsman / Extreme
+	return 1;
+}
+
+const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 WeaponArchetype, bool bIsFemale)
+{
+	static const FRanWeaponGripSpec MaleSpecs[7] = {
+		// 0: Brawler / Glove (+X oriented)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Glove.SM_RanWeapon_Glove"),
+			TEXT("Brawler"), 0,
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 0.0f, 0.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 180.0f, 0.0f),
+			0.42f, true,
+			FVector::ZeroVector, FVector::ZeroVector
+		},
+		// 1: Swordsman / Sword (-Z blade tip; handle Z~45.5, scale 0.95 -> ~50cm longsword; forward-outward-down below fingers)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Sword.SM_RanWeapon_Sword"),
+			TEXT("Sword"), 1,
+			FVector(3.0f, 0.0f, 45.5f), FRotator(20.0f, 120.0f, -135.0f),
+			FVector(3.0f, 0.0f, 45.5f), FRotator(20.0f, -60.0f, 135.0f),
+			0.95f, false,
+			FVector(7.73f, -1.53f, 2.82f), FVector(7.73f, 1.53f, -2.82f)
+		},
+		// 2: Archer / Bow (+Y oriented)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
+			TEXT("Bow"), 2,
+			FVector(0.0f, 0.0f, 0.0f), FRotator(15.0f, 90.0f, 0.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(15.0f, -90.0f, 0.0f),
+			0.46f, false,
+			FVector::ZeroVector, FVector::ZeroVector
+		},
+		// 3: Shaman / Staff (+Y oriented)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Staff.SM_RanWeapon_Staff"),
+			TEXT("Staff"), 3,
+			FVector(0.0f, 0.0f, 0.0f), FRotator(80.0f, 0.0f, -10.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(80.0f, 180.0f, 10.0f),
+			0.48f, false,
+			FVector::ZeroVector, FVector::ZeroVector
+		},
+		// 4: Gunner / Gun (+Y oriented)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Gun.SM_RanWeapon_Gun"),
+			TEXT("Gun"), 4,
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 90.0f, 0.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, -90.0f, 0.0f),
+			0.46f, false,
+			FVector::ZeroVector, FVector::ZeroVector
+		},
+		// 5: Scythe (+Z oriented, straight shaft at X=16.40 Z=48 inside Male curled fingers, level forward-outward with downward blade hook)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Scythe.SM_RanWeapon_Scythe"),
+			TEXT("Sword"), 1,
+			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, 135.0f, 45.0f),
+			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, -45.0f, -45.0f),
+			0.46f, false,
+			FVector(7.73f, -1.53f, 2.82f), FVector(7.73f, 1.53f, -2.82f)
+		},
+		// 6: Dagger (+Z oriented, Z=0..58, handle Z=8..14, dual-wield)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Dagger.SM_RanWeapon_Dagger"),
+			TEXT("Sword"), 1,
+			FVector(0.0f, 0.0f, 8.0f), FRotator(78.0f, 0.0f, -15.0f),
+			FVector(0.0f, 0.0f, 8.0f), FRotator(78.0f, 180.0f, 15.0f),
+			0.44f, true,
+			FVector::ZeroVector, FVector::ZeroVector
+		}
+	};
+
+	static const FRanWeaponGripSpec FemaleSpecs[7] = {
+		MaleSpecs[0],
+		// 1: Female Sword (-Z blade, handle Z~45.5, calibrated to SKM_RanPlayer_Female Bip01_R_Hand)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Sword.SM_RanWeapon_Sword"),
+			TEXT("Sword"), 1,
+			FVector(3.0f, 0.0f, 45.5f), FRotator(5.0f, 30.0f, -180.0f),
+			FVector(3.0f, 0.0f, 45.5f), FRotator(5.0f, -150.0f, 180.0f),
+			0.95f, false,
+			FVector(5.0f, -0.8f, 4.2f), FVector(5.0f, 0.8f, -4.2f)
+		},
+		MaleSpecs[2],
+		MaleSpecs[3],
+		MaleSpecs[4],
+		// 5: Female Scythe (verified clean inside Female palm & clear of hair/shoulder)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Scythe.SM_RanWeapon_Scythe"),
+			TEXT("Sword"), 1,
+			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, -90.0f, -75.0f),
+			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, 90.0f, 75.0f),
+			0.46f, false,
+			FVector(5.2f, -0.6f, 4.2f), FVector(5.2f, 0.6f, -4.2f)
+		},
+		MaleSpecs[6]
+	};
+
+	const int32 Idx = FMath::Clamp(WeaponArchetype, 0, 6);
+	return bIsFemale ? FemaleSpecs[Idx] : MaleSpecs[Idx];
+}
+
+FVector FRanCharacterAppearance::ComputeHandRelativeLocation(
+	const USkeletalMeshComponent* SkelMesh,
+	const FName& SocketName,
+	const FRotator& RelRot,
+	const FVector& GripPointCm,
+	float WeaponWorldScale,
+	const FVector& PalmOffsetCm)
+{
+	if (GripPointCm.IsNearlyZero() && PalmOffsetCm.IsNearlyZero())
+	{
+		return FVector::ZeroVector;
+	}
+	double HandScale = 0.05;
+	if (SkelMesh && SocketName != NAME_None && SkelMesh->DoesSocketExist(SocketName))
+	{
+		const FVector S = SkelMesh->GetSocketTransform(SocketName, RTS_World).GetScale3D();
+		if (S.X > 0.002)
+		{
+			HandScale = S.X;
+		}
+	}
+	const double Ratio = static_cast<double>(WeaponWorldScale) / HandScale;
+	return (PalmOffsetCm / HandScale) + RelRot.RotateVector(-GripPointCm) * Ratio;
+}
+
+FRanWeaponAuraSpec FRanCharacterAppearance::GetWeaponAuraSpec(int32 Grade)
+{
+	FRanWeaponAuraSpec Spec;
+	if (Grade < 7)
+	{
+		return Spec;
+	}
+	Spec.bActive = true;
+	if (Grade >= 15)
+	{
+		Spec.Color = FLinearColor(1.0f, 0.55f, 0.08f);
+		Spec.LightIntensity = 7.5f;
+		Spec.AttenRadius = 240.0f;
+		Spec.EmissiveBoost = 3.8f;
+		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus15_Solar.M_Aura_Plus15_Solar");
+	}
+	else if (Grade >= 11)
+	{
+		Spec.Color = FLinearColor(0.88f, 0.12f, 0.95f);
+		Spec.LightIntensity = 5.5f;
+		Spec.AttenRadius = 215.0f;
+		Spec.EmissiveBoost = 3.0f;
+		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson");
+	}
+	else if (Grade >= 9)
+	{
+		Spec.Color = FLinearColor(1.0f, 0.78f, 0.15f);
+		Spec.LightIntensity = 4.0f;
+		Spec.AttenRadius = 195.0f;
+		Spec.EmissiveBoost = 2.4f;
+		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold");
+	}
+	else
+	{
+		Spec.Color = FLinearColor(0.10f, 0.85f, 1.0f);
+		Spec.LightIntensity = 3.2f;
+		Spec.AttenRadius = 175.0f;
+		Spec.EmissiveBoost = 1.9f;
+		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus7_Cyan.M_Aura_Plus7_Cyan");
+	}
+	return Spec;
+}
