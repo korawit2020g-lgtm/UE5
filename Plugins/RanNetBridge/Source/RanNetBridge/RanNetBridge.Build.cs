@@ -16,7 +16,8 @@ public class RanNetBridge : ModuleRules
 			"Networking",
 			"Slate",
 			"SlateCore",
-			"UMG"
+			"UMG",
+			"Niagara"
 		});
 	}
 }

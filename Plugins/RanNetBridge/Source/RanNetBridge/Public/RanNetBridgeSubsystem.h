@@ -619,6 +619,8 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanRemotePlayerSpawned, const FRa
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanPlayerMoved, int32, GaeaID, FVector, CurPos, FVector, TarPos);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanChatReceived, int32, ChatType, const FString&, SenderName, const FString&, Message);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanDamageReceived, int32, TargetCrowType, int32, TargetID, int32, Damage);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanDamageFlagReceived, int32, TargetCrowType, int32, TargetID, int32, Damage, int32, DamageFlag);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanItemPickedUp, int32, ItemMainID, int32, ItemSubID);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanVitalsUpdated, const FRanPlayerVitals&, Vitals);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanExpUpdated, int64, NowExp);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanMoneyUpdated, int64, TotalMoney, int64, DeltaPickup);
@@ -875,6 +877,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetMapWldStem(int32 MainID, int32 SubID) const;
 
+	/** Step 5: Resolve RAN Online BGM stem from MapRegistry.tsv for (MainID, SubID), falling back to MainID. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetMapBgmName(int32 MainID, int32 SubID) const;
+
+	/** Step 5: Query AudioRegistry.tsv loaded from Content/RanData/AudioRegistry.tsv. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString ResolveAudioAssetPath(const FString& LogicalKey) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetAudioRegistryCount() const { return AudioRegistryMap.Num(); }
+
+	const TMap<FString, FString>& GetAudioRegistryMap() const { return AudioRegistryMap; }
+
 	/** Return full MapRegistry table loaded from Content/RanData/MapRegistry.tsv. */
 	const TMap<uint32, FRanMapRegistryEntry>& GetMapRegistry() const { return MapRegistry; }
 
@@ -1000,6 +1015,12 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanDamageReceived OnDamageReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanDamageFlagReceived OnDamageFlagReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanItemPickedUp OnItemPickedUp;
 
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanVitalsUpdated OnVitalsUpdated;
@@ -1190,6 +1211,7 @@ private:
 	TMap<uint32, FRanIconAtlasRef> SkillIconMap;
 	TMap<uint32, FRanIconAtlasRef> ItemIconMap;
 	TMap<uint32, FRanMapRegistryEntry> MapRegistry;
+	TMap<FString, FString> AudioRegistryMap;
 	TMap<FString, bool> MapIndoorFlags;
 	TMap<FString, TArray<FRanMapLightFixtureEntry>> MapLightFixtures;
 	TMap<uint32, TArray<FRanGateRegistryEntry>> GateRegistry;

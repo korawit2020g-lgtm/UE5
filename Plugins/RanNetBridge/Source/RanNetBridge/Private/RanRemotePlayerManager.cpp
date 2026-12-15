@@ -2,6 +2,7 @@
 #include "RanCharacterAppearance.h"
 #include "RanGameMode.h"
 #include "RanPlayerCharacter.h"
+#include "RanVfxAudioManager.h"
 #include "Animation/AnimSequence.h"
 #include "Components/PointLightComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -985,6 +986,15 @@ void FRanRemotePlayerManager::HandleRemoteAttacked(ARanPlayerController* Control
 		Attacker->ActionAnimTimer = 0.45f;
 		Attacker->bIsWalking = false;
 	}
+
+	int32 WeaponClassIdx = 1;
+	if (const FRemotePcVisualState* State = VisualStates.Find(AttackerGaeaID))
+	{
+		WeaponClassIdx = State->WeaponClassIdx;
+	}
+	const FVector CasterLoc = AttackerActor->GetActorLocation();
+	const FVector TargetLoc = bHasTargetPos ? TargetUEPos : (CasterLoc + AttackerActor->GetActorForwardVector() * 140.0);
+	FRanVfxAudioManager::TriggerClassCombatVfx(Controller, WeaponClassIdx, CasterLoc, TargetLoc);
 }
 
 void FRanRemotePlayerManager::HandleRemoteSkill(ARanPlayerController* Controller, int32 CasterGaeaID, int32 SkillMainID, int32 SkillSubID, const FVector& TargetRanPos)

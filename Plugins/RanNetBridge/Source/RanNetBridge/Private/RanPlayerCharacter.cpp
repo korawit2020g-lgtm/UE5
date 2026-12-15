@@ -1,5 +1,6 @@
 #include "RanPlayerCharacter.h"
 #include "RanCharacterAppearance.h"
+#include "RanGameMode.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanRemotePlayerManager.h"
 #include "RanProceduralTextures.h"
@@ -1221,6 +1222,28 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 		{
 			SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
 			SkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+		}
+	}
+
+	// Step 5: Footstep SFX gated strictly to UIPhase == 2 ground locomotion (not mounted or attacking)
+	{
+		ARanPlayerController* PC = Cast<ARanPlayerController>(GetController());
+		UCharacterMovementComponent* MoveComp = GetCharacterMovement();
+		const float GroundSpeed = GetVelocity().Size2D();
+		if (PC && PC->IsInWorldGameplay() && MoveComp && MoveComp->IsMovingOnGround()
+			&& GroundSpeed > 35.0f && !bVehicleMounted && AttackAnimTimer <= 0.0f)
+		{
+			const float StepInterval = FMath::Clamp(115.0f / FMath::Max(GroundSpeed, 120.0f), 0.24f, 0.44f);
+			FootstepTimer -= DeltaTime;
+			if (FootstepTimer <= 0.0f)
+			{
+				FootstepTimer = StepInterval;
+				PC->PlayFootstepSfx(GetActorLocation());
+			}
+		}
+		else
+		{
+			FootstepTimer = 0.0f;
 		}
 	}
 

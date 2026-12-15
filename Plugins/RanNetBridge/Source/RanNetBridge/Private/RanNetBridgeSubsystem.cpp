@@ -4,6 +4,7 @@
 #include "Interfaces/IPv4/IPv4Address.h"
 #include "IPAddress.h"
 #include "Misc/FileHelper.h"
+#include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogRanNetBridge, Log, All);
@@ -457,8 +458,43 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 		}
 	}
 
-	UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] Loaded RAN Tables from '%s': Crows=%d Items=%d Skills=%d SkillHashes=%d SkillIcons=%d ItemIcons=%d Maps=%d LightStems=%d Gates=%d"),
-		*DataDir, CrowNameMap.Num(), ItemNameMap.Num(), SkillNameMap.Num(), SkillHashMap.Num(), SkillIconMap.Num(), ItemIconMap.Num(), MapRegistry.Num(), MapIndoorFlags.Num(), GateRegistry.Num());
+	// Load AudioRegistry.tsv (LogicalKey\tCategory\tAssetPath\tSourceFile)
+	AudioRegistryMap.Reset();
+	{
+		TArray<FString> AudioLines;
+		const FString AudioRegPath = FPaths::Combine(DataDir, TEXT("AudioRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(AudioLines, *AudioRegPath))
+		{
+			for (const FString& RawLine : AudioLines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 3) continue;
+				const FString KeyRaw = Cols[0].TrimStartAndEnd();
+				if (KeyRaw.IsEmpty() || KeyRaw.Equals(TEXT("LogicalKey"), ESearchCase::IgnoreCase)) continue;
+				FString AssetPath = Cols[2].TrimStartAndEnd();
+				if (!AssetPath.IsEmpty())
+				{
+					// Normalize object path (/Game/Audio/SFX/Name -> /Game/Audio/SFX/Name.Name) if needed
+					if (!AssetPath.Contains(TEXT(".")))
+					{
+						const FString BaseName = FPackageName::GetShortName(AssetPath);
+						AssetPath = FString::Printf(TEXT("%s.%s"), *AssetPath, *BaseName);
+					}
+					AudioRegistryMap.Add(KeyRaw.ToLower(), AssetPath);
+				}
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Warning, TEXT("[RanNetBridge] AudioRegistry.tsv not found at '%s'"), *AudioRegPath);
+		}
+	}
+
+	UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] Loaded RAN Tables from '%s': Crows=%d Items=%d Skills=%d SkillHashes=%d SkillIcons=%d ItemIcons=%d Maps=%d LightStems=%d Gates=%d Audio=%d"),
+		*DataDir, CrowNameMap.Num(), ItemNameMap.Num(), SkillNameMap.Num(), SkillHashMap.Num(), SkillIconMap.Num(), ItemIconMap.Num(), MapRegistry.Num(), MapIndoorFlags.Num(), GateRegistry.Num(), AudioRegistryMap.Num());
 }
 
 bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
@@ -503,6 +539,43 @@ FString URanNetBridgeSubsystem::GetMapWldStem(int32 MainID, int32 SubID) const
 	if (const FRanMapRegistryEntry* Found = MapRegistry.Find(MakeNativeKey(MainID, SubID)))
 	{
 		return Found->WldStem;
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetMapBgmName(int32 MainID, int32 SubID) const
+{
+	if (const FRanMapRegistryEntry* Found = MapRegistry.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return Found->BgmName;
+	}
+	if (SubID != 0)
+	{
+		if (const FRanMapRegistryEntry* FoundSub0 = MapRegistry.Find(MakeNativeKey(MainID, 0)))
+		{
+			return FoundSub0->BgmName;
+		}
+	}
+	for (const auto& Pair : MapRegistry)
+	{
+		if (Pair.Value.MainID == MainID && !Pair.Value.BgmName.IsEmpty())
+		{
+			return Pair.Value.BgmName;
+		}
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::ResolveAudioAssetPath(const FString& LogicalKey) const
+{
+	const FString KeyLower = LogicalKey.TrimStartAndEnd().ToLower();
+	if (KeyLower.IsEmpty())
+	{
+		return FString();
+	}
+	if (const FString* Found = AudioRegistryMap.Find(KeyLower))
+	{
+		return *Found;
 	}
 	return FString();
 }
@@ -2544,23 +2617,33 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	else if (MsgType == RAN_MSG_GCTRL_ATTACK_DAMAGE && PacketSize >= 20)
 	{
 		// #pragma pack(1) SNETPC_ATTACK_DAMAGE: [8..11]=emTarCrow, [12..15]=dwTarID, [16..19]=nDamage, [20..23]=dwDamageFlag
-		int32 CrowType = 0, Damage = 0;
+		int32 CrowType = 0, Damage = 0, DamageFlag = 0;
 		uint32 TarID = 0;
 		FMemory::Memcpy(&CrowType, PacketData + 8, 4);
 		FMemory::Memcpy(&TarID, PacketData + 12, 4);
 		FMemory::Memcpy(&Damage, PacketData + 16, 4);
-		SetStatus(FString::Printf(TEXT("HIT! Target(%d,#%u) Damage=%d"), CrowType, TarID, Damage));
+		if (PacketSize >= 24)
+		{
+			FMemory::Memcpy(&DamageFlag, PacketData + 20, 4);
+		}
+		SetStatus(FString::Printf(TEXT("HIT! Target(%d,#%u) Damage=%d Flag=0x%X"), CrowType, TarID, Damage, DamageFlag));
 		OnDamageReceived.Broadcast(CrowType, static_cast<int32>(TarID), Damage);
+		OnDamageFlagReceived.Broadcast(CrowType, static_cast<int32>(TarID), Damage, DamageFlag);
 	}
 	else if (MsgType == RAN_MSG_GCTRL_ATTACK_DAMAGE_BRD && PacketSize >= 24)
 	{
-		// #pragma pack(1) SNETPC_ATTACK_DAMAGE_BRD: [8..11]=dwGaeaID, [12..15]=emTarCrow, [16..19]=dwTarID, [20..23]=nDamage
-		int32 CrowType = 0, Damage = 0;
+		// #pragma pack(1) SNETPC_ATTACK_DAMAGE_BRD: [8..11]=dwGaeaID, [12..15]=emTarCrow, [16..19]=dwTarID, [20..23]=nDamage, [24..27]=dwDamageFlag
+		int32 CrowType = 0, Damage = 0, DamageFlag = 0;
 		uint32 TarID = 0;
 		FMemory::Memcpy(&CrowType, PacketData + 12, 4);
 		FMemory::Memcpy(&TarID, PacketData + 16, 4);
 		FMemory::Memcpy(&Damage, PacketData + 20, 4);
+		if (PacketSize >= 28)
+		{
+			FMemory::Memcpy(&DamageFlag, PacketData + 24, 4);
+		}
 		OnDamageReceived.Broadcast(CrowType, static_cast<int32>(TarID), Damage);
+		OnDamageFlagReceived.Broadcast(CrowType, static_cast<int32>(TarID), Damage, DamageFlag);
 	}
 	else if (MsgType == RAN_MSG_GCTRL_ATTACK_AVOID && PacketSize >= 16)
 	{
@@ -2758,12 +2841,14 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		SetStatus(FString::Printf(TEXT("Picked up %lld Gold! (Total: %lld)"), PickUp, TotalMoney));
 		OnMoneyUpdated.Broadcast(TotalMoney, PickUp);
 	}
-	else if (MsgType == RAN_MSG_GCTRL_PICKUP_ITEM && PacketSize >= 12)
+	else if (MsgType == RAN_MSG_GCTRL_PICKUP_ITEM && PacketSize >= 14)
 	{
+		// #pragma pack(1) SNETPC_PICKUP_ITEM -> SITEMLINK (outside pack(1)): [8]=bUSE, [9]=pad, [10..11]=wMainID, [12..13]=wSubID
 		uint16 MainID = 0, SubID = 0;
-		FMemory::Memcpy(&MainID, PacketData + 8, 2);
-		FMemory::Memcpy(&SubID, PacketData + 10, 2);
+		FMemory::Memcpy(&MainID, PacketData + 10, 2);
+		FMemory::Memcpy(&SubID, PacketData + 12, 2);
 		SetStatus(FString::Printf(TEXT("Picked up Item (%u,%u)!"), MainID, SubID));
+		OnItemPickedUp.Broadcast(static_cast<int32>(MainID), static_cast<int32>(SubID));
 	}
 	else if (MsgType == RAN_MSG_GCTRL_DROP_ITEM && PacketSize >= 52)
 	{

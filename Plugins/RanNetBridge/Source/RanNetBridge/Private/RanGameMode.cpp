@@ -6,6 +6,7 @@
 #include "RanMinimapWidget.h"
 #include "RanProceduralTextures.h"
 #include "RanRemotePlayerManager.h"
+#include "RanVfxAudioManager.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "Engine/DirectionalLight.h"
@@ -132,7 +133,8 @@ void ARanPlayerController::BeginPlay()
 			Net->OnRemotePlayerSpawned.AddDynamic(this, &ARanPlayerController::HandleRemotePlayerSpawned);
 			Net->OnPlayerMoved.AddDynamic(this, &ARanPlayerController::HandlePlayerMoved);
 			Net->OnChatReceived.AddDynamic(this, &ARanPlayerController::HandleChatReceived);
-			Net->OnDamageReceived.AddDynamic(this, &ARanPlayerController::HandleDamageReceived);
+			Net->OnDamageFlagReceived.AddDynamic(this, &ARanPlayerController::HandleDamageFlagReceived);
+			Net->OnItemPickedUp.AddDynamic(this, &ARanPlayerController::HandleItemPickedUp);
 			Net->OnVitalsUpdated.AddDynamic(this, &ARanPlayerController::HandleVitalsUpdated);
 			Net->OnExpUpdated.AddDynamic(this, &ARanPlayerController::HandleExpUpdated);
 			Net->OnMoneyUpdated.AddDynamic(this, &ARanPlayerController::HandleMoneyUpdated);
@@ -198,7 +200,8 @@ void ARanPlayerController::BeginPlay()
 	LootItemTex = RanProceduralTextures::CreateLootTexture(false);
 
 	SetupNextGenEnvironment();
-	PlayMapBgm(-1); // Play authentic RAN Online intro.ogg at Login / Character Select!
+	FRanVfxAudioManager::PreloadAllAssets(this);
+	PlayMapBgm(-1, 0); // Play authentic RAN Online intro.ogg at Login / Character Select!
 
 	// Place pawn on the live 3D UE5 Lumen Hero Plaza (Market Center if L_RanMarket, else Sacred Gate Plaza)!
 	const bool bIsMarketLevel = GetWorld() && GetWorld()->GetMapName().Contains(TEXT("L_RanMarket"));
@@ -230,7 +233,6 @@ void ARanPlayerController::BeginPlay()
 	RefreshVitalsHUD();
 	RefreshTargetHUD();
 	RefreshHotbarUI();
-	PlayMapBgm(CurrentMapMain);
 	ShowSoftBanner(2, TEXT("ยินดีต้อนรับสู่ UEZEST"), TEXT("RAN Online Next-Gen Unreal Engine 5.8 Client"), 4.0f);
 
 	// Optional CLI switch -RanTestMarket: jump straight into Market Place (22,0) with +9 weapon aura for verification
@@ -247,7 +249,7 @@ void ARanPlayerController::BeginPlay()
 			RanChar->SetWeaponType(1);
 			RanChar->SetWeaponUpgradeAura(9);
 		}
-		PlayMapBgm(22);
+		PlayMapBgm(22, 0);
 		RefreshUIState();
 		FRanMapVisualsHelper::ClearNightLamps(this);
 		ApplyDayNightLighting(bNightMode);
@@ -3183,14 +3185,15 @@ FReply ARanPlayerController::OnSkillCardCastClicked(int32 MainID, int32 SubID)
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
-			FVector TargetPos = FVector::ZeroVector;
-			if (SelectedTargetActor.IsValid()) TargetPos = URanNetBridgeSubsystem::UnrealPosToRanPos(SelectedTargetActor->GetActorLocation());
-			else if (APawn* P = GetPawn()) TargetPos = URanNetBridgeSubsystem::UnrealPosToRanPos(P->GetActorLocation());
-			Net->SendUseSkill(MainID, SubID, SelectedTargetCrowType >= 0 ? SelectedTargetCrowType : 2, SelectedTargetID, TargetPos);
+			FVector TargetUE = FVector::ZeroVector;
+			if (SelectedTargetActor.IsValid()) TargetUE = SelectedTargetActor->GetActorLocation();
+			else if (APawn* P = GetPawn()) TargetUE = P->GetActorLocation();
+			const FVector TargetRan = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
+			Net->SendUseSkill(MainID, SubID, SelectedTargetCrowType >= 0 ? SelectedTargetCrowType : 2, SelectedTargetID, TargetRan);
 			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 			{
-				RanChar->TriggerAttackAnim();
-				SpawnSkillVfxRing(RanChar->GetActorLocation(), FLinearColor(0.25f, 0.78f, 1.0f), 4.2f, 0.60f);
+				RanChar->TriggerSkillAnim();
+				TriggerSkillVfxForSkill(MainID, SubID, TargetUE, RanChar->GetActorLocation());
 			}
 			AppendChatLine(FString::Printf(TEXT("[Skill] ใช้ทักษะ %s (%d,%d)"), *Net->GetSkillName(MainID, SubID), MainID, SubID), 6);
 		}
@@ -3362,7 +3365,7 @@ AActor* ARanPlayerController::SpawnDroppedLootActor(const FVector& Location, boo
 	return Actor;
 }
 
-void ARanPlayerController::SpawnFloatingText(const FVector& WorldPos, const FString& Text, const FColor& Color, float WorldSize)
+void ARanPlayerController::SpawnFloatingText(const FVector& WorldPos, const FString& Text, const FColor& Color, float WorldSize, float InDuration, float InRiseSpeed)
 {
 	if (!GetWorld()) return;
 
@@ -3385,7 +3388,7 @@ void ARanPlayerController::SpawnFloatingText(const FVector& WorldPos, const FStr
 		FloatWidget->SetDrawAtDesiredSize(true);
 		FloatWidget->SetPivot(FVector2D(0.5f, 0.5f));
 		FloatWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		const int32 FontPx = FMath::Clamp(FMath::RoundToInt(WorldSize * 0.42f), 11, 20);
+		const int32 FontPx = FMath::Clamp(FMath::RoundToInt(WorldSize * 0.42f), 11, 32);
 		FloatWidget->SetSlateWidget(
 			SNew(STextBlock)
 			.Font(GetThaiFont(FontPx))
@@ -3398,7 +3401,7 @@ void ARanPlayerController::SpawnFloatingText(const FVector& WorldPos, const FStr
 		FloatWidget->RegisterComponent();
 	}
 
-	FloatingDamages.Add({ Actor, 1.15f, 125.0f });
+	FloatingDamages.Add({ Actor, InDuration, InRiseSpeed });
 }
 
 void ARanPlayerController::UpdateEntityNameplate(FSyncedEntity& Entity)
@@ -4110,6 +4113,8 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 	CurrentMapMain = MapMainID;
 	CurrentMapSub = MapSubID;
 	UIPhase = 2;
+	PrevLocalHP = -1;
+	FRanVfxAudioManager::PreloadAllAssets(this);
 	RefreshUIState();
 	RefreshVitalsHUD();
 	HandleStatusChanged(CurrentStatus);
@@ -4272,6 +4277,8 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		E.LastRanPos = CrowInfo.RanPos;
 		E.DisplayName = BaseName;
 		E.CrowType = bIsNpc ? 1 : 2;
+		E.bIsBoss = bIsBoss;
+		E.bIsNpc = bIsNpc;
 		E.EntityID = CrowInfo.GlobID;
 		E.NativeMainID = CrowInfo.NativeMainID;
 		E.NativeSubID = CrowInfo.NativeSubID;
@@ -4396,6 +4403,11 @@ void ARanPlayerController::HandleChatReceived(int32 ChatType, const FString& Sen
 
 void ARanPlayerController::HandleDamageReceived(int32 TargetCrowType, int32 TargetID, int32 Damage)
 {
+	HandleDamageFlagReceived(TargetCrowType, TargetID, Damage, 0);
+}
+
+void ARanPlayerController::HandleDamageFlagReceived(int32 TargetCrowType, int32 TargetID, int32 Damage, int32 DamageFlag)
+{
 	FVector DmgPos = FVector::ZeroVector;
 	bool bHasPos = false;
 
@@ -4429,16 +4441,20 @@ void ARanPlayerController::HandleDamageReceived(int32 TargetCrowType, int32 Targ
 
 	if (bHasPos)
 	{
-		const bool bBigHit = Damage >= 200;
-		SpawnFloatingText(DmgPos, FString::Printf(TEXT("-%d"), Damage), bBigHit ? FColor(255, 215, 0) : FColor(255, 70, 70), bBigHit ? 56.0f : 44.0f);
-		if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+		const bool bCrit = (DamageFlag & (0x0002 | 0x0004)) != 0;
+		const bool bBigHit = (Damage >= 200);
+		if (bCrit)
 		{
-			TriggerClassCombatVfx(RC->GetWeaponClassIdx(), DmgPos);
+			SpawnFloatingText(DmgPos, FString::Printf(TEXT("CRIT! -%d"), Damage), FColor(255, 215, 0), 62.0f, 1.45f, 165.0f);
 		}
 		else
 		{
-			SpawnSkillVfxRing(DmgPos, bBigHit ? FLinearColor(1.0f, 0.78f, 0.12f) : FLinearColor(1.0f, 0.28f, 0.16f), bBigHit ? 3.2f : 2.2f, 0.42f);
-			PlayRanSfx(TEXT("SFX_Ran_Sword"), bBigHit ? 0.65f : 0.45f);
+			SpawnFloatingText(DmgPos, FString::Printf(TEXT("-%d"), Damage), bBigHit ? FColor(255, 215, 0) : FColor(255, 70, 70), bBigHit ? 56.0f : 44.0f);
+		}
+		FRanVfxAudioManager::SpawnHitSpark(this, DmgPos, bCrit);
+		if (TargetCrowType == 0 && TargetID == CurrentGaeaID && Damage > 0)
+		{
+			PlayRanSfxAtLocation(TEXT("SFX_Ran_PC_Hurt"), DmgPos, 0.80f);
 		}
 	}
 	AppendChatLine(FString::Printf(TEXT("[Combat] HIT Target #%d for %d DMG!"), TargetID, Damage));
@@ -4446,6 +4462,11 @@ void ARanPlayerController::HandleDamageReceived(int32 TargetCrowType, int32 Targ
 
 void ARanPlayerController::HandleVitalsUpdated(const FRanPlayerVitals& Vitals)
 {
+	if (UIPhase == 2 && PrevLocalHP > 0 && Vitals.HP == 0)
+	{
+		PlayRanSfx(TEXT("SFX_Ran_PC_Die"), 0.85f);
+	}
+	PrevLocalHP = Vitals.HP;
 	LocalVitals = Vitals;
 	RefreshVitalsHUD();
 	const float HpRatio = static_cast<float>(Vitals.HP) / static_cast<float>(FMath::Max(Vitals.MaxHP, 1));
@@ -4481,10 +4502,24 @@ void ARanPlayerController::HandleMoneyUpdated(int64 TotalMoney, int64 DeltaPicku
 	RefreshVitalsHUD();
 	if (DeltaPickup > 0)
 	{
+		PlayRanSfx(TEXT("SFX_Ran_Coin"), 0.78f);
 		AppendChatLine(FString::Printf(TEXT("[Gold] +%lld Gold (Total: %lld)"), DeltaPickup, TotalMoney));
 		if (APawn* P = GetPawn())
 		{
 			SpawnFloatingText(P->GetActorLocation(), FString::Printf(TEXT("+%lld Gold"), DeltaPickup), FColor(255, 225, 45), 36.0f);
+		}
+	}
+}
+
+void ARanPlayerController::HandleItemPickedUp(int32 ItemMainID, int32 ItemSubID)
+{
+	PlayRanSfx(TEXT("SFX_Ran_Loot"), 0.78f);
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			const FString ItemName = Net->GetItemName(ItemMainID, ItemSubID);
+			AppendChatLine(FString::Printf(TEXT("[Loot] ได้รับ %s"), *ItemName));
 		}
 	}
 }
@@ -4516,13 +4551,26 @@ void ARanPlayerController::HandleCrowDamaged(int32 CrowGlobID, int32 Damage, int
 
 		if (AActor* A = Crow->Actor.Get())
 		{
-			const bool bCrit = (DamageFlag != 0);
-			const FString Txt = bCrit ? FString::Printf(TEXT("CRIT -%d!"), Damage) : FString::Printf(TEXT("-%d"), Damage);
-			SpawnFloatingText(A->GetActorLocation(), Txt, bCrit ? FColor(255, 215, 0) : FColor(255, 85, 65), bCrit ? 58.0f : 44.0f);
+			const bool bCrit = (DamageFlag & (0x0002 | 0x0004)) != 0;
+			const FVector CrowLoc = A->GetActorLocation();
+			if (bCrit)
+			{
+				SpawnFloatingText(CrowLoc, FString::Printf(TEXT("CRIT! -%d"), Damage), FColor(255, 215, 0), 62.0f, 1.45f, 165.0f);
+			}
+			else
+			{
+				SpawnFloatingText(CrowLoc, FString::Printf(TEXT("-%d"), Damage), FColor(255, 85, 65), 44.0f);
+			}
+			FRanVfxAudioManager::SpawnHitSpark(this, CrowLoc, bCrit);
 
 			if (Crow->NowHP <= 0)
 			{
+				const bool bWasDead = Crow->bIsDead;
 				Crow->bIsDead = true;
+				if (!bWasDead)
+				{
+					PlayRanSfxAtLocation(Crow->bIsBoss ? TEXT("SFX_Ran_Boss_Die") : TEXT("SFX_Ran_Mob_Die"), CrowLoc, Crow->bIsBoss ? 0.90f : 0.78f);
+				}
 				if (USkeletalMeshComponent* Skel = Crow->SkelMesh.Get())
 				{
 					if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
@@ -4534,6 +4582,10 @@ void ARanPlayerController::HandleCrowDamaged(int32 CrowGlobID, int32 Damage, int
 						}
 					}
 				}
+			}
+			else if (Damage > 0)
+			{
+				PlayRanSfxAtLocation(Crow->bIsBoss ? TEXT("SFX_Ran_Boss_Hit") : TEXT("SFX_Ran_Mob_Hit"), CrowLoc, Crow->bIsBoss ? 0.80f : 0.68f);
 			}
 		}
 
@@ -4767,7 +4819,29 @@ void ARanPlayerController::HandleDrugCountUpdated(int32 PosX, int32 PosY, int32 
 void ARanPlayerController::HandleSkillBroadcast(int32 CasterCrowType, int32 CasterID, int32 SkillMainID, int32 SkillSubID, FVector TargetRanPos)
 {
 	const FVector VfxPos = URanNetBridgeSubsystem::RanPosToUnrealPos(TargetRanPos) + FVector(0.0, 0.0, 25.0);
-	TriggerSkillVfxForSkill(SkillMainID, SkillSubID, VfxPos);
+	const bool bIsLocalPlayer = (CasterCrowType == 0 && CasterID == CurrentGaeaID);
+
+	FVector CasterPos = VfxPos;
+	if (bIsLocalPlayer && GetPawn())
+	{
+		CasterPos = GetPawn()->GetActorLocation();
+	}
+	else if (CasterCrowType == 0)
+	{
+		if (const FSyncedEntity* PC = SpawnedPlayers.Find(CasterID))
+		{
+			if (AActor* A = PC->Actor.Get()) CasterPos = A->GetActorLocation();
+		}
+	}
+	else if (const FSyncedEntity* Crow = SpawnedCrows.Find(CasterID))
+	{
+		if (AActor* A = Crow->Actor.Get()) CasterPos = A->GetActorLocation();
+	}
+
+	if (!bIsLocalPlayer)
+	{
+		TriggerSkillVfxForSkill(SkillMainID, SkillSubID, VfxPos, CasterPos);
+	}
 
 	// Step 1: Trigger authentic rigged Crow or Remote PC Skill animation!
 	if (CasterCrowType == 0)
@@ -5095,11 +5169,10 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 	}
 	const FVector TargetRan = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
 
-	// Step 4: Per-skill elemental RAN VFX + class audio!
-	TriggerSkillVfxForSkill(S.MainID, S.SubID, TargetUE);
-	TriggerClassCombatVfx(RanChar ? RanChar->GetWeaponClassIdx() : 1, TargetUE);
+	// Step 5: Per-skill elemental/class Niagara VFX + cast SFX (single dispatch; HandleSkillBroadcast dedups local PC)
+	const FVector CasterPos = RanChar ? RanChar->GetActorLocation() : TargetUE;
+	TriggerSkillVfxForSkill(S.MainID, S.SubID, TargetUE, CasterPos);
 	PlaySoftVfx(2); // Soft-Tone Wind Slash!
-	PlayRanSfx(TEXT("SFX_Ran_Skill"), 0.72f);
 	if (ARanPlayerCharacter* LocalRan = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
 		LocalRan->TriggerSkillAnim();
@@ -6119,76 +6192,22 @@ void ARanPlayerController::RefreshSettingsUI()
 
 void ARanPlayerController::PlayRanSfx(const FString& SfxName, float Volume)
 {
-	if (bAudioMuted || !GetWorld()) return;
-	const FString Path = FString::Printf(TEXT("/Game/Audio/%s.%s"), *SfxName, *SfxName);
-	if (USoundWave* SW = LoadObject<USoundWave>(nullptr, *Path))
-	{
-		UGameplayStatics::PlaySound2D(this, SW, Volume);
-	}
+	FRanVfxAudioManager::PlayRanSfx(this, SfxName, Volume);
 }
 
 void ARanPlayerController::PlayRanSfxAtLocation(const FString& SfxName, const FVector& WorldLoc, float Volume)
 {
-	if (bAudioMuted || !GetWorld()) return;
-	const FString Path = FString::Printf(TEXT("/Game/Audio/%s.%s"), *SfxName, *SfxName);
-	if (USoundWave* SW = LoadObject<USoundWave>(nullptr, *Path))
-	{
-		UGameplayStatics::PlaySoundAtLocation(this, SW, WorldLoc, Volume);
-	}
+	FRanVfxAudioManager::PlayRanSfxAtLocation(this, SfxName, WorldLoc, Volume);
 }
 
-void ARanPlayerController::PlayMapBgm(int32 MapMainID)
+void ARanPlayerController::PlayFootstepSfx(const FVector& WorldLoc)
 {
-	if (!GetWorld()) return;
-	FString DesiredBgm = TEXT("BGM_Ran_Campus");
-	if (MapMainID < 0)
-	{
-		DesiredBgm = TEXT("BGM_Ran_Intro");
-	}
-	else if (MapMainID == 22 || MapMainID == 10)
-	{
-		DesiredBgm = TEXT("BGM_Ran_Market");
-	}
-	else if (MapMainID == 5 || MapMainID == 6)
-	{
-		DesiredBgm = TEXT("BGM_Ran_School2");
-	}
-	else if (MapMainID == 8 || MapMainID == 9)
-	{
-		DesiredBgm = TEXT("BGM_Ran_School3");
-	}
-	else if (MapMainID == 3 || MapMainID == 4 || MapMainID == 7 || MapMainID == 11 || MapMainID == 12 || MapMainID == 16)
-	{
-		DesiredBgm = TEXT("BGM_Ran_Field");
-	}
-	else if (MapMainID == 13 || MapMainID == 14 || MapMainID == 15 || MapMainID >= 17)
-	{
-		DesiredBgm = TEXT("BGM_Ran_Underground");
-	}
-	else if (MapMainID == 0 || MapMainID == 1)
-	{
-		DesiredBgm = TEXT("BGM_Ran_SafeZone");
-	}
-	if (CurrentBgmAssetName == DesiredBgm && ActiveBgmComponent.IsValid() && ActiveBgmComponent->IsPlaying())
-	{
-		ActiveBgmComponent->SetVolumeMultiplier(bAudioMuted ? 0.0f : 0.32f);
-		return;
-	}
-	if (ActiveBgmComponent.IsValid())
-	{
-		ActiveBgmComponent->Stop();
-		ActiveBgmComponent.Reset();
-	}
-	CurrentBgmAssetName = DesiredBgm;
-	const FString Path = FString::Printf(TEXT("/Game/Audio/%s.%s"), *DesiredBgm, *DesiredBgm);
-	if (USoundWave* SW = LoadObject<USoundWave>(nullptr, *Path))
-	{
-		SW->bLooping = true;
-		if (UAudioComponent* Comp = UGameplayStatics::SpawnSound2D(this, SW, bAudioMuted ? 0.0f : 0.32f))
-		{
-			ActiveBgmComponent = Comp;
-		}
-	}
+	FRanVfxAudioManager::PlayFootstepSfx(this, WorldLoc, FootstepCycleIdx++);
+}
+
+void ARanPlayerController::PlayMapBgm(int32 MapMainID, int32 MapSubID)
+{
+	FRanVfxAudioManager::PlayMapBgm(this, MapMainID, MapSubID);
 }
 
 FReply ARanPlayerController::OnToggleAudioMuteClicked()
@@ -7107,7 +7126,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	UWorld* World = GetWorld();
 	if (!World) return;
 
-	PlayMapBgm(MapMainID);
+	PlayMapBgm(MapMainID, MapSubID);
 
 	const bool bNativeMarketLevel = World->GetMapName().Contains(TEXT("L_RanMarket"));
 	if (bNativeMarketLevel)
@@ -7704,7 +7723,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 					{
 						AutoAttackCooldown = 1.05f;
 						RanChar->TriggerAttackAnim();
-						TriggerClassCombatVfx(WCls, TarActor->GetActorLocation());
+						TriggerClassCombatVfx(WCls, TarActor->GetActorLocation(), RanChar->GetActorLocation());
 						PlaySoftVfx(2);
 						if (UGameInstance* GI = GetGameInstance())
 						{
@@ -7896,7 +7915,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 								RanChar->SetActorRotation(FRotator(0.0f, ToTarget.Rotation().Yaw, 0.0f));
 								AutoAttackCooldown = 0.95f;
 								RanChar->TriggerAttackAnim();
-								TriggerClassCombatVfx(WCls, HitActor->GetActorLocation());
+								TriggerClassCombatVfx(WCls, HitActor->GetActorLocation(), RanChar->GetActorLocation());
 								if (UGameInstance* GI = GetGameInstance())
 								{
 									if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())

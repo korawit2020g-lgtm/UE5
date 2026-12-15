@@ -207,6 +207,7 @@ private:
 	float TargetArmLen = 380.0f;
 
 	float AttackAnimTimer = 0.0f;
+	float FootstepTimer = 0.0f;
 	float MoveSyncTimer = 0.0f;
 	FVector LastSyncedUEPos = FVector::ZeroVector;
 	FVector LastValidGroundPos = FVector::ZeroVector;

@@ -5,6 +5,10 @@
 #include "RanNpcAnimHelper.h"
 #include "RanPlayerCharacter.h"
 #include "RanRemotePlayerManager.h"
+#include "RanVfxAudioManager.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+#include "NiagaraTypes.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Misc/FileHelper.h"
@@ -844,6 +848,84 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		}
 	}
 
+	// Optional Step 5 verification switch (-RanTestVfx): cycle all 10 NS_Ran_* Niagara systems, sample CRIT pop-up, UserParam override, BGM/SFX & Footstep audit
+	static bool bTestVfxRan = false;
+	if (!bTestVfxRan && UIPhase == 2 && TestHookDelay >= 3.0f && FParse::Param(FCommandLine::Get(), TEXT("RanTestVfx")))
+	{
+		bTestVfxRan = true;
+		FRanVfxAudioManager::PreloadAllAssets(this);
+		const int32 NiagaraLoaded = FRanVfxAudioManager::GetLoadedNiagaraCount(this);
+		const int32 SfxLoaded = FRanVfxAudioManager::GetLoadedSfxCount(this);
+
+		const FVector Origin = GetPawn() ? GetPawn()->GetActorLocation() : FVector(0.0, 0.0, 2550.0);
+		const FVector TargetLoc = SelectedTargetActor.IsValid()
+			? SelectedTargetActor->GetActorLocation()
+			: (Origin + (GetPawn() ? GetPawn()->GetActorForwardVector() * 220.0 : FVector(220.0, 0.0, 0.0)));
+
+		bool bUserParamOverrideOK = true;
+		static const FLinearColor TestTints[10] = {
+			FLinearColor(1.0f, 0.34f, 0.06f),
+			FLinearColor(0.32f, 0.86f, 1.0f),
+			FLinearColor(0.55f, 0.72f, 1.0f),
+			FLinearColor(0.28f, 0.95f, 0.34f),
+			FLinearColor(1.0f, 0.86f, 0.32f),
+			FLinearColor(0.25f, 1.0f, 0.55f),
+			FLinearColor(0.10f, 0.88f, 1.0f),
+			FLinearColor(0.45f, 0.92f, 1.0f),
+			FLinearColor(1.0f, 0.84f, 0.20f),
+			FLinearColor(1.0f, 0.32f, 0.08f)
+		};
+		for (int32 i = 0; i < static_cast<int32>(ERanVfxArchetype::Count); ++i)
+		{
+			const float AngleRad = (2.0f * PI * static_cast<float>(i)) / 10.0f;
+			const FVector RingPos = Origin + FVector(FMath::Cos(AngleRad) * 180.0f, FMath::Sin(AngleRad) * 180.0f, 60.0f);
+			const FRotator Rot = (RingPos - Origin).Rotation();
+			const float TestScale = (i == 9) ? 1.75f : 1.15f;
+			UNiagaraComponent* Comp = FRanVfxAudioManager::SpawnSkillNiagara(this, static_cast<ERanVfxArchetype>(i), RingPos, Rot, TestTints[i], TestScale);
+			if (Comp)
+			{
+				const FLinearColor ReadColor = Comp->GetOverrideParameters().GetParameterValue<FLinearColor>(FNiagaraVariable(FNiagaraTypeDefinition::GetColorDef(), TEXT("User.TintColor")));
+				const float ReadScale = Comp->GetOverrideParameters().GetParameterValue<float>(FNiagaraVariable(FNiagaraTypeDefinition::GetFloatDef(), TEXT("User.VfxScale")));
+				if (!ReadColor.Equals(TestTints[i], 0.02f) || !FMath::IsNearlyEqual(ReadScale, TestScale, 0.02f))
+				{
+					bUserParamOverrideOK = false;
+				}
+			}
+			else
+			{
+				bUserParamOverrideOK = false;
+			}
+		}
+
+		FRanVfxAudioManager::SpawnHitSpark(this, TargetLoc, true);
+		SpawnFloatingText(TargetLoc, TEXT("CRIT! -9999"), FColor(255, 215, 0), 62.0f, 1.45f, 165.0f);
+
+		const FString BgmStem = FRanVfxAudioManager::PlayMapBgm(this, CurrentMapMain, CurrentMapSub);
+		PlayFootstepSfx(Origin);
+		const bool bFootstepLoaded = (FRanVfxAudioManager::ResolveSoundWave(this, TEXT("SFX_Ran_Footstep_01")) != nullptr);
+
+		int32 AudioRegCount = 0;
+		if (UGameInstance* GI = GetGameInstance())
+		{
+			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+			{
+				AudioRegCount = Net->GetAudioRegistryCount();
+			}
+		}
+
+		const FString VfxLine = FString::Printf(
+			TEXT("[Step5VfxAudit] NiagaraLoaded=%d/10 UserParamOverrideOK=%d CritPopup=CRIT!"),
+			NiagaraLoaded, bUserParamOverrideOK ? 1 : 0);
+		const FString AudioLine = FString::Printf(
+			TEXT("[Step5AudioAudit] BgmStem=%s AudioRegistryCount=%d SfxLoaded=%d FootstepTriggered=%d"),
+			*BgmStem, AudioRegCount, SfxLoaded, bFootstepLoaded ? 1 : 0);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *VfxLine);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *AudioLine);
+		AppendChatLine(VfxLine, 6);
+		AppendChatLine(AudioLine, 6);
+		FFileHelper::SaveStringArrayToFile({ VfxLine, AudioLine }, *(FPaths::ProjectSavedDir() / TEXT("Logs/RanStep5Audit.txt")));
+	}
+
 	// Hotkeys for Phases R/S/U/X
 	const bool bTyping = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
 	if (!bTyping)
@@ -912,39 +994,12 @@ void ARanPlayerController::ToggleItemMallWindow()
 	RefreshUIState();
 }
 
-void ARanPlayerController::TriggerClassCombatVfx(int32 ClassIdx, const FVector& TargetPos)
+void ARanPlayerController::TriggerClassCombatVfx(int32 ClassIdx, const FVector& TargetPos, const FVector& CasterPos)
 {
-	switch (FMath::Clamp(ClassIdx, 0, 4))
-	{
-	case 0: // Brawler -> Fiery Orange Triple Shockwave + 3D Spatial Hit SFX
-		SpawnSkillVfxRing(TargetPos, FLinearColor(1.0f, 0.36f, 0.08f), 3.8f, 0.48f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 24.0f), FLinearColor(1.0f, 0.72f, 0.18f), 2.4f, 0.34f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 55.0f), FLinearColor(1.0f, 0.90f, 0.45f), 1.5f, 0.24f);
-		PlayRanSfxAtLocation(TEXT("SFX_Ran_Hit"), TargetPos, 0.72f);
-		break;
-	case 1: // Swordsman -> Golden Blade Arc + Lightning Ring + 3D Spatial Sword SFX
-		SpawnSkillVfxRing(TargetPos, FLinearColor(1.0f, 0.86f, 0.22f), 4.2f, 0.52f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 35.0f), FLinearColor(0.55f, 0.85f, 1.0f), 3.0f, 0.38f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 65.0f), FLinearColor(1.0f, 0.96f, 0.72f), 1.8f, 0.26f);
-		PlayRanSfxAtLocation(TEXT("SFX_Ran_Sword"), TargetPos, 0.74f);
-		break;
-	case 2: // Archer -> Emerald Wind Burst + Arrow Impact Flash + 3D Spatial SFX
-		SpawnSkillVfxRing(TargetPos, FLinearColor(0.18f, 0.95f, 0.48f), 3.4f, 0.45f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 22.0f), FLinearColor(0.80f, 1.0f, 0.65f), 2.1f, 0.30f);
-		PlayRanSfxAtLocation(TEXT("SFX_Ran_Hit"), TargetPos, 0.68f);
-		break;
-	case 3: // Shaman -> Arcane Cyan-Violet Triple Nova + 3D Spatial Skill SFX
-		SpawnSkillVfxRing(TargetPos, FLinearColor(0.45f, 0.35f, 1.0f), 5.2f, 0.68f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 30.0f), FLinearColor(0.20f, 0.90f, 1.0f), 3.6f, 0.52f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 70.0f), FLinearColor(0.85f, 0.65f, 1.0f), 2.2f, 0.36f);
-		PlayRanSfxAtLocation(TEXT("SFX_Ran_Skill"), TargetPos, 0.78f);
-		break;
-	default: // Gunner -> Cyan Plasma Impact + High-Energy Core + 3D Spatial Gun SFX
-		SpawnSkillVfxRing(TargetPos, FLinearColor(0.12f, 0.88f, 1.0f), 3.6f, 0.42f);
-		SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 28.0f), FLinearColor(0.85f, 0.96f, 1.0f), 2.2f, 0.28f);
-		PlayRanSfxAtLocation(TEXT("SFX_Ran_Gun"), TargetPos, 0.76f);
-		break;
-	}
+	const FVector EffectiveCasterPos = CasterPos.IsNearlyZero()
+		? (GetPawn() ? GetPawn()->GetActorLocation() : TargetPos)
+		: CasterPos;
+	FRanVfxAudioManager::TriggerClassCombatVfx(this, ClassIdx, EffectiveCasterPos, TargetPos);
 }
 
 FReply ARanPlayerController::OnNpcDialogAction(int32 ActionIdx)
@@ -967,7 +1022,7 @@ FReply ARanPlayerController::OnNpcDialogAction(int32 ActionIdx)
 	{
 		CurrentMapMain = 22; CurrentMapSub = 0;
 		SwitchMapVisualGeometryByStem(TEXT("mrm_tradezone_new"), 22, 0);
-		PlayMapBgm(22);
+		PlayMapBgm(22, 0);
 		PlayRanSfx(TEXT("SFX_Ran_Warp"), 0.75f);
 		ShowSoftBanner(0, TEXT("รถบัสวาร์ปถึงตลาดปลอดภาษีแล้ว"), TEXT("Market Place (22,0)"), 3.0f);
 	}
@@ -1150,6 +1205,7 @@ void ARanPlayerController::HandleCrowAttacked(int32 CrowGlobID, int32 TargetCrow
 				CrowActor->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
 			}
 		}
+		PlayRanSfxAtLocation(Crow->bIsBoss ? TEXT("SFX_Ran_Boss_Hit") : TEXT("SFX_Ran_Mob_Hit"), CrowActor->GetActorLocation(), Crow->bIsBoss ? 0.82f : 0.68f);
 	}
 
 	if (USkeletalMeshComponent* Skel = Crow->SkelMesh.Get())
@@ -1273,97 +1329,12 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 	}
 }
 
-void ARanPlayerController::TriggerSkillVfxForSkill(int32 SkillMainID, int32 SkillSubID, const FVector& TargetPos)
+void ARanPlayerController::TriggerSkillVfxForSkill(int32 SkillMainID, int32 SkillSubID, const FVector& TargetPos, const FVector& CasterPos)
 {
-	FString SkillName;
-	if (UGameInstance* GI = GetGameInstance())
-	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
-		{
-			SkillName = Net->GetSkillName(SkillMainID, SkillSubID);
-		}
-	}
-	const FString Low = SkillName.ToLower();
-
-	const TCHAR* PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Nova.T_Eff_Nova");
-	const TCHAR* SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Circle1.T_Eff_Circle1");
-	FLinearColor PrimaryColor(0.20f, 0.85f, 1.0f);
-	FLinearColor SecondaryColor(0.75f, 0.92f, 1.0f);
-
-	if (Low.Contains(TEXT("fire")) || Low.Contains(TEXT("flame")) || Low.Contains(TEXT("burn")) || Low.Contains(TEXT("ไฟ")) || Low.Contains(TEXT("เพลิง")))
-	{
-		PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Fire.T_Eff_Fire");
-		SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Flare.T_Eff_Flare");
-		PrimaryColor = FLinearColor(1.0f, 0.34f, 0.06f);
-		SecondaryColor = FLinearColor(1.0f, 0.78f, 0.18f);
-	}
-	else if (Low.Contains(TEXT("ice")) || Low.Contains(TEXT("frost")) || Low.Contains(TEXT("cold")) || Low.Contains(TEXT("น้ำแข็ง")) || Low.Contains(TEXT("เยือก")))
-	{
-		PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Ice.T_Eff_Ice");
-		SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Shining.T_Eff_Shining");
-		PrimaryColor = FLinearColor(0.32f, 0.86f, 1.0f);
-		SecondaryColor = FLinearColor(0.85f, 0.96f, 1.0f);
-	}
-	else if (Low.Contains(TEXT("light")) || Low.Contains(TEXT("elec")) || Low.Contains(TEXT("thunder")) || Low.Contains(TEXT("สายฟ้า")) || Low.Contains(TEXT("อัสนี")))
-	{
-		PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Lightning.T_Eff_Lightning");
-		SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Circle2.T_Eff_Circle2");
-		PrimaryColor = FLinearColor(0.55f, 0.72f, 1.0f);
-		SecondaryColor = FLinearColor(1.0f, 0.98f, 0.65f);
-	}
-	else if (Low.Contains(TEXT("poison")) || Low.Contains(TEXT("venom")) || Low.Contains(TEXT("toxic")) || Low.Contains(TEXT("พิษ")))
-	{
-		PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Poison.T_Eff_Poison");
-		SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Nova.T_Eff_Nova");
-		PrimaryColor = FLinearColor(0.28f, 0.95f, 0.34f);
-		SecondaryColor = FLinearColor(0.68f, 0.25f, 0.95f);
-	}
-	else if (Low.Contains(TEXT("heal")) || Low.Contains(TEXT("cure")) || Low.Contains(TEXT("buff")) || Low.Contains(TEXT("ฟื้น")) || Low.Contains(TEXT("รักษา")))
-	{
-		PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Heal.T_Eff_Heal");
-		SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Shining.T_Eff_Shining");
-		PrimaryColor = FLinearColor(0.25f, 1.0f, 0.55f);
-		SecondaryColor = FLinearColor(1.0f, 0.94f, 0.55f);
-	}
-	else if (Low.Contains(TEXT("gun")) || Low.Contains(TEXT("shot")) || Low.Contains(TEXT("rail")) || Low.Contains(TEXT("laser")) || Low.Contains(TEXT("ปืน")) || SkillMainID == 26 || SkillMainID == 27)
-	{
-		PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Plasma.T_Eff_Plasma");
-		SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Flare.T_Eff_Flare");
-		PrimaryColor = FLinearColor(0.10f, 0.88f, 1.0f);
-		SecondaryColor = FLinearColor(0.90f, 0.98f, 1.0f);
-	}
-	else if (Low.Contains(TEXT("sword")) || Low.Contains(TEXT("slash")) || Low.Contains(TEXT("blade")) || Low.Contains(TEXT("ดาบ")))
-	{
-		PrimaryTex = TEXT("/Game/RanEffects/T_Eff_Slash.T_Eff_Slash");
-		SecondaryTex = TEXT("/Game/RanEffects/T_Eff_Circle2.T_Eff_Circle2");
-		PrimaryColor = FLinearColor(1.0f, 0.84f, 0.20f);
-		SecondaryColor = FLinearColor(0.55f, 0.85f, 1.0f);
-	}
-	else
-	{
-		static const TCHAR* FallbackTex[6] = {
-			TEXT("/Game/RanEffects/T_Eff_Fire.T_Eff_Fire"),
-			TEXT("/Game/RanEffects/T_Eff_Ice.T_Eff_Ice"),
-			TEXT("/Game/RanEffects/T_Eff_Lightning.T_Eff_Lightning"),
-			TEXT("/Game/RanEffects/T_Eff_Poison.T_Eff_Poison"),
-			TEXT("/Game/RanEffects/T_Eff_Heal.T_Eff_Heal"),
-			TEXT("/Game/RanEffects/T_Eff_Plasma.T_Eff_Plasma")
-		};
-		static const FLinearColor FallbackCol[6] = {
-			FLinearColor(1.0f, 0.42f, 0.12f),
-			FLinearColor(0.32f, 0.86f, 1.0f),
-			FLinearColor(0.62f, 0.70f, 1.0f),
-			FLinearColor(0.30f, 0.95f, 0.42f),
-			FLinearColor(0.95f, 0.86f, 0.30f),
-			FLinearColor(0.18f, 0.88f, 1.0f)
-		};
-		const int32 Idx = FMath::Abs(SkillMainID * 7 + SkillSubID) % 6;
-		PrimaryTex = FallbackTex[Idx];
-		PrimaryColor = FallbackCol[Idx];
-	}
-
-	SpawnSkillVfxRing(TargetPos, PrimaryColor, 5.2f, 0.65f, PrimaryTex);
-	SpawnSkillVfxRing(TargetPos + FVector(0.0f, 0.0f, 38.0f), SecondaryColor, 3.2f, 0.45f, SecondaryTex);
+	const FVector EffectiveCasterPos = CasterPos.IsNearlyZero()
+		? (GetPawn() ? GetPawn()->GetActorLocation() : TargetPos)
+		: CasterPos;
+	FRanVfxAudioManager::TriggerSkillVfxForSkill(this, SkillMainID, SkillSubID, EffectiveCasterPos, TargetPos);
 }
 
 FReply ARanPlayerController::OnTryArmorPresetClicked(int32 PresetIdx)

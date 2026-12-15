@@ -24,6 +24,9 @@ class SRanMinimapWidget;
 class FRanRemotePlayerManager;
 class FRanNpcAnimHelper;
 class FRanMapVisualsHelper;
+class FRanVfxAudioManager;
+class UNiagaraSystem;
+class USoundWave;
 
 /**
  * RAN-style PlayerController (Phase 1 Upgraded):
@@ -41,9 +44,14 @@ class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 	friend class FRanRemotePlayerManager;
 	friend class FRanNpcAnimHelper;
 	friend class FRanMapVisualsHelper;
+	friend class FRanVfxAudioManager;
 
 public:
 	ARanPlayerController();
+
+	bool IsAudioMuted() const { return bAudioMuted; }
+	bool IsInWorldGameplay() const { return UIPhase == 2; }
+	void PlayFootstepSfx(const FVector& WorldLoc);
 
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
@@ -62,6 +70,8 @@ private:
 		float ActionAnimTimer = 0.0f;
 		bool bIsDead = false;
 		bool bIsWalking = false;
+		bool bIsBoss = false;
+		bool bIsNpc = false;
 		FVector TargetUEPos = FVector::ZeroVector;
 		FVector LastRanPos = FVector::ZeroVector;
 		FString DisplayName;
@@ -165,7 +175,7 @@ private:
 	void UpdateHotbarCooldowns(float DeltaTime);
 	void RefreshHotbarUI();
 	void SpawnSkillVfxRing(const FVector& WorldPos, const FLinearColor& Color, float MaxScale = 4.5f, float Duration = 0.65f, const TCHAR* ForcedTexturePath = nullptr);
-	void TriggerSkillVfxForSkill(int32 SkillMainID, int32 SkillSubID, const FVector& TargetPos);
+	void TriggerSkillVfxForSkill(int32 SkillMainID, int32 SkillSubID, const FVector& TargetPos, const FVector& CasterPos = FVector::ZeroVector);
 	void ApplyCharSelectPreview(int32 CharId);
 	void RefreshPhase3EconomyUI();
 	void RefreshPartyOverlayHUD();
@@ -218,7 +228,7 @@ private:
 	void ToggleQuestWindow();
 	void ToggleUpgradeWindow();
 	void ToggleItemMallWindow();
-	void TriggerClassCombatVfx(int32 ClassIdx, const FVector& TargetPos);
+	void TriggerClassCombatVfx(int32 ClassIdx, const FVector& TargetPos, const FVector& CasterPos = FVector::ZeroVector);
 	FReply OnNpcDialogAction(int32 ActionIdx);
 	FReply OnQuestActionClicked(int32 QuestIdx);
 	FReply OnUpgradeAttemptClicked();
@@ -228,7 +238,7 @@ private:
 	FReply OnMarketSearchClicked();
 	void PlayRanSfx(const FString& SfxName, float Volume = 0.70f);
 	void PlayRanSfxAtLocation(const FString& SfxName, const FVector& WorldLoc, float Volume = 0.75f);
-	void PlayMapBgm(int32 MapMainID);
+	void PlayMapBgm(int32 MapMainID, int32 MapSubID = 0);
 	FReply OnToggleAudioMuteClicked();
 	FReply OnToggleSettingsClicked();
 	FReply OnToggleAutoPotionClicked();
@@ -305,7 +315,7 @@ private:
 	FReply OnStepNewCharFace(int32 Delta);
 	FReply OnStepNewCharHair(int32 Delta);
 	void RefreshCharCreateUI();
-	void SpawnFloatingText(const FVector& WorldPos, const FString& Text, const FColor& Color, float WorldSize = 44.0f);
+	void SpawnFloatingText(const FVector& WorldPos, const FString& Text, const FColor& Color, float WorldSize = 44.0f, float InDuration = 1.15f, float InRiseSpeed = 125.0f);
 	AActor* SpawnStylizedHumanoid(const FVector& Location, UTexture2D* ArmorTex, const FLinearColor& FallbackColor, const FString& LabelText, const FColor& LabelColor, const FName& EntityTag, float MeshScale, bool bAddNpcDiamond, UTextRenderComponent*& OutNameplate, USkeletalMeshComponent*& OutSkelMesh, UMaterialInstanceDynamic*& OutBodyMat);
 	AActor* SpawnDroppedLootActor(const FVector& Location, bool bIsMoney, const FString& LabelText, const FName& EntityTag, UTextRenderComponent*& OutNameplate);
 	void UpdateEntityNameplate(FSyncedEntity& Entity);
@@ -357,6 +367,12 @@ private:
 
 	UFUNCTION()
 	void HandleDamageReceived(int32 TargetCrowType, int32 TargetID, int32 Damage);
+
+	UFUNCTION()
+	void HandleDamageFlagReceived(int32 TargetCrowType, int32 TargetID, int32 Damage, int32 DamageFlag);
+
+	UFUNCTION()
+	void HandleItemPickedUp(int32 ItemMainID, int32 ItemSubID);
 
 	UFUNCTION()
 	void HandleVitalsUpdated(const FRanPlayerVitals& Vitals);
@@ -756,8 +772,10 @@ private:
 	float AutoTestTargetTimer = -1.0f; // -RanTestTarget: auto-select nearest mob after joining (verification only)
 
 	FRanPlayerVitals LocalVitals;
+	int32 PrevLocalHP = -1;
 	int64 LocalExp = 0;
 	int64 LocalMoney = 0;
+	int32 FootstepCycleIdx = 0;
 
 	// Target selection
 	int32 SelectedTargetCrowType = -1;
@@ -804,6 +822,12 @@ private:
 
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UTexture2D>> LoadedRanUiTextures;
+
+	UPROPERTY()
+	TMap<FString, TObjectPtr<UNiagaraSystem>> CachedNiagaraSystems;
+
+	UPROPERTY()
+	TMap<FString, TObjectPtr<USoundWave>> CachedSoundWaves;
 
 	TArray<TSharedPtr<FSlateBrush>> InventoryIconBrushes;
 

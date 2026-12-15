@@ -35,6 +35,10 @@
 		{
 			"Name": "RanNetBridge",
 			"Enabled": true
+		},
+		{
+			"Name": "Niagara",
+			"Enabled": true
 		}
 	]
 }
