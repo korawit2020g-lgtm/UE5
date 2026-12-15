@@ -171,6 +171,15 @@ struct RANNETBRIDGE_API FRanRemotePlayerInfo
 {
 	GENERATED_BODY()
 
+	FRanRemotePlayerInfo()
+	{
+		PutOnMainIDs.Init(-1, 20);
+		PutOnSubIDs.Init(-1, 20);
+		PutOnGrades.Init(0, 20);
+		PutOnDisguiseMainIDs.Init(-1, 20);
+		PutOnDisguiseSubIDs.Init(-1, 20);
+	}
+
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 GaeaID = 0;
 
@@ -182,6 +191,122 @@ struct RANNETBRIDGE_API FRanRemotePlayerInfo
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	FVector RanPos = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClassFlags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 School = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 FaceIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairColor = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> PutOnMainIDs;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> PutOnSubIDs;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> PutOnGrades;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> PutOnDisguiseMainIDs;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> PutOnDisguiseSubIDs;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Action = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ActState = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AniSubType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bVehicle = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 VehicleType = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bUseArmSub = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bPrivateMarketOpen = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString MarketTitle;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString ClubName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClubMarkVer = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PartyID = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ScaleRange = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HPNow = 100;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HPMax = 100;
+
+	bool IsFemale() const
+	{
+		constexpr uint32 FemaleMask = (0x0004u | 0x0008u | 0x0020u | 0x0040u | 0x0080u | 0x0800u | 0x2000u | 0x8000u);
+		return (static_cast<uint32>(ClassFlags) & FemaleMask) != 0;
+	}
+
+	int32 GetWeaponClassIdx() const
+	{
+		if (ClassFlags & (0x0001 | 0x0040)) return 0; // Brawler
+		if (ClassFlags & (0x0002 | 0x0080 | 0x0010 | 0x0020 | 0x1000 | 0x2000)) return 1; // Swordsman / Extreme / Assassin
+		if (ClassFlags & (0x0004 | 0x0100)) return 2; // Archer
+		if (ClassFlags & (0x0008 | 0x0200 | 0x4000 | 0x8000)) return 3; // Shaman / Tricker
+		if (ClassFlags & (0x0400 | 0x0800)) return 4; // Gunner
+		return 1;
+	}
+
+	bool GetVisualPutOnItem(int32 Slot, int32& OutMainID, int32& OutSubID, int32& OutGrade) const
+	{
+		if (Slot < 0 || Slot >= 20) return false;
+		const int32 DisM = PutOnDisguiseMainIDs.IsValidIndex(Slot) ? PutOnDisguiseMainIDs[Slot] : -1;
+		const int32 DisS = PutOnDisguiseSubIDs.IsValidIndex(Slot) ? PutOnDisguiseSubIDs[Slot] : -1;
+		const int32 NatM = PutOnMainIDs.IsValidIndex(Slot) ? PutOnMainIDs[Slot] : -1;
+		const int32 NatS = PutOnSubIDs.IsValidIndex(Slot) ? PutOnSubIDs[Slot] : -1;
+		OutGrade = PutOnGrades.IsValidIndex(Slot) ? PutOnGrades[Slot] : 0;
+		if (DisM >= 0 && DisS >= 0)
+		{
+			OutMainID = DisM;
+			OutSubID = DisS;
+			return true;
+		}
+		if (NatM >= 0 && NatS >= 0)
+		{
+			OutMainID = NatM;
+			OutSubID = NatS;
+			return true;
+		}
+		OutMainID = -1;
+		OutSubID = -1;
+		return false;
+	}
 };
 
 USTRUCT(BlueprintType)
@@ -448,6 +573,11 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanPMarketStateChanged, int32,
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPMarketItemReceived, const FRanPMarketItemInfo&, MarketItem);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanTradeStateUpdated, int32, EventType, int64, Value, int32, Param1, int32, Param2);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanClubInfoReceived, const FRanClubInfo&, ClubInfo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanRemotePutOnUpdated, int32, GaeaID, int32, SlotIndex, int32, ReleaseSlot);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanRemotePutOnReleased, int32, GaeaID, int32, SlotIndex);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanRemotePutOnChanged, int32, GaeaID, bool, bUseArmSub);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanRemotePlayerAttacked, int32, AttackerGaeaID, int32, TargetCrowType, int32, TargetID, int32, AniSel);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanRemoteVehicleChanged, int32, GaeaID, bool, bActive);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -719,6 +849,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	int32 GetLocalGaeaID() const { return static_cast<int32>(LocalGaeaID); }
 
+	const TMap<int32, FRanRemotePlayerInfo>& GetRemotePlayers() const { return RemotePlayers; }
+	const FRanRemotePlayerInfo* FindRemotePlayer(int32 GaeaID) const { return RemotePlayers.Find(GaeaID); }
+
 	/** Convert RAN Online world coords (X, Y=Height, Z) to UE5 coords given map origin and mesh scale. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	static FVector RanPosToUnrealPos(FVector RanPos, FVector MapOrigin = FVector(0.0, 0.0, 2500.0), float MapScale = 500.0f);
@@ -871,6 +1004,21 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanClubInfoReceived OnClubInfoReceived;
 
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanRemotePutOnUpdated OnRemotePlayerPutOnUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanRemotePutOnReleased OnRemotePlayerPutOnReleased;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanRemotePutOnChanged OnRemotePlayerPutOnChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanRemotePlayerAttacked OnRemotePlayerAttacked;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanRemoteVehicleChanged OnRemoteVehicleChanged;
+
 private:
 	FSocket* CreateAndConnectTcp(const FString& Ip, int32 Port, const TCHAR* SocketName);
 	bool ConnectRawTcp(const FString& Ip, int32 Port);
@@ -918,6 +1066,8 @@ private:
 	FVector LastRanWorldPos = FVector::ZeroVector;
 	int32 NearbyCrowCount = 0;
 	int32 NearbyPlayerCount = 0;
+	bool bLoggedFirstDropPc = false;
+	TMap<int32, FRanRemotePlayerInfo> RemotePlayers;
 
 	struct FRanIconAtlasRef
 	{
@@ -991,6 +1141,7 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_GOTO = RAN_NET_MSG_GCTRL + 142;          // 3143
 	static constexpr int32 RAN_MSG_GCTRL_GOTO_BRD = RAN_NET_MSG_GCTRL + 143;      // 3144
 	static constexpr int32 RAN_MSG_GCTRL_ATTACK = RAN_NET_MSG_GCTRL + 144;        // 3145
+	static constexpr int32 RAN_MSG_GCTRL_ATTACK_BRD = RAN_NET_MSG_GCTRL + 145;    // 3146
 	static constexpr int32 RAN_MSG_GCTRL_ATTACK_AVOID = RAN_NET_MSG_GCTRL + 149;  // 3150
 	static constexpr int32 RAN_MSG_GCTRL_ATTACK_AVOID_BRD = RAN_NET_MSG_GCTRL + 150; // 3151
 	static constexpr int32 RAN_MSG_GCTRL_ATTACK_DAMAGE = RAN_NET_MSG_GCTRL + 151; // 3152
@@ -999,6 +1150,8 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_UPDATE_EXP = RAN_NET_MSG_GCTRL + 155;    // 3156
 	static constexpr int32 RAN_MSG_GCTRL_UPDATE_MONEY = RAN_NET_MSG_GCTRL + 156;  // 3157
 	static constexpr int32 RAN_MSG_GCTRL_UPDATE_STATE_BRD = RAN_NET_MSG_GCTRL + 161; // 3162
+	static constexpr int32 RAN_MSG_GCTRL_PUTON_RELEASE_BRD = RAN_NET_MSG_GCTRL + 204; // 3205
+	static constexpr int32 RAN_MSG_GCTRL_PUTON_UPDATE_BRD = RAN_NET_MSG_GCTRL + 206;  // 3207
 	static constexpr int32 RAN_MSG_GCTRL_INVEN_DRUG_UPDATE = RAN_NET_MSG_GCTRL + 207; // 3208
 	static constexpr int32 RAN_MSG_GCTRL_PICKUP_MONEY = RAN_NET_MSG_GCTRL + 221;  // 3222
 	static constexpr int32 RAN_MSG_GCTRL_PICKUP_ITEM = RAN_NET_MSG_GCTRL + 222;   // 3223
@@ -1006,6 +1159,7 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SLOT_TO_HOLD = RAN_NET_MSG_GCTRL + 305;   // 3306
 	static constexpr int32 RAN_MSG_GCTRL_REQ_HOLD_TO_SLOT = RAN_NET_MSG_GCTRL + 309;   // 3310
 	static constexpr int32 RAN_MSG_GCTRL_REQ_INVEN_TO_SLOT = RAN_NET_MSG_GCTRL + 311;  // 3312
+	static constexpr int32 RAN_MSG_GCTRL_PUTON_CHANGE_BRD = RAN_NET_MSG_GCTRL + 315;   // 3316
 	static constexpr int32 RAN_MSG_GCTRL_REQ_BUY_FROM_NPC = RAN_NET_MSG_GCTRL + 350;   // 3351
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SALE_TO_NPC = RAN_NET_MSG_GCTRL + 351;    // 3352
 	static constexpr int32 RAN_MSG_GCTRL_REQ_STATSUP = RAN_NET_MSG_GCTRL + 385;        // 3386
@@ -1049,6 +1203,7 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_REQ_QUEST_START = RAN_NET_MSG_GCTRL + 646;    // 3647
 	static constexpr int32 RAN_MSG_GCTRL_REQ_QUEST_COMPLETE = RAN_NET_MSG_GCTRL + 674; // 3675
 	static constexpr int32 RAN_MSG_GCTRL_ACTIVE_VEHICLE = RAN_NET_MSG_GCTRL + 1420;    // 4421
+	static constexpr int32 RAN_MSG_GCTRL_ACTIVE_VEHICLE_BRD = RAN_NET_MSG_GCTRL + 1422;// 4423
 	static constexpr int32 RAN_MSG_GCTRL_TYRANNY_C2A_REGISTER = RAN_NET_MSG_GCTRL + 1638; // 4639
 	static constexpr int32 RAN_MSG_GCTRL_CROW_MOVETO = RAN_NET_MSG_GCTRL + 611;   // 3612
 	static constexpr int32 RAN_MSG_GCTRL_CROW_ATTACK = RAN_NET_MSG_GCTRL + 612;   // 3613

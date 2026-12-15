@@ -1,0 +1,1139 @@
+#include "RanRemotePlayerManager.h"
+#include "RanGameMode.h"
+#include "RanPlayerCharacter.h"
+#include "Animation/AnimSequence.h"
+#include "Components/PointLightComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "Components/WidgetComponent.h"
+#include "Engine/GameInstance.h"
+#include "Engine/SkeletalMesh.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/World.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
+#include "Styling/CoreStyle.h"
+#include "Widgets/Layout/SBorder.h"
+#include "Widgets/Text/STextBlock.h"
+
+namespace
+{
+	const TCHAR* GetWeaponAnimPrefix(int32 WeaponClassIdx)
+	{
+		static const TCHAR* Prefixes[5] = {
+			TEXT("Brawler"),
+			TEXT("Sword"),
+			TEXT("Bow"),
+			TEXT("Staff"),
+			TEXT("Gun")
+		};
+		return Prefixes[FMath::Clamp(WeaponClassIdx, 0, 4)];
+	}
+
+	const TCHAR* GetDefaultWeaponMeshPath(int32 WeaponClassIdx)
+	{
+		static const TCHAR* Paths[5] = {
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Glove.SM_RanWeapon_Glove"),
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Sword.SM_RanWeapon_Sword"),
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Staff.SM_RanWeapon_Staff"),
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Gun.SM_RanWeapon_Gun")
+		};
+		return Paths[FMath::Clamp(WeaponClassIdx, 0, 4)];
+	}
+
+	FRotator GetDefaultWeaponRotation(int32 WeaponClassIdx)
+	{
+		switch (WeaponClassIdx)
+		{
+		case 0: return FRotator(0.0f, 0.0f, 0.0f);
+		case 1: return FRotator(78.0f, 0.0f, -15.0f);
+		case 2: return FRotator(15.0f, 90.0f, 0.0f);
+		case 3: return FRotator(80.0f, 0.0f, -10.0f);
+		case 4: return FRotator(0.0f, 90.0f, 0.0f);
+		default: return FRotator(78.0f, 0.0f, -15.0f);
+		}
+	}
+
+	void SetRemoteBaseBodyRegionVisible(USkeletalMeshComponent* BaseMesh, int32 SlotIndex, bool bVisible)
+	{
+		if (!BaseMesh) return;
+		const TArray<FName> SlotNames = BaseMesh->GetMaterialSlotNames();
+		for (int32 i = 0; i < SlotNames.Num(); ++i)
+		{
+			const FString Low = SlotNames[i].ToString().ToLower();
+			if (Low.Contains(TEXT("face")) || Low.Contains(TEXT("hair"))) continue;
+
+			const bool bIsHand  = Low.Contains(TEXT("hand"));
+			const bool bIsFoot  = Low.Contains(TEXT("foot"));
+			const bool bIsLower = Low.Contains(TEXT("leg")) || (Low.Contains(TEXT("teacher_body")) && i == 0);
+			const bool bIsUpper = Low.Contains(TEXT("body")) || Low.Contains(TEXT("arm")) || Low.Contains(TEXT("kucktoo"));
+
+			bool bMatch = false;
+			if (SlotIndex == 1) bMatch = bIsUpper && !bIsLower && !bIsHand && !bIsFoot;
+			else if (SlotIndex == 2) bMatch = bIsLower || (bIsFoot && Low.Contains(TEXT("w1_bs_foot")));
+			else if (SlotIndex == 3) bMatch = bIsHand;
+			else if (SlotIndex == 4) bMatch = bIsFoot;
+			else if (SlotIndex == 14) bMatch = bIsUpper || bIsLower || bIsFoot;
+			else if (SlotIndex == -1) bMatch = bIsUpper || bIsLower || bIsHand || bIsFoot;
+
+			if (bMatch)
+			{
+				BaseMesh->ShowMaterialSection(i, 0, bVisible, 0);
+			}
+		}
+	}
+
+	bool IsIgnoredFloorActor(const AActor* HitActor, const AActor* ExtraIgnoreActor)
+	{
+		if (!HitActor) return false;
+		if (HitActor == ExtraIgnoreActor) return true;
+		for (const FName& T : HitActor->Tags)
+		{
+			const FString TS = T.ToString();
+			if (TS.StartsWith(TEXT("PC_")) || TS.StartsWith(TEXT("CROW_")) || TS.StartsWith(TEXT("ITEM_")) || TS.StartsWith(TEXT("MONEY_")) || TS == TEXT("RAN_NIGHT_LAMP"))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool IsNegScaleComponent(const UPrimitiveComponent* Comp)
+	{
+		if (!Comp) return false;
+		const FVector S = Comp->GetComponentScale();
+		return (S.X * S.Y * S.Z) < 0.0;
+	}
+}
+
+bool FRanRemotePlayerManager::FindWalkableFloorZ(
+	UWorld* World,
+	double X,
+	double Y,
+	double SearchTopZ,
+	double SearchBotZ,
+	double RefFloorZ,
+	const AActor* IgnoreActor,
+	double& OutFloorZ)
+{
+	if (!World || SearchTopZ <= SearchBotZ)
+	{
+		return false;
+	}
+
+	struct FFloorCandidate
+	{
+		double Z = 0.0;
+		bool bExtraMap = false;
+	};
+	TArray<FFloorCandidate> Candidates;
+
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(RanWalkableFloorTrace), true);
+	if (IgnoreActor)
+	{
+		Params.AddIgnoredActor(IgnoreActor);
+	}
+
+	auto CollectDirectionalHits = [&](bool bDownward, ECollisionChannel Channel)
+	{
+		double CurZ = bDownward ? SearchTopZ : SearchBotZ;
+		const double EndZ = bDownward ? SearchBotZ : SearchTopZ;
+		constexpr int32 MaxSteps = 12;
+
+		for (int32 Step = 0; Step < MaxSteps; ++Step)
+		{
+			if (bDownward ? (CurZ <= EndZ + 1.0) : (CurZ >= EndZ - 1.0))
+			{
+				break;
+			}
+
+			TArray<FHitResult> StepHits;
+			World->LineTraceMultiByChannel(StepHits, FVector(X, Y, CurZ), FVector(X, Y, EndZ), Channel, Params);
+			if (StepHits.Num() == 0)
+			{
+				break;
+			}
+
+			bool bHadBlocking = false;
+			double NextZ = CurZ;
+			for (const FHitResult& H : StepHits)
+			{
+				if (!H.bBlockingHit) continue;
+				const double HZ = H.ImpactPoint.Z;
+				if (!bHadBlocking)
+				{
+					bHadBlocking = true;
+					NextZ = HZ;
+				}
+				else
+				{
+					NextZ = bDownward ? FMath::Min(NextZ, HZ) : FMath::Max(NextZ, HZ);
+				}
+
+				const AActor* HitActor = H.GetActor();
+				if (IsIgnoredFloorActor(HitActor, IgnoreActor))
+				{
+					continue;
+				}
+
+				const bool bNegScale = IsNegScaleComponent(H.GetComponent());
+				// Normal winding: downward trace hits upward-facing floor (Normal.Z > 0.35).
+				// Negative-Y-scaled streamed maps: upward trace hits inverted-winding floor (Normal.Z < -0.35).
+				const bool bValidFloor = bDownward
+					? (!bNegScale && H.ImpactNormal.Z > 0.35f)
+					: (bNegScale && H.ImpactNormal.Z < -0.35f);
+
+				if (bValidFloor)
+				{
+					const bool bExtra = HitActor && HitActor->Tags.Contains(TEXT("RAN_EXTRA_MAP"));
+					Candidates.Add({ HZ, bExtra });
+				}
+			}
+
+			if (!bHadBlocking)
+			{
+				break;
+			}
+			CurZ = bDownward ? FMath::Min(CurZ - 2.0, NextZ - 2.0) : FMath::Max(CurZ + 2.0, NextZ + 2.0);
+		}
+	};
+
+	// Always query BOTH ECC_WorldStatic and ECC_Visibility in both directions
+	CollectDirectionalHits(true, ECC_WorldStatic);
+	CollectDirectionalHits(false, ECC_WorldStatic);
+	CollectDirectionalHits(true, ECC_Visibility);
+	CollectDirectionalHits(false, ECC_Visibility);
+
+	if (Candidates.Num() == 0)
+	{
+		return false;
+	}
+
+	bool bAnyExtraMap = false;
+	for (const FFloorCandidate& C : Candidates)
+	{
+		if (C.bExtraMap)
+		{
+			bAnyExtraMap = true;
+			break;
+		}
+	}
+
+	bool bFound = false;
+	double BestZ = 0.0;
+	double BestDist = 1e12;
+	for (const FFloorCandidate& C : Candidates)
+	{
+		if (bAnyExtraMap && !C.bExtraMap)
+		{
+			continue;
+		}
+		const double Dist = FMath::Abs(C.Z - RefFloorZ);
+		if (!bFound || Dist < BestDist - 0.5 || (FMath::Abs(Dist - BestDist) <= 0.5 && C.Z > BestZ))
+		{
+			BestZ = C.Z;
+			BestDist = Dist;
+			bFound = true;
+		}
+	}
+
+	if (bFound)
+	{
+		OutFloorZ = BestZ;
+	}
+	return bFound;
+}
+
+FVector FRanRemotePlayerManager::SnapPosToGround(ARanPlayerController* Controller, const FVector& RanPos, float HalfHeight)
+{
+	const FVector RawUE = URanNetBridgeSubsystem::RanPosToUnrealPos(RanPos);
+	UWorld* World = Controller ? Controller->GetWorld() : nullptr;
+	APawn* LocalPawn = Controller ? Controller->GetPawn() : nullptr;
+	URanNetBridgeSubsystem* Net = (Controller && Controller->GetGameInstance())
+		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
+		: nullptr;
+
+	const bool bNearLocalElevation = (LocalPawn != nullptr && Net != nullptr && FMath::Abs(RanPos.Y - Net->GetLastRanWorldPos().Y) < 12.0);
+	const double LocalPawnGroundZ = LocalPawn ? (LocalPawn->GetActorLocation().Z - static_cast<double>(HalfHeight)) : RawUE.Z;
+	const double RefFloorZ = bNearLocalElevation ? LocalPawnGroundZ : RawUE.Z;
+
+	double FoundFloorZ = RawUE.Z;
+	bool bFound = FindWalkableFloorZ(
+		World,
+		RawUE.X,
+		RawUE.Y,
+		RefFloorZ + 180.0,
+		RefFloorZ - 1200.0,
+		RefFloorZ,
+		LocalPawn,
+		FoundFloorZ);
+
+	if (!bFound && !bNearLocalElevation)
+	{
+		bFound = FindWalkableFloorZ(
+			World,
+			RawUE.X,
+			RawUE.Y,
+			RefFloorZ + 600.0,
+			RefFloorZ - 2500.0,
+			RefFloorZ,
+			LocalPawn,
+			FoundFloorZ);
+	}
+
+	// Guard against falling through to a hidden base-level floor below the active plaza
+	if (bNearLocalElevation && (!bFound || FoundFloorZ < LocalPawnGroundZ - 80.0))
+	{
+		FoundFloorZ = LocalPawnGroundZ;
+	}
+
+	return FVector(RawUE.X, RawUE.Y, FoundFloorZ + static_cast<double>(HalfHeight));
+}
+
+void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Controller, const FRanRemotePlayerInfo& PlayerInfo)
+{
+	if (!Controller || PlayerInfo.GaeaID == 0 || PlayerInfo.GaeaID == Controller->CurrentGaeaID)
+	{
+		return;
+	}
+
+	const FVector PlayerUEPos = SnapPosToGround(Controller, PlayerInfo.RanPos, 52.0f);
+
+	// Update existing spawned remote player in place if DROP_PC re-streams
+	if (ARanPlayerController::FSyncedEntity* Existing = Controller->SpawnedPlayers.Find(PlayerInfo.GaeaID))
+	{
+		Existing->TargetUEPos = PlayerUEPos;
+		if (AActor* ExistingActor = Existing->Actor.Get())
+		{
+			ExistingActor->SetActorLocation(PlayerUEPos);
+		}
+		Existing->DisplayName = PlayerInfo.PlayerName;
+		Existing->NowHP = PlayerInfo.HPNow;
+		Existing->MaxHP = FMath::Max(1, PlayerInfo.HPMax);
+		Controller->UpdateEntityNameplate(*Existing);
+
+		FRemotePcVisualState& State = VisualStates.FindOrAdd(PlayerInfo.GaeaID);
+		State.Info = PlayerInfo;
+		ApplyAppearanceAndEquipment(Controller, PlayerInfo.GaeaID, State);
+
+		if (PlayerInfo.bPrivateMarketOpen)
+		{
+			Controller->NearbyPMarketStalls.Add(
+				PlayerInfo.GaeaID,
+				PlayerInfo.MarketTitle.IsEmpty() ? TEXT("ร้านตั้งแผง") : PlayerInfo.MarketTitle);
+		}
+		else
+		{
+			Controller->NearbyPMarketStalls.Remove(PlayerInfo.GaeaID);
+		}
+		return;
+	}
+
+	const FString BaseName = PlayerInfo.PlayerName.IsEmpty()
+		? FString::Printf(TEXT("Player_%d"), PlayerInfo.GaeaID)
+		: PlayerInfo.PlayerName;
+	const FName Tag(*FString::Printf(TEXT("PC_%d"), PlayerInfo.GaeaID));
+	const FLinearColor PCColor(0.08f, 0.78f, 0.92f);
+
+	UTextRenderComponent* Nameplate = nullptr;
+	USkeletalMeshComponent* SkelMesh = nullptr;
+	UMaterialInstanceDynamic* BodyMat = nullptr;
+	AActor* Actor = Controller->SpawnStylizedHumanoid(
+		PlayerUEPos,
+		Controller->RemotePlayerTex.Get(),
+		PCColor,
+		BaseName,
+		FColor::Cyan,
+		Tag,
+		1.0f,
+		false,
+		Nameplate,
+		SkelMesh,
+		BodyMat);
+	if (!Actor)
+	{
+		return;
+	}
+	Actor->SetActorLocation(PlayerUEPos);
+
+	// Screen-space Thai+English Slate Nameplate
+	TSharedPtr<STextBlock> PcNameText;
+	if (UWidgetComponent* NameWidget = NewObject<UWidgetComponent>(Actor, TEXT("PcThaiNameplateWidget")))
+	{
+		NameWidget->SetupAttachment(Actor->GetRootComponent());
+		NameWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 118.0f));
+		NameWidget->SetWidgetSpace(EWidgetSpace::Screen);
+		NameWidget->SetDrawAtDesiredSize(true);
+		NameWidget->SetPivot(FVector2D(0.5f, 1.0f));
+		NameWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		const FSlateBrush* WBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
+		NameWidget->SetSlateWidget(
+			SNew(SBorder)
+			.BorderImage(WBrush)
+			.BorderBackgroundColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.0f))
+			.Padding(FMargin(2.0f, 1.0f))
+			[
+				SAssignNew(PcNameText, STextBlock)
+				.Font(Controller->GetThaiFont(9))
+				.Text(FText::FromString(BaseName))
+				.ColorAndOpacity(FSlateColor(FLinearColor(0.35f, 0.92f, 1.0f, 1.0f)))
+				.Justification(ETextJustify::Center)
+				.ShadowOffset(FVector2D(1.0f, 1.0f))
+				.ShadowColorAndOpacity(FLinearColor::Black)
+			]
+		);
+		NameWidget->RegisterComponent();
+	}
+
+	ARanPlayerController::FSyncedEntity E;
+	E.Actor = Actor;
+	E.Nameplate = Nameplate;
+	E.NameplateText = PcNameText;
+	E.SkelMesh = SkelMesh;
+	E.BodyMat = BodyMat;
+	E.BaseColor = PCColor;
+	E.TargetUEPos = PlayerUEPos;
+	E.DisplayName = BaseName;
+	E.CrowType = 0;
+	E.EntityID = PlayerInfo.GaeaID;
+	E.NowHP = PlayerInfo.HPNow;
+	E.MaxHP = FMath::Max(1, PlayerInfo.HPMax);
+	Controller->SpawnedPlayers.Add(PlayerInfo.GaeaID, E);
+
+	FRemotePcVisualState& State = VisualStates.FindOrAdd(PlayerInfo.GaeaID);
+	State.Info = PlayerInfo;
+	ApplyAppearanceAndEquipment(Controller, PlayerInfo.GaeaID, State);
+
+	if (PlayerInfo.bPrivateMarketOpen)
+	{
+		Controller->NearbyPMarketStalls.Add(
+			PlayerInfo.GaeaID,
+			PlayerInfo.MarketTitle.IsEmpty() ? TEXT("ร้านตั้งแผง") : PlayerInfo.MarketTitle);
+	}
+
+	Controller->AppendChatLine(FString::Printf(
+		TEXT("[World] %s (Lv.%d, %s) appeared nearby"),
+		*BaseName,
+		PlayerInfo.Level,
+		State.bIsFemale ? TEXT("Female") : TEXT("Male")));
+	Controller->HandleStatusChanged(Controller->CurrentStatus);
+}
+
+void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* Controller, int32 GaeaID, FRemotePcVisualState& State)
+{
+	if (!Controller) return;
+	ARanPlayerController::FSyncedEntity* Entity = Controller->SpawnedPlayers.Find(GaeaID);
+	if (!Entity) return;
+	AActor* Actor = Entity->Actor.Get();
+	USkeletalMeshComponent* SkelMesh = Entity->SkelMesh.Get();
+	if (!Actor || !SkelMesh) return;
+
+	URanNetBridgeSubsystem* Net = Controller->GetGameInstance()
+		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
+		: nullptr;
+
+	State.bIsFemale = State.Info.IsFemale();
+	State.WeaponClassIdx = State.Info.GetWeaponClassIdx();
+	State.ScaleRange = FMath::Clamp(State.Info.ScaleRange <= 0.01f ? 1.0f : State.Info.ScaleRange, 0.75f, 1.35f);
+	State.bVehicleMounted = State.Info.bVehicle;
+	State.VehicleType = State.Info.VehicleType;
+	State.bPrivateMarketOpen = State.Info.bPrivateMarketOpen;
+	if (State.bPrivateMarketOpen)
+	{
+		if (!State.Info.MarketTitle.IsEmpty())
+		{
+			State.MarketTitle = State.Info.MarketTitle;
+		}
+	}
+	else
+	{
+		State.MarketTitle.Reset();
+	}
+
+	// 1. Exact gender skeletal mesh (SKM_RanPlayer_Female vs SKM_RanPlayer_Master) + ScaleRange
+	const TCHAR* MeshStem = State.bIsFemale ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
+	const FString MeshPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%s.%s"), MeshStem, MeshStem, MeshStem, MeshStem);
+	USkeletalMesh* BaseSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath);
+	if (!BaseSkel && State.bIsFemale)
+	{
+		MeshStem = TEXT("SKM_RanPlayer_Master");
+		BaseSkel = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master.SKM_RanPlayer_Master"));
+	}
+	if (BaseSkel && SkelMesh->GetSkeletalMeshAsset() != BaseSkel)
+	{
+		SkelMesh->SetSkeletalMesh(BaseSkel);
+	}
+	const float BaseScale = State.bIsFemale ? 0.52f : 0.54f;
+	SkelMesh->SetRelativeScale3D(FVector(BaseScale * State.ScaleRange));
+	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? -34.0f : -52.0f));
+	SkelMesh->SetVisibility(true, true);
+
+	if (UAnimSequence* IdleSeq = ResolveRemoteAnim(GaeaID, TEXT("Idle")))
+	{
+		if (Entity->ActionAnimTimer <= 0.0f && !Entity->bIsWalking)
+		{
+			SkelMesh->PlayAnimation(IdleSeq, true);
+		}
+	}
+
+	// Reset base body visibility before re-applying modular armor slots
+	SetRemoteBaseBodyRegionVisible(SkelMesh, -1, true);
+
+	// 2. Modular 3D Armor Slots (1=Upper, 2=Lower, 3=Hand, 4=Foot, 14=Costume if present)
+	auto EnsureArmorComp = [&](TWeakObjectPtr<USkeletalMeshComponent>& Ptr, const TCHAR* CompName) -> USkeletalMeshComponent*
+	{
+		if (USkeletalMeshComponent* Existing = Ptr.Get()) return Existing;
+		USkeletalMeshComponent* Comp = NewObject<USkeletalMeshComponent>(Actor, CompName);
+		Comp->SetupAttachment(SkelMesh);
+		Comp->SetRelativeLocation(FVector::ZeroVector);
+		Comp->SetRelativeRotation(FRotator::ZeroRotator);
+		Comp->SetRelativeScale3D(FVector(1.0f));
+		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Comp->SetCastShadow(true);
+		Comp->SetVisibility(false);
+		Comp->RegisterComponent();
+		Ptr = Comp;
+		return Comp;
+	};
+
+	struct FArmorSlotDesc
+	{
+		int32 SlotIdx;
+		TWeakObjectPtr<USkeletalMeshComponent>* CompPtr;
+		const TCHAR* CompName;
+	};
+	FArmorSlotDesc ArmorDescs[4] = {
+		{ 1, &State.ArmorUpperComp, TEXT("RemotePcArmor_Upper") },
+		{ 2, &State.ArmorLowerComp, TEXT("RemotePcArmor_Lower") },
+		{ 3, &State.ArmorHandComp,  TEXT("RemotePcArmor_Hand") },
+		{ 4, &State.ArmorFootComp,  TEXT("RemotePcArmor_Foot") }
+	};
+	for (const FArmorSlotDesc& Desc : ArmorDescs)
+	{
+		int32 VisMain = -1, VisSub = -1, Grade = 0;
+		const bool bHasItem = State.Info.GetVisualPutOnItem(Desc.SlotIdx, VisMain, VisSub, Grade);
+		USkeletalMeshComponent* ArmorComp = EnsureArmorComp(*Desc.CompPtr, Desc.CompName);
+		bool bEquippedMesh = false;
+		if (bHasItem && ArmorComp)
+		{
+			const FString ArmorPath = ARanPlayerCharacter::ResolveBodyArmorMeshPath(Desc.SlotIdx, VisMain, VisSub, State.bIsFemale);
+			if (!ArmorPath.IsEmpty())
+			{
+				if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *ArmorPath))
+				{
+					ArmorComp->SetSkeletalMesh(ArmorSkel);
+					ArmorComp->SetLeaderPoseComponent(SkelMesh);
+					ArmorComp->SetVisibility(true, true);
+					SetRemoteBaseBodyRegionVisible(SkelMesh, Desc.SlotIdx, false);
+					bEquippedMesh = true;
+				}
+			}
+		}
+		if (!bEquippedMesh && ArmorComp)
+		{
+			ArmorComp->SetVisibility(false, true);
+		}
+	}
+
+	// 3. Headgear (Slot 0) via ItemCpsMap -> /Game/RanChars/Gear/
+	{
+		int32 HeadM = -1, HeadS = -1, HeadGrade = 0;
+		const bool bHasHead = State.Info.GetVisualPutOnItem(0, HeadM, HeadS, HeadGrade);
+		const FString HeadAsset = (bHasHead && Net) ? Net->GetItemCpsAsset(HeadM, HeadS) : FString();
+		if (!HeadAsset.IsEmpty())
+		{
+			if (UStaticMesh* HeadMesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *HeadAsset, *HeadAsset)))
+			{
+				UStaticMeshComponent* HeadComp = State.HeadComp.Get();
+				if (!HeadComp)
+				{
+					HeadComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcHeadGear"));
+					HeadComp->SetupAttachment(SkelMesh, TEXT("Bip01_Head"));
+					HeadComp->SetRelativeLocation(FVector(0.0f, 0.0f, 4.0f));
+					HeadComp->SetUsingAbsoluteScale(true);
+					HeadComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					HeadComp->SetCastShadow(true);
+					HeadComp->RegisterComponent();
+					State.HeadComp = HeadComp;
+				}
+				HeadComp->SetWorldScale3D(FVector(0.50f * State.ScaleRange));
+				HeadComp->SetStaticMesh(HeadMesh);
+				HeadComp->SetVisibility(true, true);
+			}
+		}
+		else if (UStaticMeshComponent* HeadComp = State.HeadComp.Get())
+		{
+			HeadComp->SetVisibility(false, true);
+		}
+	}
+
+	// 4. Right & Left Hand Weapons (RHand=5 or 11, LHand=6 or 12 when bUseArmSub)
+	const int32 RSlot = State.Info.bUseArmSub ? 11 : 5;
+	const int32 LSlot = State.Info.bUseArmSub ? 12 : 6;
+	int32 RMain = -1, RSub = -1, RGrade = 0;
+	const bool bHasRWeapon = State.Info.GetVisualPutOnItem(RSlot, RMain, RSub, RGrade);
+	int32 LMain = -1, LSub = -1, LGrade = 0;
+	const bool bHasLWeapon = State.Info.GetVisualPutOnItem(LSlot, LMain, LSub, LGrade);
+
+	if (bHasRWeapon)
+	{
+		UStaticMeshComponent* WeaponR = State.WeaponCompR.Get();
+		if (!WeaponR)
+		{
+			WeaponR = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeaponR"));
+			WeaponR->SetupAttachment(SkelMesh, TEXT("Bip01_R_Hand"));
+			WeaponR->SetUsingAbsoluteScale(true);
+			WeaponR->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			WeaponR->SetCastShadow(true);
+			WeaponR->RegisterComponent();
+			State.WeaponCompR = WeaponR;
+		}
+		const FString RGear = Net ? Net->GetItemCpsAsset(RMain, RSub) : FString();
+		UStaticMesh* RMesh = !RGear.IsEmpty()
+			? LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *RGear, *RGear))
+			: nullptr;
+		if (!RMesh)
+		{
+			RMesh = LoadObject<UStaticMesh>(nullptr, GetDefaultWeaponMeshPath(State.WeaponClassIdx));
+		}
+		if (RMesh)
+		{
+			WeaponR->EmptyOverrideMaterials();
+			State.WeaponAuraDynMat = nullptr;
+			WeaponR->SetStaticMesh(RMesh);
+			WeaponR->SetRelativeRotation(GetDefaultWeaponRotation(State.WeaponClassIdx));
+			const float WScale = (!RGear.IsEmpty() || State.WeaponClassIdx == 3) ? 0.48f : (State.WeaponClassIdx == 0 ? 0.42f : 0.46f);
+			WeaponR->SetWorldScale3D(FVector(WScale * State.ScaleRange));
+			WeaponR->SetVisibility(true, true);
+		}
+		ApplyWeaponAura(Actor, State, FMath::Max(RGrade, LGrade));
+	}
+	else
+	{
+		if (UStaticMeshComponent* WeaponR = State.WeaponCompR.Get())
+		{
+			WeaponR->SetVisibility(false, true);
+		}
+		ApplyWeaponAura(Actor, State, 0);
+	}
+
+	if (bHasLWeapon)
+	{
+		UStaticMeshComponent* WeaponL = State.WeaponCompL.Get();
+		if (!WeaponL)
+		{
+			WeaponL = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeaponL"));
+			WeaponL->SetupAttachment(SkelMesh, TEXT("Bip01_L_Hand"));
+			WeaponL->SetUsingAbsoluteScale(true);
+			WeaponL->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			WeaponL->SetCastShadow(true);
+			WeaponL->RegisterComponent();
+			State.WeaponCompL = WeaponL;
+		}
+		const FString LGear = Net ? Net->GetItemCpsAsset(LMain, LSub) : FString();
+		UStaticMesh* LMesh = !LGear.IsEmpty()
+			? LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *LGear, *LGear))
+			: LoadObject<UStaticMesh>(nullptr, GetDefaultWeaponMeshPath(State.WeaponClassIdx));
+		if (LMesh)
+		{
+			WeaponL->SetStaticMesh(LMesh);
+			WeaponL->SetRelativeRotation(GetDefaultWeaponRotation(State.WeaponClassIdx));
+			WeaponL->SetWorldScale3D(FVector((State.WeaponClassIdx == 0 ? 0.42f : 0.46f) * State.ScaleRange));
+			WeaponL->SetVisibility(true, true);
+		}
+	}
+	else if (UStaticMeshComponent* WeaponL = State.WeaponCompL.Get())
+	{
+		WeaponL->SetVisibility(false, true);
+	}
+
+	// 5. Wings (Slot 19)
+	int32 WingM = -1, WingS = -1, WingGrade = 0;
+	if (State.Info.GetVisualPutOnItem(19, WingM, WingS, WingGrade))
+	{
+		if (UStaticMesh* WingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanChars/Accessories/SM_RanWings_Phoenix.SM_RanWings_Phoenix")))
+		{
+			UStaticMeshComponent* Wings = State.WingsComp.Get();
+			if (!Wings)
+			{
+				Wings = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWings"));
+				Wings->SetupAttachment(Actor->GetRootComponent());
+				Wings->SetRelativeLocation(FVector(-16.0f, 0.0f, 14.0f));
+				Wings->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+				Wings->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Wings->RegisterComponent();
+				State.WingsComp = Wings;
+			}
+			Wings->SetRelativeScale3D(FVector(0.44f * State.ScaleRange));
+			Wings->SetStaticMesh(WingMesh);
+			if (UMaterialInterface* GoldMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
+			{
+				for (int32 m = 0; m < FMath::Max(1, Wings->GetNumMaterials()); ++m)
+				{
+					Wings->SetMaterial(m, GoldMat);
+				}
+			}
+			Wings->SetVisibility(true, true);
+		}
+	}
+	else if (UStaticMeshComponent* Wings = State.WingsComp.Get())
+	{
+		Wings->SetVisibility(false, true);
+	}
+
+	// 6. Vehicle & Overhead Private Market Signplate
+	UpdateVehicleVisual(Actor, SkelMesh, State);
+	UpdateMarketSignVisual(Controller, Actor, State);
+}
+
+void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisualState& State, int32 Grade)
+{
+	UStaticMeshComponent* WeaponR = State.WeaponCompR.Get();
+	if (!OwnerActor || !WeaponR) return;
+
+	if (Grade < 7 || !WeaponR->IsVisible())
+	{
+		if (UStaticMeshComponent* Shell = State.WeaponAuraShellComp.Get())
+		{
+			Shell->SetVisibility(false, true);
+		}
+		if (UPointLightComponent* Light = State.WeaponAuraLightComp.Get())
+		{
+			Light->SetIntensity(0.0f);
+			Light->SetVisibility(false);
+		}
+		return;
+	}
+
+	FLinearColor AuraColor(0.10f, 0.85f, 1.0f);
+	float LightIntensity = 4500.0f;
+	float AttenRadius = 240.0f;
+	float EmissiveBoost = 2.2f;
+	const TCHAR* AuraMatPath = TEXT("/Game/RanEffects/M_Aura_Plus7_Cyan.M_Aura_Plus7_Cyan");
+
+	if (Grade >= 11)
+	{
+		AuraColor = FLinearColor(0.88f, 0.12f, 0.95f);
+		LightIntensity = 9000.0f;
+		AttenRadius = 320.0f;
+		EmissiveBoost = 4.5f;
+		AuraMatPath = TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson");
+	}
+	else if (Grade >= 9)
+	{
+		AuraColor = FLinearColor(1.0f, 0.78f, 0.15f);
+		LightIntensity = 6500.0f;
+		AttenRadius = 280.0f;
+		EmissiveBoost = 3.2f;
+		AuraMatPath = TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold");
+	}
+
+	UStaticMeshComponent* Shell = State.WeaponAuraShellComp.Get();
+	if (!Shell)
+	{
+		Shell = NewObject<UStaticMeshComponent>(OwnerActor, TEXT("RemotePcWeaponAuraShell"));
+		Shell->SetupAttachment(WeaponR);
+		Shell->SetRelativeLocation(FVector::ZeroVector);
+		Shell->SetRelativeRotation(FRotator::ZeroRotator);
+		Shell->SetRelativeScale3D(FVector(1.08f, 1.08f, 1.04f));
+		Shell->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Shell->SetCastShadow(false);
+		Shell->RegisterComponent();
+		State.WeaponAuraShellComp = Shell;
+	}
+	if (WeaponR->GetStaticMesh())
+	{
+		Shell->SetStaticMesh(WeaponR->GetStaticMesh());
+		if (UMaterialInterface* AuraMat = LoadObject<UMaterialInterface>(nullptr, AuraMatPath))
+		{
+			for (int32 m = 0; m < FMath::Max(1, Shell->GetNumMaterials()); ++m)
+			{
+				Shell->SetMaterial(m, AuraMat);
+			}
+		}
+		Shell->SetVisibility(true, true);
+	}
+
+	UPointLightComponent* Light = State.WeaponAuraLightComp.Get();
+	if (!Light)
+	{
+		Light = NewObject<UPointLightComponent>(OwnerActor, TEXT("RemotePcWeaponAuraLight"));
+		Light->SetupAttachment(WeaponR);
+		Light->SetRelativeLocation(FVector(0.0f, 0.0f, 45.0f));
+		Light->SetCastShadows(false);
+		Light->RegisterComponent();
+		State.WeaponAuraLightComp = Light;
+	}
+	Light->SetLightColor(AuraColor);
+	Light->SetIntensity(LightIntensity);
+	Light->SetAttenuationRadius(AttenRadius);
+	Light->SetVisibility(true);
+
+	if (UMaterialInterface* BaseMat = WeaponR->GetMaterial(0))
+	{
+		UMaterialInstanceDynamic* DynMat = State.WeaponAuraDynMat.Get();
+		if (!DynMat)
+		{
+			DynMat = UMaterialInstanceDynamic::Create(BaseMat, OwnerActor);
+			if (DynMat)
+			{
+				WeaponR->SetMaterial(0, DynMat);
+				State.WeaponAuraDynMat = DynMat;
+			}
+		}
+		if (DynMat)
+		{
+			const FLinearColor EmissiveVal = AuraColor * EmissiveBoost;
+			DynMat->SetVectorParameterValue(TEXT("EmissiveColor"), EmissiveVal);
+			DynMat->SetVectorParameterValue(TEXT("GlowColor"), EmissiveVal);
+			DynMat->SetScalarParameterValue(TEXT("EmissiveStrength"), EmissiveBoost);
+		}
+	}
+}
+
+void FRanRemotePlayerManager::UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State)
+{
+	if (!OwnerActor || !SkelMesh) return;
+	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? -34.0f : -52.0f));
+
+	if (State.bVehicleMounted)
+	{
+		UStaticMeshComponent* Vehicle = State.VehicleComp.Get();
+		if (!Vehicle)
+		{
+			Vehicle = NewObject<UStaticMeshComponent>(OwnerActor, TEXT("RemotePcVehicle"));
+			Vehicle->SetupAttachment(OwnerActor->GetRootComponent());
+			Vehicle->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+			Vehicle->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+			Vehicle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			Vehicle->SetCastShadow(true);
+			Vehicle->RegisterComponent();
+			State.VehicleComp = Vehicle;
+		}
+		const bool bIsBike = (State.VehicleType != 0); // 0=Board, 1/2/3/10=Bike
+		const TCHAR* VehiclePath = bIsBike
+			? TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Bike.SM_RanVehicle_Bike")
+			: TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Board.SM_RanVehicle_Board");
+		if (UStaticMesh* VMesh = LoadObject<UStaticMesh>(nullptr, VehiclePath))
+		{
+			Vehicle->SetStaticMesh(VMesh);
+			Vehicle->SetRelativeScale3D(FVector(0.54f * State.ScaleRange));
+		}
+		Vehicle->SetVisibility(true, true);
+
+		UPointLightComponent* Thruster = State.VehicleThrusterLight.Get();
+		if (!Thruster)
+		{
+			Thruster = NewObject<UPointLightComponent>(OwnerActor, TEXT("RemotePcVehicleLight"));
+			Thruster->SetupAttachment(Vehicle);
+			Thruster->SetRelativeLocation(FVector(0.0f, 0.0f, 12.0f));
+			Thruster->SetAttenuationRadius(340.0f);
+			Thruster->SetCastShadows(false);
+			Thruster->RegisterComponent();
+			State.VehicleThrusterLight = Thruster;
+		}
+		Thruster->SetLightColor(bIsBike ? FLinearColor(0.15f, 0.85f, 1.0f) : FLinearColor(1.0f, 0.72f, 0.18f));
+		Thruster->SetIntensity(3000.0f);
+		Thruster->SetVisibility(true);
+	}
+	else
+	{
+		if (UStaticMeshComponent* Vehicle = State.VehicleComp.Get())
+		{
+			Vehicle->SetVisibility(false, true);
+		}
+		if (UPointLightComponent* Thruster = State.VehicleThrusterLight.Get())
+		{
+			Thruster->SetVisibility(false);
+		}
+	}
+}
+
+void FRanRemotePlayerManager::UpdateMarketSignVisual(ARanPlayerController* Controller, AActor* OwnerActor, FRemotePcVisualState& State)
+{
+	if (!Controller || !OwnerActor) return;
+
+	if (!State.bPrivateMarketOpen)
+	{
+		if (UWidgetComponent* Sign = State.MarketSignWidget.Get())
+		{
+			Sign->SetVisibility(false, true);
+		}
+		return;
+	}
+
+	const FString TitleText = FString::Printf(
+		TEXT("[SHOP] %s"),
+		State.MarketTitle.IsEmpty() ? TEXT("ร้านตั้งแผง") : *State.MarketTitle);
+
+	UWidgetComponent* Sign = State.MarketSignWidget.Get();
+	if (!Sign)
+	{
+		Sign = NewObject<UWidgetComponent>(OwnerActor, TEXT("RemotePcPMarketSign"));
+		Sign->SetupAttachment(OwnerActor->GetRootComponent());
+		Sign->SetRelativeLocation(FVector(0.0f, 0.0f, 152.0f));
+		Sign->SetWidgetSpace(EWidgetSpace::Screen);
+		Sign->SetDrawAtDesiredSize(true);
+		Sign->SetPivot(FVector2D(0.5f, 1.0f));
+		Sign->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+		const FSlateBrush* WBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
+		TSharedPtr<STextBlock> SignTextBlock;
+		Sign->SetSlateWidget(
+			SNew(SBorder)
+			.BorderImage(WBrush)
+			.BorderBackgroundColor(FLinearColor(0.95f, 0.72f, 0.16f, 0.95f))
+			.Padding(FMargin(1.5f))
+			[
+				SNew(SBorder)
+				.BorderImage(WBrush)
+				.BorderBackgroundColor(FLinearColor(0.08f, 0.05f, 0.02f, 0.88f))
+				.Padding(FMargin(7.0f, 3.0f))
+				[
+					SAssignNew(SignTextBlock, STextBlock)
+					.Font(Controller->GetThaiFont(9))
+					.Text(FText::FromString(TitleText))
+					.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.90f, 0.35f, 1.0f)))
+					.Justification(ETextJustify::Center)
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
+			]
+		);
+		Sign->RegisterComponent();
+		State.MarketSignWidget = Sign;
+		State.MarketSignText = SignTextBlock;
+	}
+	if (State.MarketSignText.IsValid())
+	{
+		State.MarketSignText->SetText(FText::FromString(TitleText));
+	}
+	Sign->SetVisibility(true, true);
+}
+
+void FRanRemotePlayerManager::RefreshRemotePlayerFromSubsystem(ARanPlayerController* Controller, int32 GaeaID)
+{
+	if (!Controller) return;
+	URanNetBridgeSubsystem* Net = Controller->GetGameInstance()
+		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
+		: nullptr;
+	if (!Net) return;
+
+	if (const FRanRemotePlayerInfo* Latest = Net->FindRemotePlayer(GaeaID))
+	{
+		FRemotePcVisualState& State = VisualStates.FindOrAdd(GaeaID);
+		State.Info = *Latest;
+		ApplyAppearanceAndEquipment(Controller, GaeaID, State);
+	}
+}
+
+void FRanRemotePlayerManager::HandlePutOnUpdated(ARanPlayerController* Controller, int32 GaeaID, int32 SlotIndex, int32 ReleaseSlot)
+{
+	(void)SlotIndex;
+	(void)ReleaseSlot;
+	RefreshRemotePlayerFromSubsystem(Controller, GaeaID);
+}
+
+void FRanRemotePlayerManager::HandlePutOnReleased(ARanPlayerController* Controller, int32 GaeaID, int32 SlotIndex)
+{
+	(void)SlotIndex;
+	RefreshRemotePlayerFromSubsystem(Controller, GaeaID);
+}
+
+void FRanRemotePlayerManager::HandlePutOnChanged(ARanPlayerController* Controller, int32 GaeaID, bool bUseArmSub)
+{
+	if (FRemotePcVisualState* State = VisualStates.Find(GaeaID))
+	{
+		State->Info.bUseArmSub = bUseArmSub;
+		ApplyAppearanceAndEquipment(Controller, GaeaID, *State);
+	}
+	else
+	{
+		RefreshRemotePlayerFromSubsystem(Controller, GaeaID);
+	}
+}
+
+void FRanRemotePlayerManager::HandleRemoteAttacked(ARanPlayerController* Controller, int32 AttackerGaeaID, int32 TargetCrowType, int32 TargetID, int32 AniSel)
+{
+	(void)AniSel;
+	if (!Controller) return;
+	ARanPlayerController::FSyncedEntity* Attacker = Controller->SpawnedPlayers.Find(AttackerGaeaID);
+	if (!Attacker || Attacker->bIsDead) return;
+
+	AActor* AttackerActor = Attacker->Actor.Get();
+	USkeletalMeshComponent* Skel = Attacker->SkelMesh.Get();
+	if (!AttackerActor || !Skel) return;
+
+	FVector TargetUEPos = FVector::ZeroVector;
+	bool bHasTargetPos = false;
+	if (TargetCrowType == 0)
+	{
+		if (TargetID == Controller->CurrentGaeaID && Controller->GetPawn())
+		{
+			TargetUEPos = Controller->GetPawn()->GetActorLocation();
+			bHasTargetPos = true;
+		}
+		else if (const ARanPlayerController::FSyncedEntity* TarPC = Controller->SpawnedPlayers.Find(TargetID))
+		{
+			if (AActor* A = TarPC->Actor.Get()) { TargetUEPos = A->GetActorLocation(); bHasTargetPos = true; }
+		}
+	}
+	else if (const ARanPlayerController::FSyncedEntity* TarCrow = Controller->SpawnedCrows.Find(TargetID))
+	{
+		if (AActor* A = TarCrow->Actor.Get()) { TargetUEPos = A->GetActorLocation(); bHasTargetPos = true; }
+	}
+
+	if (bHasTargetPos)
+	{
+		FVector Dir = TargetUEPos - AttackerActor->GetActorLocation();
+		Dir.Z = 0.0;
+		if (!Dir.IsNearlyZero(1.0))
+		{
+			AttackerActor->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
+		}
+	}
+
+	if (UAnimSequence* AttackSeq = ResolveRemoteAnim(AttackerGaeaID, TEXT("Attack")))
+	{
+		Skel->PlayAnimation(AttackSeq, false);
+		Skel->SetPlayRate(1.1f);
+		Attacker->ActionAnimTimer = 0.45f;
+		Attacker->bIsWalking = false;
+	}
+}
+
+void FRanRemotePlayerManager::HandleRemoteSkill(ARanPlayerController* Controller, int32 CasterGaeaID, int32 SkillMainID, int32 SkillSubID, const FVector& TargetRanPos)
+{
+	(void)SkillMainID;
+	(void)SkillSubID;
+	if (!Controller) return;
+	ARanPlayerController::FSyncedEntity* Caster = Controller->SpawnedPlayers.Find(CasterGaeaID);
+	if (!Caster || Caster->bIsDead) return;
+
+	AActor* CasterActor = Caster->Actor.Get();
+	USkeletalMeshComponent* Skel = Caster->SkelMesh.Get();
+	if (!CasterActor || !Skel) return;
+
+	if (!TargetRanPos.IsNearlyZero(0.1))
+	{
+		FVector Dir = URanNetBridgeSubsystem::RanPosToUnrealPos(TargetRanPos) - CasterActor->GetActorLocation();
+		Dir.Z = 0.0;
+		if (!Dir.IsNearlyZero(1.0))
+		{
+			CasterActor->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
+		}
+	}
+
+	UAnimSequence* SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Skill"));
+	if (!SkillSeq) SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Attack"));
+	if (SkillSeq)
+	{
+		Skel->PlayAnimation(SkillSeq, false);
+		Skel->SetPlayRate(1.05f);
+		Caster->ActionAnimTimer = 0.70f;
+		Caster->bIsWalking = false;
+	}
+}
+
+void FRanRemotePlayerManager::HandleVehicleChanged(ARanPlayerController* Controller, int32 GaeaID, bool bActive)
+{
+	if (!Controller) return;
+	FRemotePcVisualState* State = VisualStates.Find(GaeaID);
+	ARanPlayerController::FSyncedEntity* Entity = Controller->SpawnedPlayers.Find(GaeaID);
+	if (!State || !Entity) return;
+
+	State->Info.bVehicle = bActive;
+	State->bVehicleMounted = bActive;
+	if (bActive && State->VehicleType < 0)
+	{
+		// Default to Bike if vehicle item wasn't set on SDROP_CHAR
+		State->VehicleType = 1;
+	}
+	UpdateVehicleVisual(Entity->Actor.Get(), Entity->SkelMesh.Get(), *State);
+	if (bActive)
+	{
+		if (UAnimSequence* IdleSeq = ResolveRemoteAnim(GaeaID, TEXT("Idle")))
+		{
+			if (USkeletalMeshComponent* Skel = Entity->SkelMesh.Get())
+			{
+				Skel->PlayAnimation(IdleSeq, true);
+				Entity->bIsWalking = false;
+			}
+		}
+	}
+}
+
+void FRanRemotePlayerManager::HandlePMarketStateChanged(ARanPlayerController* Controller, int32 SellerGaeaID, bool bOpen, const FString& StallTitle)
+{
+	if (!Controller) return;
+	FRemotePcVisualState* State = VisualStates.Find(SellerGaeaID);
+	ARanPlayerController::FSyncedEntity* Entity = Controller->SpawnedPlayers.Find(SellerGaeaID);
+	if (!State || !Entity) return;
+
+	State->Info.bPrivateMarketOpen = bOpen;
+	State->bPrivateMarketOpen = bOpen;
+	if (bOpen)
+	{
+		if (!StallTitle.IsEmpty())
+		{
+			State->Info.MarketTitle = StallTitle;
+			State->MarketTitle = StallTitle;
+		}
+	}
+	else
+	{
+		State->Info.MarketTitle.Reset();
+		State->MarketTitle.Reset();
+	}
+	UpdateMarketSignVisual(Controller, Entity->Actor.Get(), *State);
+}
+
+void FRanRemotePlayerManager::RemoveRemotePlayer(int32 GaeaID)
+{
+	VisualStates.Remove(GaeaID);
+}
+
+void FRanRemotePlayerManager::ClearAll()
+{
+	VisualStates.Empty();
+}
+
+UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TCHAR* Suffix) const
+{
+	const FRemotePcVisualState* State = VisualStates.Find(GaeaID);
+	const bool bIsFemale = State ? State->bIsFemale : false;
+	const int32 WeaponIdx = State ? State->WeaponClassIdx : 1;
+
+	// While mounted on a vehicle, keep riding/idle pose instead of running in mid-air
+	const TCHAR* EffectiveSuffix = (State && State->bVehicleMounted && FCString::Stricmp(Suffix, TEXT("Walk")) == 0)
+		? TEXT("Idle")
+		: Suffix;
+
+	const TCHAR* MeshStem = bIsFemale ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
+	const TCHAR* Pref = GetWeaponAnimPrefix(WeaponIdx);
+	const FString ClipName = FString::Printf(TEXT("%s%s_%s"), MeshStem, Pref, EffectiveSuffix);
+	const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%s.%s"), MeshStem, MeshStem, *ClipName, *ClipName);
+	if (UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *FullPath))
+	{
+		return Seq;
+	}
+	if (bIsFemale)
+	{
+		const FString FallbackMale = FString::Printf(
+			TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master%s_%s.SKM_RanPlayer_Master%s_%s"),
+			Pref, EffectiveSuffix, Pref, EffectiveSuffix);
+		return LoadObject<UAnimSequence>(nullptr, *FallbackMale);
+	}
+	return nullptr;
+}
+
+float FRanRemotePlayerManager::GetRemoteMoveSpeed(int32 GaeaID) const
+{
+	if (const FRemotePcVisualState* State = VisualStates.Find(GaeaID))
+	{
+		return State->bVehicleMounted ? 860.0f : 520.0f;
+	}
+	return 520.0f;
+}

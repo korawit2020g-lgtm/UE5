@@ -21,6 +21,7 @@ class UAnimSequence;
 class UMaterialInstanceDynamic;
 class UTexture2D;
 class SRanMinimapWidget;
+class FRanRemotePlayerManager;
 
 /**
  * RAN-style PlayerController (Phase 1 Upgraded):
@@ -35,6 +36,7 @@ UCLASS()
 class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 {
 	GENERATED_BODY()
+	friend class FRanRemotePlayerManager;
 
 public:
 	ARanPlayerController();
@@ -57,6 +59,7 @@ private:
 		bool bIsDead = false;
 		bool bIsWalking = false;
 		FVector TargetUEPos = FVector::ZeroVector;
+		FVector LastRanPos = FVector::ZeroVector;
 		FString DisplayName;
 		int32 CrowType = 2; // 0=PC, 1=NPC, 2=MOB
 		int32 EntityID = 0;
@@ -453,6 +456,21 @@ private:
 	UFUNCTION()
 	void HandleClubInfoReceived(const FRanClubInfo& ClubInfo);
 
+	UFUNCTION()
+	void HandleRemotePutOnUpdated(int32 GaeaID, int32 SlotIndex, int32 ReleaseSlot);
+
+	UFUNCTION()
+	void HandleRemotePutOnReleased(int32 GaeaID, int32 SlotIndex);
+
+	UFUNCTION()
+	void HandleRemotePutOnChanged(int32 GaeaID, bool bUseArmSub);
+
+	UFUNCTION()
+	void HandleRemotePlayerAttacked(int32 AttackerGaeaID, int32 TargetCrowType, int32 TargetID, int32 AniSel);
+
+	UFUNCTION()
+	void HandleRemoteVehicleChanged(int32 GaeaID, bool bActive);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -784,6 +802,7 @@ private:
 	TArray<FHotbarSkillSlot> SkillHotbar;
 	TArray<FPotionSlot> PotionHotbar;
 	TArray<FWarpGatePortal> SpawnedWarpGates;
+	TSharedPtr<FRanRemotePlayerManager> RemotePlayerManager;
 };
 
 UCLASS()

@@ -1,6 +1,7 @@
 #include "RanGameMode.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanPlayerCharacter.h"
+#include "RanRemotePlayerManager.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Misc/FileHelper.h"
@@ -1379,6 +1380,10 @@ void ARanPlayerController::HandlePMarketStateChanged(int32 SellerGaeaID, bool bO
 			ActiveBrowsePMarketItems.Empty();
 			ActiveInspectSellerID = 0;
 		}
+	}
+	if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->HandlePMarketStateChanged(this, SellerGaeaID, bOpen, StallTitle);
 	}
 	RefreshPhase3EconomyUI();
 }

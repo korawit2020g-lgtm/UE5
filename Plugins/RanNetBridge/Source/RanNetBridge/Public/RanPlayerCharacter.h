@@ -33,6 +33,7 @@ public:
 	void AddCameraOrbit(float YawDelta, float PitchDelta);
 	void AddCameraZoom(float WheelDelta);
 	void SetMapCalibration(const FVector& InMapOrigin, float InMapScale);
+	void SetMapMeshGroundOffsetZ(double InOffsetZ) { MapMeshGroundOffsetZ = InOffsetZ; }
 	void TeleportToRanPos(const FVector& RanPos);
 	void TriggerAttackAnim();
 	void TriggerSkillAnim();
@@ -184,4 +185,5 @@ private:
 	FVector LastValidGroundPos = FVector::ZeroVector;
 	bool bHasValidGroundPos = false;
 	bool bFieldSynced = false;
+	double MapMeshGroundOffsetZ = 0.0;
 };

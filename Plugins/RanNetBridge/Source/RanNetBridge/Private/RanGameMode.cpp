@@ -2,6 +2,7 @@
 #include "RanPlayerCharacter.h"
 #include "RanMinimapWidget.h"
 #include "RanProceduralTextures.h"
+#include "RanRemotePlayerManager.h"
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "Engine/DirectionalLight.h"
@@ -163,6 +164,21 @@ void ARanPlayerController::BeginPlay()
 	bAutoTestMode = FParse::Param(FCommandLine::Get(), TEXT("RanAutoTest"));
 	bNightMode = FParse::Param(FCommandLine::Get(), TEXT("RanNight"));
 
+	FString CliRanUser;
+	if (FParse::Value(FCommandLine::Get(), TEXT("RanUser="), CliRanUser) && !CliRanUser.TrimStartAndEnd().IsEmpty())
+	{
+		PendingUserId = CliRanUser.TrimStartAndEnd();
+		UE_LOG(LogTemp, Display, TEXT("[RanNetBridge] CLI Override: RanUser=%s"), *PendingUserId);
+	}
+	FString CliRanPass;
+	if (FParse::Value(FCommandLine::Get(), TEXT("RanPass="), CliRanPass) && !CliRanPass.IsEmpty())
+	{
+		PendingPassword = CliRanPass;
+		UE_LOG(LogTemp, Display, TEXT("[RanNetBridge] CLI Override: RanPass=(set)"));
+	}
+
+	RemotePlayerManager = MakeShared<FRanRemotePlayerManager>();
+
 	FInputModeGameAndUI InputMode;
 	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
 	InputMode.SetHideCursorDuringCapture(false);
@@ -218,6 +234,11 @@ void ARanPlayerController::BeginPlay()
 			Net->OnPMarketItemReceived.AddDynamic(this, &ARanPlayerController::HandlePMarketItemReceived);
 			Net->OnTradeStateUpdated.AddDynamic(this, &ARanPlayerController::HandleTradeStateUpdated);
 			Net->OnClubInfoReceived.AddDynamic(this, &ARanPlayerController::HandleClubInfoReceived);
+			Net->OnRemotePlayerPutOnUpdated.AddDynamic(this, &ARanPlayerController::HandleRemotePutOnUpdated);
+			Net->OnRemotePlayerPutOnReleased.AddDynamic(this, &ARanPlayerController::HandleRemotePutOnReleased);
+			Net->OnRemotePlayerPutOnChanged.AddDynamic(this, &ARanPlayerController::HandleRemotePutOnChanged);
+			Net->OnRemotePlayerAttacked.AddDynamic(this, &ARanPlayerController::HandleRemotePlayerAttacked);
+			Net->OnRemoteVehicleChanged.AddDynamic(this, &ARanPlayerController::HandleRemoteVehicleChanged);
 
 			if (bAutoTestMode)
 			{
@@ -577,6 +598,7 @@ void ARanPlayerController::EnsureCampusLampsSpawned()
 		}
 		LampActor->SetRootComponent(BaseComp);
 		BaseComp->RegisterComponent();
+		LampActor->SetActorLocationAndRotation(GroundPos + FVector(0.0, 0.0, 25.0), FRotator::ZeroRotator);
 
 		// Tall dark-iron lamp pole (~3.8m tall)
 		UStaticMeshComponent* PoleComp = NewObject<UStaticMeshComponent>(LampActor, TEXT("LampPole"));
@@ -683,6 +705,7 @@ void ARanPlayerController::EnsureCampusLampsSpawned()
 
 void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	RemotePlayerManager.Reset();
 	if (RootOverlay.IsValid() && GEngine && GEngine->GameViewport)
 	{
 		GEngine->GameViewport->RemoveViewportWidgetContent(RootOverlay.ToSharedRef());
@@ -1240,7 +1263,7 @@ void ARanPlayerController::BuildSlateUI()
 						[
 							SAssignNew(UserEditBox, SEditableTextBox)
 							.Font(SmallFont)
-							.Text(FText::FromString(TEXT("jv111")))
+							.Text(FText::FromString(PendingUserId))
 						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(0, 3)
@@ -1258,7 +1281,7 @@ void ARanPlayerController::BuildSlateUI()
 						[
 							SAssignNew(PassEditBox, SEditableTextBox)
 							.Font(SmallFont)
-							.Text(FText::FromString(TEXT("123456")))
+							.Text(FText::FromString(PendingPassword))
 							.IsPassword(true)
 						]
 					]
@@ -3493,6 +3516,7 @@ AActor* ARanPlayerController::SpawnStylizedHumanoid(const FVector& Location, UTe
 	HitCapsule->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
 	Actor->SetRootComponent(HitCapsule);
 	HitCapsule->RegisterComponent();
+	Actor->SetActorLocationAndRotation(Location, FRotator::ZeroRotator);
 
 	// Authentic Rigged RAN Online SkeletalMesh + Idle Animation (Varied per NPC/Mob ID — NO T-Pose!)
 	const FString TagStr = EntityTag.ToString();
@@ -3619,6 +3643,7 @@ AActor* ARanPlayerController::SpawnDroppedLootActor(const FVector& Location, boo
 	}
 	Actor->SetRootComponent(LootMesh);
 	LootMesh->RegisterComponent();
+	Actor->SetActorLocationAndRotation(Location, FRotator::ZeroRotator);
 
 	UTextRenderComponent* Label = NewObject<UTextRenderComponent>(Actor, TEXT("LootLabel"));
 	Label->SetupAttachment(LootMesh);
@@ -3646,6 +3671,7 @@ void ARanPlayerController::SpawnFloatingText(const FVector& WorldPos, const FStr
 	USceneComponent* Root = NewObject<USceneComponent>(Actor, TEXT("FloatingRoot"));
 	Actor->SetRootComponent(Root);
 	Root->RegisterComponent();
+	Actor->SetActorLocationAndRotation(WorldPos + Jitter, FRotator::ZeroRotator);
 
 	// Crisp Screen-Space Thai+English Floating Combat/Warp Text (zero [][] Thai boxes!)
 	if (UWidgetComponent* FloatWidget = NewObject<UWidgetComponent>(Actor, TEXT("FloatingDmgWidget")))
@@ -3730,6 +3756,7 @@ void ARanPlayerController::UpdateTargetRing()
 			USceneComponent* RingRoot = NewObject<USceneComponent>(Ring, TEXT("TargetRingRoot"));
 			Ring->SetRootComponent(RingRoot);
 			RingRoot->RegisterComponent();
+			Ring->SetActorLocationAndRotation(Target->GetActorLocation(), FRotator::ZeroRotator);
 
 			// Authentic RAN Online Client targeting circle image (textures/effect/add_target_a.dds) tinted iconic Pink/Magenta!
 			// Layer the thicker add_target_b arcs under the thin add_target_a arcs so the ring reads clearly in 3D.
@@ -4359,19 +4386,24 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 	}
 }
 
-static FVector RanSnapEntityToGround(UWorld* World, const FVector& InUEPos, float HalfHeight = 96.0f)
+static FVector RanSnapEntityToGround(UWorld* World, const FVector& InUEPos, float HalfHeight = 96.0f, const APawn* LocalPawn = nullptr)
 {
 	FVector Out = InUEPos;
-	if (World)
+	const double RefFloorZ = InUEPos.Z - static_cast<double>(HalfHeight);
+	double FoundFloorZ = RefFloorZ;
+	if (FRanRemotePlayerManager::FindWalkableFloorZ(World, InUEPos.X, InUEPos.Y, RefFloorZ + 180.0, RefFloorZ - 1200.0, RefFloorZ, LocalPawn, FoundFloorZ))
 	{
-		FHitResult Hit;
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(RanCrowGroundSnap), true);
-		const FVector Start(InUEPos.X, InUEPos.Y, InUEPos.Z + 1200.0);
-		const FVector End(InUEPos.X, InUEPos.Y, InUEPos.Z - 2500.0);
-		if (World->LineTraceSingleByChannel(Hit, Start, End, ECC_WorldStatic, Params))
-		{
-			Out.Z = Hit.ImpactPoint.Z + HalfHeight;
-		}
+		Out.Z = FoundFloorZ + static_cast<double>(HalfHeight);
+		return Out;
+	}
+	if (FRanRemotePlayerManager::FindWalkableFloorZ(World, InUEPos.X, InUEPos.Y, RefFloorZ + 600.0, RefFloorZ - 2500.0, RefFloorZ, LocalPawn, FoundFloorZ))
+	{
+		Out.Z = FoundFloorZ + static_cast<double>(HalfHeight);
+		return Out;
+	}
+	if (LocalPawn)
+	{
+		Out.Z = LocalPawn->GetActorLocation().Z;
 	}
 	return Out;
 }
@@ -4380,7 +4412,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 {
 	if (SpawnedCrows.Contains(CrowInfo.GlobID)) return;
 
-	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 52.0), 52.0f);
+	const FVector CrowUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(CrowInfo.RanPos) + FVector(0.0, 0.0, 52.0), 52.0f, GetPawn());
 	FString CrowRealName = FString::Printf(TEXT("NPC/Mob (%d,%d)"), CrowInfo.NativeMainID, CrowInfo.NativeSubID);
 	FString ChfAssetName;
 	if (UGameInstance* GI = GetGameInstance())
@@ -4512,6 +4544,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		E.BodyMat = BodyMat;
 		E.BaseColor = CrowColor;
 		E.TargetUEPos = CrowUEPos;
+		E.LastRanPos = CrowInfo.RanPos;
 		E.DisplayName = BaseName;
 		E.CrowType = bIsNpc ? 1 : 2;
 		E.EntityID = CrowInfo.GlobID;
@@ -4528,128 +4561,57 @@ void ARanPlayerController::HandleCrowMoved(int32 GlobID, FVector CurPos, FVector
 {
 	if (FSyncedEntity* Found = SpawnedCrows.Find(GlobID))
 	{
-		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 52.0), 52.0f);
+		Found->LastRanPos = TarPos;
+		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 52.0), 52.0f, GetPawn());
 	}
 }
 
 void ARanPlayerController::HandleRemotePlayerSpawned(const FRanRemotePlayerInfo& PlayerInfo)
 {
-	if (PlayerInfo.GaeaID == CurrentGaeaID || SpawnedPlayers.Contains(PlayerInfo.GaeaID)) return;
-
-	const FVector PlayerUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(PlayerInfo.RanPos) + FVector(0.0, 0.0, 52.0), 52.0f);
-	const FString BaseName = PlayerInfo.PlayerName;
-	const FName Tag(*FString::Printf(TEXT("PC_%d"), PlayerInfo.GaeaID));
-	const FLinearColor PCColor(0.08f, 0.78f, 0.92f);
-
-	UTextRenderComponent* Nameplate = nullptr;
-	USkeletalMeshComponent* SkelMesh = nullptr;
-	UMaterialInstanceDynamic* BodyMat = nullptr;
-	if (AActor* Actor = SpawnStylizedHumanoid(PlayerUEPos, RemotePlayerTex.Get(), PCColor, BaseName, FColor::Cyan, Tag, 1.0f, false, Nameplate, SkelMesh, BodyMat))
+	if (!RemotePlayerManager.IsValid())
 	{
-		// Attach a real 3D RAN Weapon to remote player's right hand socket so nearby PCs look authentic!
-		static const TCHAR* RemoteWeaponPaths[5] = {
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Glove.SM_RanWeapon_Glove"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Sword.SM_RanWeapon_Sword"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Staff.SM_RanWeapon_Staff"),
-			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Gun.SM_RanWeapon_Gun")
-		};
-		const int32 WIdx = FMath::Abs(PlayerInfo.GaeaID) % 5;
-		if (SkelMesh)
-		{
-			// Step 2: Use unified Master Player skeleton + per-piece 3D Skeletal Armor via SetLeaderPoseComponent on remote PCs!
-			if (USkeletalMesh* MasterPC = LoadObject<USkeletalMesh>(nullptr, TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master.SKM_RanPlayer_Master")))
-			{
-				SkelMesh->SetSkeletalMesh(MasterPC);
-				static const TCHAR* Prefs[5] = { TEXT("Brawler"), TEXT("Sword"), TEXT("Bow"), TEXT("Staff"), TEXT("Gun") };
-				const FString IdleName = FString::Printf(TEXT("SKM_RanPlayer_Master%s_Idle"), Prefs[WIdx]);
-				const FString IdlePath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/%s.%s"), *IdleName, *IdleName);
-				if (UAnimSequence* PcIdle = LoadObject<UAnimSequence>(nullptr, *IdlePath))
-				{
-					SkelMesh->PlayAnimation(PcIdle, true);
-				}
-				// Attach modular Upper + Lower + Foot 3D skeletal armor driven by SetLeaderPoseComponent & hide covered base slots cleanly
-				SkelMesh->ShowMaterialSection(0, 0, false, 0);
-				SkelMesh->ShowMaterialSection(1, 0, false, 0);
-				for (int32 ArmorSlot : { 1, 2, 4 })
-				{
-					const FString ArmorPath = ARanPlayerCharacter::ResolveBodyArmorMeshPath(ArmorSlot, PlayerInfo.GaeaID, PlayerInfo.Level);
-					if (USkeletalMesh* ArmorMesh = LoadObject<USkeletalMesh>(nullptr, *ArmorPath))
-					{
-						const FName CompName(*FString::Printf(TEXT("RemotePcArmor_%d"), ArmorSlot));
-						if (USkeletalMeshComponent* ArmorComp = NewObject<USkeletalMeshComponent>(Actor, CompName))
-						{
-							ArmorComp->SetupAttachment(SkelMesh);
-							ArmorComp->SetSkeletalMesh(ArmorMesh);
-							ArmorComp->SetLeaderPoseComponent(SkelMesh);
-							ArmorComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-							ArmorComp->SetCastShadow(true);
-							ArmorComp->RegisterComponent();
-						}
-					}
-				}
-			}
-			if (UStaticMesh* WMesh = LoadObject<UStaticMesh>(nullptr, RemoteWeaponPaths[WIdx]))
-			{
-				if (UStaticMeshComponent* RW = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeapon")))
-				{
-					RW->SetupAttachment(SkelMesh, TEXT("Bip01_R_Hand"));
-					RW->SetStaticMesh(WMesh);
-					RW->SetRelativeRotation(WIdx == 4 ? FRotator(0.0f, 90.0f, 0.0f) : FRotator(78.0f, 0.0f, -15.0f));
-					RW->SetUsingAbsoluteScale(true);
-					RW->SetWorldScale3D(FVector(0.46f));
-					RW->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-					RW->SetCastShadow(true);
-					RW->RegisterComponent();
-				}
-			}
-		}
+		RemotePlayerManager = MakeShared<FRanRemotePlayerManager>();
+	}
+	RemotePlayerManager->SpawnOrUpdateRemotePlayer(this, PlayerInfo);
+}
 
-		// Attach crisp Screen-Space Thai+English Slate Nameplate for Remote PC
-		TSharedPtr<STextBlock> PcNameText;
-		if (UWidgetComponent* NameWidget = NewObject<UWidgetComponent>(Actor, TEXT("PcThaiNameplateWidget")))
-		{
-			NameWidget->SetupAttachment(Actor->GetRootComponent());
-			NameWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 118.0f));
-			NameWidget->SetWidgetSpace(EWidgetSpace::Screen);
-			NameWidget->SetDrawAtDesiredSize(true);
-			NameWidget->SetPivot(FVector2D(0.5f, 1.0f));
-			NameWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			const FSlateBrush* WBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
-			NameWidget->SetSlateWidget(
-				SNew(SBorder)
-				.BorderImage(WBrush)
-				.BorderBackgroundColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.0f))
-				.Padding(FMargin(2.0f, 1.0f))
-				[
-					SAssignNew(PcNameText, STextBlock)
-					.Font(GetThaiFont(9))
-					.Text(FText::FromString(BaseName))
-					.ColorAndOpacity(FSlateColor(FLinearColor(0.35f, 0.92f, 1.0f, 1.0f)))
-					.Justification(ETextJustify::Center)
-					.ShadowOffset(FVector2D(1.0f, 1.0f))
-					.ShadowColorAndOpacity(FLinearColor::Black)
-				]
-			);
-			NameWidget->RegisterComponent();
-		}
+void ARanPlayerController::HandleRemotePutOnUpdated(int32 GaeaID, int32 SlotIndex, int32 ReleaseSlot)
+{
+	if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->HandlePutOnUpdated(this, GaeaID, SlotIndex, ReleaseSlot);
+	}
+}
 
-		FSyncedEntity E;
-		E.Actor = Actor;
-		E.Nameplate = Nameplate;
-		E.NameplateText = PcNameText;
-		E.SkelMesh = SkelMesh;
-		E.BodyMat = BodyMat;
-		E.BaseColor = PCColor;
-		E.TargetUEPos = PlayerUEPos;
-		E.DisplayName = BaseName;
-		E.CrowType = 0;
-		E.EntityID = PlayerInfo.GaeaID;
-		E.NowHP = 100;
-		E.MaxHP = 100;
-		SpawnedPlayers.Add(PlayerInfo.GaeaID, E);
-		AppendChatLine(FString::Printf(TEXT("[World] %s (Lv.%d) appeared nearby"), *PlayerInfo.PlayerName, PlayerInfo.Level));
-		HandleStatusChanged(CurrentStatus);
+void ARanPlayerController::HandleRemotePutOnReleased(int32 GaeaID, int32 SlotIndex)
+{
+	if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->HandlePutOnReleased(this, GaeaID, SlotIndex);
+	}
+}
+
+void ARanPlayerController::HandleRemotePutOnChanged(int32 GaeaID, bool bUseArmSub)
+{
+	if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->HandlePutOnChanged(this, GaeaID, bUseArmSub);
+	}
+}
+
+void ARanPlayerController::HandleRemotePlayerAttacked(int32 AttackerGaeaID, int32 TargetCrowType, int32 TargetID, int32 AniSel)
+{
+	if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->HandleRemoteAttacked(this, AttackerGaeaID, TargetCrowType, TargetID, AniSel);
+	}
+}
+
+void ARanPlayerController::HandleRemoteVehicleChanged(int32 GaeaID, bool bActive)
+{
+	if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->HandleVehicleChanged(this, GaeaID, bActive);
 	}
 }
 
@@ -4657,7 +4619,7 @@ void ARanPlayerController::HandlePlayerMoved(int32 GaeaID, FVector CurPos, FVect
 {
 	if (FSyncedEntity* Found = SpawnedPlayers.Find(GaeaID))
 	{
-		Found->TargetUEPos = RanSnapEntityToGround(GetWorld(), URanNetBridgeSubsystem::RanPosToUnrealPos(TarPos) + FVector(0.0, 0.0, 52.0), 52.0f);
+		Found->TargetUEPos = FRanRemotePlayerManager::SnapPosToGround(this, TarPos, 52.0f);
 	}
 }
 
@@ -4920,10 +4882,24 @@ void ARanPlayerController::HandleEntityRemoved(int32 CrowType, int32 EntityID)
 {
 	if (CrowType == 0) // CROW_PC
 	{
+		if (RemotePlayerManager.IsValid())
+		{
+			RemotePlayerManager->RemoveRemotePlayer(EntityID);
+		}
+		NearbyPMarketStalls.Remove(EntityID);
+		if (ActiveInspectSellerID == EntityID)
+		{
+			ActiveBrowsePMarketItems.Empty();
+			ActiveInspectSellerID = 0;
+		}
 		if (FSyncedEntity* PC = SpawnedPlayers.Find(EntityID))
 		{
 			if (AActor* A = PC->Actor.Get()) A->Destroy();
 			SpawnedPlayers.Remove(EntityID);
+		}
+		if (bPMarketWindowOpen)
+		{
+			RefreshPhase3EconomyUI();
 		}
 	}
 	else if (CrowType == 1 || CrowType == 2) // CROW_NPC / CROW_MOB
@@ -5054,8 +5030,15 @@ void ARanPlayerController::HandleSkillBroadcast(int32 CasterCrowType, int32 Cast
 	const FVector VfxPos = URanNetBridgeSubsystem::RanPosToUnrealPos(TargetRanPos) + FVector(0.0, 0.0, 25.0);
 	TriggerSkillVfxForSkill(SkillMainID, SkillSubID, VfxPos);
 
-	// Step 1: Trigger authentic rigged Crow Skill animation when a monster casts a skill!
-	if (CasterCrowType != 0)
+	// Step 1: Trigger authentic rigged Crow or Remote PC Skill animation!
+	if (CasterCrowType == 0)
+	{
+		if (RemotePlayerManager.IsValid())
+		{
+			RemotePlayerManager->HandleRemoteSkill(this, CasterID, SkillMainID, SkillSubID, TargetRanPos);
+		}
+	}
+	else
 	{
 		if (FSyncedEntity* Crow = SpawnedCrows.Find(CasterID))
 		{
@@ -5141,6 +5124,7 @@ void ARanPlayerController::SpawnSkillVfxRing(const FVector& WorldPos, const FLin
 	}
 	Ring->SetRootComponent(Comp);
 	Comp->RegisterComponent();
+	Ring->SetActorLocationAndRotation(WorldPos, FRotator::ZeroRotator);
 
 	// UE5 Lumen Dynamic Light Burst for crisp real-time skill/potion glow on ground & characters!
 	UPointLightComponent* BurstLight = NewObject<UPointLightComponent>(Ring, TEXT("SkillBurstLight"));
@@ -5449,6 +5433,13 @@ void ARanPlayerController::ClearWorldEntities()
 
 	for (auto& Pair : SpawnedPlayers) { if (AActor* A = Pair.Value.Actor.Get()) A->Destroy(); }
 	SpawnedPlayers.Empty();
+	if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->ClearAll();
+	}
+	NearbyPMarketStalls.Empty();
+	ActiveBrowsePMarketItems.Empty();
+	ActiveInspectSellerID = 0;
 
 	for (auto& Pair : SpawnedItems) { if (AActor* A = Pair.Value.Actor.Get()) A->Destroy(); }
 	SpawnedItems.Empty();
@@ -5520,6 +5511,7 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 		}
 		Portal->SetRootComponent(Ring);
 		Ring->RegisterComponent();
+		Portal->SetActorLocationAndRotation(UEPos, FRotator::ZeroRotator);
 
 		UTextRenderComponent* Label = NewObject<UTextRenderComponent>(Portal, TEXT("GateLabel"));
 		Label->SetupAttachment(Ring);
@@ -6632,21 +6624,23 @@ void ARanPlayerController::TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainI
 
 	if (World)
 	{
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(RanQuickTravelGround), true, RanChar);
-		FHitResult Hit;
-		if (World->LineTraceSingleByChannel(Hit, FVector(ProbeCenter.X, ProbeCenter.Y, ProbeTopZ), FVector(ProbeCenter.X, ProbeCenter.Y, ProbeBotZ), ECC_Visibility, Params) && Hit.bBlockingHit)
+		double FoundFloorZ = 0.0;
+		if (FRanRemotePlayerManager::FindWalkableFloorZ(World, ProbeCenter.X, ProbeCenter.Y, ProbeTopZ, ProbeBotZ, ProbeCenter.Z, RanChar, FoundFloorZ))
 		{
-			RanChar->SetActorLocation(Hit.ImpactPoint + FVector(0.0f, 0.0f, 120.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			RanChar->SetMapMeshGroundOffsetZ(0.0);
+			RanChar->SetActorLocation(FVector(ProbeCenter.X, ProbeCenter.Y, FoundFloorZ + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
 			return;
 		}
 		// Try world origin (0,0) as secondary probe
-		if (World->LineTraceSingleByChannel(Hit, FVector(0.0f, 0.0f, ProbeTopZ), FVector(0.0f, 0.0f, ProbeBotZ), ECC_Visibility, Params) && Hit.bBlockingHit)
+		if (FRanRemotePlayerManager::FindWalkableFloorZ(World, 0.0, 0.0, ProbeTopZ, ProbeBotZ, ProbeCenter.Z, RanChar, FoundFloorZ))
 		{
-			RanChar->SetActorLocation(Hit.ImpactPoint + FVector(0.0f, 0.0f, 120.0f), false, nullptr, ETeleportType::TeleportPhysics);
+			RanChar->SetMapMeshGroundOffsetZ(0.0);
+			RanChar->SetActorLocation(FVector(0.0, 0.0, FoundFloorZ + 120.0), false, nullptr, ETeleportType::TeleportPhysics);
 			return;
 		}
 	}
-	RanChar->SetActorLocation(FVector(ProbeCenter.X, ProbeCenter.Y, ProbeCenter.Z + 250.0f), false, nullptr, ETeleportType::TeleportPhysics);
+	RanChar->SetMapMeshGroundOffsetZ(0.0);
+	RanChar->SetActorLocation(FVector(ProbeCenter.X, ProbeCenter.Y, ProbeCenter.Z + 250.0), false, nullptr, ETeleportType::TeleportPhysics);
 }
 
 FReply ARanPlayerController::OnSettingsWarpQuickTravelClicked(int32 EntryIndex)
@@ -7549,6 +7543,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 					C1->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
 					C1->SetCollisionProfileName(TEXT("BlockAll"));
 					C1->RecreatePhysicsState();
+					C1->MarkRenderStateDirty();
 					MapActors.Add(M1);
 				}
 			}
@@ -7584,6 +7579,32 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	ActiveStreamedMapKey = TargetKey;
 	ActiveStreamedMapId = (MapMainID >= 0) ? MapMainID : 2;
 	bShowingMarketGeometry = (TargetKey == TEXT("mrm_tradezone_new"));
+
+	// Re-snap any existing remote players & crows onto the newly streamed map floor
+	URanNetBridgeSubsystem* NetSub = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	for (auto& Pair : SpawnedPlayers)
+	{
+		if (AActor* A = Pair.Value.Actor.Get())
+		{
+			const FRanRemotePlayerInfo* RP = NetSub ? NetSub->FindRemotePlayer(Pair.Key) : nullptr;
+			const FVector RanP = RP ? RP->RanPos : URanNetBridgeSubsystem::UnrealPosToRanPos(Pair.Value.TargetUEPos);
+			const FVector Snapped = FRanRemotePlayerManager::SnapPosToGround(this, RanP, 52.0f);
+			Pair.Value.TargetUEPos = Snapped;
+			A->SetActorLocation(Snapped);
+		}
+	}
+	for (auto& Pair : SpawnedCrows)
+	{
+		if (AActor* A = Pair.Value.Actor.Get())
+		{
+			const FVector ProbeUE = !Pair.Value.LastRanPos.IsNearlyZero(0.01)
+				? (URanNetBridgeSubsystem::RanPosToUnrealPos(Pair.Value.LastRanPos) + FVector(0.0, 0.0, 52.0))
+				: Pair.Value.TargetUEPos;
+			const FVector Snapped = RanSnapEntityToGround(World, ProbeUE, 52.0f, GetPawn());
+			Pair.Value.TargetUEPos = Snapped;
+			A->SetActorLocation(Snapped);
+		}
+	}
 
 	// Rebuild grounded night streetlamps to match the active map geometry!
 	for (TWeakObjectPtr<AActor>& A : NightLampActors) { if (AActor* Ptr = A.Get()) Ptr->Destroy(); }
@@ -7636,7 +7657,10 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 
 		if (bMoving)
 		{
-			const FVector Next = FMath::VInterpConstantTo(Cur, E.TargetUEPos, DeltaTime, MoveSpeed);
+			const float EffectiveSpeed = (E.CrowType == 0 && RemotePlayerManager.IsValid())
+				? RemotePlayerManager->GetRemoteMoveSpeed(E.EntityID)
+				: MoveSpeed;
+			const FVector Next = FMath::VInterpConstantTo(Cur, E.TargetUEPos, DeltaTime, EffectiveSpeed);
 			Actor->SetActorLocation(Next);
 
 			const FRotator TargetYaw(0.0f, Delta.Rotation().Yaw, 0.0f);
@@ -7661,22 +7685,35 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 		}
 
 		// Real Skeletal Animation state switching (Walk / Idle) — respect Death & active Attack/Skill animations!
+		bool bActionJustFinished = false;
 		if (E.ActionAnimTimer > 0.0f)
 		{
 			E.ActionAnimTimer = FMath::Max(0.0f, E.ActionAnimTimer - DeltaTime);
+			if (E.ActionAnimTimer <= 0.0f)
+			{
+				bActionJustFinished = true;
+			}
 		}
 		if (USkeletalMeshComponent* Skel = E.SkelMesh.Get(); Skel && !E.bIsDead && E.ActionAnimTimer <= 0.0f)
 		{
 			auto ResolveMatchedAnim = [&](bool bWantWalk) -> UAnimSequence*
 			{
+				if (E.CrowType == 0 && RemotePlayerManager.IsValid())
+				{
+					if (UAnimSequence* PcAnim = RemotePlayerManager->ResolveRemoteAnim(E.EntityID, bWantWalk ? TEXT("Walk") : TEXT("Idle")))
+					{
+						return PcAnim;
+					}
+				}
 				if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
 				{
 					const FString Name = SM->GetName();
-					if (Name.StartsWith(TEXT("SKM_RanPlayer_Master")))
+					if (Name.StartsWith(TEXT("SKM_RanPlayer_")))
 					{
+						const TCHAR* Stem = Name.Contains(TEXT("Female")) ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
 						const FString ClipPath = bWantWalk
-							? TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Walk.SKM_RanPlayer_MasterSword_Walk")
-							: TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterSword_Idle.SKM_RanPlayer_MasterSword_Idle");
+							? FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%sSword_Walk.%sSword_Walk"), Stem, Stem, Stem, Stem)
+							: FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%sSword_Idle.%sSword_Idle"), Stem, Stem, Stem, Stem);
 						if (UAnimSequence* Matched = LoadObject<UAnimSequence>(nullptr, *ClipPath))
 						{
 							return Matched;
@@ -7705,7 +7742,7 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 				return bWantWalk ? EntityWalkAnim.Get() : EntityIdleAnim.Get();
 			};
 
-			if (bMoving && !E.bIsWalking)
+			if (bMoving && (!E.bIsWalking || bActionJustFinished))
 			{
 				if (UAnimSequence* WalkSeq = ResolveMatchedAnim(true))
 				{
@@ -7714,7 +7751,7 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 					E.bIsWalking = true;
 				}
 			}
-			else if (!bMoving && E.bIsWalking)
+			else if (!bMoving && (E.bIsWalking || bActionJustFinished))
 			{
 				if (UAnimSequence* IdleSeq = ResolveMatchedAnim(false))
 				{

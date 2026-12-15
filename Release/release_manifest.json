@@ -1,9 +1,9 @@
 ﻿{
-    "changelog":  "Fix Female character 11.5-deg sideways lean (straightened Bip01 bind rotation to exact upright across SKM_RanPlayer_Female and all 11 SKM_FArmor pieces); verified Client cVer.bin still Patch=83 / Game=1051.",
-    "version":  "3.0.1",
-    "sizeMB":  964.9,
-    "sha256":  "090F218D114202B4B997B65ECA5A81380DC7156A94D27762713F253EF57251BB",
-    "sizeBytes":  1011760705,
-    "releaseDate":  "2026-12-15T04:00:18+07:00",
-    "zipFile":  "UEZEST_v3.0.1_Win64_Shipping.zip"
+    "changelog":  "Step 1 (v3.1.0): Full SDROP_CHAR (1872B x64 / x86 / pack1) remote player sync via FRanRemotePlayerManager, accurate gender/ScaleRange/ItemCpsMap modular armor & weapons/+7-+11 auras/vehicles/overhead Private Market signplates, broadcast handlers (PUTON_UPDATE/RELEASE/CHANGE_BRD, ATTACK_BRD, ACTIVE_VEHICLE_BRD, REQ_SKILL_BRD, PMARKET_OPEN/CLOSE_BRD), FindWalkableFloorZ winding-aware ground snap + SetRootComponent location fix, MapMeshGroundOffsetZ move calibration, and -RanUser/-RanPass CLI flags.",
+    "version":  "3.1.0",
+    "sizeMB":  945.0,
+    "sha256":  "4E2E9F5EA0879DCA21D15DFFEE12F688B7935580F12CB6661BCA96C8977F79D5",
+    "sizeBytes":  990880743,
+    "releaseDate":  "2026-12-15T07:12:53+07:00",
+    "zipFile":  "UEZEST_v3.1.0_Win64_Shipping.zip"
 }

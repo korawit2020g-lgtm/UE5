@@ -503,6 +503,8 @@ void URanNetBridgeSubsystem::DisconnectField()
 	FieldGarbageIndex = 0;
 	NearbyCrowCount = 0;
 	NearbyPlayerCount = 0;
+	bLoggedFirstDropPc = false;
+	RemotePlayers.Empty();
 }
 
 void URanNetBridgeSubsystem::Disconnect()
@@ -2086,6 +2088,7 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		{
 			NearbyCrowCount = 0;
 			NearbyPlayerCount = 0;
+			RemotePlayers.Empty();
 			LastRanWorldPos = NewRanPos;
 			SetStatus(FString::Printf(TEXT("MAP WARP OK -> %s (%u,%u) Pos=(%.1f, %.1f, %.1f)"),
 				*GetRanMapName(NewMapMain, NewMapSub), NewMapMain, NewMapSub, NX, NY, NZ));
@@ -2139,28 +2142,177 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	}
 	else if (MsgType == RAN_MSG_GCTRL_DROP_PC && PacketSize >= 191)
 	{
-		// #pragma pack(1) SNETDROP_PC -> SDROP_CHAR at offset 8:
-		// [8..40]=szName[33], [67..68]=wLevel, [167..170]=dwGaeaID, [179..190]=vPos
-		char NameBuf[34] = {};
-		FMemory::Memcpy(NameBuf, PacketData + 8, 33);
-		uint16 Level = 1;
-		uint32 GaeaID = 0;
-		float PX = 0.f, PY = 0.f, PZ = 0.f;
-		FMemory::Memcpy(&Level, PacketData + 67, 2);
-		FMemory::Memcpy(&GaeaID, PacketData + 167, 4);
-		FMemory::Memcpy(&PX, PacketData + 179, 4);
-		FMemory::Memcpy(&PY, PacketData + 183, 4);
-		FMemory::Memcpy(&PZ, PacketData + 187, 4);
+		// SNETDROP_PC: [0..7]=NET_MSG_GENERIC, [8..]=SDROP_CHAR
+		// ServerField x64 MSVC default: sizeof(SEventState)=48 (alignof(CTime)=8) -> PacketSize=1872 (>= 1868)
+		// ServerField x86 MSVC default: sizeof(SEventState)=40 (alignof(CTime)=4) -> PacketSize=1864 (>= 1856)
+		// Packed (#pragma pack(1)): PacketSize=1778 (< 1850)
+		const bool bX64Default = (PacketSize >= 1868);
+		const bool bX86Default = (PacketSize >= 1856 && PacketSize < 1868);
+		const bool bDefaultAligned = (bX64Default || bX86Default);
+		const TCHAR* AlignModeStr = bX64Default
+			? TEXT("MSVC_x64_Default")
+			: (bX86Default ? TEXT("MSVC_x86_Default") : TEXT("Pack1"));
+		auto ReadVal = [&](int32 Off, auto& OutVal) -> bool
+		{
+			if (Off >= 0 && Off + static_cast<int32>(sizeof(OutVal)) <= PacketSize)
+			{
+				FMemory::Memcpy(&OutVal, PacketData + Off, sizeof(OutVal));
+				return true;
+			}
+			return false;
+		};
+		auto DecodeRanStr = [&](int32 Off, int32 MaxBytes) -> FString
+		{
+			FString S;
+			for (int32 i = 0; i < MaxBytes && (Off + i) < PacketSize; ++i)
+			{
+				const uint8 Ch = PacketData[Off + i];
+				if (Ch == 0) break;
+				if (Ch >= 0xA1 && Ch <= 0xFB) S.AppendChar(static_cast<TCHAR>(0x0E00 + (Ch - 0xA0)));
+				else if (Ch >= 0x20 && Ch < 0x7F) S.AppendChar(static_cast<TCHAR>(Ch));
+			}
+			return S;
+		};
+
+		const int32 OffName        = 8;
+		const int32 OffClass       = bDefaultAligned ? 48 : 45;
+		const int32 OffSchool      = bDefaultAligned ? 52 : 49;
+		const int32 OffHair        = bDefaultAligned ? 54 : 51;
+		const int32 OffHairColor   = bDefaultAligned ? 56 : 53;
+		const int32 OffFace        = bDefaultAligned ? 58 : 55;
+		const int32 OffSex         = bDefaultAligned ? 60 : 57;
+		const int32 OffLevel       = bDefaultAligned ? 72 : 67;
+		const int32 OffGuild       = bDefaultAligned ? 80 : 73;
+		const int32 OffClubName    = bDefaultAligned ? 88 : 81;
+		const int32 OffGuildMark   = bDefaultAligned ? 124 : 114;
+		const int32 OffParty       = bDefaultAligned ? 168 : 155;
+		const int32 OffHP          = bDefaultAligned ? 176 : 163;
+		const int32 OffGaeaID      = bDefaultAligned ? 180 : 167;
+		const int32 OffPos         = bDefaultAligned ? 192 : 179;
+		const int32 OffAction      = bDefaultAligned ? 216 : 203;
+		const int32 OffActState    = bDefaultAligned ? 220 : 207;
+		const int32 OffPutOn       = bX64Default ? 800  : (bX86Default ? 792  : 746);
+		const int32 PutOnStride    = bDefaultAligned ? 28 : 27;
+		const int32 OffVehicle     = bX64Default ? 1360 : (bX86Default ? 1352 : 1286);
+		const int32 OffVehicleType = bX64Default ? 1364 : (bX86Default ? 1356 : 1290);
+		const int32 OffItemShop    = bX64Default ? 1596 : (bX86Default ? 1588 : 1515);
+		const int32 OffUseArmSub   = bX64Default ? 1600 : (bX86Default ? 1592 : 1516);
+		const int32 OffAniSubType  = bX64Default ? 1736 : (bX86Default ? 1728 : 1648);
+		const int32 OffScaleRange  = bX64Default ? 1740 : (bX86Default ? 1732 : 1652);
+
+		uint32 ClassVal = 0, GuildVal = 0, GuildMarkVal = 0, PartyVal = 0xFFFFFFFFu, GaeaID = 0, ActStateVal = 0, AniSubVal = 0;
+		uint16 SchoolVal = 0, HairVal = 0, HairColorVal = 0, FaceVal = 0, SexVal = 1, Level = 1, HPNow = 100, HPMax = 100;
+		int32 ActionVal = 0, VehicleBool = 0, VehicleTypeVal = -1, UseArmSubVal = 0;
+		float PX = 0.f, PY = 0.f, PZ = 0.f, ScaleVal = 1.0f;
+		uint8 ItemShopOpenByte = 0;
+
+		ReadVal(OffClass, ClassVal);
+		ReadVal(OffSchool, SchoolVal);
+		ReadVal(OffHair, HairVal);
+		ReadVal(OffHairColor, HairColorVal);
+		ReadVal(OffFace, FaceVal);
+		ReadVal(OffSex, SexVal);
+		ReadVal(OffLevel, Level);
+		ReadVal(OffGuild, GuildVal);
+		ReadVal(OffGuildMark, GuildMarkVal);
+		ReadVal(OffParty, PartyVal);
+		ReadVal(OffHP, HPNow);
+		ReadVal(OffHP + 2, HPMax);
+		ReadVal(OffGaeaID, GaeaID);
+		ReadVal(OffPos + 0, PX);
+		ReadVal(OffPos + 4, PY);
+		ReadVal(OffPos + 8, PZ);
+		ReadVal(OffAction, ActionVal);
+		ReadVal(OffActState, ActStateVal);
+		ReadVal(OffVehicle, VehicleBool);
+		ReadVal(OffVehicleType, VehicleTypeVal);
+		ReadVal(OffItemShop, ItemShopOpenByte);
+		ReadVal(OffUseArmSub, UseArmSubVal);
+		ReadVal(OffAniSubType, AniSubVal);
+		ReadVal(OffScaleRange, ScaleVal);
 
 		FRanRemotePlayerInfo Info;
 		Info.GaeaID = static_cast<int32>(GaeaID);
-		Info.PlayerName = ANSI_TO_TCHAR(NameBuf);
-		Info.Level = static_cast<int32>(Level);
+		Info.PlayerName = DecodeRanStr(OffName, 32);
+		Info.Level = FMath::Max<int32>(1, static_cast<int32>(Level));
 		Info.RanPos = FVector(PX, PY, PZ);
+		Info.ClassFlags = static_cast<int32>(ClassVal);
+		if (Info.ClassFlags == 0 && SexVal == 0)
+		{
+			Info.ClassFlags = 0x0080; // Fallback female flag if emClass was zero
+		}
+		Info.School = static_cast<int32>(SchoolVal);
+		Info.HairIdx = static_cast<int32>(HairVal);
+		Info.HairColor = static_cast<int32>(HairColorVal);
+		Info.FaceIdx = static_cast<int32>(FaceVal);
+		Info.ClubID = static_cast<int32>(GuildVal);
+		Info.ClubName = DecodeRanStr(OffClubName, 32);
+		Info.ClubMarkVer = static_cast<int32>(GuildMarkVal);
+		Info.PartyID = (PartyVal == 0xFFFFFFFFu) ? -1 : static_cast<int32>(PartyVal);
+		Info.HPNow = static_cast<int32>(HPNow);
+		Info.HPMax = FMath::Max<int32>(1, static_cast<int32>(HPMax));
+		Info.Action = ActionVal;
+		Info.ActState = static_cast<int32>(ActStateVal);
+		Info.AniSubType = static_cast<int32>(AniSubVal);
+		Info.bVehicle = (VehicleBool != 0);
+		Info.VehicleType = VehicleTypeVal;
+		Info.bUseArmSub = (UseArmSubVal != 0);
+		Info.bPrivateMarketOpen = (ItemShopOpenByte != 0);
+		if (Info.bPrivateMarketOpen)
+		{
+			Info.MarketTitle = Info.PlayerName.IsEmpty() ? TEXT("ร้านตั้งแผง") : FString::Printf(TEXT("ร้านของ %s"), *Info.PlayerName);
+		}
+		Info.ScaleRange = (ScaleVal >= 0.5f && ScaleVal <= 1.8f) ? ScaleVal : 1.0f;
 
+		FString EquippedSummary;
+		for (int32 s = 0; s < 20; ++s)
+		{
+			const int32 Base = OffPutOn + s * PutOnStride;
+			if (Base + PutOnStride > PacketSize) break;
+			uint16 MID = 0xFFFF, SID = 0xFFFF, DisM = 0xFFFF, DisS = 0xFFFF;
+			uint8 Grade = PacketData[Base + 20];
+			FMemory::Memcpy(&MID, PacketData + Base + 0, 2);
+			FMemory::Memcpy(&SID, PacketData + Base + 2, 2);
+			FMemory::Memcpy(&DisM, PacketData + Base + 4, 2);
+			FMemory::Memcpy(&DisS, PacketData + Base + 6, 2);
+			Info.PutOnMainIDs[s] = (MID != 0xFFFF && SID != 0xFFFF) ? static_cast<int32>(MID) : -1;
+			Info.PutOnSubIDs[s] = (MID != 0xFFFF && SID != 0xFFFF) ? static_cast<int32>(SID) : -1;
+			Info.PutOnDisguiseMainIDs[s] = (DisM != 0xFFFF && DisS != 0xFFFF) ? static_cast<int32>(DisM) : -1;
+			Info.PutOnDisguiseSubIDs[s] = (DisM != 0xFFFF && DisS != 0xFFFF) ? static_cast<int32>(DisS) : -1;
+			Info.PutOnGrades[s] = static_cast<int32>(Grade);
+			if (Info.PutOnMainIDs[s] >= 0 || Info.PutOnDisguiseMainIDs[s] >= 0)
+			{
+				EquippedSummary += FString::Printf(TEXT("[%d:(%d,%d)/D(%d,%d)+%d] "),
+					s, Info.PutOnMainIDs[s], Info.PutOnSubIDs[s], Info.PutOnDisguiseMainIDs[s], Info.PutOnDisguiseSubIDs[s], Info.PutOnGrades[s]);
+			}
+		}
+
+		RemotePlayers.Add(Info.GaeaID, Info);
 		NearbyPlayerCount++;
-		SetStatus(FString::Printf(TEXT("DROP_PC #%d: '%s' (Lv.%u, GaeaID=%u) Pos=(%.1f,%.1f,%.1f)"),
-			NearbyPlayerCount, *Info.PlayerName, Level, GaeaID, PX, PY, PZ));
+
+		if (!bLoggedFirstDropPc)
+		{
+			bLoggedFirstDropPc = true;
+			FString HexHead;
+			const int32 DumpLen = FMath::Min(PacketSize, 72);
+			for (int32 i = 0; i < DumpLen; ++i)
+			{
+				HexHead += FString::Printf(TEXT("%02X"), PacketData[i]);
+				if ((i & 3) == 3 && i + 1 < DumpLen) HexHead += TEXT(" ");
+			}
+			UE_LOG(LogRanNetBridge, Display,
+				TEXT("[RanNetBridge] FIRST DROP_PC Diagnostic: Size=%d Mode=%s GaeaID=%d Name='%s' emClass=0x%X Female=%d School=%d Hair=%d Face=%d HairColor=%d Lv=%d HP=%d/%d bVehicle=%d VehType=%d bItemShopOpen=%d AniSub=%d Scale=%.2f Club='%s'(%d) PutOn=%s"),
+				PacketSize, AlignModeStr,
+				Info.GaeaID, *Info.PlayerName, Info.ClassFlags, Info.IsFemale() ? 1 : 0,
+				Info.School, Info.HairIdx, Info.FaceIdx, Info.HairColor, Info.Level, Info.HPNow, Info.HPMax,
+				Info.bVehicle ? 1 : 0, Info.VehicleType, Info.bPrivateMarketOpen ? 1 : 0,
+				Info.AniSubType, Info.ScaleRange, *Info.ClubName, Info.ClubID,
+				EquippedSummary.IsEmpty() ? TEXT("None") : *EquippedSummary);
+			UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] FIRST DROP_PC Hex[0..%d]: %s"), DumpLen - 1, *HexHead);
+		}
+
+		SetStatus(FString::Printf(TEXT("DROP_PC #%d: '%s' (Lv.%d, GaeaID=%d, Class=0x%X, Female=%d) Pos=(%.1f,%.1f,%.1f)"),
+			NearbyPlayerCount, *Info.PlayerName, Info.Level, Info.GaeaID, Info.ClassFlags, Info.IsFemale() ? 1 : 0, PX, PY, PZ));
 		OnPlayerSpawned.Broadcast(Info.PlayerName);
 		OnRemotePlayerSpawned.Broadcast(Info);
 	}
@@ -2305,7 +2457,105 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&TargetGaeaID, PacketData + 8, 4);
 		FMemory::Memcpy(&HPNow, PacketData + 12, 2);
 		FMemory::Memcpy(&HPMax, PacketData + 14, 2);
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(TargetGaeaID)))
+		{
+			RP->HPNow = HPNow;
+			RP->HPMax = FMath::Max<int32>(HPMax, 1);
+		}
 		OnRemotePlayerHPUpdated.Broadcast(static_cast<int32>(TargetGaeaID), HPNow, FMath::Max<int32>(HPMax, 1));
+	}
+	else if (MsgType == RAN_MSG_GCTRL_ATTACK_BRD && PacketSize >= 24)
+	{
+		// #pragma pack(1) SNETPC_ATTACK_BRD: [8..11]=dwGaeaID, [12..15]=emTarCrow, [16..19]=dwTarID, [20..23]=dwAniSel
+		uint32 AttackerGaeaID = 0, TarID = 0, AniSel = 0;
+		int32 TarCrow = 2;
+		FMemory::Memcpy(&AttackerGaeaID, PacketData + 8, 4);
+		FMemory::Memcpy(&TarCrow, PacketData + 12, 4);
+		FMemory::Memcpy(&TarID, PacketData + 16, 4);
+		FMemory::Memcpy(&AniSel, PacketData + 20, 4);
+		OnRemotePlayerAttacked.Broadcast(static_cast<int32>(AttackerGaeaID), TarCrow, static_cast<int32>(TarID), static_cast<int32>(AniSel));
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PUTON_RELEASE_BRD && PacketSize >= 16)
+	{
+		// #pragma pack(1) SNETPC_PUTON_RELEASE_BRD: [8..11]=dwGaeaID, [12..15]=EMSLOT emSlot
+		uint32 TargetGaeaID = 0;
+		int32 SlotIdx = -1;
+		FMemory::Memcpy(&TargetGaeaID, PacketData + 8, 4);
+		FMemory::Memcpy(&SlotIdx, PacketData + 12, 4);
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(TargetGaeaID)))
+		{
+			if (SlotIdx >= 0 && SlotIdx < 20)
+			{
+				RP->PutOnMainIDs[SlotIdx] = -1;
+				RP->PutOnSubIDs[SlotIdx] = -1;
+				RP->PutOnDisguiseMainIDs[SlotIdx] = -1;
+				RP->PutOnDisguiseSubIDs[SlotIdx] = -1;
+				RP->PutOnGrades[SlotIdx] = 0;
+			}
+		}
+		OnRemotePlayerPutOnReleased.Broadcast(static_cast<int32>(TargetGaeaID), SlotIdx);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PUTON_UPDATE_BRD && PacketSize >= 44)
+	{
+		// #pragma pack(1) SNETPC_PUTON_UPDATE_BRD: [8..11]=dwGaeaID, [12..15]=emSlotRelease, [16..19]=emSlot, [20..47]=SITEMCLIENT
+		uint32 TargetGaeaID = 0;
+		int32 ReleaseSlot = -1, SlotIdx = -1;
+		uint16 MainID = 0xFFFF, SubID = 0xFFFF, DisM = 0xFFFF, DisS = 0xFFFF;
+		uint8 Grade = (PacketSize >= 41) ? PacketData[40] : 0;
+		FMemory::Memcpy(&TargetGaeaID, PacketData + 8, 4);
+		FMemory::Memcpy(&ReleaseSlot, PacketData + 12, 4);
+		FMemory::Memcpy(&SlotIdx, PacketData + 16, 4);
+		FMemory::Memcpy(&MainID, PacketData + 20, 2);
+		FMemory::Memcpy(&SubID, PacketData + 22, 2);
+		FMemory::Memcpy(&DisM, PacketData + 24, 2);
+		FMemory::Memcpy(&DisS, PacketData + 26, 2);
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(TargetGaeaID)))
+		{
+			if (ReleaseSlot >= 0 && ReleaseSlot < 20)
+			{
+				RP->PutOnMainIDs[ReleaseSlot] = -1;
+				RP->PutOnSubIDs[ReleaseSlot] = -1;
+				RP->PutOnDisguiseMainIDs[ReleaseSlot] = -1;
+				RP->PutOnDisguiseSubIDs[ReleaseSlot] = -1;
+				RP->PutOnGrades[ReleaseSlot] = 0;
+			}
+			if (SlotIdx >= 0 && SlotIdx < 20)
+			{
+				RP->PutOnMainIDs[SlotIdx] = (MainID != 0xFFFF && SubID != 0xFFFF) ? static_cast<int32>(MainID) : -1;
+				RP->PutOnSubIDs[SlotIdx] = (MainID != 0xFFFF && SubID != 0xFFFF) ? static_cast<int32>(SubID) : -1;
+				RP->PutOnDisguiseMainIDs[SlotIdx] = (DisM != 0xFFFF && DisS != 0xFFFF) ? static_cast<int32>(DisM) : -1;
+				RP->PutOnDisguiseSubIDs[SlotIdx] = (DisM != 0xFFFF && DisS != 0xFFFF) ? static_cast<int32>(DisS) : -1;
+				RP->PutOnGrades[SlotIdx] = static_cast<int32>(Grade);
+			}
+		}
+		OnRemotePlayerPutOnUpdated.Broadcast(static_cast<int32>(TargetGaeaID), SlotIdx, ReleaseSlot);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_PUTON_CHANGE_BRD && PacketSize >= 16)
+	{
+		// #pragma pack(1) SNETPC_PUTON_CHANGE_BRD: [8..11]=dwGaeaID, [12..15]=BOOL bUseArmSub
+		uint32 TargetGaeaID = 0;
+		int32 UseArmSub = 0;
+		FMemory::Memcpy(&TargetGaeaID, PacketData + 8, 4);
+		FMemory::Memcpy(&UseArmSub, PacketData + 12, 4);
+		const bool bArmSub = (UseArmSub != 0);
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(TargetGaeaID)))
+		{
+			RP->bUseArmSub = bArmSub;
+		}
+		OnRemotePlayerPutOnChanged.Broadcast(static_cast<int32>(TargetGaeaID), bArmSub);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_ACTIVE_VEHICLE_BRD && PacketSize >= 13)
+	{
+		// #pragma pack(1) SNETPC_ACTIVE_VEHICLE_BRD: [8..11]=dwGaeaID, [12]=bool bActive
+		uint32 TargetGaeaID = 0;
+		FMemory::Memcpy(&TargetGaeaID, PacketData + 8, 4);
+		const bool bActive = (PacketData[12] != 0);
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(TargetGaeaID)))
+		{
+			RP->bVehicle = bActive;
+		}
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] ACTIVE_VEHICLE_BRD: GaeaID=%u bActive=%d"), TargetGaeaID, bActive ? 1 : 0);
+		OnRemoteVehicleChanged.Broadcast(static_cast<int32>(TargetGaeaID), bActive);
 	}
 	else if (MsgType == RAN_MSG_GCTRL_UPDATE_EXP && PacketSize >= 16)
 	{
@@ -2394,6 +2644,10 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			uint16 CrowType = 0, EntityID = 0;
 			FMemory::Memcpy(&CrowType, PacketData + 10 + i * 4, 2);
 			FMemory::Memcpy(&EntityID, PacketData + 12 + i * 4, 2);
+			if (CrowType == 0)
+			{
+				RemotePlayers.Remove(static_cast<int32>(EntityID));
+			}
 			OnEntityRemoved.Broadcast(static_cast<int32>(CrowType), static_cast<int32>(EntityID));
 		}
 	}
@@ -2410,6 +2664,10 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&TY, PacketData + 32, 4);
 		FMemory::Memcpy(&TZ, PacketData + 36, 4);
 
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(MoveGaeaID)))
+		{
+			RP->RanPos = FVector(TX, TY, TZ);
+		}
 		SetStatus(FString::Printf(TEXT("GOTO_BRD GaeaID=%u: (%.1f,%.1f,%.1f) -> (%.1f,%.1f,%.1f)"),
 			MoveGaeaID, CX, CY, CZ, TX, TY, TZ));
 		OnPlayerMoved.Broadcast(static_cast<int32>(MoveGaeaID), FVector(CX, CY, CZ), FVector(TX, TY, TZ));
@@ -2567,12 +2825,22 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			if (Ch >= 0xA1 && Ch <= 0xFB) Title.AppendChar(static_cast<TCHAR>(0x0E00 + (Ch - 0xA0)));
 			else if (Ch >= 0x20 && Ch < 0x7F) Title.AppendChar(static_cast<TCHAR>(Ch));
 		}
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(SellerId)))
+		{
+			RP->bPrivateMarketOpen = true;
+			RP->MarketTitle = Title;
+		}
 		OnPMarketStateChanged.Broadcast(static_cast<int32>(SellerId), true, Title);
 	}
 	else if (MsgType == RAN_MSG_GCTRL_PMARKET_CLOSE_BRD && PacketSize >= 12)
 	{
 		uint32 SellerId = 0;
 		FMemory::Memcpy(&SellerId, PacketData + 8, 4);
+		if (FRanRemotePlayerInfo* RP = RemotePlayers.Find(static_cast<int32>(SellerId)))
+		{
+			RP->bPrivateMarketOpen = false;
+			RP->MarketTitle.Reset();
+		}
 		OnPMarketStateChanged.Broadcast(static_cast<int32>(SellerId), false, TEXT(""));
 	}
 	else if (MsgType == RAN_MSG_GCTRL_PMARKET_ITEM_INFO_BRD && PacketSize >= 28)

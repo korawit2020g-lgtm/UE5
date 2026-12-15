@@ -1,5 +1,6 @@
 #include "RanPlayerCharacter.h"
 #include "RanNetBridgeSubsystem.h"
+#include "RanRemotePlayerManager.h"
 #include "RanProceduralTextures.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -326,24 +327,26 @@ void ARanPlayerCharacter::SetMapCalibration(const FVector& InMapOrigin, float In
 void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 {
 	FVector UEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(RanPos, MapOrigin, MapScale);
-	bool bSnappedToGround = false;
+	const double ExpectedGroundZ = UEPos.Z;
+	double SnappedGroundZ = ExpectedGroundZ;
+	const bool bSnappedToGround = FRanRemotePlayerManager::FindWalkableFloorZ(
+		GetWorld(),
+		UEPos.X,
+		UEPos.Y,
+		ExpectedGroundZ + 600.0,
+		ExpectedGroundZ - 2500.0,
+		ExpectedGroundZ,
+		this,
+		SnappedGroundZ);
 
-	if (UWorld* World = GetWorld())
+	if (bSnappedToGround)
 	{
-		FHitResult Hit;
-		FCollisionQueryParams Params(SCENE_QUERY_STAT(RanTeleportGroundSnap), true, this);
-		const FVector TraceStart(UEPos.X, UEPos.Y, FMath::Max(UEPos.Z + 12000.0, MapOrigin.Z + 12000.0));
-		const FVector TraceEnd(UEPos.X, UEPos.Y, MapOrigin.Z - 15000.0);
-		if (World->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_WorldStatic, Params) ||
-			World->LineTraceSingleByChannel(Hit, TraceStart, TraceEnd, ECC_Visibility, Params))
-		{
-			UEPos.Z = Hit.ImpactPoint.Z + 53.0;
-			bSnappedToGround = true;
-		}
+		MapMeshGroundOffsetZ = SnappedGroundZ - ExpectedGroundZ;
+		UEPos.Z = SnappedGroundZ + 53.0;
 	}
-
-	if (!bSnappedToGround)
+	else
 	{
+		MapMeshGroundOffsetZ = 0.0;
 		UEPos.Z = FMath::Max(UEPos.Z + 60.0, MapOrigin.Z + 53.0);
 	}
 
@@ -964,17 +967,13 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 			const bool bBelowLastFloor = bHasValidGroundPos && (Cur.Z < LastValidGroundPos.Z - 260.0);
 			if (bFallingFast || bBelowLastFloor || Cur.Z < MapOrigin.Z - 2500.0)
 			{
-				FHitResult Hit;
-				FCollisionQueryParams Params(SCENE_QUERY_STAT(RanAntiFallSnap), true, this);
-				// Local downward trace (starts just above head so ceilings never hijack!)
-				const FVector LocalStart(Cur.X, Cur.Y, Cur.Z + 140.0);
-				const FVector LocalEnd(Cur.X, Cur.Y, Cur.Z - 1200.0);
-				if (World->LineTraceSingleByChannel(Hit, LocalStart, LocalEnd, ECC_WorldStatic, Params) ||
-					World->LineTraceSingleByChannel(Hit, LocalStart, LocalEnd, ECC_Visibility, Params))
+				double SnappedFloorZ = 0.0;
+				if (FRanRemotePlayerManager::FindWalkableFloorZ(World, Cur.X, Cur.Y, Cur.Z + 140.0, Cur.Z - 1200.0, Cur.Z - 52.0, this, SnappedFloorZ) &&
+					SnappedFloorZ <= Cur.Z + 10.0)
 				{
-					if (Cur.Z < Hit.ImpactPoint.Z + 62.0)
+					if (Cur.Z < SnappedFloorZ + 62.0)
 					{
-						Cur.Z = Hit.ImpactPoint.Z + 55.0;
+						Cur.Z = SnappedFloorZ + 55.0;
 						SetActorLocation(Cur, false, nullptr, ETeleportType::TeleportPhysics);
 						LastValidGroundPos = Cur;
 						bHasValidGroundPos = true;
@@ -1145,7 +1144,10 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 					{
 						if (Net->IsFieldConnected())
 						{
-							const FVector RanTarget = URanNetBridgeSubsystem::UnrealPosToRanPos(CurUE, MapOrigin, MapScale);
+							const float HalfH = GetCapsuleComponent() ? GetCapsuleComponent()->GetScaledCapsuleHalfHeight() : 52.0f;
+							FVector GroundUE = CurUE;
+							GroundUE.Z -= (static_cast<double>(HalfH) + MapMeshGroundOffsetZ);
+							const FVector RanTarget = URanNetBridgeSubsystem::UnrealPosToRanPos(GroundUE, MapOrigin, MapScale);
 							Net->SendMoveTo(RanTarget, 0);
 						}
 					}
