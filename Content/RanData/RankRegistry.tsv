@@ -1,0 +1,11 @@
+RankIndex	MinMMR	RankName	BadgeFile	AssetPath	AltAssetPath
+0	0	Beginner	rank1.png	/Game/RanUI/Ranks/T_RanRank_01.T_RanRank_01	/Game/RanUI/Ranks2/T_RanRank2_01.T_RanRank2_01
+1	3000	Trainee	rank2.png	/Game/RanUI/Ranks/T_RanRank_02.T_RanRank_02	/Game/RanUI/Ranks2/T_RanRank2_02.T_RanRank2_02
+2	4800	Amatuer	rank3.png	/Game/RanUI/Ranks/T_RanRank_03.T_RanRank_03	/Game/RanUI/Ranks2/T_RanRank2_03.T_RanRank2_03
+3	6800	Hustler	rank4.png	/Game/RanUI/Ranks/T_RanRank_04.T_RanRank_04	/Game/RanUI/Ranks2/T_RanRank2_04.T_RanRank2_04
+4	9000	Veterean	rank5.png	/Game/RanUI/Ranks/T_RanRank_05.T_RanRank_05	/Game/RanUI/Ranks2/T_RanRank2_05.T_RanRank2_05
+5	11400	SemiPro	rank6.png	/Game/RanUI/Ranks/T_RanRank_06.T_RanRank_06	/Game/RanUI/Ranks2/T_RanRank2_06.T_RanRank2_06
+6	13400	Professional	rank7.png	/Game/RanUI/Ranks/T_RanRank_07.T_RanRank_07	/Game/RanUI/Ranks2/T_RanRank2_07.T_RanRank2_07
+7	15600	Master	rank8.png	/Game/RanUI/Ranks/T_RanRank_08.T_RanRank_08	/Game/RanUI/Ranks2/T_RanRank2_08.T_RanRank2_08
+8	17800	Legend	rank9.png	/Game/RanUI/Ranks/T_RanRank_09.T_RanRank_09	/Game/RanUI/Ranks2/T_RanRank2_09.T_RanRank2_09
+9	20000	Immortal	rank10.png	/Game/RanUI/Ranks/T_RanRank_10.T_RanRank_10	/Game/RanUI/Ranks2/T_RanRank2_10.T_RanRank2_10

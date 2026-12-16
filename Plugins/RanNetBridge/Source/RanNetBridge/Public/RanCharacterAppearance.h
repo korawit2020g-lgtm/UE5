@@ -84,4 +84,10 @@ public:
 
 	/** Milestone 2 (Pillar 4): Enables/disables UE5 Contact Shadows and Capsule Indirect Shadows on character/NPC/crow meshes. */
 	static void ApplyContactAndCapsuleShadows(USkeletalMeshComponent* SkelMesh, bool bEnableContact, bool bEnableCapsule, float CapsuleShadowMinVisibility = 0.25f);
+
+	/** Phase C (v4.5.0): Resolves RankIndex (0..9) to /Game/RanUI/Ranks/T_RanRank_01..10 (or Ranks2/T_RanRank2_01..10). */
+	static FString ResolveRankBadgePath(int32 RankIndex, bool bAltStyle = false);
+
+	/** Phase C (v4.5.0): Returns the GUI MMR header icon texture path (/Game/RanUI/Ranks/T_RanGui_MMR). */
+	static FString GetRankGuiMmrIconPath();
 };

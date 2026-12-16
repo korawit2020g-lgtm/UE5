@@ -1204,7 +1204,7 @@ void ARanPlayerController::ToggleQuestWindow()
 	{
 		ParityWindows->RefreshQuestWindow(this);
 	}
-	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	PlayRanSfx(bQuestWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	RefreshUIState();
 }
 
@@ -1215,14 +1215,14 @@ void ARanPlayerController::ToggleUpgradeWindow()
 	{
 		ParityWindows->RefreshUpgradeWindow(this);
 	}
-	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	PlayRanSfx(bUpgradeWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	RefreshUIState();
 }
 
 void ARanPlayerController::ToggleItemMallWindow()
 {
 	bItemMallOpen = !bItemMallOpen;
-	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	PlayRanSfx(bItemMallOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	RefreshUIState();
 }
 
@@ -1240,7 +1240,7 @@ void ARanPlayerController::ToggleItemBankWindow()
 			ParityWindows->RefreshItemBankWindow(this);
 		}
 	}
-	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	PlayRanSfx(bItemBankOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	RefreshUIState();
 }
 
@@ -1611,7 +1611,7 @@ void ARanPlayerController::TogglePrivateMarketWindow()
 	{
 		ActiveInspectSellerID = 0;
 	}
-	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	PlayRanSfx(bPMarketWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bPMarketWindowOpen) RefreshPhase3EconomyUI();
 	RefreshUIState();
 }
@@ -1626,7 +1626,7 @@ void ARanPlayerController::ToggleTradeWindow(bool bOpen)
 void ARanPlayerController::ToggleClubFullWindow()
 {
 	bClubFullWindowOpen = !bClubFullWindowOpen;
-	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	PlayRanSfx(bClubFullWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
 	RefreshUIState();
 }
@@ -2748,6 +2748,7 @@ void ARanPlayerController::HandleTradeStateUpdated(int32 EventType, int64 Value,
 	}
 	else if (EventType == 4)
 	{
+		PlayRanSfx(TEXT("SFX_Ran_Trade_OK"), 0.80f);
 		ShowSoftBanner(0, TEXT("แลกเปลี่ยนสำเร็จ!"), TEXT("ได้รับไอเท็มและเงินเรียบร้อยแล้ว"), 3.0f);
 		ToggleTradeWindow(false);
 		MyTradeOfferSlots.Empty();
@@ -3035,7 +3036,15 @@ void ARanPlayerController::RefreshLocalPlayerNameplate()
 	{
 		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 		const FRanClubInfo Club = (Net && Net->GetActiveClubInfo().ClubID > 0) ? Net->GetActiveClubInfo() : LocalClubInfo;
-		RanChar->UpdateLocalNameplate(LocalCharProfile.CharName, Club.ClubID, Club.MarkVer, Net, UIPhase == 2);
+		RanChar->UpdateLocalNameplate(
+			LocalCharProfile.CharName,
+			Club.ClubID,
+			Club.MarkVer,
+			Net,
+			UIPhase == 2,
+			LocalCharProfile.MMR,
+			LocalCharProfile.bRankName,
+			LocalCharProfile.bRankMark);
 	}
 }
 
@@ -3740,6 +3749,10 @@ void ARanPlayerController::HandlePutOnItemInfoUpdated(int32 SlotIndex, const FRa
 	if (ItemInfo.IsValid())
 	{
 		HandlePutOnItemReceived(SlotIndex, ItemInfo.MainID, ItemInfo.SubID);
+		if (UIPhase == 2 && (bCharacterOpen || bInventoryOpen))
+		{
+			PlayRanSfx(TEXT("SFX_Ran_Equip"), 0.72f);
+		}
 	}
 	else
 	{
@@ -3753,7 +3766,11 @@ void ARanPlayerController::HandlePutOnItemReleased(int32 SlotIndex)
 {
 	if (SlotIndex >= 0 && SlotIndex < 20)
 	{
-		LocalEquippedItems.Remove(SlotIndex);
+		const bool bWasEquipped = (LocalEquippedItems.Remove(SlotIndex) > 0);
+		if (bWasEquipped && UIPhase == 2)
+		{
+			PlayRanSfx(TEXT("SFX_Ran_Unequip"), 0.70f);
+		}
 		if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 		{
 			URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
@@ -3841,6 +3858,10 @@ void ARanPlayerController::HandleQuestListUpdated()
 void ARanPlayerController::HandleQuestCompleteFeedback(int32 QuestID, int32 FeedbackCode)
 {
 	UE_LOG(LogTemp, Log, TEXT("[Quest] CompleteFeedback Quest=#%d Code=%d"), QuestID, FeedbackCode);
+	if (FeedbackCode == 1)
+	{
+		PlayRanSfx(TEXT("SFX_Ran_Quest_Done"), 0.78f);
+	}
 	ShowSoftBanner(FeedbackCode == 1 ? 0 : 1, TEXT("ส่งภารกิจ (Quest Complete)"),
 		FeedbackCode == 1 ? TEXT("สำเร็จภารกิจเรียบร้อยแล้ว") : TEXT("ไม่สามารถส่งภารกิจได้"), 2.8f);
 	if (ParityWindows.IsValid())

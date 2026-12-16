@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "RanNetBridgeSubsystem.h"
+#include "UObject/StrongObjectPtr.h"
 
 class ARanPlayerController;
 class USkeletalMeshComponent;
@@ -10,6 +11,7 @@ class UPointLightComponent;
 class UWidgetComponent;
 class UMaterialInstanceDynamic;
 class UAnimSequence;
+class UTexture2D;
 class STextBlock;
 class SBox;
 class SImage;
@@ -71,6 +73,11 @@ private:
 		TWeakObjectPtr<UStaticMeshComponent> WingsComp;
 		TWeakObjectPtr<UWidgetComponent> MarketSignWidget;
 		TSharedPtr<STextBlock> MarketSignText;
+		TSharedPtr<SBox> RankBadgeBox;
+		TSharedPtr<SImage> RankBadgeImage;
+		TSharedPtr<STextBlock> RankNameText;
+		TSharedPtr<FSlateBrush> RankBadgeBrushHold;
+		TStrongObjectPtr<UTexture2D> RankBadgeTextureHold;
 		TSharedPtr<SBox> ClubEmblemBox;
 		TSharedPtr<SImage> ClubEmblemImage;
 		TSharedPtr<FSlateBrush> ClubEmblemBrushHold;
@@ -82,6 +89,7 @@ private:
 	void UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State);
 	void UpdateMarketSignVisual(ARanPlayerController* Controller, AActor* OwnerActor, FRemotePcVisualState& State);
 	void UpdateRemoteEmblem(ARanPlayerController* Controller, FRemotePcVisualState& State);
+	void UpdateRemoteRankBadge(ARanPlayerController* Controller, FRemotePcVisualState& State);
 
 	TMap<int32, FRemotePcVisualState> VisualStates;
 };

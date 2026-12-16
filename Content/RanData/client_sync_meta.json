@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-16T21:01:30+07:00",
+  "syncedAt": "2026-12-17T04:57:14+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -28,6 +28,10 @@
     "Level.rcc": {
       "sha256": "9dc4849c195f64279dd6177592516efd65b3bfbbaa16220c74de22dfaadd69cd",
       "bytes": 53022304
+    },
+    "Effect.rcc": {
+      "sha256": "f7b2d66f8f73a245ce11c4db3375de7d5fd4fd57aad2dc9210782f305cd535e0",
+      "bytes": 40586844
     }
   },
   "tables": {
@@ -92,14 +96,14 @@
       "sha256": "e82a36babe66e94be8356ccb72ede556d40e931ccc92163406f7496e9f4ef4c8"
     },
     "AudioRegistry.tsv": {
-      "rows": 88,
-      "lines": 89,
-      "sha256": "b371d4a364f705cbd2fb0f9e45106e8313e4a2e800e1548651d14922b1739058"
+      "rows": 175,
+      "lines": 176,
+      "sha256": "9d366d0af1194b6d9ea8bc1c837af02d56e745976c65004c9ac582f4050f3962"
     },
     "CrowChfMap.tsv": {
       "rows": 1328,
       "lines": 1329,
-      "sha256": "55f8fd6bb324ad180b1ea38224459a4ba458cfdbba6002ff2b7cb05674703df5"
+      "sha256": "22a1cc928c9d741b7ac9e69a184052ff5f71dc448ca93a903c2e26414c445897"
     },
     "GateRegistry.tsv": {
       "rows": 287,
@@ -125,6 +129,21 @@
       "rows": 991,
       "lines": 991,
       "sha256": "dad2ceb190b330c85d5f3d9c7479e0aa67c1f5aa1e6d4e8d77cea072cd78d83c"
+    },
+    "MapEffectsRegistry.tsv": {
+      "rows": 689,
+      "lines": 690,
+      "sha256": "b29f354c2f6f3253ac369d5cecb344fc7dd1f6e19ca580e35fd1ee5342c05364"
+    },
+    "EffectEgpRegistry.tsv": {
+      "rows": 39465,
+      "lines": 39466,
+      "sha256": "ac415530fc69aa5f292df57649ca901177511066a94e206171b434cacbdd9abd"
+    },
+    "RankRegistry.tsv": {
+      "rows": 10,
+      "lines": 11,
+      "sha256": "6b4357cdba52aff2f840eaa5bc193db514aee30e2a3bfda8186fe448ef929675"
     }
   }
 }

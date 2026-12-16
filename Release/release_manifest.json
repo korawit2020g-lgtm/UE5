@@ -1,15 +1,15 @@
 {
-  "version": "4.4.0",
-  "zipFile": "UEZEST_v4.4.0_Win64_Shipping.zip",
-  "sizeBytes": 2117780802,
-  "sizeMB": 2019.67,
-  "sha256": "1210276948e3c7d012014e392b4941a3535376418980c95456dc89d231febb09",
-  "fileCount": 975,
+  "version": "4.5.0",
+  "zipFile": "UEZEST_v4.5.0_Win64_Shipping.zip",
+  "sizeBytes": 2169487447,
+  "sizeMB": 2068.98,
+  "sha256": "e8b25fedea0180fb7f00755abf77ac0472a82c7a91f289fa245f83f78199a858",
+  "fileCount": 999,
   "patchVer": 83,
   "gameVer": 1051,
-  "releaseDate": "2026-12-17T02:59:34+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.4.0",
+  "releaseDate": "2026-12-17T05:12:34+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.5.0",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.4.0",
-  "changelog": "v4.4.0 (Phase B — True Icon Slot Grids, HoldItem, 20-Slot Character & Social Parity): (1) Replaced text-only item lists with real ItemIcons.tsv icon slot grids across Locker [L] (6x8 x 5 channels), 2-sided Trade (6x2 x 2 w/ 12-item capacity), Private Market (6x4 My Stall & Browse w/ price/qty modals), and Item Bank [B] (5x10); (2) Full [C] 20-slot EMSLOT layout with costume 'C' disguise badges, Extreme secondary weapon swap (3318/3315 bUseArmSub), and unified FloatingHoldItemBox (SLOT_HOLD=20) cursor + HoldToField (3308) drop confirm; (3) Inventory [I] RMB usage & Hold modifiers for Box (3497), RandomBox (3586), Disguise (3499), Cleanser (3552), Reset (3555), PetFood (4059), VehicleOil (4444), SkillBook, Recall, and Teleport; (4) Dedicated [F] Friend (Add/Del/Block/Whisper), [P] Party (28B Option/Kick/Transfer/Leave), [G] Club (Member state/pos/Kick/Authority/Alliance + FieldSocket MyNickname 3766), and clickable chat /w <Name> (975 files)."
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.5.0",
+  "changelog": "v4.5.0 (Phase C — LevelEdit .egp World Effects, Wings/Vehicle Bone Parity, 109 Rigged Crows/NPCs, PlayerV2 Clips, Expanded SFX & Rank/MMR Badges): (1) DXLANDEFF (.lev) + .egp/.effskin LevelEdit world & character effects (689 map effects, 39,465 EGP layers, 31/31 LevelEditTex + M_RanLevelEff_*) verified across DX11 & DX12; (2) Fixed Wings (Bip01_Spine2) & Vehicle bone parity, batch-rigged 109 remaining Crows/NPCs (1,048/1,048 CrowRigAssetMap resolved), and expanded PlayerV2 Male/Female animation clips (68/68); (3) Expanded /sounds SFX bank (144 direct-loaded / 146 cached, 0 failed) and bound ranks/ranks2/gui_mmr.dds UI badges (11 rank textures, 0 failed); (4) Gate 1 (15/15 PASS, 205.7 FPS DX11 High 1080p) & Gate 2 Shards 1-3 + Challenger PASS (999 files, 2,378,341,476 bytes staged)."
 }

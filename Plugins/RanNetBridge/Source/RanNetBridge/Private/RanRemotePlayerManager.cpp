@@ -13,6 +13,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
@@ -353,8 +354,11 @@ void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Co
 	}
 	Actor->SetActorLocation(PlayerUEPos);
 
-	// Screen-space Thai+English Slate Nameplate + 16x11 Club Emblem
+	// Screen-space Thai+English Slate Nameplate + Rank Badge/Name + 16x11 Club Emblem
 	TSharedPtr<STextBlock> PcNameText;
+	TSharedPtr<SBox> PcRankBadgeBox;
+	TSharedPtr<SImage> PcRankBadgeImage;
+	TSharedPtr<STextBlock> PcRankNameText;
 	TSharedPtr<SBox> PcEmblemBox;
 	TSharedPtr<SImage> PcEmblemImage;
 	if (UWidgetComponent* NameWidget = NewObject<UWidgetComponent>(Actor, TEXT("PcThaiNameplateWidget")))
@@ -373,6 +377,27 @@ void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Co
 			.Padding(FMargin(2.0f, 1.0f))
 			[
 				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 3.0f, 0.0f)
+				[
+					SAssignNew(PcRankBadgeBox, SBox)
+					.WidthOverride(16.0f)
+					.HeightOverride(16.0f)
+					.Visibility(EVisibility::Collapsed)
+					[
+						SAssignNew(PcRankBadgeImage, SImage)
+					]
+				]
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+				[
+					SAssignNew(PcRankNameText, STextBlock)
+					.Font(Controller->GetThaiFont(9))
+					.Text(FText::GetEmpty())
+					.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.86f, 0.35f, 1.0f)))
+					.Justification(ETextJustify::Center)
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+					.Visibility(EVisibility::Collapsed)
+				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 4.0f, 0.0f)
 				[
 					SAssignNew(PcEmblemBox, SBox)
@@ -415,6 +440,9 @@ void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Co
 
 	FRemotePcVisualState& State = VisualStates.FindOrAdd(PlayerInfo.GaeaID);
 	State.Info = PlayerInfo;
+	State.RankBadgeBox = PcRankBadgeBox;
+	State.RankBadgeImage = PcRankBadgeImage;
+	State.RankNameText = PcRankNameText;
 	State.ClubEmblemBox = PcEmblemBox;
 	State.ClubEmblemImage = PcEmblemImage;
 	ApplyAppearanceAndEquipment(Controller, PlayerInfo.GaeaID, State);
@@ -469,6 +497,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		State.VehicleType = 1;
 	}
 	UpdateRemoteEmblem(Controller, State);
+	UpdateRemoteRankBadge(Controller, State);
 	State.bPrivateMarketOpen = State.Info.bPrivateMarketOpen;
 	if (State.bPrivateMarketOpen)
 	{
@@ -617,17 +646,25 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			if (UStaticMesh* HeadMesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *HeadAsset, *HeadAsset)))
 			{
 				UStaticMeshComponent* HeadComp = State.HeadComp.Get();
+				const bool bHasHeadBone = (SkelMesh->GetBoneIndex(TEXT("Bip01_Head")) != INDEX_NONE);
+				const FName HeadSocket = bHasHeadBone ? FName(TEXT("Bip01_Head")) : FName(NAME_None);
 				if (!HeadComp)
 				{
 					HeadComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcHeadGear"));
-					HeadComp->SetupAttachment(SkelMesh, TEXT("Bip01_Head"));
-					HeadComp->SetRelativeLocation(FVector(0.0f, 0.0f, 4.0f));
+					HeadComp->SetupAttachment(SkelMesh, HeadSocket);
 					HeadComp->SetUsingAbsoluteScale(true);
 					HeadComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					HeadComp->SetCastShadow(true);
 					HeadComp->RegisterComponent();
 					State.HeadComp = HeadComp;
 				}
+				else
+				{
+					HeadComp->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, HeadSocket);
+					HeadComp->SetUsingAbsoluteScale(true);
+				}
+				HeadComp->SetRelativeLocation(bHasHeadBone ? FVector(0.0f, 0.0f, 4.0f) : FVector(0.0f, 0.0f, 140.0f));
+				HeadComp->SetRelativeRotation(FRotator::ZeroRotator);
 				HeadComp->SetWorldScale3D(FVector(0.50f * State.ScaleRange));
 				HeadComp->SetStaticMesh(HeadMesh);
 				HeadComp->SetVisibility(true, true);
@@ -752,24 +789,45 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		WeaponL->SetVisibility(false, true);
 	}
 
-	// 5. Wings (Slot 19)
+	// 5. Wings (Slot 19) attached to Bip01_Spine2 (with Bip01_Spine1 -> Bip01_Spine -> SkelMesh fallback)
 	int32 WingM = -1, WingS = -1, WingGrade = 0;
 	if (State.Info.GetVisualPutOnItem(19, WingM, WingS, WingGrade))
 	{
 		if (UStaticMesh* WingMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanChars/Accessories/SM_RanWings_Phoenix.SM_RanWings_Phoenix")))
 		{
+			static const TCHAR* SpineCandidates[] = {
+				TEXT("Bip01_Spine2"),
+				TEXT("Bip01_Spine1"),
+				TEXT("Bip01_Spine")
+			};
+			FName SpineSocket(NAME_None);
+			for (const TCHAR* Cand : SpineCandidates)
+			{
+				if (SkelMesh->DoesSocketExist(Cand) || SkelMesh->GetBoneIndex(FName(Cand)) != INDEX_NONE)
+				{
+					SpineSocket = FName(Cand);
+					break;
+				}
+			}
+
 			UStaticMeshComponent* Wings = State.WingsComp.Get();
 			if (!Wings)
 			{
 				Wings = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWings"));
-				Wings->SetupAttachment(Actor->GetRootComponent());
-				Wings->SetRelativeLocation(FVector(-16.0f, 0.0f, 14.0f));
-				Wings->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+				Wings->SetupAttachment(SkelMesh, SpineSocket);
+				Wings->SetUsingAbsoluteScale(true);
 				Wings->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 				Wings->RegisterComponent();
 				State.WingsComp = Wings;
 			}
-			Wings->SetRelativeScale3D(FVector(0.44f * State.ScaleRange));
+			else
+			{
+				Wings->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, SpineSocket);
+				Wings->SetUsingAbsoluteScale(true);
+			}
+			Wings->SetRelativeLocation(FVector(-14.0f, 0.0f, 6.0f));
+			Wings->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+			Wings->SetWorldScale3D(FVector(0.44f * State.ScaleRange));
 			Wings->SetStaticMesh(WingMesh);
 			if (UMaterialInterface* GoldMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
 			{
@@ -1133,7 +1191,9 @@ void FRanRemotePlayerManager::HandleRemoteAttacked(ARanPlayerController* Control
 		}
 	}
 
-	if (UAnimSequence* AttackSeq = ResolveRemoteAnim(AttackerGaeaID, TEXT("Attack")))
+	static const TCHAR* AttackVariants[3] = { TEXT("Attack"), TEXT("Attack2"), TEXT("Attack3") };
+	const TCHAR* ChosenAttackSuffix = AttackVariants[FMath::Abs(AniSel) % 3];
+	if (UAnimSequence* AttackSeq = ResolveRemoteAnim(AttackerGaeaID, ChosenAttackSuffix))
 	{
 		Skel->PlayAnimation(AttackSeq, false);
 		Skel->SetPlayRate(1.1f);
@@ -1173,7 +1233,10 @@ void FRanRemotePlayerManager::HandleRemoteSkill(ARanPlayerController* Controller
 		}
 	}
 
-	UAnimSequence* SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Skill"));
+	static const TCHAR* SkillVariants[3] = { TEXT("Skill"), TEXT("Skill2"), TEXT("Skill3") };
+	const uint32 Hash = static_cast<uint32>(FMath::Abs(SkillMainID * 31 + SkillSubID * 17));
+	UAnimSequence* SkillSeq = ResolveRemoteAnim(CasterGaeaID, SkillVariants[Hash % 3u]);
+	if (!SkillSeq) SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Skill"));
 	if (!SkillSeq) SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Attack"));
 	if (SkillSeq)
 	{
@@ -1229,6 +1292,73 @@ void FRanRemotePlayerManager::UpdateRemoteEmblem(ARanPlayerController* Controlle
 	else
 	{
 		State.ClubEmblemBox->SetVisibility(EVisibility::Collapsed);
+	}
+}
+
+void FRanRemotePlayerManager::UpdateRemoteRankBadge(ARanPlayerController* Controller, FRemotePcVisualState& State)
+{
+	URanNetBridgeSubsystem* Net = (Controller && Controller->GetGameInstance())
+		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
+		: nullptr;
+
+	int32 RankIdx = 0;
+	FString RankName;
+	FString BadgePath;
+	if (!Net || !Net->GetRankInfoForMMR(State.Info.MMR, RankIdx, RankName, BadgePath))
+	{
+		static constexpr int32 GRemoteFallbackMinMMR[10] = { 0, 3000, 4800, 6800, 9000, 11400, 13400, 15600, 17800, 20000 };
+		static const TCHAR* GRemoteFallbackRankNames[10] = {
+			TEXT("Beginner"), TEXT("Trainee"), TEXT("Amatuer"), TEXT("Hustler"), TEXT("Veterean"),
+			TEXT("SemiPro"), TEXT("Professional"), TEXT("Master"), TEXT("Legend"), TEXT("Immortal")
+		};
+		for (int32 i = 9; i >= 0; --i)
+		{
+			if (State.Info.MMR >= GRemoteFallbackMinMMR[i])
+			{
+				RankIdx = i;
+				break;
+			}
+		}
+		RankName = GRemoteFallbackRankNames[RankIdx];
+		BadgePath = FRanCharacterAppearance::ResolveRankBadgePath(RankIdx, false);
+	}
+
+	if (State.RankBadgeBox.IsValid() && State.RankBadgeImage.IsValid())
+	{
+		const bool bShowBadge = (State.Info.bRankMark || State.Info.MMR > 0) && !BadgePath.IsEmpty();
+		UTexture2D* RankTex = bShowBadge
+			? (Net ? Net->LoadOrGetCachedRankTexture(BadgePath) : LoadObject<UTexture2D>(nullptr, *BadgePath))
+			: nullptr;
+		if (RankTex)
+		{
+			State.RankBadgeTextureHold.Reset(RankTex);
+			State.RankBadgeBrushHold = MakeShared<FSlateBrush>();
+			State.RankBadgeBrushHold->SetResourceObject(RankTex);
+			State.RankBadgeBrushHold->ImageSize = FVector2D(16.0f, 16.0f);
+			State.RankBadgeBrushHold->DrawAs = ESlateBrushDrawType::Image;
+			State.RankBadgeImage->SetImage(State.RankBadgeBrushHold.Get());
+			State.RankBadgeBox->SetVisibility(EVisibility::Visible);
+		}
+		else
+		{
+			State.RankBadgeTextureHold.Reset();
+			State.RankBadgeBrushHold.Reset();
+			State.RankBadgeBox->SetVisibility(EVisibility::Collapsed);
+		}
+	}
+
+	if (State.RankNameText.IsValid())
+	{
+		if (State.Info.bRankName && !RankName.IsEmpty())
+		{
+			State.RankNameText->SetText(FText::FromString(RankName + TEXT(" ")));
+			State.RankNameText->SetVisibility(EVisibility::Visible);
+		}
+		else
+		{
+			State.RankNameText->SetText(FText::GetEmpty());
+			State.RankNameText->SetVisibility(EVisibility::Collapsed);
+		}
 	}
 }
 
@@ -1312,18 +1442,49 @@ UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TC
 
 	const TCHAR* MeshStem = bIsFemale ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
 	const TCHAR* Pref = FRanCharacterAppearance::GetWeaponGripSpec(WeaponIdx).AnimPrefix;
-	const FString ClipName = FString::Printf(TEXT("%s%s_%s"), MeshStem, Pref, Suffix);
-	const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%s.%s"), MeshStem, MeshStem, *ClipName, *ClipName);
-	if (UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *FullPath))
+	auto TryResolveClip = [&](const TCHAR* ClipSuffix) -> UAnimSequence*
 	{
-		return Seq;
+		if (!ClipSuffix) return nullptr;
+		const FString ClipName = FString::Printf(TEXT("%s%s_%s"), MeshStem, Pref, ClipSuffix);
+		const FString FullPath = FString::Printf(TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%s.%s"), MeshStem, MeshStem, *ClipName, *ClipName);
+		if (UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *FullPath))
+		{
+			return Seq;
+		}
+		if (bIsFemale)
+		{
+			const FString FallbackMale = FString::Printf(
+				TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master%s_%s.SKM_RanPlayer_Master%s_%s"),
+				Pref, ClipSuffix, Pref, ClipSuffix);
+			return LoadObject<UAnimSequence>(nullptr, *FallbackMale);
+		}
+		return nullptr;
+	};
+
+	if (UAnimSequence* PrimarySeq = TryResolveClip(Suffix))
+	{
+		return PrimarySeq;
 	}
-	if (bIsFemale)
+	if (Suffix)
 	{
-		const FString FallbackMale = FString::Printf(
-			TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master%s_%s.SKM_RanPlayer_Master%s_%s"),
-			Pref, Suffix, Pref, Suffix);
-		return LoadObject<UAnimSequence>(nullptr, *FallbackMale);
+		if (FCString::Stricmp(Suffix, TEXT("Run")) == 0)
+		{
+			if (UAnimSequence* Seq = TryResolveClip(TEXT("Walk"))) return Seq;
+			return TryResolveClip(TEXT("Idle"));
+		}
+		if (FCString::Stricmp(Suffix, TEXT("Walk")) == 0)
+		{
+			return TryResolveClip(TEXT("Idle"));
+		}
+		if (FCString::Stricmp(Suffix, TEXT("Attack2")) == 0 || FCString::Stricmp(Suffix, TEXT("Attack3")) == 0)
+		{
+			return TryResolveClip(TEXT("Attack"));
+		}
+		if (FCString::Stricmp(Suffix, TEXT("Skill2")) == 0 || FCString::Stricmp(Suffix, TEXT("Skill3")) == 0)
+		{
+			if (UAnimSequence* Seq = TryResolveClip(TEXT("Skill"))) return Seq;
+			return TryResolveClip(TEXT("Attack"));
+		}
 	}
 	return nullptr;
 }

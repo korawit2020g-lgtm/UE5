@@ -6,6 +6,7 @@
 #include "RanNetBridgeSubsystem.generated.h"
 
 class FSocket;
+class UTexture2D;
 
 USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanGameServerInfo
@@ -407,6 +408,15 @@ struct RANNETBRIDGE_API FRanRemotePlayerInfo
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 HPMax = 100;
 
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MMR = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bRankName = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bRankMark = false;
+
 	bool IsFemale() const
 	{
 		constexpr uint32 FemaleMask = (0x0004u | 0x0008u | 0x0020u | 0x0040u | 0x0080u | 0x0800u | 0x2000u | 0x8000u);
@@ -540,6 +550,15 @@ struct RANNETBRIDGE_API FRanCharProfile
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 ActivityPoint = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MMR = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bRankName = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bRankMark = false;
 };
 
 USTRUCT(BlueprintType)
@@ -1723,6 +1742,129 @@ struct RANNETBRIDGE_API FRanFriendInfo
 };
 
 USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanMapEffectPlacement
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString WldStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString EffectName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString EgpStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RanX = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RanY = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RanZ = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float YawDeg = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Scale = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Val1 = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Val2 = 0.0f;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanEffectEgpLayer
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString EgpStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LayerIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TypeID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TypeName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TextureStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 BlendMode = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorR = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorG = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorB = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorA = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float SizeStart = 10.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float SizeEnd = 10.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Rate = 10.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float LifeTime = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float LocalX = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float LocalY = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float LocalZ = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SfxStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Flags = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanRankEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 RankIndex = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MinMMR = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString RankName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString BadgeFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString AssetPath;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString AltAssetPath;
+};
+
+USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanInspectCharInfo
 {
 	GENERATED_BODY()
@@ -2753,6 +2895,37 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	bool GetMapAxisInfo(int32 MainID, int32 SubID, FRanMapRegistryEntry& OutEntry) const;
 
+	/** Phase C (v4.5.0): MapEffectsRegistry.tsv, EffectEgpRegistry.tsv & RankRegistry.tsv lookups + GC-safe rank badge cache. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanMapEffectPlacement> GetMapEffectsForStem(const FString& WldStem) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanEffectEgpLayer> GetEffectEgpLayers(const FString& EgpStem) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetRankInfoForMMR(int32 MMR, int32& OutRankIdx, FString& OutRankName, FString& OutBadgeAssetPath) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetRankBadgePathForMMR(int32 MMR, bool bAltStyle = false) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetRankIndexFromMMR(int32 MMR) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetMapEffectsCount() const { return TotalMapEffectPlacementCount; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetEffectEgpCount() const { return EffectEgpRegistry.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetRankRegistryCount() const { return RankRegistry.Num(); }
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	UTexture2D* LoadOrGetCachedRankTexture(const FString& AssetPath);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	int32 PreloadAllRankTextures();
+
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	int32 GetItemStatsCount() const { return ItemStatsMap.Num(); }
 
@@ -3418,6 +3591,15 @@ private:
 	TMap<FString, bool> MapIndoorFlags;
 	TMap<FString, TArray<FRanMapLightFixtureEntry>> MapLightFixtures;
 	TMap<uint32, TArray<FRanGateRegistryEntry>> GateRegistry;
+
+	// Phase C (v4.5.0): LevelEdit effects & Rank/MMR tables + UPROPERTY GC-rooted texture cache
+	TMap<FString, TArray<FRanMapEffectPlacement>> MapEffectsRegistry;
+	TMap<FString, TArray<FRanEffectEgpLayer>> EffectEgpRegistry;
+	TArray<FRanRankEntry> RankRegistry;
+	int32 TotalMapEffectPlacementCount = 0;
+
+	UPROPERTY()
+	TMap<FString, TObjectPtr<UTexture2D>> CachedRankTextures;
 
 	// Juver2010 BUILD_BASE protocol constants (NET_MSG_BASE = 1101)
 	static constexpr int32 RAN_NET_MSG_BASE = 1101;

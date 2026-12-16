@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "UObject/StrongObjectPtr.h"
 #include "RanPlayerCharacter.generated.h"
 
 class USpringArmComponent;
@@ -12,6 +13,7 @@ class UPointLightComponent;
 class UMaterialInstanceDynamic;
 class USkeletalMesh;
 class UAnimSequence;
+class UTexture2D;
 class UWidgetComponent;
 class UNiagaraComponent;
 class URanNetBridgeSubsystem;
@@ -47,6 +49,11 @@ public:
 	void TeleportToRanPos(const FVector& RanPos);
 	void TriggerAttackAnim();
 	void TriggerSkillAnim();
+	void TriggerSkillAnimVariant(int32 SkillMainID, int32 SkillSubID);
+	void TriggerHitRecoilAnim();
+	bool PlayEmoteAnim(const FString& EmoteKey);
+	void AuditExpandedAnims(FString& OutSummary, int32& OutMaleLoaded, int32& OutFemaleLoaded, bool& bOutWingsOnSpine2) const;
+	static void AuditRankBadges(URanNetBridgeSubsystem* Net, FString& OutSummary, int32& OutLoadedRanks, bool& bOutGuiMmrLoaded, bool& bOutThresholdsOk);
 	void SetWeaponVisible(bool bVisible);
 	void SetWeaponType(int32 ClassIdx);
 	void SetCustomWeaponMesh(const FString& GearAssetName, int32 WeaponArchetypeOverride = -1);
@@ -83,8 +90,8 @@ public:
 	bool IsPetActive() const { return bPetActive; }
 	int32 GetWeaponClassIdx() const { return CurrentWeaponClassIdx; }
 
-	/** Step 8: Update local player overhead PcThaiNameplateWidget with 16x11 Club Emblem when ClubID > 0. */
-	void UpdateLocalNameplate(const FString& InCharName, int32 InClubID, int32 InMarkVer, URanNetBridgeSubsystem* Net = nullptr, bool bShowNameplate = true);
+	/** Step 8 + Phase C (v4.5.0): Update local player overhead PcThaiNameplateWidget with 16x11 Club Emblem and Rank Badge/Name. */
+	void UpdateLocalNameplate(const FString& InCharName, int32 InClubID, int32 InMarkVer, URanNetBridgeSubsystem* Net = nullptr, bool bShowNameplate = true, int32 InMMR = 0, bool bInRankName = false, bool bInRankMark = false);
 
 	/** Milestone M4 (Style #3 R4): Drive floor-hugging glowing magic circle & rising 3D sparks (suppressed in Lobby/CharSelect). */
 	void SetStyle3MagicCircleState(bool bEnabled, int32 QualityPreset, bool bInWorldGameplay);
@@ -112,6 +119,8 @@ protected:
 
 private:
 	void ApplyMeshColor(UStaticMeshComponent* Comp, const FLinearColor& Color);
+	void AttachWingsToSpineSocket();
+	void AttachHeadGearToHeadBone();
 
 	UPROPERTY(VisibleAnywhere, Category = "Camera")
 	TObjectPtr<USpringArmComponent> CameraBoom;
@@ -185,6 +194,11 @@ private:
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UWidgetComponent> PcThaiNameplateWidget;
 
+	TSharedPtr<SBox> LocalRankBadgeBox;
+	TSharedPtr<SImage> LocalRankBadgeImage;
+	TSharedPtr<STextBlock> LocalRankNameText;
+	TSharedPtr<FSlateBrush> LocalRankBadgeBrushHold;
+	TStrongObjectPtr<UTexture2D> LocalRankBadgeTextureHold;
 	TSharedPtr<SBox> LocalEmblemBox;
 	TSharedPtr<SImage> LocalEmblemImage;
 	TSharedPtr<STextBlock> LocalNameplateText;
@@ -192,6 +206,9 @@ private:
 	FString CachedNameplateCharName;
 	int32 CachedNameplateClubID = 0;
 	int32 CachedNameplateMarkVer = 0;
+	int32 CachedNameplateMMR = 0;
+	bool bCachedNameplateRankName = false;
+	bool bCachedNameplateRankMark = false;
 
 	bool bVehicleMounted = false;
 	int32 VehicleStyleIdx = 0; // 0=Astral Bike, 1=Hoverboard
@@ -237,6 +254,12 @@ private:
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> SkillAnim;
 
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> Skill2Anim;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> Skill3Anim;
+
 	bool bUsingRanStaticModel = false;
 	float WalkCycleTime = 0.0f;
 
@@ -247,10 +270,27 @@ private:
 	TObjectPtr<UAnimSequence> WalkAnim;
 
 	UPROPERTY()
+	TObjectPtr<UAnimSequence> RunAnim;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> HitAnim;
+
+	UPROPERTY()
 	TObjectPtr<UAnimSequence> AttackAnim;
 
 	UPROPERTY()
+	TObjectPtr<UAnimSequence> Attack2Anim;
+
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> Attack3Anim;
+
+	UPROPERTY()
 	TObjectPtr<UAnimSequence> LastAppliedAnim;
+
+	int32 AttackComboIndex = 0;
+	float HitRecoilTimer = 0.0f;
+	float EmoteAnimTimer = 0.0f;
+	bool bEmoteLooping = false;
 
 	bool bIsPlayingWalk = false;
 	bool bHasClickTarget = false;

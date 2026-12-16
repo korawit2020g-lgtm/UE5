@@ -773,7 +773,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 						{
 							Net->SendBuyFromNpc(ActiveNpcMainID, ActiveNpcSubID, ActiveNpcGlobID, ActiveMarketTab, SelectedMarketPosX, SelectedMarketPosY, MarketBuyQty);
 							UE_LOG(LogTemp, Log, TEXT("[Market] Buy NPC(%d,%d) Tab=%d Pos=(%d,%d) x%d"), ActiveNpcMainID, ActiveNpcSubID, ActiveMarketTab, SelectedMarketPosX, SelectedMarketPosY, MarketBuyQty);
-							PC->PlayRanSfx(TEXT("SFX_Ran_Coin"), 0.70f);
+							PC->PlayRanSfx(TEXT("SFX_Ran_Shop_Buy"), 0.72f);
 						}
 						return FReply::Handled();
 					}), 22.0f, true)
@@ -1142,6 +1142,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 							if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 							{
 								Net->SendQuestComplete(SelectedQuestID);
+								PC->PlayRanSfx(TEXT("SFX_Ran_Quest_Done"), 0.78f);
 								UE_LOG(LogTemp, Log, TEXT("[Quest] Complete Quest #%d"), SelectedQuestID);
 							}
 						}
@@ -1470,12 +1471,12 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 	SAssignNew(GameMenuWindowBox, SBox)
 	.WidthOverride(280.0f)
 	[
-		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.4.0"),
+		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.5.0"),
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 8.0f, 10.0f, 4.0f)
 			[
 				SAssignNew(GameMenuStatusText, STextBlock).Font(TinyFont)
-				.Text(FText::FromString(TEXT("UEZEST v4.4.0")))
+				.Text(FText::FromString(TEXT("UEZEST v4.5.0")))
 				.ColorAndOpacity(FSlateColor(PwSRGB(255, 226, 130)))
 				.Justification(ETextJustify::Center)
 			]
@@ -1997,7 +1998,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 		}
 		if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 		{
-			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.4.0  |  %s"),
+			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.5.0  |  %s"),
 				*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 		}
 	}
@@ -2285,6 +2286,7 @@ void FRanParityWindows::OnDialogueAnswerClicked(ARanPlayerController* PC, int32 
 				if (QID >= 0)
 				{
 					Net->SendQuestStart(ActiveNpcGlobID, Ans.GlobID, QID);
+					PC->PlayRanSfx(TEXT("SFX_Ran_Quest_Accept"), 0.75f);
 					UE_LOG(LogTemp, Log, TEXT("[Quest] SendQuestStart NPC=%d Talk=%d Quest=%d"), ActiveNpcGlobID, Ans.GlobID, QID);
 				}
 			}
@@ -3424,6 +3426,7 @@ void FRanParityWindows::RefreshSkillWindow(ARanPlayerController* PC)
 void FRanParityWindows::RefreshCharacterWindow(ARanPlayerController* PC)
 {
 	if (!PC) return;
+	PC->UpdateCharacterRankDisplay();
 	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 
 	// Sync rich hover tooltips on all equipped PutOn slots
@@ -3918,9 +3921,10 @@ void FRanParityWindows::ToggleGameMenu(ARanPlayerController* PC)
 {
 	if (!PC) return;
 	PC->bGameMenuOpen = !PC->bGameMenuOpen;
+	PC->PlayRanSfx(PC->bGameMenuOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 	{
-		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.4.0  |  %s"),
+		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.5.0  |  %s"),
 			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 	}
 	PC->RefreshUIState();
@@ -3934,6 +3938,7 @@ void FRanParityWindows::ToggleFriendWindow(ARanPlayerController* PC)
 {
 	if (!PC) return;
 	bFriendWindowOpen = !bFriendWindowOpen;
+	PC->PlayRanSfx(bFriendWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bFriendWindowOpen)
 	{
 		if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
@@ -3955,6 +3960,7 @@ void FRanParityWindows::TogglePartyWindow(ARanPlayerController* PC)
 {
 	if (!PC) return;
 	bPartyWindowOpen = !bPartyWindowOpen;
+	PC->PlayRanSfx(bPartyWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bPartyWindowOpen)
 	{
 		EditPartyItemOpt = FMath::Clamp(PC->ActivePartyGetItemRule, 0, 3);
@@ -4402,13 +4408,17 @@ void FRanParityWindows::OnGrindingResult(ARanPlayerController* PC, bool bSucceed
 		GrindResultText->SetText(FText::FromString(Msg));
 	}
 	PC->ShowSoftBanner(bSucceeded ? 0 : 1, TEXT("ผลการตีบวก (Grinding)"), Msg, 2.8f);
-	PC->PlayRanSfx(bSucceeded ? TEXT("SFX_Ran_LevelUp") : TEXT("SFX_Ran_Click"), 0.72f);
+	PC->PlayRanSfx(bSucceeded ? TEXT("SFX_Ran_Grind_OK") : TEXT("SFX_Ran_Grind_Fail"), 0.78f);
 	RefreshUpgradeWindow(PC);
 }
 
 void FRanParityWindows::OnNpcSellResult(ARanPlayerController* PC, bool bSuccess, const FString& Message)
 {
 	if (!PC) return;
+	if (bSuccess)
+	{
+		PC->PlayRanSfx(TEXT("SFX_Ran_Shop_Sell"), 0.72f);
+	}
 	PC->ShowSoftBanner(bSuccess ? 0 : 3, TEXT("ขายไอเท็มให้ NPC"), Message, 2.4f);
 	if (PC->bShopOpen) RefreshMarketUI(PC);
 }
@@ -4416,6 +4426,10 @@ void FRanParityWindows::OnNpcSellResult(ARanPlayerController* PC, bool bSuccess,
 void FRanParityWindows::OnNpcShopPurchaseResult(ARanPlayerController* PC, bool bSuccess, int32 FeedbackCode, const FString& Message)
 {
 	if (!PC) return;
+	if (bSuccess)
+	{
+		PC->PlayRanSfx(TEXT("SFX_Ran_Shop_Buy"), 0.72f);
+	}
 	if (NpcShopStatusText.IsValid()) NpcShopStatusText->SetText(FText::FromString(Message));
 	PC->ShowSoftBanner(bSuccess ? 0 : 1, TEXT("NPC Shop Purchase"), Message, 2.5f);
 	if (PC->bNpcShopOpen) RefreshNpcShopUI(PC);
@@ -4449,6 +4463,7 @@ void FRanParityWindows::OnLearnSkillFeedback(ARanPlayerController* PC, int32 Ski
 			PC->LocalSkills.Add(NewS);
 		}
 		const FString LearnedName = (Net && !Net->GetSkillName(SkillMainID, SkillSubID).IsEmpty()) ? Net->GetSkillName(SkillMainID, SkillSubID) : TEXT("สกิลใหม่");
+		PC->PlayRanSfx(TEXT("SFX_Ran_SkillLearn"), 0.78f);
 		PC->ShowSoftBanner(0, TEXT("เรียนรู้สกิลสำเร็จ!"), LearnedName, 2.5f);
 		PC->RefreshSkillWindowUI();
 	}

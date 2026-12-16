@@ -1,4 +1,6 @@
 #include "RanNetBridgeSubsystem.h"
+#include "RanCharacterAppearance.h"
+#include "Engine/Texture2D.h"
 #include "Sockets.h"
 #include "SocketSubsystem.h"
 #include "Interfaces/IPv4/IPv4Address.h"
@@ -1182,6 +1184,179 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 	UE_LOG(LogRanNetBridge, Display,
 		TEXT("[RanNetBridge] Step 7 Tables: ItemStats=%d SkillMeta=%d Quests=%d NpcTalkFiles=%d CrowSaleMeta=%d CrowSpawns=%d"),
 		ItemStatsMap.Num(), SkillMetaMap.Num(), QuestMetaMap.Num(), NpcDialogueMap.Num(), CrowSaleMetaMap.Num(), TotalCrowSpawnCount);
+
+	// Phase C (v4.5.0): Load MapEffectsRegistry.tsv (WldStem\tEffectName\tEgpStem\tRanX\tRanY\tRanZ\tYawDeg\tScale\tVal1\tVal2)
+	MapEffectsRegistry.Reset();
+	TotalMapEffectPlacementCount = 0;
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("MapEffectsRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 8) continue;
+				const FString WldLower = Cols[0].TrimStartAndEnd().ToLower();
+				if (WldLower.IsEmpty() || WldLower.Equals(TEXT("wldstem"))) continue;
+
+				FRanMapEffectPlacement P;
+				P.WldStem = WldLower;
+				P.EffectName = Cols[1].TrimStartAndEnd();
+				P.EgpStem = Cols[2].TrimStartAndEnd().ToLower();
+				if (P.EgpStem.StartsWith(TEXT("-"))) P.EgpStem.RightChopInline(1);
+				if (P.EgpStem.EndsWith(TEXT(".egp"))) P.EgpStem.LeftChopInline(4);
+				if (P.EgpStem.IsEmpty()) continue;
+				P.RanX = FCString::Atof(*Cols[3].TrimStartAndEnd());
+				P.RanY = FCString::Atof(*Cols[4].TrimStartAndEnd());
+				P.RanZ = FCString::Atof(*Cols[5].TrimStartAndEnd());
+				P.YawDeg = FCString::Atof(*Cols[6].TrimStartAndEnd());
+				P.Scale = FMath::Clamp(FCString::Atof(*Cols[7].TrimStartAndEnd()), 0.05f, 30.0f);
+				P.Val1 = (Cols.Num() >= 9) ? FCString::Atof(*Cols[8].TrimStartAndEnd()) : 0.0f;
+				P.Val2 = (Cols.Num() >= 10) ? FCString::Atof(*Cols[9].TrimStartAndEnd()) : 0.0f;
+
+				MapEffectsRegistry.FindOrAdd(WldLower).Add(P);
+				TotalMapEffectPlacementCount++;
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] MapEffectsRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase C (v4.5.0): Load EffectEgpRegistry.tsv
+	// EgpStem\tLayerIdx\tTypeID\tTypeName\tTextureStem\tBlendMode\tColorR\tColorG\tColorB\tColorA\tSizeStart\tSizeEnd\tRate\tLifeTime\tLocalX\tLocalY\tLocalZ\tSfxStem\tFlags
+	EffectEgpRegistry.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("EffectEgpRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 14) continue;
+				FString EgpLower = Cols[0].TrimStartAndEnd().ToLower();
+				if (EgpLower.IsEmpty() || EgpLower.Equals(TEXT("egpstem"))) continue;
+				if (EgpLower.StartsWith(TEXT("-"))) EgpLower.RightChopInline(1);
+				if (EgpLower.EndsWith(TEXT(".egp"))) EgpLower.LeftChopInline(4);
+
+				FRanEffectEgpLayer L;
+				L.EgpStem = EgpLower;
+				L.LayerIdx = FCString::Atoi(*Cols[1].TrimStartAndEnd());
+				L.TypeID = ParseIntFlexible(Cols[2]);
+				L.TypeName = Cols[3].TrimStartAndEnd();
+				L.TextureStem = Cols[4].TrimStartAndEnd().ToLower();
+				L.BlendMode = FCString::Atoi(*Cols[5].TrimStartAndEnd());
+				L.ColorR = FCString::Atof(*Cols[6].TrimStartAndEnd());
+				L.ColorG = FCString::Atof(*Cols[7].TrimStartAndEnd());
+				L.ColorB = FCString::Atof(*Cols[8].TrimStartAndEnd());
+				L.ColorA = FCString::Atof(*Cols[9].TrimStartAndEnd());
+				L.SizeStart = FCString::Atof(*Cols[10].TrimStartAndEnd());
+				L.SizeEnd = FCString::Atof(*Cols[11].TrimStartAndEnd());
+				L.Rate = FCString::Atof(*Cols[12].TrimStartAndEnd());
+				L.LifeTime = FCString::Atof(*Cols[13].TrimStartAndEnd());
+				L.LocalX = (Cols.Num() >= 15) ? FCString::Atof(*Cols[14].TrimStartAndEnd()) : 0.0f;
+				L.LocalY = (Cols.Num() >= 16) ? FCString::Atof(*Cols[15].TrimStartAndEnd()) : 0.0f;
+				L.LocalZ = (Cols.Num() >= 17) ? FCString::Atof(*Cols[16].TrimStartAndEnd()) : 0.0f;
+				L.SfxStem = (Cols.Num() >= 18) ? Cols[17].TrimStartAndEnd().ToLower() : FString();
+				L.Flags = (Cols.Num() >= 19) ? ParseIntFlexible(Cols[18]) : 0;
+
+				EffectEgpRegistry.FindOrAdd(EgpLower).Add(L);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] EffectEgpRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase C (v4.5.0): Load RankRegistry.tsv (RankIndex\tMinMMR\tRankName\tBadgeFile\tAssetPath\tAltAssetPath)
+	RankRegistry.Reset();
+	{
+		static const struct { int32 MinMMR; const TCHAR* Name; } GDefaultRanks[10] = {
+			{     0, TEXT("Beginner") },
+			{  3000, TEXT("Trainee") },
+			{  4800, TEXT("Amatuer") },
+			{  6800, TEXT("Hustler") },
+			{  9000, TEXT("Veterean") },
+			{ 11400, TEXT("SemiPro") },
+			{ 13400, TEXT("Professional") },
+			{ 15600, TEXT("Master") },
+			{ 17800, TEXT("Legend") },
+			{ 20000, TEXT("Immortal") }
+		};
+		for (int32 i = 0; i < 10; ++i)
+		{
+			FRanRankEntry E;
+			E.RankIndex = i;
+			E.MinMMR = GDefaultRanks[i].MinMMR;
+			E.RankName = GDefaultRanks[i].Name;
+			E.BadgeFile = FString::Printf(TEXT("rank%d.png"), i + 1);
+			E.AssetPath = FRanCharacterAppearance::ResolveRankBadgePath(i, false);
+			E.AltAssetPath = FRanCharacterAppearance::ResolveRankBadgePath(i, true);
+			RankRegistry.Add(E);
+		}
+
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("RankRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			TArray<FRanRankEntry> ParsedRanks;
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 5) continue;
+				const FString First = Cols[0].TrimStartAndEnd();
+				if (First.IsEmpty() || First.Equals(TEXT("RankIndex"), ESearchCase::IgnoreCase)) continue;
+
+				FRanRankEntry E;
+				E.RankIndex = FCString::Atoi(*First);
+				E.MinMMR = FCString::Atoi(*Cols[1].TrimStartAndEnd());
+				E.RankName = Cols[2].TrimStartAndEnd();
+				E.BadgeFile = Cols[3].TrimStartAndEnd();
+				E.AssetPath = Cols[4].TrimStartAndEnd();
+				if (!E.AssetPath.IsEmpty() && !E.AssetPath.Contains(TEXT(".")))
+				{
+					const FString Leaf = FPackageName::GetShortName(E.AssetPath);
+					E.AssetPath = FString::Printf(TEXT("%s.%s"), *E.AssetPath, *Leaf);
+				}
+				E.AltAssetPath = (Cols.Num() >= 6) ? Cols[5].TrimStartAndEnd() : FRanCharacterAppearance::ResolveRankBadgePath(E.RankIndex, true);
+				if (!E.AltAssetPath.IsEmpty() && !E.AltAssetPath.Contains(TEXT(".")))
+				{
+					const FString Leaf = FPackageName::GetShortName(E.AltAssetPath);
+					E.AltAssetPath = FString::Printf(TEXT("%s.%s"), *E.AltAssetPath, *Leaf);
+				}
+				ParsedRanks.Add(E);
+			}
+			if (ParsedRanks.Num() > 0)
+			{
+				ParsedRanks.Sort([](const FRanRankEntry& A, const FRanRankEntry& B)
+				{
+					return (A.MinMMR != B.MinMMR) ? (A.MinMMR < B.MinMMR) : (A.RankIndex < B.RankIndex);
+				});
+				RankRegistry = MoveTemp(ParsedRanks);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] RankRegistry.tsv not present yet at '%s'; using 10-tier Rank.ini fallback"), *Path);
+		}
+	}
+
+	UE_LOG(LogRanNetBridge, Display,
+		TEXT("[RanNetBridge] Phase C Tables: MapEffectStems=%d MapEffectPlacements=%d EgpStems=%d Ranks=%d"),
+		MapEffectsRegistry.Num(), TotalMapEffectPlacementCount, EffectEgpRegistry.Num(), RankRegistry.Num());
 }
 
 bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
@@ -1371,6 +1546,124 @@ bool URanNetBridgeSubsystem::GetMapAxisInfo(int32 MainID, int32 SubID, FRanMapRe
 		return true;
 	}
 	return false;
+}
+
+TArray<FRanMapEffectPlacement> URanNetBridgeSubsystem::GetMapEffectsForStem(const FString& WldStem) const
+{
+	const FString Key = WldStem.TrimStartAndEnd().ToLower();
+	if (const TArray<FRanMapEffectPlacement>* Found = MapEffectsRegistry.Find(Key))
+	{
+		return *Found;
+	}
+	return TArray<FRanMapEffectPlacement>();
+}
+
+TArray<FRanEffectEgpLayer> URanNetBridgeSubsystem::GetEffectEgpLayers(const FString& EgpStem) const
+{
+	FString Key = EgpStem.TrimStartAndEnd().ToLower();
+	if (Key.StartsWith(TEXT("-"))) Key.RightChopInline(1);
+	if (Key.EndsWith(TEXT(".egp"))) Key.LeftChopInline(4);
+	if (const TArray<FRanEffectEgpLayer>* Found = EffectEgpRegistry.Find(Key))
+	{
+		return *Found;
+	}
+	return TArray<FRanEffectEgpLayer>();
+}
+
+int32 URanNetBridgeSubsystem::GetRankIndexFromMMR(int32 MMR) const
+{
+	if (RankRegistry.Num() == 0)
+	{
+		return 0;
+	}
+	int32 BestIdx = RankRegistry[0].RankIndex;
+	for (const FRanRankEntry& Entry : RankRegistry)
+	{
+		if (MMR >= Entry.MinMMR)
+		{
+			BestIdx = Entry.RankIndex;
+		}
+	}
+	return FMath::Clamp(BestIdx, 0, FMath::Max(0, RankRegistry.Num() - 1));
+}
+
+bool URanNetBridgeSubsystem::GetRankInfoForMMR(int32 MMR, int32& OutRankIdx, FString& OutRankName, FString& OutBadgeAssetPath) const
+{
+	if (RankRegistry.Num() == 0)
+	{
+		OutRankIdx = 0;
+		OutRankName = TEXT("Beginner");
+		OutBadgeAssetPath = FRanCharacterAppearance::ResolveRankBadgePath(0, false);
+		return false;
+	}
+
+	const FRanRankEntry* Best = &RankRegistry[0];
+	for (const FRanRankEntry& Entry : RankRegistry)
+	{
+		if (MMR >= Entry.MinMMR)
+		{
+			Best = &Entry;
+		}
+	}
+	OutRankIdx = Best->RankIndex;
+	OutRankName = Best->RankName;
+	OutBadgeAssetPath = !Best->AssetPath.IsEmpty()
+		? Best->AssetPath
+		: FRanCharacterAppearance::ResolveRankBadgePath(Best->RankIndex, false);
+	return true;
+}
+
+FString URanNetBridgeSubsystem::GetRankBadgePathForMMR(int32 MMR, bool bAltStyle) const
+{
+	const int32 Idx = GetRankIndexFromMMR(MMR);
+	for (const FRanRankEntry& Entry : RankRegistry)
+	{
+		if (Entry.RankIndex == Idx)
+		{
+			const FString& Chosen = bAltStyle ? Entry.AltAssetPath : Entry.AssetPath;
+			if (!Chosen.IsEmpty())
+			{
+				return Chosen;
+			}
+		}
+	}
+	return FRanCharacterAppearance::ResolveRankBadgePath(Idx, bAltStyle);
+}
+
+UTexture2D* URanNetBridgeSubsystem::LoadOrGetCachedRankTexture(const FString& AssetPath)
+{
+	const FString Clean = AssetPath.TrimStartAndEnd();
+	if (Clean.IsEmpty())
+	{
+		return nullptr;
+	}
+	if (const TObjectPtr<UTexture2D>* Cached = CachedRankTextures.Find(Clean))
+	{
+		if (Cached->Get() != nullptr)
+		{
+			return Cached->Get();
+		}
+	}
+	UTexture2D* Loaded = LoadObject<UTexture2D>(nullptr, *Clean);
+	if (Loaded)
+	{
+		CachedRankTextures.Add(Clean, Loaded);
+	}
+	return Loaded;
+}
+
+int32 URanNetBridgeSubsystem::PreloadAllRankTextures()
+{
+	int32 LoadedCount = 0;
+	for (const FRanRankEntry& Entry : RankRegistry)
+	{
+		if (!Entry.AssetPath.IsEmpty() && LoadOrGetCachedRankTexture(Entry.AssetPath) != nullptr)
+		{
+			++LoadedCount;
+		}
+	}
+	LoadOrGetCachedRankTexture(FRanCharacterAppearance::GetRankGuiMmrIconPath());
+	return LoadedCount;
 }
 
 FString URanNetBridgeSubsystem::GetMapWldStem(int32 MainID, int32 SubID) const
@@ -5230,6 +5523,14 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 				FMemory::Memcpy(&ContribPt, CD + 404, 4);
 				FMemory::Memcpy(&ActivityPt, CD + 408, 4);
 			}
+			if (PacketSize >= 53 + 474)
+			{
+				uint32 MmrVal = 0;
+				FMemory::Memcpy(&MmrVal, CD + 468, 4);
+				Prof.MMR = static_cast<int32>(MmrVal);
+				Prof.bRankName = (CD[472] != 0);
+				Prof.bRankMark = (CD[473] != 0);
+			}
 
 			if (CharIdVal > 0)
 			{
@@ -6208,8 +6509,12 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		const int32 OffUseArmSub   = bX64Default ? 1600 : (bX86Default ? 1592 : 1516);
 		const int32 OffAniSubType  = bX64Default ? 1736 : (bX86Default ? 1728 : 1648);
 		const int32 OffScaleRange  = bX64Default ? 1740 : (bX86Default ? 1732 : 1652);
+		const int32 OffMMR         = bX64Default ? 1788 : (bX86Default ? 1780 : 1698);
+		const int32 OffRankName    = bX64Default ? 1792 : (bX86Default ? 1784 : 1702);
+		const int32 OffRankMark    = bX64Default ? 1796 : (bX86Default ? 1788 : 1706);
 
 		uint32 ClassVal = 0, GuildVal = 0, GuildMarkVal = 0, PartyVal = 0xFFFFFFFFu, GaeaID = 0, ActStateVal = 0, AniSubVal = 0;
+		uint32 MmrVal = 0, RankNameBool = 0, RankMarkBool = 0;
 		uint16 SchoolVal = 0, HairVal = 0, HairColorVal = 0, FaceVal = 0, SexVal = 1, Level = 1, HPNow = 100, HPMax = 100;
 		int32 ActionVal = 0, VehicleBool = 0, VehicleTypeVal = -1, UseArmSubVal = 0;
 		float PX = 0.f, PY = 0.f, PZ = 0.f, ScaleVal = 1.0f;
@@ -6239,6 +6544,9 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		ReadVal(OffUseArmSub, UseArmSubVal);
 		ReadVal(OffAniSubType, AniSubVal);
 		ReadVal(OffScaleRange, ScaleVal);
+		ReadVal(OffMMR, MmrVal);
+		ReadVal(OffRankName, RankNameBool);
+		ReadVal(OffRankMark, RankMarkBool);
 
 		FRanRemotePlayerInfo Info;
 		Info.GaeaID = static_cast<int32>(GaeaID);
@@ -6272,6 +6580,9 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			Info.MarketTitle = Info.PlayerName.IsEmpty() ? TEXT("ร้านตั้งแผง") : FString::Printf(TEXT("ร้านของ %s"), *Info.PlayerName);
 		}
 		Info.ScaleRange = (ScaleVal >= 0.5f && ScaleVal <= 1.8f) ? ScaleVal : 1.0f;
+		Info.MMR = static_cast<int32>(MmrVal);
+		Info.bRankName = (RankNameBool != 0);
+		Info.bRankMark = (RankMarkBool != 0);
 
 		FString EquippedSummary;
 		for (int32 s = 0; s < 20; ++s)

@@ -7,6 +7,7 @@
 #include "RanNetBridgeSubsystem.h"
 #include "RanKeySettings.h"
 #include "Styling/SlateTypes.h"
+#include "UObject/StrongObjectPtr.h"
 #include "RanGameMode.generated.h"
 
 class SWidget;
@@ -873,6 +874,12 @@ private:
 	TSharedPtr<STextBlock> InvenPageTexts[3];
 	TSharedPtr<SWidget> CharacterPanelBox;
 	TSharedPtr<STextBlock> CharHeaderTextBlock;
+	TSharedPtr<SImage> CharRankBadgeImage;
+	TSharedPtr<STextBlock> CharRankTitleTextBlock;
+	TSharedPtr<FSlateBrush> CharRankBadgeBrush;
+	TMap<FString, TStrongObjectPtr<UTexture2D>> PinnedRankTextures;
+	UTexture2D* LoadOrGetPinnedRankTexture(const FString& AssetPath);
+	void UpdateCharacterRankDisplay(int32 OverrideMMR = -1);
 	TSharedPtr<STextBlock> CharInfoBodyTextBlock;
 	TSharedPtr<STextBlock> CharTabTexts[2];
 	TSharedPtr<SWidget> SocialPanelBox;
@@ -1062,6 +1069,11 @@ private:
 	FString Style3PendingShotPath;
 	FDelegateHandle Style3ScreenshotDelegateHandle;
 	int32 ActiveGraphicsQuality = 2;
+	float LevelEffectCullTimer = 0.0f;
+	int32 PrevKnownCharLevel = 0;
+	bool bPhaseCAuditCompleted = false;
+	float PhaseCAuditTimer = 0.0f;
+	void TickPhaseCAuditHooks(float DeltaTime);
 	bool bGraphicsTestEnabled = false;
 	bool bGraphicsTestDone = false;
 	bool bGraphicsTestHasPreset = false;

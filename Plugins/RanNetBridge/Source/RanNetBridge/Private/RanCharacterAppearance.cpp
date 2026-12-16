@@ -359,7 +359,7 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 		// 5: Scythe (+Z oriented, straight shaft at X=16.40 Z=48 inside Male curled fingers, level forward-outward with downward blade hook)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Scythe.SM_RanWeapon_Scythe"),
-			TEXT("Sword"), 1,
+			TEXT("Scythe"), 5,
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, 135.0f, 45.0f),
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, -45.0f, -45.0f),
 			0.46f, false,
@@ -368,7 +368,7 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 		// 6: Dagger (+Z oriented, Z=0..58, handle Z=8..14, dual-wield)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Dagger.SM_RanWeapon_Dagger"),
-			TEXT("Sword"), 1,
+			TEXT("Dagger"), 6,
 			FVector(0.0f, 0.0f, 8.0f), FRotator(78.0f, 0.0f, -15.0f),
 			FVector(0.0f, 0.0f, 8.0f), FRotator(78.0f, 180.0f, 15.0f),
 			0.44f, true,
@@ -393,7 +393,7 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 		// 5: Female Scythe (verified clean inside Female palm & clear of hair/shoulder)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Scythe.SM_RanWeapon_Scythe"),
-			TEXT("Sword"), 1,
+			TEXT("Scythe"), 5,
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, -90.0f, -75.0f),
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, 90.0f, 75.0f),
 			0.46f, false,
@@ -564,4 +564,20 @@ void FRanCharacterAppearance::ApplyContactAndCapsuleShadows(
 	SkelMesh->bCastCapsuleIndirectShadow = bEnableCapsule ? 1 : 0;
 	SkelMesh->CapsuleIndirectShadowMinVisibility = FMath::Clamp(CapsuleShadowMinVisibility, 0.05f, 1.0f);
 	SkelMesh->MarkRenderStateDirty();
+}
+
+FString FRanCharacterAppearance::ResolveRankBadgePath(int32 RankIndex, bool bAltStyle)
+{
+	const int32 Clamped = FMath::Clamp(RankIndex, 0, 9);
+	const int32 OneBased = Clamped + 1;
+	if (bAltStyle)
+	{
+		return FString::Printf(TEXT("/Game/RanUI/Ranks2/T_RanRank2_%02d.T_RanRank2_%02d"), OneBased, OneBased);
+	}
+	return FString::Printf(TEXT("/Game/RanUI/Ranks/T_RanRank_%02d.T_RanRank_%02d"), OneBased, OneBased);
+}
+
+FString FRanCharacterAppearance::GetRankGuiMmrIconPath()
+{
+	return TEXT("/Game/RanUI/Ranks/T_RanGui_MMR.T_RanGui_MMR");
 }

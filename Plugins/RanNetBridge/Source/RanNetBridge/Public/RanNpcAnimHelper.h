@@ -67,6 +67,12 @@ public:
 		AActor* OwnerActor,
 		float MeshScale);
 
+	static void AuditCrowRigCoverage(
+		URanNetBridgeSubsystem* Net,
+		int32& OutTotalMapped,
+		int32& OutIdleResolved,
+		FString& OutSummary);
+
 	void PlayNpcTalkAnimation(ARanPlayerController* Controller, int32 NpcGlobID);
 	void RestoreNpcIdleAnimation(ARanPlayerController* Controller);
 	void HandleEntityRemoved(int32 EntityID);

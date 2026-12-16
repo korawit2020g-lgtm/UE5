@@ -56,12 +56,33 @@ bool FRanNpcAnimHelper::IsNonHumanoidCrowAsset(const FString& AssetName)
 	}
 	static const TCHAR* NonHumanoidTokens[] = {
 		TEXT("mobiletruck"),
+		TEXT("npc_mobiletruck"),
 		TEXT("cart"),
+		TEXT("npc_cart"),
 		TEXT("SM_Crow_trans"),
 		TEXT("s_trap"),
+		TEXT("muhantrap_"),
+		TEXT("muhantrap"),
 		TEXT("dice_machine"),
+		TEXT("npc_dice_machine"),
+		TEXT("accountmachine"),
+		TEXT("npc_accountmachine"),
+		TEXT("account_machine"),
 		TEXT("20_3dprint"),
 		TEXT("sum_machine"),
+		TEXT("emperium_crystal"),
+		TEXT("gate_holl"),
+		TEXT("hide_box"),
+		TEXT("gbox"),
+		TEXT("ldg_box"),
+		TEXT("object_break_stones"),
+		TEXT("break_stones"),
+		TEXT("npc_flag_"),
+		TEXT("npc_flag"),
+		TEXT("school_flag"),
+		TEXT("trickboom"),
+		TEXT("trickrboom"),
+		TEXT("trickvisibleboom"),
 		TEXT("tombs"),
 		TEXT("tree")
 	};
@@ -71,6 +92,10 @@ bool FRanNpcAnimHelper::IsNonHumanoidCrowAsset(const FString& AssetName)
 		{
 			return true;
 		}
+	}
+	if (AssetName.Contains(TEXT("school_"), ESearchCase::IgnoreCase) && AssetName.Contains(TEXT("_flag"), ESearchCase::IgnoreCase))
+	{
+		return true;
 	}
 	return AssetName.Equals(TEXT("trans"), ESearchCase::IgnoreCase);
 }
@@ -221,9 +246,56 @@ UAnimSequence* FRanNpcAnimHelper::LoadEntityClip(USkeletalMesh* SkelMeshAsset, c
 		{
 			return Seq;
 		}
+
+		// Handle UE5 path-truncated clip names (e.g. pet_leopards_basemodel_01 / pet_dinosaur_basemodel_01)
+		const FString DirPkg = FPackageName::GetLongPackagePath(SkelMeshAsset->GetOutermost()->GetName());
+		auto TryDirClip = [&](const FString& AssetStem) -> UAnimSequence*
+		{
+			const FString FullPath = FString::Printf(TEXT("%s/%s%s.%s%s"), *DirPkg, *AssetStem, Clip, *AssetStem, Clip);
+			return LoadObject<UAnimSequence>(nullptr, *FullPath);
+		};
+		if (Name.Contains(TEXT("pet_l_opards_basemodel_01"), ESearchCase::IgnoreCase))
+		{
+			if (ClipStr.Equals(TEXT("Idle"), ESearchCase::IgnoreCase) || ClipStr.Equals(TEXT("Walk"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_l_ds_basemodel_01"))) return Seq;
+			}
+			else if (ClipStr.Equals(TEXT("Skill"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_l_s_basemodel_01"))) return Seq;
+			}
+			else if (ClipStr.Equals(TEXT("Attack"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_l__basemodel_01"))) return Seq;
+			}
+			else if (ClipStr.Equals(TEXT("Die"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_l_rds_basemodel_01"))) return Seq;
+			}
+		}
+		else if (Name.Contains(TEXT("pet_d_nosaur_basemodel_01"), ESearchCase::IgnoreCase))
+		{
+			if (ClipStr.Equals(TEXT("Idle"), ESearchCase::IgnoreCase) || ClipStr.Equals(TEXT("Walk"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_d_ur_basemodel_01"))) return Seq;
+			}
+			else if (ClipStr.Equals(TEXT("Skill"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_d_r_basemodel_01"))) return Seq;
+			}
+			else if (ClipStr.Equals(TEXT("Attack"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_d__basemodel_01"))) return Seq;
+			}
+			else if (ClipStr.Equals(TEXT("Die"), ESearchCase::IgnoreCase))
+			{
+				if (UAnimSequence* Seq = TryDirClip(TEXT("SKM_CrowMxf_s_pet_d_aur_basemodel_01"))) return Seq;
+			}
+		}
+
 		if (ClipStr.Equals(TEXT("Skill"), ESearchCase::IgnoreCase))
 		{
-			return LoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), Name, TEXT("Attack"));
+			return LoadEntityClip(SkelMeshAsset, TEXT("Attack"));
 		}
 		return nullptr;
 	}
@@ -434,7 +506,7 @@ void FRanNpcAnimHelper::NormalizeRiggedComponent(USkeletalMeshComponent* SkelMes
 		SkelMesh->SetRelativeRotation(EffectiveRot);
 		SkelMesh->SetRelativeScale3D(FVector(EffectiveScale));
 
-		if (MinFootZ < TNumericLimits<float>::Max() * 0.5f)
+		if (MinFootZ < TNumericLimits<float>::Max() * 0.5f && FMath::IsFinite(MinFootZ))
 		{
 			const float RelZ = FMath::Clamp(ActorFloorZ - MinFootZ, -450.0f, 250.0f);
 			SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, RelZ));
@@ -683,6 +755,56 @@ void FRanNpcAnimHelper::HandleEntityRemoved(int32 EntityID)
 	{
 		ActiveTalkingNpcGlobID = 0;
 	}
+}
+
+void FRanNpcAnimHelper::AuditCrowRigCoverage(
+	URanNetBridgeSubsystem* Net,
+	int32& OutTotalMapped,
+	int32& OutIdleResolved,
+	FString& OutSummary)
+{
+	OutTotalMapped = 0;
+	OutIdleResolved = 0;
+	if (!Net)
+	{
+		OutSummary = TEXT("CrowRigMapped=0 IdleResolved=0 (NoSubsystem)");
+		return;
+	}
+
+	TMap<FString, bool> PathIdleCache;
+	for (int32 M = 0; M <= 255; ++M)
+	{
+		for (int32 S = 0; S <= 127; ++S)
+		{
+			const FString RigPath = Net->GetCrowRigAssetPath(M, S);
+			if (RigPath.IsEmpty())
+			{
+				continue;
+			}
+			++OutTotalMapped;
+
+			if (const bool* CachedOk = PathIdleCache.Find(RigPath))
+			{
+				if (*CachedOk) ++OutIdleResolved;
+				continue;
+			}
+
+			bool bIdleOk = false;
+			if (USkeletalMesh* SkelAsset = LoadObject<USkeletalMesh>(nullptr, *RigPath))
+			{
+				bIdleOk = (LoadEntityClip(SkelAsset, TEXT("Idle")) != nullptr);
+			}
+			PathIdleCache.Add(RigPath, bIdleOk);
+			if (bIdleOk) ++OutIdleResolved;
+		}
+	}
+
+	OutSummary = FString::Printf(
+		TEXT("CrowRigMapped=%d UniqueMeshes=%d IdleResolved=%d/%d"),
+		OutTotalMapped,
+		PathIdleCache.Num(),
+		OutIdleResolved,
+		OutTotalMapped);
 }
 
 void FRanNpcAnimHelper::Reset()

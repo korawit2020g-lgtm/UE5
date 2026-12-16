@@ -3,6 +3,7 @@
 #include "RanClubEmblemManager.h"
 #include "RanFoliageScatterManager.h"
 #include "RanGraphicsOptimizer.h"
+#include "RanLevelEffectManager.h"
 #include "RanMapVisualsHelper.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
@@ -499,6 +500,13 @@ void ARanPlayerController::BeginPlay()
 	SetupNextGenEnvironment();
 	FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, false);
 	FRanVfxAudioManager::PreloadAllAssets(this);
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			Net->PreloadAllRankTextures();
+		}
+	}
 	PlayMapBgm(-1, 0); // Play authentic RAN Online intro.ogg at Login / Character Select!
 
 	// Place pawn on the live 3D UE5 Lumen Hero Plaza (Market Center if L_RanMarket, else Sacred Gate Plaza)!
@@ -577,6 +585,10 @@ void ARanPlayerController::BeginPlay()
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3Audit"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcParity"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestVfx"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestLevelEffects"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestAnims"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestRanks"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestSfx"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPerfBench"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
 			|| FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), DummyThemeVal)
@@ -993,6 +1005,12 @@ void ARanPlayerController::BeginPlay()
 	// Re-apply lighting mood & night streetlamps after bIsMarketLevel / -RanTestMarket ActiveStreamedMapKey initialization
 	ApplyLightingMood(LightingMood);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
+	{
+		const FString InitEffStem = bIsMarketLevel
+			? TEXT("mrm_tradezone_new")
+			: (ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey);
+		FRanLevelEffectManager::SpawnEffectsForActiveMap(this, InitEffStem, ActiveGraphicsQuality);
+	}
 	RefreshSettingsUI();
 }
 
@@ -1167,6 +1185,7 @@ void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		Style3ScreenshotDelegateHandle.Reset();
 	}
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
+	FRanLevelEffectManager::ClearEffectsForWorld(GetWorld());
 	FRanVfxAudioManager::ClearPoolsForWorld(GetWorld());
 	RemotePlayerManager.Reset();
 	if (RootOverlay.IsValid() && GEngine && GEngine->GameViewport)
@@ -2991,13 +3010,31 @@ void ARanPlayerController::BuildSlateUI()
 						.Padding(FMargin(6.0f, 6.0f))
 						[
 							SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 5)
+							+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 3)
 							[
 								SAssignNew(CharHeaderTextBlock, STextBlock)
 								.Font(SmallFont)
 								.Text(FText::FromString(TEXT("SacredGate")))
 								.ColorAndOpacity(FSlateColor(RanSRGB(255, 226, 98, 255)))
 								.Justification(ETextJustify::Center)
+							]
+							+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 0, 0, 5)
+							[
+								SNew(SHorizontalBox)
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 5, 0)
+								[
+									SNew(SBox).WidthOverride(20.0f).HeightOverride(20.0f)
+									[
+										SAssignNew(CharRankBadgeImage, SImage)
+									]
+								]
+								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+								[
+									SAssignNew(CharRankTitleTextBlock, STextBlock)
+									.Font(TinyFont)
+									.Text(FText::FromString(TEXT("Beginner  •  MMR: 0")))
+									.ColorAndOpacity(FSlateColor(RanSRGB(212, 232, 255, 255)))
+								]
 							]
 							+ SVerticalBox::Slot().FillHeight(1.0f)
 							[
@@ -5733,9 +5770,11 @@ FReply ARanPlayerController::OnDisconnectClicked()
 	PendingConfrontRequesterID = 0;
 	PendingTradeRequesterID = 0;
 	bPhaseBMockActive = false;
+	PrevKnownCharLevel = 0;
 	ClearHoldAndModalsUI();
 	UIPhase = 0;
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
+	FRanLevelEffectManager::ClearEffectsForWorld(GetWorld());
 	ApplyCurrentStyle3Visuals(false);
 	RefreshUIState();
 	return FReply::Handled();
@@ -5752,6 +5791,26 @@ FReply ARanPlayerController::OnSendChatClicked()
 			{
 				if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 				{
+					// Phase C Emote slash commands (/sit, /rest, /dance, /wave)
+					if (Msg.Equals(TEXT("/sit"), ESearchCase::IgnoreCase)
+						|| Msg.Equals(TEXT("/rest"), ESearchCase::IgnoreCase)
+						|| Msg.Equals(TEXT("/dance"), ESearchCase::IgnoreCase)
+						|| Msg.Equals(TEXT("/wave"), ESearchCase::IgnoreCase))
+					{
+						const FString EmoteKey = Msg.Equals(TEXT("/dance"), ESearchCase::IgnoreCase)
+							? TEXT("dance")
+							: (Msg.Equals(TEXT("/wave"), ESearchCase::IgnoreCase) ? TEXT("wave") : TEXT("rest"));
+						const TCHAR* EmoteThai = (EmoteKey == TEXT("dance"))
+							? TEXT("เต้นรำ")
+							: ((EmoteKey == TEXT("wave")) ? TEXT("โบกมือทักทาย") : TEXT("นั่งพักผ่อน"));
+						if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+						{
+							RanChar->PlayEmoteAnim(EmoteKey);
+						}
+						AppendChatLine(FString::Printf(TEXT("[Emote] %s"), EmoteThai), 6);
+						ChatInputBox->SetText(FText::GetEmpty());
+						return FReply::Handled();
+					}
 					// Support /w <PlayerName> <Message> for Private Whisper Chat!
 					if (Msg.StartsWith(TEXT("/w "), ESearchCase::IgnoreCase))
 					{
@@ -6280,6 +6339,7 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 	{
 		RanChar->SetLobbyCameraMode(false);
 		RanChar->TeleportToRanPos(RanWorldPos);
+		FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality);
 	}
 	RefreshLocalPlayerNameplate();
 	// Rebuild Style #3 foliage AFTER player teleportation so FocusCenter uses destination coordinates
@@ -6650,6 +6710,10 @@ void ARanPlayerController::HandleDamageFlagReceived(int32 TargetCrowType, int32 
 		if (TargetCrowType == 0 && TargetID == CurrentGaeaID && Damage > 0)
 		{
 			PlayRanSfxAtLocation(TEXT("SFX_Ran_PC_Hurt"), DmgPos, 0.80f);
+			if (ARanPlayerCharacter* LocalRan = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				LocalRan->TriggerHitRecoilAnim();
+			}
 		}
 	}
 	UE_LOG(LogTemp, Verbose, TEXT("[Combat] HIT Target #%d for %d DMG (Flag=0x%X)"), TargetID, Damage, DamageFlag);
@@ -7684,7 +7748,6 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 	RefreshHotbarUI();
 
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
-	if (RanChar) RanChar->TriggerAttackAnim();
 
 	FVector TargetUE = RanChar ? RanChar->GetActorLocation() : FVector::ZeroVector;
 	if (AActor* T = SelectedTargetActor.Get())
@@ -7707,7 +7770,7 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 	PlaySoftVfx(2); // Soft-Tone Wind Slash!
 	if (ARanPlayerCharacter* LocalRan = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
-		LocalRan->TriggerSkillAnim();
+		LocalRan->TriggerSkillAnimVariant(S.MainID, S.SubID);
 	}
 	if (UGameInstance* GI = GetGameInstance())
 	{
@@ -7790,6 +7853,7 @@ void ARanPlayerController::TriggerPotionSlot(int32 SlotIndex)
 		if (Net)
 		{
 			Net->SendUseRecall(P.PosX, P.PosY);
+			PlayRanSfx(TEXT("SFX_Ran_Recall"), 0.75f);
 			AppendChatLine(FString::Printf(TEXT("[QuickBar] ใช้ไอเท็มวาร์ปกลับจุดเซฟ %s"), *Net->GetItemName(P.MainID, P.SubID)), 6);
 		}
 	}
@@ -7805,6 +7869,7 @@ void ARanPlayerController::TriggerPotionSlot(int32 SlotIndex)
 		if (Net)
 		{
 			Net->SendUseTeleport(P.PosX, P.PosY);
+			PlayRanSfx(TEXT("SFX_Ran_Teleport"), 0.75f);
 			AppendChatLine(FString::Printf(TEXT("[QuickBar] ใช้การ์ดวาร์ป %s"), *Net->GetItemName(P.MainID, P.SubID)), 6);
 		}
 	}
@@ -7965,6 +8030,7 @@ void ARanPlayerController::RequestWarpGate(int32 GateID)
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
 			Net->SendGateOut(GateID, 0);
+			PlayRanSfx(TEXT("SFX_Ran_Warp"), 0.72f);
 			UE_LOG(LogTemp, Log, TEXT("[Warp] Requesting Gate #%d transition..."), GateID);
 		}
 	}
@@ -7979,6 +8045,7 @@ FReply ARanPlayerController::OnQuickWarpClicked()
 void ARanPlayerController::ToggleInventoryWindow()
 {
 	bInventoryOpen = !bInventoryOpen;
+	PlayRanSfx(bInventoryOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	RefreshUIState();
 	if (bInventoryOpen)
 	{
@@ -8207,6 +8274,7 @@ FReply ARanPlayerController::OnInventoryCellRightClicked(int32 PosX, int32 PosY)
 	else if (ItemType == 4) // ITEM_RECALL
 	{
 		Net->SendUseRecall(UseX, UseY);
+		PlayRanSfx(TEXT("SFX_Ran_Recall"), 0.75f);
 		AppendChatLine(FString::Printf(TEXT("[Inven] ใช้ไอเท็มวาร์ปกลับจุดเซฟ %s"), *ItemName), 6);
 	}
 	else if (ItemType == 51) // ITEM_TELEPORT_CARD
@@ -8433,12 +8501,18 @@ void ARanPlayerController::RefreshInventoryUI()
 void ARanPlayerController::ToggleCharacterWindow()
 {
 	bCharacterOpen = !bCharacterOpen;
+	PlayRanSfx(bCharacterOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bCharacterOpen) RefreshCharacterUI();
 	RefreshUIState();
 }
 
 void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Profile)
 {
+	if (PrevKnownCharLevel > 0 && Profile.Level > PrevKnownCharLevel)
+	{
+		PlayRanSfx(TEXT("SFX_Ran_LevelUp"), 0.85f);
+	}
+	PrevKnownCharLevel = Profile.Level;
 	LocalCharProfile = Profile;
 	LocalMoney = Profile.Money;
 	LocalExp = Profile.ExpNow;
@@ -8567,6 +8641,7 @@ void ARanPlayerController::RefreshCharacterUI()
 	{
 		CharHeaderTextBlock->SetText(FText::FromString(FString::Printf(TEXT("Lv.%d  %s\nสถาบัน %s"), LocalCharProfile.Level, *DisplayCharName, SchoolStr)));
 	}
+	UpdateCharacterRankDisplay();
 	const TCHAR* CharTabNames[2] = { TEXT("พื้นฐาน"), TEXT("อื่นๆ") };
 	for (int32 ct = 0; ct < 2; ++ct)
 	{
@@ -9146,6 +9221,7 @@ void ARanPlayerController::TargetNearestMob()
 void ARanPlayerController::ToggleSettingsWindow()
 {
 	bSettingsOpen = !bSettingsOpen;
+	PlayRanSfx(bSettingsOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	bWaitingKeyCapture = false;
 	if (bSettingsOpen)
 	{
@@ -9318,6 +9394,7 @@ void ARanPlayerController::RefreshKeyBindingsUI()
 void ARanPlayerController::ToggleHelpWindow()
 {
 	bHelpWindowOpen = !bHelpWindowOpen;
+	PlayRanSfx(bHelpWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bHelpWindowOpen) RefreshHelpWindowUI();
 	RefreshUIState();
 }
@@ -9364,6 +9441,7 @@ void ARanPlayerController::RefreshHelpWindowUI()
 void ARanPlayerController::ToggleChatMacroWindow()
 {
 	bChatMacroWindowOpen = !bChatMacroWindowOpen;
+	PlayRanSfx(bChatMacroWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bChatMacroWindowOpen) RefreshChatMacroUI();
 	RefreshUIState();
 }
@@ -9394,6 +9472,7 @@ void ARanPlayerController::SendChatMacro(int32 MacroIndex)
 void ARanPlayerController::ToggleVehicleWindow()
 {
 	bVehicleWindowOpen = !bVehicleWindowOpen;
+	PlayRanSfx(bVehicleWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bVehicleWindowOpen) RefreshVehicleWindowUI();
 	RefreshUIState();
 }
@@ -10134,6 +10213,7 @@ FReply ARanPlayerController::OnSettingsGraphicsQualityClicked(int32 QualityLevel
 	FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, true);
 	ApplyCurrentStyle3Visuals(true);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
+	FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector, ActiveGraphicsQuality);
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
 		RanChar->ApplyCharacterShadowQuality(ActiveGraphicsQuality);
@@ -10212,6 +10292,7 @@ FReply ARanPlayerController::OnSettingsFpsCapClicked(int32 FpsCap)
 void ARanPlayerController::ToggleStorageWindow()
 {
 	bStorageOpen = !bStorageOpen;
+	PlayRanSfx(bStorageOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bStorageOpen)
 	{
 		OnRequestStorageClicked();
@@ -10795,6 +10876,7 @@ FReply ARanPlayerController::OnCloseSocialWindowClicked()
 void ARanPlayerController::ToggleSkillWindow()
 {
 	bSkillWindowOpen = !bSkillWindowOpen;
+	PlayRanSfx(bSkillWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bSkillWindowOpen) RefreshSkillWindowUI();
 	RefreshUIState();
 }
@@ -10998,6 +11080,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		bShowingMarketGeometry = true;
 		ActiveStreamedMapId = 22;
 		ActiveStreamedMapKey = TEXT("mrm_tradezone_new");
+		FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 		return;
 	}
 
@@ -11013,6 +11096,12 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 
 	if (TargetKey == ActiveStreamedMapKey)
 	{
+		int32 EffSpawned = 0, EffCulled = 0, EffLights = 0;
+		FRanLevelEffectManager::GetLastAuditStats(EffSpawned, EffCulled, EffLights);
+		if (EffSpawned == 0 && EffCulled == 0 && EffLights == 0)
+		{
+			FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
+		}
 		return;
 	}
 
@@ -11200,6 +11289,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	FRanMapVisualsHelper::ClearNightLamps(this);
 	ApplyLightingMood(LightingMood);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(World, ActiveGraphicsQuality);
+	FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 }
 
 void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubID, FVector NewRanWorldPos, int32 FeedbackCode)
@@ -11650,6 +11740,301 @@ void ARanPlayerController::TickM3VfxAuditHook(float DeltaTime)
 	FFileHelper::SaveStringArrayToFile({ M3Line }, *(FPaths::ProjectSavedDir() / TEXT("Logs/RanM3VfxAudit.txt")));
 }
 
+UTexture2D* ARanPlayerController::LoadOrGetPinnedRankTexture(const FString& AssetPath)
+{
+	if (AssetPath.IsEmpty())
+	{
+		return nullptr;
+	}
+	if (TStrongObjectPtr<UTexture2D>* Found = PinnedRankTextures.Find(AssetPath))
+	{
+		if (Found->IsValid())
+		{
+			return Found->Get();
+		}
+	}
+	UTexture2D* Tex = nullptr;
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			Tex = Net->LoadOrGetCachedRankTexture(AssetPath);
+		}
+	}
+	if (!Tex)
+	{
+		Tex = LoadObject<UTexture2D>(nullptr, *AssetPath);
+	}
+	if (Tex)
+	{
+		PinnedRankTextures.Add(AssetPath, TStrongObjectPtr<UTexture2D>(Tex));
+	}
+	return Tex;
+}
+
+void ARanPlayerController::UpdateCharacterRankDisplay(int32 OverrideMMR)
+{
+	const int32 EffectiveMMR = (OverrideMMR >= 0) ? OverrideMMR : LocalCharProfile.MMR;
+	int32 RankIdx = 0;
+	FString RankName = TEXT("Beginner");
+	FString BadgePath = FRanCharacterAppearance::ResolveRankBadgePath(0);
+
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			Net->GetRankInfoForMMR(EffectiveMMR, RankIdx, RankName, BadgePath);
+		}
+	}
+
+	UTexture2D* BadgeTex = LoadOrGetPinnedRankTexture(BadgePath);
+	if (!BadgeTex)
+	{
+		BadgeTex = LoadOrGetPinnedRankTexture(FRanCharacterAppearance::GetRankGuiMmrIconPath());
+	}
+
+	if (CharRankBadgeImage.IsValid())
+	{
+		if (BadgeTex)
+		{
+			if (!CharRankBadgeBrush.IsValid())
+			{
+				CharRankBadgeBrush = MakeShareable(new FSlateBrush());
+			}
+			CharRankBadgeBrush->SetResourceObject(BadgeTex);
+			CharRankBadgeBrush->ImageSize = FVector2D(20.0f, 20.0f);
+			CharRankBadgeBrush->DrawAs = ESlateBrushDrawType::Image;
+			CharRankBadgeImage->SetImage(CharRankBadgeBrush.Get());
+			CharRankBadgeImage->SetVisibility(EVisibility::Visible);
+		}
+		else
+		{
+			CharRankBadgeImage->SetVisibility(EVisibility::Collapsed);
+		}
+	}
+
+	if (CharRankTitleTextBlock.IsValid())
+	{
+		CharRankTitleTextBlock->SetText(FText::FromString(FString::Printf(TEXT("%s  •  MMR: %d"), *RankName, EffectiveMMR)));
+	}
+}
+
+void ARanPlayerController::TickPhaseCAuditHooks(float DeltaTime)
+{
+	if (UIPhase != 2 || bPhaseCAuditCompleted)
+	{
+		return;
+	}
+
+	const bool bTestLevelEff = FParse::Param(FCommandLine::Get(), TEXT("RanTestLevelEffects"));
+	const bool bTestAnims = FParse::Param(FCommandLine::Get(), TEXT("RanTestAnims"));
+	const bool bTestRanks = FParse::Param(FCommandLine::Get(), TEXT("RanTestRanks"));
+	const bool bTestSfx = FParse::Param(FCommandLine::Get(), TEXT("RanTestSfx"));
+	if (!bTestLevelEff && !bTestAnims && !bTestRanks && !bTestSfx)
+	{
+		return;
+	}
+
+	PhaseCAuditTimer += DeltaTime;
+	if (PhaseCAuditTimer < 1.8f)
+	{
+		return;
+	}
+	bPhaseCAuditCompleted = true;
+
+	UGameInstance* GI = GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
+	TArray<FString> AuditLines;
+
+	if (bTestLevelEff)
+	{
+		const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
+		FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStem, ActiveGraphicsQuality);
+		if (RanChar)
+		{
+			FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality);
+		}
+		int32 Spawned = 0, Culled = 0, ActiveLights = 0;
+		FRanLevelEffectManager::GetLastAuditStats(Spawned, Culled, ActiveLights);
+		if (Spawned == 0 && Culled > 0 && RanChar && Net && !Net->IsConnected())
+		{
+			const TArray<FRanMapEffectPlacement> MapEffs = Net->GetMapEffectsForStem(ActiveStem);
+			if (MapEffs.Num() > 0)
+			{
+				FVector TargetUE = URanNetBridgeSubsystem::RanPosToUnrealPos(FVector(MapEffs[0].RanX, MapEffs[0].RanY, MapEffs[0].RanZ));
+				if (FRanMapVisualsHelper::ShouldFlipActiveMapY(this))
+				{
+					TargetUE.Y = -TargetUE.Y;
+				}
+				FVector MoveLoc = TargetUE + FVector(-260.0, 0.0, 90.0);
+				double FloorZ = TargetUE.Z;
+				if (FRanRemotePlayerManager::FindWalkableFloorZ(GetWorld(), MoveLoc.X, MoveLoc.Y, TargetUE.Z + 600.0, TargetUE.Z - 600.0, TargetUE.Z, RanChar, FloorZ))
+				{
+					MoveLoc.Z = FloorZ + 52.0;
+				}
+				RanChar->SetActorLocation(MoveLoc);
+				RanChar->SetActorRotation(FRotator(0.0, (TargetUE - MoveLoc).Rotation().Yaw, 0.0));
+				FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality);
+				FRanLevelEffectManager::GetLastAuditStats(Spawned, Culled, ActiveLights);
+			}
+		}
+		int32 MissingTex = 0, MissingMat = 0;
+		FRanLevelEffectManager::GetLastAuditDetail(MissingTex, MissingMat);
+		const int32 MapDefs = Net ? Net->GetMapEffectsForStem(ActiveStem).Num() : 0;
+		const FString Line = FString::Printf(
+			TEXT("[PhaseC][LevelEff] WldStem=%s MapDefs=%d Spawned=%d Culled=%d ActiveLights=%d MissingTex=%d MissingMat=%d Quality=%d"),
+			*ActiveStem, MapDefs, Spawned, Culled, ActiveLights, MissingTex, MissingMat, ActiveGraphicsQuality);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		AuditLines.Add(Line);
+	}
+
+	if (bTestAnims)
+	{
+		FString AnimSummary;
+		int32 MaleClipCount = 0;
+		int32 FemaleClipCount = 0;
+		bool bWingsOnSpine2 = false;
+		bool bEmotesOk = false;
+		FString WingsSocket = TEXT("NONE");
+		if (RanChar)
+		{
+			RanChar->AuditExpandedAnims(AnimSummary, MaleClipCount, FemaleClipCount, bWingsOnSpine2);
+			TArray<UStaticMeshComponent*> StaticComps;
+			RanChar->GetComponents<UStaticMeshComponent>(StaticComps);
+			for (UStaticMeshComponent* SMC : StaticComps)
+			{
+				if (SMC && SMC->GetAttachSocketName() == TEXT("Bip01_Spine2"))
+				{
+					WingsSocket = TEXT("Bip01_Spine2");
+					break;
+				}
+			}
+			if (WingsSocket == TEXT("NONE") && bWingsOnSpine2)
+			{
+				WingsSocket = TEXT("Bip01_Spine2");
+			}
+			const bool bRest = RanChar->PlayEmoteAnim(TEXT("rest"));
+			const bool bWave = RanChar->PlayEmoteAnim(TEXT("wave"));
+			const bool bDance = RanChar->PlayEmoteAnim(TEXT("dance"));
+			RanChar->TriggerHitRecoilAnim();
+			RanChar->TriggerSkillAnimVariant(1, 0);
+			bEmotesOk = (bRest && bWave && bDance);
+		}
+		int32 TotalMapped = 0;
+		int32 IdleResolved = 0;
+		FString CrowSummary;
+		FRanNpcAnimHelper::AuditCrowRigCoverage(Net, TotalMapped, IdleResolved, CrowSummary);
+		const FString Line = FString::Printf(
+			TEXT("[PhaseC][Anims] MaleClips=%d FemaleClips=%d WingsSocket=%s EmoteTest=%d CrowRigAssetMap=%d IdleResolved=%d"),
+			MaleClipCount, FemaleClipCount, *WingsSocket, bEmotesOk ? 1 : 0, TotalMapped, IdleResolved);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		AuditLines.Add(Line);
+	}
+
+	if (bTestRanks)
+	{
+		int32 LoadedRankTextures = 0;
+		for (int32 r = 0; r < 10; ++r)
+		{
+			if (LoadOrGetPinnedRankTexture(FRanCharacterAppearance::ResolveRankBadgePath(r)))
+			{
+				++LoadedRankTextures;
+			}
+		}
+		if (LoadOrGetPinnedRankTexture(FRanCharacterAppearance::GetRankGuiMmrIconPath()))
+		{
+			++LoadedRankTextures;
+		}
+		const int32 FailedRanks = 11 - LoadedRankTextures;
+		const int32 Idx0 = Net ? Net->GetRankIndexFromMMR(0) : -1;
+		const int32 Idx3000 = Net ? Net->GetRankIndexFromMMR(3000) : -1;
+		const int32 Idx20000 = Net ? Net->GetRankIndexFromMMR(20000) : -1;
+		if (LocalCharProfile.MMR <= 0)
+		{
+			LocalCharProfile.MMR = 12500;
+		}
+		LocalCharProfile.bRankName = true;
+		LocalCharProfile.bRankMark = true;
+		bCharacterOpen = true;
+		RefreshCharacterUI();
+		RefreshLocalPlayerNameplate();
+		RefreshUIState();
+
+		int32 BracketedNameplate = 0;
+		if (RanChar)
+		{
+			TArray<UWidgetComponent*> WidgetComps;
+			RanChar->GetComponents<UWidgetComponent>(WidgetComps);
+			TFunction<void(const TSharedPtr<SWidget>&)> ScanSlateBrackets = [&](const TSharedPtr<SWidget>& W)
+			{
+				if (!W.IsValid()) return;
+				if (W->GetTypeAsString() == TEXT("STextBlock"))
+				{
+					const FString Txt = StaticCastSharedPtr<STextBlock>(W)->GetText().ToString();
+					if (Txt.Contains(TEXT("[")) || Txt.Contains(TEXT("]")))
+					{
+						++BracketedNameplate;
+					}
+				}
+				if (FChildren* Kids = W->GetChildren())
+				{
+					for (int32 i = 0; i < Kids->Num(); ++i)
+					{
+						ScanSlateBrackets(Kids->GetChildAt(i));
+					}
+				}
+			};
+			for (UWidgetComponent* WC : WidgetComps)
+			{
+				if (WC)
+				{
+					ScanSlateBrackets(WC->GetSlateWidget());
+				}
+			}
+		}
+
+		const FString Line = FString::Printf(
+			TEXT("[PhaseC][Ranks] RankTextures=%d Failed=%d Idx0=%d Idx3000=%d Idx20000=%d CharRankOpen=%d BracketedNameplate=%d MMR=%d"),
+			LoadedRankTextures, FailedRanks, Idx0, Idx3000, Idx20000, bCharacterOpen ? 1 : 0, BracketedNameplate, LocalCharProfile.MMR);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		AuditLines.Add(Line);
+	}
+
+	if (bTestSfx)
+	{
+		const int32 DirectLoaded = FRanVfxAudioManager::AuditAndLogSfxBank(this);
+		const int32 CachedTotal = FRanVfxAudioManager::GetLoadedSfxCount(this);
+		int32 FailedSfx = 0;
+		if (Net)
+		{
+			for (const auto& Pair : Net->GetAudioRegistryMap())
+			{
+				if (Pair.Key.StartsWith(TEXT("bgm_")))
+				{
+					continue;
+				}
+				if (Pair.Value.IsEmpty() || LoadObject<USoundWave>(nullptr, *Pair.Value) == nullptr)
+				{
+					++FailedSfx;
+				}
+			}
+		}
+		const FString Line = FString::Printf(
+			TEXT("[PhaseC][SFX] DirectLoaded=%d CachedTotal=%d Failed=%d"),
+			DirectLoaded, CachedTotal, FailedSfx);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		AuditLines.Add(Line);
+	}
+
+	if (AuditLines.Num() > 0)
+	{
+		const FString AuditLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanPhaseCAudit.txt"));
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(AuditLogPath), true);
+		FFileHelper::SaveStringArrayToFile(AuditLines, *AuditLogPath);
+	}
+}
+
 void ARanPlayerController::UpdateBillboardsAndLoot(float DeltaTime)
 {
 	if (!PlayerCameraManager) return;
@@ -11869,6 +12254,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	UpdateSkillVfx(DeltaTime);
 	FRanVfxAudioManager::TickCombatPools(GetWorld(), DeltaTime);
 	TickM3VfxAuditHook(DeltaTime);
+	TickPhaseCAuditHooks(DeltaTime);
 	UpdateHotbarCooldowns(DeltaTime);
 	UpdateMinimap();
 	if (AutoTestTargetTimer > 0.0f)
@@ -11893,6 +12279,13 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 
 	FRanStyle3VisualsManager::UpdateRainFollowTarget(GetWorld(), RanChar->GetActorLocation());
 	FRanFoliageScatterManager::UpdateAmbientParticleAnchor(GetWorld(), RanChar->GetActorLocation());
+
+	LevelEffectCullTimer += DeltaTime;
+	if (LevelEffectCullTimer >= 0.45f)
+	{
+		LevelEffectCullTimer = 0.0f;
+		FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality);
+	}
 
 	// Hold-to-PK / Vehicle Booster tracking
 	bForcePKHeld = IsInputKeyDown(FRanKeySettings::GetKey(ERanKeyAction::Action_ForcePK));
@@ -12825,6 +13218,7 @@ FReply ARanPlayerController::OnTeleportConfirmYesClicked()
 		if (PendingTeleportPosX >= 0 && PendingTeleportPosY >= 0)
 		{
 			Net->SendUseTeleport(PendingTeleportPosX, PendingTeleportPosY);
+			PlayRanSfx(TEXT("SFX_Ran_Teleport"), 0.75f);
 		}
 	}
 	PendingTeleportPosX = -1;
@@ -12856,6 +13250,10 @@ void ARanPlayerController::HandleBoxOpenResult(bool bIsRandomBox, int32 Feedback
 {
 	(void)SelectedIndex;
 	const bool bOk = (FeedbackCode == 0 || FeedbackCode == 1);
+	if (bOk)
+	{
+		PlayRanSfx(TEXT("SFX_Ran_Box_Open"), 0.80f);
+	}
 	const FString Title = bIsRandomBox ? TEXT("สุ่มกล่องไอเท็ม") : TEXT("เปิดกล่องไอเท็ม");
 	ShowSoftBanner(bOk ? 0 : 3, Title, bOk ? TEXT("เปิดกล่องสำเร็จ โปรดตรวจสอบกระเป๋า [I]") : TEXT("ไม่สามารถเปิดกล่องได้ (พื้นที่ว่างไม่พอหรือเงื่อนไขไม่ครบ)"), 2.6f);
 	if (bInventoryOpen) RefreshInventoryUI();

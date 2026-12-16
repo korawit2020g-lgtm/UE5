@@ -284,7 +284,23 @@ int32 FRanVfxAudioManager::PreloadAllAssets(ARanPlayerController* PC)
 		TEXT("SFX_Ran_Coin"), TEXT("SFX_Ran_Loot"),
 		TEXT("SFX_Ran_Warp"), TEXT("SFX_Ran_Click"), TEXT("SFX_Ran_Inven"), TEXT("SFX_Ran_Potion"), TEXT("SFX_Ran_LevelUp"),
 		TEXT("SFX_Ran_Rain_Ambient"),
-		TEXT("SFX_Ran_Skill"), TEXT("SFX_Ran_Sword"), TEXT("SFX_Ran_Gun"), TEXT("SFX_Ran_Hit")
+		TEXT("SFX_Ran_Skill"), TEXT("SFX_Ran_Sword"), TEXT("SFX_Ran_Gun"), TEXT("SFX_Ran_Hit"),
+		// Phase C (v4.5.0) expanded SFX bank
+		TEXT("SFX_Ran_Box_Open"), TEXT("SFX_Ran_Grind_OK"), TEXT("SFX_Ran_Grind_Fail"),
+		TEXT("SFX_Ran_Trade_OK"), TEXT("SFX_Ran_SkillLearn"), TEXT("SFX_Ran_Teleport"),
+		TEXT("SFX_Ran_Vehicle_Mount"), TEXT("SFX_Ran_Vehicle_Dismount"),
+		TEXT("SFX_Ran_UI_Open"), TEXT("SFX_Ran_UI_Close"),
+		TEXT("SFX_Ran_Quest_Start"), TEXT("SFX_Ran_Quest_Complete"),
+		TEXT("SFX_Ran_Scythe_Cast"), TEXT("SFX_Ran_Scythe_Hit"),
+		TEXT("SFX_Ran_Dagger_Cast"), TEXT("SFX_Ran_Dagger_Hit"),
+		TEXT("SFX_Ran_Elem_Buff"), TEXT("SFX_Ran_Elem_Laser"), TEXT("SFX_Ran_Elem_SwordWave"),
+		TEXT("SFX_Ran_Mob_Attack_01"), TEXT("SFX_Ran_Mob_Attack_02"), TEXT("SFX_Ran_Mob_Attack_03"), TEXT("SFX_Ran_Mob_Attack_04"),
+		TEXT("SFX_Ran_Boss_Attack"), TEXT("SFX_Ran_Mob_Step"),
+		TEXT("SFX_Ran_CD_01"), TEXT("SFX_Ran_CD_02"), TEXT("SFX_Ran_CD_03"), TEXT("SFX_Ran_CD_04"), TEXT("SFX_Ran_CD_05"),
+		TEXT("SFX_Ran_PKCombo_00"), TEXT("SFX_Ran_PKCombo_01"), TEXT("SFX_Ran_PKCombo_02"), TEXT("SFX_Ran_PKCombo_03"),
+		TEXT("SFX_Ran_PKCombo_04"), TEXT("SFX_Ran_PKCombo_05"), TEXT("SFX_Ran_PKCombo_06"), TEXT("SFX_Ran_PKCombo_07"),
+		TEXT("SFX_Ran_PKCombo_08"), TEXT("SFX_Ran_PKCombo_09"), TEXT("SFX_Ran_PKCombo_10"), TEXT("SFX_Ran_PKCombo_11"),
+		TEXT("SFX_Ran_PKCombo_12"), TEXT("SFX_Ran_PKCombo_13")
 	};
 	for (const TCHAR* Key : CoreSfxKeys)
 	{
@@ -299,6 +315,8 @@ int32 FRanVfxAudioManager::PreloadAllAssets(ARanPlayerController* PC)
 		LoadObject<UMaterialInterface>(nullptr, DecalMatPath);
 	}
 
+	int32 RegSfxTotal = 0;
+	int32 RegSfxResolved = 0;
 	if (UGameInstance* GI = PC->GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
@@ -307,13 +325,71 @@ int32 FRanVfxAudioManager::PreloadAllAssets(ARanPlayerController* PC)
 			{
 				if (!Pair.Key.StartsWith(TEXT("bgm_")))
 				{
-					ResolveSoundWave(PC, Pair.Key);
+					++RegSfxTotal;
+					if (ResolveSoundWave(PC, Pair.Key) != nullptr)
+					{
+						++RegSfxResolved;
+					}
 				}
 			}
 		}
 	}
 
+	if (FParse::Param(FCommandLine::Get(), TEXT("RanTestSfx")) || FParse::Param(FCommandLine::Get(), TEXT("RanTestVfx")))
+	{
+		UE_LOG(LogTemp, Display, TEXT("[PhaseC][SFX] Preloaded Niagara=%d CachedSFX=%d RegistrySFX=%d/%d"),
+			LoadedNiagara, GetLoadedSfxCount(PC), RegSfxResolved, RegSfxTotal);
+	}
+
 	return LoadedNiagara;
+}
+
+int32 FRanVfxAudioManager::AuditAndLogSfxBank(ARanPlayerController* PC)
+{
+	if (!PC) return 0;
+	PreloadAllAssets(PC);
+
+	int32 RegSfxTotal = 0;
+	int32 RegSfxDirectLoaded = 0;
+	int32 RegSfxFailed = 0;
+	TArray<FString> FailedKeys;
+
+	if (UGameInstance* GI = PC->GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			for (const auto& Pair : Net->GetAudioRegistryMap())
+			{
+				if (Pair.Key.StartsWith(TEXT("bgm_")))
+				{
+					continue;
+				}
+				++RegSfxTotal;
+				USoundWave* Direct = (!Pair.Value.IsEmpty()) ? LoadObject<USoundWave>(nullptr, *Pair.Value) : nullptr;
+				if (Direct)
+				{
+					++RegSfxDirectLoaded;
+				}
+				else
+				{
+					++RegSfxFailed;
+					if (FailedKeys.Num() < 12)
+					{
+						FailedKeys.Add(FString::Printf(TEXT("%s->%s"), *Pair.Key, *Pair.Value));
+					}
+				}
+			}
+		}
+	}
+
+	const int32 CachedCount = GetLoadedSfxCount(PC);
+	UE_LOG(LogTemp, Display, TEXT("[PhaseC][SFX] Audit RegistrySFX=%d DirectLoaded=%d Failed=%d CachedTotal=%d"),
+		RegSfxTotal, RegSfxDirectLoaded, RegSfxFailed, CachedCount);
+	if (FailedKeys.Num() > 0)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[PhaseC][SFX] FailedSamples: %s"), *FString::Join(FailedKeys, TEXT(", ")));
+	}
+	return RegSfxDirectLoaded;
 }
 
 int32 FRanVfxAudioManager::GetLoadedNiagaraCount(ARanPlayerController* PC)
@@ -1012,14 +1088,14 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 			Secondary = ERanVfxArchetype::SwordWave;
 			PrimaryColor = FLinearColor(0.55f, 0.28f, 1.0f);
 			SecondaryColor = FLinearColor(0.32f, 0.95f, 0.45f);
-			SfxKey = TEXT("SFX_Ran_Sword_Cast");
+			SfxKey = TEXT("SFX_Ran_Scythe_Cast");
 			break;
 		case 6: // Assassin / Dagger -> SwordWave + HitSpark
 			Primary = ERanVfxArchetype::SwordWave;
 			Secondary = ERanVfxArchetype::HitSpark;
 			PrimaryColor = FLinearColor(0.75f, 0.22f, 0.95f);
 			SecondaryColor = FLinearColor(1.0f, 0.45f, 0.75f);
-			SfxKey = TEXT("SFX_Ran_Sword_Cast");
+			SfxKey = TEXT("SFX_Ran_Dagger_Cast");
 			break;
 		default: // Swordsman / Extreme
 			Primary = ERanVfxArchetype::SwordWave;
@@ -1092,13 +1168,13 @@ void FRanVfxAudioManager::TriggerClassCombatVfx(
 		break;
 	case 5: // Scythe / Tricker
 		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(0.75f, 0.25f, 0.95f), 1.15f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Cast"), CasterPos, 0.74f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Hit"), TargetPos, 0.72f);
+		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Scythe_Cast"), CasterPos, 0.74f);
+		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Scythe_Hit"), TargetPos, 0.72f);
 		break;
 	case 6: // Dagger / Assassin
 		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(0.95f, 0.28f, 0.55f), 0.95f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Cast"), CasterPos, 0.72f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Hit"), TargetPos, 0.72f);
+		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Dagger_Cast"), CasterPos, 0.72f);
+		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Dagger_Hit"), TargetPos, 0.72f);
 		break;
 	default: // 1: Sword / Swordsman
 		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(1.0f, 0.86f, 0.22f), 1.10f);
@@ -1196,12 +1272,15 @@ USoundWave* FRanVfxAudioManager::ResolveSoundWave(ARanPlayerController* PC, cons
 	{
 		// Legacy alias fallback for pre-Step5 logical names
 		FString LegacyKey;
-		if (CacheKey == TEXT("sfx_ran_sword_cast") || CacheKey == TEXT("sfx_ran_sword_hit")) LegacyKey = TEXT("SFX_Ran_Sword");
+		if (CacheKey == TEXT("sfx_ran_sword_cast") || CacheKey == TEXT("sfx_ran_sword_hit") || CacheKey == TEXT("sfx_ran_scythe_cast") || CacheKey == TEXT("sfx_ran_scythe_hit") || CacheKey == TEXT("sfx_ran_dagger_cast") || CacheKey == TEXT("sfx_ran_dagger_hit")) LegacyKey = TEXT("SFX_Ran_Sword");
 		else if (CacheKey == TEXT("sfx_ran_gun_cast") || CacheKey == TEXT("sfx_ran_gun_hit")) LegacyKey = TEXT("SFX_Ran_Gun");
-		else if (CacheKey == TEXT("sfx_ran_knuckle_cast") || CacheKey == TEXT("sfx_ran_knuckle_hit") || CacheKey == TEXT("sfx_ran_bow_hit") || CacheKey == TEXT("sfx_ran_mob_hit") || CacheKey == TEXT("sfx_ran_boss_hit") || CacheKey == TEXT("sfx_ran_pc_hurt")) LegacyKey = TEXT("SFX_Ran_Hit");
-		else if (CacheKey == TEXT("sfx_ran_staff_cast") || CacheKey.StartsWith(TEXT("sfx_ran_elem_"))) LegacyKey = TEXT("SFX_Ran_Skill");
+		else if (CacheKey == TEXT("sfx_ran_knuckle_cast") || CacheKey == TEXT("sfx_ran_knuckle_hit") || CacheKey == TEXT("sfx_ran_bow_hit") || CacheKey == TEXT("sfx_ran_mob_hit") || CacheKey == TEXT("sfx_ran_boss_hit") || CacheKey == TEXT("sfx_ran_pc_hurt") || CacheKey == TEXT("sfx_ran_grind_fail")) LegacyKey = TEXT("SFX_Ran_Hit");
+		else if (CacheKey == TEXT("sfx_ran_staff_cast") || CacheKey.StartsWith(TEXT("sfx_ran_elem_")) || CacheKey == TEXT("sfx_ran_skilllearn")) LegacyKey = TEXT("SFX_Ran_Skill");
 		else if (CacheKey == TEXT("sfx_ran_crithit")) LegacyKey = TEXT("SFX_Ran_Hit");
-		else if (CacheKey == TEXT("sfx_ran_coin")) LegacyKey = TEXT("SFX_Ran_Loot");
+		else if (CacheKey == TEXT("sfx_ran_coin") || CacheKey == TEXT("sfx_ran_box_open") || CacheKey == TEXT("sfx_ran_trade_ok") || CacheKey == TEXT("sfx_ran_quest_complete")) LegacyKey = TEXT("SFX_Ran_Loot");
+		else if (CacheKey == TEXT("sfx_ran_grind_ok")) LegacyKey = TEXT("SFX_Ran_LevelUp");
+		else if (CacheKey == TEXT("sfx_ran_ui_open") || CacheKey == TEXT("sfx_ran_ui_close") || CacheKey == TEXT("sfx_ran_quest_start")) LegacyKey = TEXT("SFX_Ran_Click");
+		else if (CacheKey == TEXT("sfx_ran_teleport")) LegacyKey = TEXT("SFX_Ran_Warp");
 
 		if (!LegacyKey.IsEmpty())
 		{

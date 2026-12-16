@@ -8,10 +8,10 @@ Key	ChfStem	AssetName	RiggedAssetPath
 0,6	gum_boss01	SM_Crow_gum_boss01	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss01/SKM_Crow_gum_boss01/SkeletalMeshes/SKM_Crow_gum_boss01.SKM_Crow_gum_boss01
 0,7	gum_boss_jr	SM_Crow_gum_boss_jr	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss_jr/SKM_Crow_gum_boss_jr/SkeletalMeshes/SKM_Crow_gum_boss_jr.SKM_Crow_gum_boss_jr
 0,8	mob_cd_01_fire	SM_Crow_mob_cd_01_fire	/Game/RanChars/CrowsRigged/SKM_Crow_mob_cd_01_fire/SKM_Crow_mob_cd_01_fire/SkeletalMeshes/SKM_Crow_mob_cd_01_fire.SKM_Crow_mob_cd_01_fire
-0,9	m2_mob	SM_Crow_m2_mob	
-0,10	mob_yg_01	SM_Crow_mob_yg_01	
-0,11	mob_bedal	SM_Crow_mob_bedal	
-0,12	gum_boss02	SM_Crow_gum_boss02	
+0,9	m2_mob	SM_Crow_m2_mob	/Game/RanChars/CrowsRigged/SKM_Crow_m2_mob/SKM_Crow_m2_mob/SkeletalMeshes/SKM_Crow_m2_mob.SKM_Crow_m2_mob
+0,10	mob_yg_01	SM_Crow_mob_yg_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01/SKM_Crow_mob_yg_01/SkeletalMeshes/SKM_Crow_mob_yg_01.SKM_Crow_mob_yg_01
+0,11	mob_bedal	SM_Crow_mob_bedal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bedal/SKM_Crow_mob_bedal/SkeletalMeshes/SKM_Crow_mob_bedal.SKM_Crow_mob_bedal
+0,12	gum_boss02	SM_Crow_gum_boss02	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss02/SKM_Crow_gum_boss02/SkeletalMeshes/SKM_Crow_gum_boss02.SKM_Crow_gum_boss02
 0,13	trans	SM_Crow_trans	
 0,14	mob_rb_02	SM_Crow_mob_rb_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rb_01/SKM_CrowMxf_s_mob_rb_01/SkeletalMeshes/SKM_CrowMxf_s_mob_rb_01.SKM_CrowMxf_s_mob_rb_01
 0,15	mob_rb_02	SM_Crow_mob_rb_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rb_01/SKM_CrowMxf_s_mob_rb_01/SkeletalMeshes/SKM_CrowMxf_s_mob_rb_01.SKM_CrowMxf_s_mob_rb_01
@@ -21,16 +21,16 @@ Key	ChfStem	AssetName	RiggedAssetPath
 0,19	mob_rb_02	SM_Crow_mob_rb_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rb_01/SKM_CrowMxf_s_mob_rb_01/SkeletalMeshes/SKM_CrowMxf_s_mob_rb_01.SKM_CrowMxf_s_mob_rb_01
 0,20	mob_rb_02	SM_Crow_mob_rb_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rb_01/SKM_CrowMxf_s_mob_rb_01/SkeletalMeshes/SKM_CrowMxf_s_mob_rb_01.SKM_CrowMxf_s_mob_rb_01
 0,21	mob_rb_02	SM_Crow_mob_rb_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rb_01/SKM_CrowMxf_s_mob_rb_01/SkeletalMeshes/SKM_CrowMxf_s_mob_rb_01.SKM_CrowMxf_s_mob_rb_01
-0,22	mob_ch_04	SM_Crow_mob_ch_04	
-0,23	mob_val_choco	SM_Crow_mob_val_choco	
-0,24	mob_vm_01	SM_Crow_mob_vm_01	
-0,25	mob_vm_01	SM_Crow_mob_vm_01	
-0,26	mob_vm_01	SM_Crow_mob_vm_01	
-0,27	mob_vm_01	SM_Crow_mob_vm_01	
-0,28	mob_cw_02	SM_Crow_mob_cw_02	
-0,29	npc_mgod01	SM_Crow_npc_mgod01	
-0,30	npc_mgod02	SM_Crow_npc_mgod02	
-0,31	npc_mgod03	SM_Crow_npc_mgod03	
+0,22	mob_ch_04	SM_Crow_mob_ch_04	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ch_04/SKM_Crow_mob_ch_04/SkeletalMeshes/SKM_Crow_mob_ch_04.SKM_Crow_mob_ch_04
+0,23	mob_val_choco	SM_Crow_mob_val_choco	/Game/RanChars/CrowsRigged/SKM_Crow_mob_val_choco/SKM_Crow_mob_val_choco/SkeletalMeshes/SKM_Crow_mob_val_choco.SKM_Crow_mob_val_choco
+0,24	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
+0,25	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
+0,26	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
+0,27	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
+0,28	mob_cw_02	SM_Crow_mob_cw_02	/Game/RanChars/CrowsRigged/SKM_Crow_mob_cw_02/SKM_Crow_mob_cw_02/SkeletalMeshes/SKM_Crow_mob_cw_02.SKM_Crow_mob_cw_02
+0,29	npc_mgod01	SM_Crow_npc_mgod01	/Game/RanChars/NpcRigged/SKM_Npc_npc_mgod01/SKM_Npc_npc_mgod01/SkeletalMeshes/SKM_Npc_npc_mgod01.SKM_Npc_npc_mgod01
+0,30	npc_mgod02	SM_Crow_npc_mgod02	/Game/RanChars/NpcRigged/SKM_Npc_npc_mgod02/SKM_Npc_npc_mgod02/SkeletalMeshes/SKM_Npc_npc_mgod02.SKM_Npc_npc_mgod02
+0,31	npc_mgod03	SM_Crow_npc_mgod03	/Game/RanChars/NpcRigged/SKM_Npc_npc_mgod03/SKM_Npc_npc_mgod03/SkeletalMeshes/SKM_Npc_npc_mgod03.SKM_Npc_npc_mgod03
 0,39	chgho	SM_Crow_chgho	/Game/RanChars/CrowsRigged/SKM_Crow_chgho/SKM_Crow_chgho/SkeletalMeshes/SKM_Crow_chgho.SKM_Crow_chgho
 0,40	chgho	SM_Crow_chgho	/Game/RanChars/CrowsRigged/SKM_Crow_chgho/SKM_Crow_chgho/SkeletalMeshes/SKM_Crow_chgho.SKM_Crow_chgho
 0,41	chgho	SM_Crow_chgho	/Game/RanChars/CrowsRigged/SKM_Crow_chgho/SKM_Crow_chgho/SkeletalMeshes/SKM_Crow_chgho.SKM_Crow_chgho
@@ -78,7 +78,7 @@ Key	ChfStem	AssetName	RiggedAssetPath
 7,6	mob_cy04	SM_CrowMxf_s_mob_cy01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cy01/SKM_CrowMxf_s_mob_cy01/SkeletalMeshes/SKM_CrowMxf_s_mob_cy01.SKM_CrowMxf_s_mob_cy01
 7,7	mob_cy07	SM_CrowMxf_s_mob_cy01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cy01/SKM_CrowMxf_s_mob_cy01/SkeletalMeshes/SKM_CrowMxf_s_mob_cy01.SKM_CrowMxf_s_mob_cy01
 8,0	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
-8,1	npc_wm	SM_CrowMxf_s_npc_wm	
+8,1	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
 8,2	npc_guardman	SM_CrowMxf_s_npc_guardman	/Game/RanChars/NpcRigged/SKM_Npc_npc_guardman/SKM_Npc_npc_guardman/SkeletalMeshes/SKM_Npc_npc_guardman.SKM_Npc_npc_guardman
 8,3	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
 8,4	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
@@ -114,7 +114,7 @@ Key	ChfStem	AssetName	RiggedAssetPath
 8,41	npc_ooami	SM_CrowMxf_s_w_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_ooami/SKM_Npc_npc_ooami/SkeletalMeshes/SKM_Npc_npc_ooami.SKM_Npc_npc_ooami
 8,42	npc_ooami	SM_CrowMxf_s_w_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_ooami/SKM_Npc_npc_ooami/SkeletalMeshes/SKM_Npc_npc_ooami.SKM_Npc_npc_ooami
 8,43	npc_ooami	SM_CrowMxf_s_w_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_ooami/SKM_Npc_npc_ooami/SkeletalMeshes/SKM_Npc_npc_ooami.SKM_Npc_npc_ooami
-9,0	npc_st	SM_CrowMxf_s_npc_st	
+9,0	npc_st	SM_CrowMxf_s_npc_st	/Game/RanChars/NpcRigged/SKM_Npc_npc_st/SKM_Npc_npc_st/SkeletalMeshes/SKM_Npc_npc_st.SKM_Npc_npc_st
 9,1	npc_teacher_as	SM_CrowMxf_s_npc_teacher_as	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_as/SKM_Npc_npc_teacher_as/SkeletalMeshes/SKM_Npc_npc_teacher_as.SKM_Npc_npc_teacher_as
 9,2	npc_teacher_ss	SM_CrowMxf_s_npc_teacher_ss	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_ss/SKM_Npc_npc_teacher_ss/SkeletalMeshes/SKM_Npc_npc_teacher_ss.SKM_Npc_npc_teacher_ss
 9,3	npc_teacher_ks	SM_CrowMxf_s_npc_teacher_ks	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_ks/SKM_Npc_npc_teacher_ks/SkeletalMeshes/SKM_Npc_npc_teacher_ks.SKM_Npc_npc_teacher_ks
@@ -159,9 +159,9 @@ Key	ChfStem	AssetName	RiggedAssetPath
 9,42	trans	SM_Crow_trans	
 9,43	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
 9,44	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
-9,45	npc_wm	SM_CrowMxf_s_npc_wm	
-9,46	npc_wm	SM_CrowMxf_s_npc_wm	
-9,47	npc_st4	SM_CrowMxf_s_npc_st3	
+9,45	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
+9,46	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
+9,47	npc_st4	SM_CrowMxf_s_npc_st3	/Game/RanChars/NpcRigged/SKM_Npc_npc_st4/SKM_Npc_npc_st4/SkeletalMeshes/SKM_Npc_npc_st4.SKM_Npc_npc_st4
 9,48	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
 9,49	npc_cart	SM_CrowMxf_s_npc_cart	
 9,50	trans	SM_Crow_trans	
@@ -172,39 +172,39 @@ Key	ChfStem	AssetName	RiggedAssetPath
 9,55	trans	SM_Crow_trans	
 9,56	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
 9,57	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
-9,58	npc_wm	SM_CrowMxf_s_npc_wm	
+9,58	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
 9,59	trans	SM_Crow_trans	
 9,60	trans	SM_Crow_trans	
 9,61	npc_cart	SM_CrowMxf_s_npc_cart	
 9,62	npc_cart	SM_CrowMxf_s_npc_cart	
 9,63	trans	SM_Crow_trans	
 9,64	millerworks_smith		
-9,65	o_w_mei_hotraiden		
+9,65	o_w_mei_hotraiden		/Game/RanChars/CrowsRigged/SKM_Crow_o_w_mei_hotraiden/SKM_Crow_o_w_mei_hotraiden/SkeletalMeshes/SKM_Crow_o_w_mei_hotraiden.SKM_Crow_o_w_mei_hotraiden
 9,66	rental_buff_robot	SM_CrowMxf_s_sum_machine03	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_sum_machine03/SKM_CrowMxf_s_sum_machine03/SkeletalMeshes/SKM_CrowMxf_s_sum_machine03.SKM_CrowMxf_s_sum_machine03
-9,67	npc_eventlady		
-9,68	npc_eventlady		
-9,69	mob_low_loaner		
+9,67	npc_eventlady		/Game/RanChars/NpcRigged/SKM_Npc_npc_eventlady/SKM_Npc_npc_eventlady/SkeletalMeshes/SKM_Npc_npc_eventlady.SKM_Npc_npc_eventlady
+9,68	npc_eventlady		/Game/RanChars/NpcRigged/SKM_Npc_npc_eventlady/SKM_Npc_npc_eventlady/SkeletalMeshes/SKM_Npc_npc_eventlady.SKM_Npc_npc_eventlady
+9,69	mob_low_loaner		/Game/RanChars/CrowsRigged/SKM_Crow_mob_low_loaner/SKM_Crow_mob_low_loaner/SkeletalMeshes/SKM_Crow_mob_low_loaner.SKM_Crow_mob_low_loaner
 9,70	npc_ce_01	SM_CrowMxf_s_npc_ce_01	/Game/RanChars/NpcRigged/SKM_Npc_npc_ce_01/SKM_Npc_npc_ce_01/SkeletalMeshes/SKM_Npc_npc_ce_01.SKM_Npc_npc_ce_01
 9,71	free_npc	SM_CrowMxf_s_w_ryg_wzj	/Game/RanChars/NpcRigged/SKM_Npc_free_npc/SKM_Npc_free_npc/SkeletalMeshes/SKM_Npc_free_npc.SKM_Npc_free_npc
-9,72	20_3dprint	SM_CrowMxf_20_s_3dprint	
+9,72	20_3dprint	SM_CrowMxf_20_s_3dprint	/Game/RanChars/CrowsRigged/SKM_Crow_20_3dprint/SKM_Crow_20_3dprint/SkeletalMeshes/SKM_Crow_20_3dprint.SKM_Crow_20_3dprint
 9,73	npc_dice_machine		
-9,74	mob_yaku_yakuza_katana		
-9,75	pet_12y_event	SM_CrowMxf_s_pet_12y_event	
-9,76	npc_mgod03	SM_Crow_npc_mgod03	
+9,74	mob_yaku_yakuza_katana		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_yakuza_katana/SKM_Crow_mob_yaku_yakuza_katana/SkeletalMeshes/SKM_Crow_mob_yaku_yakuza_katana.SKM_Crow_mob_yaku_yakuza_katana
+9,75	pet_12y_event	SM_CrowMxf_s_pet_12y_event	/Game/RanChars/CrowsRigged/SKM_Crow_pet_12y_event/SKM_Crow_pet_12y_event/SkeletalMeshes/SKM_Crow_pet_12y_event.SKM_Crow_pet_12y_event
+9,76	npc_mgod03	SM_Crow_npc_mgod03	/Game/RanChars/NpcRigged/SKM_Npc_npc_mgod03/SKM_Npc_npc_mgod03/SkeletalMeshes/SKM_Npc_npc_mgod03.SKM_Npc_npc_mgod03
 9,77	mob_event_jokerboss	SM_CrowMxf_s_mob_event_jokerboss	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_event_jokerboss/SKM_CrowMxf_s_mob_event_jokerboss/SkeletalMeshes/SKM_CrowMxf_s_mob_event_jokerboss.SKM_CrowMxf_s_mob_event_jokerboss
-9,78	return		
+9,78	return		/Game/RanChars/CrowsRigged/SKM_Crow_return/SKM_Crow_return/SkeletalMeshes/SKM_Crow_return.SKM_Crow_return
 9,79	skill_skeleton	SM_CrowMxf_s_skill_skeleton	
-9,80	beta_npc	SM_CrowMxf_s_w_natoy_7139	
-9,81	20_3dprint	SM_CrowMxf_20_s_3dprint	
+9,80	beta_npc	SM_CrowMxf_s_w_natoy_7139	/Game/RanChars/NpcRigged/SKM_Npc_beta_npc/SKM_Npc_beta_npc/SkeletalMeshes/SKM_Npc_beta_npc.SKM_Npc_beta_npc
+9,81	20_3dprint	SM_CrowMxf_20_s_3dprint	/Game/RanChars/CrowsRigged/SKM_Crow_20_3dprint/SKM_Crow_20_3dprint/SkeletalMeshes/SKM_Crow_20_3dprint.SKM_Crow_20_3dprint
 9,82	npc_lee	SM_CrowMxf_s_mob_lee	/Game/RanChars/NpcRigged/SKM_Npc_npc_lee/SKM_Npc_npc_lee/SkeletalMeshes/SKM_Npc_npc_lee.SKM_Npc_npc_lee
-9,83	20_3dprint	SM_CrowMxf_20_s_3dprint	
-9,84	mob_low_loaner		
+9,83	20_3dprint	SM_CrowMxf_20_s_3dprint	/Game/RanChars/CrowsRigged/SKM_Crow_20_3dprint/SKM_Crow_20_3dprint/SkeletalMeshes/SKM_Crow_20_3dprint.SKM_Crow_20_3dprint
+9,84	mob_low_loaner		/Game/RanChars/CrowsRigged/SKM_Crow_mob_low_loaner/SKM_Crow_mob_low_loaner/SkeletalMeshes/SKM_Crow_mob_low_loaner.SKM_Crow_mob_low_loaner
 9,85	tradbur		
 9,86	npc_sc_teacher	SM_CrowMxf_s_npc_sc_teacher	/Game/RanChars/NpcRigged/SKM_Npc_npc_sc_teacher/SKM_Npc_npc_sc_teacher/SkeletalMeshes/SKM_Npc_npc_sc_teacher.SKM_Npc_npc_sc_teacher
-9,87	a_c	SM_CrowMxf_s_m_gloves	
+9,87	a_c	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_a_c/SKM_Crow_a_c/SkeletalMeshes/SKM_Crow_a_c.SKM_Crow_a_c
 9,88	free_npc	SM_CrowMxf_s_w_ryg_wzj	/Game/RanChars/NpcRigged/SKM_Npc_free_npc/SKM_Npc_free_npc/SkeletalMeshes/SKM_Npc_free_npc.SKM_Npc_free_npc
 9,89	free_npc	SM_CrowMxf_s_w_ryg_wzj	/Game/RanChars/NpcRigged/SKM_Npc_free_npc/SKM_Npc_free_npc/SkeletalMeshes/SKM_Npc_free_npc.SKM_Npc_free_npc
-9,90	pet_event_16th_hw	SM_CrowMxf_s_pet_event_16th_hw	
+9,90	pet_event_16th_hw	SM_CrowMxf_s_pet_event_16th_hw	/Game/RanChars/CrowsRigged/SKM_Crow_pet_event_16th_hw/SKM_Crow_pet_event_16th_hw/SkeletalMeshes/SKM_Crow_pet_event_16th_hw.SKM_Crow_pet_event_16th_hw
 10,0	mob_bx_01	SM_CrowMxf_s_mob_boxer	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_boxer/SKM_CrowMxf_s_mob_boxer/SkeletalMeshes/SKM_CrowMxf_s_mob_boxer.SKM_CrowMxf_s_mob_boxer
 10,1	mob_bx_02	SM_CrowMxf_s_mob_boxer	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_boxer/SKM_CrowMxf_s_mob_boxer/SkeletalMeshes/SKM_CrowMxf_s_mob_boxer.SKM_CrowMxf_s_mob_boxer
 10,2	mob_bx_03	SM_CrowMxf_s_mob_boxer_rd	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_boxer_rd/SKM_CrowMxf_s_mob_boxer_rd/SkeletalMeshes/SKM_CrowMxf_s_mob_boxer_rd.SKM_CrowMxf_s_mob_boxer_rd
@@ -343,11 +343,11 @@ Key	ChfStem	AssetName	RiggedAssetPath
 32,30	trans	SM_Crow_trans	
 32,31	trans	SM_Crow_trans	
 32,32	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
-32,33	npc_wm	SM_CrowMxf_s_npc_wm	
+32,33	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
 32,34	npc_sc_teacher	SM_CrowMxf_s_npc_sc_teacher	/Game/RanChars/NpcRigged/SKM_Npc_npc_sc_teacher/SKM_Npc_npc_sc_teacher/SkeletalMeshes/SKM_Npc_npc_sc_teacher.SKM_Npc_npc_sc_teacher
 33,0	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
 33,1	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
-33,2	npc_wm	SM_CrowMxf_s_npc_wm	
+33,2	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
 33,3	npc_guardman	SM_CrowMxf_s_npc_guardman	/Game/RanChars/NpcRigged/SKM_Npc_npc_guardman/SKM_Npc_npc_guardman/SkeletalMeshes/SKM_Npc_npc_guardman.SKM_Npc_npc_guardman
 33,4	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
 33,5	npc_busdriver_r	SM_CrowMxf_s_npc_busdriver_r	/Game/RanChars/NpcRigged/SKM_Npc_npc_busdriver_r/SKM_Npc_npc_busdriver_r/SkeletalMeshes/SKM_Npc_npc_busdriver_r.SKM_Npc_npc_busdriver_r
@@ -396,11 +396,11 @@ Key	ChfStem	AssetName	RiggedAssetPath
 34,36	trans	SM_Crow_trans	
 34,37	trans	SM_Crow_trans	
 34,38	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
-34,39	npc_wm	SM_CrowMxf_s_npc_wm	
+34,39	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
 34,40	npc_sc_teacher	SM_CrowMxf_s_npc_sc_teacher	/Game/RanChars/NpcRigged/SKM_Npc_npc_sc_teacher/SKM_Npc_npc_sc_teacher/SkeletalMeshes/SKM_Npc_npc_sc_teacher.SKM_Npc_npc_sc_teacher
 35,0	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
 35,1	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
-35,2	npc_wm	SM_CrowMxf_s_npc_wm	
+35,2	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
 35,3	npc_guardman	SM_CrowMxf_s_npc_guardman	/Game/RanChars/NpcRigged/SKM_Npc_npc_guardman/SKM_Npc_npc_guardman/SkeletalMeshes/SKM_Npc_npc_guardman.SKM_Npc_npc_guardman
 35,4	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
 35,5	npc_busdriver_r	SM_CrowMxf_s_npc_busdriver_r	/Game/RanChars/NpcRigged/SKM_Npc_npc_busdriver_r/SKM_Npc_npc_busdriver_r/SkeletalMeshes/SKM_Npc_npc_busdriver_r.SKM_Npc_npc_busdriver_r
@@ -480,7 +480,7 @@ Key	ChfStem	AssetName	RiggedAssetPath
 40,10	mob_ps_01	SM_CrowMxf_s_mob_ps_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_ps_01/SKM_CrowMxf_s_mob_ps_01/SkeletalMeshes/SKM_CrowMxf_s_mob_ps_01.SKM_CrowMxf_s_mob_ps_01
 40,11	mob_ps_02	SM_CrowMxf_s_mob_ps_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_ps_02/SKM_CrowMxf_s_mob_ps_02/SkeletalMeshes/SKM_CrowMxf_s_mob_ps_02.SKM_CrowMxf_s_mob_ps_02
 40,12	mob_ro_01	SM_CrowMxf_s_mob_ro_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_ro_01/SKM_CrowMxf_s_mob_ro_01/SkeletalMeshes/SKM_CrowMxf_s_mob_ro_01.SKM_CrowMxf_s_mob_ro_01
-40,13	mob_kg_01	SM_CrowMxf_s_mob_kg_01	
+40,13	mob_kg_01	SM_CrowMxf_s_mob_kg_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_kg_01/SKM_Crow_mob_kg_01/SkeletalMeshes/SKM_Crow_mob_kg_01.SKM_Crow_mob_kg_01
 40,14	mob_pp_01	SM_CrowMxf_s_mob_pp_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_pp_01/SKM_CrowMxf_s_mob_pp_01/SkeletalMeshes/SKM_CrowMxf_s_mob_pp_01.SKM_CrowMxf_s_mob_pp_01
 40,15	mob_pp_02	SM_CrowMxf_s_mob_pp_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_pp_02/SKM_CrowMxf_s_mob_pp_02/SkeletalMeshes/SKM_CrowMxf_s_mob_pp_02.SKM_CrowMxf_s_mob_pp_02
 40,16	mob_kg_02	SM_CrowMxf_s_mob_kg_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_kg_02/SKM_CrowMxf_s_mob_kg_02/SkeletalMeshes/SKM_CrowMxf_s_mob_kg_02.SKM_CrowMxf_s_mob_kg_02
@@ -554,7 +554,7 @@ Key	ChfStem	AssetName	RiggedAssetPath
 44,26	mob_rv_01	SM_CrowMxf_s_mob_rv_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rv_01/SKM_CrowMxf_s_mob_rv_01/SkeletalMeshes/SKM_CrowMxf_s_mob_rv_01.SKM_CrowMxf_s_mob_rv_01
 44,27	mob_gn_01	SM_CrowMxf_s_mob_gn_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_gn_01/SKM_CrowMxf_s_mob_gn_01/SkeletalMeshes/SKM_CrowMxf_s_mob_gn_01.SKM_CrowMxf_s_mob_gn_01
 44,28	mob_dm_01	SM_CrowMxf_s_mob_dm_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_dm_01/SKM_CrowMxf_s_mob_dm_01/SkeletalMeshes/SKM_CrowMxf_s_mob_dm_01.SKM_CrowMxf_s_mob_dm_01
-44,29	mob_sg_01	SM_CrowMxf_s_mob_sg_01	
+44,29	mob_sg_01	SM_CrowMxf_s_mob_sg_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_sg_01/SKM_Crow_mob_sg_01/SkeletalMeshes/SKM_Crow_mob_sg_01.SKM_Crow_mob_sg_01
 44,30	mob_me_02	SM_CrowMxf_s_mob_me_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_me_01/SKM_CrowMxf_s_mob_me_01/SkeletalMeshes/SKM_CrowMxf_s_mob_me_01.SKM_CrowMxf_s_mob_me_01
 44,31	mob_tc_01	SM_CrowMxf_s_mob_tc_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_tc_01/SKM_CrowMxf_s_mob_tc_01/SkeletalMeshes/SKM_CrowMxf_s_mob_tc_01.SKM_CrowMxf_s_mob_tc_01
 44,32	mob_sc_01	SM_CrowMxf_s_mob_sc_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sc_01/SKM_CrowMxf_s_mob_sc_01/SkeletalMeshes/SKM_CrowMxf_s_mob_sc_01.SKM_CrowMxf_s_mob_sc_01
@@ -569,7 +569,7 @@ Key	ChfStem	AssetName	RiggedAssetPath
 45,5	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
 45,6	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
 45,7	ilchung	SM_CrowMxf_s_m_face	/Game/RanChars/NpcRigged/SKM_Npc_ilchung/SKM_Npc_ilchung/SkeletalMeshes/SKM_Npc_ilchung.SKM_Npc_ilchung
-45,8	sengil	SM_CrowMxf_s_m_face	
+45,8	sengil	SM_CrowMxf_s_m_face	/Game/RanChars/CrowsRigged/SKM_Crow_sengil/SKM_Crow_sengil/SkeletalMeshes/SKM_Crow_sengil.SKM_Crow_sengil
 45,9	heeyoun	SM_CrowMxf_s_w_face	/Game/RanChars/NpcRigged/SKM_Npc_heeyoun/SKM_Npc_heeyoun/SkeletalMeshes/SKM_Npc_heeyoun.SKM_Npc_heeyoun
 45,10	npc_ce_01	SM_CrowMxf_s_npc_ce_01	/Game/RanChars/NpcRigged/SKM_Npc_npc_ce_01/SKM_Npc_npc_ce_01/SkeletalMeshes/SKM_Npc_npc_ce_01.SKM_Npc_npc_ce_01
 45,11	heeji	SM_CrowMxf_s_w_face	/Game/RanChars/NpcRigged/SKM_Npc_heeji/SKM_Npc_heeji/SkeletalMeshes/SKM_Npc_heeji.SKM_Npc_heeji
@@ -593,29 +593,29 @@ Key	ChfStem	AssetName	RiggedAssetPath
 46,10	mob_cys	SM_CrowMxf_s_mob_cys	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cys/SKM_CrowMxf_s_mob_cys/SkeletalMeshes/SKM_CrowMxf_s_mob_cys.SKM_CrowMxf_s_mob_cys
 46,11	mob_yung	SM_CrowMxf_s_mob_yung	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_yung/SKM_CrowMxf_s_mob_yung/SkeletalMeshes/SKM_CrowMxf_s_mob_yung.SKM_CrowMxf_s_mob_yung
 46,12	mob_jsung	SM_CrowMxf_s_mob_jsung	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_jsung/SKM_CrowMxf_s_mob_jsung/SkeletalMeshes/SKM_CrowMxf_s_mob_jsung.SKM_CrowMxf_s_mob_jsung
-46,13	cubemob_tan	SM_CrowMxf_s_m_gloves	
-46,14	cubemob_sithe	SM_CrowMxf_s_m_gum	
-46,15	cubemob_poise	SM_CrowMxf_s_w_whal	
-46,16	cubemob_sin	SM_CrowMxf_s_w_jipang	
-46,17	m2-1_mob	SM_CrowMxf_s_m_gloves	
-46,18	gum_boss02-1	SM_CrowMxf_s_m_gum	
-46,19	mob_yg_01-1	SM_CrowMxf_s_w_whal	
-46,20	mob_ky_01	SM_CrowMxf_s_w_jipang	
-46,21	m2-1_mob	SM_CrowMxf_s_m_gloves	
-46,22	gum_boss02-1	SM_CrowMxf_s_m_gum	
-46,23	mob_yg_01-1	SM_CrowMxf_s_w_whal	
-46,24	mob_ky_01	SM_CrowMxf_s_w_jipang	
-46,25	m2-1_mob	SM_CrowMxf_s_m_gloves	
-46,26	gum_boss02-1	SM_CrowMxf_s_m_gum	
-46,27	mob_yg_01-1	SM_CrowMxf_s_w_whal	
-46,28	mob_ky_01	SM_CrowMxf_s_w_jipang	
-46,29	cubemob_tan_b	SM_CrowMxf_s_m_gloves	
-46,30	cubemob_sithe_b	SM_CrowMxf_s_m_gum	
-46,31	cubemob_poise_b	SM_CrowMxf_s_w_whal	
-46,32	cubemob_sin_b	SM_CrowMxf_s_w_jipang	
+46,13	cubemob_tan	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_tan/SKM_Crow_cubemob_tan/SkeletalMeshes/SKM_Crow_cubemob_tan.SKM_Crow_cubemob_tan
+46,14	cubemob_sithe	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_sithe/SKM_Crow_cubemob_sithe/SkeletalMeshes/SKM_Crow_cubemob_sithe.SKM_Crow_cubemob_sithe
+46,15	cubemob_poise	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_poise/SKM_Crow_cubemob_poise/SkeletalMeshes/SKM_Crow_cubemob_poise.SKM_Crow_cubemob_poise
+46,16	cubemob_sin	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_sin/SKM_Crow_cubemob_sin/SkeletalMeshes/SKM_Crow_cubemob_sin.SKM_Crow_cubemob_sin
+46,17	m2-1_mob	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_m2-1_mob/SKM_Crow_m2-1_mob/SkeletalMeshes/SKM_Crow_m2-1_mob.SKM_Crow_m2-1_mob
+46,18	gum_boss02-1	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss02-1/SKM_Crow_gum_boss02-1/SkeletalMeshes/SKM_Crow_gum_boss02-1.SKM_Crow_gum_boss02-1
+46,19	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
+46,20	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+46,21	m2-1_mob	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_m2-1_mob/SKM_Crow_m2-1_mob/SkeletalMeshes/SKM_Crow_m2-1_mob.SKM_Crow_m2-1_mob
+46,22	gum_boss02-1	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss02-1/SKM_Crow_gum_boss02-1/SkeletalMeshes/SKM_Crow_gum_boss02-1.SKM_Crow_gum_boss02-1
+46,23	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
+46,24	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+46,25	m2-1_mob	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_m2-1_mob/SKM_Crow_m2-1_mob/SkeletalMeshes/SKM_Crow_m2-1_mob.SKM_Crow_m2-1_mob
+46,26	gum_boss02-1	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss02-1/SKM_Crow_gum_boss02-1/SkeletalMeshes/SKM_Crow_gum_boss02-1.SKM_Crow_gum_boss02-1
+46,27	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
+46,28	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+46,29	cubemob_tan_b	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_tan_b/SKM_Crow_cubemob_tan_b/SkeletalMeshes/SKM_Crow_cubemob_tan_b.SKM_Crow_cubemob_tan_b
+46,30	cubemob_sithe_b	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_sithe_b/SKM_Crow_cubemob_sithe_b/SkeletalMeshes/SKM_Crow_cubemob_sithe_b.SKM_Crow_cubemob_sithe_b
+46,31	cubemob_poise_b	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_poise_b/SKM_Crow_cubemob_poise_b/SkeletalMeshes/SKM_Crow_cubemob_poise_b.SKM_Crow_cubemob_poise_b
+46,32	cubemob_sin_b	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_sin_b/SKM_Crow_cubemob_sin_b/SkeletalMeshes/SKM_Crow_cubemob_sin_b.SKM_Crow_cubemob_sin_b
 46,33	mob_cys02	SM_CrowMxf_s_mob_cys	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cys/SKM_CrowMxf_s_mob_cys/SkeletalMeshes/SKM_CrowMxf_s_mob_cys.SKM_CrowMxf_s_mob_cys
-46,34	cubemob_bon_b	SM_CrowMxf_s_m_face	
-46,35	cubemob_bon	SM_CrowMxf_s_m_face	
+46,34	cubemob_bon_b	SM_CrowMxf_s_m_face	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_bon_b/SKM_Crow_cubemob_bon_b/SkeletalMeshes/SKM_Crow_cubemob_bon_b.SKM_Crow_cubemob_bon_b
+46,35	cubemob_bon	SM_CrowMxf_s_m_face	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_bon/SKM_Crow_cubemob_bon/SkeletalMeshes/SKM_Crow_cubemob_bon.SKM_Crow_cubemob_bon
 47,0	npc_cys	SM_CrowMxf_s_npc_ldu	/Game/RanChars/NpcRigged/SKM_Npc_npc_cys/SKM_Npc_npc_cys/SkeletalMeshes/SKM_Npc_npc_cys.SKM_Npc_npc_cys
 47,1	npc_cys	SM_CrowMxf_s_npc_ldu	/Game/RanChars/NpcRigged/SKM_Npc_npc_cys/SKM_Npc_npc_cys/SkeletalMeshes/SKM_Npc_npc_cys.SKM_Npc_npc_cys
 47,2	npc_jin	SM_CrowMxf_s_npc_ldu	/Game/RanChars/NpcRigged/SKM_Npc_npc_jin/SKM_Npc_npc_jin/SkeletalMeshes/SKM_Npc_npc_jin.SKM_Npc_npc_jin
@@ -640,8 +640,8 @@ Key	ChfStem	AssetName	RiggedAssetPath
 48,9	mob_ark	SM_CrowMxf_s_mob_ark	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_ark/SKM_CrowMxf_s_mob_ark/SkeletalMeshes/SKM_CrowMxf_s_mob_ark.SKM_CrowMxf_s_mob_ark
 48,10	mob_raikan	SM_CrowMxf_s_mob_raikan	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_raikan/SKM_CrowMxf_s_mob_raikan/SkeletalMeshes/SKM_CrowMxf_s_mob_raikan.SKM_CrowMxf_s_mob_raikan
 48,11	mob_raikan_2	SM_CrowMxf_s_mob_raikan	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_raikan/SKM_CrowMxf_s_mob_raikan/SkeletalMeshes/SKM_CrowMxf_s_mob_raikan.SKM_CrowMxf_s_mob_raikan
-48,12	mob_urga	SM_CrowMxf_s_mob_urga_body	
-48,13	mob_urga_2	SM_CrowMxf_s_mob_urga_body	
+48,12	mob_urga	SM_CrowMxf_s_mob_urga_body	/Game/RanChars/CrowsRigged/SKM_Crow_mob_urga/SKM_Crow_mob_urga/SkeletalMeshes/SKM_Crow_mob_urga.SKM_Crow_mob_urga
+48,13	mob_urga_2	SM_CrowMxf_s_mob_urga_body	/Game/RanChars/CrowsRigged/SKM_Crow_mob_urga_2/SKM_Crow_mob_urga_2/SkeletalMeshes/SKM_Crow_mob_urga_2.SKM_Crow_mob_urga_2
 48,14	mob_pak	SM_CrowMxf_s_mob_pak	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_pak/SKM_CrowMxf_s_mob_pak/SkeletalMeshes/SKM_CrowMxf_s_mob_pak.SKM_CrowMxf_s_mob_pak
 48,15	mob_lee	SM_CrowMxf_s_mob_lee	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_lee/SKM_CrowMxf_s_mob_lee/SkeletalMeshes/SKM_CrowMxf_s_mob_lee.SKM_CrowMxf_s_mob_lee
 48,16	mob_priest	SM_CrowMxf_s_mob_priest	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_priest/SKM_CrowMxf_s_mob_priest/SkeletalMeshes/SKM_CrowMxf_s_mob_priest.SKM_CrowMxf_s_mob_priest
@@ -650,10 +650,10 @@ Key	ChfStem	AssetName	RiggedAssetPath
 48,19	mob_cyclobs	SM_CrowMxf_s_mob_cyclobs	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cyclobs/SKM_CrowMxf_s_mob_cyclobs/SkeletalMeshes/SKM_CrowMxf_s_mob_cyclobs.SKM_CrowMxf_s_mob_cyclobs
 48,20	mob_cannon	SM_CrowMxf_s_mob_cannon	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cannon/SKM_CrowMxf_s_mob_cannon/SkeletalMeshes/SKM_CrowMxf_s_mob_cannon.SKM_CrowMxf_s_mob_cannon
 48,21	mob_ark	SM_CrowMxf_s_mob_ark	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_ark/SKM_CrowMxf_s_mob_ark/SkeletalMeshes/SKM_CrowMxf_s_mob_ark.SKM_CrowMxf_s_mob_ark
-48,22	mob_gainun_n	SM_CrowMxf_s_mob_gainun_final	
+48,22	mob_gainun_n	SM_CrowMxf_s_mob_gainun_final	/Game/RanChars/CrowsRigged/SKM_Crow_mob_gainun_n/SKM_Crow_mob_gainun_n/SkeletalMeshes/SKM_Crow_mob_gainun_n.SKM_Crow_mob_gainun_n
 48,23	mob_rusian_n	SM_CrowMxf_s_mob_rusian	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rusian/SKM_CrowMxf_s_mob_rusian/SkeletalMeshes/SKM_CrowMxf_s_mob_rusian.SKM_CrowMxf_s_mob_rusian
 48,24	mob_rusian_n	SM_CrowMxf_s_mob_rusian	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_rusian/SKM_CrowMxf_s_mob_rusian/SkeletalMeshes/SKM_CrowMxf_s_mob_rusian.SKM_CrowMxf_s_mob_rusian
-48,25	gm_guard	SM_CrowMxf_s_w_face	
+48,25	gm_guard	SM_CrowMxf_s_w_face	/Game/RanChars/CrowsRigged/SKM_Crow_gm_guard/SKM_Crow_gm_guard/SkeletalMeshes/SKM_Crow_gm_guard.SKM_Crow_gm_guard
 48,26	mob_priest	SM_CrowMxf_s_mob_priest	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_priest/SKM_CrowMxf_s_mob_priest/SkeletalMeshes/SKM_CrowMxf_s_mob_priest.SKM_CrowMxf_s_mob_priest
 48,27	mob_cw_01	SM_Crow_mob_cw_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_cw_01/SKM_Crow_mob_cw_01/SkeletalMeshes/SKM_Crow_mob_cw_01.SKM_Crow_mob_cw_01
 48,28	goally_farm	SM_CrowMxf_s_mob_event_bwc	
@@ -666,14 +666,14 @@ Key	ChfStem	AssetName	RiggedAssetPath
 49,5	npc_priest	SM_CrowMxf_s_mob_priest	/Game/RanChars/NpcRigged/SKM_Npc_npc_priest/SKM_Npc_npc_priest/SkeletalMeshes/SKM_Npc_npc_priest.SKM_Npc_npc_priest
 49,6	npc_iss	SM_CrowMxf_s_npc_iss	/Game/RanChars/NpcRigged/SKM_Npc_npc_iss/SKM_Npc_npc_iss/SkeletalMeshes/SKM_Npc_npc_iss.SKM_Npc_npc_iss
 49,7	npc_lee	SM_CrowMxf_s_mob_lee	/Game/RanChars/NpcRigged/SKM_Npc_npc_lee/SKM_Npc_npc_lee/SkeletalMeshes/SKM_Npc_npc_lee.SKM_Npc_npc_lee
-49,8	npc_urga	SM_CrowMxf_s_mob_urga_body	
+49,8	npc_urga	SM_CrowMxf_s_mob_urga_body	/Game/RanChars/NpcRigged/SKM_Npc_npc_urga/SKM_Npc_npc_urga/SkeletalMeshes/SKM_Npc_npc_urga.SKM_Npc_npc_urga
 49,9	npc_ark	SM_CrowMxf_s_mob_ark	/Game/RanChars/NpcRigged/SKM_Npc_npc_ark/SKM_Npc_npc_ark/SkeletalMeshes/SKM_Npc_npc_ark.SKM_Npc_npc_ark
 49,10	object_break_stones	SM_CrowMxf_break_stones	
 49,11	npc_cdm	SM_CrowMxf_s_m_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_cdm/SKM_Npc_npc_cdm/SkeletalMeshes/SKM_Npc_npc_cdm.SKM_Npc_npc_cdm
 49,12	npc_cdm	SM_CrowMxf_s_m_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_cdm/SKM_Npc_npc_cdm/SkeletalMeshes/SKM_Npc_npc_cdm.SKM_Npc_npc_cdm
 49,13	gate_holl	SM_CrowMxf_hide_box	
-49,14	mob_gainun_n	SM_CrowMxf_s_mob_gainun_final	
-49,15	npc_wm	SM_CrowMxf_s_npc_wm	
+49,14	mob_gainun_n	SM_CrowMxf_s_mob_gainun_final	/Game/RanChars/CrowsRigged/SKM_Crow_mob_gainun_n/SKM_Crow_mob_gainun_n/SkeletalMeshes/SKM_Crow_mob_gainun_n.SKM_Crow_mob_gainun_n
+49,15	npc_wm	SM_CrowMxf_s_npc_wm	/Game/RanChars/NpcRigged/SKM_Npc_npc_wm/SKM_Npc_npc_wm/SkeletalMeshes/SKM_Npc_npc_wm.SKM_Npc_npc_wm
 49,16	npc_helper	SM_CrowMxf_s_npc_helper	/Game/RanChars/NpcRigged/SKM_Npc_npc_helper/SKM_Npc_npc_helper/SkeletalMeshes/SKM_Npc_npc_helper.SKM_Npc_npc_helper
 49,17	npc_techteacher	SM_CrowMxf_s_npc_techteacher	/Game/RanChars/NpcRigged/SKM_Npc_npc_techteacher/SKM_Npc_npc_techteacher/SkeletalMeshes/SKM_Npc_npc_techteacher.SKM_Npc_npc_techteacher
 49,19	npc_new_cdm1	SM_CrowMxf_s_w_tiger_school	/Game/RanChars/NpcRigged/SKM_Npc_npc_new_cdm1/SKM_Npc_npc_new_cdm1/SkeletalMeshes/SKM_Npc_npc_new_cdm1.SKM_Npc_npc_new_cdm1
@@ -713,14 +713,14 @@ Key	ChfStem	AssetName	RiggedAssetPath
 51,23	npc_st_04	SM_CrowMxf_s_w_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_st_04/SKM_Npc_npc_st_04/SkeletalMeshes/SKM_Npc_npc_st_04.SKM_Npc_npc_st_04
 51,24	npc_st_05	SM_CrowMxf_s_m_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_st_05/SKM_Npc_npc_st_05/SkeletalMeshes/SKM_Npc_npc_st_05.SKM_Npc_npc_st_05
 51,25	npc_st_06	SM_CrowMxf_s_m_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_st_06/SKM_Npc_npc_st_06/SkeletalMeshes/SKM_Npc_npc_st_06.SKM_Npc_npc_st_06
-51,26	mob_school_sm_flag	SM_CrowMxf_s_mob_school_flag	
-51,27	mob_school_ha_flag	SM_CrowMxf_s_mob_school_flag	
-51,28	mob_school_bh_flag	SM_CrowMxf_s_mob_school_flag	
+51,26	mob_school_sm_flag	SM_CrowMxf_s_mob_school_flag	/Game/RanChars/CrowsRigged/SKM_Crow_mob_school_sm_flag/SKM_Crow_mob_school_sm_flag/SkeletalMeshes/SKM_Crow_mob_school_sm_flag.SKM_Crow_mob_school_sm_flag
+51,27	mob_school_ha_flag	SM_CrowMxf_s_mob_school_flag	/Game/RanChars/CrowsRigged/SKM_Crow_mob_school_ha_flag/SKM_Crow_mob_school_ha_flag/SkeletalMeshes/SKM_Crow_mob_school_ha_flag.SKM_Crow_mob_school_ha_flag
+51,28	mob_school_bh_flag	SM_CrowMxf_s_mob_school_flag	/Game/RanChars/CrowsRigged/SKM_Crow_mob_school_bh_flag/SKM_Crow_mob_school_bh_flag/SkeletalMeshes/SKM_Crow_mob_school_bh_flag.SKM_Crow_mob_school_bh_flag
 51,29	npc_accountmachine	SM_CrowMxf_s_npc_account_machine	
 51,30	npc_accountmachine	SM_CrowMxf_s_npc_account_machine	
 51,31	npc_accountmachine	SM_CrowMxf_s_npc_account_machine	
 51,32	npc_nurse	SM_CrowMxf_s_npc_nurse	/Game/RanChars/NpcRigged/SKM_Npc_npc_nurse/SKM_Npc_npc_nurse/SkeletalMeshes/SKM_Npc_npc_nurse.SKM_Npc_npc_nurse
-51,33	l_m	SM_CrowMxf_s_login_m	
+51,33	l_m	SM_CrowMxf_s_login_m	/Game/RanChars/CrowsRigged/SKM_Crow_l_m/SKM_Crow_l_m/SkeletalMeshes/SKM_Crow_l_m.SKM_Crow_l_m
 51,34	npc_accountmachine	SM_CrowMxf_s_npc_account_machine	
 51,35	npc_accountmachine	SM_CrowMxf_s_npc_account_machine	
 51,36	npc_accountmachine	SM_CrowMxf_s_npc_account_machine	
@@ -774,24 +774,24 @@ Key	ChfStem	AssetName	RiggedAssetPath
 55,8	trans	SM_Crow_trans	
 55,9	trans	SM_Crow_trans	
 56,0	npc_archery	SM_CrowMxf_s_npc_archery	/Game/RanChars/NpcRigged/SKM_Npc_npc_archery/SKM_Npc_npc_archery/SkeletalMeshes/SKM_Npc_npc_archery.SKM_Npc_npc_archery
-57,0	m2-1_mob	SM_CrowMxf_s_m_gloves	
-57,1	m2-1_mob	SM_CrowMxf_s_m_gloves	
+57,0	m2-1_mob	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_m2-1_mob/SKM_Crow_m2-1_mob/SkeletalMeshes/SKM_Crow_m2-1_mob.SKM_Crow_m2-1_mob
+57,1	m2-1_mob	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_m2-1_mob/SKM_Crow_m2-1_mob/SkeletalMeshes/SKM_Crow_m2-1_mob.SKM_Crow_m2-1_mob
 57,2	gum_boss01-1	SM_CrowMxf_s_gum_boss01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_gum_boss01/SKM_CrowMxf_s_gum_boss01/SkeletalMeshes/SKM_CrowMxf_s_gum_boss01.SKM_CrowMxf_s_gum_boss01
-57,3	gum_boss02-1	SM_CrowMxf_s_m_gum	
-57,4	mob_yg_01-1	SM_CrowMxf_s_w_whal	
-57,5	mob_bedal	SM_Crow_mob_bedal	
+57,3	gum_boss02-1	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss02-1/SKM_Crow_gum_boss02-1/SkeletalMeshes/SKM_Crow_gum_boss02-1.SKM_Crow_gum_boss02-1
+57,4	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
+57,5	mob_bedal	SM_Crow_mob_bedal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bedal/SKM_Crow_mob_bedal/SkeletalMeshes/SKM_Crow_mob_bedal.SKM_Crow_mob_bedal
 57,6	mob_db_555	SM_CrowMxf_s_mob_db_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_db_01/SKM_CrowMxf_s_mob_db_01/SkeletalMeshes/SKM_CrowMxf_s_mob_db_01.SKM_CrowMxf_s_mob_db_01
 57,7	mob_ch_01-1	SM_CrowMxf_s_mob_chain	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_chain/SKM_CrowMxf_s_mob_chain/SkeletalMeshes/SKM_CrowMxf_s_mob_chain.SKM_CrowMxf_s_mob_chain
-57,8	mob_ky_01	SM_CrowMxf_s_w_jipang	
-57,9	mob_ky_02	SM_CrowMxf_s_w_jipang	
-57,10	mob_bedal	SM_Crow_mob_bedal	
-57,11	mob_ky_01	SM_CrowMxf_s_w_jipang	
-57,12	mob_ky_02	SM_CrowMxf_s_w_jipang	
-57,13	sundo	SM_CrowMxf_s_m_gum	
-57,14	sundo1	SM_CrowMxf_s_m_gum	
+57,8	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+57,9	mob_ky_02	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_02/SKM_Crow_mob_ky_02/SkeletalMeshes/SKM_Crow_mob_ky_02.SKM_Crow_mob_ky_02
+57,10	mob_bedal	SM_Crow_mob_bedal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bedal/SKM_Crow_mob_bedal/SkeletalMeshes/SKM_Crow_mob_bedal.SKM_Crow_mob_bedal
+57,11	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+57,12	mob_ky_02	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_02/SKM_Crow_mob_ky_02/SkeletalMeshes/SKM_Crow_mob_ky_02.SKM_Crow_mob_ky_02
+57,13	sundo	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_sundo/SKM_Crow_sundo/SkeletalMeshes/SKM_Crow_sundo.SKM_Crow_sundo
+57,14	sundo1	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_sundo1/SKM_Crow_sundo1/SkeletalMeshes/SKM_Crow_sundo1.SKM_Crow_sundo1
 57,15	mob_mc_01	SM_CrowMxf_s_mob_mc_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_mc_01/SKM_CrowMxf_s_mob_mc_01/SkeletalMeshes/SKM_CrowMxf_s_mob_mc_01.SKM_CrowMxf_s_mob_mc_01
-57,16	mob_ky_01	SM_CrowMxf_s_w_jipang	
-57,17	sundoboss	SM_CrowMxf_s_m_gum	
+57,16	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+57,17	sundoboss	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_sundoboss/SKM_Crow_sundoboss/SkeletalMeshes/SKM_Crow_sundoboss.SKM_Crow_sundoboss
 57,18	mob_gi_01	SM_CrowMxf_s_mob_gi_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_gi_01/SKM_CrowMxf_s_mob_gi_01/SkeletalMeshes/SKM_CrowMxf_s_mob_gi_01.SKM_CrowMxf_s_mob_gi_01
 57,19	mob_tg_01	SM_CrowMxf_s_mob_tg_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_tg_01/SKM_CrowMxf_s_mob_tg_01/SkeletalMeshes/SKM_CrowMxf_s_mob_tg_01.SKM_CrowMxf_s_mob_tg_01
 57,20	mob_tg_02	SM_CrowMxf_s_mob_tg_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_tg_01/SKM_CrowMxf_s_mob_tg_01/SkeletalMeshes/SKM_CrowMxf_s_mob_tg_01.SKM_CrowMxf_s_mob_tg_01
@@ -880,45 +880,45 @@ Key	ChfStem	AssetName	RiggedAssetPath
 60,24	mob_sr_01	SM_CrowMxf_s_mob_sr_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sr_01/SKM_CrowMxf_s_mob_sr_01/SkeletalMeshes/SKM_CrowMxf_s_mob_sr_01.SKM_CrowMxf_s_mob_sr_01
 61,0	gum_boss01-1	SM_CrowMxf_s_gum_boss01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_gum_boss01/SKM_CrowMxf_s_gum_boss01/SkeletalMeshes/SKM_CrowMxf_s_gum_boss01.SKM_CrowMxf_s_gum_boss01
 61,1	gum_boss01-1	SM_CrowMxf_s_gum_boss01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_gum_boss01/SKM_CrowMxf_s_gum_boss01/SkeletalMeshes/SKM_CrowMxf_s_gum_boss01.SKM_CrowMxf_s_gum_boss01
-61,2	mob_yg_01-1	SM_CrowMxf_s_w_whal	
+61,2	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
 61,3	mob_srys_01_1	SM_CrowMxf_s_mob_srys_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_srys_01/SKM_CrowMxf_s_mob_srys_01/SkeletalMeshes/SKM_CrowMxf_s_mob_srys_01.SKM_CrowMxf_s_mob_srys_01
 61,4	mob_mc_01	SM_CrowMxf_s_mob_mc_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_mc_01/SKM_CrowMxf_s_mob_mc_01/SkeletalMeshes/SKM_CrowMxf_s_mob_mc_01.SKM_CrowMxf_s_mob_mc_01
 61,5	gum_boss01-1	SM_CrowMxf_s_gum_boss01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_gum_boss01/SKM_CrowMxf_s_gum_boss01/SkeletalMeshes/SKM_CrowMxf_s_gum_boss01.SKM_CrowMxf_s_gum_boss01
-61,6	mob_yg_01-1	SM_CrowMxf_s_w_whal	
+61,6	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
 61,7	mob_srys_01_1	SM_CrowMxf_s_mob_srys_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_srys_01/SKM_CrowMxf_s_mob_srys_01/SkeletalMeshes/SKM_CrowMxf_s_mob_srys_01.SKM_CrowMxf_s_mob_srys_01
 61,8	mob_mc_01	SM_CrowMxf_s_mob_mc_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_mc_01/SKM_CrowMxf_s_mob_mc_01/SkeletalMeshes/SKM_CrowMxf_s_mob_mc_01.SKM_CrowMxf_s_mob_mc_01
 61,9	gum_boss01-1	SM_CrowMxf_s_gum_boss01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_gum_boss01/SKM_CrowMxf_s_gum_boss01/SkeletalMeshes/SKM_CrowMxf_s_gum_boss01.SKM_CrowMxf_s_gum_boss01
-61,10	mob_yg_01-1	SM_CrowMxf_s_w_whal	
+61,10	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
 61,11	mob_srys_01_1	SM_CrowMxf_s_mob_srys_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_srys_01/SKM_CrowMxf_s_mob_srys_01/SkeletalMeshes/SKM_CrowMxf_s_mob_srys_01.SKM_CrowMxf_s_mob_srys_01
 61,12	mob_mc_01	SM_CrowMxf_s_mob_mc_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_mc_01/SKM_CrowMxf_s_mob_mc_01/SkeletalMeshes/SKM_CrowMxf_s_mob_mc_01.SKM_CrowMxf_s_mob_mc_01
-62,0	mob_ky_01	SM_CrowMxf_s_w_jipang	
-62,1	mob_ky_01	SM_CrowMxf_s_w_jipang	
-62,2	mob_bedal	SM_Crow_mob_bedal	
-62,3	mob_ky_02	SM_CrowMxf_s_w_jipang	
+62,0	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+62,1	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+62,2	mob_bedal	SM_Crow_mob_bedal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bedal/SKM_Crow_mob_bedal/SkeletalMeshes/SKM_Crow_mob_bedal.SKM_Crow_mob_bedal
+62,3	mob_ky_02	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_02/SKM_Crow_mob_ky_02/SkeletalMeshes/SKM_Crow_mob_ky_02.SKM_Crow_mob_ky_02
 62,4	gbox	SM_CrowMxf_s_gbox	
 62,5	gbox	SM_CrowMxf_s_gbox	
 62,6	trans	SM_Crow_trans	
 62,7	mob_gi_01	SM_CrowMxf_s_mob_gi_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_gi_01/SKM_CrowMxf_s_mob_gi_01/SkeletalMeshes/SKM_CrowMxf_s_mob_gi_01.SKM_CrowMxf_s_mob_gi_01
 62,8	mob_ce_01	SM_CrowMxf_s_mob_ce_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_ce_01/SKM_CrowMxf_s_mob_ce_01/SkeletalMeshes/SKM_CrowMxf_s_mob_ce_01.SKM_CrowMxf_s_mob_ce_01
 62,9	mob_dr_01	SM_CrowMxf_s_mob_dr_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_dr_01/SKM_CrowMxf_s_mob_dr_01/SkeletalMeshes/SKM_CrowMxf_s_mob_dr_01.SKM_CrowMxf_s_mob_dr_01
-62,10	sundoboss	SM_CrowMxf_s_m_gum	
-62,11	mob_bedal	SM_Crow_mob_bedal	
-62,12	mob_ky_02	SM_CrowMxf_s_w_jipang	
+62,10	sundoboss	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_sundoboss/SKM_Crow_sundoboss/SkeletalMeshes/SKM_Crow_sundoboss.SKM_Crow_sundoboss
+62,11	mob_bedal	SM_Crow_mob_bedal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bedal/SKM_Crow_mob_bedal/SkeletalMeshes/SKM_Crow_mob_bedal.SKM_Crow_mob_bedal
+62,12	mob_ky_02	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_02/SKM_Crow_mob_ky_02/SkeletalMeshes/SKM_Crow_mob_ky_02.SKM_Crow_mob_ky_02
 62,13	mob_gi_01	SM_CrowMxf_s_mob_gi_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_gi_01/SKM_CrowMxf_s_mob_gi_01/SkeletalMeshes/SKM_CrowMxf_s_mob_gi_01.SKM_CrowMxf_s_mob_gi_01
 63,0	mob_ch_01-1	SM_CrowMxf_s_mob_chain	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_chain/SKM_CrowMxf_s_mob_chain/SkeletalMeshes/SKM_CrowMxf_s_mob_chain.SKM_CrowMxf_s_mob_chain
 63,1	mob_ch_01-1	SM_CrowMxf_s_mob_chain	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_chain/SKM_CrowMxf_s_mob_chain/SkeletalMeshes/SKM_CrowMxf_s_mob_chain.SKM_CrowMxf_s_mob_chain
-63,2	mob_ch_04	SM_Crow_mob_ch_04	
-63,3	mob_cw_02	SM_Crow_mob_cw_02	
-63,4	mob_bedal	SM_Crow_mob_bedal	
+63,2	mob_ch_04	SM_Crow_mob_ch_04	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ch_04/SKM_Crow_mob_ch_04/SkeletalMeshes/SKM_Crow_mob_ch_04.SKM_Crow_mob_ch_04
+63,3	mob_cw_02	SM_Crow_mob_cw_02	/Game/RanChars/CrowsRigged/SKM_Crow_mob_cw_02/SKM_Crow_mob_cw_02/SkeletalMeshes/SKM_Crow_mob_cw_02.SKM_Crow_mob_cw_02
+63,4	mob_bedal	SM_Crow_mob_bedal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bedal/SKM_Crow_mob_bedal/SkeletalMeshes/SKM_Crow_mob_bedal.SKM_Crow_mob_bedal
 63,5	mob_tgm_01	SM_CrowMxf_s_mob_tgm_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_tgm_01/SKM_CrowMxf_s_mob_tgm_01/SkeletalMeshes/SKM_CrowMxf_s_mob_tgm_01.SKM_CrowMxf_s_mob_tgm_01
 63,6	mob_srys_01	SM_CrowMxf_s_mob_srys_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_srys_01/SKM_CrowMxf_s_mob_srys_01/SkeletalMeshes/SKM_CrowMxf_s_mob_srys_01.SKM_CrowMxf_s_mob_srys_01
 63,7	mob_srys_02	SM_CrowMxf_s_mob_srys_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_srys_01/SKM_CrowMxf_s_mob_srys_01/SkeletalMeshes/SKM_CrowMxf_s_mob_srys_01.SKM_CrowMxf_s_mob_srys_01
-63,8	mob_ky_01	SM_CrowMxf_s_w_jipang	
+63,8	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
 63,9	npc_vm_01	SM_CrowMxf_s_npc_vm_01	/Game/RanChars/NpcRigged/SKM_Npc_npc_vm_01/SKM_Npc_npc_vm_01/SkeletalMeshes/SKM_Npc_npc_vm_01.SKM_Npc_npc_vm_01
-63,10	mob_vm_01	SM_Crow_mob_vm_01	
-63,11	mob_vm_01	SM_Crow_mob_vm_01	
-63,12	mob_vm_01	SM_Crow_mob_vm_01	
-63,13	mob_vm_01	SM_Crow_mob_vm_01	
+63,10	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
+63,11	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
+63,12	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
+63,13	mob_vm_01	SM_Crow_mob_vm_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_vm_01/SKM_Crow_mob_vm_01/SkeletalMeshes/SKM_Crow_mob_vm_01.SKM_Crow_mob_vm_01
 63,14	mob_sk_02	SM_CrowMxf_s_mob_sk_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sk_01/SKM_CrowMxf_s_mob_sk_01/SkeletalMeshes/SKM_CrowMxf_s_mob_sk_01.SKM_CrowMxf_s_mob_sk_01
 63,15	mob_sk_01	SM_CrowMxf_s_mob_sk_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sk_01/SKM_CrowMxf_s_mob_sk_01/SkeletalMeshes/SKM_CrowMxf_s_mob_sk_01.SKM_CrowMxf_s_mob_sk_01
 63,16	mob_cow	SM_CrowMxf_s_mob_cow	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cow/SKM_CrowMxf_s_mob_cow/SkeletalMeshes/SKM_CrowMxf_s_mob_cow.SKM_CrowMxf_s_mob_cow
@@ -926,7 +926,7 @@ Key	ChfStem	AssetName	RiggedAssetPath
 63,18	npc_twst	SM_CrowMxf_s_npc_twst	
 63,19	npc_twbn	SM_CrowMxf_s_npc_twbn	
 63,20	20060707event		
-63,21	mob_cw_02	SM_Crow_mob_cw_02	
+63,21	mob_cw_02	SM_Crow_mob_cw_02	/Game/RanChars/CrowsRigged/SKM_Crow_mob_cw_02/SKM_Crow_mob_cw_02/SkeletalMeshes/SKM_Crow_mob_cw_02.SKM_Crow_mob_cw_02
 63,22	pet_002	SM_CrowMxf_s_pe02	/Game/RanChars/CrowsRigged/SKM_Crow_mob_e_chu/SKM_Crow_mob_e_chu/SkeletalMeshes/SKM_Crow_mob_e_chu.SKM_Crow_mob_e_chu
 63,23	pet_002_02	SM_CrowMxf_s_pe02	/Game/RanChars/CrowsRigged/SKM_Crow_mob_e_chu/SKM_Crow_mob_e_chu/SkeletalMeshes/SKM_Crow_mob_e_chu.SKM_Crow_mob_e_chu
 63,24	pet_002	SM_CrowMxf_s_pe02	/Game/RanChars/CrowsRigged/SKM_Crow_mob_e_chu/SKM_Crow_mob_e_chu/SkeletalMeshes/SKM_Crow_mob_e_chu.SKM_Crow_mob_e_chu
@@ -937,9 +937,9 @@ Key	ChfStem	AssetName	RiggedAssetPath
 63,29	scary_event_mob	SM_CrowMxf_s_mob_zb_03	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_zb_03/SKM_CrowMxf_s_mob_zb_03/SkeletalMeshes/SKM_CrowMxf_s_mob_zb_03.SKM_CrowMxf_s_mob_zb_03
 63,30	mob_bz_01	SM_CrowMxf_s_mob_bz_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_bz_01/SKM_CrowMxf_s_mob_bz_01/SkeletalMeshes/SKM_CrowMxf_s_mob_bz_01.SKM_CrowMxf_s_mob_bz_01
 63,31	scary_event_npc	SM_CrowMxf_s_w_s_bs	
-63,32	mob_rudol	SM_CrowMxf_s_mob_ru_01	
-63,33	mob_rudol	SM_CrowMxf_s_mob_ru_01	
-63,34	mob_rudol	SM_CrowMxf_s_mob_ru_01	
+63,32	mob_rudol	SM_CrowMxf_s_mob_ru_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_rudol/SKM_Crow_mob_rudol/SkeletalMeshes/SKM_Crow_mob_rudol.SKM_Crow_mob_rudol
+63,33	mob_rudol	SM_CrowMxf_s_mob_ru_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_rudol/SKM_Crow_mob_rudol/SkeletalMeshes/SKM_Crow_mob_rudol.SKM_Crow_mob_rudol
+63,34	mob_rudol	SM_CrowMxf_s_mob_ru_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_rudol/SKM_Crow_mob_rudol/SkeletalMeshes/SKM_Crow_mob_rudol.SKM_Crow_mob_rudol
 63,35	npc_santa	SM_CrowMxf_s_npc_santa	/Game/RanChars/NpcRigged/SKM_Npc_npc_santa/SKM_Npc_npc_santa/SkeletalMeshes/SKM_Npc_npc_santa.SKM_Npc_npc_santa
 63,36	npc_santa	SM_CrowMxf_s_npc_santa	/Game/RanChars/NpcRigged/SKM_Npc_npc_santa/SKM_Npc_npc_santa/SkeletalMeshes/SKM_Npc_npc_santa.SKM_Npc_npc_santa
 63,37	mob_christmas_nome	SM_CrowMxf_s_mob_christmasnome	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_christmasnome/SKM_CrowMxf_s_mob_christmasnome/SkeletalMeshes/SKM_CrowMxf_s_mob_christmasnome.SKM_CrowMxf_s_mob_christmasnome
@@ -949,7 +949,7 @@ Key	ChfStem	AssetName	RiggedAssetPath
 63,51	mob_cat	SM_CrowMxf_s_mob_cat	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cat/SKM_CrowMxf_s_mob_cat/SkeletalMeshes/SKM_CrowMxf_s_mob_cat.SKM_CrowMxf_s_mob_cat
 63,52	npc_event_cupid	SM_CrowMxf_s_npc_event_cupid	/Game/RanChars/NpcRigged/SKM_Npc_npc_event_cupid/SKM_Npc_npc_event_cupid/SkeletalMeshes/SKM_Npc_npc_event_cupid.SKM_Npc_npc_event_cupid
 63,53	npc_event_cyclops	SM_CrowMxf_s_mob_event_cyclops	/Game/RanChars/NpcRigged/SKM_Npc_npc_event_cyclops/SKM_Npc_npc_event_cyclops/SkeletalMeshes/SKM_Npc_npc_event_cyclops.SKM_Npc_npc_event_cyclops
-63,54	mob_moonbear	SM_CrowMxf_s_m_cos_bear	
+63,54	mob_moonbear	SM_CrowMxf_s_m_cos_bear	/Game/RanChars/CrowsRigged/SKM_Crow_mob_moonbear/SKM_Crow_mob_moonbear/SkeletalMeshes/SKM_Crow_mob_moonbear.SKM_Crow_mob_moonbear
 63,55	mob_kimbob	SM_CrowMxf_s_mob_kimbob	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_kimbob/SKM_CrowMxf_s_mob_kimbob/SkeletalMeshes/SKM_CrowMxf_s_mob_kimbob.SKM_CrowMxf_s_mob_kimbob
 63,56	mob_kimbob	SM_CrowMxf_s_mob_kimbob	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_kimbob/SKM_CrowMxf_s_mob_kimbob/SkeletalMeshes/SKM_CrowMxf_s_mob_kimbob.SKM_CrowMxf_s_mob_kimbob
 63,57	npc_kongja	SM_CrowMxf_s_npc_kongja	/Game/RanChars/NpcRigged/SKM_Npc_npc_kongja/SKM_Npc_npc_kongja/SkeletalMeshes/SKM_Npc_npc_kongja.SKM_Npc_npc_kongja
@@ -966,18 +966,18 @@ Key	ChfStem	AssetName	RiggedAssetPath
 64,5	pet_04	SM_CrowMxf_s_pet04_body00	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_pet04_body00/SKM_CrowMxf_s_pet04_body00/SkeletalMeshes/SKM_CrowMxf_s_pet04_body00.SKM_CrowMxf_s_pet04_body00
 64,6	pet_05	SM_CrowMxf_s_pet05_body00	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_pet05_body00/SKM_CrowMxf_s_pet05_body00/SkeletalMeshes/SKM_CrowMxf_s_pet05_body00.SKM_CrowMxf_s_pet05_body00
 64,7	pet_event_skeleton	SM_CrowMxf_s_pet_event_skeleton	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_pet_event_skeleton/SKM_CrowMxf_s_pet_event_skeleton/SkeletalMeshes/SKM_CrowMxf_s_pet_event_skeleton.SKM_CrowMxf_s_pet_event_skeleton
-64,8	pet_moku	SM_CrowMxf_s_pet_moku_01	
+64,8	pet_moku	SM_CrowMxf_s_pet_moku_01	/Game/RanChars/CrowsRigged/SKM_Crow_pet_moku/SKM_Crow_pet_moku/SkeletalMeshes/SKM_Crow_pet_moku.SKM_Crow_pet_moku
 64,11	mob_bw_01	SM_Crow_mob_bw_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bw_01/SKM_Crow_mob_bw_01/SkeletalMeshes/SKM_Crow_mob_bw_01.SKM_Crow_mob_bw_01
 64,12	mob_spghost	SM_CrowMxf_s_mob_sp	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp/SKM_CrowMxf_s_mob_sp/SkeletalMeshes/SKM_CrowMxf_s_mob_sp.SKM_CrowMxf_s_mob_sp
-64,13	m2-1_mob	SM_CrowMxf_s_m_gloves	
+64,13	m2-1_mob	SM_CrowMxf_s_m_gloves	/Game/RanChars/CrowsRigged/SKM_Crow_m2-1_mob/SKM_Crow_m2-1_mob/SkeletalMeshes/SKM_Crow_m2-1_mob.SKM_Crow_m2-1_mob
 64,14	gum_boss01-1	SM_CrowMxf_s_gum_boss01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_gum_boss01/SKM_CrowMxf_s_gum_boss01/SkeletalMeshes/SKM_CrowMxf_s_gum_boss01.SKM_CrowMxf_s_gum_boss01
-64,15	gum_boss02-1	SM_CrowMxf_s_m_gum	
-64,16	mob_yg_01-1	SM_CrowMxf_s_w_whal	
-64,17	mob_ky_01	SM_CrowMxf_s_w_jipang	
-64,18	mob_bedal	SM_Crow_mob_bedal	
+64,15	gum_boss02-1	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_gum_boss02-1/SKM_Crow_gum_boss02-1/SkeletalMeshes/SKM_Crow_gum_boss02-1.SKM_Crow_gum_boss02-1
+64,16	mob_yg_01-1	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_yg_01-1/SKM_Crow_mob_yg_01-1/SkeletalMeshes/SKM_Crow_mob_yg_01-1.SKM_Crow_mob_yg_01-1
+64,17	mob_ky_01	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_mob_ky_01/SKM_Crow_mob_ky_01/SkeletalMeshes/SKM_Crow_mob_ky_01.SKM_Crow_mob_ky_01
+64,18	mob_bedal	SM_Crow_mob_bedal	/Game/RanChars/CrowsRigged/SKM_Crow_mob_bedal/SKM_Crow_mob_bedal/SkeletalMeshes/SKM_Crow_mob_bedal.SKM_Crow_mob_bedal
 64,19	pet_monkey	SM_CrowMxf_s_pet_monkey_bs_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_pet_monkey_bs_01/SKM_CrowMxf_s_pet_monkey_bs_01/SkeletalMeshes/SKM_CrowMxf_s_pet_monkey_bs_01.SKM_CrowMxf_s_pet_monkey_bs_01
-64,20	pet_fairy	SM_CrowMxf_s_pet_fairy_basemodel_01_body	
-64,21	pet_fox	SM_CrowMxf_s_pet_fox_basemodel_01_body	
+64,20	pet_fairy	SM_CrowMxf_s_pet_fairy_basemodel_01_body	/Game/RanChars/CrowsRigged/SKM_Crow_pet_fairy/SKM_Crow_pet_fairy/SkeletalMeshes/SKM_Crow_pet_fairy.SKM_Crow_pet_fairy
+64,21	pet_fox	SM_CrowMxf_s_pet_fox_basemodel_01_body	/Game/RanChars/CrowsRigged/SKM_Crow_pet_fox/SKM_Crow_pet_fox/SkeletalMeshes/SKM_Crow_pet_fox.SKM_Crow_pet_fox
 64,22	pet_leopard	SM_CrowMxf_s_pet_leopards_basemodel_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_pet_leopards_basemodel_01/SKM_CrowMxf_s_pet_leopards_basemodel_01/SkeletalMeshes/SKM_CrowMxf_s_pet_l_opards_basemodel_01.SKM_CrowMxf_s_pet_l_opards_basemodel_01
 64,23	pet_dinosaur	SM_CrowMxf_s_pet_dinosaur_basemodel_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_pet_dinosaur_basemodel_01/SKM_CrowMxf_s_pet_dinosaur_basemodel_01/SkeletalMeshes/SKM_CrowMxf_s_pet_d_nosaur_basemodel_01.SKM_CrowMxf_s_pet_d_nosaur_basemodel_01
 65,0	mob_gg_01	SM_Crow_mob_gg_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_gg_01/SKM_Crow_mob_gg_01/SkeletalMeshes/SKM_Crow_mob_gg_01.SKM_Crow_mob_gg_01
@@ -1005,14 +1005,14 @@ Key	ChfStem	AssetName	RiggedAssetPath
 66,5	mob_sp_2_blue	SM_CrowMxf_s_mob_sp_2_blue	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_2_blue/SKM_CrowMxf_s_mob_sp_2_blue/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_2_blue.SKM_CrowMxf_s_mob_sp_2_blue
 66,6	mob_sp_2_red	SM_CrowMxf_s_mob_sp_2_red	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_2_red/SKM_CrowMxf_s_mob_sp_2_red/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_2_red.SKM_CrowMxf_s_mob_sp_2_red
 66,7	mob_sp_0	SM_CrowMxf_s_mob_sp_0	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_0/SKM_CrowMxf_s_mob_sp_0/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_0.SKM_CrowMxf_s_mob_sp_0
-66,8	mob_sp_destroyer	SM_CrowMxf_s_mob_sp_destroyer	
+66,8	mob_sp_destroyer	SM_CrowMxf_s_mob_sp_destroyer	/Game/RanChars/CrowsRigged/SKM_Crow_mob_sp_destroyer/SKM_Crow_mob_sp_destroyer/SkeletalMeshes/SKM_Crow_mob_sp_destroyer.SKM_Crow_mob_sp_destroyer
 66,9	mob_sp_koira	SM_CrowMxf_s_mob_sp_koira	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_koira/SKM_CrowMxf_s_mob_sp_koira/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_koira.SKM_CrowMxf_s_mob_sp_koira
-66,10	mob_sp2_zombie	SM_CrowMxf_s_mob_sp2_zombie	
+66,10	mob_sp2_zombie	SM_CrowMxf_s_mob_sp2_zombie	/Game/RanChars/CrowsRigged/SKM_Crow_mob_sp2_zombie/SKM_Crow_mob_sp2_zombie/SkeletalMeshes/SKM_Crow_mob_sp2_zombie.SKM_Crow_mob_sp2_zombie
 66,11	mob_sp_1_vicious	SM_CrowMxf_s_mob_sp_1_vicious	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_1_vicious/SKM_CrowMxf_s_mob_sp_1_vicious/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_1_vicious.SKM_CrowMxf_s_mob_sp_1_vicious
 66,12	mob_sp_2_bader	SM_CrowMxf_s_mob_sp_2_bader	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_2_bader/SKM_CrowMxf_s_mob_sp_2_bader/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_2_bader.SKM_CrowMxf_s_mob_sp_2_bader
-66,13	mob_sp_hanson	SM_CrowMxf_s_mob_sp_hanson	
-66,14	mob_sp0_boss_apu	SM_CrowMxf_s_mob_sp0_boss_apu	
-66,15	mob_sp0_hellkaizer	SM_CrowMxf_s_mob_sp0_hellkaizer	
+66,13	mob_sp_hanson	SM_CrowMxf_s_mob_sp_hanson	/Game/RanChars/CrowsRigged/SKM_Crow_mob_sp_hanson/SKM_Crow_mob_sp_hanson/SkeletalMeshes/SKM_Crow_mob_sp_hanson.SKM_Crow_mob_sp_hanson
+66,14	mob_sp0_boss_apu	SM_CrowMxf_s_mob_sp0_boss_apu	/Game/RanChars/CrowsRigged/SKM_Crow_mob_sp0_boss_apu/SKM_Crow_mob_sp0_boss_apu/SkeletalMeshes/SKM_Crow_mob_sp0_boss_apu.SKM_Crow_mob_sp0_boss_apu
+66,15	mob_sp0_hellkaizer	SM_CrowMxf_s_mob_sp0_hellkaizer	/Game/RanChars/CrowsRigged/SKM_Crow_mob_sp0_hellkaizer/SKM_Crow_mob_sp0_hellkaizer/SkeletalMeshes/SKM_Crow_mob_sp0_hellkaizer.SKM_Crow_mob_sp0_hellkaizer
 66,16	mob_sp_1_red	SM_CrowMxf_s_mob_sp_1_red	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_1_red/SKM_CrowMxf_s_mob_sp_1_red/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_1_red.SKM_CrowMxf_s_mob_sp_1_red
 66,17	mob_sp_2_red	SM_CrowMxf_s_mob_sp_2_red	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_2_red/SKM_CrowMxf_s_mob_sp_2_red/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_2_red.SKM_CrowMxf_s_mob_sp_2_red
 66,18	mob_sp_0	SM_CrowMxf_s_mob_sp_0	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_sp_0/SKM_CrowMxf_s_mob_sp_0/SkeletalMeshes/SKM_CrowMxf_s_mob_sp_0.SKM_CrowMxf_s_mob_sp_0
@@ -1025,57 +1025,57 @@ Key	ChfStem	AssetName	RiggedAssetPath
 67,2	npc_techteacher	SM_CrowMxf_s_npc_techteacher	/Game/RanChars/NpcRigged/SKM_Npc_npc_techteacher/SKM_Npc_npc_techteacher/SkeletalMeshes/SKM_Npc_npc_techteacher.SKM_Npc_npc_techteacher
 67,3	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
 67,4	npc_ninja_ruin	SM_CrowMxf_s_npc_ninja_ruin	/Game/RanChars/NpcRigged/SKM_Npc_npc_ninja_ruin/SKM_Npc_npc_ninja_ruin/SkeletalMeshes/SKM_Npc_npc_ninja_ruin.SKM_Npc_npc_ninja_ruin
-67,5	npc_dispatch	SM_CrowMxf_s_npc_dispatch	
+67,5	npc_dispatch	SM_CrowMxf_s_npc_dispatch	/Game/RanChars/NpcRigged/SKM_Npc_npc_dispatch/SKM_Npc_npc_dispatch/SkeletalMeshes/SKM_Npc_npc_dispatch.SKM_Npc_npc_dispatch
 67,6	npc_teacher_mm	SM_CrowMxf_npc_teacher_mm	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_mm/SKM_Npc_npc_teacher_mm/SkeletalMeshes/SKM_Npc_npc_teacher_mm.SKM_Npc_npc_teacher_mm
 67,7	npc_sc_teacher	SM_CrowMxf_s_npc_sc_teacher	/Game/RanChars/NpcRigged/SKM_Npc_npc_sc_teacher/SKM_Npc_npc_sc_teacher/SkeletalMeshes/SKM_Npc_npc_sc_teacher.SKM_Npc_npc_sc_teacher
 67,8	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
 68,0	trans	SM_Crow_trans	
 69,0	trans	SM_Crow_trans	
-70,0	cubemob_sithe_b	SM_CrowMxf_s_m_gum	
-70,1	cubemob_sithe_b	SM_CrowMxf_s_m_gum	
-70,2	cubemob_poise_b	SM_CrowMxf_s_w_whal	
-70,3	cubemob_sin_b	SM_CrowMxf_s_w_jipang	
-70,4	mob_yaku_sumo		
-70,5	mob_yaku_boss_v1		
-70,6	mob_yaku_boss_v2		
-70,7	mob_yaku_boss_v3		
+70,0	cubemob_sithe_b	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_sithe_b/SKM_Crow_cubemob_sithe_b/SkeletalMeshes/SKM_Crow_cubemob_sithe_b.SKM_Crow_cubemob_sithe_b
+70,1	cubemob_sithe_b	SM_CrowMxf_s_m_gum	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_sithe_b/SKM_Crow_cubemob_sithe_b/SkeletalMeshes/SKM_Crow_cubemob_sithe_b.SKM_Crow_cubemob_sithe_b
+70,2	cubemob_poise_b	SM_CrowMxf_s_w_whal	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_poise_b/SKM_Crow_cubemob_poise_b/SkeletalMeshes/SKM_Crow_cubemob_poise_b.SKM_Crow_cubemob_poise_b
+70,3	cubemob_sin_b	SM_CrowMxf_s_w_jipang	/Game/RanChars/CrowsRigged/SKM_Crow_cubemob_sin_b/SKM_Crow_cubemob_sin_b/SkeletalMeshes/SKM_Crow_cubemob_sin_b.SKM_Crow_cubemob_sin_b
+70,4	mob_yaku_sumo		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_sumo/SKM_Crow_mob_yaku_sumo/SkeletalMeshes/SKM_Crow_mob_yaku_sumo.SKM_Crow_mob_yaku_sumo
+70,5	mob_yaku_boss_v1		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_boss_v1/SKM_Crow_mob_yaku_boss_v1/SkeletalMeshes/SKM_Crow_mob_yaku_boss_v1.SKM_Crow_mob_yaku_boss_v1
+70,6	mob_yaku_boss_v2		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_boss_v2/SKM_Crow_mob_yaku_boss_v2/SkeletalMeshes/SKM_Crow_mob_yaku_boss_v2.SKM_Crow_mob_yaku_boss_v2
+70,7	mob_yaku_boss_v3		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_boss_v3/SKM_Crow_mob_yaku_boss_v3/SkeletalMeshes/SKM_Crow_mob_yaku_boss_v3.SKM_Crow_mob_yaku_boss_v3
 70,8	trap_2	SM_CrowMxf_s_trap	
 70,9	muhantrap_blue		
 70,10	muhantrap_blue		
 70,11	muhantrap_blue		
 70,12	mob_nj_01	SM_CrowMxf_s_mob_nj_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_nj_01/SKM_CrowMxf_s_mob_nj_01/SkeletalMeshes/SKM_CrowMxf_s_mob_nj_01.SKM_CrowMxf_s_mob_nj_01
 70,13	mob_nj_02	SM_CrowMxf_s_mob_nj_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_nj_02/SKM_CrowMxf_s_mob_nj_02/SkeletalMeshes/SKM_CrowMxf_s_mob_nj_02.SKM_CrowMxf_s_mob_nj_02
-70,14	mob_yaku_punk_gun		
-70,15	mob_yaku_punk_pipe		
-70,16	mob_yaku_yakuza_katana		
-70,17	mob_yaku_yakuza_rifle		
-70,18	mob_yaku_kimono_fan		
-70,19	mob_yaku_kimono_kusari		
+70,14	mob_yaku_punk_gun		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_punk_gun/SKM_Crow_mob_yaku_punk_gun/SkeletalMeshes/SKM_Crow_mob_yaku_punk_gun.SKM_Crow_mob_yaku_punk_gun
+70,15	mob_yaku_punk_pipe		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_punk_pipe/SKM_Crow_mob_yaku_punk_pipe/SkeletalMeshes/SKM_Crow_mob_yaku_punk_pipe.SKM_Crow_mob_yaku_punk_pipe
+70,16	mob_yaku_yakuza_katana		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_yakuza_katana/SKM_Crow_mob_yaku_yakuza_katana/SkeletalMeshes/SKM_Crow_mob_yaku_yakuza_katana.SKM_Crow_mob_yaku_yakuza_katana
+70,17	mob_yaku_yakuza_rifle		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_yakuza_rifle/SKM_Crow_mob_yaku_yakuza_rifle/SkeletalMeshes/SKM_Crow_mob_yaku_yakuza_rifle.SKM_Crow_mob_yaku_yakuza_rifle
+70,18	mob_yaku_kimono_fan		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_kimono_fan/SKM_Crow_mob_yaku_kimono_fan/SkeletalMeshes/SKM_Crow_mob_yaku_kimono_fan.SKM_Crow_mob_yaku_kimono_fan
+70,19	mob_yaku_kimono_kusari		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_kimono_kusari/SKM_Crow_mob_yaku_kimono_kusari/SkeletalMeshes/SKM_Crow_mob_yaku_kimono_kusari.SKM_Crow_mob_yaku_kimono_kusari
 70,20	mob_wr_01	SM_CrowMxf_s_mob_ssireum	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_ssireum/SKM_CrowMxf_s_mob_ssireum/SkeletalMeshes/SKM_CrowMxf_s_mob_ssireum.SKM_CrowMxf_s_mob_ssireum
 70,21	mob_nj_01	SM_CrowMxf_s_mob_nj_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_nj_01/SKM_CrowMxf_s_mob_nj_01/SkeletalMeshes/SKM_CrowMxf_s_mob_nj_01.SKM_CrowMxf_s_mob_nj_01
 70,22	mob_nj_02	SM_CrowMxf_s_mob_nj_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_nj_02/SKM_CrowMxf_s_mob_nj_02/SkeletalMeshes/SKM_CrowMxf_s_mob_nj_02.SKM_CrowMxf_s_mob_nj_02
-70,23	mob_yaku_punk_gun		
-70,24	mob_yaku_punk_pipe		
-70,25	mob_yaku_yakuza_katana		
-70,26	mob_yaku_yakuza_rifle		
-70,27	mob_yaku_kimono_fan		
-70,28	mob_yaku_kimono_kusari		
+70,23	mob_yaku_punk_gun		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_punk_gun/SKM_Crow_mob_yaku_punk_gun/SkeletalMeshes/SKM_Crow_mob_yaku_punk_gun.SKM_Crow_mob_yaku_punk_gun
+70,24	mob_yaku_punk_pipe		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_punk_pipe/SKM_Crow_mob_yaku_punk_pipe/SkeletalMeshes/SKM_Crow_mob_yaku_punk_pipe.SKM_Crow_mob_yaku_punk_pipe
+70,25	mob_yaku_yakuza_katana		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_yakuza_katana/SKM_Crow_mob_yaku_yakuza_katana/SkeletalMeshes/SKM_Crow_mob_yaku_yakuza_katana.SKM_Crow_mob_yaku_yakuza_katana
+70,26	mob_yaku_yakuza_rifle		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_yakuza_rifle/SKM_Crow_mob_yaku_yakuza_rifle/SkeletalMeshes/SKM_Crow_mob_yaku_yakuza_rifle.SKM_Crow_mob_yaku_yakuza_rifle
+70,27	mob_yaku_kimono_fan		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_kimono_fan/SKM_Crow_mob_yaku_kimono_fan/SkeletalMeshes/SKM_Crow_mob_yaku_kimono_fan.SKM_Crow_mob_yaku_kimono_fan
+70,28	mob_yaku_kimono_kusari		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_kimono_kusari/SKM_Crow_mob_yaku_kimono_kusari/SkeletalMeshes/SKM_Crow_mob_yaku_kimono_kusari.SKM_Crow_mob_yaku_kimono_kusari
 70,29	gbox	SM_CrowMxf_s_gbox	
-70,30	mob_yaku_punk_pipe		
-70,31	mob_yaku_punk_pipe		
+70,30	mob_yaku_punk_pipe		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_punk_pipe/SKM_Crow_mob_yaku_punk_pipe/SkeletalMeshes/SKM_Crow_mob_yaku_punk_pipe.SKM_Crow_mob_yaku_punk_pipe
+70,31	mob_yaku_punk_pipe		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_punk_pipe/SKM_Crow_mob_yaku_punk_pipe/SkeletalMeshes/SKM_Crow_mob_yaku_punk_pipe.SKM_Crow_mob_yaku_punk_pipe
 70,32	gbox	SM_CrowMxf_s_gbox	
-70,33	mob_yaku_dog		
+70,33	mob_yaku_dog		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_dog/SKM_Crow_mob_yaku_dog/SkeletalMeshes/SKM_Crow_mob_yaku_dog.SKM_Crow_mob_yaku_dog
 70,34	mob_nj_01	SM_CrowMxf_s_mob_nj_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_nj_01/SKM_CrowMxf_s_mob_nj_01/SkeletalMeshes/SKM_CrowMxf_s_mob_nj_01.SKM_CrowMxf_s_mob_nj_01
 70,35	mob_nj_02	SM_CrowMxf_s_mob_nj_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_nj_02/SKM_CrowMxf_s_mob_nj_02/SkeletalMeshes/SKM_CrowMxf_s_mob_nj_02.SKM_CrowMxf_s_mob_nj_02
-70,36	mob_yaku_kimono_kusari		
+70,36	mob_yaku_kimono_kusari		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_kimono_kusari/SKM_Crow_mob_yaku_kimono_kusari/SkeletalMeshes/SKM_Crow_mob_yaku_kimono_kusari.SKM_Crow_mob_yaku_kimono_kusari
 70,37	mob_th_01_f	SM_CrowMxf_s_mob_th_01	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_th_01/SKM_CrowMxf_s_mob_th_01/SkeletalMeshes/SKM_CrowMxf_s_mob_th_01.SKM_CrowMxf_s_mob_th_01
 70,38	gbox	SM_CrowMxf_s_gbox	
 70,39	muhantrap_red		
-70,40	mob_yaku_sumo		
+70,40	mob_yaku_sumo		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_sumo/SKM_Crow_mob_yaku_sumo/SkeletalMeshes/SKM_Crow_mob_yaku_sumo.SKM_Crow_mob_yaku_sumo
 70,41	muhantrap_blue		
-70,42	mob_yaku_dog		
+70,42	mob_yaku_dog		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_dog/SKM_Crow_mob_yaku_dog/SkeletalMeshes/SKM_Crow_mob_yaku_dog.SKM_Crow_mob_yaku_dog
 70,43	npc_ninja_woman	SM_CrowMxf_s_npc_ninja_woman	/Game/RanChars/NpcRigged/SKM_Npc_npc_ninja_woman/SKM_Npc_npc_ninja_woman/SkeletalMeshes/SKM_Npc_npc_ninja_woman.SKM_Npc_npc_ninja_woman
-70,44	mob_yaku_dog		
+70,44	mob_yaku_dog		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_dog/SKM_Crow_mob_yaku_dog/SkeletalMeshes/SKM_Crow_mob_yaku_dog.SKM_Crow_mob_yaku_dog
 71,0	trans	SM_Crow_trans	
 72,0	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
 72,1	npc_danmal	SM_CrowMxf_s_npc_danmal	/Game/RanChars/NpcRigged/SKM_Npc_npc_danmal/SKM_Npc_npc_danmal/SkeletalMeshes/SKM_Npc_npc_danmal.SKM_Npc_npc_danmal
@@ -1103,13 +1103,13 @@ Key	ChfStem	AssetName	RiggedAssetPath
 80,12	gloveyard	SM_CrowMxf_s_ground_gloveyard	
 80,13	tree_mob2008	SM_CrowMxf_s_trap	
 80,14	tree_mob2008	SM_CrowMxf_s_trap	
-80,15	npc_mgod02	SM_Crow_npc_mgod02	
-80,16	npc_john_event	SM_CrowMxf_s_m_face	
-80,17	npc_jane_event	SM_CrowMxf_s_w_face	
+80,15	npc_mgod02	SM_Crow_npc_mgod02	/Game/RanChars/NpcRigged/SKM_Npc_npc_mgod02/SKM_Npc_npc_mgod02/SkeletalMeshes/SKM_Npc_npc_mgod02.SKM_Npc_npc_mgod02
+80,16	npc_john_event	SM_CrowMxf_s_m_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_john_event/SKM_Npc_npc_john_event/SkeletalMeshes/SKM_Npc_npc_john_event.SKM_Npc_npc_john_event
+80,17	npc_jane_event	SM_CrowMxf_s_w_face	/Game/RanChars/NpcRigged/SKM_Npc_npc_jane_event/SKM_Npc_npc_jane_event/SkeletalMeshes/SKM_Npc_npc_jane_event.SKM_Npc_npc_jane_event
 80,18	mob_by_02	SM_CrowMxf_s_mob_by_02	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_by_02/SKM_CrowMxf_s_mob_by_02/SkeletalMeshes/SKM_CrowMxf_s_mob_by_02.SKM_CrowMxf_s_mob_by_02
 80,19	mob_cg_03	SM_CrowMxf_s_mob_cg_03	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_cg_03/SKM_CrowMxf_s_mob_cg_03/SkeletalMeshes/SKM_CrowMxf_s_mob_cg_03.SKM_CrowMxf_s_mob_cg_03
 80,31	npc_mobiletruck	SM_CrowMxf_s_npc_mobiletruck	
-80,61	npc_cos_dealer	SM_CrowMxf_s_npc_cos_dealer	
+80,61	npc_cos_dealer	SM_CrowMxf_s_npc_cos_dealer	/Game/RanChars/NpcRigged/SKM_Npc_npc_cos_dealer/SKM_Npc_npc_cos_dealer/SkeletalMeshes/SKM_Npc_npc_cos_dealer.SKM_Npc_npc_cos_dealer
 80,62	npc_hangar	SM_CrowMxf_s_npc_hangar	
 81,0	npc_devil	SM_CrowMxf_s_npc_devil	/Game/RanChars/NpcRigged/SKM_Npc_npc_devil/SKM_Npc_npc_devil/SkeletalMeshes/SKM_Npc_npc_devil.SKM_Npc_npc_devil
 81,1	npc_devil	SM_CrowMxf_s_npc_devil	/Game/RanChars/NpcRigged/SKM_Npc_npc_devil/SKM_Npc_npc_devil/SkeletalMeshes/SKM_Npc_npc_devil.SKM_Npc_npc_devil
@@ -1230,12 +1230,12 @@ Key	ChfStem	AssetName	RiggedAssetPath
 100,0	trans	SM_Crow_trans	
 100,1	trans	SM_Crow_trans	
 100,2	npc_mobiletruck	SM_CrowMxf_s_npc_mobiletruck	
-100,3	npc_cos_dealer	SM_CrowMxf_s_npc_cos_dealer	
+100,3	npc_cos_dealer	SM_CrowMxf_s_npc_cos_dealer	/Game/RanChars/NpcRigged/SKM_Npc_npc_cos_dealer/SKM_Npc_npc_cos_dealer/SkeletalMeshes/SKM_Npc_npc_cos_dealer.SKM_Npc_npc_cos_dealer
 100,4	npc_hangar	SM_CrowMxf_s_npc_hangar	
 101,0	trans	SM_Crow_trans	
-101,1	demonic_m	SM_CrowMxf_s_m_face	
+101,1	demonic_m	SM_CrowMxf_s_m_face	/Game/RanChars/CrowsRigged/SKM_Crow_demonic_m/SKM_Crow_demonic_m/SkeletalMeshes/SKM_Crow_demonic_m.SKM_Crow_demonic_m
 101,2	ldg_box	SM_CrowMxf_s_ldg_box01	
-101,3	demonic_m	SM_CrowMxf_s_m_face	
+101,3	demonic_m	SM_CrowMxf_s_m_face	/Game/RanChars/CrowsRigged/SKM_Crow_demonic_m/SKM_Crow_demonic_m/SkeletalMeshes/SKM_Crow_demonic_m.SKM_Crow_demonic_m
 102,0	trans	SM_Crow_trans	
 103,0	npc_flag_red	SM_CrowMxf_s_npc_flag	
 103,1	npc_flag_red	SM_CrowMxf_s_npc_flag	
@@ -1244,21 +1244,21 @@ Key	ChfStem	AssetName	RiggedAssetPath
 105,0	trans	SM_Crow_trans	
 106,0	trans	SM_Crow_trans	
 106,1	trans	SM_Crow_trans	
-106,2	mob_fisherman		
-106,3	mob_butcher		
-106,4	mob_low_loaner		
-106,5	mob_pr_loaner		
-106,6	mob_claim_loaner		
-106,7	mob_long_pierrot		
-106,8	mob_unknown_artist		
-106,9	mob_mutant_leopard		
-106,10	mob_mutant_rhino		
-106,11	mob_mboss_hunter		
-106,12	mob_boss_goldloaner		
+106,2	mob_fisherman		/Game/RanChars/CrowsRigged/SKM_Crow_mob_fisherman/SKM_Crow_mob_fisherman/SkeletalMeshes/SKM_Crow_mob_fisherman.SKM_Crow_mob_fisherman
+106,3	mob_butcher		/Game/RanChars/CrowsRigged/SKM_Crow_mob_butcher/SKM_Crow_mob_butcher/SkeletalMeshes/SKM_Crow_mob_butcher.SKM_Crow_mob_butcher
+106,4	mob_low_loaner		/Game/RanChars/CrowsRigged/SKM_Crow_mob_low_loaner/SKM_Crow_mob_low_loaner/SkeletalMeshes/SKM_Crow_mob_low_loaner.SKM_Crow_mob_low_loaner
+106,5	mob_pr_loaner		/Game/RanChars/CrowsRigged/SKM_Crow_mob_pr_loaner/SKM_Crow_mob_pr_loaner/SkeletalMeshes/SKM_Crow_mob_pr_loaner.SKM_Crow_mob_pr_loaner
+106,6	mob_claim_loaner		/Game/RanChars/CrowsRigged/SKM_Crow_mob_claim_loaner/SKM_Crow_mob_claim_loaner/SkeletalMeshes/SKM_Crow_mob_claim_loaner.SKM_Crow_mob_claim_loaner
+106,7	mob_long_pierrot		/Game/RanChars/CrowsRigged/SKM_Crow_mob_long_pierrot/SKM_Crow_mob_long_pierrot/SkeletalMeshes/SKM_Crow_mob_long_pierrot.SKM_Crow_mob_long_pierrot
+106,8	mob_unknown_artist		/Game/RanChars/CrowsRigged/SKM_Crow_mob_unknown_artist/SKM_Crow_mob_unknown_artist/SkeletalMeshes/SKM_Crow_mob_unknown_artist.SKM_Crow_mob_unknown_artist
+106,9	mob_mutant_leopard		/Game/RanChars/CrowsRigged/SKM_Crow_mob_mutant_leopard/SKM_Crow_mob_mutant_leopard/SkeletalMeshes/SKM_Crow_mob_mutant_leopard.SKM_Crow_mob_mutant_leopard
+106,10	mob_mutant_rhino		/Game/RanChars/CrowsRigged/SKM_Crow_mob_mutant_rhino/SKM_Crow_mob_mutant_rhino/SkeletalMeshes/SKM_Crow_mob_mutant_rhino.SKM_Crow_mob_mutant_rhino
+106,11	mob_mboss_hunter		/Game/RanChars/CrowsRigged/SKM_Crow_mob_mboss_hunter/SKM_Crow_mob_mboss_hunter/SkeletalMeshes/SKM_Crow_mob_mboss_hunter.SKM_Crow_mob_mboss_hunter
+106,12	mob_boss_goldloaner		/Game/RanChars/CrowsRigged/SKM_Crow_mob_boss_goldloaner/SKM_Crow_mob_boss_goldloaner/SkeletalMeshes/SKM_Crow_mob_boss_goldloaner.SKM_Crow_mob_boss_goldloaner
 107,0	trans	SM_Crow_trans	
 107,2	npc_ninja_ruin	SM_CrowMxf_s_npc_ninja_ruin	/Game/RanChars/NpcRigged/SKM_Npc_npc_ninja_ruin/SKM_Npc_npc_ninja_ruin/SkeletalMeshes/SKM_Npc_npc_ninja_ruin.SKM_Npc_npc_ninja_ruin
 107,3	npc_sc_teacher	SM_CrowMxf_s_npc_sc_teacher	/Game/RanChars/NpcRigged/SKM_Npc_npc_sc_teacher/SKM_Npc_npc_sc_teacher/SkeletalMeshes/SKM_Npc_npc_sc_teacher.SKM_Npc_npc_sc_teacher
-107,4	npc_tricker_animal01		
+107,4	npc_tricker_animal01		/Game/RanChars/NpcRigged/SKM_Npc_npc_tricker_animal01/SKM_Npc_npc_tricker_animal01/SkeletalMeshes/SKM_Npc_npc_tricker_animal01.SKM_Npc_npc_tricker_animal01
 107,9	trans	SM_Crow_trans	
 107,10	trans	SM_Crow_trans	
 107,11	trans	SM_Crow_trans	
@@ -1296,34 +1296,34 @@ Key	ChfStem	AssetName	RiggedAssetPath
 111,1	event_photo_stage		
 111,2	event_photo_picnic	SM_CrowMxf_s_effect_photo_picnic	
 111,3	event_photo_summer	SM_CrowMxf_s_effect_photo_summer	
-112,0	lamb	SM_CrowMxf_s_m_hair00	
-112,1	lamb	SM_CrowMxf_s_m_hair00	
-112,2	lamg	SM_CrowMxf_s_m_hair00	
-112,3	lamy	SM_CrowMxf_s_m_hair00	
-112,4	m_fit_npc		
-112,5	m_swd_npc		
-112,6	m_arc_npc		
-112,7	m_shm_npc		
-112,8	w_fit_npc		
-112,9	w_swd_npc		
-112,10	w_arc_npc		
-112,11	w_shm_npc		
-112,12	m_cape_npc	SM_CrowMxf_s_m_sbx_cos_cabal_dragonium	
-112,13	w_cape_npc	SM_CrowMxf_s_w_natoy_7139	
+112,0	lamb	SM_CrowMxf_s_m_hair00	/Game/RanChars/CrowsRigged/SKM_Crow_lamb/SKM_Crow_lamb/SkeletalMeshes/SKM_Crow_lamb.SKM_Crow_lamb
+112,1	lamb	SM_CrowMxf_s_m_hair00	/Game/RanChars/CrowsRigged/SKM_Crow_lamb/SKM_Crow_lamb/SkeletalMeshes/SKM_Crow_lamb.SKM_Crow_lamb
+112,2	lamg	SM_CrowMxf_s_m_hair00	/Game/RanChars/CrowsRigged/SKM_Crow_lamg/SKM_Crow_lamg/SkeletalMeshes/SKM_Crow_lamg.SKM_Crow_lamg
+112,3	lamy	SM_CrowMxf_s_m_hair00	/Game/RanChars/CrowsRigged/SKM_Crow_lamy/SKM_Crow_lamy/SkeletalMeshes/SKM_Crow_lamy.SKM_Crow_lamy
+112,4	m_fit_npc		/Game/RanChars/NpcRigged/SKM_Npc_m_fit_npc/SKM_Npc_m_fit_npc/SkeletalMeshes/SKM_Npc_m_fit_npc.SKM_Npc_m_fit_npc
+112,5	m_swd_npc		/Game/RanChars/NpcRigged/SKM_Npc_m_swd_npc/SKM_Npc_m_swd_npc/SkeletalMeshes/SKM_Npc_m_swd_npc.SKM_Npc_m_swd_npc
+112,6	m_arc_npc		/Game/RanChars/NpcRigged/SKM_Npc_m_arc_npc/SKM_Npc_m_arc_npc/SkeletalMeshes/SKM_Npc_m_arc_npc.SKM_Npc_m_arc_npc
+112,7	m_shm_npc		/Game/RanChars/NpcRigged/SKM_Npc_m_shm_npc/SKM_Npc_m_shm_npc/SkeletalMeshes/SKM_Npc_m_shm_npc.SKM_Npc_m_shm_npc
+112,8	w_fit_npc		/Game/RanChars/NpcRigged/SKM_Npc_w_fit_npc/SKM_Npc_w_fit_npc/SkeletalMeshes/SKM_Npc_w_fit_npc.SKM_Npc_w_fit_npc
+112,9	w_swd_npc		/Game/RanChars/NpcRigged/SKM_Npc_w_swd_npc/SKM_Npc_w_swd_npc/SkeletalMeshes/SKM_Npc_w_swd_npc.SKM_Npc_w_swd_npc
+112,10	w_arc_npc		/Game/RanChars/NpcRigged/SKM_Npc_w_arc_npc/SKM_Npc_w_arc_npc/SkeletalMeshes/SKM_Npc_w_arc_npc.SKM_Npc_w_arc_npc
+112,11	w_shm_npc		/Game/RanChars/NpcRigged/SKM_Npc_w_shm_npc/SKM_Npc_w_shm_npc/SkeletalMeshes/SKM_Npc_w_shm_npc.SKM_Npc_w_shm_npc
+112,12	m_cape_npc	SM_CrowMxf_s_m_sbx_cos_cabal_dragonium	/Game/RanChars/NpcRigged/SKM_Npc_m_cape_npc/SKM_Npc_m_cape_npc/SkeletalMeshes/SKM_Npc_m_cape_npc.SKM_Npc_m_cape_npc
+112,13	w_cape_npc	SM_CrowMxf_s_w_natoy_7139	/Game/RanChars/NpcRigged/SKM_Npc_w_cape_npc/SKM_Npc_w_cape_npc/SkeletalMeshes/SKM_Npc_w_cape_npc.SKM_Npc_w_cape_npc
 112,14	event_photo_stage		
-112,15	sisb	SM_CrowMxf_s_m_hair00	
-113,0	mob_big_arm_raid		
-113,2	mob_big_arm_raid		
-113,6	mob_yaku_dog		
-114,0	mob_big_arm_raid		
-114,1	mob_big_arm_raid		
-114,2	mob_yaku_dog		
-114,3	ajl_mob_demonic_angel		
-114,4	ajl_mob_ffxiv_omega_f		
+112,15	sisb	SM_CrowMxf_s_m_hair00	/Game/RanChars/CrowsRigged/SKM_Crow_sisb/SKM_Crow_sisb/SkeletalMeshes/SKM_Crow_sisb.SKM_Crow_sisb
+113,0	mob_big_arm_raid		/Game/RanChars/CrowsRigged/SKM_Crow_mob_big_arm_raid/SKM_Crow_mob_big_arm_raid/SkeletalMeshes/SKM_Crow_mob_big_arm_raid.SKM_Crow_mob_big_arm_raid
+113,2	mob_big_arm_raid		/Game/RanChars/CrowsRigged/SKM_Crow_mob_big_arm_raid/SKM_Crow_mob_big_arm_raid/SkeletalMeshes/SKM_Crow_mob_big_arm_raid.SKM_Crow_mob_big_arm_raid
+113,6	mob_yaku_dog		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_dog/SKM_Crow_mob_yaku_dog/SkeletalMeshes/SKM_Crow_mob_yaku_dog.SKM_Crow_mob_yaku_dog
+114,0	mob_big_arm_raid		/Game/RanChars/CrowsRigged/SKM_Crow_mob_big_arm_raid/SKM_Crow_mob_big_arm_raid/SkeletalMeshes/SKM_Crow_mob_big_arm_raid.SKM_Crow_mob_big_arm_raid
+114,1	mob_big_arm_raid		/Game/RanChars/CrowsRigged/SKM_Crow_mob_big_arm_raid/SKM_Crow_mob_big_arm_raid/SkeletalMeshes/SKM_Crow_mob_big_arm_raid.SKM_Crow_mob_big_arm_raid
+114,2	mob_yaku_dog		/Game/RanChars/CrowsRigged/SKM_Crow_mob_yaku_dog/SKM_Crow_mob_yaku_dog/SkeletalMeshes/SKM_Crow_mob_yaku_dog.SKM_Crow_mob_yaku_dog
+114,3	ajl_mob_demonic_angel		/Game/RanChars/CrowsRigged/SKM_Crow_ajl_mob_demonic_angel/SKM_Crow_ajl_mob_demonic_angel/SkeletalMeshes/SKM_Crow_ajl_mob_demonic_angel.SKM_Crow_ajl_mob_demonic_angel
+114,4	ajl_mob_ffxiv_omega_f		/Game/RanChars/CrowsRigged/SKM_Crow_ajl_mob_ffxiv_omega_f/SKM_Crow_ajl_mob_ffxiv_omega_f/SkeletalMeshes/SKM_Crow_ajl_mob_ffxiv_omega_f.SKM_Crow_ajl_mob_ffxiv_omega_f
 114,5	mob_darkness	SM_CrowMxf_s_mob_darkness	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_darkness/SKM_CrowMxf_s_mob_darkness/SkeletalMeshes/SKM_CrowMxf_s_mob_darkness.SKM_CrowMxf_s_mob_darkness
 114,6	mob_christmas_nome	SM_CrowMxf_s_mob_christmasnome	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_christmasnome/SKM_CrowMxf_s_mob_christmasnome/SkeletalMeshes/SKM_CrowMxf_s_mob_christmasnome.SKM_CrowMxf_s_mob_christmasnome
-114,7	mob_wdm_02	SM_CrowMxf_s_pet_moku_01	
+114,7	mob_wdm_02	SM_CrowMxf_s_pet_moku_01	/Game/RanChars/CrowsRigged/SKM_Crow_mob_wdm_02/SKM_Crow_mob_wdm_02/SkeletalMeshes/SKM_Crow_mob_wdm_02.SKM_Crow_mob_wdm_02
 114,8	mob_garbage	SM_CrowMxf_s_mob_garbage	/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_mob_garbage/SKM_CrowMxf_s_mob_garbage/SkeletalMeshes/SKM_CrowMxf_s_mob_garbage.SKM_CrowMxf_s_mob_garbage
 203,0	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
 203,1	npc_teacher_nurse	SM_CrowMxf_s_npc_teacher_ns	/Game/RanChars/NpcRigged/SKM_Npc_npc_teacher_nurse/SKM_Npc_npc_teacher_nurse/SkeletalMeshes/SKM_Npc_npc_teacher_nurse.SKM_Npc_npc_teacher_nurse
-203,2	_npc_ft_quest		
+203,2	_npc_ft_quest		/Game/RanChars/NpcRigged/SKM_Npc__npc_ft_quest/SKM_Npc__npc_ft_quest/SkeletalMeshes/SKM_Npc__npc_ft_quest.SKM_Npc__npc_ft_quest

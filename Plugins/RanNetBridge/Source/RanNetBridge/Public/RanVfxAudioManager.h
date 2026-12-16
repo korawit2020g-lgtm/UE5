@@ -46,6 +46,7 @@ public:
 	static constexpr int32 MaxPooledImpactDecals = 16;
 
 	static int32 PreloadAllAssets(ARanPlayerController* PC);
+	static int32 AuditAndLogSfxBank(ARanPlayerController* PC);
 	static int32 GetLoadedNiagaraCount(ARanPlayerController* PC);
 	static int32 GetLoadedSfxCount(ARanPlayerController* PC);
 	static const TCHAR* GetNiagaraAssetPath(ERanVfxArchetype Archetype);
