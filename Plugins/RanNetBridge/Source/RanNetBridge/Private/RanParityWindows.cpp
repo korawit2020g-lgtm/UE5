@@ -241,6 +241,10 @@ TSharedRef<SWidget> FRanParityWindows::MakeCompactButton(ARanPlayerController* P
 {
 	const FSlateFontInfo TinyFont = PC ? PC->GetThaiFont(8) : FCoreStyle::GetDefaultFontStyle("Regular", 8);
 	const FButtonStyle* BtnStyle = PC ? (bGold ? &PC->SoftGoldButtonStyle : &PC->RanButtonStyle) : &FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("Button");
+	const bool bSoftTheme = PC && (PC->GetUiThemeMode() == 1);
+	const FLinearColor TextCol = bGold
+		? (bSoftTheme ? PwSRGB(36, 28, 14) : PwSRGB(255, 232, 140))
+		: FLinearColor::White;
 	return SNew(SBox).HeightOverride(Height)
 	[
 		SNew(SButton)
@@ -252,7 +256,7 @@ TSharedRef<SWidget> FRanParityWindows::MakeCompactButton(ARanPlayerController* P
 			SNew(STextBlock)
 			.Font(TinyFont)
 			.Text(FText::FromString(Label))
-			.ColorAndOpacity(FSlateColor(bGold ? PwSRGB(255, 232, 140) : FLinearColor::White))
+			.ColorAndOpacity(FSlateColor(TextCol))
 			.Justification(ETextJustify::Center)
 		]
 	];
@@ -464,17 +468,18 @@ TSharedRef<IToolTip> FRanParityWindows::BuildItemToolTip(
 		}
 	}
 
+	const TSharedPtr<FSlateBrush> SoftTipBrush = (PC->GetUiThemeMode() == 1) ? PC->GetSoftTooltipPanelBrush() : nullptr;
 	return SNew(SToolTip)
 		.BorderImage(WhiteBrush)
 		[
 			SNew(SBorder)
-			.BorderImage(WhiteBrush)
-			.BorderBackgroundColor(PwSRGB(85, 92, 108, 240))
-			.Padding(FMargin(1.0f))
+			.BorderImage(SoftTipBrush.IsValid() ? SoftTipBrush.Get() : WhiteBrush)
+			.BorderBackgroundColor(SoftTipBrush.IsValid() ? FLinearColor(0.92f, 0.95f, 1.0f, 0.94f) : PwSRGB(85, 92, 108, 240))
+			.Padding(FMargin(SoftTipBrush.IsValid() ? 6.0f : 1.0f))
 			[
 				SNew(SBorder)
 				.BorderImage(WhiteBrush)
-				.BorderBackgroundColor(PwSRGB(14, 17, 24, 245))
+				.BorderBackgroundColor(SoftTipBrush.IsValid() ? PwSRGB(14, 18, 28, 224) : PwSRGB(14, 17, 24, 245))
 				.Padding(FMargin(8.0f, 6.0f))
 				[
 					SNew(SBox).MaxDesiredWidth(280.0f)[ Col ]
@@ -529,11 +534,15 @@ TSharedRef<IToolTip> FRanParityWindows::BuildSkillToolTip(
 		];
 	}
 
+	const TSharedPtr<FSlateBrush> SoftTipBrush = (PC->GetUiThemeMode() == 1) ? PC->GetSoftTooltipPanelBrush() : nullptr;
 	return SNew(SToolTip)
 		[
-			SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(75, 82, 98, 240)).Padding(FMargin(1.0f))
+			SNew(SBorder)
+			.BorderImage(SoftTipBrush.IsValid() ? SoftTipBrush.Get() : WhiteBrush)
+			.BorderBackgroundColor(SoftTipBrush.IsValid() ? FLinearColor(0.92f, 0.95f, 1.0f, 0.94f) : PwSRGB(75, 82, 98, 240))
+			.Padding(FMargin(SoftTipBrush.IsValid() ? 6.0f : 1.0f))
 			[
-				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(14, 17, 24, 245)).Padding(FMargin(8.0f, 6.0f))
+				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(SoftTipBrush.IsValid() ? PwSRGB(14, 18, 28, 224) : PwSRGB(14, 17, 24, 245)).Padding(FMargin(8.0f, 6.0f))
 				[
 					SNew(SBox).MaxDesiredWidth(260.0f)[ Col ]
 				]
@@ -1378,7 +1387,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 8.0f, 10.0f, 4.0f)
 			[
 				SAssignNew(GameMenuStatusText, STextBlock).Font(TinyFont)
-				.Text(FText::FromString(TEXT("UEZEST Client v3.7.0")))
+				.Text(FText::FromString(TEXT("UEZEST Client v4.2.0")))
 				.ColorAndOpacity(FSlateColor(PwSRGB(255, 226, 130)))
 				.Justification(ETextJustify::Center)
 			]
@@ -1440,6 +1449,20 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.0f, 0.0f, 180.0f, 0.0f)[ GrindWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ SplitStackModalBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ GameMenuWindowBox.ToSharedRef() ];
+
+	if (PC->UIPhase == 2)
+	{
+		if (PC->bNpcDialogOpen) RefreshDialogueUI(PC);
+		if (PC->bShopOpen) RefreshMarketUI(PC);
+		if (PC->bNpcShopOpen) RefreshNpcShopUI(PC);
+		if (PC->bNpcExchangeOpen) RefreshNpcExchangeUI(PC);
+		if (bSplitModalOpen) RefreshSplitModalUI(PC);
+		if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
+		{
+			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.2.0  |  %s"),
+				*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
+		}
+	}
 }
 
 void FRanParityWindows::RefreshVisibility(ARanPlayerController* PC)
@@ -2770,7 +2793,7 @@ void FRanParityWindows::RefreshSkillWindow(ARanPlayerController* PC)
 							return FReply::Handled();
 						}))
 						[
-							SNew(STextBlock).Font(SubFont).Text(FText::FromString(TEXT("เรียน"))).ColorAndOpacity(FSlateColor(PwSRGB(255, 232, 130))).Justification(ETextJustify::Center)
+							SNew(STextBlock).Font(SubFont).Text(FText::FromString(TEXT("เรียน"))).ColorAndOpacity(FSlateColor((PC->GetUiThemeMode() == 1) ? PwSRGB(36, 28, 14) : PwSRGB(255, 232, 130))).Justification(ETextJustify::Center)
 						]
 					];
 				}
@@ -3301,7 +3324,7 @@ void FRanParityWindows::ToggleGameMenu(ARanPlayerController* PC)
 	PC->bGameMenuOpen = !PC->bGameMenuOpen;
 	if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 	{
-		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v3.7.0  |  %s"),
+		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.2.0  |  %s"),
 			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 	}
 	PC->RefreshUIState();

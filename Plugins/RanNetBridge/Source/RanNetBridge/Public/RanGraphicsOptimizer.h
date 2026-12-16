@@ -57,15 +57,32 @@ struct RANNETBRIDGE_API FRanGraphicsStats
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
 	int32 CulledComponentCount = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
+	float GrassDensityRatio = 0.8f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
+	float NiagaraSpawnRateScale = 0.85f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
+	bool bVolumetricCloudsAllowed = true;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
+	bool bWeatherRainAllowed = true;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
+	bool bCharRimAndDofAllowed = true;
 };
 
 /**
- * Step 9 (v3.9.0): UE5 Graphics Preset, Scalability CVar Override, LOD & Distance Culling Optimizer.
+ * Step 9 (v3.9.0) & M4 (v4.2.0): UE5 Graphics Preset, Scalability CVar Override, LOD & Distance Culling Optimizer.
  */
 class RANNETBRIDGE_API FRanGraphicsOptimizer
 {
 public:
 	static FString GetPresetName(int32 QualityLevel);
+	static float GetGrassDensityRatio(int32 QualityLevel);
+	static float GetNiagaraSpawnRateScale(int32 QualityLevel);
 	static int32 ResolveSavedGraphicsPreset(const UGameUserSettings* GUS);
 	static void ApplyQualityPreset(UWorld* World, int32 QualityLevel, bool bApplyGameUserSettings = true, bool bSaveUserSettings = false);
 	static void OptimizeActor(AActor* Actor, int32 QualityLevel);

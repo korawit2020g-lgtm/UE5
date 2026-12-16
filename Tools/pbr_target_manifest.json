@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "description": "Curated selective Auto-PBR 2K/4K manifest for UEZEST v4.2.0 (budget-safe 1.5-2.2 GB Shipping archive)",
+  "caps": {
+    "max_world_textures": 64,
+    "max_hero_textures": 48,
+    "default_max_size": 2048,
+    "boss_max_size": 4096,
+    "max_4k_boss_textures": 4
+  },
+  "ue_compression": {
+    "_BC": {
+      "compression_settings": "TC_Default",
+      "sRGB": true,
+      "format": "BC7",
+      "colorspace": "sRGB"
+    },
+    "_N": {
+      "compression_settings": "TC_Normalmap",
+      "sRGB": false,
+      "normal_convention": "DirectX_-Y",
+      "colorspace": "Non-Color"
+    },
+    "_ORM": {
+      "compression_settings": "TC_Masks",
+      "sRGB": false,
+      "channels": {
+        "R": "AO",
+        "G": "Roughness",
+        "B": "Metallic"
+      },
+      "colorspace": "Non-Color"
+    }
+  },
+  "presets": {
+    "road_wet": {
+      "normal_strength": 2.4,
+      "sharpen_amount": 0.28,
+      "ao_min": 0.48,
+      "ao_strength": 0.55,
+      "roughness_base": 0.36,
+      "roughness_range": 0.28,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": true
+    },
+    "stone": {
+      "normal_strength": 2.8,
+      "sharpen_amount": 0.30,
+      "ao_min": 0.42,
+      "ao_strength": 0.65,
+      "roughness_base": 0.78,
+      "roughness_range": 0.16,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": true
+    },
+    "grass": {
+      "normal_strength": 2.0,
+      "sharpen_amount": 0.24,
+      "ao_min": 0.52,
+      "ao_strength": 0.50,
+      "roughness_base": 0.88,
+      "roughness_range": 0.10,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": true
+    },
+    "wood": {
+      "normal_strength": 2.3,
+      "sharpen_amount": 0.26,
+      "ao_min": 0.50,
+      "ao_strength": 0.55,
+      "roughness_base": 0.68,
+      "roughness_range": 0.18,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": true
+    },
+    "fabric": {
+      "normal_strength": 1.7,
+      "sharpen_amount": 0.22,
+      "ao_min": 0.60,
+      "ao_strength": 0.42,
+      "roughness_base": 0.85,
+      "roughness_range": 0.12,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": false
+    },
+    "leather": {
+      "normal_strength": 2.1,
+      "sharpen_amount": 0.25,
+      "ao_min": 0.56,
+      "ao_strength": 0.48,
+      "roughness_base": 0.38,
+      "roughness_range": 0.18,
+      "metallic_base": 0.04,
+      "metallic_threshold": 0.92,
+      "tileable": false
+    },
+    "metal": {
+      "normal_strength": 2.2,
+      "sharpen_amount": 0.30,
+      "ao_min": 0.54,
+      "ao_strength": 0.50,
+      "roughness_base": 0.24,
+      "roughness_range": 0.18,
+      "metallic_base": 0.88,
+      "metallic_threshold": 0.45,
+      "tileable": false
+    },
+    "face_skin": {
+      "normal_strength": 0.75,
+      "sharpen_amount": 0.12,
+      "ao_min": 0.82,
+      "ao_strength": 0.20,
+      "roughness_base": 0.52,
+      "roughness_range": 0.14,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": false
+    },
+    "hair": {
+      "normal_strength": 1.5,
+      "sharpen_amount": 0.24,
+      "ao_min": 0.64,
+      "ao_strength": 0.38,
+      "roughness_base": 0.46,
+      "roughness_range": 0.16,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": false
+    },
+    "weapon": {
+      "normal_strength": 2.5,
+      "sharpen_amount": 0.32,
+      "ao_min": 0.48,
+      "ao_strength": 0.56,
+      "roughness_base": 0.28,
+      "roughness_range": 0.24,
+      "metallic_base": 0.78,
+      "metallic_threshold": 0.50,
+      "tileable": false
+    },
+    "boss": {
+      "normal_strength": 2.6,
+      "sharpen_amount": 0.28,
+      "ao_min": 0.46,
+      "ao_strength": 0.58,
+      "roughness_base": 0.48,
+      "roughness_range": 0.26,
+      "metallic_base": 0.35,
+      "metallic_threshold": 0.62,
+      "tileable": false
+    },
+    "glass_window": {
+      "normal_strength": 1.4,
+      "sharpen_amount": 0.26,
+      "ao_min": 0.65,
+      "ao_strength": 0.35,
+      "roughness_base": 0.16,
+      "roughness_range": 0.22,
+      "metallic_base": 0.15,
+      "metallic_threshold": 0.75,
+      "tileable": true
+    },
+    "water": {
+      "normal_strength": 1.8,
+      "sharpen_amount": 0.15,
+      "ao_min": 0.78,
+      "ao_strength": 0.22,
+      "roughness_base": 0.08,
+      "roughness_range": 0.08,
+      "metallic_base": 0.0,
+      "metallic_threshold": 1.0,
+      "tileable": true
+    }
+  },
+  "targets": {
+    "world": [
+      { "stem": "T_asphalt01", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_asphalt01" },
+      { "stem": "T_asphalt01_d", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_asphalt01_d" },
+      { "stem": "T_asphalt01side_d", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_asphalt01side_d" },
+      { "stem": "T_asphalt03", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_asphalt03" },
+      { "stem": "T_asphaltblend02_d", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_asphaltblend02_d" },
+      { "stem": "T_brokenasphalt_d", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_brokenasphalt_d" },
+      { "stem": "T_01city_road1_1", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_01city_road1_1" },
+      { "stem": "T_01city_road2_1", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_01city_road2_1" },
+      { "stem": "T_blend_is_road01", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_blend_is_road01" },
+      { "stem": "T_gravelroad01_d", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_gravelroad01_d" },
+      { "stem": "T_streetfloor", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_streetfloor" },
+      { "stem": "T_streetfloor2", "category": "road_wet", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_streetfloor2" },
+
+      { "stem": "T_stonefloor01", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_stonefloor01" },
+      { "stem": "T_stonefloor04_d", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_stonefloor04_d" },
+      { "stem": "T_stonefloortile01_d", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_stonefloortile01_d" },
+      { "stem": "T_stonebroken01", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_stonebroken01" },
+      { "stem": "T_stonestairs01", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_stonestairs01" },
+      { "stem": "T_1school_mainfloor1", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_1school_mainfloor1" },
+      { "stem": "T_2school_mainfloor7", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_2school_mainfloor7" },
+      { "stem": "T_2school_mainfloor10", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_2school_mainfloor10" },
+      { "stem": "T_3school_mainfloor7", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_3school_mainfloor7" },
+      { "stem": "T_3school_mainfloor10", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_3school_mainfloor10" },
+      { "stem": "T_4school_mainfloor7", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_4school_mainfloor7" },
+      { "stem": "T_4school_stair1", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_4school_stair1" },
+      { "stem": "T_re_1schoolcity_floor01", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_re_1schoolcity_floor01" },
+      { "stem": "T_re_1schoolcity_floor02", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_re_1schoolcity_floor02" },
+
+      { "stem": "T_01city_brick1", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_01city_brick1" },
+      { "stem": "T_01city_brick2", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_01city_brick2" },
+      { "stem": "T_brickwall01", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_brickwall01" },
+      { "stem": "T_brickwall03", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_brickwall03" },
+      { "stem": "T_brickwall11_d", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_brickwall11_d" },
+      { "stem": "T_brick_jr_wall03", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_brick_jr_wall03" },
+      { "stem": "T_stonebrickwall20_d", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_stonebrickwall20_d" },
+      { "stem": "T_2school_city_wall1", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_2school_city_wall1" },
+      { "stem": "T_3school_city_wall5", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_3school_city_wall5" },
+      { "stem": "T_4school_walla1_01", "category": "stone", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_4school_walla1_01" },
+
+      { "stem": "T_grass_d", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_grass_d" },
+      { "stem": "T_grassfloor", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_grassfloor" },
+      { "stem": "T_grassfloor2", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_grassfloor2" },
+      { "stem": "T_grasswet01", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_grasswet01" },
+      { "stem": "T_grassdry01", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_grassdry01" },
+      { "stem": "T_origrassfloormain", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_origrassfloormain" },
+      { "stem": "T_01city_gazon", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_01city_gazon" },
+      { "stem": "T_1school_gress01", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_1school_gress01" },
+      { "stem": "T_dirtgrass01_d", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_dirtgrass01_d" },
+      { "stem": "T_dirt01", "category": "grass", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_dirt01" },
+
+      { "stem": "T_woodfloor04", "category": "wood", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_woodfloor04" },
+      { "stem": "T_woodwall01", "category": "wood", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_woodwall01" },
+      { "stem": "T_wood_plank01", "category": "wood", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_wood_plank01" },
+      { "stem": "T_2school_city_01woodoak01", "category": "wood", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_2school_city_01woodoak01" },
+
+      { "stem": "T_01city_billding_window1", "category": "glass_window", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_01city_billding_window1" },
+      { "stem": "T_01city_billding12window3", "category": "glass_window", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_01city_billding12window3" },
+      { "stem": "T_3school_main_window1", "category": "glass_window", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_3school_main_window1" },
+      { "stem": "T_3school_window1", "category": "glass_window", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_3school_window1" },
+      { "stem": "T_stwindow2", "category": "glass_window", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_stwindow2" },
+
+      { "stem": "T_waterfloor", "category": "water", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_waterfloor" },
+      { "stem": "T_waterclean01", "category": "water", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_waterclean01" },
+      { "stem": "T_waterpool02", "category": "water", "max_size": 2048, "ue_asset": "/Game/Maps/RanWorld/SharedTextures/T_waterpool02" }
+    ],
+    "hero": [
+      { "stem": "TEX_T_m_newface00", "category": "face_skin", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_newface00" },
+      { "stem": "TEX_T_m_newface01", "category": "face_skin", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_newface01" },
+      { "stem": "TEX_T_m_face00", "category": "face_skin", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_face00" },
+      { "stem": "TEX_T_w_newface00", "category": "face_skin", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_w_newface00" },
+      { "stem": "TEX_T_w_newface01", "category": "face_skin", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_w_newface01" },
+      { "stem": "TEX_T_w1_face00", "category": "face_skin", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_w1_face00" },
+
+      { "stem": "TEX_T_m_hair00_a", "category": "hair", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_hair00_a" },
+      { "stem": "TEX_T_m_hair01_a", "category": "hair", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_hair01_a" },
+      { "stem": "TEX_T_m_hair01_m", "category": "hair", "max_size": 2048, "ue_asset": "/Game/RanChars/TEX_T_m_hair01_m" },
+      { "stem": "TEX_T_w_hair00_a", "category": "hair", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_w_hair00_a" },
+      { "stem": "TEX_T_w_hair01_a", "category": "hair", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_w_hair01_a" },
+      { "stem": "TEX_T_w_hair02_a", "category": "hair", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_w_hair02_a" },
+
+      { "stem": "TEX_T_m_dandy_body01_a", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_dandy_body01_a" },
+      { "stem": "TEX_T_m_dandy_leg01", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_dandy_leg01" },
+      { "stem": "TEX_T_m_dandy_foot01", "category": "leather", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_dandy_foot01" },
+      { "stem": "TEX_T_m_badschoollook_body02", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_badschoollook_body02" },
+      { "stem": "TEX_T_m_vestschoollook_body02", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_vestschoollook_body02" },
+      { "stem": "TEX_T_m_cos_10y_01_body", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_cos_10y_01_body" },
+      { "stem": "TEX_T_m_cos_admiral_body", "category": "metal", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_cos_admiral_body" },
+      { "stem": "TEX_T_m_cos_samurai_body", "category": "metal", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_m_cos_samurai_body" },
+      { "stem": "TEX_T_w_cuteschoollook_body03", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/Crows/TEX_T_w_cuteschoollook_body03" },
+      { "stem": "TEX_T_w_cuteschoollook_leg03", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/Crows/TEX_T_w_cuteschoollook_leg03" },
+      { "stem": "TEX_T_w_dandy_body01_a", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/Crows/TEX_T_w_dandy_body01_a" },
+      { "stem": "TEX_T_w_cos_party_body01", "category": "fabric", "max_size": 2048, "ue_asset": "/Game/RanChars/Crows/TEX_T_w_cos_party_body01" },
+      { "stem": "TEX_T_w1_bs_body", "category": "leather", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_w1_bs_body" },
+      { "stem": "TEX_T_mw_cos_jarket_gray", "category": "leather", "max_size": 2048, "ue_asset": "/Game/RanChars/ArmorTex/TEX_T_mw_cos_jarket_gray" },
+
+      { "stem": "T_gt_glove", "category": "weapon", "max_size": 2048, "archetype": "glove", "ue_asset": "/Game/RanChars/Weapons/Textures/T_gt_glove" },
+      { "stem": "T_gt_sword", "category": "weapon", "max_size": 2048, "archetype": "sword", "ue_asset": "/Game/RanChars/Textures/T_gt_sword" },
+      { "stem": "T_bw_idf7weapon01a", "category": "weapon", "max_size": 2048, "archetype": "bow", "ue_asset": "/Game/RanChars/Weapons/Textures/T_bw_idf7weapon01a" },
+      { "stem": "T_sbx_aion_staff_hd02a", "category": "weapon", "max_size": 2048, "archetype": "staff", "ue_asset": "/Game/RanChars/Weapons/Textures/T_sbx_aion_staff_hd02a" },
+      { "stem": "T_ca_a08a", "category": "weapon", "max_size": 2048, "archetype": "gun", "ue_asset": "/Game/RanChars/Weapons/Textures/T_ca_a08a" },
+      { "stem": "T_scythe_05", "category": "weapon", "max_size": 2048, "archetype": "scythe", "ue_asset": "/Game/RanChars/Weapons/Textures/T_scythe_05" },
+      { "stem": "T_short_sword_01", "category": "weapon", "max_size": 2048, "archetype": "dagger", "ue_asset": "/Game/RanChars/Weapons/Textures/T_short_sword_01" },
+
+      { "stem": "TEX_T_gum_boss01", "category": "boss", "max_size": 4096, "boss_stem": "s_gum_boss01", "ue_asset": "/Game/RanChars/Crows/TEX_T_gum_boss01" },
+      { "stem": "TEX_T_gum_boss_amor01", "category": "boss", "max_size": 2048, "boss_stem": "s_gum_boss01", "ue_asset": "/Game/RanChars/Crows/TEX_T_gum_boss_amor01" },
+      { "stem": "TEX_T_gum_boss_hair01", "category": "boss", "max_size": 2048, "boss_stem": "s_gum_boss01", "ue_asset": "/Game/RanChars/Crows/TEX_T_gum_boss_hair01" },
+      { "stem": "TEX_T_mob_boss_goldloaner", "category": "boss", "max_size": 4096, "boss_stem": "s_mob_boss_goldloaner", "ue_asset": "/Game/RanChars/Crows/TEX_T_mob_boss_goldloaner" },
+      { "stem": "TEX_T_mob_event_jokerboss_01", "category": "boss", "max_size": 4096, "boss_stem": "s_mob_event_jokerboss", "ue_asset": "/Game/RanChars/Crows/TEX_T_mob_event_jokerboss_01" },
+      { "stem": "TEX_T_mob_event_jokerboss_cane_01", "category": "boss", "max_size": 2048, "boss_stem": "s_mob_event_jokerboss", "ue_asset": "/Game/RanChars/Crows/TEX_T_mob_event_jokerboss_cane_01" },
+      { "stem": "T_mob_boss_scarface", "category": "boss", "max_size": 4096, "boss_stem": "mob_boss_scarface", "ue_asset": "/Game/RanChars/CrowsRigged/SKM_Crow_mob_boss_scarface/SKM_Crow_mob_boss_scarface/Materials/M_mob_boss_scarface", "notes": "Author/extract diffuse for mob_boss_scarface from M_mob_boss_scarface in M2" }
+    ]
+  }
+}

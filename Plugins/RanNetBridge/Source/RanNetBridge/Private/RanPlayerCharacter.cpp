@@ -13,6 +13,11 @@
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/DirectionalLightComponent.h"
+#include "Components/SkyLightComponent.h"
+#include "Engine/DirectionalLight.h"
+#include "Engine/SkyLight.h"
+#include "EngineUtils.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
@@ -20,6 +25,8 @@
 #include "Animation/AnimSequence.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
@@ -224,6 +231,12 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	WeaponAuraLight->SetCastShadows(false);
 	WeaponAuraLight->SetVisibility(false);
 
+	WeaponAuraEmbersComp = CreateDefaultSubobject<UNiagaraComponent>(TEXT("WeaponAuraEmbersComp"));
+	WeaponAuraEmbersComp->SetupAttachment(EquippedWeaponMesh);
+	WeaponAuraEmbersComp->SetRelativeLocation(FVector(0.0f, 0.0f, 20.0f));
+	WeaponAuraEmbersComp->SetAutoActivate(false);
+	WeaponAuraEmbersComp->SetVisibility(false);
+
 	// Phase S: 3D Vehicle (Astral Bike / Hoverboard), Phoenix Wings, and Companion Pet
 	VehicleMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleMesh"));
 	VehicleMesh->SetupAttachment(RootComponent);
@@ -314,20 +327,39 @@ void ARanPlayerCharacter::BeginPlay()
 	{
 		GroundRingMesh->SetVisibility(false, true);
 	}
+	ApplyCharacterShadowQuality(CachedShadowQualityTier);
 	RefreshStyle3MagicCircle(true);
+
+	// Preload M2 Weapon Aura shaders & Niagara system at startup so shader compilation never lags behind live equips
+	static const TCHAR* PreloadPaths[] = {
+		TEXT("/Game/RanEffects/M_Aura_Plus7_Cyan.M_Aura_Plus7_Cyan"),
+		TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold"),
+		TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson"),
+		TEXT("/Game/RanEffects/M_Aura_Plus15_Solar.M_Aura_Plus15_Solar"),
+		TEXT("/Game/RanEffects/Niagara/NS_Ran_WeaponAuraEmbers.NS_Ran_WeaponAuraEmbers"),
+		TEXT("/Game/RanEffects/Niagara/NS_Ran_DustMotes.NS_Ran_DustMotes")
+	};
+	for (const TCHAR* P : PreloadPaths)
+	{
+		if (UObject* Obj = LoadObject<UObject>(nullptr, P))
+		{
+			PreloadedM2Assets.AddUnique(Obj);
+		}
+	}
 }
 
 void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 {
 	if (bLobbyMode)
 	{
-		CameraPitch = -10.0f;
-		CameraYaw = LobbyYaw;
-		TargetArmLen = 200.0f;
+		const float RelYaw = (FMath::Abs(LobbyYaw) < 1.0f || FMath::IsNearlyEqual(LobbyYaw, 148.0f, 1.0f)) ? 164.0f : LobbyYaw;
+		CameraPitch = -10.5f;
+		CameraYaw = FMath::UnwindDegrees(GetActorRotation().Yaw + RelYaw);
+		TargetArmLen = bCharSelectStudioActive ? 185.0f : 200.0f;
 		if (CameraBoom)
 		{
-			// Frame the 0.54x exact 1:1 Client-proportioned hero cleanly on the right of the Login box
-			CameraBoom->SocketOffset = FVector(0.0f, -62.0f, 12.0f);
+			// CharSelect has character list on right (+Y offset keeps hero centered-left); Login has form on left (-Y offset)
+			CameraBoom->SocketOffset = bCharSelectStudioActive ? FVector(0.0f, 32.0f, 10.0f) : FVector(0.0f, -58.0f, 12.0f);
 		}
 	}
 	else
@@ -339,6 +371,7 @@ void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 			CameraBoom->SocketOffset = FVector::ZeroVector;
 		}
 	}
+	SmoothedArmLen = TargetArmLen;
 	if (CameraBoom)
 	{
 		CameraBoom->TargetArmLength = TargetArmLen;
@@ -351,6 +384,7 @@ void ARanPlayerCharacter::SetCloseUpInspectCamera()
 	CameraPitch = -10.0f;
 	CameraYaw = -20.0f;
 	TargetArmLen = 115.0f;
+	SmoothedArmLen = TargetArmLen;
 	if (CameraBoom)
 	{
 		CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 4.0f);
@@ -428,7 +462,7 @@ void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 	if (bSnappedToGround)
 	{
 		MapMeshGroundOffsetZ = SnappedGroundZ - ExpectedGroundZ;
-		UEPos.Z = SnappedGroundZ + 53.0;
+		UEPos.Z = SnappedGroundZ + 53.5;
 	}
 	else
 	{
@@ -519,6 +553,22 @@ void ARanPlayerCharacter::SetWeaponVisible(bool bVisible)
 	if (WeaponAuraLight)
 	{
 		WeaponAuraLight->SetVisibility(bVisible && CurrentWeaponUpgradeGrade >= 7);
+	}
+	if (WeaponAuraEmbersComp)
+	{
+		const bool bShowEmbers = bVisible && CurrentWeaponUpgradeGrade >= 7;
+		WeaponAuraEmbersComp->SetVisibility(bShowEmbers);
+		if (bShowEmbers && WeaponAuraEmbersComp->GetAsset())
+		{
+			if (!WeaponAuraEmbersComp->IsActive())
+			{
+				WeaponAuraEmbersComp->Activate(true);
+			}
+		}
+		else if (WeaponAuraEmbersComp->IsActive())
+		{
+			WeaponAuraEmbersComp->Deactivate();
+		}
 	}
 }
 
@@ -842,7 +892,7 @@ void ARanPlayerCharacter::UpdateLocalNameplate(const FString& InCharName, int32 
 		}
 	}
 
-	PcThaiNameplateWidget->SetVisibility(bShowNameplate && !InCharName.IsEmpty(), true);
+	PcThaiNameplateWidget->SetVisibility(bShowNameplate && !bPhotoModeActive && !InCharName.IsEmpty(), true);
 }
 
 void ARanPlayerCharacter::TogglePet()
@@ -925,6 +975,7 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 		GetMesh(),
 		!(FaceMesh && FaceMesh->IsVisible() && FaceMesh->GetSkeletalMeshAsset()),
 		!(HairMesh && HairMesh->IsVisible() && HairMesh->GetSkeletalMeshAsset()));
+	ApplyCharacterShadowQuality(CachedShadowQualityTier);
 }
 
 void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
@@ -934,17 +985,26 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 	if (!EquippedWeaponMesh) return;
 
 	const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(CurrentWeaponClassIdx, bIsFemaleCharacter);
-	UStaticMesh* TargetMesh = WeaponMeshSword;
-	switch (CurrentWeaponClassIdx)
+	UStaticMesh* TargetMesh = nullptr;
+	const FString HeroWeaponPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(CurrentWeaponClassIdx);
+	if (!HeroWeaponPath.IsEmpty())
 	{
-	case 0: if (WeaponMeshGlove)  TargetMesh = WeaponMeshGlove;  break;
-	case 1: if (WeaponMeshSword)  TargetMesh = WeaponMeshSword;  break;
-	case 2: if (WeaponMeshBow)    TargetMesh = WeaponMeshBow;    break;
-	case 3: if (WeaponMeshStaff)  TargetMesh = WeaponMeshStaff;  break;
-	case 4: if (WeaponMeshGun)    TargetMesh = WeaponMeshGun;    break;
-	case 5: if (WeaponMeshScythe) TargetMesh = WeaponMeshScythe; break;
-	case 6: if (WeaponMeshDagger) TargetMesh = WeaponMeshDagger; break;
-	default: break;
+		TargetMesh = LoadObject<UStaticMesh>(nullptr, *HeroWeaponPath);
+	}
+	if (!TargetMesh)
+	{
+		TargetMesh = WeaponMeshSword;
+		switch (CurrentWeaponClassIdx)
+		{
+		case 0: if (WeaponMeshGlove)  TargetMesh = WeaponMeshGlove;  break;
+		case 1: if (WeaponMeshSword)  TargetMesh = WeaponMeshSword;  break;
+		case 2: if (WeaponMeshBow)    TargetMesh = WeaponMeshBow;    break;
+		case 3: if (WeaponMeshStaff)  TargetMesh = WeaponMeshStaff;  break;
+		case 4: if (WeaponMeshGun)    TargetMesh = WeaponMeshGun;    break;
+		case 5: if (WeaponMeshScythe) TargetMesh = WeaponMeshScythe; break;
+		case 6: if (WeaponMeshDagger) TargetMesh = WeaponMeshDagger; break;
+		default: break;
+		}
 	}
 	if (!TargetMesh && Grip.MeshPath)
 	{
@@ -1216,6 +1276,19 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 		{
 			WeaponAuraShellMesh->SetVisibility(false);
 		}
+		if (WeaponAuraEmbersComp)
+		{
+			if (WeaponAuraEmbersComp->IsActive())
+			{
+				WeaponAuraEmbersComp->Deactivate();
+			}
+			WeaponAuraEmbersComp->SetVisibility(false);
+		}
+		EquippedWeaponMesh->SetOverlayMaterial(nullptr);
+		if (EquippedWeaponMeshL)
+		{
+			EquippedWeaponMeshL->SetOverlayMaterial(nullptr);
+		}
 		EquippedWeaponMesh->EmptyOverrideMaterials();
 		WeaponAuraDynMat = nullptr;
 		return;
@@ -1227,20 +1300,27 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 	const float EmissiveBoost = AuraSpec.EmissiveBoost;
 	const TCHAR* AuraMatPath = AuraSpec.MaterialPath;
 
-	WeaponAuraBaseIntensity = LightIntensity;
+	WeaponAuraBaseIntensity = LightIntensity * 42.0f;
 	if (WeaponAuraLight)
 	{
 		WeaponAuraLight->SetLightColor(AuraColor);
-		WeaponAuraLight->SetIntensity(LightIntensity);
-		WeaponAuraLight->SetAttenuationRadius(AttenRadius);
+		WeaponAuraLight->SetIntensity(WeaponAuraBaseIntensity);
+		WeaponAuraLight->SetAttenuationRadius(FMath::Min(AttenRadius, 165.0f));
 		WeaponAuraLight->SetVisibility(EquippedWeaponMesh->IsVisible());
 	}
 
-	// Render additive emissive 3D Aura Shell around the equipped weapon (+7/+9/+11/+15)
+	// Render Fresnel + Scrolling Rune additive overlay directly on weapon + tight outer halo shell (+7/+9/+11/+15)
+	UMaterialInterface* AuraMat = LoadObject<UMaterialInterface>(nullptr, AuraMatPath);
+	EquippedWeaponMesh->SetOverlayMaterial(AuraMat);
+	if (EquippedWeaponMeshL)
+	{
+		EquippedWeaponMeshL->SetOverlayMaterial(bLeftHandWeaponActive ? AuraMat : nullptr);
+	}
 	if (WeaponAuraShellMesh && EquippedWeaponMesh->GetStaticMesh())
 	{
 		WeaponAuraShellMesh->SetStaticMesh(EquippedWeaponMesh->GetStaticMesh());
-		if (UMaterialInterface* AuraMat = LoadObject<UMaterialInterface>(nullptr, AuraMatPath))
+		WeaponAuraShellMesh->SetRelativeScale3D(FVector(1.06f, 1.06f, 1.015f));
+		if (AuraMat)
 		{
 			const int32 NumMats = FMath::Max(1, WeaponAuraShellMesh->GetNumMaterials());
 			for (int32 m = 0; m < NumMats; ++m)
@@ -1251,7 +1331,37 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 		WeaponAuraShellMesh->SetVisibility(EquippedWeaponMesh->IsVisible());
 	}
 
-	// Apply dynamic emissive tint on weapon material slot 0 if supported
+	// Layer 3: Rising Ember Niagara sparks tightly bound in local space around high-grade weapons (>= +7)
+	if (WeaponAuraEmbersComp)
+	{
+		WeaponAuraEmbersComp->SetRelativeLocation(FVector(0.0f, 0.0f, 22.0f));
+		WeaponAuraEmbersComp->SetUsingAbsoluteScale(false);
+		if (!WeaponAuraEmbersComp->GetAsset())
+		{
+			if (UNiagaraSystem* EmberSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/RanEffects/Niagara/NS_Ran_WeaponAuraEmbers.NS_Ran_WeaponAuraEmbers")))
+			{
+				WeaponAuraEmbersComp->SetAsset(EmberSys);
+			}
+		}
+		if (WeaponAuraEmbersComp->GetAsset())
+		{
+			WeaponAuraEmbersComp->SetVariableLinearColor(TEXT("User.TintColor"), AuraColor);
+			WeaponAuraEmbersComp->SetColorParameter(TEXT("TintColor"), AuraColor);
+			WeaponAuraEmbersComp->SetVariableFloat(TEXT("User.GradeScale"), AuraSpec.EmberGradeScale);
+			WeaponAuraEmbersComp->SetFloatParameter(TEXT("GradeScale"), AuraSpec.EmberGradeScale);
+			WeaponAuraEmbersComp->SetVariableFloat(TEXT("User.SpawnRateScale"), AuraSpec.EmberSpawnRateScale);
+			WeaponAuraEmbersComp->SetFloatParameter(TEXT("SpawnRateScale"), AuraSpec.EmberSpawnRateScale);
+			const bool bShowEmbers = EquippedWeaponMesh->IsVisible();
+			WeaponAuraEmbersComp->SetVisibility(bShowEmbers);
+			if (bShowEmbers)
+			{
+				WeaponAuraEmbersComp->ReinitializeSystem();
+				WeaponAuraEmbersComp->Activate(true);
+			}
+		}
+	}
+
+	// Keep underlying weapon geometry & metallic details crisp (never bloom out +9 Gold to white)
 	if (UMaterialInterface* BaseMat = EquippedWeaponMesh->GetMaterial(0))
 	{
 		if (!WeaponAuraDynMat)
@@ -1264,11 +1374,12 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 		}
 		if (WeaponAuraDynMat)
 		{
-			const FLinearColor EmissiveVal = AuraColor * EmissiveBoost;
+			const float MeshEmissiveScale = (CurrentWeaponUpgradeGrade >= 15) ? 0.85f : (CurrentWeaponUpgradeGrade >= 11 ? 0.65f : 0.42f);
+			const FLinearColor EmissiveVal = AuraColor * MeshEmissiveScale;
 			WeaponAuraDynMat->SetVectorParameterValue(TEXT("EmissiveColor"), EmissiveVal);
 			WeaponAuraDynMat->SetVectorParameterValue(TEXT("GlowColor"), EmissiveVal);
-			WeaponAuraDynMat->SetVectorParameterValue(TEXT("Tint"), FLinearColor::LerpUsingHSV(FLinearColor::White, AuraColor, 0.35f));
-			WeaponAuraDynMat->SetScalarParameterValue(TEXT("EmissiveStrength"), EmissiveBoost);
+			WeaponAuraDynMat->SetVectorParameterValue(TEXT("Tint"), FLinearColor::LerpUsingHSV(FLinearColor::White, AuraColor, 0.14f));
+			WeaponAuraDynMat->SetScalarParameterValue(TEXT("EmissiveStrength"), FMath::Min(EmissiveBoost * 0.45f, 1.15f));
 		}
 	}
 }
@@ -1285,10 +1396,14 @@ void ARanPlayerCharacter::AddCameraOrbit(float YawDelta, float PitchDelta)
 
 void ARanPlayerCharacter::AddCameraZoom(float WheelDelta)
 {
-	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 55.0f, 110.0f, 1400.0f);
+	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 55.0f, 95.0f, 1400.0f);
 	if (CameraBoom)
 	{
-		CameraBoom->TargetArmLength = TargetArmLen;
+		if (FMath::Abs(SmoothedArmLen - TargetArmLen) > 400.0f || SmoothedArmLen <= 1.0f)
+		{
+			SmoothedArmLen = TargetArmLen;
+			CameraBoom->TargetArmLength = TargetArmLen;
+		}
 	}
 }
 
@@ -1296,7 +1411,8 @@ void ARanPlayerCharacter::SetCameraOrbitAndDistance(float InYaw, float InPitch, 
 {
 	CameraYaw = FMath::UnwindDegrees(InYaw);
 	CameraPitch = FMath::Clamp(InPitch, -75.0f, -5.0f);
-	TargetArmLen = FMath::Clamp(InArmLen, 100.0f, 1600.0f);
+	TargetArmLen = FMath::Clamp(InArmLen, 95.0f, 1600.0f);
+	SmoothedArmLen = TargetArmLen;
 	if (CameraBoom)
 	{
 		CameraBoom->SocketOffset = FVector::ZeroVector;
@@ -1308,6 +1424,20 @@ void ARanPlayerCharacter::SetCameraOrbitAndDistance(float InYaw, float InPitch, 
 void ARanPlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (CameraBoom && !FMath::IsNearlyEqual(SmoothedArmLen, TargetArmLen, 0.25f))
+	{
+		SmoothedArmLen = FMath::FInterpTo(SmoothedArmLen, TargetArmLen, DeltaTime, 12.0f);
+		CameraBoom->TargetArmLength = SmoothedArmLen;
+		if (bCharSelectStudioActive || bPhotoModeActive)
+		{
+			ApplyCameraDof();
+		}
+	}
+	if (bCharSelectStudioActive)
+	{
+		RefreshCharSelectStudioTransform();
+	}
 
 	// Bulletproof Anti-Fall-Through Floor & Edge Boundary Safety Net: keeps pawn inside map skirt and snaps onto solid floor!
 	if (UWorld* World = GetWorld())
@@ -1652,4 +1782,336 @@ void ARanPlayerCharacter::RefreshStyle3MagicCircle(bool bForceImmediate)
 	bStyle3MagicCircleDirty = false;
 	MagicCircleUpdateAccum = 0.0f;
 	LastMagicCircleWorldPos = GetActorLocation();
+}
+
+void ARanPlayerCharacter::ApplyCharacterShadowQuality(int32 QualityTier)
+{
+	CachedShadowQualityTier = FMath::Clamp(QualityTier, 0, 3);
+	const bool bEnableContact = (CachedShadowQualityTier >= 1);
+	const bool bEnableCapsule = (CachedShadowQualityTier >= 1);
+
+	FRanCharacterAppearance::ApplyContactAndCapsuleShadows(GetMesh(), bEnableContact, bEnableCapsule, 0.25f);
+	USkeletalMeshComponent* ModularSlots[7] = {
+		FaceMesh.Get(), HairMesh.Get(), ArmorUpperMesh.Get(),
+		ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get()
+	};
+	for (USkeletalMeshComponent* Comp : ModularSlots)
+	{
+		FRanCharacterAppearance::ApplyContactAndCapsuleShadows(Comp, bEnableContact, false, 0.25f);
+	}
+	UStaticMeshComponent* StaticSlots[3] = { EquippedWeaponMesh.Get(), EquippedWeaponMeshL.Get(), EquippedHeadMesh.Get() };
+	for (UStaticMeshComponent* SMC : StaticSlots)
+	{
+		if (SMC)
+		{
+			SMC->bCastContactShadow = bEnableContact ? 1 : 0;
+			SMC->MarkRenderStateDirty();
+		}
+	}
+}
+
+void ARanPlayerCharacter::ApplyCameraDof()
+{
+	if (!FollowCamera)
+	{
+		return;
+	}
+	FPostProcessSettings& PPS = FollowCamera->PostProcessSettings;
+	FollowCamera->PostProcessBlendWeight = 1.0f;
+
+	if (bPhotoModeActive)
+	{
+		const bool bDofOn = (PhotoApertureFstop > 0.1f);
+		PPS.bOverride_DepthOfFieldFstop = bDofOn;
+		PPS.bOverride_DepthOfFieldFocalDistance = bDofOn;
+		PPS.bOverride_DepthOfFieldSensorWidth = bDofOn;
+		if (bDofOn)
+		{
+			PPS.DepthOfFieldFstop = FMath::Clamp(PhotoApertureFstop, 1.2f, 16.0f);
+			PPS.DepthOfFieldFocalDistance = FMath::Clamp(PhotoFocalDistance, 60.0f, 3000.0f);
+			PPS.DepthOfFieldSensorWidth = 36.0f;
+		}
+		return;
+	}
+
+	if (bCharSelectStudioActive && bCharSelectSoftDofAllowed)
+	{
+		PPS.bOverride_DepthOfFieldFstop = true;
+		PPS.bOverride_DepthOfFieldFocalDistance = true;
+		PPS.bOverride_DepthOfFieldSensorWidth = true;
+		PPS.bOverride_DepthOfFieldDepthBlurAmount = true;
+		PPS.DepthOfFieldFstop = 1.6f;
+		PPS.DepthOfFieldFocalDistance = 185.0f;
+		PPS.DepthOfFieldSensorWidth = 36.0f;
+		PPS.DepthOfFieldDepthBlurAmount = 0.5f;
+		return;
+	}
+
+	if (bNpcDialogDofActive)
+	{
+		PPS.bOverride_DepthOfFieldFstop = true;
+		PPS.bOverride_DepthOfFieldFocalDistance = true;
+		PPS.bOverride_DepthOfFieldSensorWidth = true;
+		PPS.DepthOfFieldFstop = 3.8f;
+		PPS.DepthOfFieldFocalDistance = FMath::Max(160.0f, SmoothedArmLen + 80.0f);
+		PPS.DepthOfFieldSensorWidth = 36.0f;
+		return;
+	}
+
+	PPS.bOverride_DepthOfFieldFstop = false;
+	PPS.bOverride_DepthOfFieldFocalDistance = false;
+	PPS.bOverride_DepthOfFieldSensorWidth = false;
+}
+
+void ARanPlayerCharacter::RefreshCharSelectStudioTransform()
+{
+	if (AActor* Studio = CharSelectStudioActor.Get())
+	{
+		const FVector ActorLoc = GetActorLocation();
+		const double CapHalfHeight = GetCapsuleComponent()
+			? static_cast<double>(GetCapsuleComponent()->GetScaledCapsuleHalfHeight())
+			: 52.0;
+		const FVector FloorPos(ActorLoc.X, ActorLoc.Y, ActorLoc.Z - CapHalfHeight);
+		Studio->SetActorLocationAndRotation(FloorPos, GetActorRotation());
+	}
+}
+
+void ARanPlayerCharacter::SetCharSelectStudioMode(bool bActive, bool bEnableSoftDof)
+{
+	bCharSelectStudioActive = bActive;
+	bCharSelectSoftDofAllowed = bEnableSoftDof;
+
+	UWorld* World = GetWorld();
+	if (!bActive || !World)
+	{
+		for (auto& Pair : StudioDimmedLightOriginals)
+		{
+			if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(Pair.Key.Get()))
+			{
+				DLC->SetIntensity(Pair.Value);
+				DLC->MarkRenderStateDirty();
+			}
+			else if (USkyLightComponent* SLC = Cast<USkyLightComponent>(Pair.Key.Get()))
+			{
+				SLC->SetIntensity(Pair.Value);
+				SLC->MarkRenderStateDirty();
+			}
+		}
+		StudioDimmedLightOriginals.Empty();
+
+		if (AActor* Existing = CharSelectStudioActor.Get())
+		{
+			Existing->Destroy();
+			CharSelectStudioActor.Reset();
+		}
+		ApplyCameraDof();
+		return;
+	}
+
+	// Temporarily dim world DirectionalLight & SkyLight (0.15x) so studio 3-point lighting & dark cyclorama pop cleanly
+	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+	{
+		if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
+		{
+			if (const float* Orig = StudioDimmedLightOriginals.Find(DLC))
+			{
+				if (DLC->Intensity > (*Orig) * 0.25f)
+				{
+					StudioDimmedLightOriginals[DLC] = DLC->Intensity;
+					DLC->SetIntensity(DLC->Intensity * 0.15f);
+					DLC->MarkRenderStateDirty();
+				}
+			}
+			else
+			{
+				StudioDimmedLightOriginals.Add(DLC, DLC->Intensity);
+				DLC->SetIntensity(DLC->Intensity * 0.15f);
+				DLC->MarkRenderStateDirty();
+			}
+		}
+	}
+	for (TActorIterator<ASkyLight> It(World); It; ++It)
+	{
+		if (USkyLightComponent* SLC = It->GetLightComponent())
+		{
+			if (const float* Orig = StudioDimmedLightOriginals.Find(SLC))
+			{
+				if (SLC->Intensity > (*Orig) * 0.25f)
+				{
+					StudioDimmedLightOriginals[SLC] = SLC->Intensity;
+					SLC->SetIntensity(SLC->Intensity * 0.15f);
+					SLC->MarkRenderStateDirty();
+				}
+			}
+			else
+			{
+				StudioDimmedLightOriginals.Add(SLC, SLC->Intensity);
+				SLC->SetIntensity(SLC->Intensity * 0.15f);
+				SLC->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	AActor* Studio = CharSelectStudioActor.Get();
+	if (!Studio)
+	{
+		const FVector ActorLoc = GetActorLocation();
+		const double CapHalfHeight = GetCapsuleComponent()
+			? static_cast<double>(GetCapsuleComponent()->GetScaledCapsuleHalfHeight())
+			: 52.0;
+		const FVector FloorPos(ActorLoc.X, ActorLoc.Y, ActorLoc.Z - CapHalfHeight);
+
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		SP.ObjectFlags |= RF_Transient;
+		Studio = World->SpawnActor<AActor>(AActor::StaticClass(), FloorPos, GetActorRotation(), SP);
+		if (Studio)
+		{
+			Studio->Tags.AddUnique(TEXT("RanCharSelectStudio"));
+			USceneComponent* Root = NewObject<USceneComponent>(Studio, TEXT("StudioRoot"));
+			Studio->SetRootComponent(Root);
+			Root->RegisterComponent();
+			Studio->SetActorLocationAndRotation(FloorPos, GetActorRotation());
+
+			// 1. Pedestal (Blender SM_RanCharSelect_Pedestal if baked, else sleek dark reflective cylinder disc)
+			UStaticMeshComponent* PedestalComp = NewObject<UStaticMeshComponent>(Studio, TEXT("CharSelectPedestal"));
+			PedestalComp->SetupAttachment(Root);
+			PedestalComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			PedestalComp->SetCastShadow(true);
+			if (UStaticMesh* PedestalSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanChars/Accessories/SM_RanCharSelect_Pedestal.SM_RanCharSelect_Pedestal")))
+			{
+				PedestalComp->SetStaticMesh(PedestalSM);
+				const FBox Box = PedestalSM->GetBoundingBox();
+				PedestalComp->SetRelativeLocation(FVector(0.0f, 0.0f, -Box.Max.Z));
+			}
+			else if (UStaticMesh* CylSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")))
+			{
+				PedestalComp->SetStaticMesh(CylSM);
+				PedestalComp->SetRelativeScale3D(FVector(1.55f, 1.55f, 0.08f));
+				PedestalComp->SetRelativeLocation(FVector(0.0f, 0.0f, -4.0f));
+				if (UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")))
+				{
+					if (UMaterialInstanceDynamic* PedMat = UMaterialInstanceDynamic::Create(BaseMat, Studio))
+					{
+						PedMat->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.05f, 0.07f, 0.11f));
+						PedestalComp->SetMaterial(0, PedMat);
+					}
+				}
+			}
+			PedestalComp->RegisterComponent();
+
+			// 2. Under/rim-pedestal Magic Circle (raised slightly above pedestal top Z=0 so it is never buried)
+			if (UStaticMesh* PlaneSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane")))
+			{
+				UStaticMeshComponent* CircleComp = NewObject<UStaticMeshComponent>(Studio, TEXT("CharSelectMagicCircle"));
+				CircleComp->SetupAttachment(Root);
+				CircleComp->SetStaticMesh(PlaneSM);
+				CircleComp->SetRelativeLocation(FVector(0.0f, 0.0f, 0.6f));
+				CircleComp->SetRelativeScale3D(FVector(3.8f, 3.8f, 1.0f));
+				CircleComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				CircleComp->SetCastShadow(false);
+				if (UMaterialInterface* CircleMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_RanMagicCircle_Emissive.M_RanMagicCircle_Emissive")))
+				{
+					if (UMaterialInstanceDynamic* CircleMID = UMaterialInstanceDynamic::Create(CircleMat, Studio))
+					{
+						CircleMID->SetVectorParameterValue(TEXT("CircleTint"), FLinearColor(0.98f, 0.74f, 0.20f, 0.88f));
+						CircleMID->SetScalarParameterValue(TEXT("GlowIntensity"), 1.35f);
+						CircleComp->SetMaterial(0, CircleMID);
+					}
+				}
+				CircleComp->RegisterComponent();
+			}
+
+			// 3. Ambient Floating Dust Motes
+			if (UNiagaraSystem* DustSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/RanEffects/Niagara/NS_Ran_DustMotes.NS_Ran_DustMotes")))
+			{
+				UNiagaraComponent* DustComp = NewObject<UNiagaraComponent>(Studio, TEXT("CharSelectDustMotes"));
+				DustComp->SetupAttachment(Root);
+				DustComp->SetRelativeLocation(FVector(0.0f, 0.0f, 55.0f));
+				DustComp->SetAsset(DustSys);
+				DustComp->SetVariableFloat(TEXT("User.VfxScale"), 0.85f);
+				DustComp->SetVariableFloat(TEXT("User.SpawnRateScale"), 1.35f);
+				DustComp->RegisterComponent();
+				DustComp->Activate(true);
+			}
+
+			// 4. 3-Point Studio Lights (Warm Key + Cool Rim + Soft Fill)
+			auto MakeStudioLight = [&](const TCHAR* CompName, const FVector& RelLoc, const FLinearColor& Col, float Intensity, float Radius)
+			{
+				UPointLightComponent* Light = NewObject<UPointLightComponent>(Studio, CompName);
+				Light->SetupAttachment(Root);
+				Light->SetRelativeLocation(RelLoc);
+				Light->bUseInverseSquaredFalloff = false;
+				Light->SetLightFalloffExponent(1.6f);
+				Light->SetSourceRadius(24.0f);
+				Light->SetLightColor(Col);
+				Light->SetIntensity(Intensity);
+				Light->SetAttenuationRadius(Radius);
+				Light->SetCastShadows(false);
+				Light->RegisterComponent();
+			};
+			MakeStudioLight(TEXT("CharSelectKeyLight"),  FVector(150.0f,  110.0f, 135.0f), FLinearColor(1.00f, 0.90f, 0.78f), 18.0f, 480.0f);
+			MakeStudioLight(TEXT("CharSelectRimLight"),  FVector(-140.0f, -95.0f, 120.0f), FLinearColor(0.32f, 0.76f, 1.00f), 26.0f, 420.0f);
+			MakeStudioLight(TEXT("CharSelectFillLight"), FVector(110.0f, -135.0f,  65.0f), FLinearColor(0.84f, 0.88f, 1.00f), 8.0f, 420.0f);
+
+			// 5. Sleek Dark Studio Cyclorama Backdrop (360-deg two-sided matte navy-obsidian cylinder enclosing the showcase)
+			if (UStaticMesh* CylSM = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")))
+			{
+				UStaticMeshComponent* BackdropComp = NewObject<UStaticMeshComponent>(Studio, TEXT("CharSelectStudioBackdrop"));
+				BackdropComp->SetupAttachment(Root);
+				BackdropComp->SetStaticMesh(CylSM);
+				BackdropComp->SetRelativeLocation(FVector(0.0f, 0.0f, 180.0f));
+				BackdropComp->SetRelativeScale3D(FVector(7.2f, 7.2f, 5.5f));
+				BackdropComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				BackdropComp->SetCastShadow(false);
+				if (UMaterialInterface* StudioMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_RanStudioBackdrop.M_RanStudioBackdrop")))
+				{
+					BackdropComp->SetMaterial(0, StudioMat);
+				}
+				BackdropComp->RegisterComponent();
+			}
+
+			CharSelectStudioActor = Studio;
+		}
+	}
+	RefreshCharSelectStudioTransform();
+	ApplyCameraDof();
+}
+
+void ARanPlayerCharacter::SetNpcDialogDofActive(bool bActive)
+{
+	if (bNpcDialogDofActive == bActive)
+	{
+		return;
+	}
+	bNpcDialogDofActive = bActive;
+	ApplyCameraDof();
+}
+
+void ARanPlayerCharacter::SetPhotoModeActive(bool bActive, float InFocalDistance, float InApertureFstop)
+{
+	bPhotoModeActive = bActive;
+	if (bActive)
+	{
+		PhotoFocalDistance = FMath::Clamp(InFocalDistance, 60.0f, 3000.0f);
+		PhotoApertureFstop = (InApertureFstop <= 0.1f) ? 0.0f : FMath::Clamp(InApertureFstop, 1.2f, 16.0f);
+		if (PcThaiNameplateWidget)
+		{
+			PcThaiNameplateWidget->SetVisibility(false, true);
+		}
+	}
+	ApplyCameraDof();
+}
+
+void ARanPlayerCharacter::UpdatePhotoModeCameraSettings(float InArmLen, float InFocalDistance, float InApertureFstop)
+{
+	TargetArmLen = FMath::Clamp(InArmLen, 95.0f, 1400.0f);
+	PhotoFocalDistance = FMath::Clamp(InFocalDistance, 60.0f, 3000.0f);
+	PhotoApertureFstop = (InApertureFstop <= 0.1f) ? 0.0f : FMath::Clamp(InApertureFstop, 1.2f, 16.0f);
+	if (CameraBoom && FMath::Abs(SmoothedArmLen - TargetArmLen) < 5.0f)
+	{
+		SmoothedArmLen = TargetArmLen;
+		CameraBoom->TargetArmLength = TargetArmLen;
+	}
+	ApplyCameraDof();
 }

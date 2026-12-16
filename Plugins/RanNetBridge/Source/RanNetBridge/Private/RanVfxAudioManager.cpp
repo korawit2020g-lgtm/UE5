@@ -3,10 +3,16 @@
 #include "RanNetBridgeSubsystem.h"
 #include "RanPlayerCharacter.h"
 #include "Components/AudioComponent.h"
+#include "Components/DecalComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/PrimitiveComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
@@ -66,6 +72,133 @@ namespace
 		if (Stem == TEXT("m7a") || Stem == TEXT("ran07")) return TEXT("BGM_Ran_Field");
 		if (Stem == TEXT("s1") || Stem == TEXT("m6a") || Stem == TEXT("underground")) return TEXT("BGM_Ran_Underground");
 		return TEXT("BGM_Ran_Campus");
+	}
+
+	const TCHAR* GWeaponTrailNiagaraPath = TEXT("/Game/RanEffects/Niagara/NS_Ran_WeaponTrail.NS_Ran_WeaponTrail");
+	const TCHAR* GHitFlashOverlayMatPath = TEXT("/Game/RanEffects/M_RanHitFlash_Overlay.M_RanHitFlash_Overlay");
+	const TCHAR* GImpactDecalMatPaths[static_cast<int32>(ERanImpactDecalType::Count)] = {
+		TEXT("/Game/RanEffects/Decals/M_RanImpactDecal_Fire.M_RanImpactDecal_Fire"),
+		TEXT("/Game/RanEffects/Decals/M_RanImpactDecal_Ice.M_RanImpactDecal_Ice"),
+		TEXT("/Game/RanEffects/Decals/M_RanImpactDecal_Lightning.M_RanImpactDecal_Lightning"),
+		TEXT("/Game/RanEffects/Decals/M_RanImpactDecal_Poison.M_RanImpactDecal_Poison"),
+		TEXT("/Game/RanEffects/Decals/M_RanImpactDecal_Slash.M_RanImpactDecal_Slash")
+	};
+
+	struct FSkillLightSlot
+	{
+		TWeakObjectPtr<UPointLightComponent> Light;
+		double StartTime = 0.0;
+		float Age = 0.0f;
+		float Duration = 0.45f;
+		float PeakIntensity = 25000.0f;
+		bool bActive = false;
+	};
+
+	struct FImpactDecalSlot
+	{
+		TWeakObjectPtr<UDecalComponent> Decal;
+		TWeakObjectPtr<UMaterialInstanceDynamic> MID;
+		float Age = 0.0f;
+		float Duration = 4.0f;
+		float BaseOpacity = 0.92f;
+		bool bActive = false;
+	};
+
+	struct FWeaponTrailEntry
+	{
+		TWeakObjectPtr<UNiagaraComponent> Comp;
+		TWeakObjectPtr<USceneComponent> AttachTarget;
+		float ActiveRemaining = 0.0f;
+		float FadeRemaining = 0.0f;
+		float ElapsedSinceTrigger = 0.0f;
+		bool bDeactivated = false;
+	};
+
+	struct FRanCombatPoolState
+	{
+		TWeakObjectPtr<UWorld> World;
+		TWeakObjectPtr<AActor> LightPoolActor;
+		FSkillLightSlot LightSlots[FRanVfxAudioManager::MaxConcurrentSkillLights];
+		TWeakObjectPtr<AActor> DecalPoolActor;
+		FImpactDecalSlot DecalSlots[FRanVfxAudioManager::MaxPooledImpactDecals];
+		int32 DecalRingWriteIdx = 0;
+		TArray<FWeaponTrailEntry> ActiveTrails;
+	};
+
+	FRanCombatPoolState& GetPoolState(UWorld* World)
+	{
+		static FRanCombatPoolState GState;
+		if (World && GState.World.Get() != World)
+		{
+			// Map/world changed: discard stale weak references cleanly
+			GState.World = World;
+			GState.LightPoolActor.Reset();
+			for (FSkillLightSlot& S : GState.LightSlots) S = FSkillLightSlot();
+			GState.DecalPoolActor.Reset();
+			for (FImpactDecalSlot& D : GState.DecalSlots) D = FImpactDecalSlot();
+			GState.DecalRingWriteIdx = 0;
+			GState.ActiveTrails.Reset();
+		}
+		return GState;
+	}
+
+	int32 ResolveQualityTier(UWorld* World)
+	{
+		if (World)
+		{
+			if (ARanPlayerController* PC = Cast<ARanPlayerController>(World->GetFirstPlayerController()))
+			{
+				return FMath::Clamp(PC->GetActiveGraphicsQuality(), 0, 3);
+			}
+		}
+		return 2;
+	}
+
+	float GetPresetNiagaraRateScale(int32 QualityTier)
+	{
+		switch (FMath::Clamp(QualityTier, 0, 3))
+		{
+		case 0: return 0.25f;
+		case 1: return 0.50f;
+		case 2: return 0.85f;
+		default: return 1.00f;
+		}
+	}
+
+	ERanImpactDecalType ArchetypeToImpactDecalType(ERanVfxArchetype Arch)
+	{
+		switch (Arch)
+		{
+		case ERanVfxArchetype::Fire: return ERanImpactDecalType::Fire;
+		case ERanVfxArchetype::Ice: return ERanImpactDecalType::Ice;
+		case ERanVfxArchetype::Lightning:
+		case ERanVfxArchetype::Laser:
+			return ERanImpactDecalType::Lightning;
+		case ERanVfxArchetype::Poison: return ERanImpactDecalType::Poison;
+		default: return ERanImpactDecalType::Slash;
+		}
+	}
+
+	USceneComponent* FindLocalWeaponAttachComp(ARanPlayerController* PC)
+	{
+		if (!PC) return nullptr;
+		if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(PC->GetPawn()))
+		{
+			TArray<UStaticMeshComponent*> SMComps;
+			RC->GetComponents<UStaticMeshComponent>(SMComps);
+			for (UStaticMeshComponent* C : SMComps)
+			{
+				if (C && C->GetName() == TEXT("EquippedWeaponMesh") && C->IsVisible())
+				{
+					return C;
+				}
+			}
+			if (USkeletalMeshComponent* Skel = RC->GetMesh())
+			{
+				return Skel;
+			}
+		}
+		return nullptr;
 	}
 }
 
@@ -128,11 +261,20 @@ int32 FRanVfxAudioManager::PreloadAllAssets(ARanPlayerController* PC)
 		TEXT("SFX_Ran_PC_Hurt"), TEXT("SFX_Ran_PC_Die"),
 		TEXT("SFX_Ran_Coin"), TEXT("SFX_Ran_Loot"),
 		TEXT("SFX_Ran_Warp"), TEXT("SFX_Ran_Click"), TEXT("SFX_Ran_Inven"), TEXT("SFX_Ran_Potion"), TEXT("SFX_Ran_LevelUp"),
+		TEXT("SFX_Ran_Rain_Ambient"),
 		TEXT("SFX_Ran_Skill"), TEXT("SFX_Ran_Sword"), TEXT("SFX_Ran_Gun"), TEXT("SFX_Ran_Hit")
 	};
 	for (const TCHAR* Key : CoreSfxKeys)
 	{
 		ResolveSoundWave(PC, Key);
+	}
+
+	// Preload M3 Weapon Trail, Hit Flash Overlay & Ground Impact Decal materials
+	LoadObject<UNiagaraSystem>(nullptr, GWeaponTrailNiagaraPath);
+	LoadObject<UMaterialInterface>(nullptr, GHitFlashOverlayMatPath);
+	for (const TCHAR* DecalMatPath : GImpactDecalMatPaths)
+	{
+		LoadObject<UMaterialInterface>(nullptr, DecalMatPath);
 	}
 
 	if (UGameInstance* GI = PC->GetGameInstance())
@@ -194,6 +336,8 @@ UNiagaraComponent* FRanVfxAudioManager::SpawnSkillNiagara(
 	ARanPlayerController* PC = ResolveControllerFromContext(WorldContext);
 	UNiagaraSystem* Sys = LoadOrGetNiagaraSystem(PC, Archetype);
 	const float ClampedScale = FMath::Clamp(Scale, 0.25f, 4.0f);
+	const int32 QualityTier = ResolveQualityTier(World);
+	const float RateScale = GetPresetNiagaraRateScale(QualityTier);
 
 	if (Sys)
 	{
@@ -212,11 +356,12 @@ UNiagaraComponent* FRanVfxAudioManager::SpawnSkillNiagara(
 			Comp->SetVariableLinearColor(TEXT("User.TintColor"), Tint);
 			Comp->SetFloatParameter(TEXT("VfxScale"), ClampedScale);
 			Comp->SetVariableFloat(TEXT("User.VfxScale"), ClampedScale);
+			Comp->SetVariableFloat(TEXT("User.SpawnRateScale"), RateScale);
 			return Comp;
 		}
 	}
 
-	// Fallback if Niagara asset is missing: transient Lumen burst ring / PointLight
+	// Fallback if Niagara asset is missing: transient burst ring + pooled Dynamic Skill Light
 	if (PC)
 	{
 		const FRanArchetypeDef& Def = GetArchetypeDef(Archetype);
@@ -224,21 +369,463 @@ UNiagaraComponent* FRanVfxAudioManager::SpawnSkillNiagara(
 	}
 	else
 	{
-		FActorSpawnParameters SP;
-		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		if (AActor* BurstActor = World->SpawnActor<AActor>(AActor::StaticClass(), WorldPos, Rot, SP))
-		{
-			UPointLightComponent* BurstLight = NewObject<UPointLightComponent>(BurstActor, TEXT("FallbackLumenBurst"));
-			BurstLight->SetLightColor(Tint);
-			BurstLight->SetIntensity(28000.0f);
-			BurstLight->SetAttenuationRadius(520.0f * ClampedScale);
-			BurstLight->SetCastShadows(false);
-			BurstActor->SetRootComponent(BurstLight);
-			BurstLight->RegisterComponent();
-			BurstActor->SetLifeSpan(0.45f);
-		}
+		SpawnDynamicSkillLight(World, WorldPos, Tint, 28000.0f, 520.0f * ClampedScale, 0.45f);
 	}
 	return nullptr;
+}
+
+FLinearColor FRanVfxAudioManager::GetWeaponTrailTintForClass(int32 WeaponClassIdx)
+{
+	switch (FMath::Clamp(WeaponClassIdx, 0, 6))
+	{
+	case 0: return FLinearColor(1.00f, 0.42f, 0.12f, 1.0f); // Brawler fiery orange
+	case 2: return FLinearColor(0.28f, 0.96f, 0.52f, 1.0f); // Archer emerald wind
+	case 3: return FLinearColor(0.45f, 0.58f, 1.00f, 1.0f); // Shaman arcane blue-violet
+	case 4: return FLinearColor(0.14f, 0.90f, 1.00f, 1.0f); // Gunner cyan plasma
+	case 5: return FLinearColor(0.75f, 0.28f, 1.00f, 1.0f); // Extreme/Scythe violet
+	case 6: return FLinearColor(0.95f, 0.25f, 0.55f, 1.0f); // Assassin crimson-magenta
+	default: return FLinearColor(1.00f, 0.84f, 0.22f, 1.0f); // Swordsman gold
+	}
+}
+
+UNiagaraComponent* FRanVfxAudioManager::AttachOrTriggerWeaponTrail(USceneComponent* AttachComp, const FLinearColor& Tint, float Duration)
+{
+	if (!AttachComp || !IsValid(AttachComp)) return nullptr;
+	UWorld* World = AttachComp->GetWorld();
+	if (!World) return nullptr;
+
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	const float ClampedDur = FMath::Clamp(Duration, 0.12f, 2.0f);
+	const int32 QualityTier = ResolveQualityTier(World);
+	const float RateScale = GetPresetNiagaraRateScale(QualityTier);
+
+	// Deduplicate rapid double-triggers on the same weapon component within 0.10s
+	for (FWeaponTrailEntry& Entry : Pool.ActiveTrails)
+	{
+		if (Entry.AttachTarget.Get() == AttachComp && Entry.Comp.IsValid() && !Entry.bDeactivated && Entry.ElapsedSinceTrigger < 0.10f)
+		{
+			Entry.ActiveRemaining = FMath::Max(Entry.ActiveRemaining, ClampedDur);
+			Entry.Comp->SetVariableLinearColor(TEXT("User.TintColor"), Tint);
+			Entry.Comp->SetVariableFloat(TEXT("User.SpawnRateScale"), RateScale);
+			return Entry.Comp.Get();
+		}
+	}
+
+	// Cap active trails cleanly to avoid leaks during intense combat
+	while (Pool.ActiveTrails.Num() >= 8)
+	{
+		if (UNiagaraComponent* OldComp = Pool.ActiveTrails[0].Comp.Get())
+		{
+			OldComp->DeactivateImmediate();
+			OldComp->DestroyComponent();
+		}
+		Pool.ActiveTrails.RemoveAt(0);
+	}
+
+	UNiagaraSystem* TrailSys = LoadObject<UNiagaraSystem>(nullptr, GWeaponTrailNiagaraPath);
+	if (!TrailSys) return nullptr;
+
+	// Attach near weapon tip/center if it's a static weapon mesh, or at Bip01_R_Hand socket on SkeletalMesh
+	FName SocketName = NAME_None;
+	FVector LocalOffset = FVector::ZeroVector;
+	if (USkeletalMeshComponent* Skel = Cast<USkeletalMeshComponent>(AttachComp))
+	{
+		if (Skel->DoesSocketExist(TEXT("Bip01_R_Hand")))
+		{
+			SocketName = TEXT("Bip01_R_Hand");
+		}
+	}
+	else if (UStaticMeshComponent* SM = Cast<UStaticMeshComponent>(AttachComp))
+	{
+		if (SM->GetStaticMesh())
+		{
+			const FBoxSphereBounds B = SM->GetStaticMesh()->GetBounds();
+			LocalOffset = FVector(0.0f, 0.0f, FMath::Clamp(B.BoxExtent.Z * 0.45f, 0.0f, 38.0f));
+		}
+	}
+
+	UNiagaraComponent* TrailComp = UNiagaraFunctionLibrary::SpawnSystemAttached(
+		TrailSys,
+		AttachComp,
+		SocketName,
+		LocalOffset,
+		FRotator::ZeroRotator,
+		EAttachLocation::KeepRelativeOffset,
+		false, // Managed by PoolState so existing ribbon segments fade cleanly
+		true,
+		ENCPoolMethod::None,
+		true);
+
+	if (TrailComp)
+	{
+		TrailComp->SetVariableLinearColor(TEXT("User.TintColor"), Tint);
+		TrailComp->SetVariableFloat(TEXT("User.VfxScale"), 1.0f);
+		TrailComp->SetVariableFloat(TEXT("User.SpawnRateScale"), RateScale);
+
+		FWeaponTrailEntry NewEntry;
+		NewEntry.Comp = TrailComp;
+		NewEntry.AttachTarget = AttachComp;
+		NewEntry.ActiveRemaining = ClampedDur;
+		NewEntry.FadeRemaining = 0.35f;
+		NewEntry.ElapsedSinceTrigger = 0.0f;
+		NewEntry.bDeactivated = false;
+		Pool.ActiveTrails.Add(NewEntry);
+	}
+	return TrailComp;
+}
+
+void FRanVfxAudioManager::SpawnDynamicSkillLight(
+	UWorld* World,
+	const FVector& Loc,
+	const FLinearColor& Color,
+	float Intensity,
+	float Radius,
+	float Duration)
+{
+	if (!World) return;
+
+	// Low quality preset disables dynamic combat skill bounce lights cleanly
+	const int32 QualityTier = ResolveQualityTier(World);
+	if (QualityTier <= 0) return;
+
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	AActor* PoolActor = Pool.LightPoolActor.Get();
+	if (!PoolActor || !IsValid(PoolActor))
+	{
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		SP.ObjectFlags |= RF_Transient;
+		PoolActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SP);
+		if (!PoolActor) return;
+		PoolActor->Tags.AddUnique(TEXT("RanM3SkillLightPoolActor"));
+		USceneComponent* Root = NewObject<USceneComponent>(PoolActor, TEXT("SkillLightPoolRoot"));
+		PoolActor->SetRootComponent(Root);
+		Root->RegisterComponent();
+		Pool.LightPoolActor = PoolActor;
+	}
+
+	int32 ChosenIdx = INDEX_NONE;
+	double OldestTime = TNumericLimits<double>::Max();
+	int32 OldestIdx = 0;
+
+	for (int32 i = 0; i < MaxConcurrentSkillLights; ++i)
+	{
+		FSkillLightSlot& Slot = Pool.LightSlots[i];
+		if (!Slot.bActive || !Slot.Light.IsValid())
+		{
+			ChosenIdx = i;
+			break;
+		}
+		if (Slot.StartTime < OldestTime)
+		{
+			OldestTime = Slot.StartTime;
+			OldestIdx = i;
+		}
+	}
+	if (ChosenIdx == INDEX_NONE)
+	{
+		ChosenIdx = OldestIdx;
+	}
+
+	FSkillLightSlot& TargetSlot = Pool.LightSlots[ChosenIdx];
+	UPointLightComponent* LightComp = TargetSlot.Light.Get();
+	if (!LightComp || !IsValid(LightComp))
+	{
+		LightComp = NewObject<UPointLightComponent>(PoolActor, *FString::Printf(TEXT("SkillLightSlot_%d"), ChosenIdx));
+		if (!LightComp) return;
+		LightComp->SetupAttachment(PoolActor->GetRootComponent());
+		LightComp->bUseInverseSquaredFalloff = true;
+		LightComp->SetSourceRadius(28.0f);
+		LightComp->SetCastShadows(false);
+		LightComp->RegisterComponent();
+		TargetSlot.Light = LightComp;
+	}
+
+	const float ClampedDur = FMath::Clamp(Duration, 0.10f, 3.0f);
+	const float ScaledIntensity = FMath::Clamp(Intensity, 400.0f, 22000.0f) * ((QualityTier == 1) ? 0.65f : 1.0f);
+	const float ClampedRadius = FMath::Clamp(Radius, 120.0f, 950.0f);
+
+	LightComp->SetWorldLocation(Loc);
+	LightComp->SetLightColor(Color);
+	LightComp->SetIntensity(ScaledIntensity);
+	LightComp->SetAttenuationRadius(ClampedRadius);
+	LightComp->SetVisibility(true);
+
+	TargetSlot.StartTime = FPlatformTime::Seconds();
+	TargetSlot.Age = 0.0f;
+	TargetSlot.Duration = ClampedDur;
+	TargetSlot.PeakIntensity = ScaledIntensity;
+	TargetSlot.bActive = true;
+}
+
+void FRanVfxAudioManager::SpawnPooledImpactDecal(
+	UWorld* World,
+	const FVector& ImpactLoc,
+	ERanImpactDecalType Type,
+	const FVector& Size,
+	float Duration)
+{
+	if (!World) return;
+	const int32 TypeIdx = FMath::Clamp(static_cast<int32>(Type), 0, static_cast<int32>(ERanImpactDecalType::Count) - 1);
+	UMaterialInterface* BaseDecalMat = LoadObject<UMaterialInterface>(nullptr, GImpactDecalMatPaths[TypeIdx]);
+	if (!BaseDecalMat) return;
+
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	AActor* PoolActor = Pool.DecalPoolActor.Get();
+	if (!PoolActor || !IsValid(PoolActor))
+	{
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		SP.ObjectFlags |= RF_Transient;
+		PoolActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SP);
+		if (!PoolActor) return;
+		PoolActor->Tags.AddUnique(TEXT("RanM3ImpactDecalPoolActor"));
+		USceneComponent* Root = NewObject<USceneComponent>(PoolActor, TEXT("ImpactDecalPoolRoot"));
+		PoolActor->SetRootComponent(Root);
+		Root->RegisterComponent();
+		Pool.DecalPoolActor = PoolActor;
+	}
+
+	const int32 SlotIdx = Pool.DecalRingWriteIdx % MaxPooledImpactDecals;
+	Pool.DecalRingWriteIdx = (Pool.DecalRingWriteIdx + 1) % MaxPooledImpactDecals;
+
+	FImpactDecalSlot& Slot = Pool.DecalSlots[SlotIdx];
+	UDecalComponent* DC = Slot.Decal.Get();
+	if (!DC || !IsValid(DC))
+	{
+		DC = NewObject<UDecalComponent>(PoolActor, *FString::Printf(TEXT("RanImpactDecal_%d"), SlotIdx));
+		if (!DC) return;
+		DC->SetupAttachment(PoolActor->GetRootComponent());
+		DC->SortOrder = 2;
+		DC->FadeScreenSize = 0.001f;
+		DC->RegisterComponent();
+		Slot.Decal = DC;
+	}
+
+	UMaterialInstanceDynamic* MID = UMaterialInstanceDynamic::Create(BaseDecalMat, PoolActor);
+	if (MID)
+	{
+		MID->SetScalarParameterValue(TEXT("DecalOpacity"), 0.92f);
+		DC->SetDecalMaterial(MID);
+		Slot.MID = MID;
+	}
+	else
+	{
+		DC->SetDecalMaterial(BaseDecalMat);
+		Slot.MID.Reset();
+	}
+
+	// Ground trace with -Y-scaled winding safety (GetDeterminant() < 0 -> negate ImpactNormal)
+	FVector PlaceLoc = ImpactLoc;
+	FVector EffectiveNormal = FVector::UpVector;
+	FHitResult Hit;
+	FCollisionQueryParams QP(SCENE_QUERY_STAT(RanM3ImpactDecalTrace), false);
+	if (APawn* LocalPawn = World->GetFirstPlayerController() ? World->GetFirstPlayerController()->GetPawn() : nullptr)
+	{
+		QP.AddIgnoredActor(LocalPawn);
+	}
+	if (World->LineTraceSingleByChannel(Hit, ImpactLoc + FVector(0.0, 0.0, 120.0), ImpactLoc - FVector(0.0, 0.0, 260.0), ECC_WorldStatic, QP) && Hit.bBlockingHit)
+	{
+		PlaceLoc = Hit.ImpactPoint + FVector(0.0, 0.0, 2.0);
+		EffectiveNormal = Hit.ImpactNormal;
+		if (Hit.Component.IsValid() && Hit.Component->GetComponentTransform().GetDeterminant() < 0.0f)
+		{
+			EffectiveNormal = -EffectiveNormal;
+		}
+		if (EffectiveNormal.Z < 0.25f)
+		{
+			EffectiveNormal = FVector::UpVector;
+		}
+	}
+	else
+	{
+		PlaceLoc.Z -= 48.0;
+	}
+
+	const float DeterministicYaw = FMath::Fmod(FMath::Abs(static_cast<float>(ImpactLoc.X * 0.37 + ImpactLoc.Y * 0.73)), 360.0f);
+	const float YawRad = FMath::DegreesToRadians(DeterministicYaw);
+	const FVector Fwd(FMath::Cos(YawRad), FMath::Sin(YawRad), 0.0f);
+	const FRotator DecalRot = FRotationMatrix::MakeFromXZ(-EffectiveNormal, Fwd).Rotator();
+
+	DC->DecalSize = FVector(FMath::Max(Size.X, 24.0f), FMath::Max(Size.Y, 45.0f), FMath::Max(Size.Z, 45.0f));
+	DC->SetWorldLocationAndRotation(PlaceLoc, DecalRot);
+	DC->SetVisibility(true);
+	DC->SetHiddenInGame(false);
+
+	Slot.Age = 0.0f;
+	Slot.Duration = FMath::Clamp(Duration, 1.0f, 10.0f);
+	Slot.BaseOpacity = 0.92f;
+	Slot.bActive = true;
+}
+
+void FRanVfxAudioManager::TriggerCritCameraShake(ARanPlayerController* PC, float Intensity)
+{
+	if (!PC || !PC->IsCombatShakeEnabled() || !PC->IsInWorldGameplay())
+	{
+		return;
+	}
+	PC->TriggerCombatMicroShake(Intensity);
+}
+
+void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
+{
+	if (!World) return;
+	FRanCombatPoolState& Pool = GetPoolState(World);
+
+	// 1. Update capped dynamic skill lights (<= 4)
+	for (int32 i = 0; i < MaxConcurrentSkillLights; ++i)
+	{
+		FSkillLightSlot& Slot = Pool.LightSlots[i];
+		if (!Slot.bActive) continue;
+
+		UPointLightComponent* LightComp = Slot.Light.Get();
+		if (!LightComp || !IsValid(LightComp))
+		{
+			Slot.bActive = false;
+			continue;
+		}
+		Slot.Age += DeltaTime;
+		if (Slot.Age >= Slot.Duration)
+		{
+			LightComp->SetIntensity(0.0f);
+			LightComp->SetVisibility(false);
+			Slot.bActive = false;
+		}
+		else
+		{
+			const float Alpha = FMath::Clamp(Slot.Age / FMath::Max(Slot.Duration, 0.01f), 0.0f, 1.0f);
+			const float FadeCurve = (1.0f - Alpha) * (1.0f - Alpha);
+			LightComp->SetIntensity(Slot.PeakIntensity * FadeCurve);
+		}
+	}
+
+	// 2. Update pooled ground impact decals (<= 16, auto-fade over last 1.2s of Duration)
+	for (int32 i = 0; i < MaxPooledImpactDecals; ++i)
+	{
+		FImpactDecalSlot& Slot = Pool.DecalSlots[i];
+		if (!Slot.bActive) continue;
+
+		UDecalComponent* DC = Slot.Decal.Get();
+		if (!DC || !IsValid(DC))
+		{
+			Slot.bActive = false;
+			continue;
+		}
+		Slot.Age += DeltaTime;
+		if (Slot.Age >= Slot.Duration)
+		{
+			DC->SetVisibility(false);
+			DC->SetHiddenInGame(true);
+			Slot.bActive = false;
+		}
+		else
+		{
+			const float FadeWindow = FMath::Min(1.2f, Slot.Duration * 0.35f);
+			const float Remaining = Slot.Duration - Slot.Age;
+			const float FadeFactor = (Remaining < FadeWindow) ? FMath::Clamp(Remaining / FMath::Max(FadeWindow, 0.01f), 0.0f, 1.0f) : 1.0f;
+			if (UMaterialInstanceDynamic* MID = Slot.MID.Get())
+			{
+				MID->SetScalarParameterValue(TEXT("DecalOpacity"), Slot.BaseOpacity * FadeFactor);
+			}
+		}
+	}
+
+	// 3. Update active weapon trail ribbons (deactivate at Duration, destroy after tail fade)
+	for (int32 i = Pool.ActiveTrails.Num() - 1; i >= 0; --i)
+	{
+		FWeaponTrailEntry& Entry = Pool.ActiveTrails[i];
+		Entry.ElapsedSinceTrigger += DeltaTime;
+		UNiagaraComponent* Comp = Entry.Comp.Get();
+		if (!Comp || !IsValid(Comp))
+		{
+			Pool.ActiveTrails.RemoveAtSwap(i);
+			continue;
+		}
+		if (!Entry.bDeactivated)
+		{
+			Entry.ActiveRemaining -= DeltaTime;
+			if (Entry.ActiveRemaining <= 0.0f)
+			{
+				Comp->Deactivate();
+				Entry.bDeactivated = true;
+			}
+		}
+		else
+		{
+			Entry.FadeRemaining -= DeltaTime;
+			if (Entry.FadeRemaining <= 0.0f)
+			{
+				Comp->DestroyComponent();
+				Pool.ActiveTrails.RemoveAtSwap(i);
+			}
+		}
+	}
+}
+
+void FRanVfxAudioManager::ClearPoolsForWorld(UWorld* World)
+{
+	if (!World) return;
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	if (AActor* LA = Pool.LightPoolActor.Get())
+	{
+		LA->Destroy();
+	}
+	Pool.LightPoolActor.Reset();
+	for (FSkillLightSlot& S : Pool.LightSlots) S = FSkillLightSlot();
+
+	if (AActor* DA = Pool.DecalPoolActor.Get())
+	{
+		DA->Destroy();
+	}
+	Pool.DecalPoolActor.Reset();
+	for (FImpactDecalSlot& D : Pool.DecalSlots) D = FImpactDecalSlot();
+	Pool.DecalRingWriteIdx = 0;
+
+	for (FWeaponTrailEntry& Entry : Pool.ActiveTrails)
+	{
+		if (UNiagaraComponent* Comp = Entry.Comp.Get())
+		{
+			Comp->DeactivateImmediate();
+			Comp->DestroyComponent();
+		}
+	}
+	Pool.ActiveTrails.Reset();
+}
+
+int32 FRanVfxAudioManager::GetActiveSkillLightCount(UWorld* World)
+{
+	if (!World) return 0;
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	int32 Count = 0;
+	for (const FSkillLightSlot& S : Pool.LightSlots)
+	{
+		if (S.bActive && S.Light.IsValid()) ++Count;
+	}
+	return Count;
+}
+
+int32 FRanVfxAudioManager::GetActiveImpactDecalCount(UWorld* World)
+{
+	if (!World) return 0;
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	int32 Count = 0;
+	for (const FImpactDecalSlot& D : Pool.DecalSlots)
+	{
+		if (D.bActive && D.Decal.IsValid()) ++Count;
+	}
+	return Count;
+}
+
+int32 FRanVfxAudioManager::GetActiveWeaponTrailCount(UWorld* World)
+{
+	if (!World) return 0;
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	int32 Count = 0;
+	for (const FWeaponTrailEntry& E : Pool.ActiveTrails)
+	{
+		if (E.Comp.IsValid() && !E.bDeactivated) ++Count;
+	}
+	return Count;
 }
 
 void FRanVfxAudioManager::TriggerSkillVfxForSkill(
@@ -429,7 +1016,21 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 
 	SpawnSkillNiagara(PC, Primary, PrimarySpawnPos, CastRot, PrimaryColor, 1.20f);
 	SpawnSkillNiagara(PC, Secondary, TargetPos + FVector(0.0, 0.0, 32.0), CastRot, SecondaryColor, 0.90f);
-	PlayRanSfxAtLocation(PC, SfxKey, TargetPos, 0.76f);
+	PlayRanSfxAtLocation(PC, SfxKey, TargetPos, 0.74f);
+
+	// M3: Capped dynamic skill light bounce (max 4 concurrent, 0 on Low) + pooled ground impact decal (max 16)
+	SpawnDynamicSkillLight(PC->GetWorld(), TargetPos + FVector(0.0, 0.0, 75.0), PrimaryColor, 14000.0f, 560.0f, 0.55f);
+	SpawnPooledImpactDecal(PC->GetWorld(), TargetPos, ArchetypeToImpactDecalType(Primary), FVector(52.0f, 130.0f, 130.0f), 4.0f);
+	if (APawn* LocalPawn = PC->GetPawn())
+	{
+		if (FVector::DistSquared2D(CasterPos, LocalPawn->GetActorLocation()) < 10000.0)
+		{
+			if (USceneComponent* AttachComp = FindLocalWeaponAttachComp(PC))
+			{
+				AttachOrTriggerWeaponTrail(AttachComp, PrimaryColor, 0.50f);
+			}
+		}
+	}
 }
 
 void FRanVfxAudioManager::TriggerClassCombatVfx(
@@ -479,10 +1080,28 @@ void FRanVfxAudioManager::TriggerClassCombatVfx(
 		break;
 	default: // 1: Sword / Swordsman
 		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(1.0f, 0.86f, 0.22f), 1.10f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Cast"), CasterPos, 0.74f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Hit"), TargetPos, 0.72f);
+		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Cast"), CasterPos, 0.72f);
+		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Hit"), TargetPos, 0.70f);
 		break;
 	}
+
+	// M3: Weapon trail ribbon on local attacker + subtle impact light & slash/scorch decal
+	const FLinearColor TrailTint = GetWeaponTrailTintForClass(WeaponClassIdx);
+	if (APawn* LocalPawn = PC->GetPawn())
+	{
+		if (FVector::DistSquared2D(CasterPos, LocalPawn->GetActorLocation()) < 10000.0)
+		{
+			if (USceneComponent* AttachComp = FindLocalWeaponAttachComp(PC))
+			{
+				AttachOrTriggerWeaponTrail(AttachComp, TrailTint, 0.42f);
+			}
+		}
+	}
+	const ERanImpactDecalType DecalType = (WeaponClassIdx == 0) ? ERanImpactDecalType::Fire
+		: ((WeaponClassIdx == 3 || WeaponClassIdx == 4) ? ERanImpactDecalType::Lightning
+		: ((WeaponClassIdx == 5) ? ERanImpactDecalType::Poison : ERanImpactDecalType::Slash));
+	SpawnDynamicSkillLight(PC->GetWorld(), TargetPos + FVector(0.0, 0.0, 65.0), TrailTint, 9000.0f, 400.0f, 0.35f);
+	SpawnPooledImpactDecal(PC->GetWorld(), TargetPos, DecalType, FVector(46.0f, 95.0f, 95.0f), 4.0f);
 }
 
 void FRanVfxAudioManager::SpawnHitSpark(UObject* WorldContext, const FVector& WorldPos, bool bCriticalHit)
@@ -497,9 +1116,13 @@ void FRanVfxAudioManager::SpawnHitSpark(UObject* WorldContext, const FVector& Wo
 
 	if (bCriticalHit)
 	{
+		if (UWorld* World = WorldContext ? WorldContext->GetWorld() : nullptr)
+		{
+			SpawnDynamicSkillLight(World, SparkPos, Tint, 15000.0f, 460.0f, 0.35f);
+		}
 		if (ARanPlayerController* PC = ResolveControllerFromContext(WorldContext))
 		{
-			PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_CritHit"), WorldPos, 0.85f);
+			PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_CritHit"), WorldPos, 0.88f);
 		}
 	}
 }

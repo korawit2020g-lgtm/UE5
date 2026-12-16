@@ -16,6 +16,9 @@
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "HAL/IConsoleManager.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 #include "Styling/CoreStyle.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
@@ -46,6 +49,40 @@ namespace
 		if (!Comp) return false;
 		const FVector S = Comp->GetComponentScale();
 		return (S.X * S.Y * S.Z) < 0.0;
+	}
+
+	bool ShouldEnableCharacterShadows()
+	{
+		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ShadowQuality")))
+		{
+			return CVar->GetInt() >= 1;
+		}
+		return true;
+	}
+
+	UNiagaraComponent* FindOrCreateRemoteEmbersComp(AActor* OwnerActor, UStaticMeshComponent* WeaponR, bool bCreateIfMissing)
+	{
+		if (!OwnerActor) return nullptr;
+		TInlineComponentArray<UNiagaraComponent*> NCs;
+		OwnerActor->GetComponents(NCs);
+		for (UNiagaraComponent* NC : NCs)
+		{
+			if (NC && NC->GetName() == TEXT("RemotePcWeaponAuraEmbers"))
+			{
+				return NC;
+			}
+		}
+		if (!bCreateIfMissing || !WeaponR) return nullptr;
+		UNiagaraComponent* NewComp = NewObject<UNiagaraComponent>(OwnerActor, TEXT("RemotePcWeaponAuraEmbers"));
+		if (NewComp)
+		{
+			NewComp->SetupAttachment(WeaponR);
+			NewComp->SetRelativeLocation(FVector(0.0f, 0.0f, 20.0f));
+			NewComp->SetAutoActivate(false);
+			NewComp->SetVisibility(false);
+			NewComp->RegisterComponent();
+		}
+		return NewComp;
 	}
 }
 
@@ -162,6 +199,8 @@ bool FRanRemotePlayerManager::FindWalkableFloorZ(
 		}
 	}
 
+	bool bFoundBand = false;
+	double BestBandZ = -1e12;
 	bool bFound = false;
 	double BestZ = 0.0;
 	double BestDist = 1e12;
@@ -170,6 +209,16 @@ bool FRanRemotePlayerManager::FindWalkableFloorZ(
 		if (bAnyExtraMap && !C.bExtraMap)
 		{
 			continue;
+		}
+		// Prefer the topmost walkable surface within the local ground band [RefFloorZ - 120, RefFloorZ + 180]
+		// so characters never spawn sunken beneath raised courtyard emblems or stepped platforms.
+		if (C.Z >= RefFloorZ - 120.0 && C.Z <= RefFloorZ + 180.0)
+		{
+			if (!bFoundBand || C.Z > BestBandZ)
+			{
+				BestBandZ = C.Z;
+				bFoundBand = true;
+			}
 		}
 		const double Dist = FMath::Abs(C.Z - RefFloorZ);
 		if (!bFound || Dist < BestDist - 0.5 || (FMath::Abs(Dist - BestDist) <= 0.5 && C.Z > BestZ))
@@ -180,6 +229,11 @@ bool FRanRemotePlayerManager::FindWalkableFloorZ(
 		}
 	}
 
+	if (bFoundBand)
+	{
+		OutFloorZ = BestBandZ;
+		return true;
+	}
 	if (bFound)
 	{
 		OutFloorZ = BestZ;
@@ -446,6 +500,8 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	const float MountedBaseZ = (State.VehicleType == 0) ? -42.0f : -34.0f;
 	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? MountedBaseZ : -52.0f));
 	SkelMesh->SetVisibility(true, true);
+	const bool bEnableCharShadows = ShouldEnableCharacterShadows();
+	FRanCharacterAppearance::ApplyContactAndCapsuleShadows(SkelMesh, bEnableCharShadows, bEnableCharShadows, 0.25f);
 
 	if (UAnimSequence* IdleSeq = ResolveRemoteAnim(GaeaID, TEXT("Idle")))
 	{
@@ -469,6 +525,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		Comp->SetRelativeScale3D(FVector(1.0f));
 		Comp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Comp->SetCastShadow(true);
+		FRanCharacterAppearance::ApplyContactAndCapsuleShadows(Comp, bEnableCharShadows, false, 0.25f);
 		Comp->SetVisibility(false);
 		Comp->RegisterComponent();
 		Ptr = Comp;
@@ -602,12 +659,21 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		RMesh = !RGear.IsEmpty()
 			? LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *RGear, *RGear))
 			: nullptr;
+		if (!RMesh)
+		{
+			const FString HeroPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(State.WeaponClassIdx);
+			if (!HeroPath.IsEmpty())
+			{
+				RMesh = LoadObject<UStaticMesh>(nullptr, *HeroPath);
+			}
+		}
 		if (!RMesh && Grip.MeshPath)
 		{
 			RMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
 		}
 		if (RMesh)
 		{
+			WeaponR->bCastContactShadow = bEnableCharShadows ? 1 : 0;
 			const float WScale = ((!RGear.IsEmpty()) ? FMath::Max(Grip.WorldScale, 0.46f) : Grip.WorldScale) * State.ScaleRange;
 			const FVector RelLocR = FRanCharacterAppearance::ComputeHandRelativeLocation(
 				SkelMesh, TEXT("Bip01_R_Hand"), Grip.RightRelRotation, Grip.RightGripPointCm, WScale, Grip.RightPalmOffsetCm * State.ScaleRange);
@@ -652,9 +718,17 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			{
 				LMesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *LGear, *LGear));
 			}
-			else if (Grip.MeshPath)
+			else
 			{
-				LMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
+				const FString HeroPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(State.WeaponClassIdx);
+				if (!HeroPath.IsEmpty())
+				{
+					LMesh = LoadObject<UStaticMesh>(nullptr, *HeroPath);
+				}
+				if (!LMesh && Grip.MeshPath)
+				{
+					LMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
+				}
 			}
 		}
 		else
@@ -734,6 +808,14 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 			Light->SetIntensity(0.0f);
 			Light->SetVisibility(false);
 		}
+		if (UNiagaraComponent* Embers = FindOrCreateRemoteEmbersComp(OwnerActor, WeaponR, false))
+		{
+			if (Embers->IsActive())
+			{
+				Embers->Deactivate();
+			}
+			Embers->SetVisibility(false);
+		}
 		return;
 	}
 
@@ -769,6 +851,31 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 		Shell->SetVisibility(true, true);
 	}
 
+	if (UNiagaraComponent* Embers = FindOrCreateRemoteEmbersComp(OwnerActor, WeaponR, true))
+	{
+		if (!Embers->GetAsset())
+		{
+			if (UNiagaraSystem* EmberSys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/RanEffects/Niagara/NS_Ran_WeaponAuraEmbers.NS_Ran_WeaponAuraEmbers")))
+			{
+				Embers->SetAsset(EmberSys);
+			}
+		}
+		if (Embers->GetAsset())
+		{
+			Embers->SetVariableLinearColor(TEXT("User.TintColor"), AuraColor);
+			Embers->SetColorParameter(TEXT("TintColor"), AuraColor);
+			Embers->SetVariableFloat(TEXT("User.GradeScale"), AuraSpec.EmberGradeScale);
+			Embers->SetFloatParameter(TEXT("GradeScale"), AuraSpec.EmberGradeScale);
+			Embers->SetVariableFloat(TEXT("User.SpawnRateScale"), AuraSpec.EmberSpawnRateScale);
+			Embers->SetFloatParameter(TEXT("SpawnRateScale"), AuraSpec.EmberSpawnRateScale);
+			Embers->SetVisibility(true);
+			if (!Embers->IsActive())
+			{
+				Embers->Activate(true);
+			}
+		}
+	}
+
 	UPointLightComponent* Light = State.WeaponAuraLightComp.Get();
 	if (!Light)
 	{
@@ -801,10 +908,11 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 		}
 		if (DynMat)
 		{
-			const FLinearColor EmissiveVal = AuraColor * EmissiveBoost;
+			const float MeshEmissiveScale = (Grade >= 15) ? 0.85f : (Grade >= 11 ? 0.65f : 0.42f);
+			const FLinearColor EmissiveVal = AuraColor * MeshEmissiveScale;
 			DynMat->SetVectorParameterValue(TEXT("EmissiveColor"), EmissiveVal);
 			DynMat->SetVectorParameterValue(TEXT("GlowColor"), EmissiveVal);
-			DynMat->SetScalarParameterValue(TEXT("EmissiveStrength"), EmissiveBoost);
+			DynMat->SetScalarParameterValue(TEXT("EmissiveStrength"), FMath::Min(EmissiveBoost * 0.45f, 1.15f));
 		}
 	}
 }

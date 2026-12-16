@@ -1,5 +1,6 @@
 #include "RanCharacterAppearance.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 
 namespace
@@ -440,35 +441,127 @@ FRanWeaponAuraSpec FRanCharacterAppearance::GetWeaponAuraSpec(int32 Grade)
 	Spec.bActive = true;
 	if (Grade >= 15)
 	{
-		Spec.Color = FLinearColor(1.0f, 0.55f, 0.08f);
-		Spec.LightIntensity = 7.5f;
-		Spec.AttenRadius = 240.0f;
-		Spec.EmissiveBoost = 3.8f;
+		Spec.Color = FLinearColor(1.0f, 0.50f, 0.08f);
+		Spec.LightIntensity = 6.0f;
+		Spec.AttenRadius = 235.0f;
+		Spec.EmissiveBoost = 2.10f;
+		Spec.EmberSpawnRateScale = 1.80f;
+		Spec.EmberGradeScale = 1.35f;
 		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus15_Solar.M_Aura_Plus15_Solar");
 	}
 	else if (Grade >= 11)
 	{
-		Spec.Color = FLinearColor(0.88f, 0.12f, 0.95f);
-		Spec.LightIntensity = 5.5f;
-		Spec.AttenRadius = 215.0f;
-		Spec.EmissiveBoost = 3.0f;
+		Spec.Color = FLinearColor(0.88f, 0.14f, 0.95f);
+		Spec.LightIntensity = 4.6f;
+		Spec.AttenRadius = 210.0f;
+		Spec.EmissiveBoost = 1.85f;
+		Spec.EmberSpawnRateScale = 1.30f;
+		Spec.EmberGradeScale = 1.15f;
 		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus11_Crimson.M_Aura_Plus11_Crimson");
 	}
 	else if (Grade >= 9)
 	{
-		Spec.Color = FLinearColor(1.0f, 0.78f, 0.15f);
-		Spec.LightIntensity = 4.0f;
-		Spec.AttenRadius = 195.0f;
-		Spec.EmissiveBoost = 2.4f;
+		// Rich warm gold without blowing out to white bloom
+		Spec.Color = FLinearColor(1.0f, 0.72f, 0.12f);
+		Spec.LightIntensity = 3.2f;
+		Spec.AttenRadius = 185.0f;
+		Spec.EmissiveBoost = 1.35f;
+		Spec.EmberSpawnRateScale = 0.95f;
+		Spec.EmberGradeScale = 1.00f;
 		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold");
 	}
 	else
 	{
 		Spec.Color = FLinearColor(0.10f, 0.85f, 1.0f);
-		Spec.LightIntensity = 3.2f;
-		Spec.AttenRadius = 175.0f;
-		Spec.EmissiveBoost = 1.9f;
+		Spec.LightIntensity = 2.8f;
+		Spec.AttenRadius = 170.0f;
+		Spec.EmissiveBoost = 1.45f;
+		Spec.EmberSpawnRateScale = 0.65f;
+		Spec.EmberGradeScale = 0.85f;
 		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus7_Cyan.M_Aura_Plus7_Cyan");
 	}
 	return Spec;
+}
+
+FString FRanCharacterAppearance::ResolveHeroWeaponMeshPath(int32 WeaponArchetype)
+{
+	static const TCHAR* HeroNames[7] = {
+		TEXT("SM_RanHeroWeapon_Glove"),
+		TEXT("SM_RanHeroWeapon_Sword"),
+		TEXT("SM_RanHeroWeapon_Bow"),
+		TEXT("SM_RanHeroWeapon_Staff"),
+		TEXT("SM_RanHeroWeapon_Gun"),
+		TEXT("SM_RanHeroWeapon_Scythe"),
+		TEXT("SM_RanHeroWeapon_Dagger")
+	};
+	const int32 Idx = FMath::Clamp(WeaponArchetype, 0, 6);
+	const TCHAR* AssetName = HeroNames[Idx];
+	const FString PkgPath = FString::Printf(TEXT("/Game/RanChars/Weapons/Hero/%s"), AssetName);
+	if (FPackageName::DoesPackageExist(PkgPath))
+	{
+		return FString::Printf(TEXT("%s.%s"), *PkgPath, AssetName);
+	}
+	return FString();
+}
+
+FString FRanCharacterAppearance::ResolveHeroBossRigMeshPath(const FString& BossStem)
+{
+	FString Stem = BossStem.TrimStartAndEnd().ToLower();
+	if (Stem.IsEmpty())
+	{
+		return FString();
+	}
+	if (Stem.StartsWith(TEXT("skm_crowmxf_")))
+	{
+		Stem.RightChopInline(12);
+	}
+	else if (Stem.StartsWith(TEXT("skm_crow_")))
+	{
+		Stem.RightChopInline(9);
+	}
+	else if (Stem.StartsWith(TEXT("sm_crow_")))
+	{
+		Stem.RightChopInline(8);
+	}
+	else if (Stem.StartsWith(TEXT("skm_heroboss_")))
+	{
+		Stem.RightChopInline(13);
+	}
+	if (Stem.EndsWith(TEXT(".chf")))
+	{
+		Stem.LeftChopInline(4);
+	}
+
+	const TArray<FString> Candidates = {
+		FString::Printf(TEXT("/Game/RanChars/BossesHero/%s/SKM_HeroBoss_%s"), *Stem, *Stem),
+		FString::Printf(TEXT("/Game/RanChars/BossesHero/SKM_HeroBoss_%s/SKM_HeroBoss_%s"), *Stem, *Stem),
+		FString::Printf(TEXT("/Game/RanChars/BossesHero/%s/SKM_CrowMxf_%s"), *Stem, *Stem),
+		FString::Printf(TEXT("/Game/RanChars/BossesHero/SKM_HeroBoss_%s"), *Stem),
+		FString::Printf(TEXT("/Game/RanChars/BossesHero/SKM_CrowMxf_%s"), *Stem)
+	};
+	for (const FString& Pkg : Candidates)
+	{
+		if (FPackageName::DoesPackageExist(Pkg))
+		{
+			const FString Leaf = FPackageName::GetShortName(Pkg);
+			return FString::Printf(TEXT("%s.%s"), *Pkg, *Leaf);
+		}
+	}
+	return FString();
+}
+
+void FRanCharacterAppearance::ApplyContactAndCapsuleShadows(
+	USkeletalMeshComponent* SkelMesh,
+	bool bEnableContact,
+	bool bEnableCapsule,
+	float CapsuleShadowMinVisibility)
+{
+	if (!SkelMesh)
+	{
+		return;
+	}
+	SkelMesh->bCastContactShadow = bEnableContact ? 1 : 0;
+	SkelMesh->bCastCapsuleIndirectShadow = bEnableCapsule ? 1 : 0;
+	SkelMesh->CapsuleIndirectShadowMinVisibility = FMath::Clamp(CapsuleShadowMinVisibility, 0.05f, 1.0f);
+	SkelMesh->MarkRenderStateDirty();
 }

@@ -14,6 +14,16 @@ param(
     [int]$QualityPreset = -1,
     [string]$NightMode = "",
     [string]$MuteAudio = "",
+    [int]$LightingMood = -1,
+    [string]$WeatherRain = "",
+    [string]$CloudShadows = "",
+    [string]$CharRimAndDof = "",
+    [string]$CombatShake = "",
+    [int]$UiTheme = -1,
+    [string]$GrassFoliage = "",
+    [string]$WetRoadPbr = "",
+    [string]$MagicCircleVfx = "",
+    [string]$VolumetricSun = "",
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$ExtraArgs
 )
@@ -23,7 +33,7 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ServerHost = "140.99.98.179"
-$DefaultVersion = "4.1.0"
+$DefaultVersion = "4.2.0"
 $DefaultPatchVer = 83
 $DefaultGameVer = 1051
 $DefaultReleaseManifestUrl = "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json"
@@ -139,7 +149,7 @@ function Fetch-JsonResource([string]$UriOrPath, [int]$TimeoutMs = 8000) {
         $Req.Method = "GET"
         $Req.Timeout = $TimeoutMs
         $Req.ReadWriteTimeout = $TimeoutMs
-        $Req.UserAgent = "UEZEST-Launcher/4.1.0"
+        $Req.UserAgent = "UEZEST-Launcher/4.2.0"
         $Resp = $null
         try {
             $Resp = $Req.GetResponse()
@@ -473,7 +483,7 @@ function Download-SinglePatchItem {
                     $Req.Method = "GET"
                     $Req.Timeout = 15000
                     $Req.ReadWriteTimeout = 30000
-                    $Req.UserAgent = "UEZEST-Launcher/4.1.0"
+                    $Req.UserAgent = "UEZEST-Launcher/4.2.0"
                     if ($ResumeOffset -gt 0) {
                         $Req.AddRange($ResumeOffset)
                     }
@@ -489,7 +499,7 @@ function Download-SinglePatchItem {
                         $Req2.Method = "GET"
                         $Req2.Timeout = 15000
                         $Req2.ReadWriteTimeout = 30000
-                        $Req2.UserAgent = "UEZEST-Launcher/4.1.0"
+                        $Req2.UserAgent = "UEZEST-Launcher/4.2.0"
                         $Resp = $Req2.GetResponse()
                         $IsRange206 = $false
                     } else {
@@ -660,11 +670,30 @@ function Get-IniValueIgnoreCase([hashtable]$SectionMap, [string]$SectionName, [s
 
 function Load-LauncherSettings([string]$IniPath) {
     $Settings = [ordered]@{
-        Resolution    = "1280x720"
-        WindowMode    = "Windowed"
-        QualityPreset = 2
-        NightMode     = $false
-        MuteAudio     = $false
+        Resolution     = "1280x720"
+        WindowMode     = "Windowed"
+        QualityPreset  = 2
+        LightingMood   = 0
+        NightMode      = $false
+        MuteAudio      = $false
+        GrassFoliage   = $true
+        WetRoadPbr     = $true
+        MagicCircleVfx = $true
+        VolumetricSun  = $true
+        WeatherRain    = $false
+        CharRimAndDof  = $true
+        CombatShake    = $true
+        UiTheme        = 0
+        CloudShadows   = $true
+    }
+
+    $ParseIniBool = {
+        param($RawVal, [bool]$DefaultVal)
+        if ($null -eq $RawVal) { return $DefaultVal }
+        $T = ([string]$RawVal).Trim()
+        if ($T.Equals("True", [System.StringComparison]::OrdinalIgnoreCase) -or $T -eq "1") { return $true }
+        if ($T.Equals("False", [System.StringComparison]::OrdinalIgnoreCase) -or $T -eq "0") { return $false }
+        return $DefaultVal
     }
 
     $Ini = Read-IniSections -IniPath $IniPath
@@ -714,13 +743,30 @@ function Load-LauncherSettings([string]$IniPath) {
         $Settings.QualityPreset = $ResolvedTier
     }
 
-    $NightRaw = Get-IniValueIgnoreCase $Ini $SecRan "bNightMode"
-    if ($null -ne $NightRaw) {
-        $Settings.NightMode = ([string]$NightRaw).Trim().Equals("True", [System.StringComparison]::OrdinalIgnoreCase) -or ([string]$NightRaw).Trim() -eq "1"
+    $NightVal = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bNightMode") $false
+    $MoodRaw = Get-IniValueIgnoreCase $Ini $SecRan "LightingMood"
+    [int]$ParsedMood = -1
+    if ($null -ne $MoodRaw -and [int]::TryParse([string]$MoodRaw, [ref]$ParsedMood) -and $ParsedMood -ge 0 -and $ParsedMood -le 2) {
+        $Settings.LightingMood = $ParsedMood
+    } else {
+        $Settings.LightingMood = if ($NightVal) { 2 } else { 0 }
     }
-    $MuteRaw = Get-IniValueIgnoreCase $Ini $SecRan "bMuteAudio"
-    if ($null -ne $MuteRaw) {
-        $Settings.MuteAudio = ([string]$MuteRaw).Trim().Equals("True", [System.StringComparison]::OrdinalIgnoreCase) -or ([string]$MuteRaw).Trim() -eq "1"
+    $Settings.NightMode = ($Settings.LightingMood -eq 2)
+
+    $Settings.MuteAudio      = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bMuteAudio") $false
+    $Settings.GrassFoliage   = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bGrassFoliageEnabled") $true
+    $Settings.WetRoadPbr     = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bWetRoadPbrEnabled") $true
+    $Settings.MagicCircleVfx = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bMagicCircleVfxEnabled") $true
+    $Settings.VolumetricSun  = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bVolumetricSunEnabled") $true
+    $Settings.WeatherRain    = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bWeatherRainEnabled") $false
+    $Settings.CharRimAndDof  = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bCharRimAndDofEnabled") $true
+    $Settings.CombatShake    = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bCombatShakeEnabled") $true
+    $Settings.CloudShadows   = & $ParseIniBool (Get-IniValueIgnoreCase $Ini $SecRan "bCloudShadowsEnabled") $true
+
+    $ThemeRaw = Get-IniValueIgnoreCase $Ini $SecRan "UiThemeMode"
+    [int]$ParsedTheme = 0
+    if ($null -ne $ThemeRaw -and [int]::TryParse([string]$ThemeRaw, [ref]$ParsedTheme)) {
+        $Settings.UiTheme = [Math]::Max(0, [Math]::Min(1, $ParsedTheme))
     }
 
     return $Settings
@@ -741,8 +787,9 @@ function Save-LauncherSettings([string]$IniPath, [hashtable]$Settings) {
         1 { 85 }
         default { 100 }
     }
-    $NightStr = if ($Settings.NightMode) { "True" } else { "False" }
-    $MuteStr = if ($Settings.MuteAudio) { "True" } else { "False" }
+    $Mood = [Math]::Max(0, [Math]::Min(2, [int]$Settings.LightingMood))
+    $Theme = [Math]::Max(0, [Math]::Min(1, [int]$Settings.UiTheme))
+    $BoolToIni = { param([bool]$V) if ($V) { "True" } else { "False" } }
 
     $Updates = [ordered]@{
         "/Script/Engine.GameUserSettings" = [ordered]@{
@@ -757,8 +804,18 @@ function Save-LauncherSettings([string]$IniPath, [hashtable]$Settings) {
             "sg.ResolutionQuality" = "$ResQuality"
         }
         "/Script/RanNetBridge.RanLauncherSettings" = [ordered]@{
-            "bNightMode" = $NightStr
-            "bMuteAudio" = $MuteStr
+            "bNightMode"             = (& $BoolToIni ($Mood -eq 2))
+            "bMuteAudio"             = (& $BoolToIni ([bool]$Settings.MuteAudio))
+            "bGrassFoliageEnabled"   = (& $BoolToIni ([bool]$Settings.GrassFoliage))
+            "bWetRoadPbrEnabled"     = (& $BoolToIni ([bool]$Settings.WetRoadPbr))
+            "bMagicCircleVfxEnabled" = (& $BoolToIni ([bool]$Settings.MagicCircleVfx))
+            "bVolumetricSunEnabled"  = (& $BoolToIni ([bool]$Settings.VolumetricSun))
+            "LightingMood"           = "$Mood"
+            "bWeatherRainEnabled"    = (& $BoolToIni ([bool]$Settings.WeatherRain))
+            "bCharRimAndDofEnabled"  = (& $BoolToIni ([bool]$Settings.CharRimAndDof))
+            "bCombatShakeEnabled"    = (& $BoolToIni ([bool]$Settings.CombatShake))
+            "UiThemeMode"            = "$Theme"
+            "bCloudShadowsEnabled"   = (& $BoolToIni ([bool]$Settings.CloudShadows))
         }
     }
     foreach ($Sk in $ScalabilityKeys) {
@@ -873,12 +930,24 @@ function Build-GameLaunchArgs([hashtable]$Settings, [string[]]$Extra) {
             $ArgsList.Add("-windowed")
         }
     }
-    if ($Settings.NightMode) {
+    $Mood = [Math]::Max(0, [Math]::Min(2, [int]$Settings.LightingMood))
+    $Theme = [Math]::Max(0, [Math]::Min(1, [int]$Settings.UiTheme))
+    $ArgsList.Add("-RanTestLightingMood=$Mood")
+    if ($Mood -eq 2) {
         $ArgsList.Add("-RanNightMode")
     }
     if ($Settings.MuteAudio) {
         $ArgsList.Add("-RanMuteAudio")
     }
+    $ArgsList.Add("-RanWeatherRain=$(if ($Settings.WeatherRain) { 1 } else { 0 })")
+    $ArgsList.Add("-RanCloudShadows=$(if ($Settings.CloudShadows) { 1 } else { 0 })")
+    $ArgsList.Add("-RanCharRim=$(if ($Settings.CharRimAndDof) { 1 } else { 0 })")
+    $ArgsList.Add("-RanCombatShake=$(if ($Settings.CombatShake) { 1 } else { 0 })")
+    $ArgsList.Add("-RanTestGrass=$(if ($Settings.GrassFoliage) { 1 } else { 0 })")
+    $ArgsList.Add("-RanTestWetRoad=$(if ($Settings.WetRoadPbr) { 1 } else { 0 })")
+    $ArgsList.Add("-RanTestMagicCircle=$(if ($Settings.MagicCircleVfx) { 1 } else { 0 })")
+    $ArgsList.Add("-RanTestVolSun=$(if ($Settings.VolumetricSun) { 1 } else { 0 })")
+    $ArgsList.Add("-RanUiTheme=$Theme")
     if ($Extra) {
         foreach ($E in $Extra) {
             if (-not [string]::IsNullOrWhiteSpace($E)) {
@@ -965,14 +1034,71 @@ if ($QualityPreset -ge 0) {
     $Settings.QualityPreset = $QualityPreset
     $HasCliSettingsOverride = $true
 }
-$NormNight = Parse-OptionalBoolString $NightMode "-NightMode"
-if ($null -ne $NormNight) {
-    $Settings.NightMode = $NormNight
+if ($LightingMood -ge 0) {
+    if ($LightingMood -gt 2) {
+        throw "Unsupported -LightingMood '$LightingMood'. Allowed: 0..2"
+    }
+    $Settings.LightingMood = $LightingMood
+    $Settings.NightMode = ($LightingMood -eq 2)
     $HasCliSettingsOverride = $true
+} else {
+    $NormNight = Parse-OptionalBoolString $NightMode "-NightMode"
+    if ($null -ne $NormNight) {
+        $Settings.NightMode = $NormNight
+        $Settings.LightingMood = if ($NormNight) { 2 } else { 0 }
+        $HasCliSettingsOverride = $true
+    }
 }
 $NormMute = Parse-OptionalBoolString $MuteAudio "-MuteAudio"
 if ($null -ne $NormMute) {
     $Settings.MuteAudio = $NormMute
+    $HasCliSettingsOverride = $true
+}
+$NormRain = Parse-OptionalBoolString $WeatherRain "-WeatherRain"
+if ($null -ne $NormRain) {
+    $Settings.WeatherRain = $NormRain
+    $HasCliSettingsOverride = $true
+}
+$NormClouds = Parse-OptionalBoolString $CloudShadows "-CloudShadows"
+if ($null -ne $NormClouds) {
+    $Settings.CloudShadows = $NormClouds
+    $HasCliSettingsOverride = $true
+}
+$NormCharRim = Parse-OptionalBoolString $CharRimAndDof "-CharRimAndDof"
+if ($null -ne $NormCharRim) {
+    $Settings.CharRimAndDof = $NormCharRim
+    $HasCliSettingsOverride = $true
+}
+$NormShake = Parse-OptionalBoolString $CombatShake "-CombatShake"
+if ($null -ne $NormShake) {
+    $Settings.CombatShake = $NormShake
+    $HasCliSettingsOverride = $true
+}
+if ($UiTheme -ge 0) {
+    if ($UiTheme -gt 1) {
+        throw "Unsupported -UiTheme '$UiTheme'. Allowed: 0..1"
+    }
+    $Settings.UiTheme = $UiTheme
+    $HasCliSettingsOverride = $true
+}
+$NormGrass = Parse-OptionalBoolString $GrassFoliage "-GrassFoliage"
+if ($null -ne $NormGrass) {
+    $Settings.GrassFoliage = $NormGrass
+    $HasCliSettingsOverride = $true
+}
+$NormWet = Parse-OptionalBoolString $WetRoadPbr "-WetRoadPbr"
+if ($null -ne $NormWet) {
+    $Settings.WetRoadPbr = $NormWet
+    $HasCliSettingsOverride = $true
+}
+$NormCircle = Parse-OptionalBoolString $MagicCircleVfx "-MagicCircleVfx"
+if ($null -ne $NormCircle) {
+    $Settings.MagicCircleVfx = $NormCircle
+    $HasCliSettingsOverride = $true
+}
+$NormSun = Parse-OptionalBoolString $VolumetricSun "-VolumetricSun"
+if ($null -ne $NormSun) {
+    $Settings.VolumetricSun = $NormSun
     $HasCliSettingsOverride = $true
 }
 
@@ -1093,8 +1219,8 @@ if ($NoGui) {
     if (-not $CheckOnly) {
         if ($HasCliSettingsOverride -or $ApplyPatch -or $SkipLaunch -or (-not (Test-Path -LiteralPath $ResolvedConfigPath))) {
             Save-LauncherSettings -IniPath $ResolvedConfigPath -Settings $Settings
-            Write-Output ("SettingsSaved: ConfigPath={0} Resolution={1} WindowMode={2} QualityPreset={3} NightMode={4} MuteAudio={5}" -f `
-                $ResolvedConfigPath, $Settings.Resolution, $Settings.WindowMode, $Settings.QualityPreset, $Settings.NightMode, $Settings.MuteAudio)
+            Write-Output ("SettingsSaved: ConfigPath={0} Resolution={1} WindowMode={2} QualityPreset={3} LightingMood={4} WeatherRain={5} CloudShadows={6} CharRimAndDof={7} CombatShake={8} UiTheme={9} MuteAudio={10}" -f `
+                $ResolvedConfigPath, $Settings.Resolution, $Settings.WindowMode, $Settings.QualityPreset, $Settings.LightingMood, $Settings.WeatherRain, $Settings.CloudShadows, $Settings.CharRimAndDof, $Settings.CombatShake, $Settings.UiTheme, $Settings.MuteAudio)
         }
 
         if (-not $SkipLaunch) {
@@ -1147,7 +1273,7 @@ function Add-GoldBorderPaint([System.Windows.Forms.Panel]$Panel, [System.Drawing
 
 $Form = New-Object System.Windows.Forms.Form
 $Form.Text = "UEZEST - RAN Online UE 5.8.4 Launcher (v$LocalVer)"
-$Form.Size = New-Object System.Drawing.Size(760, 620)
+$Form.Size = New-Object System.Drawing.Size(760, 700)
 $Form.StartPosition = "CenterScreen"
 $Form.FormBorderStyle = "FixedDialog"
 $Form.MaximizeBox = $false
@@ -1176,7 +1302,8 @@ $LblVersion.Text = "UEZEST v$LocalVer  |  Patch $PatchVer / Game $GameVer  |  Wi
 $LblVersion.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
 $LblVersion.ForeColor = $ColTextSub
 $LblVersion.Location = New-Object System.Drawing.Point(18, 48)
-$LblVersion.AutoSize = $true
+$LblVersion.AutoSize = $false
+$LblVersion.Size = New-Object System.Drawing.Size(348, 22)
 $HeaderPanel.Controls.Add($LblVersion)
 
 $LblLoginBadge = New-Object System.Windows.Forms.Label
@@ -1238,16 +1365,16 @@ $TxtNews.BorderStyle = "FixedSingle"
 $TxtNews.Font = New-Object System.Drawing.Font("Consolas", 9.2)
 $NewsPanel.Controls.Add($TxtNews)
 
-# 3. Pre-Launch Display & Audio Settings Panel
+# 3. Pre-Launch Display, Graphics & Audio Settings Panel
 $SettingsPanel = New-Object System.Windows.Forms.Panel
 $SettingsPanel.Location = New-Object System.Drawing.Point(16, 336)
-$SettingsPanel.Size = New-Object System.Drawing.Size(712, 128)
+$SettingsPanel.Size = New-Object System.Drawing.Size(712, 208)
 $SettingsPanel.BackColor = $ColBgPanel
 Add-GoldBorderPaint $SettingsPanel $ColBorderGold
 $Form.Controls.Add($SettingsPanel)
 
 $LblSettingsHeader = New-Object System.Windows.Forms.Label
-$LblSettingsHeader.Text = "PRE-LAUNCH DISPLAY & AUDIO SETTINGS"
+$LblSettingsHeader.Text = "PRE-LAUNCH DISPLAY, STYLE #3 GRAPHICS & AUDIO SETTINGS"
 $LblSettingsHeader.Font = New-Object System.Drawing.Font("Segoe UI", 9.5, [System.Drawing.FontStyle]::Bold)
 $LblSettingsHeader.ForeColor = $ColGoldAccent
 $LblSettingsHeader.Location = New-Object System.Drawing.Point(14, 10)
@@ -1257,13 +1384,13 @@ $SettingsPanel.Controls.Add($LblSettingsHeader)
 $LblRes = New-Object System.Windows.Forms.Label
 $LblRes.Text = "Resolution:"
 $LblRes.ForeColor = $ColTextSub
-$LblRes.Location = New-Object System.Drawing.Point(14, 42)
+$LblRes.Location = New-Object System.Drawing.Point(14, 38)
 $LblRes.AutoSize = $true
 $SettingsPanel.Controls.Add($LblRes)
 
 $CmbRes = New-Object System.Windows.Forms.ComboBox
 $CmbRes.DropDownStyle = "DropDownList"
-$CmbRes.Location = New-Object System.Drawing.Point(94, 38)
+$CmbRes.Location = New-Object System.Drawing.Point(94, 34)
 $CmbRes.Size = New-Object System.Drawing.Size(124, 24)
 $CmbRes.BackColor = $ColBgConsole
 $CmbRes.ForeColor = $ColTextMain
@@ -1274,13 +1401,13 @@ $SettingsPanel.Controls.Add($CmbRes)
 $LblWinMode = New-Object System.Windows.Forms.Label
 $LblWinMode.Text = "Display Mode:"
 $LblWinMode.ForeColor = $ColTextSub
-$LblWinMode.Location = New-Object System.Drawing.Point(234, 42)
+$LblWinMode.Location = New-Object System.Drawing.Point(234, 38)
 $LblWinMode.AutoSize = $true
 $SettingsPanel.Controls.Add($LblWinMode)
 
 $CmbWinMode = New-Object System.Windows.Forms.ComboBox
 $CmbWinMode.DropDownStyle = "DropDownList"
-$CmbWinMode.Location = New-Object System.Drawing.Point(328, 38)
+$CmbWinMode.Location = New-Object System.Drawing.Point(328, 34)
 $CmbWinMode.Size = New-Object System.Drawing.Size(156, 24)
 $CmbWinMode.BackColor = $ColBgConsole
 $CmbWinMode.ForeColor = $ColTextMain
@@ -1295,13 +1422,13 @@ $SettingsPanel.Controls.Add($CmbWinMode)
 $LblQuality = New-Object System.Windows.Forms.Label
 $LblQuality.Text = "Quality:"
 $LblQuality.ForeColor = $ColTextSub
-$LblQuality.Location = New-Object System.Drawing.Point(500, 42)
+$LblQuality.Location = New-Object System.Drawing.Point(500, 38)
 $LblQuality.AutoSize = $true
 $SettingsPanel.Controls.Add($LblQuality)
 
 $CmbQuality = New-Object System.Windows.Forms.ComboBox
 $CmbQuality.DropDownStyle = "DropDownList"
-$CmbQuality.Location = New-Object System.Drawing.Point(558, 38)
+$CmbQuality.Location = New-Object System.Drawing.Point(558, 34)
 $CmbQuality.Size = New-Object System.Drawing.Size(136, 24)
 $CmbQuality.BackColor = $ColBgConsole
 $CmbQuality.ForeColor = $ColTextMain
@@ -1309,42 +1436,132 @@ $CmbQuality.ForeColor = $ColTextMain
 $CmbQuality.SelectedIndex = $Settings.QualityPreset
 $SettingsPanel.Controls.Add($CmbQuality)
 
-$ChkNight = New-Object System.Windows.Forms.CheckBox
-$ChkNight.Text = "Moonlit Night Mode"
-$ChkNight.Checked = [bool]$Settings.NightMode
-$ChkNight.ForeColor = $ColTextMain
-$ChkNight.Location = New-Object System.Drawing.Point(16, 84)
-$ChkNight.AutoSize = $true
-$SettingsPanel.Controls.Add($ChkNight)
+$LblMood = New-Object System.Windows.Forms.Label
+$LblMood.Text = "Mood [N]:"
+$LblMood.ForeColor = $ColTextSub
+$LblMood.Location = New-Object System.Drawing.Point(14, 72)
+$LblMood.AutoSize = $true
+$SettingsPanel.Controls.Add($LblMood)
 
-$ChkMute = New-Object System.Windows.Forms.CheckBox
-$ChkMute.Text = "Mute Audio"
-$ChkMute.Checked = [bool]$Settings.MuteAudio
-$ChkMute.ForeColor = $ColTextMain
-$ChkMute.Location = New-Object System.Drawing.Point(186, 84)
-$ChkMute.AutoSize = $true
-$SettingsPanel.Controls.Add($ChkMute)
+$CmbMood = New-Object System.Windows.Forms.ComboBox
+$CmbMood.DropDownStyle = "DropDownList"
+$CmbMood.Location = New-Object System.Drawing.Point(94, 68)
+$CmbMood.Size = New-Object System.Drawing.Size(124, 24)
+$CmbMood.BackColor = $ColBgConsole
+$CmbMood.ForeColor = $ColTextMain
+[void]$CmbMood.Items.AddRange(@("Day (0)", "Golden Hour (1)", "Night (2)"))
+$CmbMood.SelectedIndex = [Math]::Max(0, [Math]::Min(2, [int]$Settings.LightingMood))
+$SettingsPanel.Controls.Add($CmbMood)
+
+$LblUiTheme = New-Object System.Windows.Forms.Label
+$LblUiTheme.Text = "UI Theme:"
+$LblUiTheme.ForeColor = $ColTextSub
+$LblUiTheme.Location = New-Object System.Drawing.Point(234, 72)
+$LblUiTheme.AutoSize = $true
+$SettingsPanel.Controls.Add($LblUiTheme)
+
+$CmbUiTheme = New-Object System.Windows.Forms.ComboBox
+$CmbUiTheme.DropDownStyle = "DropDownList"
+$CmbUiTheme.Location = New-Object System.Drawing.Point(328, 68)
+$CmbUiTheme.Size = New-Object System.Drawing.Size(156, 24)
+$CmbUiTheme.BackColor = $ColBgConsole
+$CmbUiTheme.ForeColor = $ColTextMain
+[void]$CmbUiTheme.Items.AddRange(@("Classic RAN (0)", "Soft Translucent (1)"))
+$CmbUiTheme.SelectedIndex = [Math]::Max(0, [Math]::Min(1, [int]$Settings.UiTheme))
+$SettingsPanel.Controls.Add($CmbUiTheme)
 
 $BtnSaveSettings = New-Object System.Windows.Forms.Button
 $BtnSaveSettings.Text = "Save Settings"
-$BtnSaveSettings.Location = New-Object System.Drawing.Point(558, 80)
-$BtnSaveSettings.Size = New-Object System.Drawing.Size(136, 32)
+$BtnSaveSettings.Location = New-Object System.Drawing.Point(558, 66)
+$BtnSaveSettings.Size = New-Object System.Drawing.Size(136, 28)
 $BtnSaveSettings.BackColor = $ColBtnDark
 $BtnSaveSettings.ForeColor = $ColTextMain
 $BtnSaveSettings.FlatStyle = "Flat"
 $BtnSaveSettings.FlatAppearance.BorderColor = $ColBorderGold
 $SettingsPanel.Controls.Add($BtnSaveSettings)
 
+$ChkWeatherRain = New-Object System.Windows.Forms.CheckBox
+$ChkWeatherRain.Text = "Weather Rain"
+$ChkWeatherRain.Checked = [bool]$Settings.WeatherRain
+$ChkWeatherRain.ForeColor = $ColTextMain
+$ChkWeatherRain.Location = New-Object System.Drawing.Point(16, 108)
+$ChkWeatherRain.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkWeatherRain)
+
+$ChkCloudShadows = New-Object System.Windows.Forms.CheckBox
+$ChkCloudShadows.Text = "Volumetric Clouds"
+$ChkCloudShadows.Checked = [bool]$Settings.CloudShadows
+$ChkCloudShadows.ForeColor = $ColTextMain
+$ChkCloudShadows.Location = New-Object System.Drawing.Point(186, 108)
+$ChkCloudShadows.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkCloudShadows)
+
+$ChkCharRimAndDof = New-Object System.Windows.Forms.CheckBox
+$ChkCharRimAndDof.Text = "Character Rim & DoF"
+$ChkCharRimAndDof.Checked = [bool]$Settings.CharRimAndDof
+$ChkCharRimAndDof.ForeColor = $ColTextMain
+$ChkCharRimAndDof.Location = New-Object System.Drawing.Point(366, 108)
+$ChkCharRimAndDof.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkCharRimAndDof)
+
+$ChkCombatShake = New-Object System.Windows.Forms.CheckBox
+$ChkCombatShake.Text = "Crit Camera Shake"
+$ChkCombatShake.Checked = [bool]$Settings.CombatShake
+$ChkCombatShake.ForeColor = $ColTextMain
+$ChkCombatShake.Location = New-Object System.Drawing.Point(558, 108)
+$ChkCombatShake.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkCombatShake)
+
+$ChkGrassFoliage = New-Object System.Windows.Forms.CheckBox
+$ChkGrassFoliage.Text = "3D Grass & Flowers"
+$ChkGrassFoliage.Checked = [bool]$Settings.GrassFoliage
+$ChkGrassFoliage.ForeColor = $ColTextMain
+$ChkGrassFoliage.Location = New-Object System.Drawing.Point(16, 138)
+$ChkGrassFoliage.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkGrassFoliage)
+
+$ChkWetRoadPbr = New-Object System.Windows.Forms.CheckBox
+$ChkWetRoadPbr.Text = "Wet Road PBR"
+$ChkWetRoadPbr.Checked = [bool]$Settings.WetRoadPbr
+$ChkWetRoadPbr.ForeColor = $ColTextMain
+$ChkWetRoadPbr.Location = New-Object System.Drawing.Point(186, 138)
+$ChkWetRoadPbr.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkWetRoadPbr)
+
+$ChkMagicCircleVfx = New-Object System.Windows.Forms.CheckBox
+$ChkMagicCircleVfx.Text = "Magic Circle & Sparks"
+$ChkMagicCircleVfx.Checked = [bool]$Settings.MagicCircleVfx
+$ChkMagicCircleVfx.ForeColor = $ColTextMain
+$ChkMagicCircleVfx.Location = New-Object System.Drawing.Point(366, 138)
+$ChkMagicCircleVfx.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkMagicCircleVfx)
+
+$ChkVolumetricSun = New-Object System.Windows.Forms.CheckBox
+$ChkVolumetricSun.Text = "Volumetric Sun"
+$ChkVolumetricSun.Checked = [bool]$Settings.VolumetricSun
+$ChkVolumetricSun.ForeColor = $ColTextMain
+$ChkVolumetricSun.Location = New-Object System.Drawing.Point(558, 138)
+$ChkVolumetricSun.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkVolumetricSun)
+
+$ChkMute = New-Object System.Windows.Forms.CheckBox
+$ChkMute.Text = "Mute Audio"
+$ChkMute.Checked = [bool]$Settings.MuteAudio
+$ChkMute.ForeColor = $ColTextMain
+$ChkMute.Location = New-Object System.Drawing.Point(16, 168)
+$ChkMute.AutoSize = $true
+$SettingsPanel.Controls.Add($ChkMute)
+
 # 4. Patch Progress & Primary CTA Bar
 $LblStatus = New-Object System.Windows.Forms.Label
 $LblStatus.Text = "Ready."
 $LblStatus.ForeColor = $ColTextSub
-$LblStatus.Location = New-Object System.Drawing.Point(18, 476)
+$LblStatus.Location = New-Object System.Drawing.Point(18, 556)
 $LblStatus.Size = New-Object System.Drawing.Size(710, 20)
 $Form.Controls.Add($LblStatus)
 
 $ProgressBar = New-Object System.Windows.Forms.ProgressBar
-$ProgressBar.Location = New-Object System.Drawing.Point(16, 498)
+$ProgressBar.Location = New-Object System.Drawing.Point(16, 578)
 $ProgressBar.Size = New-Object System.Drawing.Size(712, 18)
 $ProgressBar.Minimum = 0
 $ProgressBar.Maximum = 100
@@ -1358,7 +1575,7 @@ $BtnPatch.BackColor = $ColBtnDark
 $BtnPatch.ForeColor = $ColGoldTitle
 $BtnPatch.FlatStyle = "Flat"
 $BtnPatch.FlatAppearance.BorderColor = $ColBorderGold
-$BtnPatch.Location = New-Object System.Drawing.Point(16, 526)
+$BtnPatch.Location = New-Object System.Drawing.Point(16, 606)
 $BtnPatch.Size = New-Object System.Drawing.Size(164, 44)
 $Form.Controls.Add($BtnPatch)
 
@@ -1369,7 +1586,7 @@ $BtnDownloadFallback.BackColor = $ColBtnDark
 $BtnDownloadFallback.ForeColor = $ColTextMain
 $BtnDownloadFallback.FlatStyle = "Flat"
 $BtnDownloadFallback.FlatAppearance.BorderColor = $ColBorderGold
-$BtnDownloadFallback.Location = New-Object System.Drawing.Point(190, 526)
+$BtnDownloadFallback.Location = New-Object System.Drawing.Point(190, 606)
 $BtnDownloadFallback.Size = New-Object System.Drawing.Size(196, 44)
 $Form.Controls.Add($BtnDownloadFallback)
 
@@ -1380,7 +1597,7 @@ $BtnPlay.BackColor = $ColGoldAccent
 $BtnPlay.ForeColor = [System.Drawing.Color]::FromArgb(14, 18, 26)
 $BtnPlay.FlatStyle = "Flat"
 $BtnPlay.FlatAppearance.BorderColor = $ColGoldTitle
-$BtnPlay.Location = New-Object System.Drawing.Point(398, 526)
+$BtnPlay.Location = New-Object System.Drawing.Point(398, 606)
 $BtnPlay.Size = New-Object System.Drawing.Size(330, 44)
 $Form.Controls.Add($BtnPlay)
 
@@ -1394,12 +1611,23 @@ function Get-GuiSettingsHashtable {
         2 { "Fullscreen" }
         default { "Windowed" }
     }
+    $MoodIdx = [Math]::Max(0, [Math]::Min(2, [int]$CmbMood.SelectedIndex))
     return [ordered]@{
-        Resolution    = [string]$CmbRes.SelectedItem
-        WindowMode    = $WinStr
-        QualityPreset = [int]$CmbQuality.SelectedIndex
-        NightMode     = [bool]$ChkNight.Checked
-        MuteAudio     = [bool]$ChkMute.Checked
+        Resolution     = [string]$CmbRes.SelectedItem
+        WindowMode     = $WinStr
+        QualityPreset  = [int]$CmbQuality.SelectedIndex
+        LightingMood   = $MoodIdx
+        NightMode      = ($MoodIdx -eq 2)
+        MuteAudio      = [bool]$ChkMute.Checked
+        WeatherRain    = [bool]$ChkWeatherRain.Checked
+        CloudShadows   = [bool]$ChkCloudShadows.Checked
+        CharRimAndDof  = [bool]$ChkCharRimAndDof.Checked
+        CombatShake    = [bool]$ChkCombatShake.Checked
+        UiTheme        = [Math]::Max(0, [Math]::Min(1, [int]$CmbUiTheme.SelectedIndex))
+        GrassFoliage   = [bool]$ChkGrassFoliage.Checked
+        WetRoadPbr     = [bool]$ChkWetRoadPbr.Checked
+        MagicCircleVfx = [bool]$ChkMagicCircleVfx.Checked
+        VolumetricSun  = [bool]$ChkVolumetricSun.Checked
     }
 }
 

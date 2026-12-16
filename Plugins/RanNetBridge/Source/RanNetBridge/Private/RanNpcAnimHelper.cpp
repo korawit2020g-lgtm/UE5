@@ -1,4 +1,5 @@
 #include "RanNpcAnimHelper.h"
+#include "RanCharacterAppearance.h"
 #include "RanGameMode.h"
 #include "RanNetBridgeSubsystem.h"
 #include "Animation/AnimSequence.h"
@@ -7,6 +8,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Pawn.h"
+#include "HAL/IConsoleManager.h"
 #include "Misc/PackageName.h"
 
 namespace
@@ -92,12 +94,37 @@ bool FRanNpcAnimHelper::ResolveCrowOrNpcRig(
 			{
 				const bool bNpc = MappedPath.Contains(TEXT("/NpcRigged/"), ESearchCase::IgnoreCase)
 					|| MeshStem.StartsWith(TEXT("SKM_Npc_"), ESearchCase::IgnoreCase);
+				if (!bNpc)
+				{
+					const FString HeroBossPath = FRanCharacterAppearance::ResolveHeroBossRigMeshPath(MeshStem);
+					if (!HeroBossPath.IsEmpty())
+					{
+						OutRig.RigMeshPath = HeroBossPath;
+						OutRig.MeshName = ExtractMeshStemFromObjectPath(HeroBossPath);
+						OutRig.bIsNpcRig = false;
+						OutRig.RootFolder = TEXT("/Game/RanChars/BossesHero");
+						return true;
+					}
+				}
 				OutRig.RigMeshPath = MappedPath;
 				OutRig.MeshName = MeshStem;
 				OutRig.bIsNpcRig = bNpc;
 				OutRig.RootFolder = bNpc ? TEXT("/Game/RanChars/NpcRigged") : TEXT("/Game/RanChars/CrowsRigged");
 				return true;
 			}
+		}
+	}
+
+	if (!FallbackChfAsset.IsEmpty())
+	{
+		const FString HeroBossPath = FRanCharacterAppearance::ResolveHeroBossRigMeshPath(FallbackChfAsset);
+		if (!HeroBossPath.IsEmpty())
+		{
+			OutRig.RigMeshPath = HeroBossPath;
+			OutRig.MeshName = ExtractMeshStemFromObjectPath(HeroBossPath);
+			OutRig.bIsNpcRig = false;
+			OutRig.RootFolder = TEXT("/Game/RanChars/BossesHero");
+			return true;
 		}
 	}
 
@@ -158,6 +185,32 @@ UAnimSequence* FRanNpcAnimHelper::LoadEntityClip(USkeletalMesh* SkelMeshAsset, c
 		if (!ClipStr.Equals(TEXT("Idle"), ESearchCase::IgnoreCase))
 		{
 			return LoadRigClip(TEXT("/Game/RanChars/NpcRigged"), Name, TEXT("Idle"));
+		}
+		return nullptr;
+	}
+
+	if (Name.StartsWith(TEXT("SKM_HeroBoss_"), ESearchCase::IgnoreCase))
+	{
+		const FString Stem = Name.Mid(13);
+		if (UAnimSequence* Seq = LoadRigClip(TEXT("/Game/RanChars/BossesHero"), Name, Clip))
+		{
+			return Seq;
+		}
+		if (UAnimSequence* Seq = LoadRigClip(TEXT("/Game/RanChars/BossesHero"), Stem, Clip))
+		{
+			return Seq;
+		}
+		if (UAnimSequence* Seq = LoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), FString(TEXT("SKM_CrowMxf_")) + Stem, Clip))
+		{
+			return Seq;
+		}
+		if (UAnimSequence* Seq = LoadRigClip(TEXT("/Game/RanChars/CrowsRigged"), FString(TEXT("SKM_Crow_")) + Stem, Clip))
+		{
+			return Seq;
+		}
+		if (ClipStr.Equals(TEXT("Skill"), ESearchCase::IgnoreCase))
+		{
+			return LoadEntityClip(SkelMeshAsset, TEXT("Attack"));
 		}
 		return nullptr;
 	}
@@ -226,9 +279,10 @@ void FRanNpcAnimHelper::NormalizeRiggedComponent(USkeletalMeshComponent* SkelMes
 		return;
 	}
 
-	// Only check/adjust orientation and scale on Crow/NPC skeletal rigs (not modular player armor)
+	// Only check/adjust orientation and scale on Crow/NPC/HeroBoss skeletal rigs (not modular player armor)
 	const bool bIsCrowOrNpc = MeshName.StartsWith(TEXT("SKM_Npc_"), ESearchCase::IgnoreCase)
-		|| MeshName.StartsWith(TEXT("SKM_Crow"), ESearchCase::IgnoreCase);
+		|| MeshName.StartsWith(TEXT("SKM_Crow"), ESearchCase::IgnoreCase)
+		|| MeshName.StartsWith(TEXT("SKM_HeroBoss_"), ESearchCase::IgnoreCase);
 	if (!bIsCrowOrNpc)
 	{
 		return;
@@ -241,66 +295,141 @@ void FRanNpcAnimHelper::NormalizeRiggedComponent(USkeletalMeshComponent* SkelMes
 	SkelMesh->RefreshBoneTransforms();
 	SkelMesh->VisibilityBasedAnimTickOption = PrevTickOpt;
 
+	int32 HeadBoneIdx = INDEX_NONE;
+	int32 AnchorBoneIdx = INDEX_NONE;
+	auto FindFirstBoneIdx = [&](std::initializer_list<const TCHAR*> Candidates) -> int32
+	{
+		for (const TCHAR* Name : Candidates)
+		{
+			const int32 Idx = SkelMesh->GetBoneIndex(FName(Name));
+			if (Idx != INDEX_NONE) return Idx;
+		}
+		return INDEX_NONE;
+	};
+	HeadBoneIdx = FindFirstBoneIdx({ TEXT("Bip01_Head"), TEXT("Bip001_Head"), TEXT("Bip01_Neck"), TEXT("Bip001_Neck"), TEXT("Bip01_Spine2"), TEXT("Bip001_Spine1"), TEXT("Head") });
+	const int32 PelvisBoneIdx = FindFirstBoneIdx({ TEXT("Bip01_Pelvis"), TEXT("Bip001_Pelvis"), TEXT("Bip001"), TEXT("Bip01") });
+	const int32 LFootBoneIdx = FindFirstBoneIdx({ TEXT("Bip01_L_Foot"), TEXT("Bip001_L_Foot"), TEXT("Bip01_L_Calf"), TEXT("Bip001_L_Calf"), TEXT("L_Foot") });
+	const int32 RFootBoneIdx = FindFirstBoneIdx({ TEXT("Bip01_R_Foot"), TEXT("Bip001_R_Foot"), TEXT("Bip01_R_Calf"), TEXT("Bip001_R_Calf"), TEXT("R_Foot") });
+
 	FVector HeadComp = FVector::ZeroVector;
+	FVector PelvisComp = FVector::ZeroVector;
 	FVector LFootComp = FVector::ZeroVector;
 	FVector RFootComp = FVector::ZeroVector;
 	FVector LToeComp = FVector::ZeroVector;
 	FVector RToeComp = FVector::ZeroVector;
 
-	const bool bHasHead = FindFirstValidBoneCompPos(SkelMesh,
-		{ TEXT("Bip01_Head"), TEXT("Bip01_Neck"), TEXT("Bip01_Spine2"), TEXT("Head") }, HeadComp);
-	const bool bHasLFoot = FindFirstValidBoneCompPos(SkelMesh,
-		{ TEXT("Bip01_L_Foot"), TEXT("Bip01_L_Calf"), TEXT("L_Foot") }, LFootComp);
-	const bool bHasRFoot = FindFirstValidBoneCompPos(SkelMesh,
-		{ TEXT("Bip01_R_Foot"), TEXT("Bip01_R_Calf"), TEXT("R_Foot") }, RFootComp);
-	const bool bHasLToe = FindFirstValidBoneCompPos(SkelMesh, { TEXT("Bip01_L_Toe0") }, LToeComp);
-	const bool bHasRToe = FindFirstValidBoneCompPos(SkelMesh, { TEXT("Bip01_R_Toe0") }, RToeComp);
+	const bool bHasHead = (HeadBoneIdx != INDEX_NONE) && FindFirstValidBoneCompPos(SkelMesh,
+		{ TEXT("Bip01_Head"), TEXT("Bip001_Head"), TEXT("Bip01_Neck"), TEXT("Bip001_Neck"), TEXT("Bip01_Spine2"), TEXT("Bip001_Spine1"), TEXT("Head") }, HeadComp);
+	const bool bHasPelvis = (PelvisBoneIdx != INDEX_NONE) && FindFirstValidBoneCompPos(SkelMesh,
+		{ TEXT("Bip01_Pelvis"), TEXT("Bip001_Pelvis"), TEXT("Bip001"), TEXT("Bip01") }, PelvisComp);
+	const bool bHasLFoot = (LFootBoneIdx != INDEX_NONE) && FindFirstValidBoneCompPos(SkelMesh,
+		{ TEXT("Bip01_L_Foot"), TEXT("Bip001_L_Foot"), TEXT("Bip01_L_Calf"), TEXT("Bip001_L_Calf"), TEXT("L_Foot") }, LFootComp);
+	const bool bHasRFoot = (RFootBoneIdx != INDEX_NONE) && FindFirstValidBoneCompPos(SkelMesh,
+		{ TEXT("Bip01_R_Foot"), TEXT("Bip001_R_Foot"), TEXT("Bip01_R_Calf"), TEXT("Bip001_R_Calf"), TEXT("R_Foot") }, RFootComp);
+	const bool bHasLToe = FindFirstValidBoneCompPos(SkelMesh, { TEXT("Bip01_L_Toe0"), TEXT("Bip001_L_Toe0") }, LToeComp);
+	const bool bHasRToe = FindFirstValidBoneCompPos(SkelMesh, { TEXT("Bip01_R_Toe0"), TEXT("Bip001_R_Toe0") }, RToeComp);
 
-	if (bHasHead && (bHasLFoot || bHasRFoot))
+	const bool bHasFootBones = (bHasLFoot || bHasRFoot);
+	if (bHasHead && (bHasFootBones || bHasPelvis))
 	{
-		FVector FootAvgComp = FVector::ZeroVector;
-		int32 FootCount = 0;
-		if (bHasLFoot) { FootAvgComp += LFootComp; ++FootCount; }
-		if (bHasRFoot) { FootAvgComp += RFootComp; ++FootCount; }
-		FootAvgComp /= static_cast<float>(FootCount);
+		AnchorBoneIdx = bHasFootBones ? (bHasLFoot ? LFootBoneIdx : RFootBoneIdx) : PelvisBoneIdx;
 
-		const FVector SpineBase = BaselineRot.RotateVector((HeadComp - FootAvgComp) * EffectiveScale);
-		const float SpineLenUE = SpineBase.Size();
-
-		// Clamp severely oversized or underscaled humanoid NPCs/mobs to ~100cm UE scale (* MeshScale)
-		const float TargetHeightUE = 96.0f * FMath::Max(MeshScale, 0.1f);
-		if (SpineLenUE > 135.0f * FMath::Max(MeshScale, 0.1f) || (SpineLenUE > 1.0f && SpineLenUE < 45.0f * FMath::Max(MeshScale, 0.1f)))
+		FVector AnchorComp = PelvisComp;
+		if (bHasFootBones)
 		{
-			const float ScaleFix = FMath::Clamp(TargetHeightUE / SpineLenUE, 0.04f, 4.0f);
-			EffectiveScale *= ScaleFix;
+			FVector FootAvgComp = FVector::ZeroVector;
+			int32 FootCount = 0;
+			if (bHasLFoot) { FootAvgComp += LFootComp; ++FootCount; }
+			if (bHasRFoot) { FootAvgComp += RFootComp; ++FootCount; }
+			AnchorComp = FootAvgComp / static_cast<float>(FootCount);
+
+			const FVector SpineBase = BaselineRot.RotateVector((HeadComp - AnchorComp) * EffectiveScale);
+			const float SpineLenUE = SpineBase.Size();
+
+			// Clamp severely oversized or underscaled humanoid NPCs/mobs to ~100cm UE scale (* MeshScale)
+			const float TargetHeightUE = 96.0f * FMath::Max(MeshScale, 0.1f);
+			if (SpineLenUE > 135.0f * FMath::Max(MeshScale, 0.1f) || (SpineLenUE > 1.0f && SpineLenUE < 45.0f * FMath::Max(MeshScale, 0.1f)))
+			{
+				const float ScaleFix = FMath::Clamp(TargetHeightUE / SpineLenUE, 0.04f, 4.0f);
+				EffectiveScale *= ScaleFix;
+			}
 		}
 
-		// Re-evaluate uprightness in Actor space
-		const FVector SpineScaled = BaselineRot.RotateVector((HeadComp - FootAvgComp) * EffectiveScale);
-		const FVector SpineDir = SpineScaled.GetSafeNormal();
-		if (bFixOrientation && !SpineDir.IsNearlyZero())
+		// Build component-space RefPose transforms so we detect bind-upright HeroBoss meshes inverted by legacy clips
+		const FReferenceSkeleton& RefSkel = SkelAsset->GetRefSkeleton();
+		const TArray<FTransform>& RefBonePose = RefSkel.GetRefBonePose();
+		TArray<FTransform> RefCompTransforms;
+		RefCompTransforms.SetNum(RefBonePose.Num());
+		for (int32 BoneIdx = 0; BoneIdx < RefBonePose.Num(); ++BoneIdx)
 		{
-			if (FMath::Abs(SpineDir.Z) < 0.55f || SpineDir.Z < -0.35f)
+			const int32 ParentIdx = RefSkel.GetParentIndex(BoneIdx);
+			RefCompTransforms[BoneIdx] = (ParentIdx != INDEX_NONE)
+				? (RefBonePose[BoneIdx] * RefCompTransforms[ParentIdx])
+				: RefBonePose[BoneIdx];
+		}
+
+		const FBox AssetBox = SkelAsset->GetBounds().GetBox();
+		const bool bHeroBindUpright = MeshName.StartsWith(TEXT("SKM_HeroBoss_"), ESearchCase::IgnoreCase)
+			&& AssetBox.Min.Z >= -15.0f && AssetBox.Max.Z > 100.0f;
+
+		FVector VisualUpDir = BaselineRot.RotateVector((HeadComp - AnchorComp).GetSafeNormal());
+		if (bHeroBindUpright
+			&& RefCompTransforms.IsValidIndex(HeadBoneIdx)
+			&& RefCompTransforms.IsValidIndex(AnchorBoneIdx))
+		{
+			const FVector RefSpineDir = (RefCompTransforms[HeadBoneIdx].GetLocation() - RefCompTransforms[AnchorBoneIdx].GetLocation()).GetSafeNormal();
+			const FVector AnimSpineDir = (HeadComp - AnchorComp).GetSafeNormal();
+			if (!RefSpineDir.IsNearlyZero() && !AnimSpineDir.IsNearlyZero())
 			{
-				const FQuat UprightDelta = FQuat::FindBetweenNormals(SpineDir, FVector::UpVector);
+				const FQuat AnimDeltaFromRef = FQuat::FindBetweenNormals(RefSpineDir, AnimSpineDir);
+				VisualUpDir = BaselineRot.RotateVector(AnimDeltaFromRef.RotateVector(FVector::UpVector));
+			}
+		}
+
+		if (bFixOrientation && !VisualUpDir.IsNearlyZero())
+		{
+			if (FMath::Abs(VisualUpDir.Z) < 0.55f || VisualUpDir.Z < -0.35f)
+			{
+				const FQuat UprightDelta = FQuat::FindBetweenNormals(VisualUpDir, FVector::UpVector);
 				const FQuat CorrectedQuat = UprightDelta * BaselineRot.Quaternion();
 				EffectiveRot = CorrectedQuat.Rotator();
 			}
 		}
 
-		// Place lowest foot/toe sole flush on ActorFloorZ (-52.0f)
+		// Place lowest foot/toe sole (or animated bounds bottom when legless) flush on ActorFloorZ (-52.0f)
 		const FQuat FinalQuat = EffectiveRot.Quaternion();
 		float MinFootZ = TNumericLimits<float>::Max();
-		auto AccumFootZ = [&](const FVector& CompPt, float SolePadUE)
+		if (bHasFootBones)
 		{
-			const FVector ActorPt = FinalQuat.RotateVector(CompPt * EffectiveScale);
-			MinFootZ = FMath::Min(MinFootZ, ActorPt.Z - SolePadUE);
-		};
-		const float ScaleRatio = EffectiveScale / 0.54f;
-		if (bHasLToe) AccumFootZ(LToeComp, 1.5f * ScaleRatio);
-		if (bHasRToe) AccumFootZ(RToeComp, 1.5f * ScaleRatio);
-		if (!bHasLToe && bHasLFoot) AccumFootZ(LFootComp, 4.0f * ScaleRatio);
-		if (!bHasRToe && bHasRFoot) AccumFootZ(RFootComp, 4.0f * ScaleRatio);
+			auto AccumFootZ = [&](const FVector& CompPt, float SolePadUE)
+			{
+				const FVector ActorPt = FinalQuat.RotateVector(CompPt * EffectiveScale);
+				MinFootZ = FMath::Min(MinFootZ, ActorPt.Z - SolePadUE);
+			};
+			const float ScaleRatio = EffectiveScale / 0.54f;
+			if (bHasLToe) AccumFootZ(LToeComp, 1.5f * ScaleRatio);
+			if (bHasRToe) AccumFootZ(RToeComp, 1.5f * ScaleRatio);
+			if (!bHasLToe && bHasLFoot) AccumFootZ(LFootComp, 4.0f * ScaleRatio);
+			if (!bHasRToe && bHasRFoot) AccumFootZ(RFootComp, 4.0f * ScaleRatio);
+		}
+		else
+		{
+			const int32 RootIdx = RefCompTransforms.IsValidIndex(0) ? 0 : INDEX_NONE;
+			const FTransform RefRoot = (RootIdx != INDEX_NONE) ? RefCompTransforms[RootIdx] : FTransform::Identity;
+			const FTransform AnimRoot = (RootIdx != INDEX_NONE) ? SkelMesh->GetBoneTransform(RootIdx, FTransform::Identity) : FTransform::Identity;
+			for (int32 CornerIdx = 0; CornerIdx < 8; ++CornerIdx)
+			{
+				const FVector Corner(
+					(CornerIdx & 1) ? AssetBox.Max.X : AssetBox.Min.X,
+					(CornerIdx & 2) ? AssetBox.Max.Y : AssetBox.Min.Y,
+					(CornerIdx & 4) ? AssetBox.Max.Z : AssetBox.Min.Z);
+				const FVector AnimCompPt = (RootIdx != INDEX_NONE)
+					? AnimRoot.TransformPosition(RefRoot.InverseTransformPosition(Corner))
+					: Corner;
+				const FVector RotPt = FinalQuat.RotateVector(AnimCompPt * EffectiveScale);
+				MinFootZ = FMath::Min(MinFootZ, RotPt.Z);
+			}
+		}
 
 		SkelMesh->SetRelativeRotation(EffectiveRot);
 		SkelMesh->SetRelativeScale3D(FVector(EffectiveScale));
@@ -445,8 +574,21 @@ bool FRanNpcAnimHelper::ApplyRiggedCrowOrNpcVisual(
 	SkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
 	SkelMesh->SetRelativeScale3D(FVector(MeshScale * 0.54f));
 	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, ActorFloorZ));
+	{
+		bool bEnableShadows = true;
+		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(TEXT("r.ShadowQuality")))
+		{
+			bEnableShadows = (CVar->GetInt() >= 1);
+		}
+		FRanCharacterAppearance::ApplyContactAndCapsuleShadows(SkelMesh, bEnableShadows, bEnableShadows, 0.25f);
+	}
 
-	if (UAnimSequence* RigIdle = LoadRigClip(Rig.RootFolder, Rig.MeshName, TEXT("Idle")))
+	UAnimSequence* RigIdle = LoadEntityClip(RiggedMesh, TEXT("Idle"));
+	if (!RigIdle)
+	{
+		RigIdle = LoadRigClip(Rig.RootFolder, Rig.MeshName, TEXT("Idle"));
+	}
+	if (RigIdle)
 	{
 		SkelMesh->PlayAnimation(RigIdle, true);
 		SkelMesh->SetPlayRate(1.0f);

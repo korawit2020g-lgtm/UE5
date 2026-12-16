@@ -13,6 +13,7 @@ class UMaterialInstanceDynamic;
 class USkeletalMesh;
 class UAnimSequence;
 class UWidgetComponent;
+class UNiagaraComponent;
 class URanNetBridgeSubsystem;
 class SImage;
 class SBox;
@@ -89,6 +90,17 @@ public:
 	void SetStyle3MagicCircleState(bool bEnabled, int32 QualityPreset, bool bInWorldGameplay);
 	void RefreshStyle3MagicCircle(bool bForceImmediate = false);
 
+	/** Milestone 2 (Pillars 4, 5, 7): Contact/Capsule Shadows, 3D CharSelect Studio, NPC Soft DoF & Photo Mode. */
+	void ApplyCharacterShadowQuality(int32 QualityTier);
+	void SetCharSelectStudioMode(bool bActive, bool bEnableSoftDof = true);
+	bool IsCharSelectStudioMode() const { return bCharSelectStudioActive; }
+	void SetNpcDialogDofActive(bool bActive);
+	void SetPhotoModeActive(bool bActive, float InFocalDistance = 320.0f, float InApertureFstop = 2.8f);
+	void UpdatePhotoModeCameraSettings(float InArmLen, float InFocalDistance, float InApertureFstop);
+	float GetCameraArmLength() const { return TargetArmLen; }
+	float GetCameraYaw() const { return CameraYaw; }
+	float GetCameraPitch() const { return CameraPitch; }
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RanPlayer")
 	FVector MapOrigin = FVector(0.0, 0.0, 2500.0);
 
@@ -150,6 +162,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UPointLightComponent> WeaponAuraLight;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<UNiagaraComponent> WeaponAuraEmbersComp;
+
+	TWeakObjectPtr<AActor> CharSelectStudioActor;
+	TMap<TWeakObjectPtr<class ULightComponentBase>, float> StudioDimmedLightOriginals;
 
 	// Phase S: 3D Vehicle, Wings, and Pet Companion
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
@@ -258,4 +276,18 @@ private:
 	bool bStyle3MagicCircleDirty = true;
 	float MagicCircleUpdateAccum = 0.0f;
 	FVector LastMagicCircleWorldPos = FVector::ZeroVector;
+
+	// Milestone 2: Shadows, Studio Mode, NPC Soft DoF, Photo Mode & smooth zoom
+	void ApplyCameraDof();
+	void RefreshCharSelectStudioTransform();
+	UPROPERTY()
+	TArray<TObjectPtr<UObject>> PreloadedM2Assets;
+	int32 CachedShadowQualityTier = 2;
+	bool bCharSelectStudioActive = false;
+	bool bCharSelectSoftDofAllowed = true;
+	bool bNpcDialogDofActive = false;
+	bool bPhotoModeActive = false;
+	float PhotoFocalDistance = 320.0f;
+	float PhotoApertureFstop = 2.8f;
+	float SmoothedArmLen = 380.0f;
 };

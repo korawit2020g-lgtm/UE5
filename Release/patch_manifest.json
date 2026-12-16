@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "4.1.0",
+  "version": "4.2.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "generatedAt": "2026-12-16T17:00:07+07:00",
-  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.1.0/",
+  "generatedAt": "2026-12-16T23:12:43+07:00",
+  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.2.0/",
   "totalFiles": 975,
-  "totalBytes": 1526328895,
+  "totalBytes": 2220425784,
   "files": [
     {
       "path": "Play-UEZEST.bat",
@@ -16,8 +16,8 @@
     },
     {
       "path": "UEZEST-Launcher.ps1",
-      "sizeBytes": 62497,
-      "sha256": "a02c2a538d7d2a1be36dd20bd3657375d69fbda3e5fa337174e58a9c92cc27b3",
+      "sizeBytes": 73470,
+      "sha256": "1925460243f73c4935f5951233e12987304ff30b2f52cb4927c3334fb1844707",
       "url": "UEZEST-Launcher.ps1"
     },
     {
@@ -101,13 +101,13 @@
     {
       "path": "Windows/Manifest_NonUFSFiles_Win64.txt",
       "sizeBytes": 65589,
-      "sha256": "1af2cf22323602a30003a7890682b7848b990338c0b512624e55226639545db2",
+      "sha256": "ead173827a297898385143ec83620cd6d9e891251cac078ea90b25fede224f2e",
       "url": "Windows/Manifest_NonUFSFiles_Win64.txt"
     },
     {
       "path": "Windows/Manifest_UFSFiles_Win64.txt",
-      "sizeBytes": 2352633,
-      "sha256": "988fd5a17d26628e5a59e5c2185af02809c52d80440e55d3228d236d91e9ce73",
+      "sizeBytes": 2433084,
+      "sha256": "ed0af38366d30a98e322d5e040fba740ba25a891d75fcc361d8efe7d2c79ef48",
       "url": "Windows/Manifest_UFSFiles_Win64.txt"
     },
     {
@@ -142,8 +142,8 @@
     },
     {
       "path": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe",
-      "sizeBytes": 167795200,
-      "sha256": "002a0e5394eee2b08910467ab4d0e7922e27dbf6473f341f0a0a29b5ca503c28",
+      "sizeBytes": 167957504,
+      "sha256": "503c54981f78128728db90832f1e0e3b547b9b0eb34ebc3e0102bdb85a19dcba",
       "url": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe"
     },
     {
@@ -160,38 +160,38 @@
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak",
-      "sizeBytes": 11252922,
-      "sha256": "de12aa0c08051511effaa6bef918bd2585a8d238553050240ae4aa9c66d162d1",
+      "sizeBytes": 11345402,
+      "sha256": "31d7a635cfdac736b03dcb5f2be62937bceb85602f78b129336532b896fcada0",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas",
-      "sizeBytes": 989269936,
-      "sha256": "f17fca9db900e38fd4c37f92a9138b35f38ecf92159dad91a629120124ab0937",
+      "sizeBytes": 1682678464,
+      "sha256": "ce2194c68fbdb52a7c0f8a948925110e9f38a970d56adcfcf718ea144f665e87",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc",
-      "sizeBytes": 2609756,
-      "sha256": "64d04cb43c992b006ab3a5b18bc7b5460f1019d740debd79f4c381da247c2ce1",
+      "sizeBytes": 2951494,
+      "sha256": "db73f697b34af281a063e7d634c47f617be5c4a05f78e80c29bdd6ced33b556b",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.ucas",
-      "sizeBytes": 3360256,
-      "sha256": "1f22d640c83a393a779480452d7b57ac0a37a68704cecf35f0c7f1b95915abaa",
+      "sizeBytes": 3360608,
+      "sha256": "14a5796d91dbabfbbd53a3fed94ab74ff503991965751a545e95648aaf5a6335",
       "url": "Windows/UEZEST/Content/Paks/global.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.utoc",
       "sizeBytes": 818,
-      "sha256": "b96311651e46439f164ec4f5cb2a48bbed4724e6034895a334ada198b5fc2e63",
+      "sha256": "a0a6d25d081a6614c2e36beeeb188009fb5a8aaf0dd4929d76a7814e54f44a3e",
       "url": "Windows/UEZEST/Content/Paks/global.utoc"
     },
     {
       "path": "Windows/UEZEST/Content/RanData/AudioRegistry.tsv",
-      "sizeBytes": 7595,
-      "sha256": "2543db805831c74a6b0c5debba38a08843517e1b859956073eab70a65e505cd4",
+      "sizeBytes": 7689,
+      "sha256": "b371d4a364f705cbd2fb0f9e45106e8313e4a2e800e1548651d14922b1739058",
       "url": "Windows/UEZEST/Content/RanData/AudioRegistry.tsv"
     },
     {
@@ -305,7 +305,7 @@
     {
       "path": "Windows/UEZEST/Content/RanData/client_sync_meta.json",
       "sizeBytes": 3959,
-      "sha256": "0069bfff70fc4c9fdbb757a77868052afa40590e36037d52da9b06990081f10e",
+      "sha256": "55811971d6f18b3c8c2d22c59c268c6bf9352a38623ef0698a2eed8721b07f78",
       "url": "Windows/UEZEST/Content/RanData/client_sync_meta.json"
     },
     {
@@ -5854,8 +5854,8 @@
     },
     {
       "path": "version.json",
-      "sizeBytes": 668,
-      "sha256": "426cb5bfed724d65e159efab6c85d67ef0dcce7fc75fbc58e14423a09e2985f6",
+      "sizeBytes": 637,
+      "sha256": "c669875981f91818022f345c420d369729025514e642946b7a8f970cbc1c19bc",
       "url": "version.json"
     }
   ]

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Camera/CameraModifier.h"
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
 #include "RanNetBridgeSubsystem.h"
@@ -33,6 +34,31 @@ class FRanWarAndPetHelper;
 class SRanQuickSlotCell;
 class UNiagaraSystem;
 class USoundWave;
+class UMaterialInterface;
+
+UCLASS()
+class RANNETBRIDGE_API URanCombatShakeModifier : public UCameraModifier
+{
+	GENERATED_BODY()
+
+public:
+	void TriggerImpulse(float Intensity = 1.0f);
+
+	virtual void ModifyCamera(
+		float DeltaTime,
+		FVector ViewLocation,
+		FRotator ViewRotation,
+		float FOV,
+		FVector& NewViewLocation,
+		FRotator& NewViewRotation,
+		float& NewFOV) override;
+
+private:
+	float RemainingTime = 0.0f;
+	float TotalDuration = 0.18f;
+	float Amplitude = 1.0f;
+	float Elapsed = 0.0f;
+};
 
 /**
  * RAN-style PlayerController (Phase 1 Upgraded):
@@ -59,6 +85,12 @@ public:
 	ARanPlayerController();
 
 	bool IsAudioMuted() const { return bAudioMuted; }
+	bool IsCombatShakeEnabled() const { return bCombatShakeEnabled; }
+	bool IsCharRimAndDofEnabled() const { return bCharRimAndDofEnabled; }
+	int32 GetActiveGraphicsQuality() const { return ActiveGraphicsQuality; }
+	int32 GetUiThemeMode() const { return UiThemeMode; }
+	TSharedPtr<FSlateBrush> GetSoftTooltipPanelBrush() const { return SoftTooltipPanelBrush; }
+	void TriggerCombatMicroShake(float Intensity = 1.0f);
 	bool IsInWorldGameplay() const { return UIPhase == 2; }
 	void PlayFootstepSfx(const FVector& WorldLoc);
 	void InspectRemotePMarket(int32 SellerGaeaID);
@@ -76,7 +108,9 @@ private:
 		TSharedPtr<STextBlock> NameplateText;
 		TWeakObjectPtr<USkeletalMeshComponent> SkelMesh;
 		TWeakObjectPtr<UMaterialInstanceDynamic> BodyMat;
+		TWeakObjectPtr<UMaterialInstanceDynamic> HitFlashMID;
 		FLinearColor BaseColor = FLinearColor(0.92f, 0.45f, 0.08f);
+		FLinearColor HitFlashColor = FLinearColor(1.0f, 0.42f, 0.28f);
 		float HitFlashTimer = 0.0f;
 		float ActionAnimTimer = 0.0f;
 		bool bIsDead = false;
@@ -169,7 +203,9 @@ private:
 	};
 
 	void BuildSlateUI();
+	void RebuildSlateUI();
 	void SetupNextGenEnvironment();
+	void ApplyLightingMood(int32 Mood);
 	void ApplyDayNightLighting(bool bNight);
 	void EnsureCampusLampsSpawned();
 	void OptimizeNightLampActors();
@@ -268,6 +304,13 @@ private:
 	FReply OnToggleSettingsClicked();
 	FReply OnToggleAutoPotionClicked();
 	FReply OnToggleNightModeClicked();
+	FReply OnCycleLightingMoodClicked();
+	FReply OnSelectLightingMoodClicked(int32 Mood);
+	FReply OnToggleWeatherRainClicked();
+	FReply OnToggleCloudShadowsClicked();
+	FReply OnToggleCharRimAndDofClicked();
+	FReply OnToggleCombatShakeClicked();
+	FReply OnSelectUiThemeClicked(int32 ThemeMode);
 	FReply OnToggleAutoAttackSettingClicked();
 	FReply OnToggleGrassFoliageClicked();
 	FReply OnToggleWetRoadPbrClicked();
@@ -278,6 +321,18 @@ private:
 	bool IsCurrentMapIndoor() const;
 	void SpawnNpcParityTestActors();
 	void TickStyle3CliHooks(float DeltaTime);
+	void TickM2CliHooks(float DeltaTime);
+	void TickM3VfxAuditHook(float DeltaTime);
+	void TickPerfBenchHook(float DeltaTime);
+	void ApplyEntityHitFlash(FSyncedEntity& Entity, bool bCriticalHit);
+	void UpdateEntityHitFlash(FSyncedEntity& Entity, float DeltaTime);
+	void TogglePhotoMode();
+	void RefreshPhotoModeUI();
+	FReply OnPhotoModeZoomStepClicked(float DeltaZoom);
+	FReply OnPhotoModeApertureClicked(float Fstop);
+	FReply OnPhotoModeFocalStepClicked(float DeltaFocal);
+	FReply OnPhotoModeMoodCycleClicked();
+	FReply OnPhotoModeExitClicked();
 	void OnStyle3ScreenshotCaptured(int32 Width, int32 Height, const TArray<FColor>& Colors);
 	FReply OnSettingsWarpMapClicked(int32 MapMainID);
 	FReply OnSettingsWarpQuickTravelClicked(int32 EntryIndex);
@@ -818,14 +873,48 @@ private:
 	TSharedPtr<FSlateBrush> SoftCheckboxCheckedBrush;
 	TSharedPtr<FSlateBrush> SoftCheckboxUncheckedBrush;
 	TSharedPtr<SWidget> SettingsPanelBox;
+	TSharedPtr<SWidget> PhotoModePanelBox;
+	TSharedPtr<STextBlock> PhotoModeStatusText;
+	TSharedPtr<STextBlock> PhotoModeMoodBtnText;
+	bool bPhotoModeActive = false;
+	float PhotoModeFocalDist = 320.0f;
+	float PhotoModeApertureFstop = 2.8f;
+	bool bM2CliBossSpawned = false;
+	bool bM2CliPhotoTriggered = false;
+	bool bM2CharSelectShotRequested = false;
+	bool bM2CliNpcCamFramed = false;
+	bool bM2CliWeaponGradeSynced = false;
+	TWeakObjectPtr<AActor> M2TestCameraActor;
+	float M2CliTimer = 0.0f;
+	bool bM3VfxWarmupDone = false;
+	bool bM3VfxAuditDone = false;
+	float M3VfxAuditTimer = 0.0f;
+	double LastCritShakeTime = -1.0;
+	UPROPERTY()
+	TObjectPtr<URanCombatShakeModifier> CombatShakeModifier;
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> HitFlashOverlayBaseMat;
 	TSharedPtr<SImage> AutoPotCheckboxImg;
 	TSharedPtr<SImage> NightModeCheckboxImg;
+	TSharedPtr<SBorder> LightingMoodBorders[3];
+	TSharedPtr<SImage> WeatherRainCheckboxImg;
+	TSharedPtr<SImage> CloudShadowsCheckboxImg;
+	TSharedPtr<SImage> CharRimAndDofCheckboxImg;
+	TSharedPtr<SImage> CombatShakeCheckboxImg;
+	TSharedPtr<SBorder> UiThemeBorders[2];
+	TSharedPtr<SBorder> QualityPresetBorders[4];
 	TSharedPtr<SImage> AutoAtkCheckboxImg;
 	TSharedPtr<SImage> GrassFoliageCheckboxImg;
 	TSharedPtr<SImage> WetRoadPbrCheckboxImg;
 	TSharedPtr<SImage> MagicCircleVfxCheckboxImg;
 	TSharedPtr<SImage> VolumetricSunCheckboxImg;
 	TSharedPtr<STextBlock> GraphicsStatusTextBlock;
+	int32 LightingMood = 0; // 0=Day, 1=Golden Hour, 2=Night
+	bool bWeatherRainEnabled = false;
+	bool bCharRimAndDofEnabled = true;
+	bool bCombatShakeEnabled = true;
+	int32 UiThemeMode = 0; // 0=Classic RAN, 1=Soft/Modern
+	bool bCloudShadowsEnabled = true;
 	bool bGrassFoliageEnabled = true;
 	bool bWetRoadPbrEnabled = true;
 	bool bMagicCircleVfxEnabled = true;
@@ -835,6 +924,15 @@ private:
 	bool bStyle3ScreenshotRequested = false;
 	bool bStyle3ScreenshotCaptured = false;
 	bool bStyle3CliNpcSpawned = false;
+	bool bUiThemeCliApplied = false;
+	bool bPerfBenchDone = false;
+	float PerfBenchTimer = 0.0f;
+	double PerfBenchSampleTime = 0.0;
+	double PerfBenchGameMsSum = 0.0;
+	double PerfBenchRenderMsSum = 0.0;
+	double PerfBenchGpuMsSum = 0.0;
+	int64 PerfBenchDrawCallsSum = 0;
+	int32 PerfBenchFrameCount = 0;
 	float Style3CliSettleTimer = 0.0f;
 	float Style3ScreenshotWaitTimer = 0.0f;
 	float Style3PostCaptureExitDelay = 0.0f;

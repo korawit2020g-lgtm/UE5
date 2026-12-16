@@ -5,7 +5,9 @@
 class ARanPlayerController;
 class UNiagaraComponent;
 class UNiagaraSystem;
+class USceneComponent;
 class USoundWave;
+class UWorld;
 
 enum class ERanVfxArchetype : uint8
 {
@@ -22,16 +24,27 @@ enum class ERanVfxArchetype : uint8
 	Count
 };
 
+enum class ERanImpactDecalType : uint8
+{
+	Fire = 0,
+	Ice,
+	Lightning,
+	Poison,
+	Slash,
+	Count
+};
+
 /**
- * Step 5 (v3.5.0): Centralized UE5 Niagara Skill/Combat VFX & Client Audio Manager.
- * Preloads all 10 NS_Ran_* Niagara systems and AudioRegistry.tsv USoundWave assets into
- * UPROPERTY-held caches on ARanPlayerController, dispatches deterministic class/elemental
- * Niagara casts and hit sparks, resolves AudioRegistry.tsv SFX keys, and normalizes
- * MapRegistry.tsv BgmName stems per (MapMainID, MapSubID).
+ * Step 5 (v3.5.0) + Milestone 3 (v4.2.0 Pillar 6):
+ * Centralized UE5 Niagara Skill/Combat VFX, Weapon Trail Ribbons, Capped Dynamic Skill Lights (<=4),
+ * Pooled Ground Impact Decals (<=16, 4.0s auto-fade), Crit Micro Camera Shake & Client Audio Manager.
  */
 class RANNETBRIDGE_API FRanVfxAudioManager
 {
 public:
+	static constexpr int32 MaxConcurrentSkillLights = 4;
+	static constexpr int32 MaxPooledImpactDecals = 16;
+
 	static int32 PreloadAllAssets(ARanPlayerController* PC);
 	static int32 GetLoadedNiagaraCount(ARanPlayerController* PC);
 	static int32 GetLoadedSfxCount(ARanPlayerController* PC);
@@ -47,6 +60,36 @@ public:
 		const FRotator& Rot,
 		const FLinearColor& Tint,
 		float Scale = 1.0f);
+
+	static UNiagaraComponent* AttachOrTriggerWeaponTrail(
+		USceneComponent* AttachComp,
+		const FLinearColor& Tint,
+		float Duration = 0.42f);
+
+	static FLinearColor GetWeaponTrailTintForClass(int32 WeaponClassIdx);
+
+	static void SpawnDynamicSkillLight(
+		UWorld* World,
+		const FVector& Loc,
+		const FLinearColor& Color,
+		float Intensity,
+		float Radius,
+		float Duration);
+
+	static void SpawnPooledImpactDecal(
+		UWorld* World,
+		const FVector& ImpactLoc,
+		ERanImpactDecalType Type,
+		const FVector& Size = FVector(48.0f, 115.0f, 115.0f),
+		float Duration = 4.0f);
+
+	static void TriggerCritCameraShake(ARanPlayerController* PC, float Intensity = 1.0f);
+
+	static void TickCombatPools(UWorld* World, float DeltaTime);
+	static void ClearPoolsForWorld(UWorld* World);
+	static int32 GetActiveSkillLightCount(UWorld* World);
+	static int32 GetActiveImpactDecalCount(UWorld* World);
+	static int32 GetActiveWeaponTrailCount(UWorld* World);
 
 	static void TriggerSkillVfxForSkill(
 		ARanPlayerController* PC,

@@ -1,29 +1,41 @@
 #include "RanStyle3VisualsManager.h"
 
+#include "Components/AudioComponent.h"
 #include "Components/DecalComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SceneComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
+#include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/VolumetricCloudComponent.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/HitResult.h"
 #include "Engine/PostProcessVolume.h"
+#include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureCube.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialParameterCollection.h"
 #include "Materials/MaterialParameterCollectionInstance.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
+#include "Sound/SoundWave.h"
 
 namespace
 {
 	const TCHAR* GMpcRanVisualsPath = TEXT("/Game/RanEffects/MPC_RanVisuals.MPC_RanVisuals");
+	const TCHAR* GVolumetricCloudMatPath = TEXT("/Game/RanEffects/M_RanVolumetricCloud.M_RanVolumetricCloud");
+	const TCHAR* GRainNiagaraPath = TEXT("/Game/RanEffects/Niagara/NS_Ran_Rain.NS_Ran_Rain");
+	const TCHAR* GRainSfxPath = TEXT("/Game/Audio/SFX/SFX_Ran_Rain_Ambient.SFX_Ran_Rain_Ambient");
 	const TCHAR* GMagicCircleDecalMatPath = TEXT("/Game/RanEffects/M_RanMagicCircle_Decal.M_RanMagicCircle_Decal");
 	const TCHAR* GMagicCircleEmissiveMatPath = TEXT("/Game/RanEffects/M_RanMagicCircle_Emissive.M_RanMagicCircle_Emissive");
 	const TCHAR* GMagicCircleSparksPath = TEXT("/Game/RanEffects/Niagara/NS_Ran_MagicCircleSparks.NS_Ran_MagicCircleSparks");
@@ -45,7 +57,7 @@ namespace
 		{
 			return true;
 		}
-		if (HitActor->GetName().Contains(TEXT("SkySphere"), ESearchCase::IgnoreCase))
+		if (FRanStyle3VisualsManager::IsSkySphereActor(HitActor))
 		{
 			return true;
 		}
@@ -59,7 +71,9 @@ namespace
 				|| TS.StartsWith(TEXT("GATE_"))
 				|| TS == TEXT("RAN_NIGHT_LAMP")
 				|| TS == TEXT("RAN_NIGHT_POLE")
-				|| TS == TEXT("RanStyle3FoliageActor"))
+				|| TS == TEXT("RanStyle3FoliageActor")
+				|| TS == TEXT("RanStyle3DecalActor")
+				|| TS == TEXT("RanStyle3WeatherActor"))
 			{
 				return true;
 			}
@@ -244,6 +258,196 @@ namespace
 		bOutChanged = true;
 		return UMaterialInstanceDynamic::Create(BaseMat, Outer);
 	}
+
+	AActor* FindWeatherActor(UWorld* World)
+	{
+		if (!World)
+		{
+			return nullptr;
+		}
+		for (TActorIterator<AActor> It(World); It; ++It)
+		{
+			AActor* A = *It;
+			if (A && IsValid(A) && A->Tags.Contains(FRanStyle3VisualsManager::WeatherActorTag))
+			{
+				return A;
+			}
+		}
+		return nullptr;
+	}
+
+	void ApplyWeatherRainState(
+		UWorld* World,
+		bool bRainActive,
+		float RainIntensity,
+		int32 Tier,
+		bool bAudioMuted)
+	{
+		if (!World)
+		{
+			return;
+		}
+
+		AActor* WeatherActor = FindWeatherActor(World);
+		if (!bRainActive)
+		{
+			if (WeatherActor)
+			{
+				TInlineComponentArray<UNiagaraComponent*> NCs;
+				WeatherActor->GetComponents(NCs);
+				for (UNiagaraComponent* NC : NCs)
+				{
+					if (NC && IsValid(NC))
+					{
+						if (NC->IsActive())
+						{
+							NC->Deactivate();
+						}
+						NC->SetVisibility(false);
+						NC->SetHiddenInGame(true);
+					}
+				}
+				TInlineComponentArray<UAudioComponent*> ACs;
+				WeatherActor->GetComponents(ACs);
+				for (UAudioComponent* AC : ACs)
+				{
+					if (AC && IsValid(AC) && AC->IsPlaying())
+					{
+						AC->Stop();
+					}
+				}
+				WeatherActor->SetActorHiddenInGame(true);
+			}
+			return;
+		}
+
+		FVector FollowPos = FVector::ZeroVector;
+		if (const APlayerController* PC = World->GetFirstPlayerController())
+		{
+			if (const APawn* Pawn = PC->GetPawn())
+			{
+				FollowPos = Pawn->GetActorLocation();
+			}
+			else if (PC->PlayerCameraManager)
+			{
+				FollowPos = PC->PlayerCameraManager->GetCameraLocation();
+			}
+		}
+
+		if (!WeatherActor)
+		{
+			FActorSpawnParameters SP;
+			SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			SP.ObjectFlags |= RF_Transient;
+			WeatherActor = World->SpawnActor<AActor>(AActor::StaticClass(), FollowPos, FRotator::ZeroRotator, SP);
+			if (!WeatherActor)
+			{
+				return;
+			}
+			WeatherActor->Tags.AddUnique(FRanStyle3VisualsManager::WeatherActorTag);
+			USceneComponent* Root = NewObject<USceneComponent>(WeatherActor, TEXT("WeatherRoot"));
+			WeatherActor->SetRootComponent(Root);
+			Root->RegisterComponent();
+			WeatherActor->SetActorLocation(FollowPos);
+		}
+		WeatherActor->SetActorHiddenInGame(false);
+		WeatherActor->SetActorLocation(FollowPos);
+
+		UNiagaraComponent* RainComp = WeatherActor->FindComponentByClass<UNiagaraComponent>();
+		if (UNiagaraSystem* RainSys = LoadObject<UNiagaraSystem>(nullptr, GRainNiagaraPath))
+		{
+			if (!RainComp)
+			{
+				RainComp = NewObject<UNiagaraComponent>(WeatherActor, TEXT("RanRainNiagara"));
+				if (RainComp)
+				{
+					RainComp->SetupAttachment(WeatherActor->GetRootComponent());
+					RainComp->SetAutoActivate(false);
+					RainComp->SetAsset(RainSys);
+					RainComp->RegisterComponent();
+				}
+			}
+			if (RainComp)
+			{
+				if (RainComp->GetAsset() != RainSys)
+				{
+					RainComp->SetAsset(RainSys);
+				}
+				const float SpawnScale = RainIntensity * ((Tier >= 3) ? 1.25f : ((Tier == 2) ? 1.0f : 0.65f));
+				RainComp->SetRelativeLocation(FVector(0.0, 0.0, 380.0));
+				RainComp->SetBoundsScale(8.0f);
+				RainComp->SetVariableFloat(TEXT("User.RainIntensity"), RainIntensity);
+				RainComp->SetFloatParameter(TEXT("RainIntensity"), RainIntensity);
+				RainComp->SetVariableFloat(TEXT("User.SpawnRateScale"), SpawnScale);
+				RainComp->SetFloatParameter(TEXT("SpawnRateScale"), SpawnScale);
+				RainComp->SetVariableFloat(TEXT("User.VfxScale"), 1.0f);
+				RainComp->SetFloatParameter(TEXT("VfxScale"), 1.0f);
+				RainComp->SetVisibility(true);
+				RainComp->SetHiddenInGame(false);
+				if (!RainComp->IsActive())
+				{
+					RainComp->Activate(true);
+				}
+			}
+		}
+
+		UAudioComponent* AudioComp = WeatherActor->FindComponentByClass<UAudioComponent>();
+		if (!bAudioMuted)
+		{
+			if (USoundWave* RainSfx = LoadObject<USoundWave>(nullptr, GRainSfxPath))
+			{
+				RainSfx->bLooping = true;
+				if (!AudioComp)
+				{
+					AudioComp = NewObject<UAudioComponent>(WeatherActor, TEXT("RanRainAmbientAudio"));
+					if (AudioComp)
+					{
+						AudioComp->bAutoActivate = false;
+						AudioComp->bIsUISound = true;
+						AudioComp->SetupAttachment(WeatherActor->GetRootComponent());
+						AudioComp->SetSound(RainSfx);
+						AudioComp->RegisterComponent();
+					}
+				}
+				if (AudioComp)
+				{
+					if (AudioComp->Sound != RainSfx)
+					{
+						AudioComp->SetSound(RainSfx);
+					}
+					AudioComp->SetVolumeMultiplier(0.36f * FMath::Clamp(RainIntensity, 0.4f, 1.0f));
+					if (!AudioComp->IsPlaying())
+					{
+						AudioComp->Play();
+					}
+				}
+			}
+		}
+		else if (AudioComp && AudioComp->IsPlaying())
+		{
+			AudioComp->Stop();
+		}
+	}
+}
+
+bool FRanStyle3VisualsManager::IsSkySphereActor(const AActor* Actor)
+{
+	if (!Actor)
+	{
+		return false;
+	}
+	if (Actor->GetName().Contains(TEXT("SkySphere"), ESearchCase::IgnoreCase))
+	{
+		return true;
+	}
+	if (const UStaticMeshComponent* SMC = Actor->FindComponentByClass<UStaticMeshComponent>())
+	{
+		if (SMC->GetStaticMesh() && SMC->GetStaticMesh()->GetName().Contains(TEXT("SkySphere"), ESearchCase::IgnoreCase))
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 float FRanStyle3VisualsManager::GetMagicCircleGlowForPreset(int32 QualityPreset, bool bEnabled)
@@ -272,12 +476,55 @@ float FRanStyle3VisualsManager::GetVolumetricFogDistanceForPreset(int32 QualityP
 	return GVolFogDistByTier[Tier];
 }
 
+void FRanStyle3VisualsManager::UpdateRainFollowTarget(UWorld* World, const FVector& TargetWorldLoc)
+{
+	if (!World)
+	{
+		return;
+	}
+	if (AActor* WeatherActor = FindWeatherActor(World))
+	{
+		if (!WeatherActor->IsHidden())
+		{
+			WeatherActor->SetActorLocation(TargetWorldLoc);
+		}
+	}
+}
+
+void FRanStyle3VisualsManager::ClearWeatherActors(UWorld* World)
+{
+	if (!World)
+	{
+		return;
+	}
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* A = *It;
+		if (A && IsValid(A) && A->Tags.Contains(WeatherActorTag))
+		{
+			A->Destroy();
+		}
+	}
+}
+
 void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle3Settings& Settings)
 {
 	const int32 Tier = FMath::Clamp(Settings.QualityPreset, 0, 3);
+	int32 EffectiveMood = FMath::Clamp(Settings.LightingMood, 0, 2);
+	if (EffectiveMood == 0 && Settings.bNightMode)
+	{
+		EffectiveMood = 2;
+	}
+	const bool bIsNight = (EffectiveMood == 2);
+	const bool bIsGoldenHour = (EffectiveMood == 1);
+	const bool bWeatherRainActive = Settings.bWeatherRainEnabled && !Settings.bIsIndoorMap && (Tier >= 1);
+	const bool bEnableVolClouds = !Settings.bIsIndoorMap && (Tier >= 1) && Settings.bCloudShadowsEnabled;
+	const bool bCharRimActive = Settings.bCharRimAndDofEnabled && (Tier >= 1);
 
 	FRanStyle3Settings Normalized = Settings;
 	Normalized.QualityPreset = Tier;
+	Normalized.LightingMood = EffectiveMood;
+	Normalized.bNightMode = bIsNight;
 	GLastAppliedSettings = Normalized;
 	GHasAppliedStyle3 = true;
 
@@ -286,12 +533,24 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 		return;
 	}
 
-	// 1. Update MPC_RanVisuals scalars (R2 GrassWind, R3 WetRoad/NormalDetail, R4 MagicCircleGlow, QualityTier)
+	// 1. Update MPC_RanVisuals scalars (5 v4.1.0 params + 5 v4.2.0 M1 params)
 	const float WetRoadVal = (Settings.bWetRoadPbrEnabled && !Settings.bIsIndoorMap) ? 1.0f : 0.0f;
 	const float NormalDetailVal = Settings.bWetRoadPbrEnabled ? 1.0f : 0.0f;
-	const float GrassWindVal = Settings.bGrassFoliageEnabled ? (0.65f + 0.15f * static_cast<float>(Tier)) : 0.0f;
+	const float GrassWindVal = Settings.bGrassFoliageEnabled
+		? (0.65f + 0.15f * static_cast<float>(Tier) + (bWeatherRainActive ? 0.25f : 0.0f))
+		: 0.0f;
 	const float MagicCircleGlowVal = GetMagicCircleGlowForPreset(Tier, Settings.bMagicCircleVfxEnabled);
 	const float QualityTierVal = static_cast<float>(Tier);
+
+	const float LightingMoodVal = static_cast<float>(EffectiveMood);
+	const float WeatherRainVal = bWeatherRainActive ? ((Tier >= 2) ? 0.95f : 0.85f) : 0.0f;
+	const float NightEmissiveVal = bIsNight ? 1.0f : 0.0f;
+	const float MacroVariationVal = Settings.bWetRoadPbrEnabled
+		? ((Tier == 0) ? 0.35f : ((Tier == 1) ? 0.65f : 1.0f))
+		: 0.0f;
+	const float CharRimVal = bCharRimActive
+		? ((Tier == 1) ? 0.45f : ((Tier == 2) ? 0.75f : 1.0f))
+		: 0.0f;
 
 	if (UMaterialParameterCollection* MPC = LoadObject<UMaterialParameterCollection>(nullptr, GMpcRanVisualsPath))
 	{
@@ -302,13 +561,148 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 			MpcInst->SetScalarParameterValue(TEXT("GrassWindStrength"), GrassWindVal);
 			MpcInst->SetScalarParameterValue(TEXT("MagicCircleGlowIntensity"), MagicCircleGlowVal);
 			MpcInst->SetScalarParameterValue(TEXT("QualityTier"), QualityTierVal);
+
+			MpcInst->SetScalarParameterValue(TEXT("LightingMood"), LightingMoodVal);
+			MpcInst->SetScalarParameterValue(TEXT("WeatherRainIntensity"), WeatherRainVal);
+			MpcInst->SetScalarParameterValue(TEXT("NightEmissiveIntensity"), NightEmissiveVal);
+			MpcInst->SetScalarParameterValue(TEXT("MacroVariationStrength"), MacroVariationVal);
+			MpcInst->SetScalarParameterValue(TEXT("CharRimLightStrength"), CharRimVal);
 		}
 	}
 
-	// 2. PostProcessVolume: crisp HDR Bloom for golden magic circle & sunlight highlights without blowing out UI/text
-	static constexpr float DayBloomIntensityByTier[4] = { 0.32f, 0.44f, 0.56f, 0.68f };
-	static constexpr float NightBloomIntensityByTier[4] = { 0.38f, 0.50f, 0.62f, 0.72f };
-	static constexpr float BaseBloomIntensityByTier[4] = { 0.25f, 0.32f, 0.38f, 0.44f };
+	// 2. SkyAtmosphere + VolumetricCloud + SM_SkySphere Occlusion Guard
+	FActorSpawnParameters EnvSP;
+	EnvSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	ASkyAtmosphere* SkyAtmo = nullptr;
+	for (TActorIterator<ASkyAtmosphere> It(World); It; ++It)
+	{
+		SkyAtmo = *It;
+		break;
+	}
+	if (!SkyAtmo && !Settings.bIsIndoorMap)
+	{
+		SkyAtmo = World->SpawnActor<ASkyAtmosphere>(ASkyAtmosphere::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, EnvSP);
+	}
+	if (SkyAtmo)
+	{
+		SkyAtmo->SetActorHiddenInGame(Settings.bIsIndoorMap);
+		if (!Settings.bIsIndoorMap)
+		{
+			if (USkyAtmosphereComponent* SAC = SkyAtmo->FindComponentByClass<USkyAtmosphereComponent>())
+			{
+				if (bIsNight)
+				{
+					SAC->SetSkyLuminanceFactor(FLinearColor(0.005f, 0.011f, 0.038f));
+					SAC->SetRayleighScatteringScale(0.025f);
+					SAC->SetMieScatteringScale(0.003f);
+					SAC->SetMultiScatteringFactor(0.18f);
+				}
+				else if (bIsGoldenHour)
+				{
+					SAC->SetSkyLuminanceFactor(FLinearColor(1.15f, 0.78f, 0.50f));
+					SAC->SetRayleighScatteringScale(0.036f);
+					SAC->SetMieScatteringScale(0.008f);
+					SAC->SetMultiScatteringFactor(1.0f);
+				}
+				else
+				{
+					SAC->SetSkyLuminanceFactor(FLinearColor(1.0f, 1.0f, 1.0f));
+					SAC->SetRayleighScatteringScale(0.0331f);
+					SAC->SetMieScatteringScale(0.004f);
+					SAC->SetMultiScatteringFactor(1.0f);
+				}
+				SAC->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	AVolumetricCloud* VolCloud = nullptr;
+	for (TActorIterator<AVolumetricCloud> It(World); It; ++It)
+	{
+		VolCloud = *It;
+		break;
+	}
+	if (!VolCloud && bEnableVolClouds)
+	{
+		VolCloud = World->SpawnActor<AVolumetricCloud>(AVolumetricCloud::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, EnvSP);
+	}
+
+	UMaterialInterface* CloudMat = LoadObject<UMaterialInterface>(nullptr, GVolumetricCloudMatPath);
+	for (TActorIterator<AVolumetricCloud> It(World); It; ++It)
+	{
+		AVolumetricCloud* VC = *It;
+		if (!VC) continue;
+		UVolumetricCloudComponent* VCC = VC->FindComponentByClass<UVolumetricCloudComponent>();
+		if (bEnableVolClouds)
+		{
+			VC->SetActorHiddenInGame(false);
+			if (VCC)
+			{
+				if (CloudMat)
+				{
+					UMaterialInstanceDynamic* CloudMID = Cast<UMaterialInstanceDynamic>(VCC->GetMaterial());
+					if (!CloudMID || CloudMID->Parent != CloudMat)
+					{
+						CloudMID = UMaterialInstanceDynamic::Create(CloudMat, VC);
+						VCC->SetMaterial(CloudMID);
+					}
+					if (CloudMID)
+					{
+						const FLinearColor CloudAlbedo = bIsNight
+							? FLinearColor(0.003f, 0.005f, 0.014f, 1.0f)
+							: (bIsGoldenHour ? FLinearColor(0.95f, 0.58f, 0.32f, 1.0f) : FLinearColor(0.88f, 0.92f, 0.98f, 1.0f));
+						const FLinearColor CloudEmissive = bIsNight
+							? FLinearColor(0.0f, 0.0f, 0.0f, 1.0f)
+							: (bIsGoldenHour ? FLinearColor(0.008f, 0.004f, 0.002f, 1.0f) : FLinearColor(0.004f, 0.005f, 0.008f, 1.0f));
+						const float CloudDensity = bIsNight ? 0.008f : 0.015f;
+						CloudMID->SetVectorParameterValue(TEXT("CloudAlbedo"), CloudAlbedo);
+						CloudMID->SetVectorParameterValue(TEXT("CloudEmissive"), CloudEmissive);
+						CloudMID->SetScalarParameterValue(TEXT("CloudDensity"), CloudDensity);
+					}
+				}
+				VCC->SetLayerBottomAltitude(2.4f);
+				VCC->SetLayerHeight(3.6f);
+				VCC->SetTracingStartMaxDistance(80.0f);
+				VCC->SetTracingMaxDistance(35.0f);
+				VCC->SetViewSampleCountScale(Tier >= 3 ? 1.0f : (Tier == 2 ? 0.72f : 0.45f));
+				VCC->SetShadowViewSampleCountScale(Tier >= 2 ? 0.65f : 0.40f);
+				VCC->SetbUsePerSampleAtmosphericLightTransmittance(true);
+				VCC->SetVisibility(true);
+				VCC->MarkRenderStateDirty();
+			}
+		}
+		else
+		{
+			VC->SetActorHiddenInGame(true);
+			VC->SetActorEnableCollision(false);
+			if (VCC)
+			{
+				VCC->SetVisibility(false);
+				VCC->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	// Hide legacy opaque SM_SkySphere dome on Outdoor maps so SkyAtmosphere + VolumetricCloud + SkyLight render cleanly
+	if (!Settings.bIsIndoorMap && SkyAtmo != nullptr)
+	{
+		for (TActorIterator<AActor> It(World); It; ++It)
+		{
+			AActor* A = *It;
+			if (A && IsSkySphereActor(A))
+			{
+				A->SetActorHiddenInGame(true);
+				A->SetActorEnableCollision(false);
+			}
+		}
+	}
+
+	// 3. PostProcessVolume: ACES Filmic Tonemapper + selective HDR bloom (never blow out whites)
+	static constexpr float DayBloomIntensityByTier[4] = { 0.28f, 0.38f, 0.48f, 0.58f };
+	static constexpr float GoldenBloomIntensityByTier[4] = { 0.32f, 0.44f, 0.56f, 0.66f };
+	static constexpr float NightBloomIntensityByTier[4] = { 0.34f, 0.46f, 0.56f, 0.66f };
+	static constexpr float BaseBloomIntensityByTier[4] = { 0.22f, 0.28f, 0.34f, 0.40f };
 
 	for (TActorIterator<APostProcessVolume> It(World); It; ++It)
 	{
@@ -318,29 +712,83 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 			continue;
 		}
 		FPostProcessSettings& PPS = PPV->Settings;
+
+		// ACES Filmic curve
+		PPS.bOverride_FilmSlope = true;
+		PPS.FilmSlope = 0.88f;
+		PPS.bOverride_FilmToe = true;
+		PPS.FilmToe = 0.55f;
+		PPS.bOverride_FilmShoulder = true;
+		PPS.FilmShoulder = 0.26f;
+
 		PPS.bOverride_BloomMethod = true;
 		PPS.BloomMethod = EBloomMethod::BM_SOG;
 		PPS.bOverride_BloomIntensity = true;
 		PPS.bOverride_BloomThreshold = true;
 
-		if (Settings.bNightMode)
+		PPS.bOverride_AutoExposureMethod = true;
+		PPS.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
+		PPS.bOverride_AutoExposureMinBrightness = true;
+		PPS.bOverride_AutoExposureMaxBrightness = true;
+		PPS.bOverride_AutoExposureBias = true;
+		PPS.bOverride_VignetteIntensity = true;
+		PPS.bOverride_ColorSaturation = true;
+
+		if (Settings.bIsIndoorMap)
 		{
-			PPS.BloomThreshold = 1.12f;
+			PPS.AutoExposureMinBrightness = 1.0f;
+			PPS.AutoExposureMaxBrightness = 1.0f;
+			PPS.AutoExposureBias = bIsNight ? 0.0f : 0.15f;
+			PPS.BloomThreshold = 1.25f;
+			PPS.BloomIntensity = BaseBloomIntensityByTier[Tier];
+			PPS.VignetteIntensity = 0.22f;
+			PPS.ColorSaturation = FVector4(1.06, 1.06, 1.06, 1.0);
+		}
+		else if (bIsNight)
+		{
+			PPS.BloomThreshold = 1.10f;
 			PPS.BloomIntensity = Settings.bMagicCircleVfxEnabled
 				? NightBloomIntensityByTier[Tier]
-				: FMath::Max(0.35f, BaseBloomIntensityByTier[Tier]);
+				: FMath::Max(0.32f, BaseBloomIntensityByTier[Tier]);
+			// Keep Eye Adaptation dark enough for Night streetlamps/windows while keeping urban spaces readable
+			PPS.AutoExposureMinBrightness = 2.30f;
+			PPS.AutoExposureMaxBrightness = 2.30f;
+			PPS.AutoExposureBias = -0.15f;
+			PPS.VignetteIntensity = 0.34f;
+			PPS.ColorSaturation = FVector4(1.06, 1.08, 1.18, 1.0);
+		}
+		else if (bIsGoldenHour)
+		{
+			PPS.BloomThreshold = 1.24f;
+			PPS.BloomIntensity = (Settings.bMagicCircleVfxEnabled || (Settings.bVolumetricSunEnabled && !Settings.bIsIndoorMap))
+				? GoldenBloomIntensityByTier[Tier]
+				: BaseBloomIntensityByTier[Tier];
+			PPS.AutoExposureMinBrightness = 2.00f;
+			PPS.AutoExposureMaxBrightness = 2.00f;
+			PPS.AutoExposureBias = -0.15f;
+			PPS.VignetteIntensity = 0.24f;
+			PPS.ColorSaturation = FVector4(1.18, 1.08, 0.92, 1.0);
 		}
 		else
 		{
-			PPS.BloomThreshold = 1.28f;
+			PPS.BloomThreshold = 1.32f;
 			PPS.BloomIntensity = (Settings.bMagicCircleVfxEnabled || (Settings.bVolumetricSunEnabled && !Settings.bIsIndoorMap))
 				? DayBloomIntensityByTier[Tier]
 				: BaseBloomIntensityByTier[Tier];
+			PPS.AutoExposureMinBrightness = 2.00f;
+			PPS.AutoExposureMaxBrightness = 2.00f;
+			PPS.AutoExposureBias = bWeatherRainActive ? -0.22f : -0.15f;
+			PPS.VignetteIntensity = 0.20f;
+			PPS.ColorSaturation = bWeatherRainActive
+				? FVector4(0.94, 0.99, 1.06, 1.0)
+				: FVector4(1.06, 1.06, 1.06, 1.0);
 		}
 	}
 
-	// 3. DirectionalLight: volumetric sun shafts & preset intensity scaling (disabled at night, indoors, Low, or toggle OFF)
-	const bool bEnableSunShafts = Settings.bVolumetricSunEnabled && !Settings.bNightMode && !Settings.bIsIndoorMap && (Tier >= 1);
+	// 4. DirectionalLight: 3 Moods + Cloud Shadows + Volumetric Sun Shafts
+	const bool bEnableSunShafts = Settings.bVolumetricSunEnabled && !bIsNight && !Settings.bIsIndoorMap && (Tier >= 1) && !bWeatherRainActive;
+	const bool bEnableCloudShadows = bEnableVolClouds && !bIsNight;
+
 	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
 	{
 		ADirectionalLight* DirLight = *It;
@@ -348,37 +796,147 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 		{
 			continue;
 		}
+		if (bIsNight)
+		{
+			DirLight->SetActorRotation(FRotator(-34.0f, 135.0f, 0.0f));
+		}
+		else if (bIsGoldenHour)
+		{
+			DirLight->SetActorRotation(FRotator(-20.0f, -62.0f, 0.0f));
+		}
+		else
+		{
+			DirLight->SetActorRotation(FRotator(-38.0f, -45.0f, 0.0f));
+		}
+
 		if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(DirLight->GetLightComponent()))
 		{
 			DLC->SetLightShaftOverrideDirection(FVector::ZeroVector);
-			if (bEnableSunShafts)
+			DLC->bCastCloudShadows = bEnableCloudShadows ? 1 : 0;
+			DLC->CloudShadowStrength = bEnableCloudShadows ? 0.55f : 0.0f;
+			DLC->CloudShadowOnSurfaceStrength = bEnableCloudShadows ? 0.55f : 0.0f;
+			DLC->CloudShadowOnAtmosphereStrength = bEnableCloudShadows ? 0.45f : 0.0f;
+
+			if (bIsNight)
 			{
-				DLC->SetEnableLightShaftOcclusion(true);
-				DLC->SetOcclusionMaskDarkness(0.32f);
-				DLC->SetOcclusionDepthRange(100000.0f);
-				DLC->SetEnableLightShaftBloom(true);
-				DLC->SetBloomScale(GLightShaftBloomByTier[Tier]);
-				DLC->SetBloomTint(FColor(255, 224, 158, 255));
-				DLC->SetBloomThreshold(1.05f);
-				DLC->SetBloomMaxBrightness(3.0f);
-				DLC->SetIntensity(GDaySunIntensityByTier[Tier]);
-			}
-			else
-			{
+				DLC->SetAtmosphereSunLight(true);
+				DLC->SetUseTemperature(false);
+				DLC->SetLightColor(FLinearColor(0.22f, 0.40f, 0.96f));
+				DLC->SetIntensity(0.28f);
 				DLC->SetEnableLightShaftOcclusion(false);
 				DLC->SetEnableLightShaftBloom(false);
 				DLC->SetBloomScale(0.0f);
-				if (!Settings.bNightMode)
+			}
+			else if (bIsGoldenHour)
+			{
+				DLC->SetAtmosphereSunLight(true);
+				DLC->SetUseTemperature(false);
+				DLC->SetLightColor(FLinearColor(1.0f, 0.50f, 0.18f));
+				DLC->SetIntensity(Settings.bIsIndoorMap ? 4.2f : (bWeatherRainActive ? 3.5f : 5.2f));
+				if (bEnableSunShafts)
 				{
-					DLC->SetIntensity(Settings.bIsIndoorMap ? 5.5f : 7.5f);
+					DLC->SetEnableLightShaftOcclusion(true);
+					DLC->SetOcclusionMaskDarkness(0.30f);
+					DLC->SetOcclusionDepthRange(100000.0f);
+					DLC->SetEnableLightShaftBloom(true);
+					DLC->SetBloomScale(GLightShaftBloomByTier[Tier] * 1.20f);
+					DLC->SetBloomTint(FColor(255, 198, 122, 255));
+					DLC->SetBloomThreshold(1.02f);
+					DLC->SetBloomMaxBrightness(3.0f);
 				}
+				else
+				{
+					DLC->SetEnableLightShaftOcclusion(false);
+					DLC->SetEnableLightShaftBloom(false);
+					DLC->SetBloomScale(0.0f);
+				}
+			}
+			else
+			{
+				DLC->SetAtmosphereSunLight(true);
+				DLC->SetUseTemperature(true);
+				DLC->SetTemperature(5800.0f);
+				DLC->SetLightColor(FLinearColor::White);
+				const float TargetIntensity = Settings.bIsIndoorMap ? 5.5f : (bWeatherRainActive ? 4.0f : 5.8f);
+				DLC->SetIntensity(TargetIntensity);
+				if (bEnableSunShafts)
+				{
+					DLC->SetEnableLightShaftOcclusion(true);
+					DLC->SetOcclusionMaskDarkness(0.32f);
+					DLC->SetOcclusionDepthRange(100000.0f);
+					DLC->SetEnableLightShaftBloom(true);
+					DLC->SetBloomScale(GLightShaftBloomByTier[Tier]);
+					DLC->SetBloomTint(FColor(255, 224, 158, 255));
+					DLC->SetBloomThreshold(1.05f);
+					DLC->SetBloomMaxBrightness(3.0f);
+				}
+				else
+				{
+					DLC->SetEnableLightShaftOcclusion(false);
+					DLC->SetEnableLightShaftBloom(false);
+					DLC->SetBloomScale(0.0f);
+				}
+			}
+			DLC->MarkRenderStateDirty();
+		}
+	}
+
+	// 5. SkyLight: real-time sky capture Outdoors; static cubemap ambient fill Indoors (avoids red real-time capture error & pitch-black shadows)
+	for (TActorIterator<ASkyLight> It(World); It; ++It)
+	{
+		if (USkyLightComponent* SLC = It->GetLightComponent())
+		{
+			SLC->SetRealTimeCapture(!Settings.bIsIndoorMap);
+			SLC->bLowerHemisphereIsBlack = false;
+			if (Settings.bIsIndoorMap)
+			{
+				if (UTextureCube* DefaultCube = LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineMaterials/DefaultCubemap.DefaultCubemap")))
+				{
+					SLC->SourceType = ESkyLightSourceType::SLS_SpecifiedCubemap;
+					SLC->SetCubemap(DefaultCube);
+				}
+				else
+				{
+					SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
+				}
+				SLC->SetLightColor(bIsNight ? FLinearColor(0.55f, 0.65f, 0.85f) : FLinearColor(0.92f, 0.94f, 0.98f));
+				SLC->LowerHemisphereColor = bIsNight ? FLinearColor(0.24f, 0.28f, 0.36f, 1.0f) : FLinearColor(0.38f, 0.40f, 0.44f, 1.0f);
+				SLC->SetIntensity(0.75f);
+				SLC->MarkRenderStateDirty();
+				if (SLC->SourceType == ESkyLightSourceType::SLS_CapturedScene)
+				{
+					SLC->RecaptureSky();
+				}
+			}
+			else
+			{
+				SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
+				if (bIsNight)
+				{
+					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
+					SLC->LowerHemisphereColor = FLinearColor(0.015f, 0.025f, 0.06f, 1.0f);
+					SLC->SetIntensity(0.09f);
+				}
+				else if (bIsGoldenHour)
+				{
+					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
+					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.06f, 0.03f, 1.0f);
+					SLC->SetIntensity(bWeatherRainActive ? 0.20f : 0.26f);
+				}
+				else
+				{
+					SLC->SetLightColor(FLinearColor::White);
+					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
+					SLC->SetIntensity(bWeatherRainActive ? 0.24f : 0.30f);
+				}
+				SLC->MarkRenderStateDirty();
 			}
 		}
 	}
 
-	// 4. ExponentialHeightFog: Volumetric Fog distance & golden-day scattering
+	// 6. ExponentialHeightFog: Aerial haze + Volumetric Fog per mood & rain
 	const bool bEnableVolFog = Settings.bVolumetricSunEnabled && (Tier >= 1) && !Settings.bIsIndoorMap;
-	const float VolFogDistance = GetVolumetricFogDistanceForPreset(Tier, Settings.bVolumetricSunEnabled, Settings.bNightMode, Settings.bIsIndoorMap);
+	const float VolFogDistance = GetVolumetricFogDistanceForPreset(Tier, Settings.bVolumetricSunEnabled, bIsNight, Settings.bIsIndoorMap);
 	for (TActorIterator<AExponentialHeightFog> It(World); It; ++It)
 	{
 		AExponentialHeightFog* FogActor = *It;
@@ -388,25 +946,53 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 		}
 		if (UExponentialHeightFogComponent* FC = FogActor->GetComponent())
 		{
+			if (bIsNight)
+			{
+				FC->SetFogDensity(bWeatherRainActive ? 0.015f : 0.011f);
+				FC->SetFogInscatteringColor(FLinearColor(0.04f, 0.08f, 0.20f));
+				FC->SetStartDistance(bWeatherRainActive ? 750.0f : 1200.0f);
+			}
+			else if (bIsGoldenHour)
+			{
+				FC->SetFogDensity(bWeatherRainActive ? 0.013f : 0.0075f);
+				FC->SetFogInscatteringColor(FLinearColor(0.74f, 0.50f, 0.32f));
+				FC->SetStartDistance(bWeatherRainActive ? 850.0f : 1650.0f);
+			}
+			else
+			{
+				FC->SetFogDensity(bWeatherRainActive ? 0.012f : 0.006f);
+				FC->SetFogInscatteringColor(bWeatherRainActive
+					? FLinearColor(0.38f, 0.45f, 0.56f)
+					: FLinearColor(0.45f, 0.58f, 0.78f));
+				FC->SetStartDistance(bWeatherRainActive ? 850.0f : 2200.0f);
+			}
+
 			if (bEnableVolFog)
 			{
 				FC->SetVolumetricFog(true);
 				FC->SetVolumetricFogDistance(VolFogDistance);
 				FC->SetVolumetricFogStartDistance(150.0f);
 				FC->SetVolumetricFogNearFadeInDistance(200.0f);
-				if (!Settings.bNightMode)
-				{
-					FC->SetVolumetricFogScatteringDistribution(0.55f);
-					FC->SetVolumetricFogAlbedo(FColor(255, 236, 198, 255));
-					FC->SetVolumetricFogExtinctionScale(GDayVolFogExtinctionByTier[Tier]);
-					FC->SetVolumetricFogEmissive(FLinearColor(0.032f, 0.024f, 0.012f));
-				}
-				else
+				if (bIsNight)
 				{
 					FC->SetVolumetricFogScatteringDistribution(0.32f);
 					FC->SetVolumetricFogAlbedo(FColor(150, 180, 235, 255));
 					FC->SetVolumetricFogExtinctionScale(0.42f);
 					FC->SetVolumetricFogEmissive(FLinearColor::Black);
+				}
+				else if (bIsGoldenHour)
+				{
+					FC->SetVolumetricFogScatteringDistribution(0.66f);
+					FC->SetVolumetricFogAlbedo(FColor(255, 208, 150, 255));
+					FC->SetVolumetricFogExtinctionScale(GDayVolFogExtinctionByTier[Tier] * 1.12f);
+					FC->SetVolumetricFogEmissive(FLinearColor(0.045f, 0.026f, 0.010f));
+				}
+				else
+				{
+					FC->SetVolumetricFogScatteringDistribution(0.55f);
+					FC->SetVolumetricFogAlbedo(FColor(255, 236, 198, 255));
+					FC->SetVolumetricFogExtinctionScale(GDayVolFogExtinctionByTier[Tier]);
+					FC->SetVolumetricFogEmissive(FLinearColor(0.032f, 0.024f, 0.012f));
 				}
 			}
 			else
@@ -418,6 +1004,9 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 			}
 		}
 	}
+
+	// 7. Weather Rain Niagara + Ambient Audio
+	ApplyWeatherRainState(World, bWeatherRainActive, WeatherRainVal, Tier, Settings.bAudioMuted);
 }
 
 void FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(
@@ -516,7 +1105,7 @@ void FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(
 	UStaticMesh* PlaneMesh = LoadObject<UStaticMesh>(nullptr, GPlaneMeshPath);
 	UNiagaraSystem* SparksSys = bSpawnSparks ? LoadObject<UNiagaraSystem>(nullptr, GMagicCircleSparksPath) : nullptr;
 
-	// 1. Primary: Slope-aligned Emissive Ground Plane (crisp bright golden rune circle on every surface)
+	// 1. Primary: Slope-aligned Emissive Ground Plane
 	const bool bUsePrimaryMesh = (EmissiveBaseMat != nullptr) && (PlaneMesh != nullptr);
 	if (bUsePrimaryMesh)
 	{
@@ -584,7 +1173,7 @@ void FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(
 		MeshComp->SetHiddenInGame(true);
 	}
 
-	// 2. Fallback: Decal Component only when primary emissive plane material is unavailable (avoids double-ghosting)
+	// 2. Fallback: Decal Component only when primary emissive plane material is unavailable
 	const bool bUseDecalFallback = !bUsePrimaryMesh && (DecalBaseMat != nullptr);
 	if (bUseDecalFallback)
 	{
@@ -719,6 +1308,8 @@ FRanStyle3VisualState FRanStyle3VisualsManager::QueryCurrentVisualState(UWorld* 
 		State.Preset = GLastAppliedSettings.QualityPreset;
 		State.bNightMode = GLastAppliedSettings.bNightMode;
 		State.bIsIndoorMap = GLastAppliedSettings.bIsIndoorMap;
+		State.LightingMood = GLastAppliedSettings.LightingMood;
+		State.bCharRimActive = GLastAppliedSettings.bCharRimAndDofEnabled && (GLastAppliedSettings.QualityPreset >= 1);
 		State.QualityTier = static_cast<float>(GLastAppliedSettings.QualityPreset);
 		State.SparksSpawnRateScale = GSparksRateByTier[FMath::Clamp(GLastAppliedSettings.QualityPreset, 0, 3)];
 	}
@@ -738,7 +1329,36 @@ FRanStyle3VisualState FRanStyle3VisualsManager::QueryCurrentVisualState(UWorld* 
 			MpcInst->GetScalarParameterValue(TEXT("GrassWindStrength"), State.GrassWindStrength);
 			MpcInst->GetScalarParameterValue(TEXT("MagicCircleGlowIntensity"), State.MagicCircleGlowIntensity);
 			MpcInst->GetScalarParameterValue(TEXT("QualityTier"), State.QualityTier);
+
+			float MoodScalar = static_cast<float>(State.LightingMood);
+			if (MpcInst->GetScalarParameterValue(TEXT("LightingMood"), MoodScalar))
+			{
+				State.LightingMood = FMath::Clamp(FMath::RoundToInt(MoodScalar), 0, 2);
+				State.bNightMode = (State.LightingMood == 2);
+			}
+			MpcInst->GetScalarParameterValue(TEXT("WeatherRainIntensity"), State.WeatherRainIntensity);
+			MpcInst->GetScalarParameterValue(TEXT("NightEmissiveIntensity"), State.NightEmissiveIntensity);
+			MpcInst->GetScalarParameterValue(TEXT("MacroVariationStrength"), State.MacroVariationStrength);
+			MpcInst->GetScalarParameterValue(TEXT("CharRimLightStrength"), State.CharRimLightStrength);
+			State.bCharRimActive = (State.CharRimLightStrength > 0.01f);
+			State.bWeatherRainActive = (State.WeatherRainIntensity > 0.05f);
 			State.Preset = FMath::Clamp(FMath::RoundToInt(State.QualityTier), 0, 3);
+		}
+	}
+
+	for (TActorIterator<AVolumetricCloud> It(World); It; ++It)
+	{
+		const AVolumetricCloud* VC = *It;
+		if (VC && !VC->IsHidden())
+		{
+			if (const UVolumetricCloudComponent* VCC = VC->FindComponentByClass<UVolumetricCloudComponent>())
+			{
+				if (VCC->IsVisible())
+				{
+					State.bVolumetricCloudsActive = true;
+					break;
+				}
+			}
 		}
 	}
 
@@ -802,7 +1422,7 @@ FString FRanStyle3VisualsManager::GetLastAppliedSummary(UWorld* World, AActor* M
 {
 	const FRanStyle3VisualState S = QueryCurrentVisualState(World, MagicCircleOwner);
 	return FString::Printf(
-		TEXT("WetRoadEnabled=%.1f NormalDetail=%.1f GrassWind=%.2f MagicCircleActive=%d Glow=%.1f SparksRate=%.2f VolSunShafts=%d VolFog=%d(%.0f) Preset=%d Night=%d Indoor=%d"),
+		TEXT("WetRoadEnabled=%.1f NormalDetail=%.1f GrassWind=%.2f MagicCircleActive=%d Glow=%.1f SparksRate=%.2f VolSunShafts=%d VolFog=%d(%.0f) Preset=%d Night=%d Indoor=%d LightingMood=%d WeatherRain=%d VolClouds=%d CharRim=%d"),
 		S.WetRoadEnabled,
 		S.NormalDetailStrength,
 		S.GrassWindStrength,
@@ -813,6 +1433,10 @@ FString FRanStyle3VisualsManager::GetLastAppliedSummary(UWorld* World, AActor* M
 		S.bVolumetricFogActive ? 1 : 0,
 		S.VolumetricFogDistance,
 		S.Preset,
-		S.bNightMode ? 1 : 0,
-		S.bIsIndoorMap ? 1 : 0);
+		(S.LightingMood == 2) ? 1 : 0,
+		S.bIsIndoorMap ? 1 : 0,
+		S.LightingMood,
+		S.bWeatherRainActive ? 1 : 0,
+		S.bVolumetricCloudsActive ? 1 : 0,
+		S.bCharRimActive ? 1 : 0);
 }

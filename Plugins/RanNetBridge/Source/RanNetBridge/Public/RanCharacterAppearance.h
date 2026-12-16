@@ -26,6 +26,8 @@ struct RANNETBRIDGE_API FRanWeaponAuraSpec
 	float LightIntensity = 0.0f;
 	float AttenRadius = 240.0f;
 	float EmissiveBoost = 1.0f;
+	float EmberSpawnRateScale = 0.0f;
+	float EmberGradeScale = 1.0f;
 	const TCHAR* MaterialPath = nullptr;
 };
 
@@ -73,4 +75,13 @@ public:
 
 	/** Returns +7/+9/+11/+15 upgrade aura specification (M_Aura_Plus15_Solar for >= 15). */
 	static FRanWeaponAuraSpec GetWeaponAuraSpec(int32 Grade);
+
+	/** Milestone 2: Resolves Blender-remastered Hero Weapon static mesh under /Game/RanChars/Weapons/Hero/ if baked. */
+	static FString ResolveHeroWeaponMeshPath(int32 WeaponArchetype);
+
+	/** Milestone 2: Resolves Blender-remastered Hero Boss skeletal mesh under /Game/RanChars/BossesHero/ if baked. */
+	static FString ResolveHeroBossRigMeshPath(const FString& BossStem);
+
+	/** Milestone 2 (Pillar 4): Enables/disables UE5 Contact Shadows and Capsule Indirect Shadows on character/NPC/crow meshes. */
+	static void ApplyContactAndCapsuleShadows(USkeletalMeshComponent* SkelMesh, bool bEnableContact, bool bEnableCapsule, float CapsuleShadowMinVisibility = 0.25f);
 };

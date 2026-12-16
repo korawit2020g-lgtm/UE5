@@ -14,6 +14,10 @@
 #include "RanStyle3VisualsManager.h"
 #include "RanVfxAudioManager.h"
 #include "RanWarAndPetHelper.h"
+#include "NiagaraComponent.h"
+#if WITH_EDITOR
+#include "ShaderCompiler.h"
+#endif
 #include "Engine/Engine.h"
 #include "EngineUtils.h"
 #include "Engine/DirectionalLight.h"
@@ -28,6 +32,8 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/GameInstance.h"
+#include "Camera/CameraActor.h"
+#include "Camera/CameraComponent.h"
 #include "GameFramework/GameUserSettings.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/SkeletalMesh.h"
@@ -38,6 +44,7 @@
 #include "Components/TextRenderComponent.h"
 #include "Components/WidgetComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Camera/PlayerCameraManager.h"
 #include "Materials/MaterialInterface.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -51,6 +58,10 @@
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "ChartCreation.h"
+#include "ContentStreaming.h"
+#include "UnrealClient.h"
+#include "HAL/PlatformMemory.h"
 #include "ImageUtils.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Images/SImage.h"
@@ -68,6 +79,47 @@ ARanGameMode::ARanGameMode()
 {
 	DefaultPawnClass = ARanPlayerCharacter::StaticClass();
 	PlayerControllerClass = ARanPlayerController::StaticClass();
+}
+
+void URanCombatShakeModifier::TriggerImpulse(float Intensity)
+{
+	RemainingTime = TotalDuration;
+	Amplitude = FMath::Clamp(Intensity, 0.25f, 2.0f);
+	Elapsed = 0.0f;
+}
+
+void URanCombatShakeModifier::ModifyCamera(
+	float DeltaTime,
+	FVector ViewLocation,
+	FRotator ViewRotation,
+	float FOV,
+	FVector& NewViewLocation,
+	FRotator& NewViewRotation,
+	float& NewFOV)
+{
+	NewViewLocation = ViewLocation;
+	NewViewRotation = ViewRotation;
+	NewFOV = FOV;
+
+	if (RemainingTime <= 0.0f)
+	{
+		return;
+	}
+
+	const float Decay = FMath::Clamp(RemainingTime / FMath::Max(TotalDuration, 0.01f), 0.0f, 1.0f);
+	Elapsed += DeltaTime;
+
+	const float OscPitch = FMath::Sin(Elapsed * 68.0f) * 0.72f * Decay * Amplitude;
+	const float OscYaw = FMath::Cos(Elapsed * 53.0f) * 0.48f * Decay * Amplitude;
+	const FVector LocOffset = (ViewRotation.Vector() * (-2.4f * Decay * Amplitude))
+		+ FVector(0.0f, 0.0f, FMath::Sin(Elapsed * 76.0f) * 3.0f * Decay * Amplitude);
+
+	NewViewLocation += LocOffset;
+	NewViewRotation.Pitch += OscPitch;
+	NewViewRotation.Yaw += OscYaw;
+	NewFOV -= 0.50f * Decay * Amplitude;
+
+	RemainingTime = FMath::Max(0.0f, RemainingTime - DeltaTime);
 }
 
 ARanPlayerController::ARanPlayerController()
@@ -108,43 +160,91 @@ void ARanPlayerController::BeginPlay()
 	Super::BeginPlay();
 
 	bAutoTestMode = FParse::Param(FCommandLine::Get(), TEXT("RanAutoTest"));
+	bool bIniNight = false;
+	int32 IniLightingMood = -1;
 	if (GConfig && !GGameUserSettingsIni.IsEmpty())
 	{
-		bool bIniNight = false;
-		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bNightMode"), bIniNight, GGameUserSettingsIni))
+		const TCHAR* IniSec = TEXT("/Script/RanNetBridge.RanLauncherSettings");
+		GConfig->GetBool(IniSec, TEXT("bNightMode"), bIniNight, GGameUserSettingsIni);
+
+		int32 ParsedMood = -1;
+		if (GConfig->GetInt(IniSec, TEXT("LightingMood"), ParsedMood, GGameUserSettingsIni) && ParsedMood >= 0 && ParsedMood <= 2)
 		{
-			bNightMode = bIniNight;
+			IniLightingMood = ParsedMood;
 		}
+
 		bool bIniMute = false;
-		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMuteAudio"), bIniMute, GGameUserSettingsIni))
+		if (GConfig->GetBool(IniSec, TEXT("bMuteAudio"), bIniMute, GGameUserSettingsIni))
 		{
 			bAudioMuted = bIniMute;
 		}
 		bool bIniGrass = true;
-		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bGrassFoliageEnabled"), bIniGrass, GGameUserSettingsIni))
+		if (GConfig->GetBool(IniSec, TEXT("bGrassFoliageEnabled"), bIniGrass, GGameUserSettingsIni))
 		{
 			bGrassFoliageEnabled = bIniGrass;
 		}
 		bool bIniWetRoad = true;
-		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bWetRoadPbrEnabled"), bIniWetRoad, GGameUserSettingsIni))
+		if (GConfig->GetBool(IniSec, TEXT("bWetRoadPbrEnabled"), bIniWetRoad, GGameUserSettingsIni))
 		{
 			bWetRoadPbrEnabled = bIniWetRoad;
 		}
 		bool bIniMagicCircle = true;
-		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMagicCircleVfxEnabled"), bIniMagicCircle, GGameUserSettingsIni))
+		if (GConfig->GetBool(IniSec, TEXT("bMagicCircleVfxEnabled"), bIniMagicCircle, GGameUserSettingsIni))
 		{
 			bMagicCircleVfxEnabled = bIniMagicCircle;
 		}
 		bool bIniVolSun = true;
-		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bVolumetricSunEnabled"), bIniVolSun, GGameUserSettingsIni))
+		if (GConfig->GetBool(IniSec, TEXT("bVolumetricSunEnabled"), bIniVolSun, GGameUserSettingsIni))
 		{
 			bVolumetricSunEnabled = bIniVolSun;
 		}
+		bool bIniRain = false;
+		if (GConfig->GetBool(IniSec, TEXT("bWeatherRainEnabled"), bIniRain, GGameUserSettingsIni))
+		{
+			bWeatherRainEnabled = bIniRain;
+		}
+		bool bIniCharRim = true;
+		if (GConfig->GetBool(IniSec, TEXT("bCharRimAndDofEnabled"), bIniCharRim, GGameUserSettingsIni))
+		{
+			bCharRimAndDofEnabled = bIniCharRim;
+		}
+		bool bIniCombatShake = true;
+		if (GConfig->GetBool(IniSec, TEXT("bCombatShakeEnabled"), bIniCombatShake, GGameUserSettingsIni))
+		{
+			bCombatShakeEnabled = bIniCombatShake;
+		}
+		int32 IniUiTheme = 0;
+		if (GConfig->GetInt(IniSec, TEXT("UiThemeMode"), IniUiTheme, GGameUserSettingsIni))
+		{
+			UiThemeMode = FMath::Clamp(IniUiTheme, 0, 1);
+		}
+		bool bIniCloudShadows = true;
+		if (GConfig->GetBool(IniSec, TEXT("bCloudShadowsEnabled"), bIniCloudShadows, GGameUserSettingsIni))
+		{
+			bCloudShadowsEnabled = bIniCloudShadows;
+		}
 	}
-	if (FParse::Param(FCommandLine::Get(), TEXT("RanNight")) || FParse::Param(FCommandLine::Get(), TEXT("RanNightMode")))
+
+	// Exact startup precedence: -RanTestLightingMood= > -RanNight/-RanNightMode > INI LightingMood > INI bNightMode
+	int32 CliMood = -1;
+	if (FParse::Value(FCommandLine::Get(), TEXT("RanTestLightingMood="), CliMood) && CliMood >= 0 && CliMood <= 2)
 	{
-		bNightMode = true;
+		LightingMood = CliMood;
 	}
+	else if (FParse::Param(FCommandLine::Get(), TEXT("RanNight")) || FParse::Param(FCommandLine::Get(), TEXT("RanNightMode")))
+	{
+		LightingMood = 2;
+	}
+	else if (IniLightingMood >= 0 && IniLightingMood <= 2)
+	{
+		LightingMood = IniLightingMood;
+	}
+	else
+	{
+		LightingMood = bIniNight ? 2 : 0;
+	}
+	bNightMode = (LightingMood == 2);
+
 	if (FParse::Param(FCommandLine::Get(), TEXT("RanMuteAudio")))
 	{
 		bAudioMuted = true;
@@ -167,15 +267,42 @@ void ARanPlayerController::BeginPlay()
 		{
 			bVolumetricSunEnabled = (CliFlag != 0);
 		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestWeather="), CliFlag) || FParse::Value(FCommandLine::Get(), TEXT("RanWeatherRain="), CliFlag))
+		{
+			bWeatherRainEnabled = (CliFlag != 0);
+		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestCloudShadows="), CliFlag) || FParse::Value(FCommandLine::Get(), TEXT("RanCloudShadows="), CliFlag))
+		{
+			bCloudShadowsEnabled = (CliFlag != 0);
+		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestCharRim="), CliFlag) || FParse::Value(FCommandLine::Get(), TEXT("RanCharRim="), CliFlag))
+		{
+			bCharRimAndDofEnabled = (CliFlag != 0);
+		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestCombatShake="), CliFlag) || FParse::Value(FCommandLine::Get(), TEXT("RanCombatShake="), CliFlag))
+		{
+			bCombatShakeEnabled = (CliFlag != 0);
+		}
+		int32 CliUiTheme = -1;
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), CliUiTheme) && CliUiTheme >= 0 && CliUiTheme <= 1)
+		{
+			UiThemeMode = CliUiTheme;
+		}
+		else if (FParse::Value(FCommandLine::Get(), TEXT("RanUiTheme="), CliUiTheme) && CliUiTheme >= 0 && CliUiTheme <= 1)
+		{
+			UiThemeMode = CliUiTheme;
+		}
 	}
 	if (FAudioDeviceHandle MainAudio = FAudioDevice::GetMainAudioDevice())
 	{
 		MainAudio->SetTransientPrimaryVolume(bAudioMuted ? 0.0f : 1.0f);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[RanNetBridge] LauncherSettings: bNightMode=%d bAudioMuted=%d Grass=%d WetRoad=%d MagicCircle=%d VolSun=%d"),
-		bNightMode ? 1 : 0, bAudioMuted ? 1 : 0,
+	UE_LOG(LogTemp, Display, TEXT("[RanNetBridge] LauncherSettings: LightingMood=%d bNightMode=%d bAudioMuted=%d Grass=%d WetRoad=%d MagicCircle=%d VolSun=%d Rain=%d CharRim=%d Shake=%d UiTheme=%d Clouds=%d"),
+		LightingMood, bNightMode ? 1 : 0, bAudioMuted ? 1 : 0,
 		bGrassFoliageEnabled ? 1 : 0, bWetRoadPbrEnabled ? 1 : 0,
-		bMagicCircleVfxEnabled ? 1 : 0, bVolumetricSunEnabled ? 1 : 0);
+		bMagicCircleVfxEnabled ? 1 : 0, bVolumetricSunEnabled ? 1 : 0,
+		bWeatherRainEnabled ? 1 : 0, bCharRimAndDofEnabled ? 1 : 0,
+		bCombatShakeEnabled ? 1 : 0, UiThemeMode, bCloudShadowsEnabled ? 1 : 0);
 	bGraphicsTestEnabled = FParse::Param(FCommandLine::Get(), TEXT("RanTestGraphics"));
 	int32 ParsedPreset = -1;
 	const bool bHasCliPreset = FParse::Value(FCommandLine::Get(), TEXT("RanTestGraphicsPreset="), ParsedPreset) && ParsedPreset >= 0 && ParsedPreset <= 3;
@@ -361,12 +488,12 @@ void ARanPlayerController::BeginPlay()
 		{
 			const bool bFlipMarketY = FRanMapVisualsHelper::ShouldFlipActiveMapY(this);
 			RanChar->TeleportToRanPos(FVector(0.0f, 10.0f, bFlipMarketY ? -150.0f : 150.0f));
-			RanChar->SetLobbyCameraMode(true, 180.0f);
+			RanChar->SetLobbyCameraMode(true, 164.0f);
 		}
 		else
 		{
 			RanChar->TeleportToRanPos(FVector(-25.0f, -150.0f, 1130.0f));
-			RanChar->SetLobbyCameraMode(true, 148.0f);
+			RanChar->SetLobbyCameraMode(true, 164.0f);
 		}
 	}
 
@@ -394,19 +521,73 @@ void ARanPlayerController::BeginPlay()
 		PlayMapBgm(22, 0);
 		RefreshUIState();
 		FRanMapVisualsHelper::ClearNightLamps(this);
-		ApplyDayNightLighting(bNightMode);
+		ApplyLightingMood(LightingMood);
 	}
 	else if (!bAutoTestMode)
 	{
 		FString CliMapStem;
 		FParse::Value(FCommandLine::Get(), TEXT("RanTestMapStem="), CliMapStem);
 		CliMapStem = CliMapStem.TrimStartAndEnd();
+		FString CliBossMesh;
+		FParse::Value(FCommandLine::Get(), TEXT("RanTestBossMesh="), CliBossMesh);
+		CliBossMesh = CliBossMesh.TrimStartAndEnd();
 		const bool bHasPanelsOrShop = FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")) || FParse::Param(FCommandLine::Get(), TEXT("RanTestShopNpc"));
+		const bool bHasM2WorldTest = FParse::Param(FCommandLine::Get(), TEXT("RanTestPhotoMode"))
+			|| !CliBossMesh.IsEmpty()
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestCloseUp"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestArmor"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestWeapon"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestGrade"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestFace"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestHair"));
+		int32 DummyThemeVal = -1;
 		const bool bHasStyle3Test = FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3Audit"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcParity"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestVfx"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPerfBench"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
+			|| FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), DummyThemeVal)
+			|| bHasM2WorldTest
 			|| !CliMapStem.IsEmpty();
-		if (bHasPanelsOrShop || bHasStyle3Test)
+
+		if (FParse::Param(FCommandLine::Get(), TEXT("RanTestCharSelect")))
+		{
+			// Offline 3D CharSelect Studio showcase when -RanTestCharSelect is invoked without -RanAutoTest
+			LobbyCharCache.Empty();
+			FRanLobbyCharInfo Demo1;
+			Demo1.CharID = 1;
+			Demo1.CharName = TEXT("SacredHero");
+			Demo1.Level = 250;
+			Demo1.School = 0;
+			Demo1.ClassFlags = 0x0002; // Male Swordsman
+			Demo1.FaceIdx = 0;
+			Demo1.HairIdx = 1;
+			Demo1.HPNow = 2500;
+			Demo1.HPMax = 2500;
+			LobbyCharCache.Add(1, Demo1);
+
+			FRanLobbyCharInfo Demo2;
+			Demo2.CharID = 2;
+			Demo2.CharName = TEXT("PhoenixGirl");
+			Demo2.Level = 180;
+			Demo2.School = 2;
+			Demo2.ClassFlags = 0x0800; // Female Gunner
+			Demo2.FaceIdx = 0;
+			Demo2.HairIdx = 1;
+			Demo2.HPNow = 1950;
+			Demo2.HPMax = 1950;
+			LobbyCharCache.Add(2, Demo2);
+
+			SelectedCharId = 1;
+			HandleCharacterIdsReceived({ 1, 2 });
+			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				RanChar->SetWeaponVisible(true);
+				RanChar->SetWeaponUpgradeAura(9);
+			}
+		}
+		else if (bHasPanelsOrShop || bHasStyle3Test)
 		{
 			OnOfflineExploreClicked();
 			if (!CliMapStem.IsEmpty())
@@ -777,8 +958,8 @@ void ARanPlayerController::BeginPlay()
 		}
 	}
 
-	// Re-apply day/night lighting & night streetlamps after bIsMarketLevel / -RanTestMarket ActiveStreamedMapKey initialization
-	ApplyDayNightLighting(bNightMode);
+	// Re-apply lighting mood & night streetlamps after bIsMarketLevel / -RanTestMarket ActiveStreamedMapKey initialization
+	ApplyLightingMood(LightingMood);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
 	RefreshSettingsUI();
 }
@@ -808,7 +989,7 @@ void ARanPlayerController::SetupNextGenEnvironment()
 		if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(SunLight->GetLightComponent()))
 		{
 			DLC->SetMobility(EComponentMobility::Movable);
-			DLC->SetIntensity(7.5f);
+			DLC->SetIntensity(4.8f);
 			DLC->SetUseTemperature(true);
 			DLC->SetTemperature(5800.0f);
 			DLC->SetAtmosphereSunLight(true);
@@ -836,11 +1017,11 @@ void ARanPlayerController::SetupNextGenEnvironment()
 		if (USkyLightComponent* SLC = SkyLight->GetLightComponent())
 		{
 			SLC->SetMobility(EComponentMobility::Movable);
-			SLC->bRealTimeCapture = true;
+			SLC->SetRealTimeCapture(!IsCurrentMapIndoor());
 			SLC->bLowerHemisphereIsBlack = false;
-			SLC->LowerHemisphereColor = FLinearColor(0.32f, 0.34f, 0.38f, 1.0f);
-			SLC->SetIntensity(2.4f);
-			SLC->RecaptureSky();
+			SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
+			SLC->SetIntensity(0.24f);
+			SLC->MarkRenderStateDirty();
 		}
 	}
 
@@ -870,12 +1051,14 @@ void ARanPlayerController::SetupNextGenEnvironment()
 		{
 			PPV->bUnbound = true;
 			FPostProcessSettings& S = PPV->Settings;
+			S.bOverride_AutoExposureMethod = true;
+			S.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
 			S.bOverride_AutoExposureMinBrightness = true;
 			S.bOverride_AutoExposureMaxBrightness = true;
 			S.bOverride_AutoExposureBias = true;
-			S.AutoExposureMinBrightness = 0.22f;
-			S.AutoExposureMaxBrightness = 1.5f;
-			S.AutoExposureBias = 0.35f;
+			S.AutoExposureMinBrightness = 2.60f;
+			S.AutoExposureMaxBrightness = 2.60f;
+			S.AutoExposureBias = -0.34f;
 
 			S.bOverride_BloomIntensity = true;
 			S.bOverride_BloomThreshold = true;
@@ -887,17 +1070,31 @@ void ARanPlayerController::SetupNextGenEnvironment()
 
 			S.bOverride_ColorSaturation = true;
 			S.ColorSaturation = FVector4(1.08, 1.08, 1.08, 1.0);
+
+			S.bOverride_FilmSlope = true;
+			S.FilmSlope = 0.88f;
+			S.bOverride_FilmToe = true;
+			S.FilmToe = 0.55f;
+			S.bOverride_FilmShoulder = true;
+			S.FilmShoulder = 0.26f;
 		}
 	}
 
-	ApplyDayNightLighting(bNightMode);
+	ApplyLightingMood(LightingMood);
+}
+
+void ARanPlayerController::ApplyLightingMood(int32 Mood)
+{
+	LightingMood = FMath::Clamp(Mood, 0, 2);
+	bNightMode = (LightingMood == 2);
+	FRanMapVisualsHelper::ApplyLightingMoodState(this, LightingMood);
+	ApplyCurrentStyle3Visuals(false);
+	OptimizeNightLampActors();
 }
 
 void ARanPlayerController::ApplyDayNightLighting(bool bNight)
 {
-	FRanMapVisualsHelper::ApplyDayNightLightingState(this, bNight);
-	ApplyCurrentStyle3Visuals(false);
-	OptimizeNightLampActors();
+	ApplyLightingMood(bNight ? 2 : 0);
 }
 
 void ARanPlayerController::EnsureCampusLampsSpawned()
@@ -917,14 +1114,25 @@ void ARanPlayerController::OptimizeNightLampActors()
 	}
 }
 
+static TSharedPtr<FPerformanceTrackingChart> GActivePerfBenchChart;
+
 void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (GActivePerfBenchChart.IsValid())
+	{
+		if (GEngine)
+		{
+			GEngine->RemovePerformanceDataConsumer(GActivePerfBenchChart);
+		}
+		GActivePerfBenchChart.Reset();
+	}
 	if (Style3ScreenshotDelegateHandle.IsValid())
 	{
 		UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
 		Style3ScreenshotDelegateHandle.Reset();
 	}
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
+	FRanVfxAudioManager::ClearPoolsForWorld(GetWorld());
 	RemotePlayerManager.Reset();
 	if (RootOverlay.IsValid() && GEngine && GEngine->GameViewport)
 	{
@@ -1035,8 +1243,8 @@ TSharedRef<SWidget> ARanPlayerController::MakeRanWindowFrame(const FString& Titl
 		];
 	}
 
-	// Use authentic Juver2010 3-slice dark charcoal-silver metallic RAN Client Window Frame from Interface_Main.png!
-	if (false && SoftWindowMainBrush.IsValid())
+	// Branch cleanly on UiThemeMode == 1 (Soft/Modern Translucent) vs 0 (Classic RAN)
+	if (UiThemeMode == 1 && SoftWindowMainBrush.IsValid())
 	{
 		TSharedRef<SHorizontalBox> SoftTitleRow = SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).HAlign(HAlign_Center).Padding(24.0f, 0.0f, bShowCloseButton ? 4.0f : 24.0f, 0.0f)
@@ -1072,22 +1280,28 @@ TSharedRef<SWidget> ARanPlayerController::MakeRanWindowFrame(const FString& Titl
 
 		return SNew(SBorder)
 			.BorderImage(SoftWindowMainBrush.Get())
-			.BorderBackgroundColor(FLinearColor::White)
-			.Padding(FMargin(14.0f, 10.0f, 14.0f, 14.0f))
+			.BorderBackgroundColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.96f))
+			.Padding(FMargin(14.0f, 9.0f, 14.0f, 14.0f))
 			[
 				SNew(SVerticalBox)
-				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 8.0f)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 7.0f)
 				[
-					SNew(SBox).HeightOverride(24.0f)
+					SNew(SBorder)
+					.BorderImage(WhiteBrush)
+					.BorderBackgroundColor(RanSRGB(24, 38, 62, 205))
+					.Padding(FMargin(4.0f, 2.0f))
 					[
-						SoftTitleRow
+						SNew(SBox).HeightOverride(22.0f)
+						[
+							SoftTitleRow
+						]
 					]
 				]
 				+ SVerticalBox::Slot().FillHeight(1.0f)
 				[
 					SNew(SBorder)
 					.BorderImage(WhiteBrush)
-					.BorderBackgroundColor(RanSRGB(18, 24, 36, 195))
+					.BorderBackgroundColor(RanSRGB(14, 19, 30, 212))
 					.Padding(FMargin(4.0f))
 					[
 						BodyContent
@@ -1161,15 +1375,21 @@ void ARanPlayerController::BuildSlateUI()
 	TitleMidBrush   = MakeRanAtlasBrush(TEXT("interface_main"), 7,   0, 208, 18, 120.0f, 20.0f);
 	TitleRightBrush = MakeRanAtlasBrush(TEXT("interface_main"), 215, 0,  24, 18, 24.0f, 20.0f);
 
-	// Authentic RAN Client Dark Charcoal-Silver Metallic UI (matching data/gui/*.xml & Interface_Main.png!)
-	SoftWindowMainBrush.Reset();
-	SoftTooltipPanelBrush.Reset();
-	SoftPlayerUnitFrameBrush.Reset();
+	// Load all Soft/Modern Translucent UI brushes cleanly (never Reset them) and branch on UiThemeMode == 1 vs 0
+	const bool bSoftTheme = (UiThemeMode == 1);
+	SoftWindowMainBrush      = MakeSoftBoxBrush(TEXT("ui_soft_window_main_translucent_1024x1024"), 0.12f, 0.14f, 0.12f, 0.08f);
+	SoftTooltipPanelBrush    = MakeSoftBoxBrush(TEXT("ui_soft_panel_tooltip_translucent_1024x512"), 0.10f, 0.12f, 0.10f, 0.12f);
+	SoftPlayerUnitFrameBrush = MakeSoftImageBrush(TEXT("hud_soft_player_unit_frame_1024x512"), 288.f, 108.f);
 	SoftMinimapBezelBrush    = MakeSoftImageBrush(TEXT("hud_soft_minimap_frame_512x512"), 136.f, 136.f);
-	if (SoftMinimapBezelBrush.IsValid()) SoftMinimapBezelBrush->TintColor = FSlateColor(RanSRGB(95, 102, 114, 240));
-	SoftBossHpFrameBrush.Reset();
-	SoftHotbar4SlotBrush.Reset();
-	SoftInputFieldBrush.Reset();
+	if (SoftMinimapBezelBrush.IsValid())
+	{
+		SoftMinimapBezelBrush->TintColor = bSoftTheme
+			? FSlateColor(FLinearColor(1.0f, 1.0f, 1.0f, 0.94f))
+			: FSlateColor(RanSRGB(95, 102, 114, 240));
+	}
+	SoftBossHpFrameBrush     = MakeSoftImageBrush(TEXT("hud_soft_boss_hp_bar_1024x256"), 312.f, 72.f);
+	SoftHotbar4SlotBrush     = MakeSoftBoxBrush(TEXT("hud_soft_hotbar_4slot_1024x256"), 0.08f, 0.15f, 0.08f, 0.15f);
+	SoftInputFieldBrush      = MakeSoftBoxBrush(TEXT("ui_soft_input_field_translucent_1024x256"), 0.10f, 0.22f, 0.10f, 0.22f);
 	SoftDividerBrush         = MakeSoftImageBrush(TEXT("ui_soft_divider_1024x256"), 240.f, 16.f);
 	SoftCheckboxCheckedBrush   = MakeSoftImageBrush(TEXT("ui_soft_checkbox_checked_256x256"), 20.f, 20.f);
 	SoftCheckboxUncheckedBrush = MakeSoftImageBrush(TEXT("ui_soft_checkbox_unchecked_256x256"), 20.f, 20.f);
@@ -1288,11 +1508,40 @@ void ARanPlayerController::BuildSlateUI()
 		return St;
 	};
 
-	// Authentic RAN Client Dark Silver-Metallic Buttons from Interface_Main.png (uioutercfg01.xml / uiinnercfg01.xml)
-	RanButtonStyle       = MakeSoftButtonStyle(BtnNormBrush,  RanSRGB(58, 62, 68, 245));
-	if (BtnHoverBrush.IsValid()) RanButtonStyle.Hovered = *BtnHoverBrush;
-	SoftGoldButtonStyle  = MakeSoftButtonStyle(BtnNormBrush,  RanSRGB(168, 132, 48, 245));
-	SoftCoralButtonStyle = MakeSoftButtonStyle(BtnNormBrush,  RanSRGB(138, 48, 48, 245));
+	if (bSoftTheme && SoftBtnBlueBrush.IsValid())
+	{
+		RanButtonStyle = MakeSoftButtonStyle(SoftBtnBlueBrush, RanSRGB(78, 114, 166, 245));
+		RanButtonStyle.Normal.TintColor  = FSlateColor(RanSRGB(92, 128, 178, 244));
+		RanButtonStyle.Hovered.TintColor = FSlateColor(RanSRGB(118, 156, 210, 252));
+		RanButtonStyle.Pressed.TintColor = FSlateColor(RanSRGB(68, 98, 144, 246));
+	}
+	else
+	{
+		// Authentic RAN Client Dark Silver-Metallic Buttons from Interface_Main.png (uioutercfg01.xml / uiinnercfg01.xml)
+		RanButtonStyle = MakeSoftButtonStyle(BtnNormBrush, RanSRGB(58, 62, 68, 245));
+		if (BtnHoverBrush.IsValid()) RanButtonStyle.Hovered = *BtnHoverBrush;
+	}
+
+	if (bSoftTheme && SoftBtnGoldBrush.IsValid())
+	{
+		SoftGoldButtonStyle = MakeSoftButtonStyle(SoftBtnGoldBrush, RanSRGB(235, 198, 112, 245));
+	}
+	else
+	{
+		SoftGoldButtonStyle = MakeSoftButtonStyle(BtnNormBrush, RanSRGB(168, 132, 48, 245));
+	}
+
+	if (bSoftTheme && SoftBtnCoralBrush.IsValid())
+	{
+		SoftCoralButtonStyle = MakeSoftButtonStyle(SoftBtnCoralBrush, RanSRGB(210, 88, 92, 242));
+		SoftCoralButtonStyle.Normal.TintColor  = FSlateColor(RanSRGB(215, 92, 96, 242));
+		SoftCoralButtonStyle.Hovered.TintColor = FSlateColor(RanSRGB(238, 112, 116, 250));
+		SoftCoralButtonStyle.Pressed.TintColor = FSlateColor(RanSRGB(180, 68, 74, 246));
+	}
+	else
+	{
+		SoftCoralButtonStyle = MakeSoftButtonStyle(BtnNormBrush, RanSRGB(138, 48, 48, 245));
+	}
 
 	RanCloseButtonStyle = FCoreStyle::Get().GetWidgetStyle<FButtonStyle>("Button");
 	if (CloseNormBrush.IsValid() && CloseHoverBrush.IsValid() && ClosePressBrush.IsValid())
@@ -1888,7 +2137,7 @@ void ARanPlayerController::BuildSlateUI()
 					SNew(SOverlay)
 					+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
 					[
-						SoftPlayerUnitFrameBrush.IsValid()
+						(bSoftTheme && SoftPlayerUnitFrameBrush.IsValid())
 						? StaticCastSharedRef<SWidget>(SNew(SImage).Image(SoftPlayerUnitFrameBrush.Get()))
 						: StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RanSRGB(24, 30, 42, 220)))
 					]
@@ -1928,8 +2177,8 @@ void ARanPlayerController::BuildSlateUI()
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SBorder)
-				.BorderImage(SoftTooltipPanelBrush.IsValid() ? SoftTooltipPanelBrush.Get() : WhiteBrush)
-				.BorderBackgroundColor(SoftTooltipPanelBrush.IsValid() ? FLinearColor::White : RanSRGB(20, 26, 38, 215))
+				.BorderImage((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? SoftTooltipPanelBrush.Get() : WhiteBrush)
+				.BorderBackgroundColor((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? FLinearColor(0.92f, 0.95f, 1.0f, 0.92f) : RanSRGB(20, 26, 38, 215))
 				.Padding(FMargin(8.0f, 6.0f))
 				[
 					PotionTrayRow
@@ -1975,7 +2224,7 @@ void ARanPlayerController::BuildSlateUI()
 				SNew(SOverlay)
 				+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
 				[
-					SoftBossHpFrameBrush.IsValid()
+					(bSoftTheme && SoftBossHpFrameBrush.IsValid())
 					? StaticCastSharedRef<SWidget>(SNew(SImage).Image(SoftBossHpFrameBrush.Get()))
 					: StaticCastSharedRef<SWidget>(SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RanSRGB(24, 28, 38, 225)))
 				]
@@ -2040,8 +2289,8 @@ void ARanPlayerController::BuildSlateUI()
 	.WidthOverride(408.0f)
 	[
 		SNew(SBorder)
-		.BorderImage(SoftTooltipPanelBrush.IsValid() ? SoftTooltipPanelBrush.Get() : WhiteBrush)
-		.BorderBackgroundColor(SoftTooltipPanelBrush.IsValid() ? FLinearColor::White : RanSRGB(18, 22, 32, 215))
+		.BorderImage((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? SoftTooltipPanelBrush.Get() : WhiteBrush)
+		.BorderBackgroundColor((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? FLinearColor(0.92f, 0.95f, 1.0f, 0.92f) : RanSRGB(18, 22, 32, 215))
 		.Padding(FMargin(10.0f, 9.0f))
 		[
 			SNew(SBorder)
@@ -2151,8 +2400,8 @@ void ARanPlayerController::BuildSlateUI()
 	}
 
 	SAssignNew(HotbarPanelBox, SBorder)
-	.BorderImage(SoftTooltipPanelBrush.IsValid() ? SoftTooltipPanelBrush.Get() : WhiteBrush)
-	.BorderBackgroundColor(SoftTooltipPanelBrush.IsValid() ? FLinearColor::White : RanSRGB(18, 22, 32, 215))
+	.BorderImage((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? SoftTooltipPanelBrush.Get() : WhiteBrush)
+	.BorderBackgroundColor((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? FLinearColor(0.92f, 0.95f, 1.0f, 0.92f) : RanSRGB(18, 22, 32, 215))
 	.Padding(FMargin(7.0f, 8.0f))
 	[
 		VerticalSkillCol
@@ -2212,13 +2461,13 @@ void ARanPlayerController::BuildSlateUI()
 	}
 
 	SAssignNew(BottomFeatureBarBox, SBorder)
-	.BorderImage(WhiteBrush)
-	.BorderBackgroundColor(RanSRGB(82, 86, 94, 235))
-	.Padding(FMargin(1.0f))
+	.BorderImage((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? SoftTooltipPanelBrush.Get() : WhiteBrush)
+	.BorderBackgroundColor((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? FLinearColor(0.92f, 0.95f, 1.0f, 0.92f) : RanSRGB(82, 86, 94, 235))
+	.Padding(FMargin(bSoftTheme ? 5.0f : 1.0f))
 	[
 		SNew(SBorder)
 		.BorderImage(WhiteBrush)
-		.BorderBackgroundColor(RanSRGB(14, 16, 20, 235))
+		.BorderBackgroundColor(bSoftTheme ? RanSRGB(14, 18, 28, 210) : RanSRGB(14, 16, 20, 235))
 		.Padding(FMargin(4.0f, 3.0f))
 		[
 			FeatureRow
@@ -2281,13 +2530,13 @@ void ARanPlayerController::BuildSlateUI()
 	];
 
 	SAssignNew(BottomRightMenuBox, SBorder)
-	.BorderImage(WhiteBrush)
-	.BorderBackgroundColor(RanSRGB(82, 86, 94, 235))
-	.Padding(FMargin(1.0f))
+	.BorderImage((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? SoftTooltipPanelBrush.Get() : WhiteBrush)
+	.BorderBackgroundColor((bSoftTheme && SoftTooltipPanelBrush.IsValid()) ? FLinearColor(0.92f, 0.95f, 1.0f, 0.92f) : RanSRGB(82, 86, 94, 235))
+	.Padding(FMargin(bSoftTheme ? 5.0f : 1.0f))
 	[
 		SNew(SBorder)
 		.BorderImage(WhiteBrush)
-		.BorderBackgroundColor(RanSRGB(14, 16, 20, 235))
+		.BorderBackgroundColor(bSoftTheme ? RanSRGB(14, 18, 28, 210) : RanSRGB(14, 16, 20, 235))
 		.Padding(FMargin(4.0f, 3.0f))
 		[
 			MenuIconsRow
@@ -2978,8 +3227,46 @@ void ARanPlayerController::BuildSlateUI()
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
 					[
-						MakeCheckboxRow(TEXT("โหมดแสงกลางคืน (Moonlit Night) [N]"), NightModeCheckboxImg, bNightMode,
-							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleNightModeClicked))
+						SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("บรรยากาศแสง (Lighting Mood) [N]:")))
+						.ColorAndOpacity(FSlateColor(RanSRGB(255, 224, 140, 255)))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(0.33f).Padding(0, 0, 2, 0)
+						[
+							SAssignNew(LightingMoodBorders[0], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(LightingMood == 0 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("กลางวัน (Day)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSelectLightingMoodClicked, 0), 22.0f) ]
+						]
+						+ SHorizontalBox::Slot().FillWidth(0.34f).Padding(2, 0)
+						[
+							SAssignNew(LightingMoodBorders[1], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(LightingMood == 1 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("ยามเย็น (Golden)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSelectLightingMoodClicked, 1), 22.0f) ]
+						]
+						+ SHorizontalBox::Slot().FillWidth(0.33f).Padding(2, 0, 0, 0)
+						[
+							SAssignNew(LightingMoodBorders[2], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(LightingMood == 2 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("กลางคืน (Night)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSelectLightingMoodClicked, 2), 22.0f) ]
+						]
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+					[
+						MakeCheckboxRow(TEXT("ฝนตก & ถนนเปียกสะท้อนแสง (Weather Rain)"), WeatherRainCheckboxImg, bWeatherRainEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleWeatherRainClicked))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+					[
+						MakeCheckboxRow(TEXT("เมฆปริมาตร & เงาเมฆ (Volumetric Clouds)"), CloudShadowsCheckboxImg, bCloudShadowsEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleCloudShadowsClicked))
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
 					[
@@ -3015,6 +3302,41 @@ void ARanPlayerController::BuildSlateUI()
 					[
 						MakeCheckboxRow(TEXT("ลำแสงแดด & หมอกปริมาตร (Volumetric Sun Shafts)"), VolumetricSunCheckboxImg, bVolumetricSunEnabled,
 							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleVolumetricSunClicked))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+					[
+						MakeCheckboxRow(TEXT("แสงขอบตัวละคร & Soft DoF (Character Rim & DoF)"), CharRimAndDofCheckboxImg, bCharRimAndDofEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleCharRimAndDofClicked))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2, 8, 4)
+					[
+						MakeCheckboxRow(TEXT("กล้องสั่นเมื่อคริติคอล (Crit Camera Shake)"), CombatShakeCheckboxImg, bCombatShakeEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleCombatShakeClicked))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 4, 8, 2)
+					[
+						SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ธีมหน้าต่าง UI (UI Theme — สลับใช้งานทันที):")))
+						.ColorAndOpacity(FSlateColor(RanSRGB(255, 224, 140, 255)))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2, 8, 4)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 2, 0)
+						[
+							SAssignNew(UiThemeBorders[0], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(UiThemeMode == 0 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("Classic RAN"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSelectUiThemeClicked, 0), 22.0f) ]
+						]
+						+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(2, 0, 0, 0)
+						[
+							SAssignNew(UiThemeBorders[1], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(UiThemeMode == 1 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("Soft Translucent"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSelectUiThemeClicked, 1), 22.0f) ]
+						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 2, 0, 4)
 					[
@@ -3133,13 +3455,37 @@ void ARanPlayerController::BuildSlateUI()
 					[
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(0, 0, 2, 0)
-						[ MakeRanButton(TEXT("Low"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 0), 22.0f) ]
+						[
+							SAssignNew(QualityPresetBorders[0], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(ActiveGraphicsQuality == 0 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("Low"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 0), 22.0f) ]
+						]
 						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0)
-						[ MakeRanButton(TEXT("Medium"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 1), 22.0f) ]
+						[
+							SAssignNew(QualityPresetBorders[1], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(ActiveGraphicsQuality == 1 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("Medium"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 1), 22.0f) ]
+						]
 						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0)
-						[ MakeRanButton(TEXT("High"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 2), 22.0f) ]
+						[
+							SAssignNew(QualityPresetBorders[2], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(ActiveGraphicsQuality == 2 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("High"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 2), 22.0f) ]
+						]
 						+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0, 0, 0)
-						[ MakeRanButton(TEXT("Epic"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 3), 22.0f) ]
+						[
+							SAssignNew(QualityPresetBorders[3], SBorder)
+							.Padding(FMargin(2.0f))
+							.BorderImage(WhiteBrush)
+							.BorderBackgroundColor(ActiveGraphicsQuality == 3 ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160))
+							[ MakeRanButton(TEXT("Epic"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 3), 22.0f) ]
+						]
 					]
 					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
 					[
@@ -3179,7 +3525,7 @@ void ARanPlayerController::BuildSlateUI()
 							.HAlign(HAlign_Center).VAlign(VAlign_Center)
 							[
 								SNew(STextBlock).Font(SmallFont).Text(FText::FromString(TEXT("ทดสอบแบนเนอร์ & เอฟเฟค Soft-Tone")))
-								.ColorAndOpacity(FSlateColor(RanSRGB(36, 30, 18, 255)))
+								.ColorAndOpacity(FSlateColor(bSoftTheme ? RanSRGB(36, 30, 18, 255) : RanSRGB(255, 232, 140, 255)))
 							]
 						]
 					]
@@ -3268,7 +3614,7 @@ void ARanPlayerController::BuildSlateUI()
 						.HAlign(HAlign_Center).VAlign(VAlign_Center)
 						[
 							SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ขอเปิดคลัง (Request Storage)")))
-							.ColorAndOpacity(FSlateColor(RanSRGB(36, 30, 18, 255)))
+							.ColorAndOpacity(FSlateColor(bSoftTheme ? RanSRGB(36, 30, 18, 255) : RanSRGB(255, 232, 140, 255)))
 						]
 					]
 				]
@@ -3310,7 +3656,7 @@ void ARanPlayerController::BuildSlateUI()
 						.HAlign(HAlign_Center).VAlign(VAlign_Center)
 						[
 							SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ยอมรับ")))
-							.ColorAndOpacity(FSlateColor(RanSRGB(36, 30, 18, 255)))
+							.ColorAndOpacity(FSlateColor(bSoftTheme ? RanSRGB(36, 30, 18, 255) : RanSRGB(255, 232, 140, 255)))
 						]
 					]
 				]
@@ -3404,7 +3750,7 @@ void ARanPlayerController::BuildSlateUI()
 						.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcQuickSellClicked))
 						.HAlign(HAlign_Center).VAlign(VAlign_Center)
 						[
-							SNew(STextBlock).Font(SmallFont).Text(FText::FromString(TEXT("ขายของให้ NPC"))).ColorAndOpacity(FSlateColor(RanSRGB(36, 30, 18, 255)))
+							SNew(STextBlock).Font(SmallFont).Text(FText::FromString(TEXT("ขายของให้ NPC"))).ColorAndOpacity(FSlateColor(bSoftTheme ? RanSRGB(36, 30, 18, 255) : RanSRGB(255, 232, 140, 255)))
 						]
 					]
 				]
@@ -3454,11 +3800,217 @@ void ARanPlayerController::BuildSlateUI()
 	// Phases R-X: Tyranny HUD, NPC Dialog, Quest [T], Upgrade [U], Item Mall / Market Search [B]
 	BuildPhaseRXWindows(RootOverlay);
 
+	// Milestone 2 (Pillar 7): Minimal Compact Photo Mode Slate Strip [F9]
+	{
+		auto MakePhotoBtn = [&](const FString& Label, FOnClicked OnClick, float MinW = 46.0f) -> TSharedRef<SWidget>
+		{
+			return SNew(SBox)
+			.MinDesiredWidth(MinW)
+			[
+				SNew(SButton)
+				.ButtonStyle(&RanButtonStyle)
+				.OnClicked(OnClick)
+				.ContentPadding(FMargin(7.0f, 3.0f))
+				.HAlign(HAlign_Center)
+				.VAlign(VAlign_Center)
+				[
+					SNew(STextBlock)
+					.Font(SmallFont)
+					.Text(FText::FromString(Label))
+					.ColorAndOpacity(FSlateColor(RanSRGB(245, 240, 222, 255)))
+					.Justification(ETextJustify::Center)
+				]
+			];
+		};
+
+		SAssignNew(PhotoModePanelBox, SBox)
+		.Visibility(EVisibility::Collapsed)
+		[
+			SNew(SBorder)
+			.BorderImage(WhiteBrush)
+			.BorderBackgroundColor(RanSRGB(212, 168, 56, 220))
+			.Padding(FMargin(1.5f))
+			[
+				SNew(SBorder)
+				.BorderImage(WhiteBrush)
+				.BorderBackgroundColor(RanSRGB(12, 16, 24, 215))
+				.Padding(FMargin(12.0f, 7.0f))
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0.0f, 0.0f, 0.0f, 5.0f)
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.0f, 0.0f, 10.0f, 0.0f)
+						[
+							SNew(STextBlock)
+							.Font(SmallFont)
+							.Text(FText::FromString(TEXT("PHOTO MODE [F9]")))
+							.ColorAndOpacity(FSlateColor(RanSRGB(242, 200, 82, 255)))
+						]
+						+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+						[
+							SAssignNew(PhotoModeStatusText, STextBlock)
+							.Font(TinyFont)
+							.Text(FText::FromString(TEXT("Zoom: 380cm | DoF: f/2.8 | Focal: 320cm")))
+							.ColorAndOpacity(FSlateColor(RanSRGB(205, 220, 238, 255)))
+						]
+					]
+					+ SVerticalBox::Slot().AutoHeight()
+					[
+						SNew(SHorizontalBox)
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 4, 0)[ MakePhotoBtn(TEXT("Zoom -"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeZoomStepClicked, 65.0f), 54.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)[ MakePhotoBtn(TEXT("Zoom +"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeZoomStepClicked, -65.0f), 54.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakePhotoBtn(TEXT("f/1.8"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeApertureClicked, 1.8f), 44.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakePhotoBtn(TEXT("f/2.8"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeApertureClicked, 2.8f), 44.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakePhotoBtn(TEXT("f/5.6"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeApertureClicked, 5.6f), 44.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)[ MakePhotoBtn(TEXT("DoF Off"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeApertureClicked, 0.0f), 54.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakePhotoBtn(TEXT("Focus -"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeFocalStepClicked, -60.0f), 56.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)[ MakePhotoBtn(TEXT("Focus +"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeFocalStepClicked, 60.0f), 56.0f) ]
+						+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 8, 0)
+						[
+							SNew(SButton)
+							.ButtonStyle(&RanButtonStyle)
+							.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeMoodCycleClicked))
+							.ContentPadding(FMargin(8.0f, 3.0f))
+							.HAlign(HAlign_Center)
+							.VAlign(VAlign_Center)
+							[
+								SAssignNew(PhotoModeMoodBtnText, STextBlock)
+								.Font(SmallFont)
+								.Text(FText::FromString(TEXT("Mood [N]: Day")))
+								.ColorAndOpacity(FSlateColor(RanSRGB(255, 226, 130, 255)))
+							]
+						]
+						+ SHorizontalBox::Slot().AutoWidth()[ MakePhotoBtn(TEXT("Exit [Esc]"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPhotoModeExitClicked), 68.0f) ]
+					]
+				]
+			]
+		];
+
+		StaticCastSharedRef<SOverlay>(RootOverlay.ToSharedRef())->AddSlot()
+			.HAlign(HAlign_Center)
+			.VAlign(VAlign_Bottom)
+			.Padding(0.0f, 0.0f, 0.0f, 14.0f)
+			[
+				PhotoModePanelBox.ToSharedRef()
+			];
+	}
+
 	GEngine->GameViewport->AddViewportWidgetContent(RootOverlay.ToSharedRef(), 100);
 }
 #ifdef _MSC_VER
 #pragma warning(pop)
 #endif
+
+void ARanPlayerController::RebuildSlateUI()
+{
+	if (!GEngine || !GEngine->GameViewport)
+	{
+		return;
+	}
+
+	auto ReadTextSafe = [](const TSharedPtr<SEditableTextBox>& Box, FString& OutStr, bool& bOutHad)
+	{
+		if (Box.IsValid())
+		{
+			OutStr = Box->GetText().ToString();
+			bOutHad = true;
+		}
+	};
+	auto RestoreTextSafe = [](const TSharedPtr<SEditableTextBox>& Box, const FString& Str, bool bHad)
+	{
+		if (bHad && Box.IsValid())
+		{
+			Box->SetText(FText::FromString(Str));
+		}
+	};
+
+	FString SavedIp, SavedPort, SavedUser, SavedPass, SavedChatInput, SavedNewCharName;
+	FString SavedPMarketTitle, SavedPMarketPrice, SavedTradeGold, SavedLockerGold, SavedClubNotice, SavedMarketSearch;
+	bool bIp = false, bPort = false, bUser = false, bPass = false, bChat = false, bNewChar = false;
+	bool bPMTitle = false, bPMPrice = false, bTradeG = false, bLockerG = false, bClubN = false, bMSearch = false;
+
+	ReadTextSafe(IpEditBox, SavedIp, bIp);
+	ReadTextSafe(PortEditBox, SavedPort, bPort);
+	ReadTextSafe(UserEditBox, SavedUser, bUser);
+	ReadTextSafe(PassEditBox, SavedPass, bPass);
+	ReadTextSafe(ChatInputBox, SavedChatInput, bChat);
+	ReadTextSafe(NewCharNameBox, SavedNewCharName, bNewChar);
+	ReadTextSafe(PMarketTitleInputBox, SavedPMarketTitle, bPMTitle);
+	ReadTextSafe(PMarketPriceInputBox, SavedPMarketPrice, bPMPrice);
+	ReadTextSafe(TradeGoldInputBox, SavedTradeGold, bTradeG);
+	ReadTextSafe(LockerGoldInputBox, SavedLockerGold, bLockerG);
+	ReadTextSafe(ClubNoticeInputBox, SavedClubNotice, bClubN);
+	ReadTextSafe(MarketSearchBox, SavedMarketSearch, bMSearch);
+
+	if (RootOverlay.IsValid())
+	{
+		GEngine->GameViewport->RemoveViewportWidgetContent(RootOverlay.ToSharedRef());
+		RootOverlay.Reset();
+	}
+
+	BuildSlateUI();
+
+	RestoreTextSafe(IpEditBox, SavedIp, bIp);
+	RestoreTextSafe(PortEditBox, SavedPort, bPort);
+	RestoreTextSafe(UserEditBox, SavedUser, bUser);
+	RestoreTextSafe(PassEditBox, SavedPass, bPass);
+	RestoreTextSafe(ChatInputBox, SavedChatInput, bChat);
+	RestoreTextSafe(NewCharNameBox, SavedNewCharName, bNewChar);
+	RestoreTextSafe(PMarketTitleInputBox, SavedPMarketTitle, bPMTitle);
+	RestoreTextSafe(PMarketPriceInputBox, SavedPMarketPrice, bPMPrice);
+	RestoreTextSafe(TradeGoldInputBox, SavedTradeGold, bTradeG);
+	RestoreTextSafe(LockerGoldInputBox, SavedLockerGold, bLockerG);
+	RestoreTextSafe(ClubNoticeInputBox, SavedClubNotice, bClubN);
+	RestoreTextSafe(MarketSearchBox, SavedMarketSearch, bMSearch);
+
+	if (StatusTextBlock.IsValid())
+	{
+		StatusTextBlock->SetText(FText::FromString(CurrentStatus));
+	}
+
+	if (UIPhase == 1 && AvailableCharacterIds.Num() > 0)
+	{
+		HandleCharacterIdsReceived(AvailableCharacterIds);
+	}
+	if (bCharCreateOpen)
+	{
+		RefreshCharCreateUI();
+	}
+
+	RefreshUIState();
+	RefreshVitalsHUD();
+	RefreshTargetHUD();
+	RefreshHotbarUI();
+	RefreshChatDisplay();
+	RefreshTabVisuals();
+	RefreshSettingsUI();
+	UpdateMinimap();
+
+	if (bInventoryOpen) RefreshInventoryUI();
+	if (bCharacterOpen) RefreshCharacterUI();
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->RefreshCharacterWindow(this);
+		ParityWindows->RefreshInventoryExtras(this);
+	}
+	if (bSkillWindowOpen) RefreshSkillWindowUI();
+	if (ActiveSocialMode > 0) RefreshSocialWindowUI();
+	RefreshPhase3EconomyUI();
+	RefreshPartyOverlayHUD();
+
+	if (ParityWindows.IsValid())
+	{
+		if (bLargeMapOpen) ParityWindows->RefreshWorldMapWindow(this, true);
+		if (bQuestWindowOpen) ParityWindows->RefreshQuestWindow(this);
+		if (bItemMallOpen || bItemBankOpen) ParityWindows->RefreshItemBankWindow(this);
+		if (bUpgradeWindowOpen) ParityWindows->RefreshUpgradeWindow(this);
+	}
+	if (WarAndPetHelper.IsValid())
+	{
+		WarAndPetHelper->RefreshVisibility(this);
+	}
+}
 
 void ARanPlayerController::RefreshUIState()
 {
@@ -3491,8 +4043,47 @@ void ARanPlayerController::RefreshUIState()
 	if (ShopPanelBox.IsValid()) ShopPanelBox->SetVisibility(EVisibility::Collapsed); // Replaced by Step 7 Parity MarketWindowBox
 	if (StoragePanelBox.IsValid()) StoragePanelBox->SetVisibility(EVisibility::Collapsed); // Replaced by upgraded LockerFullWindowBox
 	if (TradeDialogBox.IsValid()) TradeDialogBox->SetVisibility((UIPhase == 2 && PendingTradeRequesterID > 0) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (SoftBannerBox.IsValid()) SoftBannerBox->SetVisibility(SoftBannerTimer > 0.0f ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+	if (SoftVfxBox.IsValid()) SoftVfxBox->SetVisibility(ActiveSoftVfxType >= 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 	RefreshPhaseRXVisibility();
 	RefreshTargetHUD();
+
+	if (bPhotoModeActive)
+	{
+		if (RootOverlay.IsValid())
+		{
+			if (FChildren* OverlayChildren = RootOverlay->GetChildren())
+			{
+				for (int32 i = 0; i < OverlayChildren->Num(); ++i)
+				{
+					TSharedRef<SWidget> Child = OverlayChildren->GetChildAt(i);
+					if (!PhotoModePanelBox.IsValid() || Child != PhotoModePanelBox.ToSharedRef())
+					{
+						Child->SetVisibility(EVisibility::Collapsed);
+					}
+				}
+			}
+		}
+		if (PhotoModePanelBox.IsValid())
+		{
+			PhotoModePanelBox->SetVisibility(EVisibility::Visible);
+		}
+		RefreshPhotoModeUI();
+	}
+	else if (PhotoModePanelBox.IsValid())
+	{
+		PhotoModePanelBox->SetVisibility(EVisibility::Collapsed);
+	}
+
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		const bool bAllowDof = bCharRimAndDofEnabled && (ActiveGraphicsQuality >= 2);
+		RanChar->ApplyCharacterShadowQuality(ActiveGraphicsQuality);
+		RanChar->SetCharSelectStudioMode((UIPhase == 0 || UIPhase == 1), bAllowDof);
+		const bool bNpcOpen = (UIPhase == 2) && !bPhotoModeActive && (bNpcDialogOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen);
+		RanChar->SetNpcDialogDofActive(bNpcOpen && bAllowDof);
+	}
+	RefreshLocalPlayerNameplate();
 }
 
 void ARanPlayerController::RefreshVitalsHUD()
@@ -3839,6 +4430,11 @@ FReply ARanPlayerController::OnSkillCardCastClicked(int32 MainID, int32 SubID)
 			{
 				RanChar->TriggerSkillAnim();
 				TriggerSkillVfxForSkill(MainID, SubID, TargetUE, RanChar->GetActorLocation());
+				if (USceneComponent* Skel = RanChar->GetMesh())
+				{
+					FRanVfxAudioManager::AttachOrTriggerWeaponTrail(
+						Skel, FRanVfxAudioManager::GetWeaponTrailTintForClass(RanChar->GetWeaponClassIdx()), 0.52f);
+				}
 			}
 			AppendChatLine(FString::Printf(TEXT("[Skill] ใช้ทักษะ %s (%d,%d)"), *Net->GetSkillName(MainID, SubID), MainID, SubID), 6);
 		}
@@ -3924,6 +4520,10 @@ AActor* ARanPlayerController::SpawnStylizedHumanoid(const FVector& Location, UTe
 	SkelComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SkelComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
 	SkelComp->SetCastShadow(true);
+	{
+		const bool bEnableEntityShadows = (ActiveGraphicsQuality >= 1);
+		FRanCharacterAppearance::ApplyContactAndCapsuleShadows(SkelComp, bEnableEntityShadows, bEnableEntityShadows, 0.25f);
+	}
 
 	if (LoadedRanSkel)
 	{
@@ -4785,6 +5385,10 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
 	ApplyCurrentStyle3Visuals(false);
 	RefreshUIState();
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->SetLobbyCameraMode(true, 164.0f);
+	}
 }
 
 void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int32 MapSubID, FVector RanWorldPos)
@@ -4813,7 +5417,7 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 	RebuildActiveMapFoliage();
 	// Respawn grounded campus streetlamps & architectural night lights centered around the joined map plaza!
 	FRanMapVisualsHelper::ClearNightLamps(this);
-	ApplyDayNightLighting(bNightMode);
+	ApplyLightingMood(LightingMood);
 	const FString JoinedMapName = URanNetBridgeSubsystem::GetRanMapName(MapMainID, MapSubID);
 	ShowSoftBanner(2, FString::Printf(TEXT("เข้าสู่พื้นที่ %s"), *JoinedMapName), TEXT("คลิกซ้ายที่มอนสเตอร์เพื่อโจมตี | Tab ล็อกเป้า | SpaceBar เก็บของ"), 3.5f);
 	PlaySoftVfx(0);
@@ -5151,7 +5755,7 @@ void ARanPlayerController::HandleDamageFlagReceived(int32 TargetCrowType, int32 
 	{
 		if (AActor* A = Crow->Actor.Get()) { DmgPos = A->GetActorLocation(); bHasPos = true; }
 		Crow->NowHP = FMath::Max(0, Crow->NowHP - Damage);
-		Crow->HitFlashTimer = 0.20f;
+		ApplyEntityHitFlash(*Crow, (DamageFlag & (0x0002 | 0x0004)) != 0);
 		UpdateEntityNameplate(*Crow);
 		if (SelectedTargetID == TargetID && SelectedTargetCrowType == TargetCrowType)
 		{
@@ -5168,6 +5772,7 @@ void ARanPlayerController::HandleDamageFlagReceived(int32 TargetCrowType, int32 
 		if (bCrit)
 		{
 			SpawnFloatingText(DmgPos, FString::Printf(TEXT("CRIT! -%d"), Damage), FColor(255, 215, 0), 62.0f, 1.45f, 165.0f);
+			FRanVfxAudioManager::TriggerCritCameraShake(this, 1.0f);
 		}
 		else
 		{
@@ -5268,18 +5873,19 @@ void ARanPlayerController::HandleCrowDamaged(int32 CrowGlobID, int32 Damage, int
 {
 	if (FSyncedEntity* Crow = SpawnedCrows.Find(CrowGlobID))
 	{
+		const bool bCrit = (DamageFlag & (0x0002 | 0x0004)) != 0;
 		Crow->NowHP = FMath::Max(0, RemainingHP);
 		Crow->MaxHP = FMath::Max(Crow->MaxHP, Crow->NowHP);
-		Crow->HitFlashTimer = 0.20f;
+		ApplyEntityHitFlash(*Crow, bCrit);
 		UpdateEntityNameplate(*Crow);
 
 		if (AActor* A = Crow->Actor.Get())
 		{
-			const bool bCrit = (DamageFlag & (0x0002 | 0x0004)) != 0;
 			const FVector CrowLoc = A->GetActorLocation();
 			if (bCrit)
 			{
 				SpawnFloatingText(CrowLoc, FString::Printf(TEXT("CRIT! -%d"), Damage), FColor(255, 215, 0), 62.0f, 1.45f, 165.0f);
+				FRanVfxAudioManager::TriggerCritCameraShake(this, 1.0f);
 			}
 			else
 			{
@@ -5886,15 +6492,8 @@ void ARanPlayerController::SpawnSkillVfxRing(const FVector& WorldPos, const FLin
 	Comp->RegisterComponent();
 	Ring->SetActorLocationAndRotation(WorldPos, FRotator::ZeroRotator);
 
-	// UE5 Lumen Dynamic Light Burst for crisp real-time skill/potion glow on ground & characters!
-	UPointLightComponent* BurstLight = NewObject<UPointLightComponent>(Ring, TEXT("SkillBurstLight"));
-	BurstLight->SetupAttachment(Comp);
-	BurstLight->SetRelativeLocation(FVector(0.0f, 0.0f, 95.0f));
-	BurstLight->SetLightColor(Color);
-	BurstLight->SetIntensity(38000.0f);
-	BurstLight->SetAttenuationRadius(680.0f);
-	BurstLight->SetCastShadows(false);
-	BurstLight->RegisterComponent();
+	// Capped UE5 Dynamic Skill Light Bounce Pool (max 4 concurrent, 0 on Low)
+	FRanVfxAudioManager::SpawnDynamicSkillLight(GetWorld(), WorldPos + FVector(0.0, 0.0, 95.0), Color, 14000.0f, 560.0f, Duration);
 
 	ActiveSkillVfx.Add({ Ring, 0.0f, Duration, MaxScale, 55.0f });
 }
@@ -5973,10 +6572,11 @@ TSharedPtr<FSlateBrush> ARanPlayerController::MakeSoftBoxBrush(const FString& So
 	UTexture2D* Tex = LoadRanUiTexture(FString(TEXT("soft/")) + SoftFileName);
 	if (!Tex) return nullptr;
 
-	// Use compact UI reference ImageSize so Slate 9-slice border caps stay crisp (10-16px) on any widget size!
+	// Use compact UI reference ImageSize so Slate 9-slice border caps stay crisp on any widget size!
 	const float Aspect = static_cast<float>(FMath::Max(Tex->GetSizeX(), 1)) / static_cast<float>(FMath::Max(Tex->GetSizeY(), 1));
-	const float RefH = (Aspect > 3.0f) ? 28.0f : 96.0f;
-	const float RefW = FMath::Clamp(RefH * Aspect, 64.0f, 160.0f);
+	const bool bIsWindowMain = SoftFileName.Contains(TEXT("window_main"));
+	const float RefH = bIsWindowMain ? 220.0f : ((Aspect > 3.0f) ? 28.0f : 96.0f);
+	const float RefW = bIsWindowMain ? 220.0f : FMath::Clamp(RefH * Aspect, 64.0f, 160.0f);
 
 	TSharedPtr<FSlateBrush> Brush = MakeShared<FSlateBrush>();
 	Brush->SetResourceObject(Tex);
@@ -6329,6 +6929,8 @@ void ARanPlayerController::ClearWorldEntities()
 
 	for (FWarpGatePortal& G : SpawnedWarpGates) { if (AActor* A = G.Actor.Get()) A->Destroy(); }
 	SpawnedWarpGates.Empty();
+
+	FRanVfxAudioManager::ClearPoolsForWorld(GetWorld());
 
 	ClearTarget();
 	RefreshVitalsHUD();
@@ -6858,7 +7460,13 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 					RanChar->SetCustomWeaponMesh(GearAsset, Archetype);
 				}
 				RanChar->SetWeaponVisible(true);
-				RanChar->SetWeaponUpgradeAura(RanChar->GetWeaponUpgradeGrade());
+				int32 EffectiveGrade = RanChar->GetWeaponUpgradeGrade();
+				int32 CliGrade = 0;
+				if (FParse::Value(FCommandLine::Get(), TEXT("RanTestGrade="), CliGrade))
+				{
+					EffectiveGrade = CliGrade;
+				}
+				RanChar->SetWeaponUpgradeAura(EffectiveGrade);
 			}
 		}
 	}
@@ -7353,6 +7961,24 @@ void ARanPlayerController::RefreshSettingsUI()
 		TSharedPtr<FSlateBrush> B = bAutoPotionEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
 		if (B.IsValid()) AutoPotCheckboxImg->SetImage(B.Get());
 	}
+	for (int32 M = 0; M < 3; ++M)
+	{
+		if (LightingMoodBorders[M].IsValid())
+		{
+			LightingMoodBorders[M]->SetBorderBackgroundColor(
+				(LightingMood == M) ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160));
+		}
+	}
+	if (WeatherRainCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bWeatherRainEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) WeatherRainCheckboxImg->SetImage(B.Get());
+	}
+	if (CloudShadowsCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bCloudShadowsEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) CloudShadowsCheckboxImg->SetImage(B.Get());
+	}
 	if (NightModeCheckboxImg.IsValid())
 	{
 		TSharedPtr<FSlateBrush> B = bNightMode ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
@@ -7387,6 +8013,32 @@ void ARanPlayerController::RefreshSettingsUI()
 	{
 		TSharedPtr<FSlateBrush> B = bVolumetricSunEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
 		if (B.IsValid()) VolumetricSunCheckboxImg->SetImage(B.Get());
+	}
+	if (CharRimAndDofCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bCharRimAndDofEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) CharRimAndDofCheckboxImg->SetImage(B.Get());
+	}
+	if (CombatShakeCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bCombatShakeEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) CombatShakeCheckboxImg->SetImage(B.Get());
+	}
+	for (int32 T = 0; T < 2; ++T)
+	{
+		if (UiThemeBorders[T].IsValid())
+		{
+			UiThemeBorders[T]->SetBorderBackgroundColor(
+				(UiThemeMode == T) ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160));
+		}
+	}
+	for (int32 Q = 0; Q < 4; ++Q)
+	{
+		if (QualityPresetBorders[Q].IsValid())
+		{
+			QualityPresetBorders[Q]->SetBorderBackgroundColor(
+				(ActiveGraphicsQuality == Q) ? RanSRGB(214, 168, 56, 220) : RanSRGB(24, 30, 42, 160));
+		}
 	}
 	if (GraphicsStatusTextBlock.IsValid())
 	{
@@ -7434,12 +8086,20 @@ void ARanPlayerController::PersistLauncherSettings() const
 {
 	if (GConfig && !GGameUserSettingsIni.IsEmpty())
 	{
-		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bNightMode"), bNightMode, GGameUserSettingsIni);
-		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMuteAudio"), bAudioMuted, GGameUserSettingsIni);
-		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bGrassFoliageEnabled"), bGrassFoliageEnabled, GGameUserSettingsIni);
-		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bWetRoadPbrEnabled"), bWetRoadPbrEnabled, GGameUserSettingsIni);
-		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMagicCircleVfxEnabled"), bMagicCircleVfxEnabled, GGameUserSettingsIni);
-		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bVolumetricSunEnabled"), bVolumetricSunEnabled, GGameUserSettingsIni);
+		const TCHAR* IniSec = TEXT("/Script/RanNetBridge.RanLauncherSettings");
+		const bool bSyncedNight = (LightingMood == 2);
+		GConfig->SetBool(IniSec, TEXT("bNightMode"), bSyncedNight, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bMuteAudio"), bAudioMuted, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bGrassFoliageEnabled"), bGrassFoliageEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bWetRoadPbrEnabled"), bWetRoadPbrEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bMagicCircleVfxEnabled"), bMagicCircleVfxEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bVolumetricSunEnabled"), bVolumetricSunEnabled, GGameUserSettingsIni);
+		GConfig->SetInt(IniSec, TEXT("LightingMood"), FMath::Clamp(LightingMood, 0, 2), GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bWeatherRainEnabled"), bWeatherRainEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bCharRimAndDofEnabled"), bCharRimAndDofEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bCombatShakeEnabled"), bCombatShakeEnabled, GGameUserSettingsIni);
+		GConfig->SetInt(IniSec, TEXT("UiThemeMode"), FMath::Clamp(UiThemeMode, 0, 1), GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bCloudShadowsEnabled"), bCloudShadowsEnabled, GGameUserSettingsIni);
 		GConfig->Flush(false, GGameUserSettingsIni);
 	}
 }
@@ -7519,9 +8179,54 @@ FReply ARanPlayerController::OnToggleAutoPotionClicked()
 
 FReply ARanPlayerController::OnToggleNightModeClicked()
 {
-	ApplyDayNightLighting(!bNightMode);
+	return OnCycleLightingMoodClicked();
+}
+
+FReply ARanPlayerController::OnCycleLightingMoodClicked()
+{
+	return OnSelectLightingMoodClicked((LightingMood + 1) % 3);
+}
+
+FReply ARanPlayerController::OnSelectLightingMoodClicked(int32 Mood)
+{
+	const int32 NextMood = FMath::Clamp(Mood, 0, 2);
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyLightingMood(NextMood);
 	PersistLauncherSettings();
 	RefreshSettingsUI();
+
+	static const TCHAR* MoodLabels[3] = {
+		TEXT("[Environment] เปลี่ยนบรรยากาศแสงเป็น กลางวัน (Day)"),
+		TEXT("[Environment] เปลี่ยนบรรยากาศแสงเป็น ยามเย็น (Golden Hour)"),
+		TEXT("[Environment] เปลี่ยนบรรยากาศแสงเป็น กลางคืน (Moonlit Night)")
+	};
+	AppendChatLine(MoodLabels[NextMood], 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnToggleWeatherRainClicked()
+{
+	bWeatherRainEnabled = !bWeatherRainEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyCurrentStyle3Visuals(false);
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bWeatherRainEnabled
+		? TEXT("[Style3] เปิดโหมดฝนตก & ถนนเปียกสะท้อนแสง (Weather Rain) แล้ว")
+		: TEXT("[Style3] ปิดโหมดฝนตกแล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnToggleCloudShadowsClicked()
+{
+	bCloudShadowsEnabled = !bCloudShadowsEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyCurrentStyle3Visuals(false);
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bCloudShadowsEnabled
+		? TEXT("[Style3] เปิดเมฆปริมาตร & เงาเมฆ (Volumetric Clouds) แล้ว")
+		: TEXT("[Style3] ปิดเมฆปริมาตร & เงาเมฆแล้ว"), 6);
 	return FReply::Handled();
 }
 
@@ -7616,15 +8321,10 @@ void ARanPlayerController::TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainI
 
 	auto FinalizePostTeleportVisuals = [&]()
 	{
-		if (bNightMode)
-		{
-			FRanMapVisualsHelper::ClearNightLamps(this);
-			FRanMapVisualsHelper::SpawnNightLampsForActiveMap(this, true);
-			OptimizeNightLampActors();
-		}
+		FRanMapVisualsHelper::ClearNightLamps(this);
 		// Rebuild Style #3 foliage AFTER player teleportation so FocusCenter uses destination coordinates
 		RebuildActiveMapFoliage();
-		ApplyCurrentStyle3Visuals(false);
+		ApplyLightingMood(LightingMood);
 	};
 
 	if (MapMainID == 2 && (WldStem.IsEmpty() || WldStem.Equals(TEXT("w_school_01"), ESearchCase::IgnoreCase)))
@@ -7771,9 +8471,18 @@ FReply ARanPlayerController::OnSettingsGraphicsQualityClicked(int32 QualityLevel
 {
 	ActiveGraphicsQuality = FMath::Clamp(QualityLevel, 0, 3);
 	FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, true);
-	FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(GetWorld(), ActiveGraphicsQuality, bGrassFoliageEnabled && !IsCurrentMapIndoor());
-	ApplyCurrentStyle3Visuals(false);
+	ApplyCurrentStyle3Visuals(true);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->ApplyCharacterShadowQuality(ActiveGraphicsQuality);
+	}
+	if (LightingMood == 2)
+	{
+		LastNightLampMapKey.Empty();
+		FRanMapVisualsHelper::SpawnNightLampsForActiveMap(this, true);
+	}
+	RefreshUIState();
 	RefreshSettingsUI();
 	static const TCHAR* QNames[] = { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Epic") };
 	ShowSoftBanner(0, FString::Printf(TEXT("Graphics: %s"), QNames[ActiveGraphicsQuality]), TEXT("ปรับระดับคุณภาพกราฟิก UE5 เรียบร้อยแล้ว"), 2.2f);
@@ -8810,7 +9519,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 
 	// Rebuild grounded night streetlamps to match the active map geometry!
 	FRanMapVisualsHelper::ClearNightLamps(this);
-	ApplyDayNightLighting(bNightMode);
+	ApplyLightingMood(LightingMood);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(World, ActiveGraphicsQuality);
 }
 
@@ -8838,15 +9547,11 @@ void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubI
 
 	SpawnWarpGatesForCurrentMap();
 	RebuildActiveMapFoliage();
-	if (bNightMode)
+	if (LightingMood == 2)
 	{
 		FRanMapVisualsHelper::ClearNightLamps(this);
-		ApplyDayNightLighting(true);
 	}
-	else
-	{
-		ApplyCurrentStyle3Visuals(false);
-	}
+	ApplyLightingMood(LightingMood);
 	HandleStatusChanged(CurrentStatus);
 	if (bLargeMapOpen && ParityWindows.IsValid())
 	{
@@ -8970,17 +9675,298 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 			}
 		}
 
-		// Hit flash visual feedback
-		if (E.HitFlashTimer > 0.0f)
+		// Hit flash visual feedback (Uniform Skeletal SetOverlayMaterial + static BodyMat fallback)
+		UpdateEntityHitFlash(E, DeltaTime);
+	}
+}
+
+void ARanPlayerController::TriggerCombatMicroShake(float Intensity)
+{
+	if (!bCombatShakeEnabled || !IsInWorldGameplay() || !PlayerCameraManager)
+	{
+		return;
+	}
+	const double Now = FPlatformTime::Seconds();
+	if (LastCritShakeTime > 0.0 && (Now - LastCritShakeTime) < 0.06)
+	{
+		return;
+	}
+	LastCritShakeTime = Now;
+
+	if (!CombatShakeModifier || !IsValid(CombatShakeModifier))
+	{
+		CombatShakeModifier = Cast<URanCombatShakeModifier>(
+			PlayerCameraManager->AddNewCameraModifier(URanCombatShakeModifier::StaticClass()));
+	}
+	if (CombatShakeModifier)
+	{
+		CombatShakeModifier->TriggerImpulse(Intensity);
+	}
+}
+
+void ARanPlayerController::ApplyEntityHitFlash(FSyncedEntity& Entity, bool bCriticalHit)
+{
+	Entity.HitFlashTimer = 0.22f;
+	Entity.HitFlashColor = bCriticalHit
+		? FLinearColor(1.0f, 0.30f, 0.06f, 1.0f)
+		: FLinearColor(1.0f, 0.72f, 0.56f, 1.0f);
+
+	if (USkeletalMeshComponent* Skel = Entity.SkelMesh.Get(); Skel && Skel->IsVisible())
+	{
+		if (!HitFlashOverlayBaseMat)
 		{
-			E.HitFlashTimer = FMath::Max(0.0f, E.HitFlashTimer - DeltaTime);
-			if (UMaterialInstanceDynamic* Mat = E.BodyMat.Get())
+			HitFlashOverlayBaseMat = LoadObject<UMaterialInterface>(
+				nullptr, TEXT("/Game/RanEffects/M_RanHitFlash_Overlay.M_RanHitFlash_Overlay"));
+		}
+		if (HitFlashOverlayBaseMat)
+		{
+			UMaterialInstanceDynamic* MID = Entity.HitFlashMID.Get();
+			if (!MID || !IsValid(MID))
 			{
-				Mat->SetVectorParameterValue(TEXT("Color"),
-					(E.HitFlashTimer > 0.0f) ? FLinearColor(1.0f, 0.92f, 0.92f) : E.BaseColor);
+				MID = UMaterialInstanceDynamic::Create(HitFlashOverlayBaseMat, Skel);
+				Entity.HitFlashMID = MID;
+			}
+			if (MID)
+			{
+				MID->SetScalarParameterValue(TEXT("HitFlashAlpha"), 1.0f);
+				MID->SetVectorParameterValue(TEXT("HitFlashColor"), Entity.HitFlashColor);
+				Skel->SetOverlayMaterial(MID);
 			}
 		}
 	}
+	else if (UMaterialInstanceDynamic* Mat = Entity.BodyMat.Get())
+	{
+		Mat->SetVectorParameterValue(TEXT("Color"), FLinearColor(1.0f, 0.92f, 0.92f));
+	}
+}
+
+void ARanPlayerController::UpdateEntityHitFlash(FSyncedEntity& Entity, float DeltaTime)
+{
+	if (Entity.HitFlashTimer <= 0.0f)
+	{
+		return;
+	}
+	Entity.HitFlashTimer = FMath::Max(0.0f, Entity.HitFlashTimer - DeltaTime);
+	const float Alpha = FMath::Clamp(Entity.HitFlashTimer / 0.22f, 0.0f, 1.0f);
+
+	if (USkeletalMeshComponent* Skel = Entity.SkelMesh.Get(); Skel && Skel->IsVisible())
+	{
+		if (Alpha > 0.0f)
+		{
+			if (UMaterialInstanceDynamic* MID = Entity.HitFlashMID.Get())
+			{
+				MID->SetScalarParameterValue(TEXT("HitFlashAlpha"), Alpha);
+				Skel->SetOverlayMaterial(MID);
+			}
+		}
+		else
+		{
+			if (UMaterialInstanceDynamic* MID = Entity.HitFlashMID.Get())
+			{
+				MID->SetScalarParameterValue(TEXT("HitFlashAlpha"), 0.0f);
+			}
+			Skel->SetOverlayMaterial(nullptr);
+		}
+	}
+	else if (UMaterialInstanceDynamic* Mat = Entity.BodyMat.Get())
+	{
+		Mat->SetVectorParameterValue(TEXT("Color"),
+			(Entity.HitFlashTimer > 0.0f) ? FLinearColor(1.0f, 0.92f, 0.92f) : Entity.BaseColor);
+	}
+}
+
+void ARanPlayerController::TickM3VfxAuditHook(float DeltaTime)
+{
+	if (UIPhase != 2 || bM3VfxAuditDone || !FParse::Param(FCommandLine::Get(), TEXT("RanTestVfx")))
+	{
+		return;
+	}
+
+	M3VfxAuditTimer += DeltaTime;
+
+	UWorld* World = GetWorld();
+	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
+	const FVector Origin = RanChar ? RanChar->GetActorLocation() : FVector(0.0, 0.0, 2550.0);
+	FVector ViewDir = RanChar ? RanChar->GetActorForwardVector().GetSafeNormal2D() : FVector(1.0, 0.0, 0.0);
+	if (PlayerCameraManager)
+	{
+		const FVector CamFwd = PlayerCameraManager->GetCameraRotation().Vector().GetSafeNormal2D();
+		if (!CamFwd.IsNearlyZero())
+		{
+			ViewDir = CamFwd;
+		}
+	}
+	const FVector TargetLoc = SelectedTargetActor.IsValid()
+		? SelectedTargetActor->GetActorLocation()
+		: (Origin + ViewDir * 195.0);
+
+	if (!bM3VfxWarmupDone && M3VfxAuditTimer >= 3.15f)
+	{
+		bM3VfxWarmupDone = true;
+		// Pre-warm all 5 impact decal materials, weapon trail, and showcase Niagara systems
+		for (int32 i = 0; i < static_cast<int32>(ERanImpactDecalType::Count); ++i)
+		{
+			FRanVfxAudioManager::SpawnPooledImpactDecal(
+				World, Origin + ViewDir * 150.0, static_cast<ERanImpactDecalType>(i), FVector(48.0f, 115.0f, 115.0f), 4.0f);
+		}
+		if (RanChar)
+		{
+			RanChar->SetWeaponVisible(true);
+			if (USceneComponent* Skel = RanChar->GetMesh())
+			{
+				FRanVfxAudioManager::AttachOrTriggerWeaponTrail(
+					Skel, FRanVfxAudioManager::GetWeaponTrailTintForClass(RanChar->GetWeaponClassIdx()), 0.85f);
+			}
+		}
+#if WITH_EDITOR
+		if (GShaderCompilingManager)
+		{
+			GShaderCompilingManager->FinishAllCompilation();
+		}
+#endif
+	}
+
+#if WITH_EDITOR
+	if (GShaderCompilingManager && GShaderCompilingManager->IsCompiling() && M3VfxAuditTimer < 30.0f)
+	{
+		Style3CliSettleTimer = FMath::Min(Style3CliSettleTimer, 3.85f);
+		return;
+	}
+#endif
+	// Fire after Step5's 3.0s audit & shader warmup, right before TickStyle3CliHooks's 4.1s -RanTestShot capture
+	if (M3VfxAuditTimer < 3.92f)
+	{
+		return;
+	}
+	Style3CliSettleTimer = FMath::Max(Style3CliSettleTimer, 3.95f);
+	bM3VfxAuditDone = true;
+
+	if (RanChar)
+	{
+		RanChar->SetActorRotation(FRotator(0.0f, (TargetLoc - Origin).Rotation().Yaw, 0.0f));
+	}
+
+	// 1. Trigger Weapon Trail Ribbon on local character
+	bool bTrailActive = false;
+	if (RanChar)
+	{
+		RanChar->SetWeaponVisible(true);
+		RanChar->TriggerAttackAnim();
+		if (USceneComponent* Skel = RanChar->GetMesh())
+		{
+			UNiagaraComponent* TrailComp = FRanVfxAudioManager::AttachOrTriggerWeaponTrail(
+				Skel, FRanVfxAudioManager::GetWeaponTrailTintForClass(RanChar->GetWeaponClassIdx()), 0.85f);
+			bTrailActive = (TrailComp != nullptr) || (FRanVfxAudioManager::GetActiveWeaponTrailCount(World) > 0);
+		}
+	}
+
+	// 2. Stress Capped Dynamic Skill Light Pool (6 spawns -> max 4 concurrent, 0 on Low)
+	static const FLinearColor LightCols[6] = {
+		FLinearColor(1.0f, 0.35f, 0.08f),
+		FLinearColor(0.32f, 0.86f, 1.0f),
+		FLinearColor(0.55f, 0.72f, 1.0f),
+		FLinearColor(0.28f, 0.95f, 0.34f),
+		FLinearColor(1.0f, 0.84f, 0.20f),
+		FLinearColor(0.95f, 0.30f, 0.55f)
+	};
+	for (int32 i = 0; i < 6; ++i)
+	{
+		const float Ang = (2.0f * PI * static_cast<float>(i)) / 6.0f;
+		const FVector LightPos = Origin + FVector(FMath::Cos(Ang) * 180.0f, FMath::Sin(Ang) * 180.0f, 80.0f);
+		FRanVfxAudioManager::SpawnDynamicSkillLight(World, LightPos, LightCols[i], 10000.0f, 480.0f, 1.25f);
+	}
+	const int32 ActiveLights = FRanVfxAudioManager::GetActiveSkillLightCount(World);
+
+	// 3. Stress Pooled Ground Impact Decals (20 spawns -> ring buffer max 16)
+	for (int32 i = 0; i < 20; ++i)
+	{
+		const float Ang = (2.0f * PI * static_cast<float>(i)) / 16.0f;
+		const FVector DecalPos = Origin + FVector(FMath::Cos(Ang) * 200.0f, FMath::Sin(Ang) * 200.0f, 30.0f);
+		FRanVfxAudioManager::SpawnPooledImpactDecal(
+			World,
+			DecalPos,
+			static_cast<ERanImpactDecalType>(i % static_cast<int32>(ERanImpactDecalType::Count)),
+			FVector(48.0f, 115.0f, 115.0f),
+			4.0f);
+	}
+	const int32 ActiveDecals = FRanVfxAudioManager::GetActiveImpactDecalCount(World);
+
+	// 4. Verify Uniform Skeletal Hit Flash on a rigged Crow/Mob (spawn a transient rigged Crow if none exist offline)
+	bool bHitFlashApplied = false;
+	FSyncedEntity* FlashTarget = nullptr;
+	for (auto& Pair : SpawnedCrows)
+	{
+		if (Pair.Value.SkelMesh.IsValid() && Pair.Value.SkelMesh->IsVisible())
+		{
+			FlashTarget = &Pair.Value;
+			break;
+		}
+	}
+	if (!FlashTarget && World)
+	{
+		double FloorZ = Origin.Z - 52.0;
+		FRanRemotePlayerManager::FindWalkableFloorZ(World, TargetLoc.X, TargetLoc.Y, Origin.Z + 350.0, Origin.Z - 550.0, FloorZ, RanChar, FloorZ);
+		const FVector CrowPos(TargetLoc.X, TargetLoc.Y, FloorZ + 52.0);
+		UTextRenderComponent* Nameplate = nullptr;
+		USkeletalMeshComponent* SkelMesh = nullptr;
+		UMaterialInstanceDynamic* BodyMat = nullptr;
+		if (AActor* CrowActor = SpawnStylizedHumanoid(
+			CrowPos, MonsterTex.Get(), FLinearColor(0.85f, 0.22f, 0.14f),
+			TEXT("M3 HitFlash Audit Mob"), FColor(255, 180, 60), TEXT("CROW_992001"), 1.0f, false,
+			Nameplate, SkelMesh, BodyMat))
+		{
+			CrowActor->SetActorRotation(FRotator(0.0f, (Origin - CrowPos).Rotation().Yaw, 0.0f));
+			if (UGameInstance* GI = GetGameInstance())
+			{
+				if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+				{
+					FRanNpcAnimHelper::ApplyRiggedCrowOrNpcVisual(Net, 0, 0, TEXT(""), SkelMesh, CrowActor, 1.0f);
+				}
+			}
+			FSyncedEntity E;
+			E.Actor = CrowActor;
+			E.Nameplate = Nameplate;
+			E.SkelMesh = SkelMesh;
+			E.BodyMat = BodyMat;
+			E.TargetUEPos = CrowPos;
+			E.DisplayName = TEXT("M3 HitFlash Audit Mob");
+			E.CrowType = 2;
+			E.EntityID = 992001;
+			E.NowHP = 1000;
+			E.MaxHP = 1000;
+			SpawnedCrows.Add(992001, E);
+			FlashTarget = SpawnedCrows.Find(992001);
+		}
+	}
+	if (FlashTarget)
+	{
+		ApplyEntityHitFlash(*FlashTarget, true);
+		if (USkeletalMeshComponent* Skel = FlashTarget->SkelMesh.Get())
+		{
+			bHitFlashApplied = (Skel->GetOverlayMaterial() != nullptr);
+		}
+	}
+
+	// 5. Verify Crit Micro Camera Shake (gated by bCombatShakeEnabled) & showcase multi-layer Niagara bursts for screenshot
+	FRanVfxAudioManager::SpawnSkillNiagara(this, ERanVfxArchetype::SwordWave, TargetLoc + FVector(0.0, 0.0, 42.0), (TargetLoc - Origin).Rotation(), FLinearColor(1.0f, 0.84f, 0.20f), 1.35f);
+	FRanVfxAudioManager::SpawnSkillNiagara(this, ERanVfxArchetype::Fire, TargetLoc + FVector(-45.0, 45.0, 32.0), FRotator::ZeroRotator, FLinearColor(1.0f, 0.34f, 0.06f), 1.25f);
+	FRanVfxAudioManager::SpawnSkillNiagara(this, ERanVfxArchetype::Lightning, TargetLoc + FVector(45.0, -45.0, 48.0), FRotator::ZeroRotator, FLinearColor(0.55f, 0.72f, 1.0f), 1.25f);
+	FRanVfxAudioManager::SpawnHitSpark(this, TargetLoc, true);
+	const bool bCritShakeTriggered = bCombatShakeEnabled;
+	FRanVfxAudioManager::TriggerCritCameraShake(this, 1.0f);
+
+	const FString M3Line = FString::Printf(
+		TEXT("[M3VfxAudit] TrailActive=%d ActiveTrails=%d SkillLights=%d/%d ImpactDecals=%d/%d HitFlashApplied=%d CritShakeTriggered=%d CombatShakeEnabled=%d"),
+		bTrailActive ? 1 : 0,
+		FRanVfxAudioManager::GetActiveWeaponTrailCount(World),
+		ActiveLights, FRanVfxAudioManager::MaxConcurrentSkillLights,
+		ActiveDecals, FRanVfxAudioManager::MaxPooledImpactDecals,
+		bHitFlashApplied ? 1 : 0,
+		bCritShakeTriggered ? 1 : 0,
+		bCombatShakeEnabled ? 1 : 0);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *M3Line);
+	AppendChatLine(M3Line, 6);
+	FFileHelper::SaveStringArrayToFile({ M3Line }, *(FPaths::ProjectSavedDir() / TEXT("Logs/RanM3VfxAudit.txt")));
 }
 
 void ARanPlayerController::UpdateBillboardsAndLoot(float DeltaTime)
@@ -9147,6 +10133,50 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		TickStep10QaHook(DeltaTime);
 	}
 
+	TickM2CliHooks(DeltaTime);
+
+	// Photo Mode [F9] & Escape exit work in both CharSelect (UIPhase==1) and InWorld (UIPhase==2)
+	const bool bTypingChatEarly = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
+	if ((UIPhase == 1 || UIPhase == 2) && !bTypingChatEarly)
+	{
+		if (WasInputKeyJustPressed(EKeys::F9))
+		{
+			TogglePhotoMode();
+		}
+		else if (bPhotoModeActive && WasInputKeyJustPressed(EKeys::Escape))
+		{
+			TogglePhotoMode();
+			return;
+		}
+		if (bPhotoModeActive && UIPhase == 1)
+		{
+			if (WasInputKeyJustPressed(EKeys::N))
+			{
+				OnPhotoModeMoodCycleClicked();
+			}
+			if (ARanPlayerCharacter* PhotoChar = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				if (IsInputKeyDown(EKeys::RightMouseButton))
+				{
+					float MX = 0.0f, MY = 0.0f;
+					GetMousePosition(MX, MY);
+					if (bRightMouseDown)
+					{
+						PhotoChar->AddCameraOrbit((MX - LastMousePos.X) * 0.35f, -(MY - LastMousePos.Y) * 0.25f);
+					}
+					LastMousePos = FVector2D(MX, MY);
+					bRightMouseDown = true;
+				}
+				else
+				{
+					bRightMouseDown = false;
+				}
+				if (WasInputKeyJustPressed(EKeys::MouseScrollUp)) { PhotoChar->AddCameraZoom(1.0f); RefreshPhotoModeUI(); }
+				else if (WasInputKeyJustPressed(EKeys::MouseScrollDown)) { PhotoChar->AddCameraZoom(-1.0f); RefreshPhotoModeUI(); }
+			}
+		}
+	}
+
 	if (UIPhase != 2) return;
 
 	UpdateEntityMovement(SpawnedPlayers, DeltaTime, 520.0f);
@@ -9154,6 +10184,8 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	UpdateBillboardsAndLoot(DeltaTime);
 	UpdateFloatingDamage(DeltaTime);
 	UpdateSkillVfx(DeltaTime);
+	FRanVfxAudioManager::TickCombatPools(GetWorld(), DeltaTime);
+	TickM3VfxAuditHook(DeltaTime);
 	UpdateHotbarCooldowns(DeltaTime);
 	UpdateMinimap();
 	if (AutoTestTargetTimer > 0.0f)
@@ -9170,10 +10202,14 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	FRanQuickbarSync::TickTestHook(this, DeltaTime);
 	TickGraphicsTestHook(DeltaTime);
 	TickStyle3CliHooks(DeltaTime);
+	TickPerfBenchHook(DeltaTime);
 
 	const bool bTypingChat = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
 	if (!RanChar) return;
+
+	FRanStyle3VisualsManager::UpdateRainFollowTarget(GetWorld(), RanChar->GetActorLocation());
+	FRanFoliageScatterManager::UpdateAmbientParticleAnchor(GetWorld(), RanChar->GetActorLocation());
 
 	if (!bTypingChat)
 	{
@@ -9322,7 +10358,15 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			}
 		}
 		if (WasInputKeyJustPressed(EKeys::O)) ToggleSettingsWindow();// SHORTCUT_SUMMON / Settings
-		if (WasInputKeyJustPressed(EKeys::N) || WasInputKeyJustPressed(EKeys::V))
+		if (WasInputKeyJustPressed(EKeys::N)) // Cycle 3-state Lighting Mood (0=Day -> 1=Golden Hour -> 2=Night -> 0=Day)
+		{
+			OnCycleLightingMoodClicked();
+			if (bPhotoModeActive)
+			{
+				RefreshPhotoModeUI();
+			}
+		}
+		if (WasInputKeyJustPressed(EKeys::V)) // Vehicle exclusively [V]
 		{
 			RanChar->ToggleVehicle(-1);
 			if (UGameInstance* GI = GetGameInstance())
@@ -9368,16 +10412,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			}
 		}
 
-		// F9 = Toggle Day / Moonlit Night lighting
-		if (WasInputKeyJustPressed(EKeys::F9))
-		{
-			ApplyDayNightLighting(!bNightMode);
-			PersistLauncherSettings();
-			RefreshSettingsUI();
-			AppendChatLine(bNightMode
-				? TEXT("[Environment] เปลี่ยนเป็นฉากกลางคืน (Moonlit Night — กด F9 เพื่อสลับกลางวัน)")
-				: TEXT("[Environment] เปลี่ยนเป็นฉากกลางวัน (Golden Day — กด F9 เพื่อสลับกลางคืน)"), 6);
-		}
+		// F9 = Photo Mode (handled above for both UIPhase 1 and UIPhase 2)
 
 		// Live Auto-Potion system (auto-drinks from PotionHotbar[0] only if ITEM_CURE when HP < 55%)
 		if (AutoPotionCooldown > 0.0f) AutoPotionCooldown -= DeltaTime;
@@ -9725,6 +10760,519 @@ void ARanPlayerController::TickGraphicsTestHook(float DeltaTime)
 			WriteStep9AuditLine(FString::Printf(
 				TEXT("[Step9GraphicsAudit] CycleComplete=1 FinalPreset=%d FrameMs=%.2f FPS=%.1f"),
 				ActiveGraphicsQuality, EffDt * 1000.0, 1.0 / EffDt));
+		}
+	}
+}
+
+void ARanPlayerController::TickPerfBenchHook(float DeltaTime)
+{
+	if (UIPhase != 2 || bPerfBenchDone || !FParse::Param(FCommandLine::Get(), TEXT("RanTestPerfBench")))
+	{
+		return;
+	}
+
+	PerfBenchTimer += DeltaTime;
+	// Wait 2.0s settle (allow streaming, grass, shaders & PSOs to stabilize), then sample 2.5s
+	if (PerfBenchTimer < 2.0f)
+	{
+		return;
+	}
+
+	if (!GActivePerfBenchChart.IsValid() && GEngine)
+	{
+		GActivePerfBenchChart = MakeShared<FPerformanceTrackingChart>(FDateTime::UtcNow(), TEXT("RanPerfBench"));
+		GActivePerfBenchChart->StartCharting();
+		GEngine->AddPerformanceDataConsumer(GActivePerfBenchChart);
+	}
+
+	const double SafeDt = FMath::Clamp(static_cast<double>(DeltaTime), 0.0005, 0.25);
+	PerfBenchSampleTime += SafeDt;
+	PerfBenchFrameCount++;
+
+	if (PerfBenchSampleTime < 2.5)
+	{
+		return;
+	}
+
+	// If -RanTestStyle3Audit is also set, wait for Style3Audit to log first (~3.9s) so logs stay ordered
+	if (FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3Audit")) && !bStyle3AuditLogged && PerfBenchTimer < 5.0f)
+	{
+		return;
+	}
+
+	bPerfBenchDone = true;
+
+	double AvgFPS = static_cast<double>(PerfBenchFrameCount) / FMath::Max(0.001, PerfBenchSampleTime);
+	double AvgFrameMs = (PerfBenchSampleTime / static_cast<double>(FMath::Max(1, PerfBenchFrameCount))) * 1000.0;
+	double AvgGameMs = 0.0;
+	double AvgRenderMs = 0.0;
+	double AvgGpuMs = 0.0;
+	int32 AvgDrawCalls = 0;
+
+	if (GActivePerfBenchChart.IsValid())
+	{
+		GActivePerfBenchChart->StopCharting();
+		if (GEngine)
+		{
+			GEngine->RemovePerformanceDataConsumer(GActivePerfBenchChart);
+		}
+		const int64 ChartFrames = GActivePerfBenchChart->GetNumFrames();
+		const double ChartTime = GActivePerfBenchChart->GetTotalTime();
+		if (ChartFrames > 0 && ChartTime > 0.0)
+		{
+			const double FCount = static_cast<double>(ChartFrames);
+			AvgFPS = FCount / ChartTime;
+			AvgFrameMs = (ChartTime / FCount) * 1000.0;
+			AvgGameMs = (GActivePerfBenchChart->TotalFrameTime_GameThread / FCount) * 1000.0;
+			AvgRenderMs = (GActivePerfBenchChart->TotalFrameTime_RenderThread / FCount) * 1000.0;
+			AvgGpuMs = (GActivePerfBenchChart->TotalFrameTime_GPU / FCount) * 1000.0;
+			AvgDrawCalls = FMath::RoundToInt(static_cast<double>(GActivePerfBenchChart->TotalDrawCalls) / FCount);
+		}
+		GActivePerfBenchChart.Reset();
+	}
+
+	if (GEngine && (AvgGameMs <= 0.0 || AvgRenderMs <= 0.0))
+	{
+		TArray<float> UnitTimes;
+		GEngine->GetAverageUnitTimes(UnitTimes);
+		// Engine::GetAverageUnitTimes returns [FrameTime, GameThreadTime, RenderThreadTime, GPUFrameTime] in ms
+		if (UnitTimes.Num() >= 4)
+		{
+			if (AvgGameMs <= 0.0) AvgGameMs = UnitTimes[1];
+			if (AvgRenderMs <= 0.0) AvgRenderMs = UnitTimes[2];
+			if (AvgGpuMs <= 0.0) AvgGpuMs = UnitTimes[3];
+		}
+	}
+
+	double VramMB = 0.0;
+	if (IStreamingManager::HasShutdown() == false)
+	{
+		IRenderAssetStreamingManager& TexMgr = IStreamingManager::Get().GetTextureStreamingManager();
+		const int64 PoolBytes = TexMgr.GetPoolSize();
+		const int64 ReqBytes = TexMgr.GetRequiredPoolSize();
+		if (ReqBytes > 0)
+		{
+			const int64 EffectiveBytes = (PoolBytes > 0) ? FMath::Min(PoolBytes, ReqBytes) : ReqBytes;
+			VramMB = static_cast<double>(EffectiveBytes) / (1024.0 * 1024.0);
+		}
+	}
+	if (VramMB <= 1.0)
+	{
+		const FPlatformMemoryStats MemStats = FPlatformMemory::GetStats();
+		VramMB = static_cast<double>(MemStats.UsedPhysical) / (1024.0 * 1024.0);
+	}
+
+	const FString BenchLine = FString::Printf(
+		TEXT("[PerfBench] Preset=%d FPS=%.1f FrameMs=%.2f GameMs=%.2f RenderMs=%.2f GPUMs=%.2f VRAM_MB=%.1f DrawCalls=%d"),
+		ActiveGraphicsQuality, AvgFPS, AvgFrameMs, AvgGameMs, AvgRenderMs, AvgGpuMs, VramMB, AvgDrawCalls);
+
+	UE_LOG(LogTemp, Display, TEXT("%s"), *BenchLine);
+	AppendChatLine(BenchLine, 6);
+
+	const FString BenchLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanPerfBench.txt"));
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(BenchLogPath), true);
+	FFileHelper::SaveStringToFile(
+		BenchLine + LINE_TERMINATOR,
+		*BenchLogPath,
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+		&IFileManager::Get(),
+		FILEWRITE_Append);
+
+	FString ShotArg;
+	const bool bHasShot = FParse::Value(FCommandLine::Get(), TEXT("RanTestShot="), ShotArg) && !ShotArg.TrimStartAndEnd().IsEmpty();
+	if (!bHasShot && !bAutoTestMode)
+	{
+		FGenericPlatformMisc::RequestExit(false);
+	}
+}
+
+void ARanPlayerController::RefreshPhotoModeUI()
+{
+	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
+	const float CurZoom = RanChar ? RanChar->GetCameraArmLength() : 380.0f;
+	const FString DofStr = (PhotoModeApertureFstop <= 0.1f)
+		? TEXT("Off")
+		: FString::Printf(TEXT("f/%.1f"), PhotoModeApertureFstop);
+
+	if (PhotoModeStatusText.IsValid())
+	{
+		PhotoModeStatusText->SetText(FText::FromString(FString::Printf(
+			TEXT("Zoom: %.0fcm | DoF: %s | Focal: %.0fcm | Drag RMB: Orbit | Wheel: Zoom"),
+			CurZoom, *DofStr, PhotoModeFocalDist)));
+	}
+	if (PhotoModeMoodBtnText.IsValid())
+	{
+		const TCHAR* MoodName = (LightingMood == 1) ? TEXT("Golden Hour") : ((LightingMood == 2) ? TEXT("Night") : TEXT("Day"));
+		PhotoModeMoodBtnText->SetText(FText::FromString(FString::Printf(TEXT("Mood [N]: %s"), MoodName)));
+	}
+}
+
+void ARanPlayerController::TogglePhotoMode()
+{
+	bPhotoModeActive = !bPhotoModeActive;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		if (bPhotoModeActive)
+		{
+			PhotoModeFocalDist = FMath::Clamp(RanChar->GetCameraArmLength(), 95.0f, 1600.0f);
+			if (PhotoModeApertureFstop <= 0.1f)
+			{
+				PhotoModeApertureFstop = 2.8f;
+			}
+			const float EffAperture = (bCharRimAndDofEnabled && ActiveGraphicsQuality >= 2) ? PhotoModeApertureFstop : 0.0f;
+			RanChar->SetPhotoModeActive(true, PhotoModeFocalDist, EffAperture);
+		}
+		else
+		{
+			RanChar->SetPhotoModeActive(false);
+		}
+	}
+
+	RefreshUIState();
+	UE_LOG(LogTemp, Display, TEXT("[M2PhotoMode] Active=%d Focal=%.0f Aperture=%.1f Mood=%d"),
+		bPhotoModeActive ? 1 : 0, PhotoModeFocalDist, PhotoModeApertureFstop, LightingMood);
+}
+
+FReply ARanPlayerController::OnPhotoModeZoomStepClicked(float DeltaZoom)
+{
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.45f);
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		const float NewZoom = FMath::Clamp(RanChar->GetCameraArmLength() + DeltaZoom, 95.0f, 1400.0f);
+		PhotoModeFocalDist = NewZoom;
+		RanChar->UpdatePhotoModeCameraSettings(NewZoom, PhotoModeFocalDist, PhotoModeApertureFstop);
+	}
+	RefreshPhotoModeUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnPhotoModeApertureClicked(float Fstop)
+{
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.45f);
+	PhotoModeApertureFstop = (Fstop <= 0.1f) ? 0.0f : FMath::Clamp(Fstop, 1.2f, 16.0f);
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->UpdatePhotoModeCameraSettings(RanChar->GetCameraArmLength(), PhotoModeFocalDist, PhotoModeApertureFstop);
+	}
+	RefreshPhotoModeUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnPhotoModeFocalStepClicked(float DeltaFocal)
+{
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.45f);
+	PhotoModeFocalDist = FMath::Clamp(PhotoModeFocalDist + DeltaFocal, 60.0f, 3000.0f);
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->UpdatePhotoModeCameraSettings(RanChar->GetCameraArmLength(), PhotoModeFocalDist, PhotoModeApertureFstop);
+	}
+	RefreshPhotoModeUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnPhotoModeMoodCycleClicked()
+{
+	OnCycleLightingMoodClicked();
+	RefreshPhotoModeUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnPhotoModeExitClicked()
+{
+	if (bPhotoModeActive)
+	{
+		TogglePhotoMode();
+	}
+	return FReply::Handled();
+}
+
+void ARanPlayerController::TickM2CliHooks(float DeltaTime)
+{
+	M2CliTimer += DeltaTime;
+
+	// 1. -RanTestBossMesh=<stem>: spawn remastered/rigged Boss right in front of local pawn
+	FString BossStem;
+	if (UIPhase == 2 && !bM2CliBossSpawned && M2CliTimer >= 0.35f
+		&& FParse::Value(FCommandLine::Get(), TEXT("RanTestBossMesh="), BossStem))
+	{
+		BossStem = BossStem.TrimStartAndEnd();
+		if (!BossStem.IsEmpty())
+		{
+			bM2CliBossSpawned = true;
+			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				const FVector PlayerPos = RanChar->GetActorLocation();
+				const FVector Fwd = RanChar->GetActorForwardVector().GetSafeNormal2D();
+				const FVector SpawnXY = PlayerPos + (Fwd.IsNearlyZero() ? FVector(250.0, 0.0, 0.0) : Fwd * 250.0);
+				double FloorZ = PlayerPos.Z - 52.0;
+				FRanRemotePlayerManager::FindWalkableFloorZ(
+					GetWorld(), SpawnXY.X, SpawnXY.Y,
+					PlayerPos.Z + 450.0, PlayerPos.Z - 650.0, PlayerPos.Z - 52.0,
+					RanChar, FloorZ);
+				const FVector BossPos(SpawnXY.X, SpawnXY.Y, FloorZ + 52.0);
+
+				UTextRenderComponent* Nameplate = nullptr;
+				USkeletalMeshComponent* SkelMesh = nullptr;
+				UMaterialInstanceDynamic* BodyMat = nullptr;
+				if (AActor* BossActor = SpawnStylizedHumanoid(
+					BossPos, BossMonsterTex.Get(), FLinearColor(0.65f, 0.14f, 0.72f),
+					BossStem, FColor(255, 95, 220), TEXT("CROW_991001"), 1.28f, false,
+					Nameplate, SkelMesh, BodyMat))
+				{
+					BossActor->SetActorRotation(FRotator(0.0f, (PlayerPos - BossPos).Rotation().Yaw, 0.0f));
+					FString MeshPath = FRanCharacterAppearance::ResolveHeroBossRigMeshPath(BossStem);
+					if (MeshPath.IsEmpty())
+					{
+						FString CleanStem = BossStem.ToLower();
+						if (!CleanStem.StartsWith(TEXT("skm_")))
+						{
+							const FString MxfCand = FString::Printf(
+								TEXT("/Game/RanChars/CrowsRigged/SKM_CrowMxf_%s/SKM_CrowMxf_%s/SkeletalMeshes/SKM_CrowMxf_%s.%s"),
+								*CleanStem, *CleanStem, *CleanStem, *(FString(TEXT("SKM_CrowMxf_")) + CleanStem));
+							if (LoadObject<USkeletalMesh>(nullptr, *MxfCand))
+							{
+								MeshPath = MxfCand;
+							}
+							else
+							{
+								MeshPath = FString::Printf(
+									TEXT("/Game/RanChars/CrowsRigged/SKM_Crow_%s/SKM_Crow_%s/SkeletalMeshes/SKM_Crow_%s.%s"),
+									*CleanStem, *CleanStem, *CleanStem, *(FString(TEXT("SKM_Crow_")) + CleanStem));
+							}
+						}
+					}
+
+					if (SkelMesh && !MeshPath.IsEmpty())
+					{
+						if (USkeletalMesh* BossSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath))
+						{
+							SkelMesh->SetSkeletalMesh(BossSkel);
+							SkelMesh->SetVisibility(true, true);
+							const bool bEnableShadows = (ActiveGraphicsQuality >= 1);
+							FRanCharacterAppearance::ApplyContactAndCapsuleShadows(SkelMesh, bEnableShadows, bEnableShadows, 0.25f);
+							if (!FRanNpcAnimHelper::PlayEntityClip(SkelMesh, TEXT("Idle"), true, 1.0f, 1.28f))
+							{
+								FRanNpcAnimHelper::NormalizeRiggedComponent(SkelMesh, 1.28f, true);
+							}
+							UE_LOG(LogTemp, Display, TEXT("[M2BossAudit] Stem=%s Mesh=%s Scale=1.28x GroundedZ=%.1f"),
+								*BossStem, *BossSkel->GetName(), BossPos.Z);
+						}
+					}
+
+					FSyncedEntity E;
+					E.Actor = BossActor;
+					E.Nameplate = Nameplate;
+					E.SkelMesh = SkelMesh;
+					E.BodyMat = BodyMat;
+					E.TargetUEPos = BossPos;
+					E.DisplayName = BossStem;
+					E.CrowType = 2;
+					E.bIsBoss = true;
+					E.EntityID = 991001;
+					E.NowHP = 50000;
+					E.MaxHP = 50000;
+					SpawnedCrows.Add(991001, E);
+				}
+
+				float DummyDist = 0.0f;
+				if (!FParse::Value(FCommandLine::Get(), TEXT("RanTestCameraDist="), DummyDist))
+				{
+					if (UWorld* World = GetWorld())
+					{
+						if (AActor* ExistingBoss = SpawnedCrows.Contains(991001) ? SpawnedCrows[991001].Actor.Get() : nullptr)
+						{
+							const FVector BossLoc = ExistingBoss->GetActorLocation();
+							FBox BossBounds = ExistingBoss->GetComponentsBoundingBox(true);
+							if (SkelMesh && SkelMesh->Bounds.BoxExtent.Z > 1.0f)
+							{
+								BossBounds = SkelMesh->Bounds.GetBox();
+							}
+							const float BossExtentZ = BossBounds.IsValid ? static_cast<float>(BossBounds.GetExtent().Z) : 95.0f;
+							const float BossCenterZ = BossBounds.IsValid ? static_cast<float>(BossBounds.GetCenter().Z) : static_cast<float>(BossLoc.Z + 62.0);
+							const float CamDist = FMath::Max(340.0f, BossExtentZ * 2.9f);
+							const FVector BossFwd = ExistingBoss->GetActorForwardVector().GetSafeNormal2D();
+							const FVector BossRight = ExistingBoss->GetActorRightVector().GetSafeNormal2D();
+							const FVector CamLoc = BossLoc + (BossFwd.IsNearlyZero() ? FVector(-1.0, 0.0, 0.0) : BossFwd) * CamDist + BossRight * (CamDist * 0.24f) + FVector(0.0, 0.0, BossExtentZ * 0.32f + 16.0f);
+							const FVector LookAt(BossLoc.X, BossLoc.Y, BossCenterZ);
+							const FRotator CamRot = (LookAt - CamLoc).Rotation();
+							FActorSpawnParameters CamSP;
+							CamSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+							CamSP.ObjectFlags |= RF_Transient;
+							if (ACameraActor* BossCam = World->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), CamLoc, CamRot, CamSP))
+							{
+								BossCam->GetCameraComponent()->bConstrainAspectRatio = false;
+								M2TestCameraActor = BossCam;
+								SetViewTarget(BossCam);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
+	// 1b. -RanTestGrade=<N> / -RanTestWeapon=<N>: re-apply early (0.45s so aura shaders pre-compile) and after PutOn sync (3.60s)
+	if (UIPhase == 2)
+	{
+		int32 CliWep = -1;
+		int32 CliGrade = -1;
+		const bool bHasCliWep = FParse::Value(FCommandLine::Get(), TEXT("RanTestWeapon="), CliWep);
+		const bool bHasCliGrade = FParse::Value(FCommandLine::Get(), TEXT("RanTestGrade="), CliGrade);
+		static bool bM2EarlyWeaponApplied = false;
+		if ((bHasCliWep || bHasCliGrade) && !bM2EarlyWeaponApplied && M2CliTimer >= 0.45f)
+		{
+			bM2EarlyWeaponApplied = true;
+			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				if (bHasCliWep)
+				{
+					RanChar->SetWeaponType(CliWep);
+				}
+				RanChar->SetWeaponVisible(true);
+				if (bHasCliGrade)
+				{
+					RanChar->SetWeaponUpgradeAura(CliGrade);
+				}
+			}
+		}
+		if ((bHasCliWep || bHasCliGrade) && !bM2CliWeaponGradeSynced && M2CliTimer >= 3.60f)
+		{
+			bM2CliWeaponGradeSynced = true;
+			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				if (bHasCliWep && RanChar->GetWeaponClassIdx() != CliWep)
+				{
+					RanChar->SetWeaponType(CliWep);
+				}
+				RanChar->SetWeaponVisible(true);
+				if (bHasCliGrade)
+				{
+					RanChar->SetWeaponUpgradeAura(CliGrade);
+				}
+			}
+		}
+	}
+
+	// 1c. -RanTestNpcTalk + -RanTestCloseUp: frame talking NPC directly with Soft DoF so NPC Talk + DoF are clearly visible
+	if (UIPhase == 2 && !bM2CliNpcCamFramed && bNpcDialogOpen && M2CliTimer >= 3.55f
+		&& FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcTalk"))
+		&& FParse::Param(FCommandLine::Get(), TEXT("RanTestCloseUp")))
+	{
+		if (AActor* NpcActor = SelectedTargetActor.Get())
+		{
+			bM2CliNpcCamFramed = true;
+			if (UWorld* World = GetWorld())
+			{
+				const FVector NpcPos = NpcActor->GetActorLocation();
+				const FVector NpcFwd = NpcActor->GetActorForwardVector().GetSafeNormal2D();
+				const FVector NpcRight = NpcActor->GetActorRightVector().GetSafeNormal2D();
+				const FVector CamLoc = NpcPos + (NpcFwd.IsNearlyZero() ? FVector(155.0, 0.0, 0.0) : NpcFwd * 155.0) + NpcRight * 45.0 + FVector(0.0, 0.0, 38.0);
+				const FVector LookAt = NpcPos + FVector(0.0, 0.0, 28.0);
+				const FRotator CamRot = (LookAt - CamLoc).Rotation();
+				FActorSpawnParameters CamSP;
+				CamSP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+				CamSP.ObjectFlags |= RF_Transient;
+				if (ACameraActor* NpcCam = World->SpawnActor<ACameraActor>(ACameraActor::StaticClass(), CamLoc, CamRot, CamSP))
+				{
+					UCameraComponent* CC = NpcCam->GetCameraComponent();
+					CC->bConstrainAspectRatio = false;
+					if (bCharRimAndDofEnabled && ActiveGraphicsQuality >= 2)
+					{
+						CC->PostProcessBlendWeight = 1.0f;
+						CC->PostProcessSettings.bOverride_DepthOfFieldFstop = true;
+						CC->PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
+						CC->PostProcessSettings.bOverride_DepthOfFieldSensorWidth = true;
+						CC->PostProcessSettings.DepthOfFieldFstop = 2.6f;
+						CC->PostProcessSettings.DepthOfFieldFocalDistance = static_cast<float>(FVector::Dist(CamLoc, LookAt));
+						CC->PostProcessSettings.DepthOfFieldSensorWidth = 36.0f;
+					}
+					M2TestCameraActor = NpcCam;
+					SetViewTarget(NpcCam);
+				}
+			}
+		}
+	}
+
+	// 2. -RanTestPhotoMode: enter Photo Mode after RanTestCloseUp/Weapon/Armor settle (3.65s)
+	if (UIPhase == 2 && !bM2CliPhotoTriggered && M2CliTimer >= 3.65f
+		&& FParse::Param(FCommandLine::Get(), TEXT("RanTestPhotoMode")))
+	{
+		bM2CliPhotoTriggered = true;
+		if (!bPhotoModeActive)
+		{
+			TogglePhotoMode();
+		}
+	}
+
+	// 3. -RanTestCharSelect + -RanTestShot=: handle screenshot capture in UIPhase==1 (since TickStyle3CliHooks only runs in UIPhase==2)
+	FString ShotArg;
+	if (UIPhase == 1 && FParse::Param(FCommandLine::Get(), TEXT("RanTestCharSelect"))
+		&& FParse::Value(FCommandLine::Get(), TEXT("RanTestShot="), ShotArg) && !ShotArg.TrimStartAndEnd().IsEmpty())
+	{
+		if (M2CliTimer >= 3.2f)
+		{
+			if (!bM2CharSelectShotRequested)
+			{
+				bM2CharSelectShotRequested = true;
+				bStyle3ScreenshotCaptured = false;
+				Style3ScreenshotWaitTimer = 0.0f;
+				Style3PostCaptureExitDelay = 0.0f;
+
+				FString CleanShot = ShotArg.TrimStartAndEnd();
+				CleanShot.TrimQuotesInline();
+				FString ShotDir;
+				FParse::Value(FCommandLine::Get(), TEXT("RanTestShotDir="), ShotDir);
+				ShotDir = ShotDir.TrimStartAndEnd();
+				ShotDir.TrimQuotesInline();
+
+				FString FullShotPath = !FPaths::IsRelative(CleanShot)
+					? CleanShot
+					: (!ShotDir.IsEmpty() ? FPaths::Combine(ShotDir, CleanShot) : FPaths::Combine(FPaths::ScreenShotDir(), CleanShot));
+				if (FPaths::GetExtension(FullShotPath).IsEmpty())
+				{
+					FullShotPath += TEXT(".png");
+				}
+				Style3PendingShotPath = FullShotPath;
+				IFileManager::Get().MakeDirectory(*FPaths::GetPath(FullShotPath), true);
+
+				if (Style3ScreenshotDelegateHandle.IsValid())
+				{
+					UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
+					Style3ScreenshotDelegateHandle.Reset();
+				}
+				Style3ScreenshotDelegateHandle = UGameViewportClient::OnScreenshotCaptured().AddUObject(
+					this, &ARanPlayerController::OnStyle3ScreenshotCaptured);
+				FScreenshotRequest::RequestScreenshot(FullShotPath, true, false);
+				UE_LOG(LogTemp, Display, TEXT("[M2CharSelect] ScreenshotRequested Path=%s"), *FullShotPath);
+			}
+			else if (bStyle3ScreenshotCaptured)
+			{
+				Style3PostCaptureExitDelay += DeltaTime;
+				if (Style3PostCaptureExitDelay >= 0.25f)
+				{
+					if (Style3ScreenshotDelegateHandle.IsValid())
+					{
+						UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
+						Style3ScreenshotDelegateHandle.Reset();
+					}
+					FGenericPlatformMisc::RequestExit(false);
+				}
+			}
+			else
+			{
+				Style3ScreenshotWaitTimer += DeltaTime;
+				if (Style3ScreenshotWaitTimer >= 6.0f)
+				{
+					if (Style3ScreenshotDelegateHandle.IsValid())
+					{
+						UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
+						Style3ScreenshotDelegateHandle.Reset();
+					}
+					FGenericPlatformMisc::RequestExit(false);
+				}
+			}
 		}
 	}
 }

@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-16T02:27:06+07:00",
+  "syncedAt": "2026-12-16T21:01:30+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -92,9 +92,9 @@
       "sha256": "e82a36babe66e94be8356ccb72ede556d40e931ccc92163406f7496e9f4ef4c8"
     },
     "AudioRegistry.tsv": {
-      "rows": 87,
-      "lines": 88,
-      "sha256": "2543db805831c74a6b0c5debba38a08843517e1b859956073eab70a65e505cd4"
+      "rows": 88,
+      "lines": 89,
+      "sha256": "b371d4a364f705cbd2fb0f9e45106e8313e4a2e800e1548651d14922b1739058"
     },
     "CrowChfMap.tsv": {
       "rows": 1328,

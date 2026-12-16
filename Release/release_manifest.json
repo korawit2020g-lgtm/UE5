@@ -1,12 +1,15 @@
 {
-  "version": "4.1.0",
-  "zipFile": "UEZEST_v4.1.0_Win64_Shipping.zip",
-  "sizeBytes": 1330177614,
-  "sizeMB": 1268.6,
-  "sha256": "46b49c0b28986b8b807031867a700bb2f888b075dea6d353ba3a0e57c3fc2288",
-  "releaseDate": "2026-12-16T17:00:07+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.1.0",
+  "version": "4.2.0",
+  "zipFile": "UEZEST_v4.2.0_Win64_Shipping.zip",
+  "sizeBytes": 2021791770,
+  "sizeMB": 1928.13,
+  "sha256": "0ab2407d0d456dd372138ab24bf14829bd04bde3f80d97a6059f7fe0cf910993",
+  "fileCount": 975,
+  "patchVer": 83,
+  "gameVer": 1051,
+  "releaseDate": "2026-12-16T23:13:38+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.2.0",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.1.0",
-  "changelog": "v4.1.0 (Style #3 PBR Visual Overhaul & Authentic Client Parity): R1 client visual parity baker & runtime (RanV410AssetBakeCommandlet + RanNpcAnimHelper + RanGameMode: upright all-clip NPCs/mobs & normalized static SM_Crow*npc*/SM_Crow_trans, smoothed terrain/hill normals <=55 deg with crisp >=38 deg architecture, smoothed character face/hair LOD0 normals & M_RanChar_Skel skin tuning); R2 deterministic 3D grass & roadside shrub HISM scatter (FRanFoliageScatterManager across 29 outdoor maps with -Y winding-aware traces, material allowlist/blocklist, overhead ceiling guard & wind sway); R3 wet road/plaza/building PBR normals, roughness & puddle reflection masks (M_RAN_Opaque/Masked + MPC_RanVisuals, disabled indoors); R4 glowing rune Magic Circle Decal/Mesh with rising 3D Niagara sparks (NS_Ran_MagicCircleSparks), HDR bloom & volumetric sunlight shafts (FRanStyle3VisualsManager); R5 [O] Settings live checkboxes + GameUserSettings.ini persistence (bGrassFoliageEnabled, bWetRoadPbrEnabled, bMagicCircleVfxEnabled, bVolumetricSunEnabled), Low-Epic preset scaling, deterministic -RanTestStyle3*/-RanTestMapStem=/-RanTestNpcParity CLI hooks, and Win64 Shipping release package (975 files)."
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.2.0",
+  "changelog": "v4.2.0 (Style #3 AAA Visual Upgrade): (1) Phase 1-2 Environment & World Polish — SkyAtmosphere + VolumetricCloud + cloud shadows, Day/Golden Hour/Night [N] lighting moods, weather rain streaks & wet asphalt/plaza PBR reflections, 7,953 grass + 78 flower HISM instances & 28 decals in L_RanSchool01 with strict indoor/market-plaza exclusion across 74/74 maps; (2) Hero Character, 7 Hero Weapons (Glove/Sword/Bow/Staff/Gun/Scythe/Dagger) with +7/+9/+11/+15 auras & NS_Ran_WeaponAuraEmbers, 4 Hero Bosses (s_gum_boss01, s_mob_boss_goldloaner, s_mob_event_jokerboss, mob_boss_scarface), Face SSS + Eye Catchlight + Anisotropic Hair, 3D CharSelect Studio Showcase (/Game/RanEffects/M_RanStudioBackdrop), Photo Mode [F9], and NPC Dialogue Soft DoF; (3) Phase 3-4 Combat Feel (10/10 Niagara skills, weapon trails, pooled lights<=4 & decals<=16, hit-flash, crit shake), Classic & Soft Translucent UI themes, 4-tier Low-Epic Scalability, GameUserSettings.ini persistence, Launcher v4.2.0 parity, and bundled PCD3D_SM5 PSO cache (975 files)."
 }

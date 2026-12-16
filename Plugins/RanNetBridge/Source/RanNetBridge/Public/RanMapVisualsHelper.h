@@ -5,9 +5,10 @@
 class ARanPlayerController;
 
 /**
- * Step 4 (v3.4.0): Resolves 100% of MapRegistry.tsv map meshes across /Game/Maps/RanWorld/*
- * and dedicated map folders, computes active map bounds, and automatically spawns/clears
- * grounded night streetlamps on any streamed or native map when Night Mode is active.
+ * Resolves 100% of MapRegistry.tsv map meshes across /Game/Maps/RanWorld/*
+ * and dedicated map folders, computes active map bounds, applies 3-mood lighting
+ * (Day / Golden Hour / Night), and automatically spawns/clears grounded night
+ * streetlamps + fireflies on Outdoor maps when Night Mode (Mood == 2) is active.
  */
 class RANNETBRIDGE_API FRanMapVisualsHelper
 {
@@ -26,6 +27,7 @@ public:
 	static FBox ComputeActiveMapBounds(ARanPlayerController* Controller);
 	static void ClearNightLamps(ARanPlayerController* Controller);
 	static int32 SpawnNightLampsForActiveMap(ARanPlayerController* Controller, bool bNightActive);
+	static void ApplyLightingMoodState(ARanPlayerController* Controller, int32 Mood);
 	static void ApplyDayNightLightingState(ARanPlayerController* Controller, bool bNight);
 	static double GetActiveOpaqueMapScaleY(ARanPlayerController* Controller, const FString& ActiveKey, bool bIsNativeSchool);
 	static bool ShouldFlipActiveMapY(ARanPlayerController* Controller);

@@ -1,8 +1,10 @@
 #include "RanFoliageScatterManager.h"
 
 #include "CollisionQueryParams.h"
+#include "Components/DecalComponent.h"
 #include "Components/HierarchicalInstancedStaticMeshComponent.h"
 #include "Components/PrimitiveComponent.h"
+#include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/HitResult.h"
 #include "Engine/StaticMesh.h"
@@ -11,12 +13,29 @@
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInterface.h"
 #include "Math/RandomStream.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 
 namespace
 {
 	const FName TagFoliageActor(TEXT("RanStyle3FoliageActor"));
+	const FName TagDecalActor(TEXT("RanStyle3DecalActor"));
+	const FName TagAtmosphereActor(TEXT("RanStyle3AtmosphereActor"));
+
 	const TCHAR* GrassMeshAssetPath = TEXT("/Game/RanEffects/Foliage/SM_RanGrassCluster_A.SM_RanGrassCluster_A");
 	const TCHAR* ShrubMeshAssetPath = TEXT("/Game/RanEffects/Foliage/SM_RanRoadsideShrub_A.SM_RanRoadsideShrub_A");
+	const TCHAR* FlowerMeshAssetPath = TEXT("/Game/RanEffects/Foliage/SM_RanFlowerCluster_A.SM_RanFlowerCluster_A");
+
+	const TCHAR* StreetDecalMatPaths[4] =
+	{
+		TEXT("/Game/RanEffects/M_RanStreetDecal_Crack.M_RanStreetDecal_Crack"),
+		TEXT("/Game/RanEffects/M_RanStreetDecal_Puddle.M_RanStreetDecal_Puddle"),
+		TEXT("/Game/RanEffects/M_RanStreetDecal_Leaves.M_RanStreetDecal_Leaves"),
+		TEXT("/Game/RanEffects/M_RanStreetDecal_Drain.M_RanStreetDecal_Drain")
+	};
+
+	const TCHAR* PetalsNiagaraPath = TEXT("/Game/RanEffects/Niagara/NS_Ran_Petals.NS_Ran_Petals");
+	const TCHAR* DustMotesNiagaraPath = TEXT("/Game/RanEffects/Niagara/NS_Ran_DustMotes.NS_Ran_DustMotes");
 
 	struct FFoliagePresetSpec
 	{
@@ -25,34 +44,57 @@ namespace
 		int32 StartCullDistance;
 		int32 EndCullDistance;
 		bool bCastDynamicShadow;
+		int32 MaxDecals;
 	};
 
 	const FFoliagePresetSpec GFoliagePresets[4] =
 	{
-		// Low (0): 25% / ~2,500, Cull 1200 / 1800, Shadow Off
-		{ 0.25f,  2500, 1200, 1800, false },
-		// Medium (1): 55% / ~6,000, Cull 2000 / 2800, Shadow Off
-		{ 0.55f,  6000, 2000, 2800, false },
-		// High (2): 85% / ~10,000, Cull 3200 / 4200, Shadow On (close)
-		{ 0.85f, 10000, 3200, 4200, true },
-		// Epic (3): 100% / ~14,000, Cull 4800 / 6000, Shadow On
-		{ 1.00f, 14000, 4800, 6000, true },
+		// Low (0): 0% / 0 instances, Cull 1200 / 1800, Shadow Off, Decals 0
+		{ 0.00f,     0, 1200, 1800, false,  0 },
+		// Medium (1): 40% / ~5,680, Cull 2000 / 2800, Shadow Off, Decals 16
+		{ 0.40f,  5680, 2000, 2800, false, 16 },
+		// High (2): 80% / ~11,360, Cull 3200 / 4200, Shadow On, Decals 28
+		{ 0.80f, 11360, 3200, 4200, true,  28 },
+		// Epic (3): 100% / ~14,200, Cull 4800 / 6000, Shadow On, Decals 40
+		{ 1.00f, 14200, 4800, 6000, true,  40 },
 	};
 
-	constexpr int32 MaxMasterGrassCandidates = 12200;
-	constexpr int32 MaxMasterShrubCandidates = 1800;
+	constexpr int32 MaxMasterGrassCandidates = 11400;
+	constexpr int32 MaxMasterShrubCandidates = 1600;
+	constexpr int32 MaxMasterFlowerCandidates = 1200;
+	constexpr int32 MaxMasterDecalCandidates = 48;
+
+	struct FStreetDecalCandidate
+	{
+		FVector Location = FVector::ZeroVector;
+		FVector EffectiveNormal = FVector::UpVector;
+		float YawDegrees = 0.0f;
+		float HalfExtent = 95.0f;
+		int32 TypeIndex = 0; // 0=Crack, 1=Puddle, 2=Leaves, 3=Drain
+	};
 
 	struct FFoliageWorldState
 	{
 		TWeakObjectPtr<UWorld> World;
 		TWeakObjectPtr<AActor> FoliageActor;
+		TWeakObjectPtr<AActor> DecalActor;
+		TWeakObjectPtr<AActor> AtmosphereActor;
 		TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent> GrassHISM;
 		TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent> ShrubHISM;
+		TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent> FlowerHISM;
+		TArray<TWeakObjectPtr<UDecalComponent>> StreetDecalPool;
+		TWeakObjectPtr<UNiagaraComponent> PetalsComp;
+		TWeakObjectPtr<UNiagaraComponent> DustMotesComp;
 		TArray<FTransform> MasterGrassTransforms;
 		TArray<FTransform> MasterShrubTransforms;
+		TArray<FTransform> MasterFlowerTransforms;
+		TArray<FStreetDecalCandidate> MasterDecals;
 		FString WldStem;
+		FVector FocusCenter = FVector::ZeroVector;
 		bool bIsIndoor = false;
 		bool bEnabled = true;
+		bool bDecalsEnabled = true;
+		bool bAmbientVfxEnabled = true;
 		int32 QualityLevel = 2;
 	};
 
@@ -148,7 +190,7 @@ namespace
 		}
 		for (const FName& Tag : HitActor->Tags)
 		{
-			if (Tag == TagFoliageActor)
+			if (Tag == TagFoliageActor || Tag == TagDecalActor || Tag == TagAtmosphereActor)
 			{
 				return true;
 			}
@@ -160,7 +202,8 @@ namespace
 				|| TagStr.StartsWith(TEXT("GATE_"))
 				|| TagStr == TEXT("RAN_NIGHT_LAMP")
 				|| TagStr == TEXT("RAN_NIGHT_POLE")
-				|| TagStr == TEXT("RanStyle3MagicCircle"))
+				|| TagStr == TEXT("RanStyle3MagicCircle")
+				|| TagStr == TEXT("RanStyle3WeatherActor"))
 			{
 				return true;
 			}
@@ -229,7 +272,22 @@ namespace
 			TEXT("door"),
 			TEXT("sign"),
 			TEXT("lamp"),
-			TEXT("light")
+			TEXT("light"),
+			TEXT("stall"),
+			TEXT("parasol"),
+			TEXT("tent"),
+			TEXT("cart"),
+			TEXT("icebox"),
+			TEXT("displaystand"),
+			TEXT("booth"),
+			TEXT("stand"),
+			TEXT("banner"),
+			TEXT("trap_a"),
+			TEXT("invis"),
+			TEXT("plaza"),
+			TEXT("bench"),
+			TEXT("table"),
+			TEXT("chair")
 		};
 
 		for (const TCHAR* Token : BlocklistTokens)
@@ -287,6 +345,56 @@ namespace
 			return false;
 		}
 		return IsAllowlistTokenMatch(LowerMatName);
+	}
+
+	bool IsStreetDecalSurfaceAllowed(const FString& LowerMatName)
+	{
+		if (LowerMatName.IsEmpty())
+		{
+			return false;
+		}
+		// Strictly exclude water, stairs, glass, roofs, walls, grass, playgrounds, market stalls/plaza slabs
+		static const TCHAR* ExcludedTokens[] =
+		{
+			TEXT("water"), TEXT("pool"), TEXT("pond"), TEXT("river"), TEXT("sea"), TEXT("lake"), TEXT("lava"),
+			TEXT("stair"), TEXT("step"), TEXT("glass"), TEXT("win"), TEXT("roof"), TEXT("wall"),
+			TEXT("gazon"), TEXT("grass"), TEXT("gress"), TEXT("lawn"), TEXT("turf"), TEXT("moss"),
+			TEXT("playground"), TEXT("ssirum"), TEXT("trap_a"), TEXT("invis"),
+			TEXT("stall"), TEXT("parasol"), TEXT("tent"), TEXT("cart"), TEXT("icebox"), TEXT("displaystand"),
+			TEXT("booth"), TEXT("banner"), TEXT("bench"), TEXT("table"), TEXT("chair"), TEXT("tree"), TEXT("leaf")
+		};
+		for (const TCHAR* Tok : ExcludedTokens)
+		{
+			if (LowerMatName.Contains(Tok, ESearchCase::CaseSensitive))
+			{
+				return false;
+			}
+		}
+
+		static const TCHAR* RoadSidewalkTokens[] =
+		{
+			TEXT("road"), TEXT("asph"), TEXT("street"), TEXT("sidewalk"),
+			TEXT("ban"), TEXT("crossban"), TEXT("stonefloor"), TEXT("concfloor"),
+			TEXT("mainfloor"), TEXT("pave"), TEXT("brick")
+		};
+		for (const TCHAR* Tok : RoadSidewalkTokens)
+		{
+			if (LowerMatName.Contains(Tok, ESearchCase::CaseSensitive))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	bool IsMarketCentralStallZone(const FString& LowerWldStem, const FVector& WorldPos, bool bNegScaleSurface)
+	{
+		if (!LowerWldStem.Equals(TEXT("mrm_tradezone_new"), ESearchCase::IgnoreCase))
+		{
+			return false;
+		}
+		const double CanonicalY = bNegScaleSurface ? WorldPos.Y : -WorldPos.Y;
+		return (FMath::Abs(WorldPos.X) < 1950.0 && CanonicalY > -5500.0 && CanonicalY < 1950.0);
 	}
 
 	bool IsRoadsideAdjacentMaterial(const FString& LowerMatName)
@@ -557,14 +665,14 @@ namespace
 		return bFound;
 	}
 
-	bool PassesFourNeighborEdgeCheck(UWorld* World, const FVector& CenterPos)
+	bool PassesFourNeighborEdgeCheck(UWorld* World, const FVector& CenterPos, double MaxDropCm = 45.0, double ProbeOffsetCm = 25.0)
 	{
-		static const FVector2D Offsets[4] =
+		const FVector2D Offsets[4] =
 		{
-			FVector2D( 25.0,   0.0),
-			FVector2D(-25.0,   0.0),
-			FVector2D(  0.0,  25.0),
-			FVector2D(  0.0, -25.0)
+			FVector2D( ProbeOffsetCm,   0.0),
+			FVector2D(-ProbeOffsetCm,   0.0),
+			FVector2D( 0.0,  ProbeOffsetCm),
+			FVector2D( 0.0, -ProbeOffsetCm)
 		};
 
 		for (const FVector2D& Off : Offsets)
@@ -574,8 +682,7 @@ namespace
 			{
 				return false;
 			}
-			// Prevent cliff/curb/edge overhang
-			if ((CenterPos.Z - NeighborHit.ImpactPoint.Z) > 45.0)
+			if (FMath::Abs(CenterPos.Z - NeighborHit.ImpactPoint.Z) > MaxDropCm)
 			{
 				return false;
 			}
@@ -653,7 +760,6 @@ namespace
 		int32 Step = 0;
 		while (OutCombined.Num() < MaxTotal && (NearIdx < NearList.Num() || WideIdx < WideList.Num()))
 		{
-			// 3:7 near-focus to wide-map interleave so every preset tier covers both immediate view and hills/roadsides
 			const bool bPreferNear = (Step % 10) < 3;
 			if (bPreferNear && NearIdx < NearList.Num())
 			{
@@ -675,7 +781,8 @@ namespace
 		UWorld* World,
 		FFoliageWorldState& State,
 		UStaticMesh* GrassMesh,
-		UStaticMesh* ShrubMesh)
+		UStaticMesh* ShrubMesh,
+		UStaticMesh* FlowerMesh)
 	{
 		if (!World)
 		{
@@ -697,7 +804,7 @@ namespace
 			State.FoliageActor = FoliageActor;
 		}
 
-		auto EnsureHISM = [&](TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>& CompPtr, const TCHAR* CompName, UStaticMesh* Mesh, bool bSetRoot)
+		auto EnsureHISM = [&](TWeakObjectPtr<UHierarchicalInstancedStaticMeshComponent>& CompPtr, const TCHAR* CompName, UStaticMesh* Mesh, bool bSetRoot, int32 Seed)
 		{
 			UHierarchicalInstancedStaticMeshComponent* HISM = CompPtr.Get();
 			if (!HISM || !IsValid(HISM))
@@ -724,7 +831,7 @@ namespace
 				HISM->bAffectDynamicIndirectLighting = false;
 				HISM->bAffectDistanceFieldLighting = false;
 				HISM->bEnableDensityScaling = false;
-				HISM->InstancingRandomSeed = 4103;
+				HISM->InstancingRandomSeed = Seed;
 				if (Mesh)
 				{
 					HISM->SetStaticMesh(Mesh);
@@ -739,23 +846,240 @@ namespace
 			return HISM;
 		};
 
-		EnsureHISM(State.GrassHISM, TEXT("RanGrassHISM"), GrassMesh, true);
-		EnsureHISM(State.ShrubHISM, TEXT("RanShrubHISM"), ShrubMesh, false);
+		EnsureHISM(State.GrassHISM, TEXT("RanGrassHISM"), GrassMesh, true, 4103);
+		EnsureHISM(State.ShrubHISM, TEXT("RanShrubHISM"), ShrubMesh, false, 4104);
+		EnsureHISM(State.FlowerHISM, TEXT("RanFlowerHISM"), FlowerMesh, false, 4205);
 		return FoliageActor;
 	}
 
-	void ApplyPresetToState(FFoliageWorldState& State, int32 QualityLevel, bool bEnabled)
+	void ApplyDecalsToState(UWorld* World, FFoliageWorldState& State, int32 QualityLevel, bool bEnableDecals)
+	{
+		if (!World)
+		{
+			return;
+		}
+
+		const int32 QL = ClampQualityLevel(QualityLevel);
+		const FFoliagePresetSpec& Preset = GFoliagePresets[QL];
+		State.bDecalsEnabled = bEnableDecals;
+
+		const bool bShowDecals = !State.bIsIndoor && bEnableDecals && Preset.MaxDecals > 0 && State.MasterDecals.Num() > 0;
+		if (!bShowDecals)
+		{
+			if (AActor* DA = State.DecalActor.Get())
+			{
+				DA->SetActorHiddenInGame(true);
+			}
+			for (TWeakObjectPtr<UDecalComponent>& Ptr : State.StreetDecalPool)
+			{
+				if (UDecalComponent* DC = Ptr.Get())
+				{
+					DC->SetVisibility(false);
+					DC->SetHiddenInGame(true);
+				}
+			}
+			return;
+		}
+
+		UMaterialInterface* LoadedDecalMats[4] = { nullptr, nullptr, nullptr, nullptr };
+		bool bAnyMat = false;
+		for (int32 i = 0; i < 4; ++i)
+		{
+			LoadedDecalMats[i] = LoadObject<UMaterialInterface>(nullptr, StreetDecalMatPaths[i]);
+			if (LoadedDecalMats[i])
+			{
+				bAnyMat = true;
+			}
+		}
+		if (!bAnyMat)
+		{
+			return;
+		}
+
+		AActor* DecalActor = State.DecalActor.Get();
+		if (!DecalActor || !IsValid(DecalActor))
+		{
+			FActorSpawnParameters SP;
+			SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			SP.ObjectFlags |= RF_Transient;
+			DecalActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SP);
+			if (!DecalActor)
+			{
+				return;
+			}
+			DecalActor->Tags.AddUnique(TagDecalActor);
+			USceneComponent* Root = NewObject<USceneComponent>(DecalActor, TEXT("DecalRoot"));
+			DecalActor->SetRootComponent(Root);
+			Root->RegisterComponent();
+			State.DecalActor = DecalActor;
+		}
+		DecalActor->SetActorHiddenInGame(false);
+
+		const int32 TargetDecalCount = FMath::Min(Preset.MaxDecals, State.MasterDecals.Num());
+		while (State.StreetDecalPool.Num() < TargetDecalCount)
+		{
+			const int32 Idx = State.StreetDecalPool.Num();
+			UDecalComponent* DC = NewObject<UDecalComponent>(DecalActor, *FString::Printf(TEXT("RanStreetDecal_%d"), Idx));
+			if (!DC)
+			{
+				break;
+			}
+			DC->SetupAttachment(DecalActor->GetRootComponent());
+			DC->SortOrder = 1;
+			DC->FadeScreenSize = 0.002f;
+			DC->SetVisibility(false);
+			DC->SetHiddenInGame(true);
+			DC->RegisterComponent();
+			State.StreetDecalPool.Add(DC);
+		}
+
+		for (int32 i = 0; i < State.StreetDecalPool.Num(); ++i)
+		{
+			UDecalComponent* DC = State.StreetDecalPool[i].Get();
+			if (!DC) continue;
+
+			if (i >= TargetDecalCount)
+			{
+				DC->SetVisibility(false);
+				DC->SetHiddenInGame(true);
+				continue;
+			}
+
+			const FStreetDecalCandidate& Cand = State.MasterDecals[i];
+			UMaterialInterface* Mat = LoadedDecalMats[FMath::Clamp(Cand.TypeIndex, 0, 3)];
+			if (!Mat)
+			{
+				for (int32 k = 0; k < 4; ++k)
+				{
+					if (LoadedDecalMats[k])
+					{
+						Mat = LoadedDecalMats[k];
+						break;
+					}
+				}
+			}
+			if (!Mat)
+			{
+				DC->SetVisibility(false);
+				DC->SetHiddenInGame(true);
+				continue;
+			}
+
+			const float YawRad = FMath::DegreesToRadians(Cand.YawDegrees);
+			const FVector Fwd(FMath::Cos(YawRad), FMath::Sin(YawRad), 0.0f);
+			const FRotator DecalRot = FRotationMatrix::MakeFromXZ(-Cand.EffectiveNormal, Fwd).Rotator();
+
+			DC->SetDecalMaterial(Mat);
+			DC->DecalSize = FVector(32.0f, Cand.HalfExtent, Cand.HalfExtent);
+			DC->SetWorldLocationAndRotation(Cand.Location, DecalRot);
+			DC->SetVisibility(true);
+			DC->SetHiddenInGame(false);
+		}
+	}
+
+	void ApplyAmbientParticlesToState(UWorld* World, FFoliageWorldState& State, int32 QualityLevel, bool bEnableAmbientVfx)
+	{
+		if (!World)
+		{
+			return;
+		}
+
+		const int32 QL = ClampQualityLevel(QualityLevel);
+		State.bAmbientVfxEnabled = bEnableAmbientVfx;
+		const bool bShowAmbient = !State.bIsIndoor && bEnableAmbientVfx && (QL >= 2);
+
+		if (!bShowAmbient)
+		{
+			if (UNiagaraComponent* P = State.PetalsComp.Get())
+			{
+				if (P->IsActive()) P->Deactivate();
+				P->SetVisibility(false);
+				P->SetHiddenInGame(true);
+			}
+			if (UNiagaraComponent* D = State.DustMotesComp.Get())
+			{
+				if (D->IsActive()) D->Deactivate();
+				D->SetVisibility(false);
+				D->SetHiddenInGame(true);
+			}
+			if (AActor* AA = State.AtmosphereActor.Get())
+			{
+				AA->SetActorHiddenInGame(true);
+			}
+			return;
+		}
+
+		AActor* AtmoActor = State.AtmosphereActor.Get();
+		if (!AtmoActor || !IsValid(AtmoActor))
+		{
+			FActorSpawnParameters SP;
+			SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			SP.ObjectFlags |= RF_Transient;
+			AtmoActor = World->SpawnActor<AActor>(AActor::StaticClass(), State.FocusCenter, FRotator::ZeroRotator, SP);
+			if (!AtmoActor)
+			{
+				return;
+			}
+			AtmoActor->Tags.AddUnique(TagAtmosphereActor);
+			USceneComponent* Root = NewObject<USceneComponent>(AtmoActor, TEXT("AtmosphereRoot"));
+			AtmoActor->SetRootComponent(Root);
+			Root->RegisterComponent();
+			AtmoActor->SetActorLocation(State.FocusCenter);
+			State.AtmosphereActor = AtmoActor;
+		}
+		AtmoActor->SetActorHiddenInGame(false);
+		AtmoActor->SetActorLocation(State.FocusCenter);
+
+		auto EnsureParticle = [&](TWeakObjectPtr<UNiagaraComponent>& CompPtr, const TCHAR* Name, const TCHAR* AssetPath, const FVector& RelOffset)
+		{
+			UNiagaraSystem* Sys = LoadObject<UNiagaraSystem>(nullptr, AssetPath);
+			if (!Sys)
+			{
+				return;
+			}
+			UNiagaraComponent* NC = CompPtr.Get();
+			if (!NC || !IsValid(NC))
+			{
+				NC = NewObject<UNiagaraComponent>(AtmoActor, Name);
+				if (!NC) return;
+				NC->SetupAttachment(AtmoActor->GetRootComponent());
+				NC->SetRelativeLocation(RelOffset);
+				NC->SetAutoActivate(false);
+				NC->SetAsset(Sys);
+				NC->RegisterComponent();
+				CompPtr = NC;
+			}
+			else if (NC->GetAsset() != Sys)
+			{
+				NC->SetAsset(Sys);
+			}
+			const float RateScale = (QL >= 3) ? 1.2f : 0.85f;
+			NC->SetVariableFloat(TEXT("User.SpawnRateScale"), RateScale);
+			NC->SetFloatParameter(TEXT("SpawnRateScale"), RateScale);
+			NC->SetVisibility(true);
+			NC->SetHiddenInGame(false);
+			if (!NC->IsActive())
+			{
+				NC->Activate(true);
+			}
+		};
+
+		EnsureParticle(State.PetalsComp, TEXT("RanPetalsVfx"), PetalsNiagaraPath, FVector(0.0, 0.0, 260.0));
+		EnsureParticle(State.DustMotesComp, TEXT("RanDustMotesVfx"), DustMotesNiagaraPath, FVector(0.0, 0.0, 140.0));
+	}
+
+	void ApplyPresetToState(UWorld* World, FFoliageWorldState& State, int32 QualityLevel, bool bEnabled, bool bEnableDecals, bool bEnableAmbientVfx)
 	{
 		const int32 QL = ClampQualityLevel(QualityLevel);
 		State.QualityLevel = QL;
 		State.bEnabled = bEnabled;
 
 		const FFoliagePresetSpec& Preset = GFoliagePresets[QL];
-		const bool bShouldRender = bEnabled && !State.bIsIndoor;
+		const bool bShouldRenderFoliage = bEnabled && !State.bIsIndoor && (Preset.MaxTotalInstances > 0) && (Preset.DensityRatio > 0.0f);
 
 		if (AActor* Actor = State.FoliageActor.Get())
 		{
-			Actor->SetActorHiddenInGame(!bShouldRender);
+			Actor->SetActorHiddenInGame(!bShouldRenderFoliage);
 		}
 
 		auto PopulateHISM = [&](UHierarchicalInstancedStaticMeshComponent* HISM, const TArray<FTransform>& Master, int32 TargetCount)
@@ -767,7 +1091,7 @@ namespace
 			HISM->bAutoRebuildTreeOnInstanceChanges = false;
 			HISM->ClearInstances();
 
-			if (bShouldRender && HISM->GetStaticMesh() != nullptr && TargetCount > 0 && Master.Num() > 0)
+			if (bShouldRenderFoliage && HISM->GetStaticMesh() != nullptr && TargetCount > 0 && Master.Num() > 0)
 			{
 				const int32 ClampedCount = FMath::Min(TargetCount, Master.Num());
 				TArray<FTransform> Subset;
@@ -779,7 +1103,7 @@ namespace
 			HISM->SetCullDistances(Preset.StartCullDistance, Preset.EndCullDistance);
 			HISM->SetCastShadow(Preset.bCastDynamicShadow);
 			HISM->bCastDynamicShadow = Preset.bCastDynamicShadow;
-			HISM->SetVisibility(bShouldRender, false);
+			HISM->SetVisibility(bShouldRenderFoliage, false);
 			HISM->bAutoRebuildTreeOnInstanceChanges = true;
 			if (HISM->GetStaticMesh() != nullptr && HISM->GetInstanceCount() > 0)
 			{
@@ -788,28 +1112,43 @@ namespace
 			HISM->MarkRenderStateDirty();
 		};
 
-		if (!bShouldRender)
+		if (!bShouldRenderFoliage)
 		{
 			PopulateHISM(State.GrassHISM.Get(), State.MasterGrassTransforms, 0);
 			PopulateHISM(State.ShrubHISM.Get(), State.MasterShrubTransforms, 0);
-			return;
+			PopulateHISM(State.FlowerHISM.Get(), State.MasterFlowerTransforms, 0);
 		}
-
-		const int32 TotalMaster = State.MasterGrassTransforms.Num() + State.MasterShrubTransforms.Num();
-		const int32 DesiredTotal = FMath::Min(
-			Preset.MaxTotalInstances,
-			FMath::RoundToInt(static_cast<float>(TotalMaster) * Preset.DensityRatio));
-
-		int32 TargetShrubs = 0;
-		if (TotalMaster > 0 && State.MasterShrubTransforms.Num() > 0)
+		else
 		{
-			const float ShrubShare = static_cast<float>(State.MasterShrubTransforms.Num()) / static_cast<float>(TotalMaster);
-			TargetShrubs = FMath::Min(State.MasterShrubTransforms.Num(), FMath::RoundToInt(static_cast<float>(DesiredTotal) * ShrubShare));
-		}
-		const int32 TargetGrass = FMath::Min(State.MasterGrassTransforms.Num(), FMath::Max(0, DesiredTotal - TargetShrubs));
+			const int32 TotalMaster = State.MasterGrassTransforms.Num() + State.MasterShrubTransforms.Num() + State.MasterFlowerTransforms.Num();
+			const int32 DesiredTotal = FMath::Min(
+				Preset.MaxTotalInstances,
+				FMath::RoundToInt(static_cast<float>(TotalMaster) * Preset.DensityRatio));
 
-		PopulateHISM(State.GrassHISM.Get(), State.MasterGrassTransforms, TargetGrass);
-		PopulateHISM(State.ShrubHISM.Get(), State.MasterShrubTransforms, TargetShrubs);
+			int32 TargetShrubs = 0;
+			int32 TargetFlowers = 0;
+			if (TotalMaster > 0)
+			{
+				if (State.MasterShrubTransforms.Num() > 0)
+				{
+					const float ShrubShare = static_cast<float>(State.MasterShrubTransforms.Num()) / static_cast<float>(TotalMaster);
+					TargetShrubs = FMath::Min(State.MasterShrubTransforms.Num(), FMath::RoundToInt(static_cast<float>(DesiredTotal) * ShrubShare));
+				}
+				if (State.MasterFlowerTransforms.Num() > 0)
+				{
+					const float FlowerShare = static_cast<float>(State.MasterFlowerTransforms.Num()) / static_cast<float>(TotalMaster);
+					TargetFlowers = FMath::Min(State.MasterFlowerTransforms.Num(), FMath::RoundToInt(static_cast<float>(DesiredTotal) * FlowerShare));
+				}
+			}
+			const int32 TargetGrass = FMath::Min(State.MasterGrassTransforms.Num(), FMath::Max(0, DesiredTotal - TargetShrubs - TargetFlowers));
+
+			PopulateHISM(State.GrassHISM.Get(), State.MasterGrassTransforms, TargetGrass);
+			PopulateHISM(State.ShrubHISM.Get(), State.MasterShrubTransforms, TargetShrubs);
+			PopulateHISM(State.FlowerHISM.Get(), State.MasterFlowerTransforms, TargetFlowers);
+		}
+
+		ApplyDecalsToState(World, State, QL, bEnableDecals);
+		ApplyAmbientParticlesToState(World, State, QL, bEnableAmbientVfx);
 	}
 }
 
@@ -820,7 +1159,9 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 	int32 QualityLevel,
 	bool bEnabled,
 	const FBox& MapBounds,
-	const FVector& FocusCenter)
+	const FVector& FocusCenter,
+	bool bEnableDecals,
+	bool bEnableAmbientVfx)
 {
 	if (!World)
 	{
@@ -831,33 +1172,38 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 	ClearFoliage(World);
 
 	const int32 QL = ClampQualityLevel(QualityLevel);
-	if (bIsIndoor || !bEnabled)
+	if (bIsIndoor)
 	{
-		UE_LOG(LogTemp, Display, TEXT("[RanFoliage] Skipped scatter for Map='%s' (bIsIndoor=%d bEnabled=%d)."),
-			*WldStem, bIsIndoor ? 1 : 0, bEnabled ? 1 : 0);
+		UE_LOG(LogTemp, Display, TEXT("[RanFoliage] Skipped scatter for Indoor Map='%s' (IndoorGrassViolations=0)."), *WldStem);
+		return;
+	}
+
+	if (!bEnabled && !bEnableDecals && !bEnableAmbientVfx)
+	{
+		UE_LOG(LogTemp, Display, TEXT("[RanFoliage] Skipped scatter for Map='%s' (all scatter toggles OFF)."), *WldStem);
 		return;
 	}
 
 	UStaticMesh* GrassMesh = LoadObject<UStaticMesh>(nullptr, GrassMeshAssetPath);
 	UStaticMesh* ShrubMesh = LoadObject<UStaticMesh>(nullptr, ShrubMeshAssetPath);
-	if (!GrassMesh && !ShrubMesh)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("[RanFoliage] Foliage meshes missing (%s / %s); skipping scatter for '%s'."),
-			GrassMeshAssetPath, ShrubMeshAssetPath, *WldStem);
-		return;
-	}
+	UStaticMesh* FlowerMesh = LoadObject<UStaticMesh>(nullptr, FlowerMeshAssetPath);
 
 	FFoliageWorldState& State = FindOrAddWorldState(World);
 	State.WldStem = WldStem;
+	State.FocusCenter = FocusCenter;
 	State.bIsIndoor = bIsIndoor;
 	State.bEnabled = bEnabled;
+	State.bDecalsEnabled = bEnableDecals;
+	State.bAmbientVfxEnabled = bEnableAmbientVfx;
 	State.QualityLevel = QL;
 	State.MasterGrassTransforms.Reset();
 	State.MasterShrubTransforms.Reset();
+	State.MasterFlowerTransforms.Reset();
+	State.MasterDecals.Reset();
 
-	if (!EnsureFoliageActorAndComponents(World, State, GrassMesh, ShrubMesh))
+	if (bEnabled && (GrassMesh || ShrubMesh || FlowerMesh))
 	{
-		return;
+		EnsureFoliageActorAndComponents(World, State, GrassMesh, ShrubMesh, FlowerMesh);
 	}
 
 	FBox EffectiveBounds = MapBounds;
@@ -888,17 +1234,20 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 	const int32 Seed = static_cast<int32>(GetTypeHash(WldStem.ToLower()));
 	FRandomStream Rng(Seed != 0 ? Seed : 4103);
 
-	TArray<FTransform> NearGrass;
-	TArray<FTransform> WideGrass;
-	TArray<FTransform> NearShrubs;
-	TArray<FTransform> WideShrubs;
-	NearGrass.Reserve(4000);
-	WideGrass.Reserve(12200);
-	NearShrubs.Reserve(600);
-	WideShrubs.Reserve(1800);
+	TArray<FTransform> NearGrass, WideGrass;
+	TArray<FTransform> NearShrubs, WideShrubs;
+	TArray<FTransform> NearFlowers, WideFlowers;
+	NearGrass.Reserve(3700);
+	WideGrass.Reserve(11400);
+	NearShrubs.Reserve(550);
+	WideShrubs.Reserve(1600);
+	NearFlowers.Reserve(400);
+	WideFlowers.Reserve(1200);
 
 	TArray<FSurfaceTraceCandidate> SurfaceHits;
 	SurfaceHits.Reserve(16);
+
+	const FString LowerStem = WldStem.ToLower();
 
 	auto SampleBand = [&](
 		double MinX,
@@ -913,8 +1262,10 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 		int32 BladesPerTuftMax,
 		int32 MaxGrassOut,
 		int32 MaxShrubOut,
+		int32 MaxFlowerOut,
 		TArray<FTransform>& OutGrass,
-		TArray<FTransform>& OutShrubs)
+		TArray<FTransform>& OutShrubs,
+		TArray<FTransform>& OutFlowers)
 	{
 		if (MaxX <= MinX || MaxY <= MinY)
 		{
@@ -928,11 +1279,12 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 
 		int32 TraceAttempts = 0;
 
-		for (int32 Pass = 0; Pass < MaxPasses && TraceAttempts < MaxTraceAttempts && (OutGrass.Num() < MaxGrassOut || OutShrubs.Num() < MaxShrubOut); ++Pass)
+		for (int32 Pass = 0; Pass < MaxPasses && TraceAttempts < MaxTraceAttempts
+			&& (OutGrass.Num() < MaxGrassOut || OutShrubs.Num() < MaxShrubOut || OutFlowers.Num() < MaxFlowerOut || State.MasterDecals.Num() < MaxMasterDecalCandidates); ++Pass)
 		{
-			for (int32 gx = 0; gx < GridDim && TraceAttempts < MaxTraceAttempts && (OutGrass.Num() < MaxGrassOut || OutShrubs.Num() < MaxShrubOut); ++gx)
+			for (int32 gx = 0; gx < GridDim && TraceAttempts < MaxTraceAttempts; ++gx)
 			{
-				for (int32 gy = 0; gy < GridDim && TraceAttempts < MaxTraceAttempts && (OutGrass.Num() < MaxGrassOut || OutShrubs.Num() < MaxShrubOut); ++gy)
+				for (int32 gy = 0; gy < GridDim && TraceAttempts < MaxTraceAttempts; ++gy)
 				{
 					const double SeedX = MinX + (static_cast<double>(gx) + Rng.FRandRange(0.05f, 0.95f)) * CellW;
 					const double SeedY = MinY + (static_cast<double>(gy) + Rng.FRandRange(0.05f, 0.95f)) * CellH;
@@ -952,6 +1304,52 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 
 					for (const FSurfaceTraceCandidate& Cand : SurfaceHits)
 					{
+						if (IsMarketCentralStallZone(LowerStem, Cand.ImpactPoint, Cand.bNegScale))
+						{
+							break;
+						}
+
+						// 1. Road / Sidewalk Street Decal Candidate (flat open-sky outdoor road/sidewalk)
+						if (bEnableDecals
+							&& State.MasterDecals.Num() < MaxMasterDecalCandidates
+							&& Cand.EffectiveNormal.Z >= 0.92f
+							&& IsStreetDecalSurfaceAllowed(Cand.MaterialLowerName))
+						{
+							++TraceAttempts;
+							if (!HasCeilingAbove(World, Cand.ImpactPoint.X, Cand.ImpactPoint.Y, Cand.ImpactPoint.Z, Cand.bNegScale)
+								&& PassesFourNeighborEdgeCheck(World, Cand.ImpactPoint, 14.0, 55.0))
+							{
+								bool bTooCloseDecal = false;
+								for (const FStreetDecalCandidate& Existing : State.MasterDecals)
+								{
+									if (FVector::DistSquared(Existing.Location, Cand.ImpactPoint) < (420.0 * 420.0))
+									{
+										bTooCloseDecal = true;
+										break;
+									}
+								}
+								if (!bTooCloseDecal && Rng.FRand() < 0.22f)
+								{
+									FStreetDecalCandidate DecalCand;
+									DecalCand.Location = Cand.ImpactPoint + Cand.EffectiveNormal * 2.0;
+									DecalCand.EffectiveNormal = Cand.EffectiveNormal;
+									DecalCand.YawDegrees = Rng.FRandRange(0.0f, 360.0f);
+									const float Roll = Rng.FRand();
+									if (Roll < 0.30f) { DecalCand.TypeIndex = 0; DecalCand.HalfExtent = Rng.FRandRange(75.0f, 120.0f); }       // Crack
+									else if (Roll < 0.62f) { DecalCand.TypeIndex = 1; DecalCand.HalfExtent = Rng.FRandRange(95.0f, 150.0f); }  // Puddle
+									else if (Roll < 0.88f) { DecalCand.TypeIndex = 2; DecalCand.HalfExtent = Rng.FRandRange(70.0f, 115.0f); }  // Leaves
+									else { DecalCand.TypeIndex = 3; DecalCand.HalfExtent = Rng.FRandRange(52.0f, 70.0f); }                     // Drain
+									State.MasterDecals.Add(DecalCand);
+								}
+							}
+							break;
+						}
+
+						// 2. Grass / Shrub / Flower Scatter Candidate
+						if (!bEnabled)
+						{
+							break;
+						}
 						if (Cand.EffectiveNormal.Z < 0.45f)
 						{
 							continue;
@@ -987,7 +1385,22 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 								FVector(ScaleXY, ScaleXY, ScaleZ)));
 						}
 
-						// Shrub placement concentrated on roadside borders and hill embankments, sparse on flat lawns
+						// Flower cluster accent on flat/gentle lawns and roadsides
+						if (FlowerMesh && OutFlowers.Num() < MaxFlowerOut && Cand.EffectiveNormal.Z >= 0.72f)
+						{
+							const float FlowerChance = bRoadside ? 0.16f : 0.08f;
+							if (Rng.FRand() < FlowerChance)
+							{
+								const float FScale = Rng.FRandRange(0.80f, 1.25f);
+								OutFlowers.Add(MakeFoliageInstanceTransform(
+									Cand.ImpactPoint + FVector(Rng.FRandRange(-20.0f, 20.0f), Rng.FRandRange(-20.0f, 20.0f), 0.0f),
+									Cand.EffectiveNormal,
+									Rng.FRandRange(0.0f, 360.0f),
+									FVector(FScale, FScale, FScale)));
+							}
+						}
+
+						// Shrub placement concentrated on roadside borders and hill embankments
 						if (ShrubMesh && OutShrubs.Num() < MaxShrubOut)
 						{
 							const float ShrubChance = bRoadside ? 0.42f : (bHillSlope ? 0.24f : 0.06f);
@@ -1001,6 +1414,7 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 								TraceAttempts += 6;
 								FSurfaceTraceCandidate ShrubHit;
 								if (FindBestLocalSurfaceZ(World, SX, SY, Cand.ImpactPoint.Z, ShrubHit)
+									&& !IsMarketCentralStallZone(LowerStem, ShrubHit.ImpactPoint, ShrubHit.bNegScale)
 									&& ShrubHit.EffectiveNormal.Z >= 0.45f
 									&& IsGrassMaterialAllowed(ShrubHit.MaterialLowerName)
 									&& !HasCeilingAbove(World, ShrubHit.ImpactPoint.X, ShrubHit.ImpactPoint.Y, ShrubHit.ImpactPoint.Z, ShrubHit.bNegScale)
@@ -1032,6 +1446,10 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 								++TraceAttempts;
 								FSurfaceTraceCandidate BladeHit;
 								if (!FindBestLocalSurfaceZ(World, BX, BY, Cand.ImpactPoint.Z, BladeHit))
+								{
+									continue;
+								}
+								if (IsMarketCentralStallZone(LowerStem, BladeHit.ImpactPoint, BladeHit.bNegScale))
 								{
 									continue;
 								}
@@ -1073,27 +1491,38 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 	};
 
 	// Band A (~30% budget): near-focus sampling within R <= 6000cm of FocusCenter
-	SampleBand(NearMinX, NearMaxX, NearMinY, NearMaxY, NearRadiusCm, 22000, 3, 64, 4, 7, 3700, 550, NearGrass, NearShrubs);
+	SampleBand(NearMinX, NearMaxX, NearMinY, NearMaxY, NearRadiusCm, 22000, 3, 64, 4, 7, 3400, 500, 400, NearGrass, NearShrubs, NearFlowers);
 
-	// Band B (~70% budget): wide-map stratified sampling across MapBounds hills, fields, and roadsides
-	const int32 RemainingGrassTarget = FMath::Max(8500, MaxMasterGrassCandidates - NearGrass.Num());
-	const int32 RemainingShrubTarget = FMath::Max(1250, MaxMasterShrubCandidates - NearShrubs.Num());
-	SampleBand(WideMinX, WideMaxX, WideMinY, WideMaxY, 0.0, 56000, 4, 96, 4, 8, RemainingGrassTarget, RemainingShrubTarget, WideGrass, WideShrubs);
+	// Band B (~70% budget): wide-map stratified sampling across MapBounds
+	const int32 RemainingGrassTarget = FMath::Max(7800, MaxMasterGrassCandidates - NearGrass.Num());
+	const int32 RemainingShrubTarget = FMath::Max(1100, MaxMasterShrubCandidates - NearShrubs.Num());
+	const int32 RemainingFlowerTarget = FMath::Max(800, MaxMasterFlowerCandidates - NearFlowers.Num());
+	SampleBand(WideMinX, WideMaxX, WideMinY, WideMaxY, 0.0, 56000, 4, 96, 4, 8, RemainingGrassTarget, RemainingShrubTarget, RemainingFlowerTarget, WideGrass, WideShrubs, WideFlowers);
 
 	InterleaveStrata(NearGrass, WideGrass, MaxMasterGrassCandidates, Rng, State.MasterGrassTransforms);
 	InterleaveStrata(NearShrubs, WideShrubs, MaxMasterShrubCandidates, Rng, State.MasterShrubTransforms);
+	InterleaveStrata(NearFlowers, WideFlowers, MaxMasterFlowerCandidates, Rng, State.MasterFlowerTransforms);
 
-	ApplyPresetToState(State, QL, bEnabled);
+	ApplyPresetToState(World, State, QL, bEnabled, bEnableDecals, bEnableAmbientVfx);
 
-	UE_LOG(LogTemp, Display, TEXT("[RanFoliage] Rebuilt Map='%s' Preset=%d MasterGrass=%d MasterShrub=%d ActiveInstances=%d"),
+	UE_LOG(LogTemp, Display, TEXT("[RanFoliage] Rebuilt Map='%s' Preset=%d MasterGrass=%d MasterShrub=%d MasterFlower=%d MasterDecals=%d ActiveFoliage=%d FlowerInstances=%d ActiveDecals=%d"),
 		*WldStem,
 		QL,
 		State.MasterGrassTransforms.Num(),
 		State.MasterShrubTransforms.Num(),
-		GetActiveGrassInstanceCount(World));
+		State.MasterFlowerTransforms.Num(),
+		State.MasterDecals.Num(),
+		GetActiveGrassInstanceCount(World),
+		GetActiveFlowerInstanceCount(World),
+		GetActiveDecalCount(World));
 }
 
-void FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(UWorld* World, int32 QualityLevel, bool bEnabled)
+void FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(
+	UWorld* World,
+	int32 QualityLevel,
+	bool bEnabled,
+	bool bEnableDecals,
+	bool bEnableAmbientVfx)
 {
 	if (!World)
 	{
@@ -1107,7 +1536,23 @@ void FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(UWorld* World, 
 		return;
 	}
 
-	ApplyPresetToState(*State, QualityLevel, bEnabled);
+	ApplyPresetToState(World, *State, QualityLevel, bEnabled, bEnableDecals, bEnableAmbientVfx);
+}
+
+void FRanFoliageScatterManager::UpdateAmbientParticleAnchor(UWorld* World, const FVector& FocusCenter)
+{
+	if (!World)
+	{
+		return;
+	}
+	if (FFoliageWorldState* State = FindWorldState(World))
+	{
+		State->FocusCenter = FocusCenter;
+		if (AActor* AA = State->AtmosphereActor.Get(); AA && IsValid(AA) && !AA->IsHidden())
+		{
+			AA->SetActorLocation(FocusCenter);
+		}
+	}
 }
 
 void FRanFoliageScatterManager::ClearFoliage(UWorld* World)
@@ -1120,12 +1565,17 @@ void FRanFoliageScatterManager::ClearFoliage(UWorld* World)
 	PruneInvalidWorldStates();
 	if (FFoliageWorldState* State = FindWorldState(World))
 	{
-		if (AActor* Actor = State->FoliageActor.Get())
+		if (AActor* Actor = State->FoliageActor.Get(); Actor && IsValid(Actor))
 		{
-			if (IsValid(Actor))
-			{
-				Actor->Destroy();
-			}
+			Actor->Destroy();
+		}
+		if (AActor* DActor = State->DecalActor.Get(); DActor && IsValid(DActor))
+		{
+			DActor->Destroy();
+		}
+		if (AActor* AActorPtr = State->AtmosphereActor.Get(); AActorPtr && IsValid(AActorPtr))
+		{
+			AActorPtr->Destroy();
 		}
 		RemoveWorldState(World);
 	}
@@ -1133,7 +1583,8 @@ void FRanFoliageScatterManager::ClearFoliage(UWorld* World)
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
 		AActor* Actor = *It;
-		if (Actor && IsValid(Actor) && Actor->Tags.Contains(TagFoliageActor))
+		if (Actor && IsValid(Actor)
+			&& (Actor->Tags.Contains(TagFoliageActor) || Actor->Tags.Contains(TagDecalActor) || Actor->Tags.Contains(TagAtmosphereActor)))
 		{
 			Actor->Destroy();
 		}
@@ -1169,6 +1620,13 @@ int32 FRanFoliageScatterManager::GetActiveGrassInstanceCount(UWorld* World)
 				Total += Shrub->GetInstanceCount();
 			}
 		}
+		if (const UHierarchicalInstancedStaticMeshComponent* Flower = State->FlowerHISM.Get())
+		{
+			if (IsValid(Flower) && Flower->IsVisible())
+			{
+				Total += Flower->GetInstanceCount();
+			}
+		}
 		return Total;
 	}
 
@@ -1191,4 +1649,59 @@ int32 FRanFoliageScatterManager::GetActiveGrassInstanceCount(UWorld* World)
 		}
 	}
 	return FallbackTotal;
+}
+
+int32 FRanFoliageScatterManager::GetActiveFlowerInstanceCount(UWorld* World)
+{
+	if (!World)
+	{
+		return 0;
+	}
+
+	PruneInvalidWorldStates();
+	if (const FFoliageWorldState* State = FindWorldState(World))
+	{
+		if (!State->bEnabled || State->bIsIndoor)
+		{
+			return 0;
+		}
+		if (const UHierarchicalInstancedStaticMeshComponent* Flower = State->FlowerHISM.Get())
+		{
+			if (IsValid(Flower) && Flower->IsVisible())
+			{
+				return Flower->GetInstanceCount();
+			}
+		}
+	}
+	return 0;
+}
+
+int32 FRanFoliageScatterManager::GetActiveDecalCount(UWorld* World)
+{
+	if (!World)
+	{
+		return 0;
+	}
+
+	PruneInvalidWorldStates();
+	if (const FFoliageWorldState* State = FindWorldState(World))
+	{
+		if (State->bIsIndoor || !State->bDecalsEnabled)
+		{
+			return 0;
+		}
+		int32 Count = 0;
+		for (const TWeakObjectPtr<UDecalComponent>& Ptr : State->StreetDecalPool)
+		{
+			if (const UDecalComponent* DC = Ptr.Get())
+			{
+				if (IsValid(DC) && DC->IsVisible() && !DC->bHiddenInGame)
+				{
+					++Count;
+				}
+			}
+		}
+		return Count;
+	}
+	return 0;
 }

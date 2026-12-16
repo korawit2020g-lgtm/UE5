@@ -1,9 +1,9 @@
 {
-  "version": "4.1.0",
+  "version": "4.2.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-16 16:53:00",
+  "buildDate": "2026-12-16 21:05:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.1.0 (Style #3 PBR & Client Visual Parity): Upright NPCs & smooth terrain/character face normals, 3D wind-swayed roadside & hill grass (HISM), wet road/plaza/building PBR normals & puddle reflections, glowing rune Magic Circle with rising 3D Niagara sparks & volumetric sunlight shafts, and [O] Settings Low-Epic toggles."
+  "notes": "v4.2.0 (Style #3 AAA Visual Upgrade): Hero weapons & bosses, PBR character & terrain materials, 3D grass/rain/clouds/volumetric sun & lighting moods (Day/Golden Hour/Night), Classic & Soft Translucent UI theme toggle, 4-tier Scalability & [O] Settings, Launcher parity, and bundled PSO cache."
 }

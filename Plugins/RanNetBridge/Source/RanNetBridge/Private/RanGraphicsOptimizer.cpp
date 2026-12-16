@@ -35,18 +35,22 @@ namespace
 		float EntityDist;
 		float StreetLampDist;
 		float GateDist;
+		float GrassDensityRatio;
+		float NiagaraSpawnRateScale;
+		int32 NiagaraQualityLevel;
+		int32 VolumetricCloudAllow;
 	};
 
 	const FRanPresetParams GRanPresets[4] =
 	{
-		// Low (0)
-		{ TEXT("Low"),    512,  0.55f, 2, 1.60f, 0, 0, 0, 0, 0,  75.0f,  4500.0f, 3000.0f,  6500.0f,  6000.0f,  9000.0f },
-		// Medium (1)
-		{ TEXT("Medium"), 1024, 0.75f, 1, 1.25f, 1, 1, 3, 0, 1,  85.0f,  7000.0f, 4000.0f,  9000.0f,  8000.0f, 12000.0f },
-		// High (2)
-		{ TEXT("High"),   1536, 1.00f, 0, 1.00f, 1, 1, 5, 1, 1, 100.0f, 10500.0f, 5000.0f, 12000.0f,  9500.0f, 16000.0f },
-		// Epic (3)
-		{ TEXT("Epic"),   2560, 1.25f, 0, 0.75f, 1, 1, 5, 1, 1, 100.0f, 16000.0f, 6500.0f, 16000.0f, 12000.0f, 22000.0f },
+		// Low (0): 512MB, Grass 0%, WetRoadRefl 0, Rain 0, VolCloud 0, VolSun 0, SkillLights 0, Niagara 0.25x
+		{ TEXT("Low"),    512,  0.55f, 2, 1.60f, 0, 0, 0, 0, 0,  75.0f,  4500.0f, 3000.0f,  6500.0f,  6000.0f,  9000.0f, 0.00f, 0.25f, 0, 0 },
+		// Medium (1): 1024MB, Grass 40%, Niagara 0.50x
+		{ TEXT("Medium"), 1024, 0.75f, 1, 1.25f, 1, 1, 3, 0, 1,  85.0f,  7000.0f, 4000.0f,  9000.0f,  8000.0f, 12000.0f, 0.40f, 0.50f, 1, 1 },
+		// High (2): 1536MB, Grass 80%, Niagara 0.85x
+		{ TEXT("High"),   1536, 1.00f, 0, 1.00f, 1, 1, 5, 1, 1, 100.0f, 10500.0f, 5000.0f, 12000.0f,  9500.0f, 16000.0f, 0.80f, 0.85f, 2, 1 },
+		// Epic (3): 2560MB, Grass 100%, Niagara 1.00x
+		{ TEXT("Epic"),   2560, 1.25f, 0, 0.75f, 1, 1, 5, 1, 1, 100.0f, 16000.0f, 6500.0f, 16000.0f, 12000.0f, 22000.0f, 1.00f, 1.00f, 3, 1 },
 	};
 
 	void SetCVarInt(const TCHAR* Name, int32 Value)
@@ -156,7 +160,11 @@ namespace
 
 	bool IsStyle3ExemptActor(const AActor* Actor)
 	{
-		return Actor && (Actor->Tags.Contains(TEXT("RanStyle3FoliageActor")) || Actor->Tags.Contains(TEXT("RanStyle3MagicCircle")));
+		return Actor && (Actor->Tags.Contains(TEXT("RanStyle3FoliageActor"))
+			|| Actor->Tags.Contains(TEXT("RanStyle3DecalActor"))
+			|| Actor->Tags.Contains(TEXT("RanStyle3AtmosphereActor"))
+			|| Actor->Tags.Contains(TEXT("RanStyle3WeatherActor"))
+			|| Actor->Tags.Contains(TEXT("RanStyle3MagicCircle")));
 	}
 
 	bool IsStyle3ExemptComponent(const UActorComponent* Comp)
@@ -176,6 +184,16 @@ namespace
 FString FRanGraphicsOptimizer::GetPresetName(int32 QualityLevel)
 {
 	return GRanPresets[NormalizeQualityLevel(QualityLevel)].Name;
+}
+
+float FRanGraphicsOptimizer::GetGrassDensityRatio(int32 QualityLevel)
+{
+	return GRanPresets[NormalizeQualityLevel(QualityLevel)].GrassDensityRatio;
+}
+
+float FRanGraphicsOptimizer::GetNiagaraSpawnRateScale(int32 QualityLevel)
+{
+	return GRanPresets[NormalizeQualityLevel(QualityLevel)].NiagaraSpawnRateScale;
 }
 
 int32 FRanGraphicsOptimizer::ResolveSavedGraphicsPreset(const UGameUserSettings* GUS)
@@ -233,15 +251,20 @@ void FRanGraphicsOptimizer::ApplyQualityPreset(UWorld* World, int32 QualityLevel
 	SetCVarInt(TEXT("r.ShadowQuality"), P.ShadowQuality);
 	SetCVarInt(TEXT("r.DistanceFieldShadowing"), P.DistanceFieldShadowing);
 	SetCVarInt(TEXT("r.VolumetricFog"), P.VolumetricFog);
+	SetCVarInt(TEXT("r.VolumetricCloud"), P.VolumetricCloudAllow);
 	SetCVarFloat(TEXT("r.ScreenPercentage"), P.ScreenPercentage);
+	SetCVarFloat(TEXT("foliage.DensityScale"), P.GrassDensityRatio);
+	SetCVarFloat(TEXT("grass.DensityScale"), P.GrassDensityRatio);
+	SetCVarFloat(TEXT("r.EmitterSpawnRateScale"), P.NiagaraSpawnRateScale);
+	SetCVarInt(TEXT("fx.Niagara.QualityLevel"), P.NiagaraQualityLevel);
 
 	if (World)
 	{
 		OptimizeWorldActorsAndCulling(World, QL);
 	}
 
-	UE_LOG(LogTemp, Display, TEXT("[RanGraphicsOptimizer] Applied Preset=%s (%d) PoolMB=%d ViewDist=%.2f SkelBias=%d StaticScale=%.2f Lumen=%d/%d ShadowQ=%d ScreenPct=%.0f"),
-		P.Name, QL, P.PoolMB, P.ViewDistanceScale, P.SkelLODBias, P.StaticLODDistanceScale, P.LumenDGI, P.LumenRefl, P.ShadowQuality, P.ScreenPercentage);
+	UE_LOG(LogTemp, Display, TEXT("[RanGraphicsOptimizer] Applied Preset=%s (%d) PoolMB=%d ViewDist=%.2f SkelBias=%d StaticScale=%.2f Lumen=%d/%d ShadowQ=%d VolCloud=%d Grass=%.2f Niagara=%.2fx ScreenPct=%.0f"),
+		P.Name, QL, P.PoolMB, P.ViewDistanceScale, P.SkelLODBias, P.StaticLODDistanceScale, P.LumenDGI, P.LumenRefl, P.ShadowQuality, P.VolumetricCloudAllow, P.GrassDensityRatio, P.NiagaraSpawnRateScale, P.ScreenPercentage);
 }
 
 void FRanGraphicsOptimizer::OptimizeActor(AActor* Actor, int32 QualityLevel)
@@ -472,6 +495,11 @@ FRanGraphicsStats FRanGraphicsOptimizer::GetCurrentStats(UWorld* World)
 	Stats.bLumenEnabled = (GetCVarInt(TEXT("r.Lumen.DiffuseIndirect.Allow"), P.LumenDGI) != 0);
 	Stats.PropDrawDistanceUE = P.PropDist;
 	Stats.EntityDrawDistanceUE = P.EntityDist;
+	Stats.GrassDensityRatio = P.GrassDensityRatio;
+	Stats.NiagaraSpawnRateScale = P.NiagaraSpawnRateScale;
+	Stats.bVolumetricCloudsAllowed = (P.VolumetricCloudAllow != 0);
+	Stats.bWeatherRainAllowed = (Stats.Preset >= 1);
+	Stats.bCharRimAndDofAllowed = (Stats.Preset >= 1);
 
 	if (World)
 	{

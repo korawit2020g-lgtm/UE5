@@ -39,6 +39,7 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
 #include "Animation/AnimSequence.h"
+#include "Materials/MaterialInterface.h"
 #include "Styling/CoreStyle.h"
 
 namespace
@@ -83,14 +84,20 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 	};
 
 	// 1. Phase T / Step 8: Compact Tyranny War Top-Center Status Bar + Scoreboard & Pet [J] shortcuts
+	const bool bSoftThemeRx = (UiThemeMode == 1 && SoftTooltipPanelBrush.IsValid());
 	SAssignNew(TyrannyHudBox, SBox)
 	[
 		SNew(SBorder)
-		.BorderImage(WhiteBrush)
-		.BorderBackgroundColor(RxSRGB(14, 18, 28, 210))
-		.Padding(FMargin(10.0f, 3.0f))
+		.BorderImage(bSoftThemeRx ? SoftTooltipPanelBrush.Get() : WhiteBrush)
+		.BorderBackgroundColor(bSoftThemeRx ? FLinearColor(0.92f, 0.95f, 1.0f, 0.92f) : RxSRGB(14, 18, 28, 210))
+		.Padding(FMargin(bSoftThemeRx ? 7.0f : 0.0f, bSoftThemeRx ? 5.0f : 0.0f))
 		[
-			SNew(SHorizontalBox)
+			SNew(SBorder)
+			.BorderImage(WhiteBrush)
+			.BorderBackgroundColor(bSoftThemeRx ? RxSRGB(14, 18, 28, 190) : FLinearColor(0.0f, 0.0f, 0.0f, 0.0f))
+			.Padding(FMargin(10.0f, 3.0f))
+			[
+				SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)
 			[
 				SAssignNew(TyrannyTimerText, STextBlock)
@@ -123,6 +130,7 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 			[
 				MakeRxBtn(TEXT("บอท [H]"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleAutoBotClicked))
+			]
 			]
 		]
 	];
@@ -388,26 +396,32 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 	.WidthOverride(235.0f)
 	[
 		SNew(SBorder)
-		.BorderImage(WhiteBrush)
-		.BorderBackgroundColor(RxSRGB(12, 16, 24, 195))
-		.Padding(FMargin(6.0f, 4.0f))
+		.BorderImage(bSoftThemeRx ? SoftTooltipPanelBrush.Get() : WhiteBrush)
+		.BorderBackgroundColor(bSoftThemeRx ? FLinearColor(0.92f, 0.95f, 1.0f, 0.92f) : RxSRGB(12, 16, 24, 195))
+		.Padding(FMargin(bSoftThemeRx ? 6.0f : 0.0f, bSoftThemeRx ? 5.0f : 0.0f))
 		[
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 3)
+			SNew(SBorder)
+			.BorderImage(WhiteBrush)
+			.BorderBackgroundColor(bSoftThemeRx ? RxSRGB(12, 16, 24, 190) : FLinearColor(0.0f, 0.0f, 0.0f, 0.0f))
+			.Padding(FMargin(6.0f, 4.0f))
 			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 3)
 				[
-					SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("สมาชิกปาร์ตี้ [P]"))).ColorAndOpacity(FSlateColor(RxSRGB(130, 235, 255)))
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+					[
+						SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("สมาชิกปาร์ตี้ [P]"))).ColorAndOpacity(FSlateColor(RxSRGB(130, 235, 255)))
+					]
+					+ SHorizontalBox::Slot().AutoWidth()
+					[
+						MakeRxBtn(TEXT("ออก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPartyLeaveClicked))
+					]
 				]
-				+ SHorizontalBox::Slot().AutoWidth()
+				+ SVerticalBox::Slot().AutoHeight()
 				[
-					MakeRxBtn(TEXT("ออก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPartyLeaveClicked))
+					SAssignNew(PartyOverlayListBox, SVerticalBox)
 				]
-			]
-			+ SVerticalBox::Slot().AutoHeight()
-			[
-				SAssignNew(PartyOverlayListBox, SVerticalBox)
 			]
 		]
 	];
@@ -711,6 +725,7 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		static bool bSweepStreetLampOk = false;
 		static int32 SweepLightsRegistryCount = 0;
 		static int32 SweepIndoorPoleViolations = 0;
+		static int32 SweepIndoorGrassViolations = 0;
 		static int32 SweepCursor = 0;
 		static int32 SweepFallbackCount = 0;
 		static int32 SweepTotalLamps = 0;
@@ -724,6 +739,7 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 			SweepQueue.Reset();
 			SweepReportLines.Reset();
 			SweepIndoorPoleViolations = 0;
+			SweepIndoorGrassViolations = 0;
 			SweepCursor = 0;
 			SweepFallbackCount = 0;
 			SweepTotalLamps = 0;
@@ -832,6 +848,7 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 					CurrentMapSub = Step.SubID;
 					SwitchMapVisualGeometryByStem(Step.Stem, Step.MainID, Step.SubID);
 					TeleportPlayerToSafeGroundOnCurrentMap(Step.MainID, Step.Stem);
+					RebuildActiveMapFoliage();
 
 					const bool bLoadedOk = !bLastMapLoadUsedFallback && ActiveStreamedMapKey.Equals(Step.Stem, ESearchCase::IgnoreCase);
 					if (!bLoadedOk) SweepFallbackCount++;
@@ -839,6 +856,7 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 					const FBox Bounds = FRanMapVisualsHelper::ComputeActiveMapBounds(this);
 					const double PawnZ = GetPawn() ? GetPawn()->GetActorLocation().Z : 0.0;
 					const int32 LampCount = NightLampActors.Num();
+					const int32 GrassCount = FRanFoliageScatterManager::GetActiveGrassInstanceCount(GetWorld());
 					bool bIndoorMap = bLastNightMapIndoor;
 					if (!bNightMode)
 					{
@@ -858,16 +876,22 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 						UE_LOG(LogTemp, Error, TEXT("[RanMapSweep] ASSERT FAIL: Indoor map '%s' has SupplementalPoles=%d (expected 0)"),
 							*Step.Stem, SupplementalPoles);
 					}
+					if (bIndoorMap && GrassCount != 0)
+					{
+						SweepIndoorGrassViolations++;
+						UE_LOG(LogTemp, Error, TEXT("[RanMapSweep] ASSERT FAIL: Indoor map '%s' has GrassInstances=%d (expected 0)"),
+							*Step.Stem, GrassCount);
+					}
 					SweepTotalLamps += LampCount;
 
 					const FString Line = FString::Printf(
-						TEXT("[RanMapSweep] [%d/%d] Map=(%d,%d) stem='%s' Loaded=%s Bounds=%s GroundZ=%.1f Type=%s FixtureLights=%d SupplementalPoles=%d Lamps=%d"),
+						TEXT("[RanMapSweep] [%d/%d] Map=(%d,%d) stem='%s' Loaded=%s Bounds=%s GroundZ=%.1f Type=%s FixtureLights=%d SupplementalPoles=%d Lamps=%d Grass=%d"),
 						SweepCursor + 1, SweepQueue.Num(), Step.MainID, Step.SubID, *Step.Stem,
 						bLoadedOk ? TEXT("OK") : TEXT("FALLBACK"),
 						Bounds.IsValid ? TEXT("OK") : TEXT("INVALID"),
 						PawnZ,
 						bIndoorMap ? TEXT("Indoor") : TEXT("Outdoor"),
-						FixtureLights, SupplementalPoles, LampCount);
+						FixtureLights, SupplementalPoles, LampCount, GrassCount);
 					SweepReportLines.Add(Line);
 					UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
 					AppendChatLine(Line, 6);
@@ -884,14 +908,15 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 				{
 					bSweepFinished = true;
 					const FString SummaryLine = FString::Printf(
-						TEXT("[RanMapSweep] COMPLETE Total=%d LoadedOK=%d FallbackCount=%d NightMode=%d StreetLampAsset=%s MapLightsRegistry=%d/74 IndoorPoleViolations=%d TotalLamps=%d"),
-						SweepQueue.Num(), SweepQueue.Num() - SweepFallbackCount, SweepFallbackCount, bNightMode ? 1 : 0,
+						TEXT("[RanMapSweep] COMPLETE Total=%d LoadedOK=%d FallbackCount=%d NightMode=%d LightingMood=%d StreetLampAsset=%s MapLightsRegistry=%d/74 IndoorPoleViolations=%d IndoorGrassViolations=%d TotalLamps=%d"),
+						SweepQueue.Num(), SweepQueue.Num() - SweepFallbackCount, SweepFallbackCount, bNightMode ? 1 : 0, LightingMood,
 						bSweepStreetLampOk ? TEXT("OK") : TEXT("MISSING"),
 						SweepLightsRegistryCount,
 						SweepIndoorPoleViolations,
+						SweepIndoorGrassViolations,
 						SweepTotalLamps);
 					SweepReportLines.Add(SummaryLine);
-					if (!bSweepStreetLampOk || SweepLightsRegistryCount < 74 || SweepIndoorPoleViolations > 0)
+					if (!bSweepStreetLampOk || SweepLightsRegistryCount < 74 || SweepIndoorPoleViolations > 0 || SweepIndoorGrassViolations > 0)
 					{
 						UE_LOG(LogTemp, Error, TEXT("%s"), *SummaryLine);
 					}
@@ -3824,8 +3849,13 @@ void ARanPlayerController::ApplyCurrentStyle3Visuals(bool bUpdateFoliage)
 	Settings.bMagicCircleVfxEnabled = bMagicCircleVfxEnabled;
 	Settings.bVolumetricSunEnabled = bVolumetricSunEnabled;
 	Settings.QualityPreset = FMath::Clamp(ActiveGraphicsQuality, 0, 3);
-	Settings.bNightMode = bNightMode;
+	Settings.LightingMood = FMath::Clamp(LightingMood, 0, 2);
+	Settings.bNightMode = (Settings.LightingMood == 2);
 	Settings.bIsIndoorMap = bIndoor;
+	Settings.bWeatherRainEnabled = bWeatherRainEnabled;
+	Settings.bCharRimAndDofEnabled = bCharRimAndDofEnabled;
+	Settings.bCloudShadowsEnabled = bCloudShadowsEnabled;
+	Settings.bAudioMuted = bAudioMuted;
 
 	FRanStyle3VisualsManager::ApplyStyle3Visuals(World, Settings);
 
@@ -3841,17 +3871,21 @@ void ARanPlayerController::ApplyCurrentStyle3Visuals(bool bUpdateFoliage)
 
 	if (bUpdateFoliage && World)
 	{
-		if (bIndoor || !bGrassFoliageEnabled)
+		const bool bShowGrass = !bIndoor && bGrassFoliageEnabled;
+		const bool bShowDecals = !bIndoor && bWetRoadPbrEnabled;
+		const bool bShowAmbient = !bIndoor && (bVolumetricSunEnabled || bGrassFoliageEnabled);
+
+		if (bIndoor)
 		{
-			FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(World, Settings.QualityPreset, false);
+			FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(World, Settings.QualityPreset, false, false, false);
 		}
-		else if (FRanFoliageScatterManager::GetActiveGrassInstanceCount(World) == 0)
+		else if (bShowGrass && FRanFoliageScatterManager::GetActiveGrassInstanceCount(World) == 0)
 		{
 			RebuildActiveMapFoliage();
 		}
 		else
 		{
-			FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(World, Settings.QualityPreset, true);
+			FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(World, Settings.QualityPreset, bShowGrass, bShowDecals, bShowAmbient);
 		}
 	}
 }
@@ -3866,7 +3900,7 @@ void ARanPlayerController::RebuildActiveMapFoliage()
 
 	const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
 	const bool bIndoor = IsCurrentMapIndoor();
-	if (bIndoor || !bGrassFoliageEnabled)
+	if (bIndoor)
 	{
 		FRanFoliageScatterManager::ClearFoliage(World);
 		return;
@@ -3884,7 +3918,9 @@ void ARanPlayerController::RebuildActiveMapFoliage()
 		ActiveGraphicsQuality,
 		bGrassFoliageEnabled,
 		MapBounds,
-		FocusCenter);
+		FocusCenter,
+		bWetRoadPbrEnabled,
+		(bVolumetricSunEnabled || bGrassFoliageEnabled));
 }
 
 FReply ARanPlayerController::OnToggleGrassFoliageClicked()
@@ -3928,6 +3964,46 @@ FReply ARanPlayerController::OnToggleVolumetricSunClicked()
 	PersistLauncherSettings();
 	RefreshSettingsUI();
 	AppendChatLine(bVolumetricSunEnabled ? TEXT("[Style3] เปิดลำแสงแดด & หมอกปริมาตรแล้ว") : TEXT("[Style3] ปิดลำแสงแดดแล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnToggleCharRimAndDofClicked()
+{
+	bCharRimAndDofEnabled = !bCharRimAndDofEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyCurrentStyle3Visuals(false);
+	RefreshUIState();
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bCharRimAndDofEnabled
+		? TEXT("[Style3] เปิดแสงขอบตัวละคร & Soft DoF แล้ว")
+		: TEXT("[Style3] ปิดแสงขอบตัวละคร & Soft DoF แล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnToggleCombatShakeClicked()
+{
+	bCombatShakeEnabled = !bCombatShakeEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bCombatShakeEnabled
+		? TEXT("[Combat] เปิดกล้องสั่นเมื่อโจมตีคริติคอล (Crit Camera Shake) แล้ว")
+		: TEXT("[Combat] ปิดกล้องสั่นเมื่อโจมตีคริติคอลแล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnSelectUiThemeClicked(int32 ThemeMode)
+{
+	const int32 NextTheme = FMath::Clamp(ThemeMode, 0, 1);
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	UiThemeMode = NextTheme;
+	PersistLauncherSettings();
+	RebuildSlateUI();
+	UE_LOG(LogTemp, Display, TEXT("[M4UiTheme] UiTheme=%d"), UiThemeMode);
+	AppendChatLine(UiThemeMode == 1
+		? TEXT("[UI] เปลี่ยนธีม UI เป็น Soft / Modern Translucent (ใช้งานทันที)")
+		: TEXT("[UI] เปลี่ยนธีม UI เป็น Classic RAN (ใช้งานทันที)"), 6);
 	return FReply::Handled();
 }
 
@@ -4085,10 +4161,13 @@ void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
 	const bool bHasStyle3 = FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3"));
 	const bool bHasAudit = FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3Audit"));
 	const bool bHasNpcParity = FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcParity"));
+	const bool bHasShowSettings = FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"));
+	int32 CliTestUiTheme = -1;
+	const bool bHasTestUiTheme = FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), CliTestUiTheme) && CliTestUiTheme >= 0 && CliTestUiTheme <= 1;
 	FString ShotArg;
 	const bool bHasShot = FParse::Value(FCommandLine::Get(), TEXT("RanTestShot="), ShotArg) && !ShotArg.TrimStartAndEnd().IsEmpty();
 
-	if (!bHasStyle3 && !bHasAudit && !bHasNpcParity && !bHasShot)
+	if (!bHasStyle3 && !bHasAudit && !bHasNpcParity && !bHasShot && !bHasShowSettings && !bHasTestUiTheme)
 	{
 		return;
 	}
@@ -4104,6 +4183,15 @@ void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
 	{
 		bStyle3CliNpcSpawned = true;
 		SpawnNpcParityTestActors();
+	}
+
+	if (bHasTestUiTheme && !bUiThemeCliApplied && Style3CliSettleTimer >= 3.65f)
+	{
+		bUiThemeCliApplied = true;
+		UiThemeMode = FMath::Clamp(CliTestUiTheme, 0, 1);
+		RebuildSlateUI();
+		UE_LOG(LogTemp, Display, TEXT("[M4UiTheme] UiTheme=%d"), UiThemeMode);
+		WriteStyle3AuditFileLine(FString::Printf(TEXT("[M4UiTheme] UiTheme=%d"), UiThemeMode), false);
 	}
 
 	if (!bStyle3CliInitialized && Style3CliSettleTimer >= 3.8f)
@@ -4132,14 +4220,18 @@ void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
 		const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
 		const bool bIndoor = IsCurrentMapIndoor();
 		const int32 GrassCount = FRanFoliageScatterManager::GetActiveGrassInstanceCount(GetWorld());
+		const int32 FlowerCount = FRanFoliageScatterManager::GetActiveFlowerInstanceCount(GetWorld());
+		const int32 DecalCount = FRanFoliageScatterManager::GetActiveDecalCount(GetWorld());
 		const FRanStyle3VisualState S = FRanStyle3VisualsManager::QueryCurrentVisualState(GetWorld(), GetPawn());
+		const bool bWaterLumenOk = (LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_RanWater_Lumen.M_RanWater_Lumen")) != nullptr);
 
 		const FString AuditLine = FString::Printf(
-			TEXT("[Style3Audit] MapStem=%s IsIndoor=%d Preset=%d GrassInstances=%d WetRoadEnabled=%d MagicCircleActive=%d MagicCircleGlowIntensity=%.2f SparksRate=%.2f VolSunShafts=%d VolFog=%.1f GrassToggle=%d WetRoadToggle=%d MagicCircleToggle=%d VolSunToggle=%d Night=%d"),
+			TEXT("[Style3Audit] MapStem=%s IsIndoor=%d Preset=%d GrassInstances=%d FlowerInstances=%d WetRoadEnabled=%d MagicCircleActive=%d MagicCircleGlowIntensity=%.2f SparksRate=%.2f VolSunShafts=%d VolFog=%.1f GrassToggle=%d WetRoadToggle=%d MagicCircleToggle=%d VolSunToggle=%d Night=%d LightingMood=%d WeatherRain=%d VolClouds=%d CharRim=%d NpcDof=%d CombatShake=%d UiTheme=%d Decals=%d WaterLumen=%d"),
 			*ActiveStem,
 			bIndoor ? 1 : 0,
 			S.Preset,
 			GrassCount,
+			FlowerCount,
 			(S.WetRoadEnabled > 0.5f) ? 1 : 0,
 			S.bMagicCircleActive ? 1 : 0,
 			S.MagicCircleGlowIntensity,
@@ -4150,7 +4242,16 @@ void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
 			bWetRoadPbrEnabled ? 1 : 0,
 			bMagicCircleVfxEnabled ? 1 : 0,
 			bVolumetricSunEnabled ? 1 : 0,
-			bNightMode ? 1 : 0);
+			(S.LightingMood == 2) ? 1 : 0,
+			S.LightingMood,
+			S.bWeatherRainActive ? 1 : 0,
+			S.bVolumetricCloudsActive ? 1 : 0,
+			S.bCharRimActive ? 1 : 0,
+			(bCharRimAndDofEnabled && S.Preset >= 2) ? 1 : 0,
+			bCombatShakeEnabled ? 1 : 0,
+			UiThemeMode,
+			DecalCount,
+			bWaterLumenOk ? 1 : 0);
 
 		WriteStyle3AuditFileLine(AuditLine, true);
 		UE_LOG(LogTemp, Display, TEXT("%s"), *AuditLine);

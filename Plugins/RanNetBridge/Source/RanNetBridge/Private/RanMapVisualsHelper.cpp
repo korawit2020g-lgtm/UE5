@@ -9,16 +9,20 @@
 #include "Components/PointLightComponent.h"
 #include "Engine/SkyLight.h"
 #include "Components/SkyLightComponent.h"
+#include "Components/SkyAtmosphereComponent.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Engine/PostProcessVolume.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/TextureCube.h"
 #include "Engine/HitResult.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
 
 namespace
 {
@@ -1142,6 +1146,23 @@ int32 FRanMapVisualsHelper::SpawnNightLampsForActiveMap(ARanPlayerController* Co
 				LightComp->SetVisibility(true);
 				LightComp->RegisterComponent();
 
+				if (Controller->ActiveGraphicsQuality >= 2)
+				{
+					if (UNiagaraSystem* FireflySys = LoadObject<UNiagaraSystem>(nullptr, TEXT("/Game/RanEffects/Niagara/NS_Ran_Fireflies.NS_Ran_Fireflies")))
+					{
+						if (UNiagaraComponent* FireflyComp = NewObject<UNiagaraComponent>(LampActor, TEXT("LampFireflies")))
+						{
+							FireflyComp->SetupAttachment(LampComp);
+							FireflyComp->SetRelativeLocation(LightRelOffset);
+							FireflyComp->SetAutoActivate(true);
+							FireflyComp->SetAsset(FireflySys);
+							FireflyComp->SetVisibility(true);
+							FireflyComp->SetHiddenInGame(false);
+							FireflyComp->RegisterComponent();
+						}
+					}
+				}
+
 				Controller->NightLampActors.Add(LampActor);
 				Controller->NightLampLightComps.Add(LightComp);
 				PlacedPoleLocations.Add(Cand.GroundPos);
@@ -1162,14 +1183,20 @@ int32 FRanMapVisualsHelper::SpawnNightLampsForActiveMap(ARanPlayerController* Co
 	return Controller->NightLampActors.Num();
 }
 
-void FRanMapVisualsHelper::ApplyDayNightLightingState(ARanPlayerController* Controller, bool bNight)
+void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controller, int32 Mood)
 {
 	if (!Controller) return;
+	const int32 ClampedMood = FMath::Clamp(Mood, 0, 2);
+	const bool bNight = (ClampedMood == 2);
+	const bool bGoldenHour = (ClampedMood == 1);
+
+	Controller->LightingMood = ClampedMood;
 	Controller->bNightMode = bNight;
+
 	UWorld* World = Controller->GetWorld();
 	if (!World) return;
 
-	// 1. Directional Light (Golden Sunlight vs Cool Silver-Blue Moonlight)
+	// 1. Directional Light (Day 5800K -38deg vs Golden Hour 3600K -20deg vs Moonlit Night -34deg)
 	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
 	{
 		if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
@@ -1177,10 +1204,18 @@ void FRanMapVisualsHelper::ApplyDayNightLightingState(ARanPlayerController* Cont
 			if (bNight)
 			{
 				It->SetActorRotation(FRotator(-34.0f, 135.0f, 0.0f));
-				DLC->SetAtmosphereSunLight(false);
+				DLC->SetAtmosphereSunLight(true);
 				DLC->SetUseTemperature(false);
-				DLC->SetLightColor(FLinearColor(0.32f, 0.48f, 0.92f));
-				DLC->SetIntensity(1.35f);
+				DLC->SetLightColor(FLinearColor(0.22f, 0.40f, 0.96f));
+				DLC->SetIntensity(0.28f);
+			}
+			else if (bGoldenHour)
+			{
+				It->SetActorRotation(FRotator(-20.0f, -62.0f, 0.0f));
+				DLC->SetAtmosphereSunLight(true);
+				DLC->SetUseTemperature(false);
+				DLC->SetLightColor(FLinearColor(1.0f, 0.50f, 0.18f));
+				DLC->SetIntensity(5.2f);
 			}
 			else
 			{
@@ -1189,33 +1224,99 @@ void FRanMapVisualsHelper::ApplyDayNightLightingState(ARanPlayerController* Cont
 				DLC->SetUseTemperature(true);
 				DLC->SetTemperature(5800.0f);
 				DLC->SetLightColor(FLinearColor::White);
-				DLC->SetIntensity(7.5f);
+				DLC->SetIntensity(5.8f);
 			}
 		}
 	}
 
-	// 2. SkyLight (Rich Indigo Night Bounce vs Bright Day Bounce)
+	// 1b. SkyAtmosphere luminance & scattering per mood (Night uses dim moonlight + deep indigo sky)
+	if (!Controller->IsCurrentMapIndoor())
+	{
+		for (TActorIterator<ASkyAtmosphere> It(World); It; ++It)
+		{
+			if (USkyAtmosphereComponent* SAC = It->FindComponentByClass<USkyAtmosphereComponent>())
+			{
+				if (bNight)
+				{
+					SAC->SetSkyLuminanceFactor(FLinearColor(0.005f, 0.011f, 0.038f));
+					SAC->SetRayleighScatteringScale(0.025f);
+					SAC->SetMieScatteringScale(0.003f);
+					SAC->SetMultiScatteringFactor(0.18f);
+				}
+				else if (bGoldenHour)
+				{
+					SAC->SetSkyLuminanceFactor(FLinearColor(1.15f, 0.78f, 0.50f));
+					SAC->SetRayleighScatteringScale(0.036f);
+					SAC->SetMieScatteringScale(0.008f);
+					SAC->SetMultiScatteringFactor(1.0f);
+				}
+				else
+				{
+					SAC->SetSkyLuminanceFactor(FLinearColor(1.0f, 1.0f, 1.0f));
+					SAC->SetRayleighScatteringScale(0.0331f);
+					SAC->SetMieScatteringScale(0.004f);
+					SAC->SetMultiScatteringFactor(1.0f);
+				}
+				SAC->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	// 2. SkyLight (Real-time sky capture Outdoors; static cubemap ambient fill Indoors)
+	const bool bIndoorMap = Controller->IsCurrentMapIndoor();
 	for (TActorIterator<ASkyLight> It(World); It; ++It)
 	{
 		if (USkyLightComponent* SLC = It->GetLightComponent())
 		{
-			if (bNight)
+			SLC->SetRealTimeCapture(!bIndoorMap);
+			SLC->bLowerHemisphereIsBlack = false;
+			if (bIndoorMap)
 			{
-				SLC->SetLightColor(FLinearColor(0.24f, 0.36f, 0.72f));
-				SLC->LowerHemisphereColor = FLinearColor(0.05f, 0.08f, 0.16f, 1.0f);
-				SLC->SetIntensity(1.15f);
+				if (UTextureCube* DefaultCube = LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineMaterials/DefaultCubemap.DefaultCubemap")))
+				{
+					SLC->SourceType = ESkyLightSourceType::SLS_SpecifiedCubemap;
+					SLC->SetCubemap(DefaultCube);
+				}
+				else
+				{
+					SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
+				}
+				SLC->SetLightColor(bNight ? FLinearColor(0.55f, 0.65f, 0.85f) : FLinearColor(0.92f, 0.94f, 0.98f));
+				SLC->LowerHemisphereColor = bNight ? FLinearColor(0.24f, 0.28f, 0.36f, 1.0f) : FLinearColor(0.38f, 0.40f, 0.44f, 1.0f);
+				SLC->SetIntensity(0.75f);
+				SLC->MarkRenderStateDirty();
+				if (SLC->SourceType == ESkyLightSourceType::SLS_CapturedScene)
+				{
+					SLC->RecaptureSky();
+				}
 			}
 			else
 			{
-				SLC->SetLightColor(FLinearColor::White);
-				SLC->LowerHemisphereColor = FLinearColor(0.32f, 0.34f, 0.38f, 1.0f);
-				SLC->SetIntensity(2.4f);
+				SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
+				if (bNight)
+				{
+					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
+					SLC->LowerHemisphereColor = FLinearColor(0.015f, 0.025f, 0.06f, 1.0f);
+					SLC->SetIntensity(0.09f);
+				}
+				else if (bGoldenHour)
+				{
+					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
+					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.06f, 0.03f, 1.0f);
+					SLC->SetIntensity(0.26f);
+				}
+				else
+				{
+					SLC->SetLightColor(FLinearColor::White);
+					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
+					SLC->SetIntensity(0.30f);
+				}
+				SLC->MarkRenderStateDirty();
 			}
-			SLC->RecaptureSky();
 		}
 	}
 
-	// 3. Atmospheric Fog (Moonlit Midnight Mist vs Crisp Daylight Haze)
+	// 3. Atmospheric Fog (Moonlit Midnight Mist vs Warm Golden Haze vs Crisp Daylight Haze)
 	for (TActorIterator<AExponentialHeightFog> It(World); It; ++It)
 	{
 		if (UExponentialHeightFogComponent* FC = It->GetComponent())
@@ -1226,6 +1327,12 @@ void FRanMapVisualsHelper::ApplyDayNightLightingState(ARanPlayerController* Cont
 				FC->SetFogInscatteringColor(FLinearColor(0.04f, 0.08f, 0.20f));
 				FC->SetStartDistance(1200.0f);
 			}
+			else if (bGoldenHour)
+			{
+				FC->SetFogDensity(0.0075f);
+				FC->SetFogInscatteringColor(FLinearColor(0.74f, 0.50f, 0.32f));
+				FC->SetStartDistance(1650.0f);
+			}
 			else
 			{
 				FC->SetFogDensity(0.006f);
@@ -1235,28 +1342,70 @@ void FRanMapVisualsHelper::ApplyDayNightLightingState(ARanPlayerController* Cont
 		}
 	}
 
-	// 4. Post-Process Exposure & Bloom tuning
+	// 4. Post-Process ACES Filmic, Exposure & Bloom tuning
 	for (TActorIterator<APostProcessVolume> It(World); It; ++It)
 	{
 		FPostProcessSettings& S = It->Settings;
-		if (bNight)
+		S.bOverride_FilmSlope = true;
+		S.FilmSlope = 0.88f;
+		S.bOverride_FilmToe = true;
+		S.FilmToe = 0.55f;
+		S.bOverride_FilmShoulder = true;
+		S.FilmShoulder = 0.26f;
+
+		S.bOverride_AutoExposureMethod = true;
+		S.AutoExposureMethod = EAutoExposureMethod::AEM_Histogram;
+		S.bOverride_AutoExposureMinBrightness = true;
+		S.bOverride_AutoExposureMaxBrightness = true;
+		S.bOverride_AutoExposureBias = true;
+
+		if (bIndoorMap)
 		{
-			S.AutoExposureBias = -0.25f;
+			S.AutoExposureMinBrightness = 1.0f;
+			S.AutoExposureMaxBrightness = 1.0f;
+			S.AutoExposureBias = bNight ? 0.0f : 0.15f;
+			S.BloomIntensity = 0.28f;
+			S.BloomThreshold = 1.25f;
+			S.VignetteIntensity = 0.22f;
+			S.ColorSaturation = FVector4(1.06, 1.06, 1.06, 1.0);
+		}
+		else if (bNight)
+		{
+			S.AutoExposureMinBrightness = 2.30f;
+			S.AutoExposureMaxBrightness = 2.30f;
+			S.AutoExposureBias = -0.15f;
 			S.BloomIntensity = 0.45f;
 			S.BloomThreshold = 1.10f;
-			S.VignetteIntensity = 0.30f;
-			S.ColorSaturation = FVector4(1.06, 1.08, 1.16, 1.0);
+			S.VignetteIntensity = 0.34f;
+			S.ColorSaturation = FVector4(1.06, 1.08, 1.18, 1.0);
+		}
+		else if (bGoldenHour)
+		{
+			S.AutoExposureMinBrightness = 2.00f;
+			S.AutoExposureMaxBrightness = 2.00f;
+			S.AutoExposureBias = -0.15f;
+			S.BloomIntensity = 0.44f;
+			S.BloomThreshold = 1.24f;
+			S.VignetteIntensity = 0.24f;
+			S.ColorSaturation = FVector4(1.18, 1.08, 0.92, 1.0);
 		}
 		else
 		{
-			S.AutoExposureBias = 0.35f;
+			S.AutoExposureMinBrightness = 2.00f;
+			S.AutoExposureMaxBrightness = 2.00f;
+			S.AutoExposureBias = -0.15f;
 			S.BloomIntensity = 0.35f;
-			S.BloomThreshold = 1.25f;
+			S.BloomThreshold = 1.32f;
 			S.VignetteIntensity = 0.20f;
-			S.ColorSaturation = FVector4(1.08, 1.08, 1.08, 1.0);
+			S.ColorSaturation = FVector4(1.06, 1.06, 1.06, 1.0);
 		}
 	}
 
-	// 5. Auto Night Streetlamps & Architectural Fixtures on active map (spawn in Night, clear cleanly in Day)
+	// 5. Auto Night Streetlamps & Fireflies (spawn ONLY when Mood == 2, clear cleanly in Day/GoldenHour)
 	SpawnNightLampsForActiveMap(Controller, bNight);
+}
+
+void FRanMapVisualsHelper::ApplyDayNightLightingState(ARanPlayerController* Controller, bool bNight)
+{
+	ApplyLightingMoodState(Controller, bNight ? 2 : 0);
 }

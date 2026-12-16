@@ -54,6 +54,7 @@ SFX_Ran_Click	SFX	/Game/Audio/SFX/SFX_Ran_Click.SFX_Ran_Click	sounds/sfx/0500025
 SFX_Ran_Inven	SFX	/Game/Audio/SFX/SFX_Ran_Inven.SFX_Ran_Inven	sounds/sfx/05000201.wav
 SFX_Ran_Potion	SFX	/Game/Audio/SFX/SFX_Ran_Potion.SFX_Ran_Potion	sounds/sfx/05000202.wav
 SFX_Ran_LevelUp	SFX	/Game/Audio/SFX/SFX_Ran_LevelUp.SFX_Ran_LevelUp	sounds/sfx/06000371.wav
+SFX_Ran_Rain_Ambient	SFX	/Game/Audio/SFX/SFX_Ran_Rain_Ambient.SFX_Ran_Rain_Ambient	procedural
 SFX_Ran_account	SFX	/Game/Audio/SFX/SFX_Ran_account.SFX_Ran_account	existing
 SFX_Ran_cd01	SFX	/Game/Audio/SFX/SFX_Ran_cd01.SFX_Ran_cd01	existing
 SFX_Ran_cd02	SFX	/Game/Audio/SFX/SFX_Ran_cd02.SFX_Ran_cd02	existing

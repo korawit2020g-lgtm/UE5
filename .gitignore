@@ -3,7 +3,12 @@ Binaries/
 DerivedDataCache/
 Intermediate/
 Saved/
-Build/
+Build/*
+!Build/Windows/
+Build/Windows/*
+!Build/Windows/PipelineCaches/
+Build/Windows/PipelineCaches/*
+!Build/Windows/PipelineCaches/*.spc
 Plugins/*/Binaries/
 Plugins/*/Intermediate/
 Plugins/*/Saved/
@@ -45,3 +50,6 @@ Content/RanUI/*.tga
 *.obj
 Thumbs.db
 .DS_Store
+__pycache__/
+*.pyc
+*.blend1
