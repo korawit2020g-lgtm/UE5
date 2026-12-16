@@ -95,12 +95,12 @@ TSharedRef<SWidget> FRanWarAndPetHelper::BuildPetStatusWidget(
 				[
 					SAssignNew(PetStatusHeaderText, STextBlock)
 					.Font(BodyFont)
-					.Text(FText::FromString(TEXT("Companion Pet [J]: OFF")))
+					.Text(FText::FromString(TEXT("Companion Pet [L]: OFF")))
 					.ColorAndOpacity(FSlateColor(WpSRGB(255, 215, 120)))
 				]
 				+ SHorizontalBox::Slot().AutoWidth().Padding(4, 0, 0, 0)
 				[
-					MakeBtn(TEXT("Summon/Dismiss [J]"), FOnClicked::CreateLambda([this, PC]() -> FReply
+					MakeBtn(TEXT("Summon/Dismiss [L]"), FOnClicked::CreateLambda([this, PC]() -> FReply
 					{
 						TogglePet(PC);
 						return FReply::Handled();
@@ -598,17 +598,24 @@ void FRanWarAndPetHelper::RefreshPetStatusUI(ARanPlayerController* PC)
 	{
 		if (bNetActive)
 		{
-			PetStatusHeaderText->SetText(FText::FromString(FString::Printf(
-				TEXT("Companion Pet [J]: ACTIVE (GUID:%d Type:%d)"),
-				Net->GetActivePetGUID(), Net->GetActivePetType())));
+			if (PC && PC->IsDevToolsEnabled())
+			{
+				PetStatusHeaderText->SetText(FText::FromString(FString::Printf(
+					TEXT("Companion Pet [L]: ACTIVE (GUID:%d Type:%d)"),
+					Net->GetActivePetGUID(), Net->GetActivePetType())));
+			}
+			else
+			{
+				PetStatusHeaderText->SetText(FText::FromString(TEXT("Companion Pet [L]: ACTIVE")));
+			}
 		}
 		else if (bLocalVisual)
 		{
-			PetStatusHeaderText->SetText(FText::FromString(TEXT("Companion Pet [J]: ACTIVE (Local)")));
+			PetStatusHeaderText->SetText(FText::FromString(TEXT("Companion Pet [L]: ACTIVE (Local)")));
 		}
 		else
 		{
-			PetStatusHeaderText->SetText(FText::FromString(TEXT("Companion Pet [J]: OFF")));
+			PetStatusHeaderText->SetText(FText::FromString(TEXT("Companion Pet [L]: OFF")));
 		}
 	}
 
@@ -709,8 +716,9 @@ void FRanWarAndPetHelper::HandlePetStateChanged(ARanPlayerController* PC, bool b
 				Net->SendPetGetRightOfItemA(true);
 			}
 		}
-		PC->AppendChatLine(FString::Printf(TEXT("[Pet] Server state: %s (GUID=%d ID=%d Type=%d FB=%d)"),
-			bActive ? TEXT("ACTIVE") : TEXT("INACTIVE"), PetGUID, PetID, PetType, FeedbackCode));
+		UE_LOG(LogTemp, Log, TEXT("[Pet] Server state: %s (GUID=%d ID=%d Type=%d FB=%d)"),
+			bActive ? TEXT("ACTIVE") : TEXT("INACTIVE"), PetGUID, PetID, PetType, FeedbackCode);
+		PC->AppendChatLine(bActive ? TEXT("[Pet] เรียกสัตว์เลี้ยงคู่ใจแล้ว") : TEXT("[Pet] เก็บสัตว์เลี้ยงแล้ว"));
 		RefreshPetStatusUI(PC);
 		RefreshVisibility(PC);
 	}
@@ -729,8 +737,8 @@ void FRanWarAndPetHelper::HandlePetRightOfItem(ARanPlayerController* PC, int32 F
 	}
 	if (PC)
 	{
-		PC->AppendChatLine(FString::Printf(TEXT("[Pet] RightOfItem (%s) FB=%d"),
-			bIsSkillB ? TEXT("SkillB") : TEXT("SkillA"), FeedbackCode));
+		UE_LOG(LogTemp, Log, TEXT("[Pet] RightOfItem (%s) FB=%d"),
+			bIsSkillB ? TEXT("SkillB") : TEXT("SkillA"), FeedbackCode);
 		RefreshPetStatusUI(PC);
 	}
 }
@@ -764,9 +772,11 @@ void FRanWarAndPetHelper::HandleTyrannyStateChanged(ARanPlayerController* PC, co
 void FRanWarAndPetHelper::HandleTyrannyRegisterFeedback(ARanPlayerController* PC, int32 MsgType, int32 FeedbackCode)
 {
 	if (!PC) return;
-	const FString Msg = FString::Printf(TEXT("Tyranny Msg %d Feedback=%d"), MsgType, FeedbackCode);
+	UE_LOG(LogTemp, Log, TEXT("[Tyranny] Msg %d Feedback=%d"), MsgType, FeedbackCode);
+	const bool bOk = (FeedbackCode == 0 || FeedbackCode == 1);
+	const FString Msg = bOk ? TEXT("ดำเนินการลงทะเบียนสงคราม Tyranny War เรียบร้อยแล้ว") : TEXT("ไม่สามารถลงทะเบียนสงคราม Tyranny War ได้ในขณะนี้");
 	PC->AppendChatLine(FString::Printf(TEXT("[Tyranny] %s"), *Msg));
-	PC->ShowSoftBanner((FeedbackCode == 0 || FeedbackCode == 1) ? 2 : 3, TEXT("Tyranny War"), Msg, 2.5f);
+	PC->ShowSoftBanner(bOk ? 2 : 3, TEXT("Tyranny War"), Msg, 2.5f);
 	RefreshWarScoreboardUI(PC);
 }
 
@@ -999,7 +1009,7 @@ void FRanWarAndPetHelper::RunStep8Audit(ARanPlayerController* PC)
 		bPetOn ? 1 : 0);
 
 	UE_LOG(LogTemp, Log, TEXT("%s"), *AuditReport);
-	if (PC)
+	if (PC && (PC->IsStyle3AuditEnabled() || PC->IsDevToolsEnabled()))
 	{
 		PC->AppendChatLine(AuditReport);
 	}

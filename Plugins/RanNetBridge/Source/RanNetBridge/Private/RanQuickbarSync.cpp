@@ -619,7 +619,7 @@ void FRanQuickbarSync::HandleCellRightClick(
 
 		int32 TargetLocalSlot = 0;
 		const int32 BaseGlobal = Controller->ActiveSkillTrayPage * 10;
-		for (int32 i = 0; i < 9; ++i)
+		for (int32 i = 0; i < 10; ++i)
 		{
 			const bool bEmpty = Controller->bQuickbarSyncedFromServer
 				? (!Controller->SkillQuickSlots.IsValidIndex(BaseGlobal + i) || !Controller->SkillQuickSlots[BaseGlobal + i].IsValid())
@@ -693,7 +693,7 @@ void FRanQuickbarSync::HandleCellRightClick(
 
 	if (SlotKind == ERanQuickSlotKind::SkillQuickSlot)
 	{
-		if (SlotIndex < 0 || SlotIndex >= 9) return;
+		if (SlotIndex < 0 || SlotIndex >= 10) return;
 		const int32 GlobalSlot = Controller->ActiveSkillTrayPage * 10 + SlotIndex;
 		if (bOnline)
 		{
@@ -749,7 +749,7 @@ FReply FRanQuickbarSync::HandleCellDrop(
 		: nullptr;
 	const bool bOnline = (Net && Net->IsFieldConnected());
 
-	if (TargetKind == ERanQuickSlotKind::SkillQuickSlot && TargetSlotIndex >= 0 && TargetSlotIndex < 9)
+	if (TargetKind == ERanQuickSlotKind::SkillQuickSlot && TargetSlotIndex >= 0 && TargetSlotIndex < 10)
 	{
 		if (Op->SourceKind != ERanQuickSlotKind::SkillBook && Op->SourceKind != ERanQuickSlotKind::SkillQuickSlot)
 		{

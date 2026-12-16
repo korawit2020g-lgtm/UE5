@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "4.2.0",
+  "version": "4.3.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "generatedAt": "2026-12-16T23:12:43+07:00",
-  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.2.0/",
+  "generatedAt": "2026-12-17T01:44:41+07:00",
+  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.3.0/",
   "totalFiles": 975,
-  "totalBytes": 2220425784,
+  "totalBytes": 2320420775,
   "files": [
     {
       "path": "Play-UEZEST.bat",
@@ -16,8 +16,8 @@
     },
     {
       "path": "UEZEST-Launcher.ps1",
-      "sizeBytes": 73470,
-      "sha256": "1925460243f73c4935f5951233e12987304ff30b2f52cb4927c3334fb1844707",
+      "sizeBytes": 75731,
+      "sha256": "23062b1968c5512426306c884f9d7abc8c92ff6d3af527a5acdbed078b9351d7",
       "url": "UEZEST-Launcher.ps1"
     },
     {
@@ -101,13 +101,13 @@
     {
       "path": "Windows/Manifest_NonUFSFiles_Win64.txt",
       "sizeBytes": 65589,
-      "sha256": "ead173827a297898385143ec83620cd6d9e891251cac078ea90b25fede224f2e",
+      "sha256": "0bacb5ccc2f1684bea8b4b8bea97399cb35069e683ec31d1dfcb080df4284682",
       "url": "Windows/Manifest_NonUFSFiles_Win64.txt"
     },
     {
       "path": "Windows/Manifest_UFSFiles_Win64.txt",
-      "sizeBytes": 2433084,
-      "sha256": "ed0af38366d30a98e322d5e040fba740ba25a891d75fcc361d8efe7d2c79ef48",
+      "sizeBytes": 2433588,
+      "sha256": "4382f297de09692e08e471e24908c91036f0e78b2e30c4b4cd381dc644dc7a6c",
       "url": "Windows/Manifest_UFSFiles_Win64.txt"
     },
     {
@@ -142,8 +142,8 @@
     },
     {
       "path": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe",
-      "sizeBytes": 167957504,
-      "sha256": "503c54981f78128728db90832f1e0e3b547b9b0eb34ebc3e0102bdb85a19dcba",
+      "sizeBytes": 168087552,
+      "sha256": "cecff6f3f69c21fb81134f9bbd9c6c4c7cbab11c26e88a612978dd9322db4766",
       "url": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe"
     },
     {
@@ -160,32 +160,32 @@
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak",
-      "sizeBytes": 11345402,
-      "sha256": "31d7a635cfdac736b03dcb5f2be62937bceb85602f78b129336532b896fcada0",
+      "sizeBytes": 11898963,
+      "sha256": "004e18a4a3c6575a196cc0fd6ba20e3ece3f707847cb21e24fb5e11ed696654c",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas",
-      "sizeBytes": 1682678464,
-      "sha256": "ce2194c68fbdb52a7c0f8a948925110e9f38a970d56adcfcf718ea144f665e87",
+      "sizeBytes": 1781916624,
+      "sha256": "b6203f1fca08c758486ad1a80c701324d524f6c644fcc5bba0cc153f308a2c14",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc",
-      "sizeBytes": 2951494,
-      "sha256": "db73f697b34af281a063e7d634c47f617be5c4a05f78e80c29bdd6ced33b556b",
+      "sizeBytes": 3017976,
+      "sha256": "ff81251bbcae80dc1b5fa813d6135271fc82b5ee1f4fe9ea8bf4730522cbcbc8",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.ucas",
-      "sizeBytes": 3360608,
-      "sha256": "14a5796d91dbabfbbd53a3fed94ab74ff503991965751a545e95648aaf5a6335",
+      "sizeBytes": 3364576,
+      "sha256": "f892977a3de33cc3110cebf778052e2bcc30279a3d31fd0f1dc9a84090d8de32",
       "url": "Windows/UEZEST/Content/Paks/global.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.utoc",
       "sizeBytes": 818,
-      "sha256": "a0a6d25d081a6614c2e36beeeb188009fb5a8aaf0dd4929d76a7814e54f44a3e",
+      "sha256": "19639c9952b9e5efc28fb83ff1dae12f29c70a4918c50770d65b6f74fcb6dbcd",
       "url": "Windows/UEZEST/Content/Paks/global.utoc"
     },
     {
@@ -5854,8 +5854,8 @@
     },
     {
       "path": "version.json",
-      "sizeBytes": 637,
-      "sha256": "c669875981f91818022f345c420d369729025514e642946b7a8f970cbc1c19bc",
+      "sizeBytes": 644,
+      "sha256": "7576600092d8b2e2304cca4f9ae5dfbbe813d217fd93e55c98d2ca2df1e4fbae",
       "url": "version.json"
     }
   ]

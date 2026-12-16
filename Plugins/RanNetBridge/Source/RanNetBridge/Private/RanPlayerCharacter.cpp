@@ -1396,7 +1396,9 @@ void ARanPlayerCharacter::AddCameraOrbit(float YawDelta, float PitchDelta)
 
 void ARanPlayerCharacter::AddCameraZoom(float WheelDelta)
 {
-	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 55.0f, 95.0f, 1400.0f);
+	const float MinArm = bPhotoModeActive ? 95.0f : 180.0f;
+	const float MaxArm = bPhotoModeActive ? 1400.0f : 1800.0f;
+	TargetArmLen = FMath::Clamp(TargetArmLen - WheelDelta * 55.0f, MinArm, MaxArm);
 	if (CameraBoom)
 	{
 		if (FMath::Abs(SmoothedArmLen - TargetArmLen) > 400.0f || SmoothedArmLen <= 1.0f)
@@ -1583,11 +1585,20 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 		const float Speed = GetVelocity().Size2D();
 		const bool bShouldWalk = (Speed > 25.0f);
 		const int32 EffType = (VehicleType >= 0) ? VehicleType : (VehicleStyleIdx == 1 ? 0 : 1);
+		ARanPlayerController* PC = Cast<ARanPlayerController>(GetController());
+		const bool bVehicleBoost = (bVehicleMounted && PC && PC->IsInWorldGameplay() && PC->IsForcePKDown());
+		if (bVehicleMounted)
+		{
+			if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+			{
+				MoveComp->MaxWalkSpeed = bVehicleBoost ? 1140.0f : 860.0f;
+			}
+		}
 		UAnimSequence* TargetIdle = bVehicleMounted
 			? ResolveVehicleAnim(bIsFemaleCharacter, EffType, TEXT("Stay"))
 			: IdleAnim.Get();
 		UAnimSequence* TargetWalk = bVehicleMounted
-			? ResolveVehicleAnim(bIsFemaleCharacter, EffType, (Speed > 420.0f) ? TEXT("Run") : TEXT("Walk"))
+			? ResolveVehicleAnim(bIsFemaleCharacter, EffType, bVehicleBoost ? TEXT("Booster") : ((Speed > 420.0f) ? TEXT("Run") : TEXT("Walk")))
 			: WalkAnim.Get();
 		UAnimSequence* DesiredClip = bShouldWalk ? (TargetWalk ? TargetWalk : TargetIdle) : TargetIdle;
 

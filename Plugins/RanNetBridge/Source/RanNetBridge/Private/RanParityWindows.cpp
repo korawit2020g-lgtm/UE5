@@ -338,7 +338,9 @@ TSharedRef<IToolTip> FRanParityWindows::BuildItemToolTip(
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(STextBlock).Font(BodyFont)
-				.Text(FText::FromString(FString::Printf(TEXT("%s  [ID: %d,%d]"), GetItemTypeLabel(IconItemType), MainID, SubID)))
+				.Text(FText::FromString((PC && PC->IsDevToolsEnabled())
+					? FString::Printf(TEXT("%s  [ID: %d,%d]"), GetItemTypeLabel(IconItemType), MainID, SubID)
+					: FString(GetItemTypeLabel(IconItemType))))
 				.ColorAndOpacity(FSlateColor(PwSRGB(175, 190, 210)))
 			]
 		]
@@ -703,7 +705,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 						{
 							Net->SendBuyFromNpc(ActiveNpcMainID, ActiveNpcSubID, ActiveNpcGlobID, ActiveMarketTab, SelectedMarketPosX, SelectedMarketPosY, MarketBuyQty);
-							PC->AppendChatLine(FString::Printf(TEXT("[Market] Buy NPC(%d,%d) Tab=%d Pos=(%d,%d) x%d"), ActiveNpcMainID, ActiveNpcSubID, ActiveMarketTab, SelectedMarketPosX, SelectedMarketPosY, MarketBuyQty), 6);
+							UE_LOG(LogTemp, Log, TEXT("[Market] Buy NPC(%d,%d) Tab=%d Pos=(%d,%d) x%d"), ActiveNpcMainID, ActiveNpcSubID, ActiveMarketTab, SelectedMarketPosX, SelectedMarketPosY, MarketBuyQty);
 							PC->PlayRanSfx(TEXT("SFX_Ran_Coin"), 0.70f);
 						}
 						return FReply::Handled();
@@ -830,7 +832,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 						{
 							Net->SendNpcShopPurchaseMoney(ActiveNpcMainID, ActiveNpcSubID, SelectedNpcShopMain, SelectedNpcShopSub, SelectedNpcShopOption);
-							PC->AppendChatLine(FString::Printf(TEXT("[NpcShop] Purchase (%d,%d) ShopType=%d Category=%d"), SelectedNpcShopMain, SelectedNpcShopSub, SelectedNpcShopOption, SelectedNpcShopItemType), 6);
+							UE_LOG(LogTemp, Log, TEXT("[NpcShop] Purchase (%d,%d) ShopType=%d Category=%d"), SelectedNpcShopMain, SelectedNpcShopSub, SelectedNpcShopOption, SelectedNpcShopItemType);
 						}
 						return FReply::Handled();
 					}), 22.0f, true)
@@ -916,7 +918,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 							if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 							{
 								Net->SendInvenSplit(SplitPosX, SplitPosY, SplitCnt);
-								PC->AppendChatLine(FString::Printf(TEXT("[Inven] Split (%d,%d) count=%d"), SplitPosX, SplitPosY, SplitCnt), 6);
+								UE_LOG(LogTemp, Log, TEXT("[Inven] Split (%d,%d) count=%d"), SplitPosX, SplitPosY, SplitCnt);
 							}
 						}
 						bSplitModalOpen = false;
@@ -933,12 +935,12 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 			FOnClicked::CreateLambda([this, PC]() { bSplitModalOpen = false; RefreshVisibility(PC); return FReply::Handled(); }))
 	];
 
-	// 6. Parity Grinding / Upgrade Window [U] (3304->3502->3503)
+	// 6. Parity Grinding / Upgrade Window
 	SAssignNew(GrindWindowBox, SBox)
 	.WidthOverride(350.0f)
 	.HeightOverride(380.0f)
 	[
-		PC->MakeRanWindowFrame(TEXT("ตีบวกอุปกรณ์ (Grinding / Upgrade) [U]"),
+		PC->MakeRanWindowFrame(TEXT("ตีบวกอุปกรณ์ (Grinding / Upgrade)"),
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 2.0f)
 			[
@@ -968,18 +970,18 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 2.0f)
 			[
-				SAssignNew(GrindResultText, STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("เลือกอุปกรณ์ + หินตีบวก แล้วกด 'ตีบวก (3502)'"))).ColorAndOpacity(FSlateColor(PwSRGB(220, 230, 240))).AutoWrapText(true)
+				SAssignNew(GrindResultText, STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("เลือกอุปกรณ์ + หินตีบวก แล้วกด 'ตีบวกอุปกรณ์'"))).ColorAndOpacity(FSlateColor(PwSRGB(220, 230, 240))).AutoWrapText(true)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f, 8.0f, 6.0f)
 			[
-				MakeCompactButton(PC, TEXT("ตีบวกอุปกรณ์ (Grind 3304 -> 3502)"), FOnClicked::CreateLambda([this, PC]() {
+				MakeCompactButton(PC, TEXT("ตีบวกอุปกรณ์ (Grind)"), FOnClicked::CreateLambda([this, PC]() {
 					if (SelectedGrindStoneX >= 0 && SelectedGrindTargetX >= 0)
 					{
 						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 						{
 							if (Net->SendGrindItemViaHold(SelectedGrindStoneX, SelectedGrindStoneY, SelectedGrindTargetX, SelectedGrindTargetY))
 							{
-								if (GrindResultText.IsValid()) GrindResultText->SetText(FText::FromString(TEXT("กำลังส่งคำขอตีบวก (SLOT_HOLD -> 3502)...")));
+								if (GrindResultText.IsValid()) GrindResultText->SetText(FText::FromString(TEXT("กำลังส่งคำขอตีบวก...")));
 							}
 							else
 							{
@@ -1067,13 +1069,13 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 				SNew(SHorizontalBox)
 				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 3, 0)
 				[
-					MakeCompactButton(PC, TEXT("ส่งเควสต์ (Complete 3675)"), FOnClicked::CreateLambda([this, PC]() {
+					MakeCompactButton(PC, TEXT("ส่งเควสต์ (Complete)"), FOnClicked::CreateLambda([this, PC]() {
 						if (SelectedQuestID >= 0)
 						{
 							if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 							{
 								Net->SendQuestComplete(SelectedQuestID);
-								PC->AppendChatLine(FString::Printf(TEXT("[Quest] Complete Quest #%d"), SelectedQuestID), 6);
+								UE_LOG(LogTemp, Log, TEXT("[Quest] Complete Quest #%d"), SelectedQuestID);
 							}
 						}
 						return FReply::Handled();
@@ -1081,13 +1083,13 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 				]
 				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(3, 0, 0, 0)
 				[
-					MakeCompactButton(PC, TEXT("ยกเลิกเควสต์ (Abandon 3652)"), FOnClicked::CreateLambda([this, PC]() {
+					MakeCompactButton(PC, TEXT("ยกเลิกเควสต์ (Abandon)"), FOnClicked::CreateLambda([this, PC]() {
 						if (SelectedQuestID >= 0)
 						{
 							if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 							{
 								Net->SendQuestAbandon(SelectedQuestID);
-								PC->AppendChatLine(FString::Printf(TEXT("[Quest] Abandon Quest #%d"), SelectedQuestID), 6);
+								UE_LOG(LogTemp, Log, TEXT("[Quest] Abandon Quest #%d"), SelectedQuestID);
 							}
 						}
 						return FReply::Handled();
@@ -1257,185 +1259,234 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 			FOnClicked::CreateLambda([this, PC]() { PC->ToggleLargeMapWindow(); return FReply::Handled(); }))
 	];
 
-	// 9. ITEMBANK_WINDOW [B] (340x400) — Tab 0: Live Item Bank (3580/3582) | Tab 1: Item Mall / Vehicle / Pet
-	TSharedRef<SHorizontalBox> BankTabsRow = SNew(SHorizontalBox);
-	const TCHAR* BankTabLabels[2] = { TEXT("Item Bank (คลังของขวัญ)"), TEXT("Item Mall & พาหนะ") };
-	for (int32 bt = 0; bt < 2; ++bt)
-	{
-		BankTabsRow->AddSlot().FillWidth(0.5f).Padding(1.0f, 0.0f)
-		[
-			SAssignNew(ItemBankTabBorders[bt], SBorder)
-			.BorderImage(WhiteBrush)
-			.BorderBackgroundColor(bt == 0 ? PwSRGB(212, 215, 220, 245) : PwSRGB(34, 38, 44, 235))
+	// 9A. ITEMBANK_WINDOW [B] (320x380) — Live Item Bank Charged Items
+	SAssignNew(ItemBankWindowBox, SBox)
+	.WidthOverride(320.0f)
+	.HeightOverride(380.0f)
+	[
+		PC->MakeRanWindowFrame(TEXT("คลังไอเท็ม (Item Bank) [B]"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 4.0f)
 			[
-				SNew(SButton)
-				.ButtonStyle(&PC->SlotButtonStyle)
-				.ButtonColorAndOpacity(FLinearColor(1, 1, 1, 0))
-				.OnClicked(FOnClicked::CreateLambda([this, PC, bt]() {
-					ActiveItemBankTab = bt;
-					if (bt == 0)
-					{
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+				[
+					SAssignNew(ItemBankStatusText, STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ไอเท็มรอรับใน Item Bank"))).ColorAndOpacity(FSlateColor(PwSRGB(180, 225, 255)))
+				]
+				+ SHorizontalBox::Slot().AutoWidth()
+				[
+					MakeCompactButton(PC, TEXT("รีเฟรช"), FOnClicked::CreateLambda([this, PC]() {
 						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 						{
 							Net->SendGetChargedItemFromDB();
 						}
-					}
-					RefreshItemBankWindow(PC);
-					return FReply::Handled();
-				}))
-				.HAlign(HAlign_Center).VAlign(VAlign_Center)
-				.ContentPadding(FMargin(4.0f, 3.0f))
-				[
-					SAssignNew(ItemBankTabTexts[bt], STextBlock).Font(TinyFont).Text(FText::FromString(BankTabLabels[bt]))
-					.ColorAndOpacity(FSlateColor(bt == 0 ? PwSRGB(14, 14, 18) : PwSRGB(220, 224, 230)))
+						RefreshItemBankWindow(PC);
+						return FReply::Handled();
+					}), 20.0f)
 				]
 			]
-		];
-	}
-
-	SAssignNew(ItemBankTabPage0, SVerticalBox)
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 4)
-	[
-		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
-		[
-			SAssignNew(ItemBankStatusText, STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ไอเท็มรอรับใน Item Bank (3580)"))).ColorAndOpacity(FSlateColor(PwSRGB(180, 225, 255)))
-		]
-		+ SHorizontalBox::Slot().AutoWidth()
-		[
-			MakeCompactButton(PC, TEXT("รีเฟรช (3580)"), FOnClicked::CreateLambda([this, PC]() {
-				if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
-				{
-					Net->SendGetChargedItemFromDB();
-				}
-				RefreshItemBankWindow(PC);
-				return FReply::Handled();
-			}), 20.0f)
-		]
-	]
-	+ SVerticalBox::Slot().FillHeight(1.0f)
-	[
-		SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(68, 72, 80, 230)).Padding(FMargin(1.0f))
-		[
-			SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(14, 17, 22, 235)).Padding(FMargin(4.0f))
-			[
-				SNew(SScrollBox) + SScrollBox::Slot()[ SAssignNew(ChargedItemListBox, SVerticalBox) ]
-			]
-		]
-	];
-
-	SAssignNew(ItemBankTabPage1, SVerticalBox)
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 4)
-	[
-		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
-		[
-			SAssignNew(ParityMarketSearchBox, SEditableTextBox).Font(BodyFont).HintText(FText::FromString(TEXT("ค้นหาไอเท็มในตลาด...")))
-		]
-		+ SHorizontalBox::Slot().AutoWidth()
-		[
-			MakeCompactButton(PC, TEXT("ค้นหา"), FOnClicked::CreateLambda([this, PC]() {
-				const FString Q = ParityMarketSearchBox.IsValid() ? ParityMarketSearchBox->GetText().ToString().TrimStartAndEnd() : FString();
-				if (ParityMarketSearchResultText.IsValid())
-				{
-					ParityMarketSearchResultText->SetText(FText::FromString(Q.IsEmpty() ? TEXT("แนะนำ: Astral Bike | Phoenix Wings | Grindstone") : FString::Printf(TEXT("ค้นหา '%s': พบใน Market Place"), *Q)));
-				}
-				return FReply::Handled();
-			}), 22.0f)
-		]
-	]
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
-	[
-		SAssignNew(ParityMarketSearchResultText, STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("เลือกพาหนะ ปีก สัตว์เลี้ยง หรือลองชุดเกราะ 3D"))).ColorAndOpacity(FSlateColor(PwSRGB(180, 225, 255))).AutoWrapText(true)
-	]
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeCompactButton(PC, TEXT("ขี่มอเตอร์ไซค์ Astral Bike [V]"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 1)) ]
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeCompactButton(PC, TEXT("ขี่บอร์ด Hoverboard"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 2)) ]
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeCompactButton(PC, TEXT("สวม/ถอด ปีกฟีนิกซ์ (Wings)"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 3)) ]
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeCompactButton(PC, TEXT("เรียก/เก็บ สัตว์เลี้ยง (Pet Auto-Loot)"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 4)) ]
-	+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)
-	[
-		SNew(SHorizontalBox)
-		+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(0, 0, 2, 0)[ MakeCompactButton(PC, TEXT("Dandy"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 3)) ]
-		+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(1, 0)[ MakeCompactButton(PC, TEXT("School"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 1)) ]
-		+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(1, 0)[ MakeCompactButton(PC, TEXT("10Y"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 2)) ]
-		+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0, 0, 0)[ MakeCompactButton(PC, TEXT("ถอด"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 0)) ]
-	];
-
-	SAssignNew(ItemBankWindowBox, SBox)
-	.WidthOverride(340.0f)
-	.HeightOverride(400.0f)
-	[
-		PC->MakeRanWindowFrame(TEXT("Item Bank & Item Mall [B]"),
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(6.0f, 4.0f, 6.0f, 2.0f)[ BankTabsRow ]
 			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(6.0f, 2.0f, 6.0f, 6.0f)
 			[
-				SNew(SOverlay)
-				+ SOverlay::Slot()[ ItemBankTabPage0.ToSharedRef() ]
-				+ SOverlay::Slot()[ ItemBankTabPage1.ToSharedRef() ]
+				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(68, 72, 80, 230)).Padding(FMargin(1.0f))
+				[
+					SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(14, 17, 22, 235)).Padding(FMargin(4.0f))
+					[
+						SNew(SScrollBox) + SScrollBox::Slot()[ SAssignNew(ChargedItemListBox, SVerticalBox) ]
+					]
+				]
 			],
 			true,
-			FOnClicked::CreateLambda([this, PC]() { PC->bItemMallOpen = false; PC->bItemBankOpen = false; PC->RefreshUIState(); return FReply::Handled(); }))
+			FOnClicked::CreateLambda([this, PC]() { PC->bItemBankOpen = false; PC->RefreshUIState(); return FReply::Handled(); }))
 	];
 
-	// 10. GAME_MENU [Esc/O] (280x310)
+	// 9B. ITEMSHOP_WINDOW [U] (320x360) — Item Mall & Preview
+	SAssignNew(ItemShopWindowBox, SBox)
+	.WidthOverride(320.0f)
+	.HeightOverride(360.0f)
+	[
+		PC->MakeRanWindowFrame(TEXT("ร้านค้ามอลล์ (Item Shop) [U]"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 4.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
+				[
+					SAssignNew(ParityMarketSearchBox, SEditableTextBox).Font(BodyFont).HintText(FText::FromString(TEXT("ค้นหาไอเท็มในร้านค้า...")))
+				]
+				+ SHorizontalBox::Slot().AutoWidth()
+				[
+					MakeCompactButton(PC, TEXT("ค้นหา"), FOnClicked::CreateLambda([this, PC]() {
+						const FString Q = ParityMarketSearchBox.IsValid() ? ParityMarketSearchBox->GetText().ToString().TrimStartAndEnd() : FString();
+						if (ParityMarketSearchResultText.IsValid())
+						{
+							ParityMarketSearchResultText->SetText(FText::FromString(Q.IsEmpty() ? TEXT("แนะนำ: Astral Bike | Phoenix Wings | Grindstone") : FString::Printf(TEXT("ค้นหา '%s': พบใน Item Shop"), *Q)));
+						}
+						return FReply::Handled();
+					}), 22.0f)
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 0.0f, 8.0f, 4.0f)
+			[
+				SAssignNew(ParityMarketSearchResultText, STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("เลือกพาหนะ ปีก สัตว์เลี้ยง หรือลองชุดเกราะ 3D"))).ColorAndOpacity(FSlateColor(PwSRGB(180, 225, 255))).AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 2.0f)[ MakeCompactButton(PC, TEXT("ขี่มอเตอร์ไซค์ Astral Bike [V]"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 1)) ]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 2.0f)[ MakeCompactButton(PC, TEXT("ขี่บอร์ด Hoverboard"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 2)) ]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 2.0f)[ MakeCompactButton(PC, TEXT("สวม/ถอด ปีกฟีนิกซ์ (Wings)"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 3)) ]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 2.0f)[ MakeCompactButton(PC, TEXT("เรียก/เก็บ สัตว์เลี้ยง (Pet Auto-Loot) [L]"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnItemMallSelectClicked, 4)) ]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f, 8.0f, 6.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(0, 0, 2, 0)[ MakeCompactButton(PC, TEXT("Dandy"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 3)) ]
+				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(1, 0)[ MakeCompactButton(PC, TEXT("School"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 1)) ]
+				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(1, 0)[ MakeCompactButton(PC, TEXT("10Y"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 2)) ]
+				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0, 0, 0)[ MakeCompactButton(PC, TEXT("ถอด"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnTryArmorPresetClicked, 0)) ]
+			],
+			true,
+			FOnClicked::CreateLambda([this, PC]() { PC->bItemMallOpen = false; PC->RefreshUIState(); return FReply::Handled(); }))
+	];
+
+	// 10. GAME_MENU [Esc] (280x270) — Pure Production System Menu
 	SAssignNew(GameMenuWindowBox, SBox)
 	.WidthOverride(280.0f)
 	[
-		PC->MakeRanWindowFrame(TEXT("เมนูระบบ (System Menu) [Esc]"),
+		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.3.0"),
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 8.0f, 10.0f, 4.0f)
 			[
 				SAssignNew(GameMenuStatusText, STextBlock).Font(TinyFont)
-				.Text(FText::FromString(TEXT("UEZEST Client v4.2.0")))
+				.Text(FText::FromString(TEXT("UEZEST v4.3.0")))
 				.ColorAndOpacity(FSlateColor(PwSRGB(255, 226, 130)))
 				.Justification(ETextJustify::Center)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
 			[
-				MakeCompactButton(PC, TEXT("ตั้งค่าระบบ / วาร์ปแผนที่ [O]"), FOnClicked::CreateLambda([this, PC]() {
+				MakeCompactButton(PC, TEXT("กลับเข้าสู่เกม (Resume)"), FOnClicked::CreateLambda([this, PC]() {
 					PC->bGameMenuOpen = false;
-					PC->ToggleSettingsWindow();
+					PC->RefreshUIState();
 					return FReply::Handled();
 				}), 24.0f, true)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
 			[
-				MakeCompactButton(PC, TEXT("เปิด/ปิด เสียง (Mute Audio)"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnToggleAudioMuteClicked), 24.0f)
+				MakeCompactButton(PC, TEXT("ตั้งค่าเกม (Game Settings) [O]"), FOnClicked::CreateLambda([this, PC]() {
+					PC->bGameMenuOpen = false;
+					PC->OpenSettingsToTab(0);
+					return FReply::Handled();
+				}), 24.0f)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
 			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(0, 0, 2, 0)[ MakeCompactButton(PC, TEXT("Low"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 0), 22.0f) ]
-				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(1, 0)[ MakeCompactButton(PC, TEXT("Med"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 1), 22.0f) ]
-				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(1, 0)[ MakeCompactButton(PC, TEXT("High"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 2), 22.0f) ]
-				+ SHorizontalBox::Slot().FillWidth(0.25f).Padding(2, 0, 0, 0)[ MakeCompactButton(PC, TEXT("Epic"), FOnClicked::CreateUObject(PC, &ARanPlayerController::OnSettingsGraphicsQualityClicked, 3), 22.0f) ]
+				MakeCompactButton(PC, TEXT("ตั้งค่าปุ่ม (Key Setting)"), FOnClicked::CreateLambda([this, PC]() {
+					PC->bGameMenuOpen = false;
+					PC->OpenSettingsToTab(3);
+					return FReply::Handled();
+				}), 24.0f)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
 			[
-				MakeCompactButton(PC, TEXT("กลับหน้าเลือกตัวละคร / ล็อกอิน"), FOnClicked::CreateLambda([this, PC]() {
+				MakeCompactButton(PC, TEXT("คู่มือการเล่น (Help) [H]"), FOnClicked::CreateLambda([this, PC]() {
+					PC->bGameMenuOpen = false;
+					PC->ToggleHelpWindow();
+					return FReply::Handled();
+				}), 24.0f)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
+			[
+				MakeCompactButton(PC, TEXT("เลือกตัวละคร (Character Select)"), FOnClicked::CreateLambda([this, PC]() {
 					PC->bGameMenuOpen = false;
 					PC->OnDisconnectClicked();
 					return FReply::Handled();
 				}), 24.0f)
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f, 10.0f, 8.0f)
 			[
 				MakeCompactButton(PC, TEXT("ออกจากเกม (Exit Game)"), FOnClicked::CreateLambda([]() {
 					FGenericPlatformMisc::RequestExit(false);
 					return FReply::Handled();
 				}), 24.0f)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f, 10.0f, 8.0f)
-			[
-				MakeCompactButton(PC, TEXT("กลับเข้าสู่เกม (Resume)"), FOnClicked::CreateLambda([this, PC]() {
-					PC->bGameMenuOpen = false;
-					PC->RefreshUIState();
-					return FReply::Handled();
-				}), 24.0f)
 			],
 			true,
 			FOnClicked::CreateLambda([this, PC]() { PC->bGameMenuOpen = false; PC->RefreshUIState(); return FReply::Handled(); }))
+	];
+
+	// 11. INSPECT_WINDOW (P2P View Equipment, 340x430)
+	SAssignNew(InspectWindowBox, SBox)
+	.WidthOverride(340.0f)
+	.HeightOverride(430.0f)
+	[
+		PC->MakeRanWindowFrame(TEXT("ตรวจสอบอุปกรณ์ตัวละคร (Inspect)"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 2.0f)
+			[
+				SAssignNew(InspectHeaderText, STextBlock).Font(BodyFont).Text(FText::FromString(TEXT("-"))).ColorAndOpacity(FSlateColor(PwSRGB(255, 228, 128))).AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 2.0f, 8.0f, 4.0f)
+			[
+				SAssignNew(InspectStatsText, STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("-"))).ColorAndOpacity(FSlateColor(PwSRGB(195, 220, 245))).AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(6.0f, 2.0f, 6.0f, 6.0f)
+			[
+				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(68, 72, 80, 230)).Padding(FMargin(1.0f))
+				[
+					SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(14, 17, 22, 235)).Padding(FMargin(4.0f))
+					[
+						SNew(SScrollBox) + SScrollBox::Slot()[ SAssignNew(InspectEquipListBox, SVerticalBox) ]
+					]
+				]
+			],
+			true,
+			FOnClicked::CreateLambda([this, PC]() { CloseInspectWindow(PC); return FReply::Handled(); }))
+	];
+
+	// 12. FRIEND_INVITE_MODAL (Accept / Decline friend add lure)
+	SAssignNew(FriendInviteBox, SBox)
+	.WidthOverride(320.0f)
+	[
+		PC->MakeRanWindowFrame(TEXT("คำขอเป็นเพื่อน (Friend Request)"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 10.0f, 10.0f, 8.0f)
+			[
+				SAssignNew(FriendInviteText, STextBlock).Font(BodyFont)
+				.Text(FText::FromString(TEXT("ผู้เล่นต้องการเพิ่มคุณเป็นเพื่อน")))
+				.ColorAndOpacity(FSlateColor(FLinearColor::White))
+				.AutoWrapText(true)
+				.Justification(ETextJustify::Center)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 2.0f, 10.0f, 10.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)
+				[
+					MakeCompactButton(PC, TEXT("ยอมรับ (Accept)"), FOnClicked::CreateLambda([this, PC]() {
+						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+						{
+							Net->SendFriendAddAnswer(PendingFriendRequester, true);
+						}
+						CloseFriendInviteModal(PC);
+						return FReply::Handled();
+					}), 26.0f, true)
+				]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)
+				[
+					MakeCompactButton(PC, TEXT("ปฏิเสธ (Decline)"), FOnClicked::CreateLambda([this, PC]() {
+						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+						{
+							Net->SendFriendAddAnswer(PendingFriendRequester, false);
+						}
+						CloseFriendInviteModal(PC);
+						return FReply::Handled();
+					}), 26.0f)
+				]
+			],
+			true,
+			FOnClicked::CreateLambda([this, PC]() {
+				if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+				{
+					Net->SendFriendAddAnswer(PendingFriendRequester, false);
+				}
+				CloseFriendInviteModal(PC);
+				return FReply::Handled();
+			}))
 	];
 
 	// Attach all parity windows at non-overlapping slots for 1280x720 & 1920x1080
@@ -1446,9 +1497,12 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 	RootOverlayRef->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(64.0f, 0.0f, 0.0f, 22.0f)[ QuestWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(64.0f, 0.0f, 0.0f, 22.0f)[ WorldMapWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0.0f, 52.0f, 16.0f, 0.0f)[ ItemBankWindowBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Center).Padding(0.0f, 52.0f, 346.0f, 0.0f)[ ItemShopWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center).Padding(0.0f, 0.0f, 180.0f, 0.0f)[ GrindWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ SplitStackModalBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ GameMenuWindowBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ InspectWindowBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ FriendInviteBox.ToSharedRef() ];
 
 	if (PC->UIPhase == 2)
 	{
@@ -1457,9 +1511,14 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 		if (PC->bNpcShopOpen) RefreshNpcShopUI(PC);
 		if (PC->bNpcExchangeOpen) RefreshNpcExchangeUI(PC);
 		if (bSplitModalOpen) RefreshSplitModalUI(PC);
+		if (bInspectWindowOpen) ShowInspectWindow(PC, CachedInspectInfo);
+		if (bFriendInviteOpen && FriendInviteText.IsValid())
+		{
+			FriendInviteText->SetText(FText::FromString(FString::Printf(TEXT("ผู้เล่น '%s' ต้องการเพิ่มคุณเป็นเพื่อน"), *PendingFriendRequester)));
+		}
 		if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 		{
-			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.2.0  |  %s"),
+			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.3.0  |  %s"),
 				*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 		}
 	}
@@ -1479,10 +1538,13 @@ void FRanParityWindows::RefreshVisibility(ARanPlayerController* PC)
 	{
 		bFriendListBuiltForMapOpen = false;
 	}
-	if (ItemBankWindowBox.IsValid()) ItemBankWindowBox->SetVisibility((bInWorld && (PC->bItemMallOpen || PC->bItemBankOpen)) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ItemBankWindowBox.IsValid()) ItemBankWindowBox->SetVisibility((bInWorld && PC->bItemBankOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ItemShopWindowBox.IsValid()) ItemShopWindowBox->SetVisibility((bInWorld && PC->bItemMallOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (GrindWindowBox.IsValid()) GrindWindowBox->SetVisibility((bInWorld && PC->bUpgradeWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (SplitStackModalBox.IsValid()) SplitStackModalBox->SetVisibility((bInWorld && PC->bInventoryOpen && bSplitModalOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (GameMenuWindowBox.IsValid()) GameMenuWindowBox->SetVisibility((bInWorld && PC->bGameMenuOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (InspectWindowBox.IsValid()) InspectWindowBox->SetVisibility((bInWorld && bInspectWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (FriendInviteBox.IsValid()) FriendInviteBox->SetVisibility((bInWorld && bFriendInviteOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 }
 
 void FRanParityWindows::Tick(ARanPlayerController* PC, float DeltaTime)
@@ -1572,7 +1634,9 @@ void FRanParityWindows::RefreshDialogueUI(ARanPlayerController* PC)
 
 	if (DialogueNpcHeaderText.IsValid())
 	{
-		DialogueNpcHeaderText->SetText(FText::FromString(FString::Printf(TEXT("%s  [%d, %d]"), *ActiveNpcName, ActiveNpcMainID, ActiveNpcSubID)));
+		DialogueNpcHeaderText->SetText(FText::FromString(PC->IsDevToolsEnabled()
+			? FString::Printf(TEXT("%s  [%d, %d]"), *ActiveNpcName, ActiveNpcMainID, ActiveNpcSubID)
+			: ActiveNpcName));
 	}
 
 	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
@@ -1739,7 +1803,7 @@ void FRanParityWindows::OnDialogueAnswerClicked(ARanPlayerController* PC, int32 
 				if (QID >= 0)
 				{
 					Net->SendQuestStart(ActiveNpcGlobID, Ans.GlobID, QID);
-					PC->AppendChatLine(FString::Printf(TEXT("[Quest] SendQuestStart NPC=%d Talk=%d Quest=%d"), ActiveNpcGlobID, Ans.GlobID, QID), 6);
+					UE_LOG(LogTemp, Log, TEXT("[Quest] SendQuestStart NPC=%d Talk=%d Quest=%d"), ActiveNpcGlobID, Ans.GlobID, QID);
 				}
 			}
 		}
@@ -1756,7 +1820,7 @@ void FRanParityWindows::OnDialogueAnswerClicked(ARanPlayerController* PC, int32 
 		if (Net && QID >= 0)
 		{
 			Net->SendQuestNpcTalk(ActiveNpcGlobID, Ans.GlobID, QID);
-			PC->AppendChatLine(FString::Printf(TEXT("[Quest] SendQuestNpcTalk NPC=%d Talk=%d Quest=%d"), ActiveNpcGlobID, Ans.GlobID, QID), 6);
+			UE_LOG(LogTemp, Log, TEXT("[Quest] SendQuestNpcTalk NPC=%d Talk=%d Quest=%d"), ActiveNpcGlobID, Ans.GlobID, QID);
 		}
 		if (Ans.ActionNo > 0)
 		{
@@ -1819,7 +1883,7 @@ void FRanParityWindows::OnDialogueAnswerClicked(ARanPlayerController* PC, int32 
 			break;
 		}
 		default:
-			PC->AppendChatLine(FString::Printf(TEXT("[Dialogue] ActionType=%d ActionNo=%d (%s)"), Ans.ActionType, Ans.ActionNo, *Ans.AnswerText), 6);
+			UE_LOG(LogTemp, Log, TEXT("[Dialogue] ActionType=%d ActionNo=%d (%s)"), Ans.ActionType, Ans.ActionNo, *Ans.AnswerText);
 			CloseAllNpcShopWindows(PC);
 			return;
 		}
@@ -1867,8 +1931,10 @@ void FRanParityWindows::RefreshMarketUI(ARanPlayerController* PC)
 
 	if (MarketHeaderText.IsValid())
 	{
-		MarketHeaderText->SetText(FText::FromString(FString::Printf(TEXT("%s  [%d, %d]  •  ตาราง 6x8"),
-			ActiveNpcName.IsEmpty() ? TEXT("NPC Market") : *ActiveNpcName, ActiveNpcMainID, ActiveNpcSubID)));
+		const FString NpcTitle = ActiveNpcName.IsEmpty() ? TEXT("NPC Market") : ActiveNpcName;
+		MarketHeaderText->SetText(FText::FromString(PC->IsDevToolsEnabled()
+			? FString::Printf(TEXT("%s  [%d, %d]  •  ตาราง 6x8"), *NpcTitle, ActiveNpcMainID, ActiveNpcSubID)
+			: FString::Printf(TEXT("%s  •  ตาราง 6x8"), *NpcTitle)));
 	}
 
 	// Resolve 3 CrowSale tab names & item counts
@@ -2026,7 +2092,7 @@ void FRanParityWindows::RefreshMarketUI(ARanPlayerController* PC)
 		else
 		{
 			MarketSelectedText->SetText(FText::FromString(bMarketSellMode
-				? TEXT("[โหมดขายเปิดอยู่] คลิกไอเท็มด้านล่างหรือใน [I] เพื่อขายให้ NPC (3304->3352)")
+				? TEXT("[โหมดขายเปิดอยู่] คลิกไอเท็มด้านล่างหรือใน [I] เพื่อขายให้ NPC")
 				: FString::Printf(TEXT("สินค้าในหน้านี้: %d ชิ้น | คลิกเลือกเพื่อซื้อ (จำนวน: x%d)"), LastRenderedMarketItems, MarketBuyQty)));
 		}
 	}
@@ -2106,8 +2172,10 @@ void FRanParityWindows::RefreshNpcShopUI(ARanPlayerController* PC)
 
 	if (NpcShopHeaderText.IsValid())
 	{
-		NpcShopHeaderText->SetText(FText::FromString(FString::Printf(TEXT("%s  [%d, %d]  •  รายการสินค้า %d ชิ้น"),
-			ActiveNpcName.IsEmpty() ? TEXT("NPC Shop") : *ActiveNpcName, ActiveNpcMainID, ActiveNpcSubID, ActiveNpcShopAllItems.Num())));
+		const FString NpcTitle = ActiveNpcName.IsEmpty() ? TEXT("NPC Shop") : ActiveNpcName;
+		NpcShopHeaderText->SetText(FText::FromString(PC->IsDevToolsEnabled()
+			? FString::Printf(TEXT("%s  [%d, %d]  •  รายการสินค้า %d ชิ้น"), *NpcTitle, ActiveNpcMainID, ActiveNpcSubID, ActiveNpcShopAllItems.Num())
+			: FString::Printf(TEXT("%s  •  รายการสินค้า %d ชิ้น"), *NpcTitle, ActiveNpcShopAllItems.Num())));
 	}
 
 	// Build Category sidebar
@@ -2283,8 +2351,10 @@ void FRanParityWindows::RefreshNpcExchangeUI(ARanPlayerController* PC)
 
 	if (NpcExchangeHeaderText.IsValid())
 	{
-		NpcExchangeHeaderText->SetText(FText::FromString(FString::Printf(TEXT("%s  [%d, %d]  •  สูตรแลกเปลี่ยน %d รายการ"),
-			ActiveNpcName.IsEmpty() ? TEXT("NPC Exchange") : *ActiveNpcName, ActiveNpcMainID, ActiveNpcSubID, ActiveExchangeRecipes.Num())));
+		const FString NpcTitle = ActiveNpcName.IsEmpty() ? TEXT("NPC Exchange") : ActiveNpcName;
+		NpcExchangeHeaderText->SetText(FText::FromString(PC->IsDevToolsEnabled()
+			? FString::Printf(TEXT("%s  [%d, %d]  •  สูตรแลกเปลี่ยน %d รายการ"), *NpcTitle, ActiveNpcMainID, ActiveNpcSubID, ActiveExchangeRecipes.Num())
+			: FString::Printf(TEXT("%s  •  สูตรแลกเปลี่ยน %d รายการ"), *NpcTitle, ActiveExchangeRecipes.Num())));
 	}
 
 	constexpr int32 PerPage = 5;
@@ -2420,7 +2490,7 @@ void FRanParityWindows::RefreshNpcExchangeUI(ARanPlayerController* PC)
 								if (URanNetBridgeSubsystem* NetPtr = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 								{
 									NetPtr->SendNpcItemExchangeTrade(ActiveNpcMainID, ActiveNpcSubID, TradeID);
-									PC->AppendChatLine(FString::Printf(TEXT("[Exchange] TradeID=%d NPC=(%d,%d)"), TradeID, ActiveNpcMainID, ActiveNpcSubID), 6);
+									UE_LOG(LogTemp, Log, TEXT("[Exchange] TradeID=%d NPC=(%d,%d)"), TradeID, ActiveNpcMainID, ActiveNpcSubID);
 								}
 								return FReply::Handled();
 							}), 22.0f, bAllReqsMet)
@@ -2519,7 +2589,7 @@ bool FRanParityWindows::TryHandleInventoryClickInParityMode(ARanPlayerController
 		if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 		{
 			Net->SendSellItemToNpcWithIdViaHold(ActiveNpcMainID, ActiveNpcSubID, ActiveNpcGlobID, PosX, PosY);
-			PC->AppendChatLine(FString::Printf(TEXT("[Market] Selling (%d,%d) to NPC(%d,%d)"), PosX, PosY, ActiveNpcMainID, ActiveNpcSubID), 6);
+			UE_LOG(LogTemp, Log, TEXT("[Market] Selling (%d,%d) to NPC(%d,%d)"), PosX, PosY, ActiveNpcMainID, ActiveNpcSubID);
 		}
 		return true;
 	}
@@ -2784,7 +2854,7 @@ void FRanParityWindows::RefreshSkillWindow(ARanPlayerController* PC)
 					ActionBtn = SNew(SBox).WidthOverride(42.0f).HeightOverride(22.0f)
 					[
 						SNew(SButton).ButtonStyle(&PC->SoftGoldButtonStyle).ContentPadding(FMargin(2.0f, 0.0f))
-						.ToolTipText(FText::FromString(TEXT("เรียนสกิลจากตำราในกระเป๋า (3402)")))
+						.ToolTipText(FText::FromString(TEXT("เรียนสกิลจากตำราในกระเป๋า")))
 						.OnClicked(FOnClicked::CreateLambda([PC, BookX, BookY]() {
 							if (URanNetBridgeSubsystem* N = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 							{
@@ -3046,11 +3116,18 @@ void FRanParityWindows::RefreshQuestWindow(ARanPlayerController* PC)
 			const FString StepTitle = StepTitles.IsValidIndex(SelPtr->CurrentStep) ? StepTitles[SelPtr->CurrentStep] : TEXT("-");
 			const FString StepObj = StepObjs.IsValidIndex(SelPtr->CurrentStep) ? StepObjs[SelPtr->CurrentStep] : TEXT("-");
 
+			const FString StatusSummary = FString::Printf(
+				TEXT("คุย NPC: %s | ไอเท็ม: %s | มอนสเตอร์: %d (%s) | พื้นที่: %s"),
+				SelPtr->bTalk ? TEXT("ครบ") : TEXT("รอ"),
+				SelPtr->bQItem ? TEXT("ครบ") : TEXT("รอ"),
+				SelPtr->NumMobKill,
+				SelPtr->bMobKillAll ? TEXT("ครบ") : TEXT("กำลังทำ"),
+				SelPtr->bReachZone ? TEXT("ถึงแล้ว") : TEXT("รอ"));
 			QuestDetailBodyText->SetText(FText::FromString(FString::Printf(
-				TEXT("%s\n\nขั้นตอน %d/%d: %s\nเป้าหมาย: %s\nสถานะ: Talk=%d QItem=%d MobKill=%d(%d) Zone=%d\nรางวัล: %lld EXP | %lld Gold | SP+%d | Stat+%d"),
+				TEXT("%s\n\nขั้นตอน %d/%d: %s\nเป้าหมาย: %s\nสถานะ: %s\nรางวัล: %lld EXP | %lld Gold | SP+%d | Stat+%d"),
 				*Meta.Desc,
 				SelPtr->CurrentStep + 1, FMath::Max(1, Meta.StepCount), *StepTitle, *StepObj,
-				SelPtr->bTalk ? 1 : 0, SelPtr->bQItem ? 1 : 0, SelPtr->bMobKillAll ? 1 : 0, SelPtr->NumMobKill, SelPtr->bReachZone ? 1 : 0,
+				*StatusSummary,
 				Meta.RewardExp, Meta.RewardMoney, Meta.RewardSkillPoints, Meta.RewardStats)));
 		}
 		else
@@ -3194,8 +3271,9 @@ void FRanParityWindows::RefreshWorldMapWindow(ARanPlayerController* PC, bool bFo
 
 	if (WorldMapTitleText.IsValid())
 	{
-		WorldMapTitleText->SetText(FText::FromString(FString::Printf(TEXT("%s (%d,%d) [%s]"),
-			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub), PC->CurrentMapMain, PC->CurrentMapSub, *WldStem)));
+		WorldMapTitleText->SetText(FText::FromString(PC->IsDevToolsEnabled()
+			? FString::Printf(TEXT("%s (%d,%d) [%s]"), *URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub), PC->CurrentMapMain, PC->CurrentMapSub, *WldStem)
+			: URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub)));
 	}
 	if (WorldMapCoordsText.IsValid() && !WorldMapCanvas->IsHovering())
 	{
@@ -3228,7 +3306,7 @@ void FRanParityWindows::RefreshFriendListUI(ARanPlayerController* PC)
 	}
 	for (const FRanFriendInfo& F : Friends)
 	{
-		const FString Line = FString::Printf(TEXT("%s %s"), F.bOnline ? TEXT("[ON]") : TEXT("[OFF]"), *F.CharName);
+		const FString Line = FString::Printf(TEXT("%s  (%s)"), *F.CharName, F.bOnline ? TEXT("ออนไลน์") : TEXT("ออฟไลน์"));
 		WorldMapFriendListBox->AddSlot().AutoHeight().Padding(0, 1)
 		[
 			SNew(STextBlock).Font(TinyFont).Text(FText::FromString(Line))
@@ -3248,15 +3326,6 @@ void FRanParityWindows::RefreshItemBankWindow(ARanPlayerController* PC)
 	const FSlateFontInfo TinyFont = PC->GetThaiFont(8);
 	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 
-	for (int32 bt = 0; bt < 2; ++bt)
-	{
-		const bool bAct = (bt == ActiveItemBankTab);
-		if (ItemBankTabBorders[bt].IsValid()) ItemBankTabBorders[bt]->SetBorderBackgroundColor(bAct ? PwSRGB(212, 215, 220, 245) : PwSRGB(34, 38, 44, 235));
-		if (ItemBankTabTexts[bt].IsValid()) ItemBankTabTexts[bt]->SetColorAndOpacity(FSlateColor(bAct ? PwSRGB(14, 14, 18) : PwSRGB(220, 224, 230)));
-	}
-	if (ItemBankTabPage0.IsValid()) ItemBankTabPage0->SetVisibility(ActiveItemBankTab == 0 ? EVisibility::Visible : EVisibility::Collapsed);
-	if (ItemBankTabPage1.IsValid()) ItemBankTabPage1->SetVisibility(ActiveItemBankTab == 1 ? EVisibility::Visible : EVisibility::Collapsed);
-
 	if (!ChargedItemListBox.IsValid()) return;
 	ChargedItemListBox->ClearChildren();
 	const TArray<FRanChargedItemInfo> Items = Net ? Net->GetChargedItemList() : TArray<FRanChargedItemInfo>();
@@ -3265,14 +3334,14 @@ void FRanParityWindows::RefreshItemBankWindow(ARanPlayerController* PC)
 	{
 		ChargedItemListBox->AddSlot().AutoHeight().Padding(4.0f)
 		[
-			SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ไม่มีไอเท็มใน Item Bank — กด 'รีเฟรช (3580)' เพื่อดึงข้อมูลจาก DB)"))).ColorAndOpacity(FSlateColor(PwSRGB(160, 175, 195))).AutoWrapText(true)
+			SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ไม่มีไอเท็มใน Item Bank — กด 'รีเฟรช' เพื่อตรวจสอบ)"))).ColorAndOpacity(FSlateColor(PwSRGB(160, 175, 195))).AutoWrapText(true)
 		];
 		return;
 	}
 
 	for (const FRanChargedItemInfo& C : Items)
 	{
-		const FString Name = Net ? Net->GetItemName(C.MainID, C.SubID) : FString::Printf(TEXT("Item (%d,%d)"), C.MainID, C.SubID);
+		const FString Name = Net ? Net->GetItemName(C.MainID, C.SubID) : TEXT("ไอเท็ม");
 		TSharedPtr<FSlateBrush> Brush;
 		if (Net)
 		{
@@ -3282,6 +3351,10 @@ void FRanParityWindows::RefreshItemBankWindow(ARanPlayerController* PC)
 				Brush = GetCachedIconBrush(PC, Stem, IX, IY, 32.0f);
 			}
 		}
+
+		const FString SubLine = PC->IsDevToolsEnabled()
+			? FString::Printf(TEXT("ID:%d Key:%s"), C.DwID, *C.PurKey)
+			: TEXT("พร้อมรับเข้ากระเป๋า");
 
 		TSharedRef<SBorder> RowBox = SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(56, 60, 70, 225)).Padding(FMargin(1.0f))
 		[
@@ -3299,7 +3372,7 @@ void FRanParityWindows::RefreshItemBankWindow(ARanPlayerController* PC)
 				[
 					SNew(SVerticalBox)
 					+ SVerticalBox::Slot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(Name)).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
-					+ SVerticalBox::Slot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FString::Printf(TEXT("ID:%d Key:%s"), C.DwID, *C.PurKey))).ColorAndOpacity(FSlateColor(PwSRGB(165, 195, 225))) ]
+					+ SVerticalBox::Slot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(SubLine)).ColorAndOpacity(FSlateColor(PwSRGB(165, 195, 225))) ]
 				]
 				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 				[
@@ -3324,10 +3397,132 @@ void FRanParityWindows::ToggleGameMenu(ARanPlayerController* PC)
 	PC->bGameMenuOpen = !PC->bGameMenuOpen;
 	if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 	{
-		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.2.0  |  %s"),
+		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.3.0  |  %s"),
 			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 	}
 	PC->RefreshUIState();
+}
+
+void FRanParityWindows::ShowInspectWindow(ARanPlayerController* PC, const FRanInspectCharInfo& Info)
+{
+	if (!PC) return;
+	CachedInspectInfo = Info;
+	bInspectWindowOpen = true;
+
+	if (InspectHeaderText.IsValid())
+	{
+		const FString ClubStr = Info.ClubName.IsEmpty() ? TEXT("-") : Info.ClubName;
+		InspectHeaderText->SetText(FText::FromString(FString::Printf(
+			TEXT("%s  (Lv.%d)  |  คลับ: %s"),
+			*Info.CharName, Info.Level, *ClubStr)));
+	}
+	if (InspectStatsText.IsValid())
+	{
+		if (Info.bPrivate)
+		{
+			InspectStatsText->SetText(FText::FromString(TEXT("ตั้งค่าความเป็นส่วนตัว: แสดงเฉพาะอุปกรณ์ที่สวมใส่")));
+		}
+		else
+		{
+			InspectStatsText->SetText(FText::FromString(FString::Printf(
+				TEXT("HP:%d  MP:%d  SP:%d  |  Attack: %d~%d  Def:%d  Hit:%d  Avoid:%d"),
+				Info.HP, Info.MP, Info.SP, Info.DamageLow, Info.DamageHigh, Info.Def, Info.Hit, Info.Avoid)));
+		}
+	}
+
+	if (InspectEquipListBox.IsValid())
+	{
+		InspectEquipListBox->ClearChildren();
+		const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
+		const FSlateFontInfo TinyFont = PC->GetThaiFont(8);
+		URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+
+		static const TCHAR* SlotLabels[20] = {
+			TEXT("ศีรษะ"), TEXT("เสื้อ"), TEXT("กางเกง"), TEXT("ถุงมือ"), TEXT("รองเท้า"),
+			TEXT("อาวุธหลัก"), TEXT("อาวุธรอง"), TEXT("สร้อยคอ"), TEXT("กำไล"), TEXT("แหวนซ้าย"),
+			TEXT("แหวนขวา"), TEXT("อาวุธ 2 หลัก"), TEXT("อาวุธ 2 รอง"), TEXT("พาหนะ"), TEXT("เข็มขัด"),
+			TEXT("ต่างหู"), TEXT("ประดับขวา"), TEXT("ประดับซ้าย"), TEXT("ตกแต่ง"), TEXT("ปีก")
+		};
+
+		int32 ShownCount = 0;
+		const int32 NumSlots = FMath::Min(Info.PutOnItems.Num(), 20);
+		for (int32 i = 0; i < NumSlots; ++i)
+		{
+			const FRanPutOnItemInfo& Item = Info.PutOnItems[i];
+			if (!Item.IsValid()) continue;
+			++ShownCount;
+			const FString ItemName = Net ? Net->GetItemName(Item.MainID, Item.SubID) : TEXT("อุปกรณ์");
+			const int32 EffGrade = FMath::Max(Item.cDAMAGE, Item.cDEFENSE);
+			const FString GradeStr = (EffGrade > 0) ? FString::Printf(TEXT(" +%d"), EffGrade) : FString();
+			TSharedPtr<FSlateBrush> Brush;
+			if (Net)
+			{
+				FString Stem; int32 IX = 0, IY = 0, IType = 0;
+				if (Net->GetItemIconInfo(Item.MainID, Item.SubID, Stem, IX, IY, IType))
+				{
+					Brush = GetCachedIconBrush(PC, Stem, IX, IY, 28.0f);
+				}
+			}
+
+			TSharedRef<SBorder> Row = SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(52, 56, 66, 225)).Padding(FMargin(1.0f))
+			[
+				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(16, 20, 26, 235)).Padding(FMargin(4.0f, 2.0f))
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)
+					[
+						SNew(SBox).WidthOverride(28.0f).HeightOverride(28.0f)
+						[
+							Brush.IsValid() ? StaticCastSharedRef<SWidget>(SNew(SImage).Image(Brush.Get())) : SNullWidget::NullWidget
+						]
+					]
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+					[
+						SNew(STextBlock).Font(TinyFont)
+						.Text(FText::FromString(FString::Printf(TEXT("[%s] %s%s"), SlotLabels[i], *ItemName, *GradeStr)))
+						.ColorAndOpacity(FSlateColor(FLinearColor::White))
+					]
+				]
+			];
+			Row->SetToolTip(BuildItemToolTip(PC, Item.MainID, Item.SubID, nullptr, nullptr, &Item, i));
+			InspectEquipListBox->AddSlot().AutoHeight().Padding(0, 1)[ Row ];
+		}
+
+		if (ShownCount == 0)
+		{
+			InspectEquipListBox->AddSlot().AutoHeight().Padding(6.0f)
+			[
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ไม่พบอุปกรณ์ที่สวมใส่)"))).ColorAndOpacity(FSlateColor(PwSRGB(160, 175, 195)))
+			];
+		}
+	}
+
+	PC->RefreshUIState();
+}
+
+void FRanParityWindows::CloseInspectWindow(ARanPlayerController* PC)
+{
+	bInspectWindowOpen = false;
+	if (PC) PC->RefreshUIState();
+}
+
+void FRanParityWindows::ShowFriendInviteModal(ARanPlayerController* PC, const FString& RequesterName)
+{
+	if (!PC) return;
+	PendingFriendRequester = RequesterName;
+	bFriendInviteOpen = true;
+	if (FriendInviteText.IsValid())
+	{
+		FriendInviteText->SetText(FText::FromString(FString::Printf(TEXT("ผู้เล่น '%s' ต้องการเพิ่มคุณเป็นเพื่อน"), *RequesterName)));
+	}
+	PC->RefreshUIState();
+}
+
+void FRanParityWindows::CloseFriendInviteModal(ARanPlayerController* PC)
+{
+	bFriendInviteOpen = false;
+	PendingFriendRequester.Empty();
+	if (PC) PC->RefreshUIState();
 }
 
 // ============================================================================
@@ -3337,9 +3532,11 @@ void FRanParityWindows::ToggleGameMenu(ARanPlayerController* PC)
 void FRanParityWindows::OnGrindingResult(ARanPlayerController* PC, bool bSucceeded, bool bReset, bool bTerminate, int32 AntiDisappear, int32 GrindFB)
 {
 	if (!PC) return;
+	UE_LOG(LogTemp, Log, TEXT("[Grind] Result: Success=%d Reset=%d Terminate=%d Anti=%d FB=%d"),
+		bSucceeded ? 1 : 0, bReset ? 1 : 0, bTerminate ? 1 : 0, AntiDisappear, GrindFB);
 	const FString Msg = bSucceeded
-		? TEXT("ตีบวกสำเร็จ! (3503)")
-		: (bTerminate ? TEXT("ไอเท็มเสียหายจากการตีบวก") : (bReset ? TEXT("ระดับตีบวกรีเซ็ต") : FString::Printf(TEXT("ตีบวกล้มเหลว (FB=%d)"), GrindFB)));
+		? TEXT("ตีบวกสำเร็จ!")
+		: (bTerminate ? TEXT("ไอเท็มเสียหายจากการตีบวก") : (bReset ? TEXT("ระดับตีบวกรีเซ็ต") : TEXT("ตีบวกล้มเหลว")));
 	if (GrindResultText.IsValid())
 	{
 		GrindResultText->SetText(FText::FromString(Msg));
@@ -3375,6 +3572,7 @@ void FRanParityWindows::OnNpcExchangeResult(ARanPlayerController* PC, bool bSucc
 void FRanParityWindows::OnLearnSkillFeedback(ARanPlayerController* PC, int32 SkillMainID, int32 SkillSubID, int32 ItemMainID, int32 ItemSubID, int32 CheckCode)
 {
 	if (!PC) return;
+	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	if (CheckCode == 0)
 	{
 		bool bFound = false;
@@ -3390,12 +3588,14 @@ void FRanParityWindows::OnLearnSkillFeedback(ARanPlayerController* PC, int32 Ski
 			NewS.Level = 1;
 			PC->LocalSkills.Add(NewS);
 		}
-		PC->ShowSoftBanner(0, TEXT("เรียนรู้สกิลสำเร็จ!"), FString::Printf(TEXT("Skill (%d,%d)"), SkillMainID, SkillSubID), 2.5f);
+		const FString LearnedName = (Net && !Net->GetSkillName(SkillMainID, SkillSubID).IsEmpty()) ? Net->GetSkillName(SkillMainID, SkillSubID) : TEXT("สกิลใหม่");
+		PC->ShowSoftBanner(0, TEXT("เรียนรู้สกิลสำเร็จ!"), LearnedName, 2.5f);
 		PC->RefreshSkillWindowUI();
 	}
 	else
 	{
-		PC->ShowSoftBanner(1, TEXT("เรียนสกิลไม่สำเร็จ"), FString::Printf(TEXT("Code=%d"), CheckCode), 2.5f);
+		UE_LOG(LogTemp, Log, TEXT("[Skill] LearnSkill failed: (%d,%d) Code=%d"), SkillMainID, SkillSubID, CheckCode);
+		PC->ShowSoftBanner(1, TEXT("เรียนสกิลไม่สำเร็จ"), TEXT("ไม่สามารถเรียนสกิลนี้ได้ในขณะนี้"), 2.5f);
 	}
 }
 
@@ -3417,7 +3617,9 @@ void FRanParityWindows::OnChargedItemListUpdated(ARanPlayerController* PC, const
 void FRanParityWindows::OnChargedItemGetFeedback(ARanPlayerController* PC, int32 FeedbackCode, int32 ItemMainID, int32 ItemSubID)
 {
 	if (!PC) return;
-	PC->ShowSoftBanner(FeedbackCode == 0 ? 0 : 1, TEXT("Item Bank"), FString::Printf(TEXT("Item (%d,%d) Code=%d"), ItemMainID, ItemSubID, FeedbackCode), 2.6f);
+	UE_LOG(LogTemp, Log, TEXT("[ItemBank] ChargedItemGet (%d,%d) Code=%d"), ItemMainID, ItemSubID, FeedbackCode);
+	PC->ShowSoftBanner(FeedbackCode == 0 ? 0 : 1, TEXT("Item Bank"),
+		FeedbackCode == 0 ? TEXT("รับไอเท็มเข้ากระเป๋าเรียบร้อยแล้ว") : TEXT("ไม่สามารถรับไอเท็มจาก Item Bank ได้"), 2.6f);
 	RefreshItemBankWindow(PC);
 }
 
@@ -3543,7 +3745,10 @@ void FRanParityWindows::EmitStep7Audit(ARanPlayerController* PC, const FString& 
 		PC->bGameMenuOpen ? 1 : 0);
 
 	UE_LOG(LogTemp, Display, TEXT("%s"), *AuditLine);
-	PC->AppendChatLine(AuditLine, 6);
+	if (PC->IsStyle3AuditEnabled() || PC->IsDevToolsEnabled())
+	{
+		PC->AppendChatLine(AuditLine, 6);
+	}
 	const FString AuditLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanStep7Audit.txt"));
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(AuditLogPath), true);
 	FFileHelper::SaveStringToFile(AuditLine + LINE_TERMINATOR, *AuditLogPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);

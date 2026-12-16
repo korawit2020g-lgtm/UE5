@@ -18,7 +18,9 @@ public class RanNetBridge : ModuleRules
 			"SlateCore",
 			"UMG",
 			"Niagara",
-			"Json"
+			"Json",
+			"RHI",
+			"RenderCore"
 		});
 
 		if (Target.bBuildEditor)

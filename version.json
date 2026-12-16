@@ -1,9 +1,9 @@
 {
-  "version": "4.2.0",
+  "version": "4.3.0",
   "patchVer": 83,
   "gameVer": 1051,
   "buildDate": "2026-12-16 21:05:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.2.0 (Style #3 AAA Visual Upgrade): Hero weapons & bosses, PBR character & terrain materials, 3D grass/rain/clouds/volumetric sun & lighting moods (Day/Golden Hour/Night), Classic & Soft Translucent UI theme toggle, 4-tier Scalability & [O] Settings, Launcher parity, and bundled PSO cache."
+  "notes": "v4.3.0 (Phase A PC DX11 Primary + Clean HUD + Authentic RAN Controls): DirectX 11 (PCD3D_SM5) default RHI with DX12 Lumen option in Launcher, CSM/SSR/SkyLight lookdev, zero debug HUD/chat clutter, authentic RAN mouse & keyboard bindings, [O] KeySetting & BGM/SFX sliders, and bundled DX11 PSO cache."
 }

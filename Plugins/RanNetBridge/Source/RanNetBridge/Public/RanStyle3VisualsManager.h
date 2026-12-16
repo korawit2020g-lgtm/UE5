@@ -3,7 +3,9 @@
 #include "CoreMinimal.h"
 
 class AActor;
+class UDirectionalLightComponent;
 class UWorld;
+struct FPostProcessSettings;
 
 /**
  * Style #3 visual configuration state driven by [O] Graphics Settings
@@ -72,6 +74,10 @@ public:
 	static bool IsSkySphereActor(const AActor* Actor);
 
 	static void ApplyStyle3Visuals(UWorld* World, const FRanStyle3Settings& Settings);
+	static void ApplyDX11SkyLightFill(UWorld* World, int32 LightingMood, bool bIsRaining, bool bIsIndoorMap);
+	static void ApplyDX11DirectionalLightCSM(UDirectionalLightComponent* DLC);
+	static void ApplyDX11PostProcessLookdev(FPostProcessSettings& PPS, bool bIsRaining, bool bIsIndoorMap);
+	static void RefreshWorldReflectionCaptures(UWorld* World);
 
 	static void UpdateRainFollowTarget(UWorld* World, const FVector& TargetWorldLoc);
 	static void ClearWeatherActors(UWorld* World);

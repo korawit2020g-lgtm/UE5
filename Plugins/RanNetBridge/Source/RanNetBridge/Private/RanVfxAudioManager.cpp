@@ -17,6 +17,28 @@
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
 #include "Sound/SoundWave.h"
+#include "AudioDevice.h"
+#include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
+
+float FRanVfxAudioManager::BGMVolume = 0.7f;
+float FRanVfxAudioManager::SFXVolume = 0.85f;
+bool FRanVfxAudioManager::bAudioMuted = false;
+
+namespace
+{
+	const TCHAR* GRanAudioSettingsIniSection = TEXT("/Script/RanNetBridge.RanAudioSettings");
+	const TCHAR* GRanLauncherSettingsIniSection = TEXT("/Script/RanNetBridge.RanLauncherSettings");
+	bool GRanAudioSettingsLoaded = false;
+
+	void EnsureAudioSettingsLoaded()
+	{
+		if (!GRanAudioSettingsLoaded)
+		{
+			FRanVfxAudioManager::LoadAudioSettings();
+		}
+	}
+}
 
 namespace
 {
@@ -1195,21 +1217,140 @@ USoundWave* FRanVfxAudioManager::ResolveSoundWave(ARanPlayerController* PC, cons
 	return SW;
 }
 
+void FRanVfxAudioManager::LoadAudioSettings()
+{
+	BGMVolume = 0.7f;
+	SFXVolume = 0.85f;
+	bAudioMuted = false;
+
+	if (GConfig && !GGameUserSettingsIni.IsEmpty())
+	{
+		float LoadedBgm = BGMVolume;
+		if (GConfig->GetFloat(GRanAudioSettingsIniSection, TEXT("BGMVolume"), LoadedBgm, GGameUserSettingsIni))
+		{
+			BGMVolume = FMath::Clamp(LoadedBgm, 0.0f, 1.0f);
+		}
+
+		float LoadedSfx = SFXVolume;
+		if (GConfig->GetFloat(GRanAudioSettingsIniSection, TEXT("SFXVolume"), LoadedSfx, GGameUserSettingsIni))
+		{
+			SFXVolume = FMath::Clamp(LoadedSfx, 0.0f, 1.0f);
+		}
+
+		bool LoadedMute = false;
+		if (GConfig->GetBool(GRanAudioSettingsIniSection, TEXT("bMuteAudio"), LoadedMute, GGameUserSettingsIni))
+		{
+			bAudioMuted = LoadedMute;
+		}
+		else if (GConfig->GetBool(GRanLauncherSettingsIniSection, TEXT("bMuteAudio"), LoadedMute, GGameUserSettingsIni))
+		{
+			bAudioMuted = LoadedMute;
+		}
+	}
+
+	if (FParse::Param(FCommandLine::Get(), TEXT("RanMuteAudio")))
+	{
+		bAudioMuted = true;
+	}
+
+	GRanAudioSettingsLoaded = true;
+}
+
+void FRanVfxAudioManager::SaveAudioSettings()
+{
+	GRanAudioSettingsLoaded = true;
+	BGMVolume = FMath::Clamp(BGMVolume, 0.0f, 1.0f);
+	SFXVolume = FMath::Clamp(SFXVolume, 0.0f, 1.0f);
+
+	if (GConfig && !GGameUserSettingsIni.IsEmpty())
+	{
+		GConfig->SetFloat(GRanAudioSettingsIniSection, TEXT("BGMVolume"), BGMVolume, GGameUserSettingsIni);
+		GConfig->SetFloat(GRanAudioSettingsIniSection, TEXT("SFXVolume"), SFXVolume, GGameUserSettingsIni);
+		GConfig->SetBool(GRanAudioSettingsIniSection, TEXT("bMuteAudio"), bAudioMuted, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+}
+
+float FRanVfxAudioManager::GetBGMVolume()
+{
+	EnsureAudioSettingsLoaded();
+	return BGMVolume;
+}
+
+float FRanVfxAudioManager::GetSFXVolume()
+{
+	EnsureAudioSettingsLoaded();
+	return SFXVolume;
+}
+
+bool FRanVfxAudioManager::IsAudioMuted()
+{
+	EnsureAudioSettingsLoaded();
+	return bAudioMuted;
+}
+
+void FRanVfxAudioManager::SetBGMVolume(ARanPlayerController* PC, float Volume)
+{
+	EnsureAudioSettingsLoaded();
+	BGMVolume = FMath::Clamp(Volume, 0.0f, 1.0f);
+	if (PC)
+	{
+		const bool bEffectiveMute = bAudioMuted || PC->IsAudioMuted();
+		if (PC->ActiveBgmComponent.IsValid())
+		{
+			PC->ActiveBgmComponent->SetVolumeMultiplier(bEffectiveMute ? 0.0f : (BGMVolume * 0.45f));
+		}
+	}
+	SaveAudioSettings();
+}
+
+void FRanVfxAudioManager::SetSFXVolume(float Volume)
+{
+	EnsureAudioSettingsLoaded();
+	SFXVolume = FMath::Clamp(Volume, 0.0f, 1.0f);
+	SaveAudioSettings();
+}
+
+void FRanVfxAudioManager::SetAudioMuted(ARanPlayerController* PC, bool bMuted)
+{
+	EnsureAudioSettingsLoaded();
+	bAudioMuted = bMuted;
+	if (PC)
+	{
+		PC->bAudioMuted = bMuted;
+		if (PC->ActiveBgmComponent.IsValid())
+		{
+			PC->ActiveBgmComponent->SetVolumeMultiplier(bMuted ? 0.0f : (BGMVolume * 0.45f));
+		}
+	}
+	if (FAudioDeviceHandle MainAudio = FAudioDevice::GetMainAudioDevice())
+	{
+		MainAudio->SetTransientPrimaryVolume(bMuted ? 0.0f : 1.0f);
+	}
+	SaveAudioSettings();
+}
+
 void FRanVfxAudioManager::PlayRanSfx(ARanPlayerController* PC, const FString& LogicalKey, float Volume)
 {
-	if (!PC || PC->IsAudioMuted() || !PC->GetWorld()) return;
+	EnsureAudioSettingsLoaded();
+	if (!PC || bAudioMuted || PC->IsAudioMuted() || !PC->GetWorld()) return;
+	const float ScaledVol = FMath::Max(0.0f, Volume) * FMath::Clamp(SFXVolume, 0.0f, 1.0f);
+	if (ScaledVol <= KINDA_SMALL_NUMBER) return;
 	if (USoundWave* SW = ResolveSoundWave(PC, LogicalKey))
 	{
-		UGameplayStatics::PlaySound2D(PC, SW, Volume);
+		UGameplayStatics::PlaySound2D(PC, SW, ScaledVol);
 	}
 }
 
 void FRanVfxAudioManager::PlayRanSfxAtLocation(ARanPlayerController* PC, const FString& LogicalKey, const FVector& WorldLoc, float Volume)
 {
-	if (!PC || PC->IsAudioMuted() || !PC->GetWorld()) return;
+	EnsureAudioSettingsLoaded();
+	if (!PC || bAudioMuted || PC->IsAudioMuted() || !PC->GetWorld()) return;
+	const float ScaledVol = FMath::Max(0.0f, Volume) * FMath::Clamp(SFXVolume, 0.0f, 1.0f);
+	if (ScaledVol <= KINDA_SMALL_NUMBER) return;
 	if (USoundWave* SW = ResolveSoundWave(PC, LogicalKey))
 	{
-		UGameplayStatics::PlaySoundAtLocation(PC, SW, WorldLoc, Volume);
+		UGameplayStatics::PlaySoundAtLocation(PC, SW, WorldLoc, ScaledVol);
 	}
 }
 
@@ -1265,10 +1406,14 @@ FString FRanVfxAudioManager::PlayMapBgm(ARanPlayerController* PC, int32 MapMainI
 		Stem = NormalizeBgmStem(RawBgm);
 	}
 
+	EnsureAudioSettingsLoaded();
+	const bool bEffectiveMute = bAudioMuted || PC->IsAudioMuted();
+	const float EffectiveBgmVol = bEffectiveMute ? 0.0f : (FMath::Clamp(BGMVolume, 0.0f, 1.0f) * 0.45f);
+
 	const FString DesiredAsset = FString::Printf(TEXT("BGM_%s"), *Stem);
 	if (PC->CurrentBgmAssetName == DesiredAsset && PC->ActiveBgmComponent.IsValid() && PC->ActiveBgmComponent->IsPlaying())
 	{
-		PC->ActiveBgmComponent->SetVolumeMultiplier(PC->IsAudioMuted() ? 0.0f : 0.32f);
+		PC->ActiveBgmComponent->SetVolumeMultiplier(EffectiveBgmVol);
 		return Stem;
 	}
 
@@ -1306,7 +1451,7 @@ FString FRanVfxAudioManager::PlayMapBgm(ARanPlayerController* PC, int32 MapMainI
 	if (SW)
 	{
 		SW->bLooping = true;
-		if (UAudioComponent* Comp = UGameplayStatics::SpawnSound2D(PC, SW, PC->IsAudioMuted() ? 0.0f : 0.32f))
+		if (UAudioComponent* Comp = UGameplayStatics::SpawnSound2D(PC, SW, EffectiveBgmVol))
 		{
 			PC->ActiveBgmComponent = Comp;
 		}

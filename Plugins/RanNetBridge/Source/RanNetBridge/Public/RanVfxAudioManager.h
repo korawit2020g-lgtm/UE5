@@ -116,4 +116,18 @@ public:
 	static FString NormalizeBgmStem(const FString& RawBgmName);
 	static FString PlayMapBgm(ARanPlayerController* PC, int32 MapMainID, int32 MapSubID = 0);
 	static void PlayFootstepSfx(ARanPlayerController* PC, const FVector& WorldLoc, int32 StepIndex);
+
+	// Phase A (v4.3.0): Persistent BGM / SFX volume sliders & mute control
+	static float BGMVolume;
+	static float SFXVolume;
+	static bool bAudioMuted;
+
+	static void LoadAudioSettings();
+	static void SaveAudioSettings();
+	static float GetBGMVolume();
+	static float GetSFXVolume();
+	static bool IsAudioMuted();
+	static void SetBGMVolume(ARanPlayerController* PC, float Volume);
+	static void SetSFXVolume(float Volume);
+	static void SetAudioMuted(ARanPlayerController* PC, bool bMuted);
 };

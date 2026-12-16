@@ -141,7 +141,7 @@ private:
 };
 
 /**
- * Step 6 (v3.6.0): Authoritative Server-Synced Quickbar Helper, Drag-Drop / Right-Click Router,
+ * Step 6 (v3.6.0) + Phase A (v4.3.0): Authoritative Server-Synced Quickbar Helper (10 skill slots 1..9,0 x 4 pages + 6 action slots), Drag-Drop / Right-Click Router,
  * Live Inventory (MainID, SubID) Resolver, and Deterministic -RanTestQuickbar CLI Hook.
  */
 class RANNETBRIDGE_API FRanQuickbarSync

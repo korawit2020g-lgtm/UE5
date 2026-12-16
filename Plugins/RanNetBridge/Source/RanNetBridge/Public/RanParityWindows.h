@@ -75,6 +75,12 @@ public:
 	void RefreshWorldMapWindow(ARanPlayerController* PC, bool bForceReloadMapTex = false);
 	void RefreshItemBankWindow(ARanPlayerController* PC);
 	void ToggleGameMenu(ARanPlayerController* PC);
+	void ShowInspectWindow(ARanPlayerController* PC, const FRanInspectCharInfo& Info);
+	void CloseInspectWindow(ARanPlayerController* PC);
+	void ShowFriendInviteModal(ARanPlayerController* PC, const FString& RequesterName);
+	void CloseFriendInviteModal(ARanPlayerController* PC);
+	bool IsInspectWindowOpen() const { return bInspectWindowOpen; }
+	bool IsFriendInviteOpen() const { return bFriendInviteOpen; }
 
 	// Server feedback callbacks
 	void OnGrindingResult(ARanPlayerController* PC, bool bSucceeded, bool bReset, bool bTerminate, int32 AntiDisappear, int32 GrindFB);
@@ -221,19 +227,29 @@ private:
 	int32 PendingWarpDestSub = -1;
 	FString PendingWarpLabel;
 
-	// ---- ITEMBANK_WINDOW [B] ----
+	// ---- ITEMBANK_WINDOW [B] & ITEMSHOP_WINDOW [U] ----
 	TSharedPtr<SWidget> ItemBankWindowBox;
-	TSharedPtr<SBorder> ItemBankTabBorders[2];
-	TSharedPtr<STextBlock> ItemBankTabTexts[2];
-	TSharedPtr<SWidget> ItemBankTabPage0;
-	TSharedPtr<SWidget> ItemBankTabPage1;
+	TSharedPtr<SWidget> ItemShopWindowBox;
 	TSharedPtr<SVerticalBox> ChargedItemListBox;
 	TSharedPtr<STextBlock> ItemBankStatusText;
 	TSharedPtr<SEditableTextBox> ParityMarketSearchBox;
 	TSharedPtr<STextBlock> ParityMarketSearchResultText;
-	int32 ActiveItemBankTab = 0;
 
-	// ---- GAME_MENU [Esc/O] ----
+	// ---- INSPECT_WINDOW (P2P View Equipment) ----
+	TSharedPtr<SWidget> InspectWindowBox;
+	TSharedPtr<STextBlock> InspectHeaderText;
+	TSharedPtr<STextBlock> InspectStatsText;
+	TSharedPtr<SVerticalBox> InspectEquipListBox;
+	bool bInspectWindowOpen = false;
+	FRanInspectCharInfo CachedInspectInfo;
+
+	// ---- FRIEND_INVITE_MODAL ----
+	TSharedPtr<SWidget> FriendInviteBox;
+	TSharedPtr<STextBlock> FriendInviteText;
+	bool bFriendInviteOpen = false;
+	FString PendingFriendRequester;
+
+	// ---- GAME_MENU [Esc] ----
 	TSharedPtr<SWidget> GameMenuWindowBox;
 	TSharedPtr<STextBlock> GameMenuStatusText;
 

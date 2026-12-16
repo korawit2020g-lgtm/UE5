@@ -44,6 +44,9 @@ struct RANNETBRIDGE_API FRanGraphicsStats
 	bool bLumenEnabled = true;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
+	FString ActiveRHILabel = TEXT("Unknown RHI");
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
 	float PropDrawDistanceUE = 10500.0f;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanGraphics")
@@ -80,6 +83,10 @@ struct RANNETBRIDGE_API FRanGraphicsStats
 class RANNETBRIDGE_API FRanGraphicsOptimizer
 {
 public:
+	static bool IsLumenSupportedByActiveRHI();
+	static FString GetActiveRHILabel();
+	static void ApplyStreamedMapLumenWorkaround(bool bNegativeScaleStreamedMap);
+	static bool IsNegativeScaleLumenWorkaroundActive();
 	static FString GetPresetName(int32 QualityLevel);
 	static float GetGrassDensityRatio(int32 QualityLevel);
 	static float GetNiagaraSpawnRateScale(int32 QualityLevel);
@@ -89,6 +96,10 @@ public:
 	static int32 OptimizeWorldActorsAndCulling(UWorld* World, int32 QualityLevel);
 	static FRanGraphicsStats GetCurrentStats(UWorld* World);
 	static FString FormatDiagnosticsLog(UWorld* World);
+
+private:
+	static bool bLastNegativeScaleLumenWorkaround;
+	static int32 LastAppliedQualityLevel;
 };
 
 UCLASS()
@@ -97,6 +108,18 @@ class RANNETBRIDGE_API URanGraphicsOptimizer : public UBlueprintFunctionLibrary
 	GENERATED_BODY()
 
 public:
+	UFUNCTION(BlueprintPure, Category = "RanGraphics")
+	static bool IsLumenSupportedByActiveRHI()
+	{
+		return FRanGraphicsOptimizer::IsLumenSupportedByActiveRHI();
+	}
+
+	UFUNCTION(BlueprintPure, Category = "RanGraphics")
+	static FString GetActiveRHILabel()
+	{
+		return FRanGraphicsOptimizer::GetActiveRHILabel();
+	}
+
 	UFUNCTION(BlueprintPure, Category = "RanGraphics")
 	static int32 ResolveSavedGraphicsPreset(const UGameUserSettings* GUS)
 	{

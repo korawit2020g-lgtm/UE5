@@ -1,7 +1,9 @@
 #include "RanMapVisualsHelper.h"
 #include "RanGameMode.h"
+#include "RanGraphicsOptimizer.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanRemotePlayerManager.h"
+#include "RanStyle3VisualsManager.h"
 #include "Engine/World.h"
 #include "Engine/DirectionalLight.h"
 #include "Components/DirectionalLightComponent.h"
@@ -13,12 +15,16 @@
 #include "Engine/ExponentialHeightFog.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Engine/PostProcessVolume.h"
+#include "Engine/SphereReflectionCapture.h"
+#include "Components/ReflectionCaptureComponent.h"
+#include "Components/SphereReflectionCaptureComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/TextureCube.h"
 #include "Engine/HitResult.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
+#include "Materials/Material.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
@@ -59,7 +65,8 @@ namespace
 				|| TS == TEXT("RAN_NIGHT_LAMP")
 				|| TS == TEXT("RAN_NIGHT_POLE")
 				|| TS == TEXT("RanStyle3FoliageActor")
-				|| TS == TEXT("RanStyle3MagicCircle"))
+				|| TS == TEXT("RanStyle3MagicCircle")
+				|| TS == TEXT("RanAutoReflectionCapture"))
 			{
 				return true;
 			}
@@ -340,7 +347,8 @@ double FRanMapVisualsHelper::GetActiveOpaqueMapScaleY(ARanPlayerController* Cont
 		AActor* A = *It;
 		if (!A || A->IsHidden() || IsSkySphereActor(A)) continue;
 		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
-			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))) continue;
+			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
+			|| A->Tags.Contains(AutoReflectionCaptureTag)) continue;
 		if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
 		{
 			const FString MeshName = SMC->GetStaticMesh() ? SMC->GetStaticMesh()->GetName() : FString();
@@ -522,7 +530,8 @@ FBox FRanMapVisualsHelper::ComputeActiveMapBounds(ARanPlayerController* Controll
 			AActor* A = *It;
 			if (!A || A == LocalPawn || A->IsHidden() || IsSkySphereActor(A)) continue;
 			if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
-			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))) continue;
+			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
+			|| A->Tags.Contains(AutoReflectionCaptureTag)) continue;
 			if (A->Tags.Num() > 0 && !A->Tags.Contains(TEXT("RAN_EXTRA_MAP")) && !A->Tags.Contains(TEXT("RAN_MARKET_MAP")))
 			{
 				continue;
@@ -1183,6 +1192,256 @@ int32 FRanMapVisualsHelper::SpawnNightLampsForActiveMap(ARanPlayerController* Co
 	return Controller->NightLampActors.Num();
 }
 
+void FRanMapVisualsHelper::ClearReflectionCaptures(UWorld* World)
+{
+	if (!World) return;
+	TArray<ASphereReflectionCapture*> ToDestroy;
+	for (TActorIterator<ASphereReflectionCapture> It(World); It; ++It)
+	{
+		ASphereReflectionCapture* Cap = *It;
+		if (Cap && IsValid(Cap) && Cap->Tags.Contains(AutoReflectionCaptureTag))
+		{
+			ToDestroy.Add(Cap);
+		}
+	}
+	for (ASphereReflectionCapture* Cap : ToDestroy)
+	{
+		Cap->Destroy();
+	}
+}
+
+int32 FRanMapVisualsHelper::SpawnReflectionCapturesForActiveMap(ARanPlayerController* Controller)
+{
+	if (!Controller) return 0;
+	UWorld* World = Controller->GetWorld();
+	if (!World || World->bIsTearingDown) return 0;
+
+	const FString ActiveKey = Controller->ActiveStreamedMapKey.IsEmpty()
+		? TEXT("w_school_01")
+		: Controller->ActiveStreamedMapKey.TrimStartAndEnd().ToLower();
+	const FName MapReflTag(*FString::Printf(TEXT("RanReflMap_%s"), *ActiveKey));
+
+	bool bNeedRebuild = false;
+	int32 ExistingCount = 0;
+	for (TActorIterator<ASphereReflectionCapture> It(World); It; ++It)
+	{
+		ASphereReflectionCapture* Cap = *It;
+		if (Cap && IsValid(Cap) && Cap->Tags.Contains(AutoReflectionCaptureTag))
+		{
+			if (!Cap->Tags.Contains(MapReflTag))
+			{
+				bNeedRebuild = true;
+				break;
+			}
+			ExistingCount++;
+		}
+	}
+	if (!bNeedRebuild && ExistingCount > 0)
+	{
+		return ExistingCount;
+	}
+
+	ClearReflectionCaptures(World);
+
+	APawn* LocalPawn = Controller->GetPawn();
+	FBox MapBounds = ComputeActiveMapBounds(Controller);
+	FVector SpawnPos = LocalPawn
+		? LocalPawn->GetActorLocation()
+		: URanNetBridgeSubsystem::RanPosToUnrealPos(FVector(-25.0f, -150.0f, 1130.0f));
+	if (!MapBounds.IsValid)
+	{
+		MapBounds = FBox(SpawnPos - FVector(8000.0, 8000.0, 1000.0), SpawnPos + FVector(8000.0, 8000.0, 1000.0));
+	}
+
+	const FVector PlayCenter = MapBounds.IsInsideOrOn(SpawnPos) ? SpawnPos : MapBounds.GetCenter();
+	const double RefFloorZ = (LocalPawn && MapBounds.IsInsideOrOn(LocalPawn->GetActorLocation()))
+		? (LocalPawn->GetActorLocation().Z - 52.0)
+		: PlayCenter.Z;
+	const double TraceTopZ = MapBounds.Max.Z + 800.0;
+	const double TraceBotZ = MapBounds.Min.Z - 800.0;
+
+	double EffMinX = FMath::Max(MapBounds.Min.X + 300.0, PlayCenter.X - 9500.0);
+	double EffMaxX = FMath::Min(MapBounds.Max.X - 300.0, PlayCenter.X + 9500.0);
+	if (EffMinX > EffMaxX) { EffMinX = EffMaxX = PlayCenter.X; }
+
+	double EffMinY = FMath::Max(MapBounds.Min.Y + 300.0, PlayCenter.Y - 9500.0);
+	double EffMaxY = FMath::Min(MapBounds.Max.Y - 300.0, PlayCenter.Y + 9500.0);
+	if (EffMinY > EffMaxY) { EffMinY = EffMaxY = PlayCenter.Y; }
+
+	FActorSpawnParameters SP;
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	SP.ObjectFlags |= RF_Transient;
+
+	TArray<FVector> SpawnedPositions;
+	int32 GridSpawned = 0;
+	int32 WaterSpawned = 0;
+
+	auto TrySpawnCapture = [&](const FVector& Pos, float Radius, float Brightness, double DedupDist) -> bool
+	{
+		for (const FVector& Existing : SpawnedPositions)
+		{
+			if (FVector::Dist(Pos, Existing) < DedupDist)
+			{
+				return false;
+			}
+		}
+		if (ASphereReflectionCapture* Cap = World->SpawnActor<ASphereReflectionCapture>(ASphereReflectionCapture::StaticClass(), Pos, FRotator::ZeroRotator, SP))
+		{
+			Cap->Tags.AddUnique(AutoReflectionCaptureTag);
+			Cap->Tags.AddUnique(MapReflTag);
+			if (USphereReflectionCaptureComponent* SRCC = Cast<USphereReflectionCaptureComponent>(Cap->GetCaptureComponent()))
+			{
+				SRCC->ReflectionSourceType = EReflectionSourceType::CapturedScene;
+				SRCC->InfluenceRadius = Radius;
+				SRCC->Brightness = Brightness;
+				SRCC->MarkDirtyForRecapture();
+			}
+			SpawnedPositions.Add(Pos);
+			return true;
+		}
+		return false;
+	};
+
+	// 1. 3x3 grid across playable MapBounds
+	static constexpr double GridFrac[3] = { 0.2, 0.5, 0.8 };
+	for (int32 ix = 0; ix < 3; ++ix)
+	{
+		const double X = FMath::Lerp(EffMinX, EffMaxX, GridFrac[ix]);
+		for (int32 iy = 0; iy < 3; ++iy)
+		{
+			const double Y = FMath::Lerp(EffMinY, EffMaxY, GridFrac[iy]);
+			double GroundZ = RefFloorZ;
+			FindFlatWalkableHit(World, X, Y, TraceTopZ, TraceBotZ, RefFloorZ, LocalPawn, false, GroundZ);
+			if (TrySpawnCapture(FVector(X, Y, GroundZ + 350.0), 4500.0f, 1.15f, 1400.0))
+			{
+				GridSpawned++;
+			}
+		}
+	}
+
+	// 2. Dedicated captures over detected water/fountain/market mirror coordinates (MI_waterfloor_0, MI_RanWorld_water*)
+	auto IsWaterMaterial = [](const UMaterialInterface* Mat) -> bool
+	{
+		if (!Mat) return false;
+		const FString Lower = Mat->GetName().ToLower();
+		if (Lower.Contains(TEXT("waterproofcover")) || Lower.Contains(TEXT("watertank")) || Lower.Contains(TEXT("watermelon")))
+		{
+			return false;
+		}
+		if (Lower.Contains(TEXT("mi_waterfloor"))
+			|| Lower.Contains(TEXT("mi_ranworld_water"))
+			|| Lower.Contains(TEXT("m_ranwater"))
+			|| Lower.Contains(TEXT("waterpool"))
+			|| Lower.Contains(TEXT("waterfall"))
+			|| Lower.Contains(TEXT("water")))
+		{
+			return true;
+		}
+		if (const UMaterial* BaseMat = Mat->GetMaterial())
+		{
+			if (BaseMat->GetName().ToLower().Contains(TEXT("m_ranwater")))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+
+	TArray<FVector> WaterCandidates;
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* A = *It;
+		if (!A || A->IsHidden() || IsSkySphereActor(A)) continue;
+		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
+			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
+			|| A->Tags.Contains(AutoReflectionCaptureTag))
+		{
+			continue;
+		}
+		TInlineComponentArray<UStaticMeshComponent*> SMCs;
+		A->GetComponents(SMCs);
+		for (const UStaticMeshComponent* SMC : SMCs)
+		{
+			if (!SMC || SMC->bHiddenInGame || SMC->Bounds.SphereRadius >= 5500.0f) continue;
+			const int32 NumMats = SMC->GetNumMaterials();
+			for (int32 i = 0; i < NumMats; ++i)
+			{
+				if (IsWaterMaterial(SMC->GetMaterial(i)))
+				{
+					WaterCandidates.Add(SMC->Bounds.Origin + FVector(0.0, 0.0, 220.0));
+					break;
+				}
+			}
+		}
+	}
+
+	// Trace 13x13 grid for water sections inside monolithic map meshes
+	FCollisionQueryParams WaterParams(SCENE_QUERY_STAT(RanWaterCaptureTrace), true);
+	if (LocalPawn) WaterParams.AddIgnoredActor(LocalPawn);
+	WaterParams.bReturnFaceIndex = true;
+
+	constexpr int32 WaterGridN = 13;
+	for (int32 ix = 0; ix < WaterGridN; ++ix)
+	{
+		const double FracX = static_cast<double>(ix) / static_cast<double>(WaterGridN - 1);
+		const double X = FMath::Lerp(EffMinX, EffMaxX, FracX);
+		for (int32 iy = 0; iy < WaterGridN; ++iy)
+		{
+			const double FracY = static_cast<double>(iy) / static_cast<double>(WaterGridN - 1);
+			const double Y = FMath::Lerp(EffMinY, EffMaxY, FracY);
+
+			auto ScanWaterTrace = [&](bool bDownward, ECollisionChannel Channel)
+			{
+				TArray<FHitResult> Hits;
+				const FVector Start(X, Y, bDownward ? TraceTopZ : TraceBotZ);
+				const FVector End(X, Y, bDownward ? TraceBotZ : TraceTopZ);
+				World->LineTraceMultiByChannel(Hits, Start, End, Channel, WaterParams);
+				for (const FHitResult& H : Hits)
+				{
+					if (!H.bBlockingHit) continue;
+					if (IsIgnoredLampTraceActor(H.GetActor(), LocalPawn)) continue;
+					const UPrimitiveComponent* Comp = H.GetComponent();
+					if (!Comp) continue;
+					int32 SecIdx = 0;
+					UMaterialInterface* Mat = Comp->GetMaterialFromCollisionFaceIndex(H.FaceIndex, SecIdx);
+					if (!Mat) Mat = Comp->GetMaterial(0);
+					if (IsWaterMaterial(Mat))
+					{
+						WaterCandidates.Add(H.ImpactPoint + FVector(0.0, 0.0, 220.0));
+					}
+				}
+			};
+			ScanWaterTrace(true, ECC_WorldStatic);
+			ScanWaterTrace(false, ECC_WorldStatic);
+			ScanWaterTrace(true, ECC_Visibility);
+			ScanWaterTrace(false, ECC_Visibility);
+		}
+	}
+
+	constexpr int32 MaxWaterCaptures = 6;
+	for (const FVector& WC : WaterCandidates)
+	{
+		if (WaterSpawned >= MaxWaterCaptures) break;
+		bool bTooCloseToWater = false;
+		for (int32 i = GridSpawned; i < SpawnedPositions.Num(); ++i)
+		{
+			if (FVector::Dist(WC, SpawnedPositions[i]) < 2200.0)
+			{
+				bTooCloseToWater = true;
+				break;
+			}
+		}
+		if (!bTooCloseToWater && TrySpawnCapture(WC, 3200.0f, 1.20f, 600.0))
+		{
+			WaterSpawned++;
+		}
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("[RanReflectionCaptures] Map='%s' Spawned=%d (Grid=%d Water=%d)"),
+		*ActiveKey, SpawnedPositions.Num(), GridSpawned, WaterSpawned);
+	return SpawnedPositions.Num();
+}
+
 void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controller, int32 Mood)
 {
 	if (!Controller) return;
@@ -1195,6 +1454,18 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 
 	UWorld* World = Controller->GetWorld();
 	if (!World) return;
+
+	// 0. Spawn deduplicated transient ASphereReflectionCapture grid + water captures for the active map
+	SpawnReflectionCapturesForActiveMap(Controller);
+
+	// 0b. Apply DX12 Lumen DiffuseIndirect workaround for negative-Y-scaled streamed maps (e.g. mrm_tradezone_new, w_city_01)
+	const FString ActiveKey = Controller->ActiveStreamedMapKey.IsEmpty()
+		? TEXT("w_school_01")
+		: Controller->ActiveStreamedMapKey.TrimStartAndEnd().ToLower();
+	const bool bIsNativeSchool = ActiveKey.Equals(TEXT("w_school_01"), ESearchCase::IgnoreCase);
+	const double ActiveMapActorScaleY = GetActiveOpaqueMapScaleY(Controller, ActiveKey, bIsNativeSchool);
+	const bool bNegScaleMap = (!bIsNativeSchool && ActiveMapActorScaleY < 0.0);
+	FRanGraphicsOptimizer::ApplyStreamedMapLumenWorkaround(bNegScaleMap);
 
 	// 1. Directional Light (Day 5800K -38deg vs Golden Hour 3600K -20deg vs Moonlit Night -34deg)
 	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
@@ -1226,6 +1497,8 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 				DLC->SetLightColor(FLinearColor::White);
 				DLC->SetIntensity(5.8f);
 			}
+			FRanStyle3VisualsManager::ApplyDX11DirectionalLightCSM(DLC);
+			DLC->MarkRenderStateDirty();
 		}
 	}
 
@@ -1262,59 +1535,10 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 		}
 	}
 
-	// 2. SkyLight (Real-time sky capture Outdoors; static cubemap ambient fill Indoors)
+	// 2. SkyLight (Unified DX11 SM5 ground-bounce fill & DX12 Lumen real-time capture)
 	const bool bIndoorMap = Controller->IsCurrentMapIndoor();
-	for (TActorIterator<ASkyLight> It(World); It; ++It)
-	{
-		if (USkyLightComponent* SLC = It->GetLightComponent())
-		{
-			SLC->SetRealTimeCapture(!bIndoorMap);
-			SLC->bLowerHemisphereIsBlack = false;
-			if (bIndoorMap)
-			{
-				if (UTextureCube* DefaultCube = LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineMaterials/DefaultCubemap.DefaultCubemap")))
-				{
-					SLC->SourceType = ESkyLightSourceType::SLS_SpecifiedCubemap;
-					SLC->SetCubemap(DefaultCube);
-				}
-				else
-				{
-					SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
-				}
-				SLC->SetLightColor(bNight ? FLinearColor(0.55f, 0.65f, 0.85f) : FLinearColor(0.92f, 0.94f, 0.98f));
-				SLC->LowerHemisphereColor = bNight ? FLinearColor(0.24f, 0.28f, 0.36f, 1.0f) : FLinearColor(0.38f, 0.40f, 0.44f, 1.0f);
-				SLC->SetIntensity(0.75f);
-				SLC->MarkRenderStateDirty();
-				if (SLC->SourceType == ESkyLightSourceType::SLS_CapturedScene)
-				{
-					SLC->RecaptureSky();
-				}
-			}
-			else
-			{
-				SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
-				if (bNight)
-				{
-					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
-					SLC->LowerHemisphereColor = FLinearColor(0.015f, 0.025f, 0.06f, 1.0f);
-					SLC->SetIntensity(0.09f);
-				}
-				else if (bGoldenHour)
-				{
-					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
-					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.06f, 0.03f, 1.0f);
-					SLC->SetIntensity(0.26f);
-				}
-				else
-				{
-					SLC->SetLightColor(FLinearColor::White);
-					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
-					SLC->SetIntensity(0.30f);
-				}
-				SLC->MarkRenderStateDirty();
-			}
-		}
-	}
+	const bool bRainActive = Controller->bWeatherRainEnabled && !bIndoorMap && (Controller->ActiveGraphicsQuality >= 1);
+	FRanStyle3VisualsManager::ApplyDX11SkyLightFill(World, ClampedMood, bRainActive, bIndoorMap);
 
 	// 3. Atmospheric Fog (Moonlit Midnight Mist vs Warm Golden Haze vs Crisp Daylight Haze)
 	for (TActorIterator<AExponentialHeightFog> It(World); It; ++It)
@@ -1358,6 +1582,10 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 		S.bOverride_AutoExposureMinBrightness = true;
 		S.bOverride_AutoExposureMaxBrightness = true;
 		S.bOverride_AutoExposureBias = true;
+		S.bOverride_BloomIntensity = true;
+		S.bOverride_BloomThreshold = true;
+		S.bOverride_VignetteIntensity = true;
+		S.bOverride_ColorSaturation = true;
 
 		if (bIndoorMap)
 		{
@@ -1399,13 +1627,21 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 			S.VignetteIntensity = 0.20f;
 			S.ColorSaturation = FVector4(1.06, 1.06, 1.06, 1.0);
 		}
+
+		FRanStyle3VisualsManager::ApplyDX11PostProcessLookdev(S, bRainActive, bIndoorMap);
 	}
 
 	// 5. Auto Night Streetlamps & Fireflies (spawn ONLY when Mood == 2, clear cleanly in Day/GoldenHour)
 	SpawnNightLampsForActiveMap(Controller, bNight);
+
+	// 6. Refresh reflection capture contents for current map mood/lighting
+	FRanStyle3VisualsManager::RefreshWorldReflectionCaptures(World);
 }
 
 void FRanMapVisualsHelper::ApplyDayNightLightingState(ARanPlayerController* Controller, bool bNight)
 {
-	ApplyLightingMoodState(Controller, bNight ? 2 : 0);
+	if (Controller)
+	{
+		Controller->ApplyLightingMood(bNight ? 2 : 0);
+	}
 }

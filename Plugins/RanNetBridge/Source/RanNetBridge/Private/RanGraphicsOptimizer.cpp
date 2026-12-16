@@ -14,6 +14,8 @@
 #include "GameFramework/GameUserSettings.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/IConsoleManager.h"
+#include "DataDrivenShaderPlatformInfo.h"
+#include "RHI.h"
 
 namespace
 {
@@ -164,7 +166,8 @@ namespace
 			|| Actor->Tags.Contains(TEXT("RanStyle3DecalActor"))
 			|| Actor->Tags.Contains(TEXT("RanStyle3AtmosphereActor"))
 			|| Actor->Tags.Contains(TEXT("RanStyle3WeatherActor"))
-			|| Actor->Tags.Contains(TEXT("RanStyle3MagicCircle")));
+			|| Actor->Tags.Contains(TEXT("RanStyle3MagicCircle"))
+			|| Actor->Tags.Contains(TEXT("RanAutoReflectionCapture")));
 	}
 
 	bool IsStyle3ExemptComponent(const UActorComponent* Comp)
@@ -179,6 +182,72 @@ namespace
 		}
 		return Comp->ComponentHasTag(TEXT("RanStyle3MagicCircle")) || Comp->ComponentHasTag(TEXT("RanStyle3MagicCircleSparks"));
 	}
+}
+
+bool FRanGraphicsOptimizer::bLastNegativeScaleLumenWorkaround = false;
+int32 FRanGraphicsOptimizer::LastAppliedQualityLevel = -1;
+
+bool FRanGraphicsOptimizer::IsLumenSupportedByActiveRHI()
+{
+	if (!GDynamicRHI)
+	{
+		return false;
+	}
+	if (GDynamicRHI->GetInterfaceType() == ERHIInterfaceType::D3D11)
+	{
+		return false;
+	}
+	return FDataDrivenShaderPlatformInfo::GetSupportsLumenGI(GMaxRHIShaderPlatform);
+}
+
+FString FRanGraphicsOptimizer::GetActiveRHILabel()
+{
+	if (!GDynamicRHI)
+	{
+		return TEXT("Unknown RHI");
+	}
+	const ERHIInterfaceType RHIType = GDynamicRHI->GetInterfaceType();
+	if (RHIType == ERHIInterfaceType::D3D11)
+	{
+		return TEXT("DX11 (SM5)");
+	}
+	if (RHIType == ERHIInterfaceType::D3D12)
+	{
+		return IsLumenSupportedByActiveRHI()
+			? TEXT("DX12 (Lumen SM6)")
+			: TEXT("DX12 (SM5)");
+	}
+	return FString(GDynamicRHI->GetName());
+}
+
+void FRanGraphicsOptimizer::ApplyStreamedMapLumenWorkaround(bool bNegativeScaleStreamedMap)
+{
+	bLastNegativeScaleLumenWorkaround = bNegativeScaleStreamedMap;
+
+	if (IsLumenSupportedByActiveRHI())
+	{
+		const int32 QL = (LastAppliedQualityLevel >= 0)
+			? NormalizeQualityLevel(LastAppliedQualityLevel)
+			: ResolveSavedGraphicsPreset(UGameUserSettings::GetGameUserSettings());
+		const bool bCurrentPresetLumenDGI = (GRanPresets[QL].LumenDGI != 0);
+		const int32 DiffuseAllow = (bCurrentPresetLumenDGI && !bNegativeScaleStreamedMap) ? 1 : 0;
+
+		SetCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), bCurrentPresetLumenDGI ? 1 : 0);
+		SetCVarInt(TEXT("r.Lumen.DiffuseIndirect.Allow"), DiffuseAllow);
+
+		UE_LOG(LogTemp, Display, TEXT("[RanGraphicsOptimizer] StreamedMapLumenWorkaround NegScale=%d PresetQL=%d DGI=%d DiffuseIndirect.Allow=%d"),
+			bNegativeScaleStreamedMap ? 1 : 0, QL, bCurrentPresetLumenDGI ? 1 : 0, DiffuseAllow);
+	}
+	else
+	{
+		SetCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), 0);
+		SetCVarInt(TEXT("r.Lumen.DiffuseIndirect.Allow"), 0);
+	}
+}
+
+bool FRanGraphicsOptimizer::IsNegativeScaleLumenWorkaroundActive()
+{
+	return bLastNegativeScaleLumenWorkaround;
 }
 
 FString FRanGraphicsOptimizer::GetPresetName(int32 QualityLevel)
@@ -222,6 +291,7 @@ int32 FRanGraphicsOptimizer::ResolveSavedGraphicsPreset(const UGameUserSettings*
 void FRanGraphicsOptimizer::ApplyQualityPreset(UWorld* World, int32 QualityLevel, bool bApplyGameUserSettings, bool bSaveUserSettings)
 {
 	const int32 QL = NormalizeQualityLevel(QualityLevel);
+	LastAppliedQualityLevel = QL;
 	const FRanPresetParams& P = GRanPresets[QL];
 
 	if (bApplyGameUserSettings)
@@ -240,14 +310,31 @@ void FRanGraphicsOptimizer::ApplyQualityPreset(UWorld* World, int32 QualityLevel
 
 	// Override both ECVF_SetByScalability and ECVF_SetByProjectSetting with ECVF_SetByCode.
 	// Never mutate startup-only r.Shadow.Virtual.Enable at runtime.
+	const bool bAllowLumen = IsLumenSupportedByActiveRHI() && (P.LumenDGI != 0);
+	const bool bAllowLumenDiffuse = bAllowLumen && !bLastNegativeScaleLumenWorkaround;
+	const bool bAllowLumenRefl = bAllowLumen && (P.LumenRefl != 0);
+	const int32 AntiAliasingMethod = bAllowLumen ? 4 : ((QL == 0) ? 1 : 2);
+	const int32 SSRQuality = QL;
+	const int32 MaxCSMCascades = (QL == 0) ? 1 : ((QL == 1) ? 2 : 4);
+	const int32 MaxCSMRes = (QL == 0) ? 512 : ((QL == 1) ? 1024 : 2048);
+	static constexpr float GShadowDistanceScales[4] = { 0.6f, 0.85f, 1.0f, 1.2f };
+	const float ShadowDistanceScale = GShadowDistanceScales[QL];
+	const int32 AmbientOcclusionLevels = QL;
+
 	SetCVarInt(TEXT("r.Streaming.PoolSize"), P.PoolMB);
 	SetCVarFloat(TEXT("r.ViewDistanceScale"), P.ViewDistanceScale);
 	SetCVarInt(TEXT("r.SkeletalMeshLODBias"), P.SkelLODBias);
 	SetCVarFloat(TEXT("r.StaticMeshLODDistanceScale"), P.StaticLODDistanceScale);
-	SetCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), P.LumenDGI);
-	SetCVarInt(TEXT("r.ReflectionMethod"), P.LumenRefl);
-	SetCVarInt(TEXT("r.Lumen.DiffuseIndirect.Allow"), P.LumenDGI);
-	SetCVarInt(TEXT("r.Lumen.Reflections.Allow"), P.LumenRefl);
+	SetCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), bAllowLumen ? 1 : 0);
+	SetCVarInt(TEXT("r.ReflectionMethod"), bAllowLumenRefl ? 1 : 2);
+	SetCVarInt(TEXT("r.Lumen.DiffuseIndirect.Allow"), bAllowLumenDiffuse ? 1 : 0);
+	SetCVarInt(TEXT("r.Lumen.Reflections.Allow"), bAllowLumenRefl ? 1 : 0);
+	SetCVarInt(TEXT("r.AntiAliasingMethod"), AntiAliasingMethod);
+	SetCVarInt(TEXT("r.SSR.Quality"), SSRQuality);
+	SetCVarInt(TEXT("r.Shadow.CSM.MaxCascades"), MaxCSMCascades);
+	SetCVarInt(TEXT("r.Shadow.MaxCSMResolution"), MaxCSMRes);
+	SetCVarFloat(TEXT("r.Shadow.DistanceScale"), ShadowDistanceScale);
+	SetCVarInt(TEXT("r.AmbientOcclusionLevels"), AmbientOcclusionLevels);
 	SetCVarInt(TEXT("r.ShadowQuality"), P.ShadowQuality);
 	SetCVarInt(TEXT("r.DistanceFieldShadowing"), P.DistanceFieldShadowing);
 	SetCVarInt(TEXT("r.VolumetricFog"), P.VolumetricFog);
@@ -263,8 +350,11 @@ void FRanGraphicsOptimizer::ApplyQualityPreset(UWorld* World, int32 QualityLevel
 		OptimizeWorldActorsAndCulling(World, QL);
 	}
 
-	UE_LOG(LogTemp, Display, TEXT("[RanGraphicsOptimizer] Applied Preset=%s (%d) PoolMB=%d ViewDist=%.2f SkelBias=%d StaticScale=%.2f Lumen=%d/%d ShadowQ=%d VolCloud=%d Grass=%.2f Niagara=%.2fx ScreenPct=%.0f"),
-		P.Name, QL, P.PoolMB, P.ViewDistanceScale, P.SkelLODBias, P.StaticLODDistanceScale, P.LumenDGI, P.LumenRefl, P.ShadowQuality, P.VolumetricCloudAllow, P.GrassDensityRatio, P.NiagaraSpawnRateScale, P.ScreenPercentage);
+	UE_LOG(LogTemp, Display, TEXT("[RanGraphicsOptimizer] RHI=%s Preset=%s (%d) PoolMB=%d ViewDist=%.2f SkelBias=%d StaticScale=%.2f Lumen=%d/%d ReflMethod=%d AA=%d CSM=%d/%d/%.2f AO=%d SSRQ=%d ShadowQ=%d VolCloud=%d Grass=%.2f Niagara=%.2fx ScreenPct=%.0f"),
+		*GetActiveRHILabel(), P.Name, QL, P.PoolMB, P.ViewDistanceScale, P.SkelLODBias, P.StaticLODDistanceScale,
+		bAllowLumen ? 1 : 0, bAllowLumenRefl ? 1 : 0, bAllowLumenRefl ? 1 : 2, AntiAliasingMethod,
+		MaxCSMCascades, MaxCSMRes, ShadowDistanceScale, AmbientOcclusionLevels, SSRQuality,
+		P.ShadowQuality, P.VolumetricCloudAllow, P.GrassDensityRatio, P.NiagaraSpawnRateScale, P.ScreenPercentage);
 }
 
 void FRanGraphicsOptimizer::OptimizeActor(AActor* Actor, int32 QualityLevel)
@@ -281,6 +371,7 @@ void FRanGraphicsOptimizer::OptimizeActor(AActor* Actor, int32 QualityLevel)
 	}
 
 	const int32 QL = NormalizeQualityLevel(QualityLevel);
+	LastAppliedQualityLevel = QL;
 	const FRanPresetParams& P = GRanPresets[QL];
 
 	// 1. Unconditional Local Player Exemption (hero, gear, weapons, vehicle, wings, pet)
@@ -486,13 +577,17 @@ FRanGraphicsStats FRanGraphicsOptimizer::GetCurrentStats(UWorld* World)
 	}
 
 	const FRanPresetParams& P = GRanPresets[NormalizeQualityLevel(ResolvedPreset)];
+	const bool bRhiSupportsLumen = IsLumenSupportedByActiveRHI();
+	const int32 ActiveDgiMethod = GetCVarInt(TEXT("r.DynamicGlobalIlluminationMethod"), (bRhiSupportsLumen && P.LumenDGI != 0) ? 1 : 0);
+
 	Stats.Preset = NormalizeQualityLevel(ResolvedPreset);
 	Stats.PresetName = P.Name;
 	Stats.StreamingPoolMB = PoolMB;
 	Stats.ViewDistanceScale = GetCVarFloat(TEXT("r.ViewDistanceScale"), P.ViewDistanceScale);
 	Stats.SkeletalMeshLODBias = GetCVarInt(TEXT("r.SkeletalMeshLODBias"), P.SkelLODBias);
 	Stats.StaticMeshLODDistanceScale = GetCVarFloat(TEXT("r.StaticMeshLODDistanceScale"), P.StaticLODDistanceScale);
-	Stats.bLumenEnabled = (GetCVarInt(TEXT("r.Lumen.DiffuseIndirect.Allow"), P.LumenDGI) != 0);
+	Stats.bLumenEnabled = bRhiSupportsLumen && (ActiveDgiMethod == 1);
+	Stats.ActiveRHILabel = GetActiveRHILabel();
 	Stats.PropDrawDistanceUE = P.PropDist;
 	Stats.EntityDrawDistanceUE = P.EntityDist;
 	Stats.GrassDensityRatio = P.GrassDensityRatio;
@@ -548,7 +643,7 @@ FString FRanGraphicsOptimizer::FormatDiagnosticsLog(UWorld* World)
 	const FRanGraphicsStats S = GetCurrentStats(World);
 	const int32 ShadowQ = GetCVarInt(TEXT("r.ShadowQuality"), 5);
 	return FString::Printf(
-		TEXT("[Step9GraphicsAudit] Preset=%s PoolMB=%d ViewDist=%.2f SkelLODBias=%d StaticLODScale=%.2f LumenGI=%d ShadowQ=%d PropDrawDist=%.0f CulledComps=%d"),
+		TEXT("[Step9GraphicsAudit] Preset=%s PoolMB=%d ViewDist=%.2f SkelLODBias=%d StaticLODScale=%.2f LumenGI=%d ShadowQ=%d PropDrawDist=%.0f CulledComps=%d RHI=%s"),
 		*S.PresetName,
 		S.StreamingPoolMB,
 		S.ViewDistanceScale,
@@ -557,7 +652,8 @@ FString FRanGraphicsOptimizer::FormatDiagnosticsLog(UWorld* World)
 		S.bLumenEnabled ? 1 : 0,
 		ShadowQ,
 		S.PropDrawDistanceUE,
-		S.CulledComponentCount);
+		S.CulledComponentCount,
+		*S.ActiveRHILabel);
 }
 
 void URanGraphicsOptimizer::ApplyQualityPreset(UObject* WorldContextObject, int32 QualityLevel, bool bApplyGameUserSettings, bool bSaveUserSettings)

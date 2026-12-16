@@ -5,6 +5,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "GameFramework/PlayerController.h"
 #include "RanNetBridgeSubsystem.h"
+#include "RanKeySettings.h"
 #include "Styling/SlateTypes.h"
 #include "RanGameMode.generated.h"
 
@@ -13,6 +14,7 @@ class SVerticalBox;
 class SEditableTextBox;
 class STextBlock;
 class SProgressBar;
+class SSlider;
 class SImage;
 class SBox;
 class SBorder;
@@ -92,6 +94,10 @@ public:
 	TSharedPtr<FSlateBrush> GetSoftTooltipPanelBrush() const { return SoftTooltipPanelBrush; }
 	void TriggerCombatMicroShake(float Intensity = 1.0f);
 	bool IsInWorldGameplay() const { return UIPhase == 2; }
+	bool IsDevToolsEnabled() const;
+	bool IsStyle3AuditEnabled() const;
+	bool IsForcePKDown() const { return bForcePKHeld; }
+	void OpenSettingsToTab(int32 TabIdx);
 	void PlayFootstepSfx(const FVector& WorldLoc);
 	void InspectRemotePMarket(int32 SellerGaeaID);
 	FSlateFontInfo GetThaiFont(int32 Size) const;
@@ -161,6 +167,7 @@ private:
 		float CooldownRemaining = 0.0f;
 		float CooldownDuration = 2.0f;
 		TSharedPtr<STextBlock> LabelText;
+		TSharedPtr<STextBlock> KeyHintText;
 		TSharedPtr<SImage> IconImage;
 		TSharedPtr<FSlateBrush> IconBrush;
 		TSharedPtr<SRanQuickSlotCell> QuickCell;
@@ -175,6 +182,7 @@ private:
 		int32 Count = 0;
 		float CooldownRemaining = 0.0f;
 		TSharedPtr<STextBlock> LabelText;
+		TSharedPtr<STextBlock> KeyHintText;
 		TSharedPtr<SImage> IconImage;
 		TSharedPtr<FSlateBrush> IconBrush;
 		TSharedPtr<SRanQuickSlotCell> QuickCell;
@@ -276,8 +284,27 @@ private:
 	void RefreshSocialWindowUI();
 	void ToggleSettingsWindow();
 	void RefreshSettingsUI();
+	FReply OnSettingsTabClicked(int32 TabIdx);
+	void RefreshKeyBindingsUI();
+	void RefreshAudioSettingsUI();
+	void ToggleHelpWindow();
+	void RefreshHelpWindowUI();
+	void ToggleChatMacroWindow();
+	void RefreshChatMacroUI();
+	void SendChatMacro(int32 MacroIndex);
+	void ToggleVehicleWindow();
+	void RefreshVehicleWindowUI();
+	void ToggleSkillTrayMini();
+	void SelectActiveSkillSlot(int32 SlotIndex);
+	void ExecuteActiveSkillAtCursor();
+	void OpenP2PContextMenu(int32 TargetGaeaID, const FString& TargetName, const FVector2D& ScreenPos);
+	void CloseP2PContextMenu();
+	bool IsTextInputFocused() const;
+	bool IsCursorOverInteractiveUI() const;
+	bool IsPvPAllowedWith(int32 TargetGaeaID) const;
 	void ToggleStorageWindow();
 	void ToggleShopWindow();
+	void ToggleItemBankWindow();
 	// Phases R-X Extensions (implemented in RanPhaseRXExtensions.cpp)
 	void BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayWidget);
 	void RefreshPhaseRXVisibility();
@@ -724,6 +751,15 @@ private:
 	UFUNCTION()
 	void HandleBusFeedback(int32 FeedbackCode);
 
+	UFUNCTION()
+	void HandleInspectCharInfoReceived(int32 FeedbackCode, const FRanInspectCharInfo& CharInfo);
+
+	UFUNCTION()
+	void HandleFriendAddLure(const FString& RequesterName);
+
+	UFUNCTION()
+	void HandleFriendAddResult(int32 FeedbackCode, const FString& TargetName);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -745,8 +781,11 @@ private:
 	TSharedPtr<SBorder> LargeMapPlayerPin;
 	TSharedPtr<SWidget> HotbarPanelBox;
 	TSharedPtr<STextBlock> SkillTrayPageTextBlock;
+	TSharedPtr<STextBlock> SkillTrayMiniPageTextBlock;
+	TSharedPtr<SImage> SkillTrayMiniIconImage;
 	TSharedPtr<SWidget> BottomFeatureBarBox;
 	TSharedPtr<SWidget> BottomRightMenuBox;
+	TSharedPtr<SButton> BottomMenuButtons[8];
 	TSharedPtr<SWidget> InventoryPanelBox;
 	TSharedPtr<SVerticalBox> InventoryListBox;
 	TSharedPtr<STextBlock> InventoryGoldTextBlock;
@@ -959,6 +998,48 @@ private:
 	bool bPMarketWindowOpen = false;
 	bool bTradeWindowOpen = false;
 	bool bClubFullWindowOpen = false;
+	bool bHelpWindowOpen = false;
+	bool bChatMacroWindowOpen = false;
+	bool bVehicleWindowOpen = false;
+	bool bP2PContextMenuOpen = false;
+	bool bSkillTrayMini = false;
+	int32 ActiveSettingsTab = 0;
+	TSharedPtr<SBorder> SettingsTabBorders[5];
+	TSharedPtr<STextBlock> SettingsTabTexts[5];
+	TSharedPtr<SWidget> SettingsTabPages[5];
+	TSharedPtr<SSlider> BgmVolumeSlider;
+	TSharedPtr<SSlider> SfxVolumeSlider;
+	TSharedPtr<STextBlock> BgmVolumeLabel;
+	TSharedPtr<STextBlock> SfxVolumeLabel;
+	TSharedPtr<SVerticalBox> KeyBindingsListBox;
+	TSharedPtr<STextBlock> KeyBindingConflictText;
+	bool bWaitingKeyCapture = false;
+	ERanKeyAction PendingCaptureAction = ERanKeyAction::Window_Inventory;
+	TSharedPtr<SWidget> HelpWindowBox;
+	TSharedPtr<SVerticalBox> HelpWindowListBox;
+	TSharedPtr<SWidget> ChatMacroWindowBox;
+	TSharedPtr<SEditableTextBox> ChatMacroInputs[9];
+	TSharedPtr<SWidget> VehicleWindowBox;
+	TSharedPtr<STextBlock> VehicleInfoText;
+	TSharedPtr<SWidget> P2PContextMenuBox;
+	TSharedPtr<STextBlock> P2PContextHeaderText;
+	int32 P2PTargetGaeaID = -1;
+	FString P2PTargetName;
+	TSharedPtr<SWidget> SkillTrayFullBox;
+	TSharedPtr<SWidget> SkillTrayMiniBox;
+	TSharedPtr<SBorder> SkillSlotBorders[10];
+	int32 SelectedSkillSlot = 0;
+	bool bRunMode = true;
+	bool bPeaceMode = false;
+	bool bForcePKHeld = false;
+	bool bLmbMoveDragging = false;
+	float LmbMoveSendTimer = 0.0f;
+	bool bRmbTracking = false;
+	bool bRmbDragging = false;
+	FVector2D RmbPressPos = FVector2D::ZeroVector;
+	bool bMmbDragging = false;
+	int32 PendingInteractNpcID = 0;
+	float PendingNpcApproachTimer = 0.0f;
 	int32 PendingTradeRequesterID = 0;
 	int32 PendingConfrontRequesterID = 0;
 	int32 ActiveConfrontState = 0; // 0=None/Feedback, 1=Countdown, 2=FightActive, 3=Ended

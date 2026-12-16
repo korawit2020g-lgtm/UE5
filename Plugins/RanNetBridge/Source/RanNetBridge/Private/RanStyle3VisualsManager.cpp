@@ -1,10 +1,12 @@
 #include "RanStyle3VisualsManager.h"
+#include "RanGraphicsOptimizer.h"
 
 #include "Components/AudioComponent.h"
 #include "Components/DecalComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/PrimitiveComponent.h"
+#include "Components/ReflectionCaptureComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/SkyLightComponent.h"
@@ -15,6 +17,7 @@
 #include "Engine/HitResult.h"
 #include "Engine/PostProcessVolume.h"
 #include "Engine/SkyLight.h"
+#include "Engine/SphereReflectionCapture.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/TextureCube.h"
 #include "Engine/World.h"
@@ -783,6 +786,8 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 				? FVector4(0.94, 0.99, 1.06, 1.0)
 				: FVector4(1.06, 1.06, 1.06, 1.0);
 		}
+
+		ApplyDX11PostProcessLookdev(PPS, bWeatherRainActive, Settings.bIsIndoorMap);
 	}
 
 	// 4. DirectionalLight: 3 Moods + Cloud Shadows + Volumetric Sun Shafts
@@ -877,62 +882,13 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 					DLC->SetBloomScale(0.0f);
 				}
 			}
+			ApplyDX11DirectionalLightCSM(DLC);
 			DLC->MarkRenderStateDirty();
 		}
 	}
 
-	// 5. SkyLight: real-time sky capture Outdoors; static cubemap ambient fill Indoors (avoids red real-time capture error & pitch-black shadows)
-	for (TActorIterator<ASkyLight> It(World); It; ++It)
-	{
-		if (USkyLightComponent* SLC = It->GetLightComponent())
-		{
-			SLC->SetRealTimeCapture(!Settings.bIsIndoorMap);
-			SLC->bLowerHemisphereIsBlack = false;
-			if (Settings.bIsIndoorMap)
-			{
-				if (UTextureCube* DefaultCube = LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineMaterials/DefaultCubemap.DefaultCubemap")))
-				{
-					SLC->SourceType = ESkyLightSourceType::SLS_SpecifiedCubemap;
-					SLC->SetCubemap(DefaultCube);
-				}
-				else
-				{
-					SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
-				}
-				SLC->SetLightColor(bIsNight ? FLinearColor(0.55f, 0.65f, 0.85f) : FLinearColor(0.92f, 0.94f, 0.98f));
-				SLC->LowerHemisphereColor = bIsNight ? FLinearColor(0.24f, 0.28f, 0.36f, 1.0f) : FLinearColor(0.38f, 0.40f, 0.44f, 1.0f);
-				SLC->SetIntensity(0.75f);
-				SLC->MarkRenderStateDirty();
-				if (SLC->SourceType == ESkyLightSourceType::SLS_CapturedScene)
-				{
-					SLC->RecaptureSky();
-				}
-			}
-			else
-			{
-				SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
-				if (bIsNight)
-				{
-					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
-					SLC->LowerHemisphereColor = FLinearColor(0.015f, 0.025f, 0.06f, 1.0f);
-					SLC->SetIntensity(0.09f);
-				}
-				else if (bIsGoldenHour)
-				{
-					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
-					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.06f, 0.03f, 1.0f);
-					SLC->SetIntensity(bWeatherRainActive ? 0.20f : 0.26f);
-				}
-				else
-				{
-					SLC->SetLightColor(FLinearColor::White);
-					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
-					SLC->SetIntensity(bWeatherRainActive ? 0.24f : 0.30f);
-				}
-				SLC->MarkRenderStateDirty();
-			}
-		}
-	}
+	// 5. SkyLight: DX11 SM5 captured-scene ground-bounce fill vs DX12 Lumen real-time sky capture
+	ApplyDX11SkyLightFill(World, EffectiveMood, bWeatherRainActive, Settings.bIsIndoorMap);
 
 	// 6. ExponentialHeightFog: Aerial haze + Volumetric Fog per mood & rain
 	const bool bEnableVolFog = Settings.bVolumetricSunEnabled && (Tier >= 1) && !Settings.bIsIndoorMap;
@@ -1007,6 +963,208 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 
 	// 7. Weather Rain Niagara + Ambient Audio
 	ApplyWeatherRainState(World, bWeatherRainActive, WeatherRainVal, Tier, Settings.bAudioMuted);
+
+	// 8. Refresh transient ASphereReflectionCapture contents after atmosphere/sky/fog/weather updates
+	RefreshWorldReflectionCaptures(World);
+}
+
+void FRanStyle3VisualsManager::ApplyDX11SkyLightFill(UWorld* World, int32 LightingMood, bool bIsRaining, bool bIsIndoorMap)
+{
+	if (!World)
+	{
+		return;
+	}
+
+	const int32 ClampedMood = FMath::Clamp(LightingMood, 0, 2);
+	const bool bIsNight = (ClampedMood == 2);
+	const bool bIsGoldenHour = (ClampedMood == 1);
+	const bool bUseNonLumenSkyFill = !FRanGraphicsOptimizer::IsLumenSupportedByActiveRHI()
+		|| FRanGraphicsOptimizer::IsNegativeScaleLumenWorkaroundActive();
+
+	for (TActorIterator<ASkyLight> It(World); It; ++It)
+	{
+		USkyLightComponent* SLC = It->GetLightComponent();
+		if (!SLC)
+		{
+			continue;
+		}
+
+		SLC->bLowerHemisphereIsBlack = false;
+		if (bIsIndoorMap)
+		{
+			SLC->SetRealTimeCapture(false);
+			if (UTextureCube* DefaultCube = LoadObject<UTextureCube>(nullptr, TEXT("/Engine/EngineMaterials/DefaultCubemap.DefaultCubemap")))
+			{
+				SLC->SourceType = ESkyLightSourceType::SLS_SpecifiedCubemap;
+				SLC->SetCubemap(DefaultCube);
+			}
+			else
+			{
+				SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
+			}
+
+			SLC->SetLightColor(bIsNight ? FLinearColor(0.55f, 0.65f, 0.85f) : FLinearColor(0.92f, 0.94f, 0.98f));
+			if (bUseNonLumenSkyFill)
+			{
+				SLC->LowerHemisphereColor = FLinearColor(0.22f, 0.22f, 0.25f, 1.0f);
+				SLC->SetIntensity(bIsNight ? 0.45f : 0.68f);
+			}
+			else
+			{
+				SLC->LowerHemisphereColor = bIsNight ? FLinearColor(0.24f, 0.28f, 0.36f, 1.0f) : FLinearColor(0.38f, 0.40f, 0.44f, 1.0f);
+				SLC->SetIntensity(0.75f);
+			}
+			SLC->MarkRenderStateDirty();
+			if (SLC->SourceType == ESkyLightSourceType::SLS_CapturedScene)
+			{
+				SLC->RecaptureSky();
+			}
+		}
+		else
+		{
+			SLC->SourceType = ESkyLightSourceType::SLS_CapturedScene;
+			SLC->SetRealTimeCapture(!bUseNonLumenSkyFill);
+
+			if (bUseNonLumenSkyFill)
+			{
+				FLinearColor LowerCol;
+				float Intensity = 0.48f;
+				if (bIsNight)
+				{
+					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
+					LowerCol = FLinearColor(0.045f, 0.06f, 0.11f, 1.0f);
+					Intensity = bIsRaining ? 0.21f : 0.26f;
+				}
+				else if (bIsGoldenHour)
+				{
+					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
+					LowerCol = FLinearColor(0.16f, 0.12f, 0.10f, 1.0f);
+					Intensity = bIsRaining ? 0.34f : 0.42f;
+				}
+				else
+				{
+					SLC->SetLightColor(FLinearColor::White);
+					LowerCol = FLinearColor(0.16f, 0.18f, 0.22f, 1.0f);
+					Intensity = bIsRaining ? 0.38f : 0.48f;
+				}
+
+				if (bIsRaining)
+				{
+					LowerCol.R *= 0.85f;
+					LowerCol.G *= 0.85f;
+					LowerCol.B *= 0.85f;
+				}
+
+				SLC->LowerHemisphereColor = LowerCol;
+				SLC->SetIntensity(Intensity);
+				SLC->MarkRenderStateDirty();
+				SLC->RecaptureSky();
+			}
+			else
+			{
+				if (bIsNight)
+				{
+					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
+					SLC->LowerHemisphereColor = FLinearColor(0.015f, 0.025f, 0.06f, 1.0f);
+					SLC->SetIntensity(0.09f);
+				}
+				else if (bIsGoldenHour)
+				{
+					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
+					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.06f, 0.03f, 1.0f);
+					SLC->SetIntensity(bIsRaining ? 0.20f : 0.26f);
+				}
+				else
+				{
+					SLC->SetLightColor(FLinearColor::White);
+					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
+					SLC->SetIntensity(bIsRaining ? 0.24f : 0.30f);
+				}
+				SLC->MarkRenderStateDirty();
+			}
+		}
+	}
+}
+
+void FRanStyle3VisualsManager::ApplyDX11DirectionalLightCSM(UDirectionalLightComponent* DLC)
+{
+	if (!DLC)
+	{
+		return;
+	}
+	if (!FRanGraphicsOptimizer::IsLumenSupportedByActiveRHI())
+	{
+		DLC->SetDynamicShadowDistanceMovableLight(16000.0f);
+		DLC->SetDynamicShadowCascades(4);
+		DLC->SetCascadeDistributionExponent(3.0f);
+		DLC->SetCascadeTransitionFraction(0.25f);
+		DLC->bUseInsetShadowsForMovableObjects = true;
+		DLC->SetShadowBias(0.35f);
+		DLC->SetShadowSlopeBias(1.5f);
+	}
+}
+
+void FRanStyle3VisualsManager::ApplyDX11PostProcessLookdev(FPostProcessSettings& PPS, bool bIsRaining, bool bIsIndoorMap)
+{
+	if (!FRanGraphicsOptimizer::IsLumenSupportedByActiveRHI())
+	{
+		PPS.bOverride_AmbientOcclusionIntensity = true;
+		PPS.AmbientOcclusionIntensity = 0.52f;
+		PPS.bOverride_AmbientOcclusionRadius = true;
+		PPS.AmbientOcclusionRadius = 180.0f;
+		PPS.bOverride_AmbientOcclusionBias = true;
+		PPS.AmbientOcclusionBias = 3.0f;
+
+		PPS.bOverride_ReflectionMethod = true;
+		PPS.ReflectionMethod = EReflectionMethod::ScreenSpace;
+		PPS.bOverride_ScreenSpaceReflectionIntensity = true;
+		PPS.ScreenSpaceReflectionIntensity = bIsRaining ? 95.0f : 72.0f;
+		PPS.bOverride_ScreenSpaceReflectionQuality = true;
+		PPS.ScreenSpaceReflectionQuality = 65.0f;
+		PPS.bOverride_ScreenSpaceReflectionMaxRoughness = true;
+		PPS.ScreenSpaceReflectionMaxRoughness = 0.72f;
+	}
+	else
+	{
+		PPS.bOverride_ReflectionMethod = false;
+		if (FRanGraphicsOptimizer::IsNegativeScaleLumenWorkaroundActive())
+		{
+			PPS.bOverride_AmbientOcclusionIntensity = true;
+			PPS.AmbientOcclusionIntensity = 0.52f;
+			PPS.bOverride_AmbientOcclusionRadius = true;
+			PPS.AmbientOcclusionRadius = 180.0f;
+			PPS.bOverride_AmbientOcclusionBias = true;
+			PPS.AmbientOcclusionBias = 3.0f;
+		}
+		else
+		{
+			PPS.bOverride_AmbientOcclusionIntensity = false;
+			PPS.bOverride_AmbientOcclusionRadius = false;
+			PPS.bOverride_AmbientOcclusionBias = false;
+		}
+	}
+}
+
+void FRanStyle3VisualsManager::RefreshWorldReflectionCaptures(UWorld* World)
+{
+	if (!World || World->bIsTearingDown)
+	{
+		return;
+	}
+
+	int32 MarkedCount = 0;
+	for (TActorIterator<ASphereReflectionCapture> It(World); It; ++It)
+	{
+		if (UReflectionCaptureComponent* RCC = It->GetCaptureComponent())
+		{
+			RCC->MarkDirtyForRecapture();
+			MarkedCount++;
+		}
+	}
+	if (MarkedCount > 0)
+	{
+		UReflectionCaptureComponent::UpdateReflectionCaptureContents(World);
+	}
 }
 
 void FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(

@@ -23,10 +23,14 @@ public:
 		bool bIsNativeSchool = false;
 	};
 
+	static constexpr const TCHAR* AutoReflectionCaptureTag = TEXT("RanAutoReflectionCapture");
+
 	static FMapMeshResolution ResolveMapMeshPaths(const FString& InWldStem, int32 MapMainID, int32 MapSubID);
 	static FBox ComputeActiveMapBounds(ARanPlayerController* Controller);
 	static void ClearNightLamps(ARanPlayerController* Controller);
 	static int32 SpawnNightLampsForActiveMap(ARanPlayerController* Controller, bool bNightActive);
+	static void ClearReflectionCaptures(UWorld* World);
+	static int32 SpawnReflectionCapturesForActiveMap(ARanPlayerController* Controller);
 	static void ApplyLightingMoodState(ARanPlayerController* Controller, int32 Mood);
 	static void ApplyDayNightLightingState(ARanPlayerController* Controller, bool bNight);
 	static double GetActiveOpaqueMapScaleY(ARanPlayerController* Controller, const FString& ActiveKey, bool bIsNativeSchool);

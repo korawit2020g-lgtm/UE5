@@ -1,4 +1,4 @@
-﻿# UEZEST - RAN Online UE 5.8.4 Authentic Auto-Patching Launcher (v4.1.0)
+﻿# UEZEST - RAN Online UE 5.8.4 Authentic Auto-Patching Launcher (v4.3.0)
 param(
     [switch]$NoGui,
     [switch]$CheckOnly,
@@ -9,6 +9,7 @@ param(
     [string]$ConfigPath = "",
     [switch]$SkipLaunch,
     [switch]$ApplyPatch,
+    [string]$GraphicsRHI = "",
     [string]$Resolution = "",
     [string]$WindowMode = "",
     [int]$QualityPreset = -1,
@@ -33,7 +34,7 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ServerHost = "140.99.98.179"
-$DefaultVersion = "4.2.0"
+$DefaultVersion = "4.3.0"
 $DefaultPatchVer = 83
 $DefaultGameVer = 1051
 $DefaultReleaseManifestUrl = "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json"
@@ -149,7 +150,7 @@ function Fetch-JsonResource([string]$UriOrPath, [int]$TimeoutMs = 8000) {
         $Req.Method = "GET"
         $Req.Timeout = $TimeoutMs
         $Req.ReadWriteTimeout = $TimeoutMs
-        $Req.UserAgent = "UEZEST-Launcher/4.2.0"
+        $Req.UserAgent = "UEZEST-Launcher/4.3.0"
         $Resp = $null
         try {
             $Resp = $Req.GetResponse()
@@ -483,7 +484,7 @@ function Download-SinglePatchItem {
                     $Req.Method = "GET"
                     $Req.Timeout = 15000
                     $Req.ReadWriteTimeout = 30000
-                    $Req.UserAgent = "UEZEST-Launcher/4.2.0"
+                    $Req.UserAgent = "UEZEST-Launcher/4.3.0"
                     if ($ResumeOffset -gt 0) {
                         $Req.AddRange($ResumeOffset)
                     }
@@ -499,7 +500,7 @@ function Download-SinglePatchItem {
                         $Req2.Method = "GET"
                         $Req2.Timeout = 15000
                         $Req2.ReadWriteTimeout = 30000
-                        $Req2.UserAgent = "UEZEST-Launcher/4.2.0"
+                        $Req2.UserAgent = "UEZEST-Launcher/4.3.0"
                         $Resp = $Req2.GetResponse()
                         $IsRange206 = $false
                     } else {
@@ -612,6 +613,15 @@ function Normalize-WindowModeString([string]$Val) {
     }
 }
 
+function Normalize-GraphicsRHIString([string]$Val) {
+    if ([string]::IsNullOrWhiteSpace($Val)) { return "" }
+    switch ($Val.Trim().ToUpperInvariant()) {
+        "DX11" { return "DX11" }
+        "DX12" { return "DX12" }
+        default { throw "Unsupported -GraphicsRHI '$Val'. Allowed: DX11, DX12" }
+    }
+}
+
 function Parse-OptionalBoolString([string]$Val, [string]$ParamName) {
     if ([string]::IsNullOrWhiteSpace($Val)) { return $null }
     switch ($Val.Trim().ToLowerInvariant()) {
@@ -670,6 +680,7 @@ function Get-IniValueIgnoreCase([hashtable]$SectionMap, [string]$SectionName, [s
 
 function Load-LauncherSettings([string]$IniPath) {
     $Settings = [ordered]@{
+        GraphicsRHI    = "DX11"
         Resolution     = "1280x720"
         WindowMode     = "Windowed"
         QualityPreset  = 2
@@ -769,6 +780,16 @@ function Load-LauncherSettings([string]$IniPath) {
         $Settings.UiTheme = [Math]::Max(0, [Math]::Min(1, $ParsedTheme))
     }
 
+    $RhiRaw = Get-IniValueIgnoreCase $Ini $SecRan "GraphicsRHI"
+    if ($null -ne $RhiRaw) {
+        $RhiTrim = ([string]$RhiRaw).Trim().ToUpperInvariant()
+        if ($RhiTrim -eq "DX12") {
+            $Settings.GraphicsRHI = "DX12"
+        } else {
+            $Settings.GraphicsRHI = "DX11"
+        }
+    }
+
     return $Settings
 }
 
@@ -789,6 +810,7 @@ function Save-LauncherSettings([string]$IniPath, [hashtable]$Settings) {
     }
     $Mood = [Math]::Max(0, [Math]::Min(2, [int]$Settings.LightingMood))
     $Theme = [Math]::Max(0, [Math]::Min(1, [int]$Settings.UiTheme))
+    $RhiVal = if ($Settings.GraphicsRHI -and ([string]$Settings.GraphicsRHI).Trim().ToUpperInvariant() -eq "DX12") { "DX12" } else { "DX11" }
     $BoolToIni = { param([bool]$V) if ($V) { "True" } else { "False" } }
 
     $Updates = [ordered]@{
@@ -804,6 +826,7 @@ function Save-LauncherSettings([string]$IniPath, [hashtable]$Settings) {
             "sg.ResolutionQuality" = "$ResQuality"
         }
         "/Script/RanNetBridge.RanLauncherSettings" = [ordered]@{
+            "GraphicsRHI"            = "$RhiVal"
             "bNightMode"             = (& $BoolToIni ($Mood -eq 2))
             "bMuteAudio"             = (& $BoolToIni ([bool]$Settings.MuteAudio))
             "bGrassFoliageEnabled"   = (& $BoolToIni ([bool]$Settings.GrassFoliage))
@@ -916,6 +939,11 @@ function Save-LauncherSettings([string]$IniPath, [hashtable]$Settings) {
 function Build-GameLaunchArgs([hashtable]$Settings, [string[]]$Extra) {
     $Parts = $Settings.Resolution -split 'x'
     $ArgsList = New-Object System.Collections.Generic.List[string]
+    if ($Settings.GraphicsRHI -and ([string]$Settings.GraphicsRHI).Trim().ToUpperInvariant() -eq "DX12") {
+        $ArgsList.Add("-dx12")
+    } else {
+        $ArgsList.Add("-dx11")
+    }
     $ArgsList.Add("-ResX=$($Parts[0])")
     $ArgsList.Add("-ResY=$($Parts[1])")
     switch ($Settings.WindowMode) {
@@ -1020,6 +1048,11 @@ $HasCliSettingsOverride = $false
 $NormRes = Normalize-ResolutionString $Resolution
 if ($NormRes) {
     $Settings.Resolution = $NormRes
+    $HasCliSettingsOverride = $true
+}
+$NormRhi = Normalize-GraphicsRHIString $GraphicsRHI
+if ($NormRhi) {
+    $Settings.GraphicsRHI = $NormRhi
     $HasCliSettingsOverride = $true
 }
 $NormWin = Normalize-WindowModeString $WindowMode
@@ -1168,7 +1201,7 @@ if ($NoGui) {
     $AgentOk = $Probes[7502]
     $FieldOk = $Probes[7103]
 
-    Write-Output "UEZEST Launcher v$LocalVer | Patch=$PatchVer Game=$GameVer | Login=$LoginOk Agent=$AgentOk Field=$FieldOk | GameRoot=$ResolvedGameRoot | Exe=$ExePath"
+    Write-Output "UEZEST Launcher v$LocalVer | Patch=$PatchVer Game=$GameVer | GraphicsRHI=$($Settings.GraphicsRHI) | Login=$LoginOk Agent=$AgentOk Field=$FieldOk | GameRoot=$ResolvedGameRoot | Exe=$ExePath"
 
     $ExitCode = 0
     if ($CheckOnly -or $ApplyPatch) {
@@ -1219,8 +1252,8 @@ if ($NoGui) {
     if (-not $CheckOnly) {
         if ($HasCliSettingsOverride -or $ApplyPatch -or $SkipLaunch -or (-not (Test-Path -LiteralPath $ResolvedConfigPath))) {
             Save-LauncherSettings -IniPath $ResolvedConfigPath -Settings $Settings
-            Write-Output ("SettingsSaved: ConfigPath={0} Resolution={1} WindowMode={2} QualityPreset={3} LightingMood={4} WeatherRain={5} CloudShadows={6} CharRimAndDof={7} CombatShake={8} UiTheme={9} MuteAudio={10}" -f `
-                $ResolvedConfigPath, $Settings.Resolution, $Settings.WindowMode, $Settings.QualityPreset, $Settings.LightingMood, $Settings.WeatherRain, $Settings.CloudShadows, $Settings.CharRimAndDof, $Settings.CombatShake, $Settings.UiTheme, $Settings.MuteAudio)
+            Write-Output ("SettingsSaved: ConfigPath={0} GraphicsRHI={1} Resolution={2} WindowMode={3} QualityPreset={4} LightingMood={5} WeatherRain={6} CloudShadows={7} CharRimAndDof={8} CombatShake={9} UiTheme={10} MuteAudio={11}" -f `
+                $ResolvedConfigPath, $Settings.GraphicsRHI, $Settings.Resolution, $Settings.WindowMode, $Settings.QualityPreset, $Settings.LightingMood, $Settings.WeatherRain, $Settings.CloudShadows, $Settings.CharRimAndDof, $Settings.CombatShake, $Settings.UiTheme, $Settings.MuteAudio)
         }
 
         if (-not $SkipLaunch) {
@@ -1437,7 +1470,7 @@ $CmbQuality.SelectedIndex = $Settings.QualityPreset
 $SettingsPanel.Controls.Add($CmbQuality)
 
 $LblMood = New-Object System.Windows.Forms.Label
-$LblMood.Text = "Mood [N]:"
+$LblMood.Text = "Mood:"
 $LblMood.ForeColor = $ColTextSub
 $LblMood.Location = New-Object System.Drawing.Point(14, 72)
 $LblMood.AutoSize = $true
@@ -1552,6 +1585,23 @@ $ChkMute.Location = New-Object System.Drawing.Point(16, 168)
 $ChkMute.AutoSize = $true
 $SettingsPanel.Controls.Add($ChkMute)
 
+$LblGraphicsRHI = New-Object System.Windows.Forms.Label
+$LblGraphicsRHI.Text = "Graphics API:"
+$LblGraphicsRHI.ForeColor = $ColTextSub
+$LblGraphicsRHI.Location = New-Object System.Drawing.Point(186, 170)
+$LblGraphicsRHI.AutoSize = $true
+$SettingsPanel.Controls.Add($LblGraphicsRHI)
+
+$CmbGraphicsRHI = New-Object System.Windows.Forms.ComboBox
+$CmbGraphicsRHI.DropDownStyle = "DropDownList"
+$CmbGraphicsRHI.Location = New-Object System.Drawing.Point(282, 166)
+$CmbGraphicsRHI.Size = New-Object System.Drawing.Size(230, 24)
+$CmbGraphicsRHI.BackColor = $ColBgConsole
+$CmbGraphicsRHI.ForeColor = $ColTextMain
+[void]$CmbGraphicsRHI.Items.AddRange(@("DirectX 11 (แนะนำ / เสถียร)", "DirectX 12 (Lumen Ultra)"))
+$CmbGraphicsRHI.SelectedIndex = if ($Settings.GraphicsRHI -eq "DX12") { 1 } else { 0 }
+$SettingsPanel.Controls.Add($CmbGraphicsRHI)
+
 # 4. Patch Progress & Primary CTA Bar
 $LblStatus = New-Object System.Windows.Forms.Label
 $LblStatus.Text = "Ready."
@@ -1612,7 +1662,9 @@ function Get-GuiSettingsHashtable {
         default { "Windowed" }
     }
     $MoodIdx = [Math]::Max(0, [Math]::Min(2, [int]$CmbMood.SelectedIndex))
+    $RhiToken = if ($CmbGraphicsRHI.SelectedIndex -eq 1) { "DX12" } else { "DX11" }
     return [ordered]@{
+        GraphicsRHI    = $RhiToken
         Resolution     = [string]$CmbRes.SelectedItem
         WindowMode     = $WinStr
         QualityPreset  = [int]$CmbQuality.SelectedIndex

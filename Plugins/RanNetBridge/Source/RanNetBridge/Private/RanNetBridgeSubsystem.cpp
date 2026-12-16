@@ -44,6 +44,28 @@ namespace
 		return Out;
 	}
 
+	void EncodeRanBytes(const FString& Src, uint8* Dest, int32 MaxBytesWithNull)
+	{
+		if (!Dest || MaxBytesWithNull <= 0) return;
+		FMemory::Memzero(Dest, MaxBytesWithNull);
+		const FString Clean = Src.TrimStartAndEnd();
+		int32 OutPos = 0;
+		const int32 MaxChars = MaxBytesWithNull - 1;
+		for (int32 i = 0; i < Clean.Len() && OutPos < MaxChars; ++i)
+		{
+			const TCHAR Ch = Clean[i];
+			if (Ch >= 0x20 && Ch < 0x7F)
+			{
+				Dest[OutPos++] = static_cast<uint8>(Ch);
+			}
+			else if (Ch >= 0x0E01 && Ch <= 0x0E5B)
+			{
+				Dest[OutPos++] = static_cast<uint8>((Ch - 0x0E00) + 0xA0);
+			}
+		}
+		Dest[OutPos] = 0;
+	}
+
 	void InitDefaultConfrontOption16(uint8 OutOpt[16])
 	{
 		FMemory::Memzero(OutOpt, 16);
@@ -3142,6 +3164,39 @@ bool URanNetBridgeSubsystem::SendReqFriendList()
 	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_REQ_FRIENDLIST, nullptr, 0);
 }
 
+bool URanNetBridgeSubsystem::SendFriendAdd(const FString& TargetCharName)
+{
+	const FString CleanName = TargetCharName.TrimStartAndEnd();
+	if (!IsConnected() || CleanName.IsEmpty()) return false;
+	// #pragma pack(1) SNETPC_REQ_FRIENDADD (42B total = 8B header + 34B body: char szADD_CHAR[34] -> AgentServer Socket)
+	uint8 Body[34] = {};
+	EncodeRanBytes(CleanName, Body, sizeof(Body));
+	SetStatus(FString::Printf(TEXT("Sending Friend Add request -> '%s'"), *CleanName));
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_REQ_FRIENDADD, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendFriendAddAnswer(const FString& RequesterName, bool bAccept)
+{
+	const FString CleanName = RequesterName.TrimStartAndEnd();
+	if (!IsConnected() || CleanName.IsEmpty()) return false;
+	// #pragma pack(1) SNETPC_REQ_FRIENDADD_ANS (43B total = 8B header + 35B body: uint8 bOK[1] + char szREQ_CHAR[34] -> AgentServer Socket)
+	uint8 Body[35] = {};
+	Body[0] = bAccept ? 1 : 0;
+	EncodeRanBytes(CleanName, Body + 1, 34);
+	SetStatus(FString::Printf(TEXT("Answering Friend Add from '%s' -> %s"), *CleanName, bAccept ? TEXT("ACCEPT") : TEXT("DECLINE")));
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_REQ_FRIENDADD_ANS, Body, sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendInspectCharacter(uint32 TargetGaeaID)
+{
+	if (!IsConnected() || TargetGaeaID == 0xFFFFFFFFu) return false;
+	// #pragma pack(1) SNETPC_REQ_CHARINFO_GAEA (12B total = 8B header + 4B body: uint32 dwGaeaID -> AgentServer Socket)
+	uint8 Body[4] = {};
+	FMemory::Memcpy(Body, &TargetGaeaID, 4);
+	SetStatus(FString::Printf(TEXT("Requesting Character Info Inspect -> GaeaID=%u"), TargetGaeaID));
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_GCTRL_REQ_CHARINFO_GAEA, Body, sizeof(Body));
+}
+
 bool URanNetBridgeSubsystem::SendGetChargedItemFromDB()
 {
 	const FString UseUID = !LocalUserID.IsEmpty() ? LocalUserID : PendingUserId;
@@ -3488,7 +3543,7 @@ bool URanNetBridgeSubsystem::SendWhisperChat(const FString& TargetName, const FS
 
 bool URanNetBridgeSubsystem::SendTradeRequest(int32 TargetGaeaID)
 {
-	if (!IsFieldConnected() || TargetGaeaID <= 0) return false;
+	if (!IsFieldConnected() || TargetGaeaID < 0) return false;
 
 	// #pragma pack(1) SNET_TRADE body (4B): DWORD dwTargetID
 	uint8 Body[4] = {};
@@ -3523,7 +3578,7 @@ bool URanNetBridgeSubsystem::SendTradeCancel()
 
 bool URanNetBridgeSubsystem::SendConfrontRequest(int32 TargetGaeaID)
 {
-	if (!IsConnected() || TargetGaeaID <= 0) return false;
+	if (!IsConnected() || TargetGaeaID < 0) return false;
 
 	// #pragma pack(1) SNETPC_REQ_CONFRONT (32B total = 8B header + 24B body):
 	// [0..3]=EMCONFT_TYPE emTYPE(1=EMCONFT_ONE), [4..7]=DWORD dwID, [8..23]=SCONFT_OPTION(16B)
@@ -3540,7 +3595,7 @@ bool URanNetBridgeSubsystem::SendConfrontRequest(int32 TargetGaeaID)
 
 bool URanNetBridgeSubsystem::SendConfrontAnswer(int32 RequesterGaeaID, bool bAgree)
 {
-	if (!IsConnected() || RequesterGaeaID <= 0) return false;
+	if (!IsConnected() || RequesterGaeaID < 0) return false;
 
 	// #pragma pack(1) SNETPC_REQ_CONFRONT_ANS (36B total = 8B header + 28B body):
 	// [0..3]=emTYPE, [4..7]=dwID, [8..11]=emFB(1=AGREE/2=REFUSE), [12..27]=SCONFT_OPTION(16B verbatim)
@@ -3680,7 +3735,7 @@ bool URanNetBridgeSubsystem::SendClubCreate(int32 NpcGlobID, const FString& Club
 
 bool URanNetBridgeSubsystem::SendClubInvite(int32 TargetGaeaID)
 {
-	if (!IsFieldConnected() || TargetGaeaID <= 0) return false;
+	if (!IsFieldConnected() || TargetGaeaID < 0) return false;
 
 	// #pragma pack(1) SNET_CLUB_MEMBER_REQ body (4B): DWORD dwGaeaID (+0)
 	uint8 Body[4] = {};
@@ -3740,7 +3795,7 @@ bool URanNetBridgeSubsystem::SendPrivateMarketDisItem(int32 SalePosX, int32 Sale
 
 bool URanNetBridgeSubsystem::SendPrivateMarketRequestItems(int32 SellerGaeaID)
 {
-	if (!IsFieldConnected() || SellerGaeaID <= 0) return false;
+	if (!IsFieldConnected() || SellerGaeaID < 0) return false;
 	// #pragma pack(1) SNETPC_PMARKET_ITEM_INFO body (4B): DWORD dwGaeaID
 	uint8 Body[4] = {};
 	const uint32 Sid = static_cast<uint32>(SellerGaeaID);
@@ -3750,7 +3805,7 @@ bool URanNetBridgeSubsystem::SendPrivateMarketRequestItems(int32 SellerGaeaID)
 
 bool URanNetBridgeSubsystem::SendPrivateMarketBuy(int32 SellerGaeaID, int32 SalePosX, int32 SalePosY, int32 Num)
 {
-	if (!IsFieldConnected() || SellerGaeaID <= 0) return false;
+	if (!IsFieldConnected() || SellerGaeaID < 0) return false;
 	// #pragma pack(1) SNETPC_PMARKET_BUY body (12B): DWORD dwGaeaID, SNATIVEID sSALEPOS, DWORD dwNum
 	uint8 Body[12] = {};
 	const uint32 Sid = static_cast<uint32>(SellerGaeaID);
@@ -3961,7 +4016,7 @@ bool URanNetBridgeSubsystem::SendClubNotice(const FString& NoticeText)
 
 bool URanNetBridgeSubsystem::SendClubInviteAnswer(int32 MasterGaeaID, bool bAccept)
 {
-	if (!IsFieldConnected() || MasterGaeaID <= 0) return false;
+	if (!IsFieldConnected() || MasterGaeaID < 0) return false;
 	// #pragma pack(1) SNET_CLUB_MEMBER_REQ_ANS body (5B): DWORD dwMaster@[0..3], bool bOK@[4]
 	uint8 Body[5] = {};
 	const uint32 Mid = static_cast<uint32>(MasterGaeaID);
@@ -3994,7 +4049,7 @@ bool URanNetBridgeSubsystem::SendTradeRemoveItem(int32 TradePosX, int32 TradePos
 
 bool URanNetBridgeSubsystem::SendPartyTransferLeader(int32 PartyID, int32 TargetGaeaID)
 {
-	if (!IsConnected() || PartyID <= 0 || TargetGaeaID <= 0) return false;
+	if (!IsConnected() || PartyID < 0 || TargetGaeaID < 0) return false;
 	// SNET_PARTY_AUTHORITY body (8B): DWORD dwPartyID, DWORD dwGaeaID -> AgentServer
 	uint8 Body[8] = {};
 	const uint32 PID = static_cast<uint32>(PartyID);
@@ -6532,6 +6587,27 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		}
 		OnFriendListUpdated.Broadcast(FriendList);
 	}
+	else if (MsgType == RAN_MSG_REQ_FRIENDADD_LURE && PacketSize >= 42)
+	{
+		// #pragma pack(1) SNETPC_REQ_FRIENDADD_LURE (42B): [8..41]=szREQ_CHAR[34]
+		const FString RequesterName = DecodeRanBytes(PacketData + 8, 33);
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] FRIENDADD_LURE from '%s'"), *RequesterName);
+		SetStatus(FString::Printf(TEXT("คำขอเป็นเพื่อนจาก '%s'"), *RequesterName));
+		OnFriendAddLure.Broadcast(RequesterName);
+	}
+	else if (MsgType == RAN_MSG_REQ_FRIENDADD_FB && PacketSize >= 46)
+	{
+		// #pragma pack(1) SNETPC_REQ_FRIENDADD_FB (46B): [8..11]=EMFRIENDADD emFB, [12..45]=szADD_CHAR[34]
+		int32 EmFB = 0;
+		FMemory::Memcpy(&EmFB, PacketData + 8, 4);
+		const FString TargetName = DecodeRanBytes(PacketData + 12, 33);
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] FRIENDADD_FB: emFB=%d Target='%s'"), EmFB, *TargetName);
+		if (EmFB == 1) // EMFRIENDADD_OK
+		{
+			SendReqFriendList();
+		}
+		OnFriendAddResult.Broadcast(EmFB, TargetName);
+	}
 	else if (MsgType == RAN_MSG_GCTRL_GET_CHARGEDITEM_FROMDB_FB && PacketSize >= 47)
 	{
 		// SNET_GET_CHARGEDITEM_FROMDB_FB (47B): [8..11]=emFB (0=END, 1=OK), [12..42]=szPurKey[31], [43..46]=nidITEM
@@ -8061,6 +8137,114 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		ConfrontState = 3;
 		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] CONFRONT_END2_CLT: emEND=%d PartnerGaeaID=%d"), EmEnd, ConfrontPartnerGaeaID);
 		OnConfrontStateChanged.Broadcast(3, EmEnd);
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_REQ_CHARINFO_FB && PacketSize >= 12)
+	{
+		// #pragma pack(1) SNETPC_REQ_CHARINFO_FB (1804B):
+		// [0..7]=NET_MSG_GENERIC, [8..11]=EMREQ_CHARINFO_FB emFB (0=FAIL, 1=INVALID_TARGET, 2=TIMEDELAY, 3=WEARINFO),
+		// [12..1803]=default MSVC-aligned SINFO_CHAR (1792B, SLOT_NSIZE_S_2 = 20)
+		int32 EmFB = 0;
+		FMemory::Memcpy(&EmFB, PacketData + 8, 4);
+
+		FRanInspectCharInfo Info;
+		if (EmFB == 3 && PacketSize >= 1804)
+		{
+			const uint8* Base = PacketData + 12;
+			uint32 CharID = 0, GaeaID = 0, ClassFlags = 0;
+			uint16 School = 0, Hair = 0, HairColor = 0, Face = 0, Level = 1, Reborn = 0;
+			uint16 DmgLow = 0, DmgHigh = 0, HP = 0, MP = 0, SP = 0;
+			uint16 Stats[6] = {};
+			uint16 PA = 0, SA = 0, MA = 0;
+			int16 Resist[5] = {};
+			int32 Def = 0, Hit = 0, Avoid = 0;
+			float ScaleRange = 1.0f;
+
+			FMemory::Memcpy(&CharID, Base + 0, 4);
+			FMemory::Memcpy(&GaeaID, Base + 4, 4);
+			Info.CharName = DecodeRanBytes(Base + 8, 33);
+			FMemory::Memcpy(&ClassFlags, Base + 44, 4);
+			FMemory::Memcpy(&School, Base + 48, 2);
+			FMemory::Memcpy(&Hair, Base + 50, 2);
+			FMemory::Memcpy(&HairColor, Base + 52, 2);
+			FMemory::Memcpy(&Face, Base + 54, 2);
+			FMemory::Memcpy(&Level, Base + 56, 2);
+			FMemory::Memcpy(&Reborn, Base + 58, 2);
+			Info.ClubName = DecodeRanBytes(Base + 60, 33);
+			FMemory::Memcpy(&DmgLow, Base + 96, 2);
+			FMemory::Memcpy(&DmgHigh, Base + 98, 2);
+			FMemory::Memcpy(&HP, Base + 100, 2);
+			FMemory::Memcpy(&MP, Base + 102, 2);
+			FMemory::Memcpy(&SP, Base + 104, 2);
+
+			Info.PutOnItems.SetNum(20);
+			for (int32 s = 0; s < 20; ++s)
+			{
+				Info.PutOnItems[s].SlotIndex = s;
+				Info.PutOnItems[s].Reset();
+				DecodeSItemCustom80(Base + 112 + s * 80, Info.PutOnItems[s]);
+			}
+
+			FMemory::Memcpy(Stats, Base + 1712, 12);
+			FMemory::Memcpy(&PA, Base + 1724, 2);
+			FMemory::Memcpy(&SA, Base + 1726, 2);
+			FMemory::Memcpy(&MA, Base + 1728, 2);
+			FMemory::Memcpy(Resist, Base + 1730, 10);
+			FMemory::Memcpy(&Def, Base + 1740, 4);
+			FMemory::Memcpy(&Hit, Base + 1744, 4);
+			FMemory::Memcpy(&Avoid, Base + 1748, 4);
+			Info.bUseArmSub = (Base[1752] != 0);
+			Info.bPrivate = (Base[1753] != 0);
+			Info.Badge = DecodeRanBytes(Base + 1754, 33);
+			FMemory::Memcpy(&ScaleRange, Base + 1788, 4);
+
+			Info.CharID = static_cast<int32>(CharID);
+			Info.GaeaID = static_cast<int32>(GaeaID);
+			Info.ClassFlags = static_cast<int32>(ClassFlags);
+			Info.School = static_cast<int32>(School);
+			Info.HairIdx = static_cast<int32>(Hair);
+			Info.HairColor = static_cast<int32>(HairColor);
+			Info.FaceIdx = static_cast<int32>(Face);
+			Info.Level = FMath::Max<int32>(1, static_cast<int32>(Level));
+			Info.Reborn = static_cast<int32>(Reborn);
+			Info.DamageLow = static_cast<int32>(DmgLow);
+			Info.DamageHigh = static_cast<int32>(DmgHigh);
+			Info.HP = static_cast<int32>(HP);
+			Info.MP = static_cast<int32>(MP);
+			Info.SP = static_cast<int32>(SP);
+			Info.Pow = static_cast<int32>(Stats[0]);
+			Info.Str = static_cast<int32>(Stats[1]);
+			Info.Spi = static_cast<int32>(Stats[2]);
+			Info.Dex = static_cast<int32>(Stats[3]);
+			Info.IntStat = static_cast<int32>(Stats[4]);
+			Info.Sta = static_cast<int32>(Stats[5]);
+			Info.PA = static_cast<int32>(PA);
+			Info.SA = static_cast<int32>(SA);
+			Info.MA = static_cast<int32>(MA);
+			Info.ResistFire = static_cast<int32>(Resist[0]);
+			Info.ResistIce = static_cast<int32>(Resist[1]);
+			Info.ResistElec = static_cast<int32>(Resist[2]);
+			Info.ResistPoison = static_cast<int32>(Resist[3]);
+			Info.ResistSpirit = static_cast<int32>(Resist[4]);
+			Info.Def = Def;
+			Info.Hit = Hit;
+			Info.Avoid = Avoid;
+			Info.ScaleRange = (ScaleRange >= 0.5f && ScaleRange <= 1.8f) ? ScaleRange : 1.0f;
+
+			UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] REQ_CHARINFO_FB: WEARINFO Name='%s' Lv=%d GaeaID=%d Private=%d"),
+				*Info.CharName, Info.Level, Info.GaeaID, Info.bPrivate ? 1 : 0);
+		}
+		else if (EmFB == 2)
+		{
+			UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] REQ_CHARINFO_FB: TIMEDELAY (5s cooldown)"));
+			SetStatus(TEXT("กรุณารอสักครู่ก่อนตรวจสอบอุปกรณ์ผู้เล่นอีกครั้ง (5 วินาที)"));
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] REQ_CHARINFO_FB: emFB=%d Size=%d"), EmFB, PacketSize);
+		}
+
+		OnInspectCharInfoReceived.Broadcast(EmFB, Info);
 		return;
 	}
 		UE_LOG(LogRanNetBridge, Verbose, TEXT("[RanNetBridge] (%s) Recv MsgType=%d Size=%d"),

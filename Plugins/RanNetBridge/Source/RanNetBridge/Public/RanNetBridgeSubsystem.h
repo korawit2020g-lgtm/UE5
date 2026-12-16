@@ -1699,6 +1699,136 @@ struct RANNETBRIDGE_API FRanFriendInfo
 };
 
 USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanInspectCharInfo
+{
+	GENERATED_BODY()
+
+	FRanInspectCharInfo()
+	{
+		PutOnItems.SetNum(20);
+		for (int32 i = 0; i < 20; ++i)
+		{
+			PutOnItems[i].SlotIndex = i;
+			PutOnItems[i].Reset();
+		}
+	}
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 CharID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 GaeaID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CharName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ClassFlags = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 School = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HairColor = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 FaceIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Level = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Reborn = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString ClubName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DamageLow = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DamageHigh = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HP = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MP = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SP = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanPutOnItemInfo> PutOnItems;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Pow = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Str = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Spi = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Dex = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 IntStat = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Sta = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistFire = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistIce = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistElec = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistPoison = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ResistSpirit = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Def = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Hit = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Avoid = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bUseArmSub = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bPrivate = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Badge;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ScaleRange = 1.0f;
+};
+
+USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanChargedItemInfo
 {
 	GENERATED_BODY()
@@ -1844,6 +1974,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanClubWarRankingUpdated);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanConfrontInviteReceived, int32, EmType, int32, RequesterGaeaID);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanConfrontStateChanged, int32, State, int32, PartnerOrEndCode);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanBusFeedback, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanInspectCharInfoReceived, int32, FeedbackCode, const FRanInspectCharInfo&, CharInfo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanFriendAddLure, const FString&, RequesterName);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanFriendAddResult, int32, FeedbackCode, const FString&, TargetName);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -2081,6 +2214,16 @@ public:
 	/** Step 7: Friends (3051/3058/3059) & Item Bank (3580..3584, 2448). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendReqFriendList();
+
+	/** Phase A (v4.3.0): Friend Add request (3052 -> AgentServer Socket) & Answer (3054 -> AgentServer Socket). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendFriendAdd(const FString& TargetCharName);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendFriendAddAnswer(const FString& RequesterName, bool bAccept);
+
+	/** Phase A (v4.3.0): Inspect remote player equipment & stats (4971 -> AgentServer Socket). */
+	bool SendInspectCharacter(uint32 TargetGaeaID);
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	TArray<FRanFriendInfo> GetFriendList() const { return FriendList; }
@@ -2847,6 +2990,15 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanBusFeedback OnBusFeedback;
 
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanInspectCharInfoReceived OnInspectCharInfoReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanFriendAddLure OnFriendAddLure;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanFriendAddResult OnFriendAddResult;
+
 private:
 	struct FPendingActionSwap
 	{
@@ -3253,8 +3405,14 @@ private:
 	static constexpr int32 RAN_MSG_LOBBY_QUEST_PROG = RAN_NET_MSG_LOBBY + 396;         // 2447
 	static constexpr int32 RAN_MSG_LOBBY_CHARGE_ITEM = RAN_NET_MSG_LOBBY + 397;        // 2448
 	static constexpr int32 RAN_MSG_REQ_FRIENDLIST = RAN_NET_MSG_GCTRL + 50;            // 3051
+	static constexpr int32 RAN_MSG_REQ_FRIENDADD = RAN_NET_MSG_GCTRL + 51;             // 3052
+	static constexpr int32 RAN_MSG_REQ_FRIENDADD_LURE = RAN_NET_MSG_GCTRL + 52;        // 3053
+	static constexpr int32 RAN_MSG_REQ_FRIENDADD_ANS = RAN_NET_MSG_GCTRL + 53;         // 3054
+	static constexpr int32 RAN_MSG_REQ_FRIENDADD_FB = RAN_NET_MSG_GCTRL + 54;          // 3055
 	static constexpr int32 RAN_MSG_FRIENDINFO = RAN_NET_MSG_GCTRL + 57;                // 3058
 	static constexpr int32 RAN_MSG_FRIENDSTATE = RAN_NET_MSG_GCTRL + 58;               // 3059
+	static constexpr int32 RAN_MSG_GCTRL_REQ_CHARINFO_GAEA = RAN_NET_MSG_GCTRL + 1970; // 4971
+	static constexpr int32 RAN_MSG_GCTRL_REQ_CHARINFO_FB = RAN_NET_MSG_GCTRL + 1973;   // 4974
 	static constexpr int32 RAN_MSG_GCTRL_PUTON_DRUG_UPDATE = RAN_NET_MSG_GCTRL + 208;  // 3209
 	static constexpr int32 RAN_MSG_GCTRL_REQ_INVEN_SPLIT = RAN_NET_MSG_GCTRL + 313;    // 3314
 	static constexpr int32 RAN_MSG_GCTRL_REQ_LEARNSKILL = RAN_NET_MSG_GCTRL + 401;     // 3402
