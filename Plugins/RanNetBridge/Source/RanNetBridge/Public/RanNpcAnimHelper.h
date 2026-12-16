@@ -6,17 +6,21 @@ class ARanPlayerController;
 class URanNetBridgeSubsystem;
 class USkeletalMesh;
 class USkeletalMeshComponent;
+class UStaticMeshComponent;
 class UAnimSequence;
 class AActor;
 
 /**
- * Step 3 (v3.3.0): Resolves and animates all 223 rigged Crows/Bosses (/Game/RanChars/CrowsRigged/)
+ * Step 3 (v3.3.0) + v4.1.0 R1 Parity:
+ * Resolves and animates all 223 rigged Crows/Bosses (/Game/RanChars/CrowsRigged/)
  * and 100 rigged NPCs (/Game/RanChars/NpcRigged/) using CrowRigAssetMap from CrowChfMap.tsv,
- * including NPC Idle <-> Talk dialogue transitions.
+ * including NPC Idle <-> Talk dialogue transitions and runtime uprightness/scale/floor normalization.
  */
 class RANNETBRIDGE_API FRanNpcAnimHelper
 {
 public:
+	static constexpr float ActorFloorZ = -52.0f;
+
 	struct FRigResolution
 	{
 		FString RigMeshPath;
@@ -24,6 +28,8 @@ public:
 		FString MeshName;
 		bool bIsNpcRig = false;
 	};
+
+	static bool IsNonHumanoidCrowAsset(const FString& AssetName);
 
 	static bool ResolveCrowOrNpcRig(
 		URanNetBridgeSubsystem* Net,
@@ -34,6 +40,23 @@ public:
 
 	static UAnimSequence* LoadRigClip(const FString& RootFolder, const FString& MeshName, const TCHAR* Clip);
 	static UAnimSequence* LoadEntityClip(USkeletalMesh* SkelMeshAsset, const TCHAR* Clip);
+
+	static bool PlayEntityClip(
+		USkeletalMeshComponent* SkelMesh,
+		const TCHAR* Clip,
+		bool bLoop = true,
+		float PlayRate = 1.0f,
+		float MeshScale = 1.0f);
+
+	static void NormalizeRiggedComponent(
+		USkeletalMeshComponent* SkelMesh,
+		float MeshScale = 1.0f,
+		bool bFixOrientation = true);
+
+	static bool NormalizeStaticCrowComponent(
+		UStaticMeshComponent* StaticComp,
+		const FString& AssetName,
+		float MeshScale = 1.0f);
 
 	static bool ApplyRiggedCrowOrNpcVisual(
 		URanNetBridgeSubsystem* Net,

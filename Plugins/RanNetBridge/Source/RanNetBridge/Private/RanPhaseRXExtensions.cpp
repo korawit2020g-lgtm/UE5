@@ -1,23 +1,30 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
 #include "RanClubEmblemManager.h"
+#include "RanFoliageScatterManager.h"
+#include "RanGraphicsOptimizer.h"
 #include "RanMapVisualsHelper.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
 #include "RanPlayerCharacter.h"
 #include "RanRemotePlayerManager.h"
+#include "RanStyle3VisualsManager.h"
 #include "RanVfxAudioManager.h"
 #include "RanWarAndPetHelper.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "NiagaraTypes.h"
 #include "Engine/GameInstance.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/World.h"
+#include "GenericPlatform/GenericPlatformMisc.h"
 #include "HAL/FileManager.h"
+#include "ImageUtils.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
+#include "UnrealClient.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Layout/SBorder.h"
@@ -1274,16 +1281,12 @@ void ARanPlayerController::HandleCrowAttacked(int32 CrowGlobID, int32 TargetCrow
 
 	if (USkeletalMeshComponent* Skel = Crow->SkelMesh.Get())
 	{
-		if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
+		const TCHAR* Clip = (AttackType >= 1) ? TEXT("Skill") : TEXT("Attack");
+		const float CrowScale = Crow->bIsBoss ? 1.28f : 1.0f;
+		if (FRanNpcAnimHelper::PlayEntityClip(Skel, Clip, false, 1.15f, CrowScale))
 		{
-			const TCHAR* Clip = (AttackType >= 1) ? TEXT("Skill") : TEXT("Attack");
-			if (UAnimSequence* Seq = FRanNpcAnimHelper::LoadEntityClip(SM, Clip))
-			{
-				Skel->PlayAnimation(Seq, false);
-				Skel->SetPlayRate(1.15f);
-				Crow->ActionAnimTimer = 0.85f;
-				Crow->bIsWalking = false;
-			}
+			Crow->ActionAnimTimer = 0.85f;
+			Crow->bIsWalking = false;
 		}
 	}
 }
@@ -3767,6 +3770,469 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 		else
 		{
 			Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR UNKNOWN Role=%s Raw='%s'"), *QaRole, *CmdLine));
+		}
+	}
+}
+
+// ============================================================================
+// Milestone M4 (v4.1.0 Style #3): Settings Toggles, Visuals Sync & CLI Hooks
+// ============================================================================
+
+namespace
+{
+	void WriteStyle3AuditFileLine(const FString& Line, bool bResetFirstTime)
+	{
+		static bool bClearedThisRun = false;
+		const FString AuditPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanStyle3Audit.txt"));
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(AuditPath), true);
+		const uint32 WriteFlags = (bResetFirstTime && !bClearedThisRun) ? FILEWRITE_None : FILEWRITE_Append;
+		bClearedThisRun = true;
+		FFileHelper::SaveStringToFile(
+			Line + LINE_TERMINATOR,
+			*AuditPath,
+			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+			&IFileManager::Get(),
+			WriteFlags);
+	}
+}
+
+bool ARanPlayerController::IsCurrentMapIndoor() const
+{
+	const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
+	bool bKnownIndoor = false;
+	if (UGameInstance* GI = GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			if (Net->IsMapIndoor(ActiveStem, bKnownIndoor))
+			{
+				return bKnownIndoor;
+			}
+		}
+	}
+	return bLastNightMapIndoor;
+}
+
+void ARanPlayerController::ApplyCurrentStyle3Visuals(bool bUpdateFoliage)
+{
+	UWorld* World = GetWorld();
+	const bool bIndoor = IsCurrentMapIndoor();
+
+	FRanStyle3Settings Settings;
+	Settings.bGrassFoliageEnabled = bGrassFoliageEnabled;
+	Settings.bWetRoadPbrEnabled = bWetRoadPbrEnabled;
+	Settings.bMagicCircleVfxEnabled = bMagicCircleVfxEnabled;
+	Settings.bVolumetricSunEnabled = bVolumetricSunEnabled;
+	Settings.QualityPreset = FMath::Clamp(ActiveGraphicsQuality, 0, 3);
+	Settings.bNightMode = bNightMode;
+	Settings.bIsIndoorMap = bIndoor;
+
+	FRanStyle3VisualsManager::ApplyStyle3Visuals(World, Settings);
+
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->SetStyle3MagicCircleState(bMagicCircleVfxEnabled, Settings.QualityPreset, UIPhase == 2);
+	}
+
+	if (TargetRingActor.IsValid() && SelectedTargetActor.IsValid())
+	{
+		UpdateTargetRing();
+	}
+
+	if (bUpdateFoliage && World)
+	{
+		if (bIndoor || !bGrassFoliageEnabled)
+		{
+			FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(World, Settings.QualityPreset, false);
+		}
+		else if (FRanFoliageScatterManager::GetActiveGrassInstanceCount(World) == 0)
+		{
+			RebuildActiveMapFoliage();
+		}
+		else
+		{
+			FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(World, Settings.QualityPreset, true);
+		}
+	}
+}
+
+void ARanPlayerController::RebuildActiveMapFoliage()
+{
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
+	const bool bIndoor = IsCurrentMapIndoor();
+	if (bIndoor || !bGrassFoliageEnabled)
+	{
+		FRanFoliageScatterManager::ClearFoliage(World);
+		return;
+	}
+
+	const FBox MapBounds = FRanMapVisualsHelper::ComputeActiveMapBounds(this);
+	const FVector FocusCenter = GetPawn()
+		? GetPawn()->GetActorLocation()
+		: (MapBounds.IsValid ? MapBounds.GetCenter() : FVector::ZeroVector);
+
+	FRanFoliageScatterManager::RebuildFoliageForMap(
+		World,
+		ActiveStem,
+		bIndoor,
+		ActiveGraphicsQuality,
+		bGrassFoliageEnabled,
+		MapBounds,
+		FocusCenter);
+}
+
+FReply ARanPlayerController::OnToggleGrassFoliageClicked()
+{
+	bGrassFoliageEnabled = !bGrassFoliageEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyCurrentStyle3Visuals(true);
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bGrassFoliageEnabled ? TEXT("[Style3] เปิดหญ้า 3D & พุ่มไม้ริมทางแล้ว") : TEXT("[Style3] ปิดหญ้า 3D แล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnToggleWetRoadPbrClicked()
+{
+	bWetRoadPbrEnabled = !bWetRoadPbrEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyCurrentStyle3Visuals(false);
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bWetRoadPbrEnabled ? TEXT("[Style3] เปิดถนนเปียก & Normal PBR แล้ว") : TEXT("[Style3] ปิดถนนเปียก PBR แล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnToggleMagicCircleVfxClicked()
+{
+	bMagicCircleVfxEnabled = !bMagicCircleVfxEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyCurrentStyle3Visuals(false);
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bMagicCircleVfxEnabled ? TEXT("[Style3] เปิดวงเวทเรืองแสง & ประกาย 3D แล้ว") : TEXT("[Style3] ปิดวงเวทเรืองแสงแล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnToggleVolumetricSunClicked()
+{
+	bVolumetricSunEnabled = !bVolumetricSunEnabled;
+	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
+	ApplyCurrentStyle3Visuals(false);
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bVolumetricSunEnabled ? TEXT("[Style3] เปิดลำแสงแดด & หมอกปริมาตรแล้ว") : TEXT("[Style3] ปิดลำแสงแดดแล้ว"), 6);
+	return FReply::Handled();
+}
+
+void ARanPlayerController::SpawnNpcParityTestActors()
+{
+	UWorld* World = GetWorld();
+	APawn* MyPawn = GetPawn();
+	if (!World || !MyPawn || SpawnedCrows.Num() > 0)
+	{
+		return;
+	}
+
+	struct FNpcParitySpec
+	{
+		int32 MainID;
+		int32 SubID;
+		const TCHAR* Stem;
+	};
+	static const FNpcParitySpec Specs[] =
+	{
+		{ 8,  13, TEXT("npc_cleaner") },
+		{ 9,  70, TEXT("npc_ce_01")   },
+		{ 14,  4, TEXT("npc_hr_01")   },
+		{ 8,  10, TEXT("npc_danmal")  },
+		{ 8,   1, TEXT("npc_wm")      },
+		{ 9,   0, TEXT("npc_st")      }
+	};
+
+	const FVector PlayerLoc = MyPawn->GetActorLocation();
+	FVector CamFwd = FVector(1.0, 0.0, 0.0);
+	if (PlayerCameraManager)
+	{
+		CamFwd = FRotator(0.0f, PlayerCameraManager->GetCameraRotation().Yaw, 0.0f).Vector().GetSafeNormal2D();
+	}
+	else if (!MyPawn->GetActorForwardVector().GetSafeNormal2D().IsNearlyZero())
+	{
+		CamFwd = MyPawn->GetActorForwardVector().GetSafeNormal2D();
+	}
+	if (CamFwd.IsNearlyZero())
+	{
+		CamFwd = FVector(1.0, 0.0, 0.0);
+	}
+	const FVector CamRight = FVector::CrossProduct(FVector::UpVector, CamFwd).GetSafeNormal2D();
+	const float FacePlayerYaw = (-CamFwd).Rotation().Yaw;
+
+	for (int32 i = 0; i < UE_ARRAY_COUNT(Specs); ++i)
+	{
+		const double FwdDist = (i < 3) ? 240.0 : 335.0;
+		const double RightDist = static_cast<double>((i % 3) - 1) * 105.0;
+		const FVector CandidateXY = PlayerLoc + CamFwd * FwdDist + CamRight * RightDist;
+
+		double FloorZ = PlayerLoc.Z - 52.0;
+		FRanRemotePlayerManager::FindWalkableFloorZ(
+			World,
+			CandidateXY.X,
+			CandidateXY.Y,
+			PlayerLoc.Z + 450.0,
+			PlayerLoc.Z - 650.0,
+			PlayerLoc.Z - 52.0,
+			MyPawn,
+			FloorZ);
+
+		FRanCrowInfo CrowInfo;
+		CrowInfo.GlobID = 990001 + i;
+		CrowInfo.NativeMainID = Specs[i].MainID;
+		CrowInfo.NativeSubID = Specs[i].SubID;
+		CrowInfo.RanPos = URanNetBridgeSubsystem::UnrealPosToRanPos(FVector(CandidateXY.X, CandidateXY.Y, FloorZ));
+		CrowInfo.NowHP = 1000;
+		CrowInfo.NowMP = 100;
+		HandleCrowSpawned(CrowInfo);
+
+		if (FSyncedEntity* Ent = SpawnedCrows.Find(CrowInfo.GlobID))
+		{
+			if (AActor* NpcActor = Ent->Actor.Get())
+			{
+				const FVector GroundedPos(CandidateXY.X, CandidateXY.Y, FloorZ + 52.0);
+				Ent->TargetUEPos = GroundedPos;
+				NpcActor->SetActorLocation(GroundedPos);
+				NpcActor->SetActorRotation(FRotator(0.0f, FacePlayerYaw, 0.0f));
+
+				float SpineUpZ = 1.0f;
+				float HeightUE = 96.0f;
+				FString MeshName = Specs[i].Stem;
+				if (USkeletalMeshComponent* Skel = Ent->SkelMesh.Get(); Skel && Skel->IsVisible() && Skel->GetSkeletalMeshAsset())
+				{
+					MeshName = Skel->GetSkeletalMeshAsset()->GetName();
+					if (Skel->GetBoneIndex(TEXT("Bip01_Head")) != INDEX_NONE && Skel->GetBoneIndex(TEXT("Bip01_L_Foot")) != INDEX_NONE)
+					{
+						const FVector HeadW = Skel->GetBoneLocation(TEXT("Bip01_Head"), EBoneSpaces::WorldSpace);
+						const FVector FootW = Skel->GetBoneLocation(TEXT("Bip01_L_Foot"), EBoneSpaces::WorldSpace);
+						const FVector Delta = HeadW - FootW;
+						SpineUpZ = Delta.GetSafeNormal().Z;
+						HeightUE = Delta.Size();
+					}
+					else
+					{
+						HeightUE = Skel->Bounds.BoxExtent.Z * 2.0f;
+					}
+				}
+				else
+				{
+					TInlineComponentArray<UStaticMeshComponent*> StatComps;
+					NpcActor->GetComponents(StatComps);
+					for (const UStaticMeshComponent* SC : StatComps)
+					{
+						if (SC && SC->GetName().Equals(TEXT("RealCrowChfMesh")) && SC->GetStaticMesh())
+						{
+							MeshName = SC->GetStaticMesh()->GetName();
+							HeightUE = SC->Bounds.BoxExtent.Z * 2.0f;
+							break;
+						}
+					}
+				}
+
+				const FString ParityLine = FString::Printf(
+					TEXT("[NpcParityAudit] Stem=%s ID=(%d,%d) Mesh=%s WorldZ=%.1f SpineUpZ=%.3f HeightUE=%.1f"),
+					Specs[i].Stem, Specs[i].MainID, Specs[i].SubID, *MeshName, GroundedPos.Z, SpineUpZ, HeightUE);
+				UE_LOG(LogTemp, Display, TEXT("%s"), *ParityLine);
+				WriteStyle3AuditFileLine(ParityLine, true);
+			}
+		}
+	}
+}
+
+void ARanPlayerController::OnStyle3ScreenshotCaptured(int32 Width, int32 Height, const TArray<FColor>& Colors)
+{
+	bool bSaved = false;
+	if (!Style3PendingShotPath.IsEmpty() && Width > 0 && Height > 0 && Colors.Num() >= Width * Height)
+	{
+		TArray<FColor> OpaqueColors;
+		OpaqueColors.SetNumUninitialized(Width * Height);
+		for (int32 i = 0; i < Width * Height; ++i)
+		{
+			FColor C = Colors[i];
+			C.A = 255;
+			OpaqueColors[i] = C;
+		}
+		TArray64<uint8> PngBytes;
+		FImageUtils::PNGCompressImageArray(Width, Height, MakeArrayView(OpaqueColors.GetData(), OpaqueColors.Num()), PngBytes);
+		if (PngBytes.Num() > 0)
+		{
+			IFileManager::Get().MakeDirectory(*FPaths::GetPath(Style3PendingShotPath), true);
+			bSaved = FFileHelper::SaveArrayToFile(PngBytes, *Style3PendingShotPath);
+		}
+	}
+	bStyle3ScreenshotCaptured = true;
+	const FString Line = FString::Printf(TEXT("[Style3Audit] ScreenshotCaptured Width=%d Height=%d Saved=%d Path=%s"),
+		Width, Height, bSaved ? 1 : 0, *Style3PendingShotPath);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+	WriteStyle3AuditFileLine(Line, false);
+}
+
+void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
+{
+	const bool bHasStyle3 = FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3"));
+	const bool bHasAudit = FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3Audit"));
+	const bool bHasNpcParity = FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcParity"));
+	FString ShotArg;
+	const bool bHasShot = FParse::Value(FCommandLine::Get(), TEXT("RanTestShot="), ShotArg) && !ShotArg.TrimStartAndEnd().IsEmpty();
+
+	if (!bHasStyle3 && !bHasAudit && !bHasNpcParity && !bHasShot)
+	{
+		return;
+	}
+
+	if (UIPhase != 2)
+	{
+		return;
+	}
+
+	Style3CliSettleTimer += DeltaTime;
+
+	if (bHasNpcParity && !bStyle3CliNpcSpawned && Style3CliSettleTimer >= 0.25f)
+	{
+		bStyle3CliNpcSpawned = true;
+		SpawnNpcParityTestActors();
+	}
+
+	if (!bStyle3CliInitialized && Style3CliSettleTimer >= 3.8f)
+	{
+		bStyle3CliInitialized = true;
+
+		FString PanelsPage;
+		FParse::Value(FCommandLine::Get(), TEXT("RanTestPanelsPage="), PanelsPage);
+		PanelsPage = PanelsPage.TrimStartAndEnd().ToLower();
+		const bool bWantSettingsOpen = FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
+			|| (bHasStyle3 && FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")) && PanelsPage == TEXT("menu"));
+		if (bWantSettingsOpen)
+		{
+			bGameMenuOpen = false;
+			bSettingsOpen = true;
+			RefreshSettingsUI();
+			RefreshUIState();
+		}
+
+		ApplyCurrentStyle3Visuals(false);
+	}
+
+	if (bHasAudit && !bStyle3AuditLogged && Style3CliSettleTimer >= 3.9f)
+	{
+		bStyle3AuditLogged = true;
+		const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
+		const bool bIndoor = IsCurrentMapIndoor();
+		const int32 GrassCount = FRanFoliageScatterManager::GetActiveGrassInstanceCount(GetWorld());
+		const FRanStyle3VisualState S = FRanStyle3VisualsManager::QueryCurrentVisualState(GetWorld(), GetPawn());
+
+		const FString AuditLine = FString::Printf(
+			TEXT("[Style3Audit] MapStem=%s IsIndoor=%d Preset=%d GrassInstances=%d WetRoadEnabled=%d MagicCircleActive=%d MagicCircleGlowIntensity=%.2f SparksRate=%.2f VolSunShafts=%d VolFog=%.1f GrassToggle=%d WetRoadToggle=%d MagicCircleToggle=%d VolSunToggle=%d Night=%d"),
+			*ActiveStem,
+			bIndoor ? 1 : 0,
+			S.Preset,
+			GrassCount,
+			(S.WetRoadEnabled > 0.5f) ? 1 : 0,
+			S.bMagicCircleActive ? 1 : 0,
+			S.MagicCircleGlowIntensity,
+			S.SparksSpawnRateScale,
+			S.bLightShaftsActive ? 1 : 0,
+			S.VolumetricFogDistance,
+			bGrassFoliageEnabled ? 1 : 0,
+			bWetRoadPbrEnabled ? 1 : 0,
+			bMagicCircleVfxEnabled ? 1 : 0,
+			bVolumetricSunEnabled ? 1 : 0,
+			bNightMode ? 1 : 0);
+
+		WriteStyle3AuditFileLine(AuditLine, true);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *AuditLine);
+		AppendChatLine(AuditLine, 6);
+	}
+
+	if (bHasShot && Style3CliSettleTimer >= 4.1f)
+	{
+		if (!bStyle3ScreenshotRequested)
+		{
+			bStyle3ScreenshotRequested = true;
+			Style3ScreenshotWaitTimer = 0.0f;
+			Style3PostCaptureExitDelay = 0.0f;
+
+			FString CleanShot = ShotArg.TrimStartAndEnd();
+			CleanShot.TrimQuotesInline();
+			FString ShotDir;
+			FParse::Value(FCommandLine::Get(), TEXT("RanTestShotDir="), ShotDir);
+			ShotDir = ShotDir.TrimStartAndEnd();
+			ShotDir.TrimQuotesInline();
+
+			FString FullShotPath;
+			if (!FPaths::IsRelative(CleanShot))
+			{
+				FullShotPath = CleanShot;
+			}
+			else if (!ShotDir.IsEmpty())
+			{
+				FullShotPath = FPaths::Combine(ShotDir, CleanShot);
+			}
+			else
+			{
+				FullShotPath = FPaths::Combine(FPaths::ScreenShotDir(), CleanShot);
+			}
+			if (FPaths::GetExtension(FullShotPath).IsEmpty())
+			{
+				FullShotPath += TEXT(".png");
+			}
+			Style3PendingShotPath = FullShotPath;
+			IFileManager::Get().MakeDirectory(*FPaths::GetPath(FullShotPath), true);
+
+			if (Style3ScreenshotDelegateHandle.IsValid())
+			{
+				UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
+				Style3ScreenshotDelegateHandle.Reset();
+			}
+			Style3ScreenshotDelegateHandle = UGameViewportClient::OnScreenshotCaptured().AddUObject(
+				this, &ARanPlayerController::OnStyle3ScreenshotCaptured);
+
+			FScreenshotRequest::RequestScreenshot(FullShotPath, true, false);
+			const FString ReqLine = FString::Printf(TEXT("[Style3Audit] ScreenshotRequested Path=%s"), *FullShotPath);
+			UE_LOG(LogTemp, Display, TEXT("%s"), *ReqLine);
+			WriteStyle3AuditFileLine(ReqLine, false);
+		}
+		else if (bStyle3ScreenshotCaptured)
+		{
+			Style3PostCaptureExitDelay += DeltaTime;
+			if (Style3PostCaptureExitDelay >= 0.25f)
+			{
+				if (Style3ScreenshotDelegateHandle.IsValid())
+				{
+					UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
+					Style3ScreenshotDelegateHandle.Reset();
+				}
+				FGenericPlatformMisc::RequestExit(false);
+			}
+		}
+		else
+		{
+			Style3ScreenshotWaitTimer += DeltaTime;
+			if (Style3ScreenshotWaitTimer >= 6.0f)
+			{
+				if (Style3ScreenshotDelegateHandle.IsValid())
+				{
+					UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
+					Style3ScreenshotDelegateHandle.Reset();
+				}
+				const FString TimeoutLine = TEXT("[Style3Audit] ScreenshotWaitTimeout=6.0s Exiting");
+				UE_LOG(LogTemp, Warning, TEXT("%s"), *TimeoutLine);
+				WriteStyle3AuditFileLine(TimeoutLine, false);
+				FGenericPlatformMisc::RequestExit(false);
+			}
 		}
 	}
 }

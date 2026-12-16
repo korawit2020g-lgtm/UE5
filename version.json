@@ -1,9 +1,9 @@
 {
-  "version": "4.0.0",
+  "version": "4.1.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-16 00:57:47",
+  "buildDate": "2026-12-16 16:53:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "Step 10 (v4.0.0): Authentic RAN Auto-Patching Launcher (SHA-256 delta downloader, live TCP probes, pre-launch Display/Audio/Quality settings), Duel/Confront protocol, and full 2-account live QA verified release."
+  "notes": "v4.1.0 (Style #3 PBR & Client Visual Parity): Upright NPCs & smooth terrain/character face normals, 3D wind-swayed roadside & hill grass (HISM), wet road/plaza/building PBR normals & puddle reflections, glowing rune Magic Circle with rising 3D Niagara sparks & volumetric sunlight shafts, and [O] Settings Low-Epic toggles."
 }

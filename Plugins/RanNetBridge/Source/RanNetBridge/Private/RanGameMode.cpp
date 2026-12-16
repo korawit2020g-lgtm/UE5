@@ -1,6 +1,7 @@
 #include "RanGameMode.h"
 #include "RanCharacterAppearance.h"
 #include "RanClubEmblemManager.h"
+#include "RanFoliageScatterManager.h"
 #include "RanGraphicsOptimizer.h"
 #include "RanMapVisualsHelper.h"
 #include "RanNpcAnimHelper.h"
@@ -10,6 +11,7 @@
 #include "RanProceduralTextures.h"
 #include "RanQuickbarSync.h"
 #include "RanRemotePlayerManager.h"
+#include "RanStyle3VisualsManager.h"
 #include "RanVfxAudioManager.h"
 #include "RanWarAndPetHelper.h"
 #include "Engine/Engine.h"
@@ -118,6 +120,26 @@ void ARanPlayerController::BeginPlay()
 		{
 			bAudioMuted = bIniMute;
 		}
+		bool bIniGrass = true;
+		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bGrassFoliageEnabled"), bIniGrass, GGameUserSettingsIni))
+		{
+			bGrassFoliageEnabled = bIniGrass;
+		}
+		bool bIniWetRoad = true;
+		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bWetRoadPbrEnabled"), bIniWetRoad, GGameUserSettingsIni))
+		{
+			bWetRoadPbrEnabled = bIniWetRoad;
+		}
+		bool bIniMagicCircle = true;
+		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMagicCircleVfxEnabled"), bIniMagicCircle, GGameUserSettingsIni))
+		{
+			bMagicCircleVfxEnabled = bIniMagicCircle;
+		}
+		bool bIniVolSun = true;
+		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bVolumetricSunEnabled"), bIniVolSun, GGameUserSettingsIni))
+		{
+			bVolumetricSunEnabled = bIniVolSun;
+		}
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("RanNight")) || FParse::Param(FCommandLine::Get(), TEXT("RanNightMode")))
 	{
@@ -127,22 +149,44 @@ void ARanPlayerController::BeginPlay()
 	{
 		bAudioMuted = true;
 	}
+	{
+		int32 CliFlag = 1;
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestGrass="), CliFlag))
+		{
+			bGrassFoliageEnabled = (CliFlag != 0);
+		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestWetRoad="), CliFlag))
+		{
+			bWetRoadPbrEnabled = (CliFlag != 0);
+		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestMagicCircle="), CliFlag))
+		{
+			bMagicCircleVfxEnabled = (CliFlag != 0);
+		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestVolSun="), CliFlag))
+		{
+			bVolumetricSunEnabled = (CliFlag != 0);
+		}
+	}
 	if (FAudioDeviceHandle MainAudio = FAudioDevice::GetMainAudioDevice())
 	{
 		MainAudio->SetTransientPrimaryVolume(bAudioMuted ? 0.0f : 1.0f);
 	}
-	UE_LOG(LogTemp, Display, TEXT("[RanNetBridge] LauncherSettings: bNightMode=%d bAudioMuted=%d"), bNightMode ? 1 : 0, bAudioMuted ? 1 : 0);
+	UE_LOG(LogTemp, Display, TEXT("[RanNetBridge] LauncherSettings: bNightMode=%d bAudioMuted=%d Grass=%d WetRoad=%d MagicCircle=%d VolSun=%d"),
+		bNightMode ? 1 : 0, bAudioMuted ? 1 : 0,
+		bGrassFoliageEnabled ? 1 : 0, bWetRoadPbrEnabled ? 1 : 0,
+		bMagicCircleVfxEnabled ? 1 : 0, bVolumetricSunEnabled ? 1 : 0);
 	bGraphicsTestEnabled = FParse::Param(FCommandLine::Get(), TEXT("RanTestGraphics"));
-	if (bGraphicsTestEnabled)
+	int32 ParsedPreset = -1;
+	const bool bHasCliPreset = FParse::Value(FCommandLine::Get(), TEXT("RanTestGraphicsPreset="), ParsedPreset) && ParsedPreset >= 0 && ParsedPreset <= 3;
+	if (bGraphicsTestEnabled && bHasCliPreset)
 	{
-		int32 ParsedPreset = -1;
-		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestGraphicsPreset="), ParsedPreset) && ParsedPreset >= 0 && ParsedPreset <= 3)
-		{
-			bGraphicsTestHasPreset = true;
-			GraphicsTestForcedPreset = ParsedPreset;
-		}
+		bGraphicsTestHasPreset = true;
+		GraphicsTestForcedPreset = ParsedPreset;
 	}
-	ActiveGraphicsQuality = FRanGraphicsOptimizer::ResolveSavedGraphicsPreset(UGameUserSettings::GetGameUserSettings());
+	ActiveGraphicsQuality = bHasCliPreset
+		? ParsedPreset
+		: FRanGraphicsOptimizer::ResolveSavedGraphicsPreset(UGameUserSettings::GetGameUserSettings());
 
 	FString CliRanUser;
 	if (FParse::Value(FCommandLine::Get(), TEXT("RanUser="), CliRanUser) && !CliRanUser.TrimStartAndEnd().IsEmpty())
@@ -352,9 +396,385 @@ void ARanPlayerController::BeginPlay()
 		FRanMapVisualsHelper::ClearNightLamps(this);
 		ApplyDayNightLighting(bNightMode);
 	}
-	else if (!bAutoTestMode && (FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")) || FParse::Param(FCommandLine::Get(), TEXT("RanTestShopNpc"))))
+	else if (!bAutoTestMode)
 	{
-		OnOfflineExploreClicked();
+		FString CliMapStem;
+		FParse::Value(FCommandLine::Get(), TEXT("RanTestMapStem="), CliMapStem);
+		CliMapStem = CliMapStem.TrimStartAndEnd();
+		const bool bHasPanelsOrShop = FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")) || FParse::Param(FCommandLine::Get(), TEXT("RanTestShopNpc"));
+		const bool bHasStyle3Test = FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3Audit"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcParity"))
+			|| !CliMapStem.IsEmpty();
+		if (bHasPanelsOrShop || bHasStyle3Test)
+		{
+			OnOfflineExploreClicked();
+			if (!CliMapStem.IsEmpty())
+			{
+				int32 TargetMain = -1;
+				int32 TargetSub = 0;
+				if (UGameInstance* GI = GetGameInstance())
+				{
+					if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+					{
+						for (const auto& Pair : Net->GetMapRegistry())
+						{
+							if (Pair.Value.WldStem.Equals(CliMapStem, ESearchCase::IgnoreCase))
+							{
+								TargetMain = Pair.Value.MainID;
+								TargetSub = Pair.Value.SubID;
+								break;
+							}
+						}
+					}
+				}
+				const int32 EffMain = (TargetMain >= 0) ? TargetMain : 2;
+				CurrentMapMain = EffMain;
+				CurrentMapSub = TargetSub;
+				SwitchMapVisualGeometryByStem(CliMapStem, TargetMain, TargetSub);
+				TeleportPlayerToSafeGroundOnCurrentMap(EffMain, CliMapStem);
+				SpawnWarpGatesForCurrentMap();
+				PlayMapBgm(EffMain, TargetSub);
+			}
+			if (FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings")))
+			{
+				bSettingsOpen = true;
+			}
+			float ShowcaseCamYaw = 0.0f;
+			float ShowcaseCamPitch = -26.0f;
+			float ShowcaseCamDist = 380.0f;
+			bool bUsedRoadGrassShowcase = false;
+
+			// When -RanTestStyle3 is active on an outdoor map (and NOT NpcParity/CloseUp/Panels),
+			// find a walkable open-sky road/asphalt spot adjacent to walkable grass/hills for Image #3 framing.
+			const bool bWantRoadGrassShowcase = FParse::Param(FCommandLine::Get(), TEXT("RanTestStyle3"))
+				&& !IsCurrentMapIndoor()
+				&& !FParse::Param(FCommandLine::Get(), TEXT("RanTestNpcParity"))
+				&& !FParse::Param(FCommandLine::Get(), TEXT("RanTestCloseUp"))
+				&& !FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels"));
+			if (bWantRoadGrassShowcase)
+			{
+				if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					UWorld* World = GetWorld();
+					const FBox MapBounds = FRanMapVisualsHelper::ComputeActiveMapBounds(this);
+					if (World && MapBounds.IsValid)
+					{
+						auto IsIgnoredShowcaseActor = [&](const AActor* A) -> bool
+						{
+							if (!A || A == RanChar) return true;
+							if (A->GetName().Contains(TEXT("SkySphere"), ESearchCase::IgnoreCase)) return true;
+							for (const FName& T : A->Tags)
+							{
+								const FString TS = T.ToString();
+								if (TS.StartsWith(TEXT("PC_")) || TS.StartsWith(TEXT("CROW_")) || TS.StartsWith(TEXT("ITEM_"))
+									|| TS.StartsWith(TEXT("MONEY_")) || TS.StartsWith(TEXT("GATE_"))
+									|| TS == TEXT("RAN_NIGHT_LAMP") || TS == TEXT("RAN_NIGHT_POLE")
+									|| TS == TEXT("RanStyle3FoliageActor") || TS == TEXT("RanStyle3MagicCircle"))
+								{
+									return true;
+								}
+							}
+							return false;
+						};
+
+						auto GetMatLower = [](const FHitResult& H) -> FString
+						{
+							const UPrimitiveComponent* C = H.GetComponent();
+							if (!C) return FString();
+							int32 SecIdx = 0;
+							UMaterialInterface* M = C->GetMaterialFromCollisionFaceIndex(H.FaceIndex, SecIdx);
+							if (!M) M = C->GetMaterial(0);
+							return M ? M->GetName().ToLower() : FString();
+						};
+
+						auto HasSkyOverhead = [&](double X, double Y, double FloorZ, bool bNegComp) -> bool
+						{
+							FCollisionQueryParams CParams(SCENE_QUERY_STAT(RanStyle3ShowcaseCeiling), true);
+							CParams.AddIgnoredActor(RanChar);
+							CParams.bReturnFaceIndex = true;
+							auto CheckSeg = [&](const FVector& A, const FVector& B) -> bool
+							{
+								const ECollisionChannel Chs[2] = { ECC_WorldStatic, ECC_Visibility };
+								for (ECollisionChannel Ch : Chs)
+								{
+									TArray<FHitResult> Hits;
+									World->LineTraceMultiByChannel(Hits, A, B, Ch, CParams);
+									for (const FHitResult& H : Hits)
+									{
+										if (!H.bBlockingHit || IsIgnoredShowcaseActor(H.GetActor())) continue;
+										if (H.ImpactPoint.Z >= FloorZ + 120.0 && H.ImpactPoint.Z <= FloorZ + 1400.0)
+										{
+											const FString MatL = GetMatLower(H);
+											if (MatL.Contains(TEXT("leaf")) || MatL.Contains(TEXT("foliage"))
+												|| MatL.Contains(TEXT("branch")) || MatL.Contains(TEXT("tree")))
+											{
+												continue;
+											}
+											return true;
+										}
+									}
+								}
+								return false;
+							};
+							if (CheckSeg(FVector(X, Y, FloorZ + 120.0), FVector(X, Y, FloorZ + 2400.0))) return true;
+							if (bNegComp && CheckSeg(FVector(X, Y, FloorZ + 2400.0), FVector(X, Y, FloorZ + 120.0))) return true;
+							return false;
+						};
+
+						auto TraceTopOpenSurface = [&](double X, double Y, double TopZ, double BotZ,
+							FVector& OutPos, FVector& OutNormal, FString& OutMat, bool& bOutNeg) -> bool
+						{
+							struct FCand { FVector Pos; FVector Norm; FString Mat; bool bExtra; bool bNeg; };
+							TArray<FCand> Cands;
+							FCollisionQueryParams Params(SCENE_QUERY_STAT(RanStyle3ShowcaseSurface), true);
+							Params.AddIgnoredActor(RanChar);
+							Params.bReturnFaceIndex = true;
+
+							auto TraceDir = [&](bool bDown, ECollisionChannel Ch)
+							{
+								double CurZ = bDown ? TopZ : BotZ;
+								const double EndZ = bDown ? BotZ : TopZ;
+								for (int32 Step = 0; Step < 6; ++Step)
+								{
+									if (bDown ? (CurZ <= EndZ + 1.0) : (CurZ >= EndZ - 1.0)) break;
+									TArray<FHitResult> Hits;
+									World->LineTraceMultiByChannel(Hits, FVector(X, Y, CurZ), FVector(X, Y, EndZ), Ch, Params);
+									if (Hits.Num() == 0) break;
+									bool bHit = false;
+									double NextZ = CurZ;
+									for (const FHitResult& H : Hits)
+									{
+										if (!H.bBlockingHit) continue;
+										bHit = true;
+										NextZ = bDown ? FMath::Min(NextZ, H.ImpactPoint.Z) : FMath::Max(NextZ, H.ImpactPoint.Z);
+										if (IsIgnoredShowcaseActor(H.GetActor())) continue;
+										const UPrimitiveComponent* C = H.GetComponent();
+										if (!C) continue;
+										const bool bNeg = (C->GetComponentToWorld().GetDeterminant() < 0.0);
+										const bool bOkWinding = bDown ? (!bNeg && H.ImpactNormal.Z > 0.35f) : (bNeg && H.ImpactNormal.Z < -0.35f);
+										if (!bOkWinding) continue;
+										const FVector EffN = (bNeg ? -FVector(H.ImpactNormal) : FVector(H.ImpactNormal)).GetSafeNormal();
+										if (EffN.Z < 0.45f) continue;
+										const bool bExtra = H.GetActor() && H.GetActor()->Tags.Contains(TEXT("RAN_EXTRA_MAP"));
+										Cands.Add({ H.ImpactPoint, EffN, GetMatLower(H), bExtra, bNeg });
+									}
+									if (!bHit) break;
+									CurZ = bDown ? FMath::Min(CurZ - 2.0, NextZ - 2.0) : FMath::Max(CurZ + 2.0, NextZ + 2.0);
+								}
+							};
+
+							TraceDir(true, ECC_WorldStatic);
+							TraceDir(false, ECC_WorldStatic);
+							TraceDir(true, ECC_Visibility);
+							TraceDir(false, ECC_Visibility);
+							if (Cands.Num() == 0) return false;
+
+							bool bAnyExtra = false;
+							for (const FCand& C : Cands) { if (C.bExtra) { bAnyExtra = true; break; } }
+							Cands.Sort([](const FCand& A, const FCand& B) { return A.Pos.Z > B.Pos.Z; });
+
+							for (const FCand& C : Cands)
+							{
+								if (bAnyExtra && !C.bExtra) continue;
+								if (!HasSkyOverhead(C.Pos.X, C.Pos.Y, C.Pos.Z, C.bNeg))
+								{
+									OutPos = C.Pos;
+									OutNormal = C.Norm;
+									OutMat = C.Mat;
+									bOutNeg = C.bNeg;
+									return true;
+								}
+							}
+							return false;
+						};
+
+						auto IsRoadMat = [](const FString& M) -> bool
+						{
+							if (M.IsEmpty()) return false;
+							if (M.Contains(TEXT("water")) || M.Contains(TEXT("wall")) || M.Contains(TEXT("roof"))) return false;
+							return M.Contains(TEXT("road")) || M.Contains(TEXT("asph")) || M.Contains(TEXT("streetfloor"));
+						};
+						auto IsGrassMat = [](const FString& M) -> bool
+						{
+							if (M.IsEmpty()) return false;
+							if (M.Contains(TEXT("road")) || M.Contains(TEXT("asph")) || M.Contains(TEXT("street"))
+								|| M.Contains(TEXT("floor")) || M.Contains(TEXT("water")) || M.Contains(TEXT("wall"))
+								|| M.Contains(TEXT("roof")) || M.Contains(TEXT("playground")) || M.Contains(TEXT("track"))
+								|| M.Contains(TEXT("court")))
+							{
+								return false;
+							}
+							return M.Contains(TEXT("gazon")) || M.Contains(TEXT("grass")) || M.Contains(TEXT("gress"))
+								|| M.Contains(TEXT("lawn")) || M.Contains(TEXT("turf")) || M.Contains(TEXT("moss"));
+						};
+
+						const FVector Anchor = RanChar->GetActorLocation();
+						const double MinX = FMath::Max(MapBounds.Min.X + 250.0, Anchor.X - 12000.0);
+						const double MaxX = FMath::Min(MapBounds.Max.X - 250.0, Anchor.X + 12000.0);
+						const double MinY = FMath::Max(MapBounds.Min.Y + 250.0, Anchor.Y - 12000.0);
+						const double MaxY = FMath::Min(MapBounds.Max.Y - 250.0, Anchor.Y + 12000.0);
+						const double TopZ = MapBounds.Max.Z + 600.0;
+						const double BotZ = MapBounds.Min.Z - 600.0;
+
+						double BestScore = -1e9;
+						FVector BestRoadPos = FVector::ZeroVector;
+						FVector BestLookDir = FVector(1.0, 0.0, 0.0);
+						FString BestRoadMat;
+						bool bFoundShowcase = false;
+
+						constexpr int32 GridN = 36;
+						const double StepX = (MaxX > MinX) ? (MaxX - MinX) / static_cast<double>(GridN) : 1000.0;
+						const double StepY = (MaxY > MinY) ? (MaxY - MinY) / static_cast<double>(GridN) : 1000.0;
+
+						for (int32 gx = 0; gx <= GridN; ++gx)
+						{
+							for (int32 gy = 0; gy <= GridN; ++gy)
+							{
+								const double PX = MinX + static_cast<double>(gx) * StepX;
+								const double PY = MinY + static_cast<double>(gy) * StepY;
+								FVector RoadPos, RoadNorm;
+								FString RoadMat;
+								bool bRoadNeg = false;
+								if (!TraceTopOpenSurface(PX, PY, TopZ, BotZ, RoadPos, RoadNorm, RoadMat, bRoadNeg)) continue;
+								if (RoadNorm.Z < 0.85f || !IsRoadMat(RoadMat)) continue;
+
+								int32 GrassHits = 0;
+								FVector BestGrassDir = FVector::ZeroVector;
+								double BestGrassSlopeBonus = 0.0;
+								FVector BestRoadContDir = FVector::ZeroVector;
+
+								for (int32 AngIdx = 0; AngIdx < 8; ++AngIdx)
+								{
+									const double Rad = FMath::DegreesToRadians(45.0 * AngIdx);
+									const FVector Dir(FMath::Cos(Rad), FMath::Sin(Rad), 0.0);
+
+									for (double Dist : { 580.0, 960.0 })
+									{
+										FVector NPos, NNorm;
+										FString NMat;
+										bool bNNeg = false;
+										if (TraceTopOpenSurface(RoadPos.X + Dir.X * Dist, RoadPos.Y + Dir.Y * Dist, RoadPos.Z + 550.0, RoadPos.Z - 450.0, NPos, NNorm, NMat, bNNeg))
+										{
+											if (IsGrassMat(NMat) && FMath::Abs(NPos.Z - RoadPos.Z) <= 420.0)
+											{
+												GrassHits++;
+												const double SlopeBonus = (NNorm.Z < 0.94f) ? 40.0 : 10.0;
+												if (SlopeBonus >= BestGrassSlopeBonus)
+												{
+													BestGrassSlopeBonus = SlopeBonus;
+													BestGrassDir = Dir;
+												}
+												break;
+											}
+										}
+									}
+
+									if (BestRoadContDir.IsNearlyZero())
+									{
+										FVector R2Pos, R2Norm;
+										FString R2Mat;
+										bool bR2Neg = false;
+										if (TraceTopOpenSurface(RoadPos.X + Dir.X * 850.0, RoadPos.Y + Dir.Y * 850.0, RoadPos.Z + 350.0, RoadPos.Z - 350.0, R2Pos, R2Norm, R2Mat, bR2Neg))
+										{
+											if (R2Norm.Z >= 0.85f && IsRoadMat(R2Mat))
+											{
+												BestRoadContDir = Dir;
+											}
+										}
+									}
+								}
+
+								if (GrassHits == 0) continue;
+
+								const FVector CandLookDir = !BestRoadContDir.IsNearlyZero()
+									? (BestRoadContDir * 0.72 + BestGrassDir * 0.28).GetSafeNormal2D()
+									: BestGrassDir.GetSafeNormal2D();
+
+								// Check camera line-of-sight behind character so wrought-iron fences/walls never block showcase view
+								if (!CandLookDir.IsNearlyZero())
+								{
+									const FVector CamTraceStart = RoadPos + FVector(0.0, 0.0, 65.0);
+									const FVector CamTraceEnd = RoadPos - CandLookDir * 320.0 + FVector(0.0, 0.0, 125.0);
+									FCollisionQueryParams LosParams(SCENE_QUERY_STAT(RanStyle3ShowcaseCamLOS), true);
+									LosParams.AddIgnoredActor(RanChar);
+									auto IsCameraLineBlocked = [&](const FVector& A, const FVector& B) -> bool
+									{
+										TArray<FHitResult> LosHits;
+										World->LineTraceMultiByChannel(LosHits, A, B, ECC_Visibility, LosParams);
+										for (const FHitResult& LH : LosHits)
+										{
+											if (LH.bBlockingHit && !IsIgnoredShowcaseActor(LH.GetActor()))
+											{
+												return true;
+											}
+										}
+										return false;
+									};
+									if (IsCameraLineBlocked(CamTraceStart, CamTraceEnd) || IsCameraLineBlocked(CamTraceEnd, CamTraceStart))
+									{
+										continue;
+									}
+								}
+
+								const double Dist2D = FVector::Dist2D(RoadPos, Anchor);
+								const double DistBandBonus = (Dist2D >= 1500.0 && Dist2D <= 12000.0) ? 50.0 : 0.0;
+								const double AsphaltBonus = (RoadMat.Contains(TEXT("road")) || RoadMat.Contains(TEXT("asph"))) ? 140.0 : 0.0;
+								const double RoadContBonus = BestRoadContDir.IsNearlyZero() ? 0.0 : 60.0;
+								const double Score = DistBandBonus + AsphaltBonus + RoadContBonus + BestGrassSlopeBonus + static_cast<double>(GrassHits) * 12.0 - (Dist2D * 0.001);
+
+								if (!bFoundShowcase || Score > BestScore)
+								{
+									bFoundShowcase = true;
+									BestScore = Score;
+									BestRoadPos = RoadPos;
+									BestRoadMat = RoadMat;
+									BestLookDir = CandLookDir;
+								}
+							}
+						}
+
+						const FString ShowcaseStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
+						if (bFoundShowcase)
+						{
+							const float LookYaw = BestLookDir.IsNearlyZero() ? 0.0f : static_cast<float>(BestLookDir.Rotation().Yaw);
+							const FVector TargetActorPos(BestRoadPos.X, BestRoadPos.Y, BestRoadPos.Z + 55.0);
+							RanChar->SetSafeGroundLocation(TargetActorPos, true);
+							RanChar->SetActorRotation(FRotator(0.0f, LookYaw, 0.0f));
+							ShowcaseCamYaw = LookYaw;
+							ShowcaseCamPitch = -16.0f;
+							ShowcaseCamDist = 290.0f;
+							bUsedRoadGrassShowcase = true;
+
+							FRanMapVisualsHelper::ClearNightLamps(this);
+							RebuildActiveMapFoliage();
+							UE_LOG(LogTemp, Display, TEXT("[Style3Showcase] Map=%s FoundRoadGrass=1 Pos=(%.1f,%.1f,%.1f) Mat=%s Yaw=%.1f Score=%.1f"),
+								*ShowcaseStem, TargetActorPos.X, TargetActorPos.Y, TargetActorPos.Z, *BestRoadMat, LookYaw, BestScore);
+						}
+						else
+						{
+							UE_LOG(LogTemp, Display, TEXT("[Style3Showcase] Map=%s FoundRoadGrass=0 Pos=(%.1f,%.1f,%.1f) Mat=none"),
+								*ShowcaseStem, Anchor.X, Anchor.Y, Anchor.Z);
+						}
+					}
+				}
+			}
+
+			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				float CamYaw = ShowcaseCamYaw;
+				float CamPitch = ShowcaseCamPitch;
+				float CamDist = ShowcaseCamDist;
+				const bool bHasYaw = FParse::Value(FCommandLine::Get(), TEXT("RanTestCameraYaw="), CamYaw);
+				const bool bHasPitch = FParse::Value(FCommandLine::Get(), TEXT("RanTestCameraPitch="), CamPitch);
+				const bool bHasDist = FParse::Value(FCommandLine::Get(), TEXT("RanTestCameraDist="), CamDist);
+				if (bUsedRoadGrassShowcase || bHasYaw || bHasPitch || bHasDist)
+				{
+					RanChar->SetCameraOrbitAndDistance(CamYaw, CamPitch, CamDist);
+				}
+			}
+			RefreshUIState();
+		}
 	}
 
 	// Re-apply day/night lighting & night streetlamps after bIsMarketLevel / -RanTestMarket ActiveStreamedMapKey initialization
@@ -476,6 +896,7 @@ void ARanPlayerController::SetupNextGenEnvironment()
 void ARanPlayerController::ApplyDayNightLighting(bool bNight)
 {
 	FRanMapVisualsHelper::ApplyDayNightLightingState(this, bNight);
+	ApplyCurrentStyle3Visuals(false);
 	OptimizeNightLampActors();
 }
 
@@ -498,6 +919,12 @@ void ARanPlayerController::OptimizeNightLampActors()
 
 void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (Style3ScreenshotDelegateHandle.IsValid())
+	{
+		UGameViewportClient::OnScreenshotCaptured().Remove(Style3ScreenshotDelegateHandle);
+		Style3ScreenshotDelegateHandle.Reset();
+	}
+	FRanFoliageScatterManager::ClearFoliage(GetWorld());
 	RemotePlayerManager.Reset();
 	if (RootOverlay.IsValid() && GEngine && GEngine->GameViewport)
 	{
@@ -2564,6 +2991,31 @@ void ARanPlayerController::BuildSlateUI()
 						MakeCheckboxRow(TEXT("ปิดเสียงเพลง & SFX (Mute Audio)"), AudioMuteCheckboxImg, bAudioMuted,
 							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleAudioMuteClicked))
 					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 4, 8, 2)
+					[
+						SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("กราฟิก UE5 Next-Gen (Style #3 PBR & VFX):")))
+						.ColorAndOpacity(FSlateColor(RanSRGB(160, 235, 255, 255)))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+					[
+						MakeCheckboxRow(TEXT("หญ้า 3D & พุ่มไม้ริมทาง (3D Grass & Foliage)"), GrassFoliageCheckboxImg, bGrassFoliageEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleGrassFoliageClicked))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+					[
+						MakeCheckboxRow(TEXT("ถนนเปียก & แสงสะท้อน PBR (Wet Road & Normals)"), WetRoadPbrCheckboxImg, bWetRoadPbrEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleWetRoadPbrClicked))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+					[
+						MakeCheckboxRow(TEXT("วงเวทเรืองแสง & ประกาย 3D (Magic Circle & Sparks)"), MagicCircleVfxCheckboxImg, bMagicCircleVfxEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleMagicCircleVfxClicked))
+					]
+					+ SVerticalBox::Slot().AutoHeight().Padding(8, 2, 8, 4)
+					[
+						MakeCheckboxRow(TEXT("ลำแสงแดด & หมอกปริมาตร (Volumetric Sun Shafts)"), VolumetricSunCheckboxImg, bVolumetricSunEnabled,
+							FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleVolumetricSunClicked))
+					]
 					+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 2, 0, 4)
 					[
 						SoftDividerBrush.IsValid()
@@ -3634,7 +4086,11 @@ void ARanPlayerController::ClearTarget()
 	SelectedTargetID = 0;
 	SelectedTargetName.Empty();
 	SelectedTargetActor.Reset();
-	if (AActor* Ring = TargetRingActor.Get()) Ring->SetActorHiddenInGame(true);
+	if (AActor* Ring = TargetRingActor.Get())
+	{
+		Ring->SetActorHiddenInGame(true);
+		FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(Ring, FLinearColor::White, 1.0f, false, false, ActiveGraphicsQuality, 1.5);
+	}
 	RefreshTargetHUD();
 }
 
@@ -3643,7 +4099,11 @@ void ARanPlayerController::UpdateTargetRing()
 	AActor* Target = SelectedTargetActor.Get();
 	if (!Target || !GetWorld())
 	{
-		if (AActor* Ring = TargetRingActor.Get()) Ring->SetActorHiddenInGame(true);
+		if (AActor* Ring = TargetRingActor.Get())
+		{
+			Ring->SetActorHiddenInGame(true);
+			FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(Ring, FLinearColor::White, 1.0f, false, false, ActiveGraphicsQuality, 1.5);
+		}
 		return;
 	}
 
@@ -3653,6 +4113,7 @@ void ARanPlayerController::UpdateTargetRing()
 		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (AActor* Ring = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), Target->GetActorLocation(), FRotator::ZeroRotator, SP))
 		{
+			Ring->Tags.AddUnique(TEXT("RanStyle3MagicCircle"));
 			USceneComponent* RingRoot = NewObject<USceneComponent>(Ring, TEXT("TargetRingRoot"));
 			Ring->SetRootComponent(RingRoot);
 			RingRoot->RegisterComponent();
@@ -3701,13 +4162,14 @@ void ARanPlayerController::UpdateTargetRing()
 		}
 	}
 
+	const FLinearColor RingCol = (SelectedTargetCrowType == 1)
+		? FLinearColor(0.25f, 0.95f, 0.55f, 0.96f)  // Friendly NPC: Green
+		: ((SelectedTargetCrowType == 0)
+			? FLinearColor(0.20f, 0.88f, 1.0f, 0.96f)  // Remote PC: Cyan
+			: FLinearColor(1.0f, 0.28f, 0.78f, 0.96f)); // Monster/Boss: Iconic RAN Pink
+
 	if (TargetRingImage.IsValid())
 	{
-		const FLinearColor RingCol = (SelectedTargetCrowType == 1)
-			? FLinearColor(0.25f, 0.95f, 0.55f, 0.96f)  // Friendly NPC: Green
-			: ((SelectedTargetCrowType == 0)
-				? FLinearColor(0.20f, 0.88f, 1.0f, 0.96f)  // Remote PC: Cyan
-				: FLinearColor(1.0f, 0.28f, 0.78f, 0.96f)); // Monster/Boss: Iconic RAN Pink
 		TargetRingImage->SetColorAndOpacity(FLinearColor::LerpUsingHSV(RingCol, FLinearColor::White, 0.25f));
 		if (TargetRingImageB.IsValid())
 		{
@@ -3718,9 +4180,24 @@ void ARanPlayerController::UpdateTargetRing()
 	if (AActor* Ring = TargetRingActor.Get())
 	{
 		Ring->SetActorHiddenInGame(false);
-		Ring->SetActorLocation(Target->GetActorLocation() + FVector(0.0, 0.0, -88.0));
+		const FVector TargetLoc = Target->GetActorLocation();
+		const UCapsuleComponent* TargetCap = Target->FindComponentByClass<UCapsuleComponent>();
+		const double HalfH = TargetCap ? static_cast<double>(TargetCap->GetScaledCapsuleHalfHeight()) : 52.0;
+		double FloorZ = TargetLoc.Z - HalfH;
+		FRanRemotePlayerManager::FindWalkableFloorZ(
+			GetWorld(),
+			TargetLoc.X,
+			TargetLoc.Y,
+			TargetLoc.Z + 20.0,
+			TargetLoc.Z - HalfH - 60.0,
+			FloorZ,
+			Target,
+			FloorZ);
+
+		Ring->SetActorLocation(FVector(TargetLoc.X, TargetLoc.Y, FloorZ + 1.5));
 		const float RotYaw = GetWorld() ? FMath::Fmod(GetWorld()->GetTimeSeconds() * 75.0f, 360.0f) : 0.0f;
 		Ring->SetActorRotation(FRotator(0.0f, RotYaw, 0.0f));
+		FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(Ring, RingCol, 0.95f, bMagicCircleVfxEnabled, false, ActiveGraphicsQuality, 1.5);
 	}
 }
 
@@ -3815,6 +4292,8 @@ FReply ARanPlayerController::OnDisconnectClicked()
 	PendingConfrontRequesterID = 0;
 	PendingTradeRequesterID = 0;
 	UIPhase = 0;
+	FRanFoliageScatterManager::ClearFoliage(GetWorld());
+	ApplyCurrentStyle3Visuals(false);
 	RefreshUIState();
 	return FReply::Handled();
 }
@@ -4303,6 +4782,8 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 		ApplyCharSelectPreview(SelectedCharId);
 	}
 	UIPhase = 1;
+	FRanFoliageScatterManager::ClearFoliage(GetWorld());
+	ApplyCurrentStyle3Visuals(false);
 	RefreshUIState();
 }
 
@@ -4328,6 +4809,8 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 		RanChar->TeleportToRanPos(RanWorldPos);
 	}
 	RefreshLocalPlayerNameplate();
+	// Rebuild Style #3 foliage AFTER player teleportation so FocusCenter uses destination coordinates
+	RebuildActiveMapFoliage();
 	// Respawn grounded campus streetlamps & architectural night lights centered around the joined map plaza!
 	FRanMapVisualsHelper::ClearNightLamps(this);
 	ApplyDayNightLighting(bNightMode);
@@ -4433,6 +4916,7 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 					CrowRealComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 					CrowRealComp->SetCastShadow(true);
 					CrowRealComp->RegisterComponent();
+					FRanNpcAnimHelper::NormalizeStaticCrowComponent(CrowRealComp, ChfAssetName, MeshScale);
 				}
 			}
 		}
@@ -4813,14 +5297,8 @@ void ARanPlayerController::HandleCrowDamaged(int32 CrowGlobID, int32 Damage, int
 				}
 				if (USkeletalMeshComponent* Skel = Crow->SkelMesh.Get())
 				{
-					if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
-					{
-						if (UAnimSequence* DieSeq = FRanNpcAnimHelper::LoadEntityClip(SM, TEXT("Die")))
-						{
-							Skel->PlayAnimation(DieSeq, false);
-							Skel->SetPlayRate(1.0f);
-						}
-					}
+					const float DieScale = Crow->bIsBoss ? 1.28f : 1.0f;
+					FRanNpcAnimHelper::PlayEntityClip(Skel, TEXT("Die"), false, 1.0f, DieScale);
 				}
 			}
 			else if (Damage > 0)
@@ -5338,15 +5816,11 @@ void ARanPlayerController::HandleSkillBroadcast(int32 CasterCrowType, int32 Cast
 			{
 				if (USkeletalMeshComponent* Skel = Crow->SkelMesh.Get())
 				{
-					if (USkeletalMesh* SM = Skel->GetSkeletalMeshAsset())
+					const float CrowScale = Crow->bIsBoss ? 1.28f : 1.0f;
+					if (FRanNpcAnimHelper::PlayEntityClip(Skel, TEXT("Skill"), false, 1.1f, CrowScale))
 					{
-						if (UAnimSequence* Seq = FRanNpcAnimHelper::LoadEntityClip(SM, TEXT("Skill")))
-						{
-							Skel->PlayAnimation(Seq, false);
-							Skel->SetPlayRate(1.1f);
-							Crow->ActionAnimTimer = 0.95f;
-							Crow->bIsWalking = false;
-						}
+						Crow->ActionAnimTimer = 0.95f;
+						Crow->bIsWalking = false;
 					}
 				}
 			}
@@ -6894,6 +7368,26 @@ void ARanPlayerController::RefreshSettingsUI()
 		TSharedPtr<FSlateBrush> B = bAudioMuted ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
 		if (B.IsValid()) AudioMuteCheckboxImg->SetImage(B.Get());
 	}
+	if (GrassFoliageCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bGrassFoliageEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) GrassFoliageCheckboxImg->SetImage(B.Get());
+	}
+	if (WetRoadPbrCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bWetRoadPbrEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) WetRoadPbrCheckboxImg->SetImage(B.Get());
+	}
+	if (MagicCircleVfxCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bMagicCircleVfxEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) MagicCircleVfxCheckboxImg->SetImage(B.Get());
+	}
+	if (VolumetricSunCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bVolumetricSunEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) VolumetricSunCheckboxImg->SetImage(B.Get());
+	}
 	if (GraphicsStatusTextBlock.IsValid())
 	{
 		if (UGameUserSettings* GUS = UGameUserSettings::GetGameUserSettings())
@@ -6942,6 +7436,10 @@ void ARanPlayerController::PersistLauncherSettings() const
 	{
 		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bNightMode"), bNightMode, GGameUserSettingsIni);
 		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMuteAudio"), bAudioMuted, GGameUserSettingsIni);
+		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bGrassFoliageEnabled"), bGrassFoliageEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bWetRoadPbrEnabled"), bWetRoadPbrEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMagicCircleVfxEnabled"), bMagicCircleVfxEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bVolumetricSunEnabled"), bVolumetricSunEnabled, GGameUserSettingsIni);
 		GConfig->Flush(false, GGameUserSettingsIni);
 	}
 }
@@ -7116,7 +7614,7 @@ void ARanPlayerController::TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainI
 	const FBox ActiveBounds = FRanMapVisualsHelper::ComputeActiveMapBounds(this);
 	RanChar->SetActiveMapBounds(ActiveBounds);
 
-	auto RefreshLampsIfNight = [&]()
+	auto FinalizePostTeleportVisuals = [&]()
 	{
 		if (bNightMode)
 		{
@@ -7124,25 +7622,28 @@ void ARanPlayerController::TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainI
 			FRanMapVisualsHelper::SpawnNightLampsForActiveMap(this, true);
 			OptimizeNightLampActors();
 		}
+		// Rebuild Style #3 foliage AFTER player teleportation so FocusCenter uses destination coordinates
+		RebuildActiveMapFoliage();
+		ApplyCurrentStyle3Visuals(false);
 	};
 
 	if (MapMainID == 2 && (WldStem.IsEmpty() || WldStem.Equals(TEXT("w_school_01"), ESearchCase::IgnoreCase)))
 	{
 		RanChar->TeleportToRanPos(FVector(-25.0f, -150.0f, 1130.0f));
-		RefreshLampsIfNight();
+		FinalizePostTeleportVisuals();
 		return;
 	}
 	if (MapMainID == 22 || WldStem.Equals(TEXT("mrm_tradezone_new"), ESearchCase::IgnoreCase))
 	{
 		const bool bFlipMarketY = FRanMapVisualsHelper::ShouldFlipActiveMapY(this);
 		RanChar->TeleportToRanPos(FVector(0.0f, 10.0f, bFlipMarketY ? -150.0f : 150.0f));
-		RefreshLampsIfNight();
+		FinalizePostTeleportVisuals();
 		return;
 	}
 	if (MapMainID == 5 || MapMainID == 8 || MapMainID == 3 || MapMainID == 6 || MapMainID == 9 || MapMainID == 33)
 	{
 		RanChar->TeleportToRanPos(FVector(0.0f, 50.0f, 0.0f));
-		RefreshLampsIfNight();
+		FinalizePostTeleportVisuals();
 		return;
 	}
 
@@ -7171,14 +7672,14 @@ void ARanPlayerController::TeleportPlayerToSafeGroundOnCurrentMap(int32 MapMainI
 			{
 				RanChar->SetMapMeshGroundOffsetZ(0.0);
 				RanChar->SetSafeGroundLocation(FVector(XY.X, XY.Y, FoundFloorZ + 70.0), true);
-				RefreshLampsIfNight();
+				FinalizePostTeleportVisuals();
 				return;
 			}
 		}
 	}
 	RanChar->SetMapMeshGroundOffsetZ(0.0);
 	RanChar->SetSafeGroundLocation(FVector(ProbeCenter.X, ProbeCenter.Y, ProbeCenter.Z + 150.0), false);
-	RefreshLampsIfNight();
+	FinalizePostTeleportVisuals();
 }
 
 FReply ARanPlayerController::OnSettingsWarpQuickTravelClicked(int32 EntryIndex)
@@ -7270,6 +7771,8 @@ FReply ARanPlayerController::OnSettingsGraphicsQualityClicked(int32 QualityLevel
 {
 	ActiveGraphicsQuality = FMath::Clamp(QualityLevel, 0, 3);
 	FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, true);
+	FRanFoliageScatterManager::UpdateFoliageVisibilityAndPreset(GetWorld(), ActiveGraphicsQuality, bGrassFoliageEnabled && !IsCurrentMapIndoor());
+	ApplyCurrentStyle3Visuals(false);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
 	RefreshSettingsUI();
 	static const TCHAR* QNames[] = { TEXT("Low"), TEXT("Medium"), TEXT("High"), TEXT("Epic") };
@@ -8334,10 +8837,15 @@ void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubI
 	}
 
 	SpawnWarpGatesForCurrentMap();
+	RebuildActiveMapFoliage();
 	if (bNightMode)
 	{
 		FRanMapVisualsHelper::ClearNightLamps(this);
 		ApplyDayNightLighting(true);
+	}
+	else
+	{
+		ApplyCurrentStyle3Visuals(false);
 	}
 	HandleStatusChanged(CurrentStatus);
 	if (bLargeMapOpen && ParityWindows.IsValid())
@@ -8430,7 +8938,14 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 
 			if (bMoving && (!E.bIsWalking || bActionJustFinished))
 			{
-				if (UAnimSequence* WalkSeq = ResolveMatchedAnim(true))
+				if (E.CrowType != 0)
+				{
+					if (FRanNpcAnimHelper::PlayEntityClip(Skel, TEXT("Walk"), true, 1.35f, E.bIsBoss ? 1.28f : 1.0f))
+					{
+						E.bIsWalking = true;
+					}
+				}
+				else if (UAnimSequence* WalkSeq = ResolveMatchedAnim(true))
 				{
 					Skel->PlayAnimation(WalkSeq, true);
 					Skel->SetPlayRate(1.35f);
@@ -8439,7 +8954,14 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 			}
 			else if (!bMoving && (E.bIsWalking || bActionJustFinished))
 			{
-				if (UAnimSequence* IdleSeq = ResolveMatchedAnim(false))
+				if (E.CrowType != 0)
+				{
+					if (FRanNpcAnimHelper::PlayEntityClip(Skel, TEXT("Idle"), true, 1.0f, E.bIsBoss ? 1.28f : 1.0f))
+					{
+						E.bIsWalking = false;
+					}
+				}
+				else if (UAnimSequence* IdleSeq = ResolveMatchedAnim(false))
 				{
 					Skel->PlayAnimation(IdleSeq, true);
 					Skel->SetPlayRate(1.0f);
@@ -8647,6 +9169,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	TickPhaseRXSystems(DeltaTime);
 	FRanQuickbarSync::TickTestHook(this, DeltaTime);
 	TickGraphicsTestHook(DeltaTime);
+	TickStyle3CliHooks(DeltaTime);
 
 	const bool bTypingChat = ChatInputBox.IsValid() && ChatInputBox->HasKeyboardFocus();
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());

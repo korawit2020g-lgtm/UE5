@@ -20,5 +20,21 @@ public class RanNetBridge : ModuleRules
 			"Niagara",
 			"Json"
 		});
+
+		if (Target.bBuildEditor)
+		{
+			PrivateDependencyModuleNames.AddRange(new string[]
+			{
+				"UnrealEd",
+				"StaticMeshDescription",
+				"SkeletalMeshDescription",
+				"MeshDescription",
+				"MeshDescriptionOperations",
+				"MaterialEditor",
+				"NiagaraEditor",
+				"AssetTools",
+				"AssetRegistry"
+			});
+		}
 	}
 }

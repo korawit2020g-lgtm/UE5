@@ -1,5 +1,6 @@
 #include "RanGraphicsOptimizer.h"
 #include "RanPlayerCharacter.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/LightComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkinnedMeshComponent.h"
@@ -152,6 +153,24 @@ namespace
 		}
 		return false;
 	}
+
+	bool IsStyle3ExemptActor(const AActor* Actor)
+	{
+		return Actor && (Actor->Tags.Contains(TEXT("RanStyle3FoliageActor")) || Actor->Tags.Contains(TEXT("RanStyle3MagicCircle")));
+	}
+
+	bool IsStyle3ExemptComponent(const UActorComponent* Comp)
+	{
+		if (!Comp)
+		{
+			return false;
+		}
+		if (Comp->IsA<UInstancedStaticMeshComponent>())
+		{
+			return true;
+		}
+		return Comp->ComponentHasTag(TEXT("RanStyle3MagicCircle")) || Comp->ComponentHasTag(TEXT("RanStyle3MagicCircleSparks"));
+	}
 }
 
 FString FRanGraphicsOptimizer::GetPresetName(int32 QualityLevel)
@@ -232,6 +251,12 @@ void FRanGraphicsOptimizer::OptimizeActor(AActor* Actor, int32 QualityLevel)
 		return;
 	}
 
+	// 0. Style #3 R2 Foliage (HISM) & R4 Magic Circle actors manage their own preset cull distances/materials
+	if (IsStyle3ExemptActor(Actor))
+	{
+		return;
+	}
+
 	const int32 QL = NormalizeQualityLevel(QualityLevel);
 	const FRanPresetParams& P = GRanPresets[QL];
 
@@ -242,7 +267,7 @@ void FRanGraphicsOptimizer::OptimizeActor(AActor* Actor, int32 QualityLevel)
 		Actor->GetComponents(Prims);
 		for (UPrimitiveComponent* Prim : Prims)
 		{
-			if (!Prim) continue;
+			if (!Prim || IsStyle3ExemptComponent(Prim)) continue;
 			Prim->SetCullDistance(0.0f);
 			Prim->SetCachedMaxDrawDistance(0.0f);
 			Prim->LDMaxDrawDistance = 0.0f;
@@ -291,7 +316,7 @@ void FRanGraphicsOptimizer::OptimizeActor(AActor* Actor, int32 QualityLevel)
 	Actor->GetComponents(StaticComps);
 	for (UStaticMeshComponent* SMC : StaticComps)
 	{
-		if (!SMC) continue;
+		if (!SMC || IsStyle3ExemptComponent(SMC)) continue;
 		const UStaticMesh* SM = SMC->GetStaticMesh();
 		const bool bHasMultiLOD = (SM != nullptr && SM->GetNumLODs() > 1);
 

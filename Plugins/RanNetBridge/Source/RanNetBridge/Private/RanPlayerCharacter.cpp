@@ -5,6 +5,7 @@
 #include "RanNetBridgeSubsystem.h"
 #include "RanRemotePlayerManager.h"
 #include "RanProceduralTextures.h"
+#include "RanStyle3VisualsManager.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -114,12 +115,13 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 		SkelMesh->SetCastShadow(true);
 	}
 
-	// Ground Indicator Ring
+	// Ground Indicator Ring (replaced visually by Style #3 Magic Circle; keep base offset at capsule bottom instead of -94 underground)
 	GroundRingMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("GroundRingMesh"));
 	GroundRingMesh->SetupAttachment(RootComponent);
-	GroundRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -94.0f));
+	GroundRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -50.5f));
 	GroundRingMesh->SetRelativeScale3D(FVector(0.95f, 0.95f, 0.015f));
 	GroundRingMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	GroundRingMesh->SetVisibility(false, true);
 	if (CylFinder.Succeeded()) GroundRingMesh->SetStaticMesh(CylFinder.Object);
 
 	// Real 3D RAN Greatsword attached directly to Bip01_R_Hand bone socket!
@@ -312,6 +314,7 @@ void ARanPlayerCharacter::BeginPlay()
 	{
 		GroundRingMesh->SetVisibility(false, true);
 	}
+	RefreshStyle3MagicCircle(true);
 }
 
 void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
@@ -390,6 +393,8 @@ void ARanPlayerCharacter::SetSafeGroundLocation(const FVector& InGroundActorPos,
 		MoveComp->SetMovementMode(MOVE_Walking);
 	}
 	SetActorLocation(InGroundActorPos, false, nullptr, ETeleportType::TeleportPhysics);
+	bStyle3MagicCircleDirty = true;
+	RefreshStyle3MagicCircle(true);
 }
 
 void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
@@ -444,6 +449,8 @@ void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 	LastSyncedUEPos = UEPos;
 	bHasClickTarget = false;
 	bFieldSynced = true;
+	bStyle3MagicCircleDirty = true;
+	RefreshStyle3MagicCircle(true);
 }
 
 void ARanPlayerCharacter::MoveToWorldLocation(const FVector& TargetLocation)
@@ -683,6 +690,8 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 			SkelMesh->RefreshBoneTransforms();
 		}
 	}
+	bStyle3MagicCircleDirty = true;
+	RefreshStyle3MagicCircle(true);
 }
 
 void ARanPlayerCharacter::ToggleVehicle(int32 StyleIdx)
@@ -1283,6 +1292,19 @@ void ARanPlayerCharacter::AddCameraZoom(float WheelDelta)
 	}
 }
 
+void ARanPlayerCharacter::SetCameraOrbitAndDistance(float InYaw, float InPitch, float InArmLen)
+{
+	CameraYaw = FMath::UnwindDegrees(InYaw);
+	CameraPitch = FMath::Clamp(InPitch, -75.0f, -5.0f);
+	TargetArmLen = FMath::Clamp(InArmLen, 100.0f, 1600.0f);
+	if (CameraBoom)
+	{
+		CameraBoom->SocketOffset = FVector::ZeroVector;
+		CameraBoom->TargetArmLength = TargetArmLen;
+		CameraBoom->SetRelativeRotation(FRotator(CameraPitch, CameraYaw, 0.0f));
+	}
+}
+
 void ARanPlayerCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -1541,6 +1563,19 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 		PetMesh->SetRelativeLocation(FVector(-40.0f, SwayY, BobZ));
 	}
 
+	// Style #3 R4: Keep golden magic circle & 3D rising sparks hugging sloped terrain when moving in world gameplay
+	if (bStyle3MagicCircleWorldActive && bStyle3MagicCircleEnabled)
+	{
+		MagicCircleUpdateAccum += DeltaTime;
+		const FVector CurLoc = GetActorLocation();
+		if (bStyle3MagicCircleDirty
+			|| FVector::DistSquared(CurLoc, LastMagicCircleWorldPos) > 25.0
+			|| MagicCircleUpdateAccum >= 0.12f)
+		{
+			RefreshStyle3MagicCircle(false);
+		}
+	}
+
 	// Periodic live position sync to FieldServer
 	if (bFieldSynced)
 	{
@@ -1569,4 +1604,52 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 			}
 		}
 	}
+}
+
+void ARanPlayerCharacter::SetStyle3MagicCircleState(bool bEnabled, int32 QualityPreset, bool bInWorldGameplay)
+{
+	bStyle3MagicCircleEnabled = bEnabled;
+	Style3MagicCirclePreset = FMath::Clamp(QualityPreset, 0, 3);
+	bStyle3MagicCircleWorldActive = bInWorldGameplay;
+	bStyle3MagicCircleDirty = true;
+	RefreshStyle3MagicCircle(true);
+}
+
+void ARanPlayerCharacter::RefreshStyle3MagicCircle(bool bForceImmediate)
+{
+	if (GroundRingMesh)
+	{
+		GroundRingMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -50.5f));
+		GroundRingMesh->SetVisibility(false, true);
+	}
+
+	if (!GetWorld())
+	{
+		return;
+	}
+
+	const bool bShouldShow = bStyle3MagicCircleWorldActive && bStyle3MagicCircleEnabled;
+	if (!bForceImmediate && !bShouldShow && !bStyle3MagicCircleDirty)
+	{
+		return;
+	}
+
+	const double CapHalfHeight = GetCapsuleComponent()
+		? static_cast<double>(GetCapsuleComponent()->GetScaledCapsuleHalfHeight())
+		: 52.0;
+	const float CircleScale = bVehicleMounted ? 1.22f : 1.0f;
+	const FLinearColor GoldenRuneTint(1.0f, 0.72f, 0.16f, 1.0f);
+
+	FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(
+		this,
+		GoldenRuneTint,
+		CircleScale,
+		bShouldShow,
+		bShouldShow,
+		Style3MagicCirclePreset,
+		CapHalfHeight);
+
+	bStyle3MagicCircleDirty = false;
+	MagicCircleUpdateAccum = 0.0f;
+	LastMagicCircleWorldPos = GetActorLocation();
 }

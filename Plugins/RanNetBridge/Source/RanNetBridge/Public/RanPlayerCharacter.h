@@ -38,6 +38,7 @@ public:
 	void StopClickMove();
 	void AddCameraOrbit(float YawDelta, float PitchDelta);
 	void AddCameraZoom(float WheelDelta);
+	void SetCameraOrbitAndDistance(float InYaw, float InPitch, float InArmLen);
 	void SetMapCalibration(const FVector& InMapOrigin, float InMapScale);
 	void SetMapMeshGroundOffsetZ(double InOffsetZ) { MapMeshGroundOffsetZ = InOffsetZ; }
 	void SetActiveMapBounds(const FBox& InBounds);
@@ -83,6 +84,10 @@ public:
 
 	/** Step 8: Update local player overhead PcThaiNameplateWidget with 16x11 Club Emblem when ClubID > 0. */
 	void UpdateLocalNameplate(const FString& InCharName, int32 InClubID, int32 InMarkVer, URanNetBridgeSubsystem* Net = nullptr, bool bShowNameplate = true);
+
+	/** Milestone M4 (Style #3 R4): Drive floor-hugging glowing magic circle & rising 3D sparks (suppressed in Lobby/CharSelect). */
+	void SetStyle3MagicCircleState(bool bEnabled, int32 QualityPreset, bool bInWorldGameplay);
+	void RefreshStyle3MagicCircle(bool bForceImmediate = false);
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RanPlayer")
 	FVector MapOrigin = FVector(0.0, 0.0, 2500.0);
@@ -246,4 +251,11 @@ private:
 	bool bHasActiveMapBounds = false;
 	bool bFieldSynced = false;
 	double MapMeshGroundOffsetZ = 0.0;
+
+	bool bStyle3MagicCircleEnabled = true;
+	int32 Style3MagicCirclePreset = 2;
+	bool bStyle3MagicCircleWorldActive = false;
+	bool bStyle3MagicCircleDirty = true;
+	float MagicCircleUpdateAccum = 0.0f;
+	FVector LastMagicCircleWorldPos = FVector::ZeroVector;
 };

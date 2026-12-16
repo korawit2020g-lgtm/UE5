@@ -53,7 +53,9 @@ namespace
 				|| TS.StartsWith(TEXT("MONEY_"))
 				|| TS.StartsWith(TEXT("GATE_"))
 				|| TS == TEXT("RAN_NIGHT_LAMP")
-				|| TS == TEXT("RAN_NIGHT_POLE"))
+				|| TS == TEXT("RAN_NIGHT_POLE")
+				|| TS == TEXT("RanStyle3FoliageActor")
+				|| TS == TEXT("RanStyle3MagicCircle"))
 			{
 				return true;
 			}
@@ -333,7 +335,8 @@ double FRanMapVisualsHelper::GetActiveOpaqueMapScaleY(ARanPlayerController* Cont
 	{
 		AActor* A = *It;
 		if (!A || A->IsHidden() || IsSkySphereActor(A)) continue;
-		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))) continue;
+		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
+			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))) continue;
 		if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
 		{
 			const FString MeshName = SMC->GetStaticMesh() ? SMC->GetStaticMesh()->GetName() : FString();
@@ -514,7 +517,8 @@ FBox FRanMapVisualsHelper::ComputeActiveMapBounds(ARanPlayerController* Controll
 		{
 			AActor* A = *It;
 			if (!A || A == LocalPawn || A->IsHidden() || IsSkySphereActor(A)) continue;
-			if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))) continue;
+			if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
+			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))) continue;
 			if (A->Tags.Num() > 0 && !A->Tags.Contains(TEXT("RAN_EXTRA_MAP")) && !A->Tags.Contains(TEXT("RAN_MARKET_MAP")))
 			{
 				continue;
