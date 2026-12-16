@@ -41,10 +41,12 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/AudioComponent.h"
+#include "AudioDevice.h"
 #include "Sound/SoundWave.h"
 #include "HAL/FileManager.h"
 #include "Misc/App.h"
 #include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ImageUtils.h"
@@ -104,7 +106,32 @@ void ARanPlayerController::BeginPlay()
 	Super::BeginPlay();
 
 	bAutoTestMode = FParse::Param(FCommandLine::Get(), TEXT("RanAutoTest"));
-	bNightMode = FParse::Param(FCommandLine::Get(), TEXT("RanNight"));
+	if (GConfig && !GGameUserSettingsIni.IsEmpty())
+	{
+		bool bIniNight = false;
+		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bNightMode"), bIniNight, GGameUserSettingsIni))
+		{
+			bNightMode = bIniNight;
+		}
+		bool bIniMute = false;
+		if (GConfig->GetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMuteAudio"), bIniMute, GGameUserSettingsIni))
+		{
+			bAudioMuted = bIniMute;
+		}
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("RanNight")) || FParse::Param(FCommandLine::Get(), TEXT("RanNightMode")))
+	{
+		bNightMode = true;
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("RanMuteAudio")))
+	{
+		bAudioMuted = true;
+	}
+	if (FAudioDeviceHandle MainAudio = FAudioDevice::GetMainAudioDevice())
+	{
+		MainAudio->SetTransientPrimaryVolume(bAudioMuted ? 0.0f : 1.0f);
+	}
+	UE_LOG(LogTemp, Display, TEXT("[RanNetBridge] LauncherSettings: bNightMode=%d bAudioMuted=%d"), bNightMode ? 1 : 0, bAudioMuted ? 1 : 0);
 	bGraphicsTestEnabled = FParse::Param(FCommandLine::Get(), TEXT("RanTestGraphics"));
 	if (bGraphicsTestEnabled)
 	{
@@ -239,6 +266,9 @@ void ARanPlayerController::BeginPlay()
 			Net->OnTyrannyTowerUpdated.AddDynamic(this, &ARanPlayerController::HandleTyrannyTowerUpdated);
 			Net->OnTyrannyRankingUpdated.AddDynamic(this, &ARanPlayerController::HandleTyrannyRankingUpdated);
 			Net->OnClubWarRankingUpdated.AddDynamic(this, &ARanPlayerController::HandleClubWarRankingUpdated);
+			Net->OnConfrontInviteReceived.AddDynamic(this, &ARanPlayerController::HandleConfrontInviteReceived);
+			Net->OnConfrontStateChanged.AddDynamic(this, &ARanPlayerController::HandleConfrontStateChanged);
+			Net->OnBusFeedback.AddDynamic(this, &ARanPlayerController::HandleBusFeedback);
 
 			if (bAutoTestMode)
 			{
@@ -3088,26 +3118,36 @@ void ARanPlayerController::RefreshTargetHUD()
 			];
 			TargetActionRow->SetVisibility(EVisibility::Visible);
 		}
-		else if (SelectedTargetCrowType == 0) // Remote Player -> Party Invite + Trade Request
+		else if (SelectedTargetCrowType == 0) // Remote Player -> Party Invite + Trade Request + Duel
 		{
-			TargetActionRow->AddSlot().FillWidth(0.5f).Padding(1.0f)
+			TargetActionRow->AddSlot().FillWidth(0.333f).Padding(1.0f)
 			[
 				SNew(SButton)
 				.ButtonStyle(&RanButtonStyle)
-				.ContentPadding(FMargin(4.0f, 2.0f))
+				.ContentPadding(FMargin(3.0f, 2.0f))
 				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnPartyInviteClicked))
 				[
 					SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("ชวนปาร์ตี้"))).ColorAndOpacity(FSlateColor(RanSRGB(160, 230, 255, 255))).Justification(ETextJustify::Center)
 				]
 			];
-			TargetActionRow->AddSlot().FillWidth(0.5f).Padding(1.0f)
+			TargetActionRow->AddSlot().FillWidth(0.333f).Padding(1.0f)
 			[
 				SNew(SButton)
 				.ButtonStyle(&RanButtonStyle)
-				.ContentPadding(FMargin(4.0f, 2.0f))
+				.ContentPadding(FMargin(3.0f, 2.0f))
 				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnTradeRequestClicked))
 				[
 					SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("ขอแลกเปลี่ยน"))).ColorAndOpacity(FSlateColor(RanSRGB(255, 224, 140, 255))).Justification(ETextJustify::Center)
+				]
+			];
+			TargetActionRow->AddSlot().FillWidth(0.334f).Padding(1.0f)
+			[
+				SNew(SButton)
+				.ButtonStyle(&RanButtonStyle)
+				.ContentPadding(FMargin(3.0f, 2.0f))
+				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnDuelRequestClicked))
+				[
+					SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("ประลอง (Duel)"))).ColorAndOpacity(FSlateColor(RanSRGB(255, 145, 130, 255))).Justification(ETextJustify::Center)
 				]
 			];
 			TargetActionRow->SetVisibility(EVisibility::Visible);
@@ -3768,6 +3808,12 @@ FReply ARanPlayerController::OnDisconnectClicked()
 		}
 	}
 	ClearTarget();
+	bHasPendingPartyInvite = false;
+	PendingPartyID = 0;
+	PendingPartyMasterID = 0;
+	PendingPartyInviterName.Reset();
+	PendingConfrontRequesterID = 0;
+	PendingTradeRequesterID = 0;
 	UIPhase = 0;
 	RefreshUIState();
 	return FReply::Handled();
@@ -4650,6 +4696,8 @@ void ARanPlayerController::HandleDamageFlagReceived(int32 TargetCrowType, int32 
 		}
 	}
 	AppendChatLine(FString::Printf(TEXT("[Combat] HIT Target #%d for %d DMG!"), TargetID, Damage));
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT DAMAGE_BRD CrowType=%d TargetID=%d Damage=%d Flag=0x%X"),
+		TargetCrowType, TargetID, Damage, DamageFlag));
 }
 
 void ARanPlayerController::HandleVitalsUpdated(const FRanPlayerVitals& Vitals)
@@ -5822,26 +5870,40 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 
 	struct FGateDef { int32 ID; FVector RanPos; FString Name; };
 	TArray<FGateDef> Gates;
-	if (CurrentMapMain == 2 && CurrentMapSub == 0)
+	if (UGameInstance* GI = GetGameInstance())
 	{
-		// Sacred Gate Campus warp portals
-		Gates.Add({ 0, FVector(-20.0, -170.0, 1460.0), TEXT("[E] วาร์ป: ฟิลด์ Sacred Gate") });
-		Gates.Add({ 1, FVector(-340.0, -170.0, 1080.0), TEXT("[E] วาร์ป: ตลาดปลอดภาษี / หอพัก") });
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			const TArray<FRanGateRegistryEntry> RegGates = Net->GetMapGates(CurrentMapMain, CurrentMapSub);
+			for (const FRanGateRegistryEntry& RG : RegGates)
+			{
+				Gates.Add({ RG.GateID, RG.RanPos, RG.Label.IsEmpty() ? FString::Printf(TEXT("[E] วาร์ป Gate %d"), RG.GateID) : RG.Label });
+			}
+		}
 	}
-	else if (CurrentMapMain == 22 || CurrentMapMain == 10)
+	if (Gates.Num() == 0)
 	{
-		Gates.Add({ 0, FVector(0.0, -170.0, 420.0), TEXT("[E] วาร์ป: กลับสถาบัน Sacred Gate") });
-		Gates.Add({ 1, FVector(320.0, -170.0, 180.0), TEXT("[E] วาร์ป: สถาบัน Mystic Peak") });
-		Gates.Add({ 2, FVector(-320.0, -170.0, 180.0), TEXT("[E] วาร์ป: สถาบัน Phoenix") });
-	}
-	else if (CurrentMapMain == 5 || CurrentMapMain == 8)
-	{
-		Gates.Add({ 0, FVector(0.0, -170.0, 520.0), TEXT("[E] วาร์ป: ออกฟิลด์ล่ามอนสเตอร์") });
-		Gates.Add({ 1, FVector(280.0, -170.0, 220.0), TEXT("[E] วาร์ป: ตลาดปลอดภาษี") });
-	}
-	else
-	{
-		Gates.Add({ 0, FVector(0.0, -170.0, 200.0), TEXT("[E] วาร์ป: กลับสถาบัน") });
+		if (CurrentMapMain == 2 && CurrentMapSub == 0)
+		{
+			// Legacy fallback Sacred Gate Campus warp portals if GateRegistry.tsv has no rows
+			Gates.Add({ 0, FVector(-20.0, -170.0, 1460.0), TEXT("[E] วาร์ป: ฟิลด์ Sacred Gate") });
+			Gates.Add({ 1, FVector(-340.0, -170.0, 1080.0), TEXT("[E] วาร์ป: ตลาดปลอดภาษี / หอพัก") });
+		}
+		else if (CurrentMapMain == 22 || CurrentMapMain == 10)
+		{
+			Gates.Add({ 0, FVector(0.0, -170.0, 420.0), TEXT("[E] วาร์ป: กลับสถาบัน Sacred Gate") });
+			Gates.Add({ 1, FVector(320.0, -170.0, 180.0), TEXT("[E] วาร์ป: สถาบัน Mystic Peak") });
+			Gates.Add({ 2, FVector(-320.0, -170.0, 180.0), TEXT("[E] วาร์ป: สถาบัน Phoenix") });
+		}
+		else if (CurrentMapMain == 5 || CurrentMapMain == 8)
+		{
+			Gates.Add({ 0, FVector(0.0, -170.0, 520.0), TEXT("[E] วาร์ป: ออกฟิลด์ล่ามอนสเตอร์") });
+			Gates.Add({ 1, FVector(280.0, -170.0, 220.0), TEXT("[E] วาร์ป: ตลาดปลอดภาษี") });
+		}
+		else
+		{
+			Gates.Add({ 0, FVector(0.0, -170.0, 200.0), TEXT("[E] วาร์ป: กลับสถาบัน") });
+		}
 	}
 
 	UStaticMesh* CylMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
@@ -6517,15 +6579,21 @@ FReply ARanPlayerController::OnPartyInviteClicked()
 
 FReply ARanPlayerController::OnPartyAcceptClicked()
 {
-	if (PendingPartyID <= 0) return FReply::Handled();
+	if (!bHasPendingPartyInvite || PendingPartyMasterID <= 0) return FReply::Handled();
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
 			Net->SendPartyAnswer(0, PendingPartyID, PendingPartyMasterID);
-			ActivePartyID = PendingPartyID;
-			AppendChatLine(FString::Printf(TEXT("[Party] ตอบรับคำเชิญปาร์ตี้จาก %s แล้ว"), *PendingPartyInviterName), 2);
+			if (PendingPartyID > 0)
+			{
+				ActivePartyID = PendingPartyID;
+			}
+			AppendChatLine(FString::Printf(TEXT("[Party] ตอบรับคำเชิญปาร์ตี้จาก %s แล้ว (PartyID=%d MasterID=%d)"),
+				*PendingPartyInviterName, PendingPartyID, PendingPartyMasterID), 2);
+			bHasPendingPartyInvite = false;
 			PendingPartyID = 0;
+			PendingPartyMasterID = 0;
 			RefreshSocialWindowUI();
 		}
 	}
@@ -6534,14 +6602,16 @@ FReply ARanPlayerController::OnPartyAcceptClicked()
 
 FReply ARanPlayerController::OnPartyDeclineClicked()
 {
-	if (PendingPartyID <= 0) return FReply::Handled();
+	if (!bHasPendingPartyInvite || PendingPartyMasterID <= 0) return FReply::Handled();
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
 			Net->SendPartyAnswer(1, PendingPartyID, PendingPartyMasterID);
 			AppendChatLine(FString::Printf(TEXT("[Party] ปฏิเสธคำเชิญปาร์ตี้จาก %s"), *PendingPartyInviterName), 2);
+			bHasPendingPartyInvite = false;
 			PendingPartyID = 0;
+			PendingPartyMasterID = 0;
 			RefreshSocialWindowUI();
 		}
 	}
@@ -6550,17 +6620,19 @@ FReply ARanPlayerController::OnPartyDeclineClicked()
 
 FReply ARanPlayerController::OnPartyLeaveClicked()
 {
-	if (ActivePartyID <= 0) return FReply::Handled();
-	if (UGameInstance* GI = GetGameInstance())
-	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
-		{
-			Net->SendPartyLeave(ActivePartyID);
-			AppendChatLine(TEXT("[Party] ออกจากปาร์ตี้แล้ว"), 2);
-			ActivePartyID = 0;
-			RefreshSocialWindowUI();
-		}
-	}
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const int32 NetPartyID = Net ? Net->GetActivePartyID() : -1;
+	const int32 NetMemberCount = Net ? Net->GetCachedPartyMembers().Num() : 0;
+	const bool bInParty = (ActivePartyID > 0) || (NetPartyID > 0) || (PartyMembers.Num() > 0) || (NetMemberCount > 0);
+	if (!bInParty || !Net) return FReply::Handled();
+
+	const int32 LeavePartyID = (ActivePartyID > 0) ? ActivePartyID : FMath::Max(0, NetPartyID);
+	Net->SendPartyLeave(LeavePartyID);
+	AppendChatLine(TEXT("[Party] ออกจากปาร์ตี้แล้ว"), 2);
+	ActivePartyID = 0;
+	PartyMembers.Empty();
+	RefreshPartyOverlayHUD();
+	RefreshSocialWindowUI();
 	return FReply::Handled();
 }
 
@@ -6636,7 +6708,9 @@ void ARanPlayerController::HandlePartyInviteReceived(int32 PartyID, int32 Master
 	PendingPartyID = PartyID;
 	PendingPartyMasterID = MasterID;
 	PendingPartyInviterName = InviterName;
+	bHasPendingPartyInvite = (MasterID > 0);
 	AppendChatLine(FString::Printf(TEXT("[Party] %s ชวนคุณเข้าปาร์ตี้! เปิดหน้าต่าง [P] เพื่อตอบรับ/ปฏิเสธ"), *InviterName), 2);
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT PARTY_INVITE PartyID=%d MasterID=%d Inviter='%s'"), PartyID, MasterID, *InviterName));
 	ShowSoftBanner(3, TEXT("ได้รับคำเชิญปาร์ตี้!"), FString::Printf(TEXT("%s ชวนคุณเข้าร่วมปาร์ตี้ (กด P)"), *InviterName), 3.6f);
 	PlaySoftVfx(0);
 	ActiveSocialMode = 1;
@@ -6862,6 +6936,16 @@ void ARanPlayerController::PlayMapBgm(int32 MapMainID, int32 MapSubID)
 	FRanVfxAudioManager::PlayMapBgm(this, MapMainID, MapSubID);
 }
 
+void ARanPlayerController::PersistLauncherSettings() const
+{
+	if (GConfig && !GGameUserSettingsIni.IsEmpty())
+	{
+		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bNightMode"), bNightMode, GGameUserSettingsIni);
+		GConfig->SetBool(TEXT("/Script/RanNetBridge.RanLauncherSettings"), TEXT("bMuteAudio"), bAudioMuted, GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+	}
+}
+
 FReply ARanPlayerController::OnToggleAudioMuteClicked()
 {
 	bAudioMuted = !bAudioMuted;
@@ -6869,6 +6953,11 @@ FReply ARanPlayerController::OnToggleAudioMuteClicked()
 	{
 		ActiveBgmComponent->SetVolumeMultiplier(bAudioMuted ? 0.0f : 0.32f);
 	}
+	if (FAudioDeviceHandle MainAudio = FAudioDevice::GetMainAudioDevice())
+	{
+		MainAudio->SetTransientPrimaryVolume(bAudioMuted ? 0.0f : 1.0f);
+	}
+	PersistLauncherSettings();
 	RefreshSettingsUI();
 	AppendChatLine(bAudioMuted ? TEXT("[Audio] ปิดเสียงเพลงและเอฟเฟคแล้ว") : TEXT("[Audio] เปิดเสียงเพลงและเอฟเฟคแล้ว"), 6);
 	return FReply::Handled();
@@ -6933,6 +7022,7 @@ FReply ARanPlayerController::OnToggleAutoPotionClicked()
 FReply ARanPlayerController::OnToggleNightModeClicked()
 {
 	ApplyDayNightLighting(!bNightMode);
+	PersistLauncherSettings();
 	RefreshSettingsUI();
 	return FReply::Handled();
 }
@@ -7381,6 +7471,143 @@ void ARanPlayerController::HandleTradeInviteReceived(int32 RequesterGaeaID)
 	RefreshUIState();
 }
 
+FReply ARanPlayerController::OnDuelRequestClicked()
+{
+	if (SelectedTargetCrowType == 0 && SelectedTargetID > 0)
+	{
+		if (UGameInstance* GI = GetGameInstance())
+		{
+			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+			{
+				Net->SendConfrontRequest(SelectedTargetID);
+				AppendChatLine(FString::Printf(TEXT("[Duel] ส่งคำท้าประลองไปยัง %s (GaeaID=%d)"), *SelectedTargetName, SelectedTargetID), 6);
+				ShowSoftBanner(2, TEXT("ส่งคำท้าประลอง (Duel)"), SelectedTargetName, 2.4f);
+			}
+		}
+	}
+	else
+	{
+		ShowSoftBanner(3, TEXT("กรุณาเลือกผู้เล่นเป้าหมาย"), TEXT("คลิกผู้เล่นอื่นแล้วกด 'ประลอง (Duel)'"), 2.4f);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnDuelAcceptClicked()
+{
+	if (PendingConfrontRequesterID > 0)
+	{
+		if (UGameInstance* GI = GetGameInstance())
+		{
+			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+			{
+				Net->SendConfrontAnswer(PendingConfrontRequesterID, true);
+				AppendChatLine(FString::Printf(TEXT("[Duel] ตอบรับคำท้าประลองจาก GaeaID=%d"), PendingConfrontRequesterID), 6);
+			}
+		}
+		PendingConfrontRequesterID = 0;
+		RefreshUIState();
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnDuelDeclineClicked()
+{
+	if (PendingConfrontRequesterID > 0)
+	{
+		if (UGameInstance* GI = GetGameInstance())
+		{
+			if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+			{
+				Net->SendConfrontAnswer(PendingConfrontRequesterID, false);
+				AppendChatLine(FString::Printf(TEXT("[Duel] ปฏิเสธคำท้าประลองจาก GaeaID=%d"), PendingConfrontRequesterID), 6);
+			}
+		}
+		PendingConfrontRequesterID = 0;
+		RefreshUIState();
+	}
+	return FReply::Handled();
+}
+
+void ARanPlayerController::HandleConfrontInviteReceived(int32 EmType, int32 RequesterGaeaID)
+{
+	(void)EmType;
+	PendingConfrontRequesterID = RequesterGaeaID;
+	FString ReqName = FString::Printf(TEXT("ผู้เล่น #%d"), RequesterGaeaID);
+	if (const FSyncedEntity* Found = SpawnedPlayers.Find(RequesterGaeaID))
+	{
+		ReqName = Found->DisplayName;
+	}
+	if (DuelDialogTextBlock.IsValid())
+	{
+		DuelDialogTextBlock->SetText(FText::FromString(FString::Printf(
+			TEXT("ผู้เล่น '%s' ท้าประลอง (Duel) กับคุณ\nคุณต้องการยอมรับการประลองหรือไม่?"), *ReqName)));
+	}
+	AppendChatLine(FString::Printf(TEXT("[Duel] ได้รับคำท้าประลองจาก %s (GaeaID=%d)"), *ReqName, RequesterGaeaID), 6);
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT CONFRONT_INVITE RequesterGaeaID=%d Name='%s'"), RequesterGaeaID, *ReqName));
+	ShowSoftBanner(3, TEXT("คำท้าประลอง (PvP Duel)"), FString::Printf(TEXT("%s ท้าคุณประลอง!"), *ReqName), 3.4f);
+	RefreshUIState();
+}
+
+void ARanPlayerController::HandleConfrontStateChanged(int32 State, int32 PartnerOrEndCode)
+{
+	ActiveConfrontState = State;
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT CONFRONT_STATE State=%d PartnerOrEndCode=%d"), State, PartnerOrEndCode));
+	if (State == 1)
+	{
+		ActiveConfrontPartnerID = PartnerOrEndCode;
+		PendingConfrontRequesterID = 0;
+		AppendChatLine(FString::Printf(TEXT("[Duel] เตรียมประลองกับ GaeaID=%d (Countdown)..."), PartnerOrEndCode), 6);
+		ShowSoftBanner(2, TEXT("เริ่มการนับถอยหลังประลอง (Duel)"), FString::Printf(TEXT("คู่ประลอง #%d"), PartnerOrEndCode), 3.0f);
+		RefreshUIState();
+	}
+	else if (State == 2)
+	{
+		AppendChatLine(TEXT("[Duel] FIGHT! เริ่มการประลองแล้ว!"), 6);
+		ShowSoftBanner(3, TEXT("FIGHT! เริ่มประลอง!"), TEXT("โจมตีคู่ประลองได้ทันที"), 2.5f);
+		PlaySoftVfx(2);
+	}
+	else if (State == 3)
+	{
+		AppendChatLine(FString::Printf(TEXT("[Duel] จบการประลอง (EndCode=%d)"), PartnerOrEndCode), 6);
+		ShowSoftBanner(PartnerOrEndCode == 1 ? 0 : 2, TEXT("จบการประลอง (Duel Ended)"),
+			FString::Printf(TEXT("EndCode=%d"), PartnerOrEndCode), 3.0f);
+		ActiveConfrontPartnerID = 0;
+		RefreshUIState();
+	}
+	else
+	{
+		AppendChatLine(FString::Printf(TEXT("[Duel] Server Feedback Code=%d"), PartnerOrEndCode), 6);
+		if (PartnerOrEndCode == 4)
+		{
+			ShowSoftBanner(3, TEXT("ไม่สามารถประลองในเขตสันติ (Peace Zone)"), TEXT("กรุณาออกไปนอกสถาบัน (เช่น Field w_city_01)"), 3.0f);
+		}
+		else if (PartnerOrEndCode != 1)
+		{
+			ShowSoftBanner(3, TEXT("คำท้าประลองไม่สำเร็จ"), FString::Printf(TEXT("Feedback=%d"), PartnerOrEndCode), 2.5f);
+		}
+	}
+}
+
+void ARanPlayerController::HandleBusFeedback(int32 FeedbackCode)
+{
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT BUS_FB Code=%d"), FeedbackCode));
+	if (FeedbackCode == 1)
+	{
+		AppendChatLine(TEXT("[Bus] ขึ้นรถบัสสำเร็จ! กำลังวาร์ปไปยังสถานีปลายทาง..."), 6);
+		ShowSoftBanner(0, TEXT("ขึ้นรถบัสสำเร็จ"), TEXT("กำลังเดินทางไปยังปลายทาง"), 2.4f);
+	}
+	else if (FeedbackCode == 2)
+	{
+		AppendChatLine(TEXT("[Bus] ไม่พบตั๋วรถบัส (Bus Ticket) ในกระเป๋า"), 6);
+		ShowSoftBanner(3, TEXT("ไม่มีตั๋วรถบัส"), TEXT("กรุณาพกตั๋วรถบัสในกระเป๋าก่อนขึ้นรถ"), 2.6f);
+	}
+	else
+	{
+		AppendChatLine(FString::Printf(TEXT("[Bus] ไม่สามารถใช้บริการรถบัสได้ (Code=%d)"), FeedbackCode), 6);
+		ShowSoftBanner(3, TEXT("รถบัสไม่พร้อมให้บริการ"), FString::Printf(TEXT("Feedback=%d"), FeedbackCode), 2.5f);
+	}
+}
+
 FReply ARanPlayerController::OnClubCreateClicked()
 {
 	const int32 NpcId = (SelectedTargetCrowType == 1 && SelectedTargetID > 0) ? SelectedTargetID : 0;
@@ -7510,16 +7737,46 @@ void ARanPlayerController::RefreshSocialWindowUI()
 	if (ActiveSocialMode == 1)
 	{
 		SocialTitleTextBlock->SetText(FText::FromString(TEXT("ปาร์ตี้ (Party)")));
-		FString Body;
-		if (ActivePartyID > 0)
+		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		const TArray<FRanPartyMemberInfo> NetMembers = Net ? Net->GetCachedPartyMembers() : TArray<FRanPartyMemberInfo>();
+		const int32 NetPartyID = Net ? Net->GetActivePartyID() : -1;
+		const int32 EffectivePartyID = (ActivePartyID > 0) ? ActivePartyID : NetPartyID;
+		const bool bInParty = (EffectivePartyID > 0) || (PartyMembers.Num() > 0) || (NetMembers.Num() > 0);
+
+		TArray<FRanPartyMemberInfo> DisplayMembers;
+		if (PartyMembers.Num() > 0)
 		{
-			Body += FString::Printf(TEXT("สถานะ: อยู่ในปาร์ตี้ #%d\n\n"), ActivePartyID);
+			for (const auto& Pair : PartyMembers) DisplayMembers.Add(Pair.Value);
+		}
+		else
+		{
+			DisplayMembers = NetMembers;
+		}
+		const int32 MemberCount = FMath::Max(DisplayMembers.Num(), bInParty ? 1 : 0);
+
+		FString Body;
+		if (bInParty)
+		{
+			if (EffectivePartyID > 0)
+			{
+				Body += FString::Printf(TEXT("สถานะ: อยู่ในปาร์ตี้ (%d คน, #%d)\n"), MemberCount, EffectivePartyID);
+			}
+			else
+			{
+				Body += FString::Printf(TEXT("สถานะ: อยู่ในปาร์ตี้ (%d คน)\n"), MemberCount);
+			}
+			for (const FRanPartyMemberInfo& M : DisplayMembers)
+			{
+				const FString MemberName = M.MemberName.IsEmpty() ? FString::Printf(TEXT("Gaea#%d"), M.GaeaID) : M.MemberName;
+				Body += FString::Printf(TEXT("- %s (Lv.%d, HP %d/%d)\n"), *MemberName, M.Level, M.HP, FMath::Max(1, M.MaxHP));
+			}
+			Body += TEXT("\n");
 		}
 		else
 		{
 			Body += TEXT("สถานะ: ยังไม่ได้เข้าร่วมปาร์ตี้\n\n");
 		}
-		if (PendingPartyID > 0)
+		if (bHasPendingPartyInvite && PendingPartyMasterID > 0)
 		{
 			Body += FString::Printf(TEXT("★ มีคำเชิญปาร์ตี้จาก: %s (กดปุ่ม 'รับ' ด้านล่าง)\n\n"), *PendingPartyInviterName);
 		}
@@ -7544,7 +7801,7 @@ void ARanPlayerController::RefreshSocialWindowUI()
 					SNew(STextBlock).Font(ActionFont).Text(FText::FromString(TEXT("ชวนปาร์ตี้"))).ColorAndOpacity(FSlateColor(RanSRGB(235, 240, 250, 255)))
 				]
 			];
-			if (PendingPartyID > 0)
+			if (bHasPendingPartyInvite && PendingPartyMasterID > 0)
 			{
 				SocialActionsBox->AddSlot().AutoWidth().Padding(0, 0, 4, 0)
 				[
@@ -7563,7 +7820,7 @@ void ARanPlayerController::RefreshSocialWindowUI()
 					]
 				];
 			}
-			if (ActivePartyID > 0)
+			if (bInParty)
 			{
 				SocialActionsBox->AddSlot().AutoWidth().Padding(0, 0, 4, 0)
 				[
@@ -8089,6 +8346,9 @@ void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubI
 	}
 	FRanClubEmblemManager::Get().ResetPendingRequests();
 	RefreshLocalPlayerNameplate();
+	PendingConfrontRequesterID = 0;
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT MAP_CHANGED Map=(%d,%d) Feedback=%d RanPos=(%.1f,%.1f,%.1f)"),
+		NewMapMainID, NewMapSubID, FeedbackCode, NewRanWorldPos.X, NewRanWorldPos.Y, NewRanWorldPos.Z));
 	ShowSoftBanner(2, FString::Printf(TEXT("เดินทางถึง %s"), *MapName), FString::Printf(TEXT("Map (%d, %d)"), NewMapMainID, NewMapSubID), 3.2f);
 	PlaySoftVfx(0);
 }
@@ -8360,6 +8620,11 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 
 	UpdateSoftBannerAndVfx(DeltaTime);
 
+	if (FParse::Param(FCommandLine::Get(), TEXT("RanTestStep10")))
+	{
+		TickStep10QaHook(DeltaTime);
+	}
+
 	if (UIPhase != 2) return;
 
 	UpdateEntityMovement(SpawnedPlayers, DeltaTime, 520.0f);
@@ -8584,6 +8849,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		if (WasInputKeyJustPressed(EKeys::F9))
 		{
 			ApplyDayNightLighting(!bNightMode);
+			PersistLauncherSettings();
 			RefreshSettingsUI();
 			AppendChatLine(bNightMode
 				? TEXT("[Environment] เปลี่ยนเป็นฉากกลางคืน (Moonlit Night — กด F9 เพื่อสลับกลางวัน)")

@@ -14,12 +14,15 @@
 #include "NiagaraTypes.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "HAL/FileManager.h"
+#include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Widgets/SBoxPanel.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Widgets/Input/SButton.h"
@@ -184,27 +187,54 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("เลือกไอเท็มจากกระเป๋าเพื่อวางขาย:")))
 				.ColorAndOpacity(FSlateColor(RxSRGB(175, 220, 255)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(105.0f)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SAssignNew(PMarketBagQuickListBox, SVerticalBox)
+				SNew(SBox)
+				.MaxDesiredHeight(105.0f)
+				.Clipping(EWidgetClipping::ClipToBounds)
+				[
+					SNew(SScrollBox)
+					+ SScrollBox::Slot()
+					[
+						SAssignNew(PMarketBagQuickListBox, SVerticalBox)
+					]
+				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
 				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("สินค้าที่วางขายในร้านของเรา:")))
 				.ColorAndOpacity(FSlateColor(RxSRGB(160, 255, 185)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(90.0f)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SAssignNew(PMarketMyStallListBox, SVerticalBox)
+				SNew(SBox)
+				.MaxDesiredHeight(90.0f)
+				.Clipping(EWidgetClipping::ClipToBounds)
+				[
+					SNew(SScrollBox)
+					+ SScrollBox::Slot()
+					[
+						SAssignNew(PMarketMyStallListBox, SVerticalBox)
+					]
+				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
 				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ร้านค้าผู้เล่นใกล้เคียง (คลิกเพื่อดูและซื้อ):")))
 				.ColorAndOpacity(FSlateColor(RxSRGB(255, 210, 140)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(110.0f)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SAssignNew(PMarketBrowseListBox, SVerticalBox)
+				SNew(SBox)
+				.MaxDesiredHeight(110.0f)
+				.Clipping(EWidgetClipping::ClipToBounds)
+				[
+					SNew(SScrollBox)
+					+ SScrollBox::Slot()
+					[
+						SAssignNew(PMarketBrowseListBox, SVerticalBox)
+					]
+				]
 			],
 			FOnClicked::CreateUObject(this, &ARanPlayerController::OnTogglePrivateMarketClicked))
 	];
@@ -248,9 +278,18 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			[
 				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("คลิกไอเท็มจากกระเป๋าเพื่อเพิ่มลงช่องแลกเปลี่ยน:"))).ColorAndOpacity(FSlateColor(RxSRGB(185, 215, 240)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(85.0f)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SAssignNew(TradeBagQuickListBox, SVerticalBox)
+				SNew(SBox)
+				.MaxDesiredHeight(96.0f)
+				.Clipping(EWidgetClipping::ClipToBounds)
+				[
+					SNew(SScrollBox)
+					+ SScrollBox::Slot()
+					[
+						SAssignNew(TradeBagQuickListBox, SVerticalBox)
+					]
+				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)
 			[
@@ -467,6 +506,40 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 	[
 		WarAndPetHelper->BuildPetStatusWidget(this, BodyFont, TinyFont)
 	];
+
+	// 11. Step 10B: Incoming PvP Duel / Confront Accept/Decline Banner/Dialog
+	SAssignNew(DuelDialogBox, SBox)
+	.WidthOverride(310.0f)
+	[
+		MakeRanWindowFrame(TEXT("คำท้าประลอง (PvP Duel)"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 8.0f)
+			[
+				SAssignNew(DuelDialogTextBlock, STextBlock)
+				.Font(BodyFont)
+				.AutoWrapText(true)
+				.Text(FText::FromString(TEXT("ผู้เล่นท้าประลอง (Duel) กับคุณ")))
+				.ColorAndOpacity(FSlateColor(RxSRGB(255, 226, 175)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f, 8.0f, 8.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)
+				[
+					MakeRxBtn(TEXT("ยอมรับ (Duel)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnDuelAcceptClicked))
+				]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)
+				[
+					MakeRxBtn(TEXT("ปฏิเสธ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnDuelDeclineClicked))
+				]
+			],
+			true,
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnDuelDeclineClicked))
+	];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.0f, 155.0f, 0.0f, 0.0f)
+	[
+		DuelDialogBox.ToSharedRef()
+	];
 }
 
 void ARanPlayerController::RefreshPhaseRXVisibility()
@@ -477,6 +550,7 @@ void ARanPlayerController::RefreshPhaseRXVisibility()
 	if (TradeFullWindowBox.IsValid()) TradeFullWindowBox->SetVisibility((UIPhase == 2 && bTradeWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (LockerFullWindowBox.IsValid()) LockerFullWindowBox->SetVisibility((UIPhase == 2 && bStorageOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (ClubFullWindowBox.IsValid()) ClubFullWindowBox->SetVisibility((UIPhase == 2 && (bClubFullWindowOpen || PendingClubInviteMasterID > 0)) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (DuelDialogBox.IsValid()) DuelDialogBox->SetVisibility((UIPhase == 2 && PendingConfrontRequesterID > 0) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (ParityWindows.IsValid()) ParityWindows->RefreshVisibility(this);
 	if (WarAndPetHelper.IsValid()) WarAndPetHelper->RefreshVisibility(this);
 }
@@ -1756,19 +1830,34 @@ void ARanPlayerController::HandlePartyMemberUpdated(const FRanPartyMemberInfo& M
 	Entry.MP = Member.MP;
 	Entry.MaxMP = FMath::Max(1, Member.MaxMP);
 	RefreshPartyOverlayHUD();
+	if (ActiveSocialMode == 1) RefreshSocialWindowUI();
 }
 
 void ARanPlayerController::HandlePartyMemberRemoved(int32 MemberGaeaID)
 {
 	PartyMembers.Remove(MemberGaeaID);
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (MemberGaeaID == CurrentGaeaID || (Net && MemberGaeaID == static_cast<int32>(Net->GetLocalGaeaID())))
+	{
+		PartyMembers.Empty();
+		ActivePartyID = 0;
+		bHasPendingPartyInvite = false;
+		PendingPartyID = 0;
+		PendingPartyMasterID = 0;
+	}
 	RefreshPartyOverlayHUD();
+	if (ActiveSocialMode == 1) RefreshSocialWindowUI();
 }
 
 void ARanPlayerController::HandlePartyDissolved()
 {
 	PartyMembers.Empty();
 	ActivePartyID = 0;
+	bHasPendingPartyInvite = false;
+	PendingPartyID = 0;
+	PendingPartyMasterID = 0;
 	RefreshPartyOverlayHUD();
+	if (ActiveSocialMode == 1) RefreshSocialWindowUI();
 }
 
 void ARanPlayerController::HandleStorageItemReceived(const FRanStorageItemInfo& StorageItem)
@@ -1871,6 +1960,7 @@ void ARanPlayerController::HandlePMarketItemReceived(const FRanPMarketItemInfo& 
 
 void ARanPlayerController::HandlePMarketFeedback(int32 MsgType, int32 FeedbackCode, const FString& Info)
 {
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT PMARKET_FB MsgType=%d FeedbackCode=%d Info='%s'"), MsgType, FeedbackCode, *Info));
 	constexpr int32 PMarketRegItemFb = 3705;
 	constexpr int32 PMarketDisItemFb = 3707;
 	constexpr int32 PMarketOpenFb = 3709;
@@ -1985,6 +2075,7 @@ void ARanPlayerController::InspectRemotePMarket(int32 SellerGaeaID)
 
 void ARanPlayerController::HandleTradeAnswerFeedback(int32 TargetGaeaID, int32 FeedbackCode)
 {
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT TRADE_FB TargetGaeaID=%d FeedbackCode=%d"), TargetGaeaID, FeedbackCode));
 	if (FeedbackCode == 0) // EMTRADE_OK
 	{
 		ActiveTradePartnerGaeaID = TargetGaeaID;
@@ -2038,6 +2129,7 @@ void ARanPlayerController::HandleTradeItemRemoved(int32 OwnerGaeaID, int32 Trade
 
 void ARanPlayerController::HandleTradeStateUpdated(int32 EventType, int64 Value, int32 Param1, int32 Param2)
 {
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT TRADE_STATE EventType=%d Value=%lld Param1=%d Param2=%d"), EventType, Value, Param1, Param2));
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	if (EventType == 1)
 	{
@@ -2640,6 +2732,7 @@ void ARanPlayerController::HandleGrindingResult(bool bSucceeded, bool bReset, bo
 
 void ARanPlayerController::HandleNpcSellResult(bool bSuccess, const FString& Message)
 {
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT NPC_SELL Success=%d Msg='%s' Gold=%lld"), bSuccess ? 1 : 0, *Message, LocalMoney));
 	if (ParityWindows.IsValid())
 	{
 		ParityWindows->OnNpcSellResult(this, bSuccess, Message);
@@ -2649,6 +2742,7 @@ void ARanPlayerController::HandleNpcSellResult(bool bSuccess, const FString& Mes
 
 void ARanPlayerController::HandleNpcShopPurchaseResult(bool bSuccess, int32 FeedbackCode, const FString& Message)
 {
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT NPCSHOP_BUY Success=%d Code=%d Msg='%s' Gold=%lld"), bSuccess ? 1 : 0, FeedbackCode, *Message, LocalMoney));
 	if (ParityWindows.IsValid())
 	{
 		ParityWindows->OnNpcShopPurchaseResult(this, bSuccess, FeedbackCode, Message);
@@ -2733,5 +2827,946 @@ void ARanPlayerController::HandleChargedItemGetFeedback(int32 FeedbackCode, int3
 	if (ParityWindows.IsValid())
 	{
 		ParityWindows->OnChargedItemGetFeedback(this, FeedbackCode, ItemMainID, ItemSubID);
+	}
+}
+
+// ============================================================================
+// Step 10B: Deterministic 2-Account Live QA Driver (-RanTestStep10 -RanQaRole=host|guest)
+// Strictly NO-OP unless -RanTestStep10 is present on the command line.
+// ============================================================================
+
+void ARanPlayerController::LogStep10QaEvent(const FString& EventLine) const
+{
+	if (!FParse::Param(FCommandLine::Get(), TEXT("RanTestStep10")))
+	{
+		return;
+	}
+	FString QaRole = TEXT("host");
+	FParse::Value(FCommandLine::Get(), TEXT("RanQaRole="), QaRole);
+	QaRole = QaRole.TrimStartAndEnd().ToLower();
+	if (QaRole.IsEmpty()) QaRole = TEXT("host");
+
+	const FString LogsDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"));
+	const FString AuditPath = FPaths::Combine(LogsDir, FString::Printf(TEXT("RanStep10Audit_%s.txt"), *QaRole));
+	IFileManager::Get().MakeDirectory(*LogsDir, true);
+	FFileHelper::SaveStringToFile(
+		EventLine + LINE_TERMINATOR,
+		*AuditPath,
+		FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+		&IFileManager::Get(),
+		FILEWRITE_Append);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *EventLine);
+}
+
+void ARanPlayerController::TickStep10QaHook(float DeltaTime)
+{
+	if (!FParse::Param(FCommandLine::Get(), TEXT("RanTestStep10")))
+	{
+		return;
+	}
+
+	static float PollAccum = 0.0f;
+	PollAccum += DeltaTime;
+	if (PollAccum < 0.25f)
+	{
+		return;
+	}
+	PollAccum = 0.0f;
+
+	FString QaRole = TEXT("host");
+	FParse::Value(FCommandLine::Get(), TEXT("RanQaRole="), QaRole);
+	QaRole = QaRole.TrimStartAndEnd().ToLower();
+	if (QaRole.IsEmpty()) QaRole = TEXT("host");
+
+	const FString LogsDir = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"));
+	const FString CmdPath = FPaths::Combine(LogsDir, FString::Printf(TEXT("RanStep10Cmd_%s.txt"), *QaRole));
+	const FString ProcPath = FPaths::Combine(LogsDir, FString::Printf(TEXT("RanStep10Cmd_%s.proc.tmp"), *QaRole));
+	const FString AuditPath = FPaths::Combine(LogsDir, FString::Printf(TEXT("RanStep10Audit_%s.txt"), *QaRole));
+
+	auto Audit = [&](const FString& Line)
+	{
+		IFileManager::Get().MakeDirectory(*LogsDir, true);
+		FFileHelper::SaveStringToFile(
+			Line + LINE_TERMINATOR,
+			*AuditPath,
+			FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+			&IFileManager::Get(),
+			FILEWRITE_Append);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		if (UIPhase == 2)
+		{
+			AppendChatLine(Line, 6);
+		}
+	};
+
+	static bool bLoggedReady = false;
+	if (!bLoggedReady && UIPhase == 2)
+	{
+		bLoggedReady = true;
+		Audit(FString::Printf(TEXT("[Step10QA] DRIVER_READY Role=%s Map=(%d,%d) GaeaID=%d CharName=%s"),
+			*QaRole, CurrentMapMain, CurrentMapSub, CurrentGaeaID, *LocalCharProfile.CharName));
+	}
+
+	IFileManager& FM = IFileManager::Get();
+	if (!FM.FileExists(*CmdPath))
+	{
+		return;
+	}
+
+	// Atomically move to .proc.tmp before reading so concurrent writers never race with truncation
+	if (!FM.Move(*ProcPath, *CmdPath, true, true))
+	{
+		return;
+	}
+
+	FString RawText;
+	FFileHelper::LoadFileToString(RawText, *ProcPath);
+	FM.Delete(*ProcPath, false, true);
+
+	TArray<FString> Lines;
+	RawText.ParseIntoArrayLines(Lines, true);
+	if (Lines.Num() == 0)
+	{
+		return;
+	}
+
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+
+	auto ResolveNearestNpc = [&](int32 OptMain, int32 OptSub, const FString& ModeHint) -> int32
+	{
+		const FVector MyLoc = GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector;
+		int32 BestID = 0;
+		float BestScore = FLT_MAX;
+		for (const auto& Pair : SpawnedCrows)
+		{
+			const FSyncedEntity& E = Pair.Value;
+			if (E.CrowType != 1 || E.bIsDead) continue;
+			if (OptMain >= 0 && (E.NativeMainID != OptMain || (OptSub >= 0 && E.NativeSubID != OptSub)))
+			{
+				continue;
+			}
+			float Score = E.Actor.IsValid() ? FVector::Dist2D(MyLoc, E.Actor->GetActorLocation()) : 50000.0f;
+			if (OptMain < 0 && Net && !ModeHint.IsEmpty())
+			{
+				bool bMatchesMode = false;
+				if (ModeHint == TEXT("market")) bMatchesMode = (Net->GetCrowSaleItems(E.NativeMainID, E.NativeSubID).Num() > 0);
+				else if (ModeHint == TEXT("npcshop")) bMatchesMode = (Net->GetCrowNpcShopItems(E.NativeMainID, E.NativeSubID).Num() > 0);
+				else if (ModeHint == TEXT("exchange")) bMatchesMode = (Net->GetCrowExchangeRecipes(E.NativeMainID, E.NativeSubID).Num() > 0);
+				else if (ModeHint == TEXT("dialogue"))
+				{
+					FRanCrowSaleMeta Meta;
+					bMatchesMode = Net->GetCrowSaleData(E.NativeMainID, E.NativeSubID, Meta) && !Meta.TalkFile.IsEmpty();
+				}
+				if (!bMatchesMode) Score += 1000000.0f;
+			}
+			if (Score < BestScore)
+			{
+				BestScore = Score;
+				BestID = Pair.Key;
+			}
+		}
+		return BestID;
+	};
+
+	auto CloseAllPanels = [&]()
+	{
+		bInventoryOpen = bCharacterOpen = bSkillWindowOpen = bLargeMapOpen = bSettingsOpen = bStorageOpen = false;
+		bShopOpen = bNpcShopOpen = bNpcExchangeOpen = bNpcDialogOpen = bQuestWindowOpen = bUpgradeWindowOpen = false;
+		bItemMallOpen = bItemBankOpen = bGameMenuOpen = bPMarketWindowOpen = bTradeWindowOpen = bClubFullWindowOpen = false;
+		ActiveSocialMode = 0;
+		if (WarAndPetHelper.IsValid())
+		{
+			WarAndPetHelper->SetWarScoreboardOpen(this, false);
+		}
+		if (ParityWindows.IsValid())
+		{
+			ParityWindows->CloseAllNpcShopWindows(this);
+			ParityWindows->CloseSplitModal();
+		}
+		if (UIPhase != 2 && CurrentGaeaID > 0)
+		{
+			UIPhase = 2;
+		}
+		RefreshUIState();
+	};
+
+	for (const FString& RawLine : Lines)
+	{
+		const FString CmdLine = RawLine.TrimStartAndEnd();
+		if (CmdLine.IsEmpty() || CmdLine.StartsWith(TEXT("#")))
+		{
+			continue;
+		}
+
+		FString Cmd, Args;
+		if (!CmdLine.Split(TEXT(" "), &Cmd, &Args))
+		{
+			Cmd = CmdLine;
+			Args.Reset();
+		}
+		Cmd = Cmd.ToUpper();
+		Args = Args.TrimStartAndEnd();
+
+		if (Cmd == TEXT("STATUS"))
+		{
+			const FVector RanPos = Net ? Net->GetLastRanWorldPos() : FVector::ZeroVector;
+			const int32 PartyID = Net ? FMath::Max(0, Net->GetActivePartyID()) : ActivePartyID;
+			const int32 ClubID = Net ? Net->GetActiveClubInfo().ClubID : LocalClubInfo.ClubID;
+			const int32 ConfState = Net ? Net->GetConfrontState() : ActiveConfrontState;
+			const int32 WarOpen = (WarAndPetHelper.IsValid() && WarAndPetHelper->IsWarScoreboardOpen()) ? 1 : 0;
+			Audit(FString::Printf(
+				TEXT("[Step10QA] CMD_OK STATUS Role=%s UIPhase=%d Map=(%d,%d) GaeaID=%d CharName=%s RanPos=(%.1f,%.1f,%.1f) HP=%d/%d MP=%d/%d Gold=%lld InvenCount=%d RemotePCs=%d Crows=%d PartyID=%d ClubID=%d bPMarketOpen=%d bTradeOpen=%d ConfrontState=%d OpenFlags=(I:%d C:%d K:%d T:%d M:%d B:%d L:%d G:%d P:%d Dlg:%d Mkt:%d NShop:%d Exch:%d PMkt:%d Trd:%d War:%d Menu:%d)"),
+				*QaRole, UIPhase, CurrentMapMain, CurrentMapSub, CurrentGaeaID, *LocalCharProfile.CharName,
+				RanPos.X, RanPos.Y, RanPos.Z,
+				LocalVitals.HP, LocalVitals.MaxHP, LocalVitals.MP, LocalVitals.MaxMP,
+				LocalMoney, LocalInventory.Num(), SpawnedPlayers.Num(), SpawnedCrows.Num(),
+				PartyID, ClubID, bPrivateMarketOpen ? 1 : 0, bTradeWindowOpen ? 1 : 0, ConfState,
+				bInventoryOpen ? 1 : 0, bCharacterOpen ? 1 : 0, bSkillWindowOpen ? 1 : 0,
+				bQuestWindowOpen ? 1 : 0, bLargeMapOpen ? 1 : 0, (bItemMallOpen || bItemBankOpen) ? 1 : 0,
+				bStorageOpen ? 1 : 0, bClubFullWindowOpen ? 1 : 0, (ActiveSocialMode == 1) ? 1 : 0,
+				bNpcDialogOpen ? 1 : 0, bShopOpen ? 1 : 0, bNpcShopOpen ? 1 : 0, bNpcExchangeOpen ? 1 : 0,
+				bPMarketWindowOpen ? 1 : 0, bTradeWindowOpen ? 1 : 0, WarOpen, bGameMenuOpen ? 1 : 0));
+		}
+		else if (Cmd == TEXT("MOVE_RAN"))
+		{
+			TArray<FString> Toks;
+			Args.ParseIntoArrayWS(Toks);
+			if (Toks.Num() >= 3)
+			{
+				const FVector RanPos(FCString::Atof(*Toks[0]), FCString::Atof(*Toks[1]), FCString::Atof(*Toks[2]));
+				if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					const FVector UEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(RanPos, RanChar->MapOrigin, RanChar->MapScale);
+					RanChar->MoveToWorldLocation(UEPos);
+					if (Net) Net->SendMoveTo(RanPos, 0);
+					Audit(FString::Printf(TEXT("[Step10QA] CMD_OK MOVE_RAN Role=%s Ran=(%.1f,%.1f,%.1f) UE=(%.1f,%.1f,%.1f)"),
+						*QaRole, RanPos.X, RanPos.Y, RanPos.Z, UEPos.X, UEPos.Y, UEPos.Z));
+				}
+				else
+				{
+					Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR MOVE_RAN Role=%s Reason=NoPawn"), *QaRole));
+				}
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR MOVE_RAN Role=%s Reason=BadArgs('%s')"), *QaRole, *Args));
+			}
+		}
+		else if (Cmd == TEXT("TARGET_MOB"))
+		{
+			TargetNearestMob();
+			if (SelectedTargetCrowType == 2 && SelectedTargetID > 0)
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TARGET_MOB Role=%s ID=%d Name='%s' HP=%d/%d"),
+					*QaRole, SelectedTargetID, *SelectedTargetName, SelectedTargetHP, SelectedTargetMaxHP));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TARGET_MOB Role=%s Reason=NoMobFound Crows=%d"), *QaRole, SpawnedCrows.Num()));
+			}
+		}
+		else if (Cmd == TEXT("TARGET_NPC"))
+		{
+			TArray<FString> Toks;
+			Args.ParseIntoArrayWS(Toks);
+			const int32 OptM = (Toks.Num() >= 1) ? FCString::Atoi(*Toks[0]) : -1;
+			const int32 OptS = (Toks.Num() >= 2) ? FCString::Atoi(*Toks[1]) : -1;
+			const int32 NpcID = ResolveNearestNpc(OptM, OptS, FString());
+			if (const FSyncedEntity* NpcEnt = (NpcID > 0) ? SpawnedCrows.Find(NpcID) : nullptr)
+			{
+				SelectTarget(1, NpcID, NpcEnt->DisplayName, NpcEnt->Actor.Get(), NpcEnt->NowHP, NpcEnt->MaxHP);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TARGET_NPC Role=%s ID=%d Native=(%d,%d) Name='%s'"),
+					*QaRole, NpcID, NpcEnt->NativeMainID, NpcEnt->NativeSubID, *NpcEnt->DisplayName));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TARGET_NPC Role=%s Reason=NotFound(%d,%d)"), *QaRole, OptM, OptS));
+			}
+		}
+		else if (Cmd == TEXT("TARGET_PC"))
+		{
+			int32 FoundID = 0;
+			const int32 ReqId = Args.IsNumeric() ? FCString::Atoi(*Args) : 0;
+			for (const auto& Pair : SpawnedPlayers)
+			{
+				if (Pair.Key == CurrentGaeaID) continue;
+				if (Args.IsEmpty())
+				{
+					FoundID = Pair.Key;
+					break;
+				}
+				if ((ReqId > 0 && Pair.Key == ReqId) || Pair.Value.DisplayName.Contains(Args, ESearchCase::IgnoreCase))
+				{
+					FoundID = Pair.Key;
+					break;
+				}
+			}
+			if (const FSyncedEntity* PcEnt = (FoundID > 0) ? SpawnedPlayers.Find(FoundID) : nullptr)
+			{
+				SelectTarget(0, FoundID, PcEnt->DisplayName, PcEnt->Actor.Get(), PcEnt->NowHP, PcEnt->MaxHP);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TARGET_PC Role=%s GaeaID=%d Name='%s' HP=%d/%d"),
+					*QaRole, FoundID, *PcEnt->DisplayName, PcEnt->NowHP, PcEnt->MaxHP));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TARGET_PC Role=%s Reason=NotFound('%s') RemotePCs=%d"),
+					*QaRole, *Args, SpawnedPlayers.Num()));
+			}
+		}
+		else if (Cmd == TEXT("ATTACK_TARGET"))
+		{
+			if (Net && SelectedTargetID > 0 && SelectedTargetCrowType >= 0)
+			{
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->TriggerAttackAnim();
+					if (AActor* T = SelectedTargetActor.Get())
+					{
+						TriggerClassCombatVfx(RC->GetWeaponClassIdx(), T->GetActorLocation(), RC->GetActorLocation());
+					}
+				}
+				const bool bSent = Net->SendAttack(SelectedTargetCrowType, SelectedTargetID);
+				Audit(FString::Printf(TEXT("[Step10QA] %s ATTACK_TARGET Role=%s CrowType=%d TargetID=%d"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, SelectedTargetCrowType, SelectedTargetID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR ATTACK_TARGET Role=%s Reason=NoTarget"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("USE_SKILL"))
+		{
+			const int32 Slot = Args.IsEmpty() ? 0 : FCString::Atoi(*Args);
+			if (SkillHotbar.IsValidIndex(Slot))
+			{
+				SkillHotbar[Slot].CooldownRemaining = 0.0f;
+				TriggerSkillSlot(Slot);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK USE_SKILL Role=%s Slot=%d Skill=(%d,%d) Target=(%d,%d)"),
+					*QaRole, Slot, SkillHotbar[Slot].MainID, SkillHotbar[Slot].SubID, SelectedTargetCrowType, SelectedTargetID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR USE_SKILL Role=%s Reason=InvalidSlot(%d)"), *QaRole, Slot));
+			}
+		}
+		else if (Cmd == TEXT("PICKUP_NEAREST"))
+		{
+			const int32 DropCount = SpawnedItems.Num() + SpawnedMoney.Num();
+			PickupNearestLoot();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PICKUP_NEAREST Role=%s NearbyDrops=%d"), *QaRole, DropCount));
+		}
+		else if (Cmd == TEXT("OPEN_SHOP"))
+		{
+			const FString Mode = Args.IsEmpty() ? TEXT("dialogue") : Args.ToLower();
+			int32 NpcID = (SelectedTargetCrowType == 1 && SelectedTargetID > 0) ? SelectedTargetID : 0;
+			int32 NpcMain = -1, NpcSub = -1;
+			if (const FSyncedEntity* SelNpc = (NpcID > 0) ? SpawnedCrows.Find(NpcID) : nullptr)
+			{
+				NpcMain = SelNpc->NativeMainID;
+				NpcSub = SelNpc->NativeSubID;
+			}
+			else
+			{
+				NpcID = ResolveNearestNpc(-1, -1, Mode);
+				if (const FSyncedEntity* NearNpc = (NpcID > 0) ? SpawnedCrows.Find(NpcID) : nullptr)
+				{
+					NpcMain = NearNpc->NativeMainID;
+					NpcSub = NearNpc->NativeSubID;
+					SelectTarget(1, NpcID, NearNpc->DisplayName, NearNpc->Actor.Get(), NearNpc->NowHP, NearNpc->MaxHP);
+				}
+			}
+
+			if (NpcID > 0 && ParityWindows.IsValid())
+			{
+				const FString NpcName = SelectedTargetName;
+				if (Mode == TEXT("dialogue"))
+				{
+					OpenNpcDialog(NpcName, NpcID);
+				}
+				else if (Mode == TEXT("market"))
+				{
+					ParityWindows->OpenMarketForNpc(this, NpcMain, NpcSub, NpcID);
+				}
+				else if (Mode == TEXT("npcshop"))
+				{
+					ParityWindows->OpenNpcShopForNpc(this, NpcMain, NpcSub);
+				}
+				else if (Mode == TEXT("exchange"))
+				{
+					ParityWindows->OpenExchangeForNpc(this, NpcMain, NpcSub);
+				}
+				else
+				{
+					Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR OPEN_SHOP Role=%s UnknownMode='%s'"), *QaRole, *Mode));
+					continue;
+				}
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK OPEN_SHOP Role=%s Mode=%s NpcGlob=%d Native=(%d,%d)"),
+					*QaRole, *Mode, NpcID, NpcMain, NpcSub));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR OPEN_SHOP Role=%s Reason=NoNpc Mode=%s"), *QaRole, *Mode));
+			}
+		}
+		else if (Cmd == TEXT("SHOP_BUY"))
+		{
+			TArray<FString> Toks;
+			Args.ParseIntoArrayWS(Toks);
+			const int32 Tab = (Toks.Num() >= 1) ? FCString::Atoi(*Toks[0]) : 0;
+			const int32 X = (Toks.Num() >= 2) ? FCString::Atoi(*Toks[1]) : 0;
+			const int32 Y = (Toks.Num() >= 3) ? FCString::Atoi(*Toks[2]) : 0;
+			int32 NpcID = (SelectedTargetCrowType == 1 && SelectedTargetID > 0) ? SelectedTargetID : ResolveNearestNpc(-1, -1, bNpcShopOpen ? TEXT("npcshop") : TEXT("market"));
+			const FSyncedEntity* NpcEnt = (NpcID > 0) ? SpawnedCrows.Find(NpcID) : nullptr;
+			if (Net && NpcEnt)
+			{
+				bool bSent = false;
+				if (bNpcShopOpen)
+				{
+					const TArray<FRanNpcShopItemEntry> ShopItems = Net->GetCrowNpcShopItems(NpcEnt->NativeMainID, NpcEnt->NativeSubID);
+					int32 ItemM = X, ItemS = Y, UseShopType = Tab;
+					int32 MatchIdx = 0;
+					for (const FRanNpcShopItemEntry& SE : ShopItems)
+					{
+						if (Tab < 0 || SE.ShopType == Tab)
+						{
+							if (SE.MainID == X && SE.SubID == Y)
+							{
+								ItemM = SE.MainID; ItemS = SE.SubID; UseShopType = SE.ShopType;
+								break;
+							}
+							if (MatchIdx == X)
+							{
+								ItemM = SE.MainID; ItemS = SE.SubID; UseShopType = SE.ShopType;
+							}
+							MatchIdx++;
+						}
+					}
+					bSent = Net->SendNpcShopPurchaseMoney(NpcEnt->NativeMainID, NpcEnt->NativeSubID, ItemM, ItemS, UseShopType);
+					Audit(FString::Printf(TEXT("[Step10QA] %s SHOP_BUY Role=%s Kind=NpcShop Npc=(%d,%d) Item=(%d,%d) ShopType=%d Gold=%lld"),
+						bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, NpcEnt->NativeMainID, NpcEnt->NativeSubID, ItemM, ItemS, UseShopType, LocalMoney));
+				}
+				else
+				{
+					bSent = Net->SendBuyFromNpc(NpcEnt->NativeMainID, NpcEnt->NativeSubID, NpcID, Tab, X, Y, 1);
+					Audit(FString::Printf(TEXT("[Step10QA] %s SHOP_BUY Role=%s Kind=Market Npc=(%d,%d) Glob=%d Tab=%d Slot=(%d,%d) Gold=%lld"),
+						bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, NpcEnt->NativeMainID, NpcEnt->NativeSubID, NpcID, Tab, X, Y, LocalMoney));
+				}
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR SHOP_BUY Role=%s Reason=NoNpc"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("SHOP_SELL_FIRST"))
+		{
+			int32 NpcID = 0;
+			if (Net && SelectedTargetCrowType == 1 && SelectedTargetID > 0)
+			{
+				if (const FSyncedEntity* SelEnt = SpawnedCrows.Find(SelectedTargetID))
+				{
+					if (Net->GetCrowSaleItems(SelEnt->NativeMainID, SelEnt->NativeSubID).Num() > 0)
+					{
+						NpcID = SelectedTargetID;
+					}
+				}
+			}
+			if (NpcID <= 0)
+			{
+				NpcID = ResolveNearestNpc(-1, -1, TEXT("market"));
+				if (const FSyncedEntity* MarketEnt = (NpcID > 0) ? SpawnedCrows.Find(NpcID) : nullptr)
+				{
+					SelectTarget(1, NpcID, MarketEnt->DisplayName, MarketEnt->Actor.Get(), MarketEnt->NowHP, MarketEnt->MaxHP);
+				}
+			}
+			const FSyncedEntity* NpcEnt = (NpcID > 0) ? SpawnedCrows.Find(NpcID) : nullptr;
+			if (Net && NpcEnt && LocalInventory.Num() > 0)
+			{
+				const FRanInvenItemInfo& It = LocalInventory[0];
+				const bool bSent = Net->SendSellItemToNpcWithIdViaHold(NpcEnt->NativeMainID, NpcEnt->NativeSubID, NpcID, It.PosX, It.PosY);
+				Audit(FString::Printf(TEXT("[Step10QA] %s SHOP_SELL_FIRST Role=%s Npc=(%d,%d) Glob=%d BagPos=(%d,%d) Item=(%d,%d) Gold=%lld"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, NpcEnt->NativeMainID, NpcEnt->NativeSubID, NpcID, It.PosX, It.PosY, It.MainID, It.SubID, LocalMoney));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR SHOP_SELL_FIRST Role=%s Reason=NoMarketNpcOrEmptyBag"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("CLOSE_PANELS"))
+		{
+			CloseAllPanels();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK CLOSE_PANELS Role=%s"), *QaRole));
+		}
+		else if (Cmd == TEXT("DUEL_REQ"))
+		{
+			if (SelectedTargetCrowType != 0 || SelectedTargetID <= 0)
+			{
+				for (const auto& Pair : SpawnedPlayers)
+				{
+					if (Pair.Key != CurrentGaeaID)
+					{
+						SelectTarget(0, Pair.Key, Pair.Value.DisplayName, Pair.Value.Actor.Get(), Pair.Value.NowHP, Pair.Value.MaxHP);
+						break;
+					}
+				}
+			}
+			if (SelectedTargetCrowType == 0 && SelectedTargetID > 0)
+			{
+				OnDuelRequestClicked();
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK DUEL_REQ Role=%s TargetGaeaID=%d"), *QaRole, SelectedTargetID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR DUEL_REQ Role=%s Reason=NoTargetPC"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("DUEL_ACCEPT"))
+		{
+			const int32 ReqID = (PendingConfrontRequesterID > 0) ? PendingConfrontRequesterID : (Net ? Net->GetPendingConfrontRequesterGaeaID() : 0);
+			if (ReqID > 0)
+			{
+				PendingConfrontRequesterID = ReqID;
+				OnDuelAcceptClicked();
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK DUEL_ACCEPT Role=%s RequesterGaeaID=%d"), *QaRole, ReqID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR DUEL_ACCEPT Role=%s Reason=NoPendingInvite"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("TRADE_REQ"))
+		{
+			if (SelectedTargetCrowType != 0 || SelectedTargetID <= 0)
+			{
+				for (const auto& Pair : SpawnedPlayers)
+				{
+					if (Pair.Key != CurrentGaeaID)
+					{
+						SelectTarget(0, Pair.Key, Pair.Value.DisplayName, Pair.Value.Actor.Get(), Pair.Value.NowHP, Pair.Value.MaxHP);
+						break;
+					}
+				}
+			}
+			if (SelectedTargetCrowType == 0 && SelectedTargetID > 0)
+			{
+				OnTradeRequestClicked();
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TRADE_REQ Role=%s TargetGaeaID=%d"), *QaRole, SelectedTargetID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TRADE_REQ Role=%s Reason=NoTargetPC"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("TRADE_ACCEPT"))
+		{
+			if (PendingTradeRequesterID > 0)
+			{
+				const int32 ReqID = PendingTradeRequesterID;
+				OnTradeAcceptClicked();
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TRADE_ACCEPT Role=%s RequesterGaeaID=%d"), *QaRole, ReqID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TRADE_ACCEPT Role=%s Reason=NoPendingTrade"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("TRADE_OFFER_ITEM"))
+		{
+			int32 PickX = -1, PickY = -1, PickM = -1, PickS = -1;
+			if (Net)
+			{
+				for (const FRanInvenItemInfo& It : LocalInventory)
+				{
+					if (It.MainID < 0 || It.SubID < 0 || It.TurnNum <= 0) continue;
+					FRanItemStatMeta Stat;
+					if (Net->GetItemStatMeta(It.MainID, It.SubID, Stat) && !Stat.CanTrade())
+					{
+						continue;
+					}
+					if (Net->GetItemGridFootprint(It.MainID, It.SubID) != FIntPoint(1, 1))
+					{
+						continue;
+					}
+					PickX = It.PosX; PickY = It.PosY; PickM = It.MainID; PickS = It.SubID;
+					break;
+				}
+			}
+			if (PickX >= 0 && PickY >= 0)
+			{
+				OnTradeOfferBagItemClicked(PickX, PickY);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TRADE_OFFER_ITEM Role=%s BagPos=(%d,%d) Item=(%d,%d)"),
+					*QaRole, PickX, PickY, PickM, PickS));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TRADE_OFFER_ITEM Role=%s Reason=NoTradeable1x1Item"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("TRADE_GOLD"))
+		{
+			const int64 Amt = FMath::Max<int64>(0, FCString::Atoi64(*Args));
+			if (TradeGoldInputBox.IsValid())
+			{
+				TradeGoldInputBox->SetText(FText::FromString(FString::Printf(TEXT("%lld"), Amt)));
+			}
+			if (Net)
+			{
+				const bool bSent = Net->SendTradeMoney(Amt);
+				Audit(FString::Printf(TEXT("[Step10QA] %s TRADE_GOLD Role=%s Amount=%lld"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, Amt));
+			}
+		}
+		else if (Cmd == TEXT("TRADE_LOCK"))
+		{
+			OnTradeLockClicked();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TRADE_LOCK Role=%s"), *QaRole));
+		}
+		else if (Cmd == TEXT("TRADE_AGREE"))
+		{
+			OnTradeAgreeClicked();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TRADE_AGREE Role=%s"), *QaRole));
+		}
+		else if (Cmd == TEXT("PARTY_INVITE"))
+		{
+			OnPartyInviteClicked();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PARTY_INVITE Role=%s TargetID=%d"), *QaRole, SelectedTargetID));
+		}
+		else if (Cmd == TEXT("PARTY_ACCEPT"))
+		{
+			if (bHasPendingPartyInvite && PendingPartyMasterID > 0)
+			{
+				const int32 PID = PendingPartyID;
+				const int32 MID = PendingPartyMasterID;
+				OnPartyAcceptClicked();
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PARTY_ACCEPT Role=%s PartyID=%d MasterID=%d"), *QaRole, PID, MID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR PARTY_ACCEPT Role=%s Reason=NoPendingParty"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("PARTY_LEAVE"))
+		{
+			OnPartyLeaveClicked();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PARTY_LEAVE Role=%s"), *QaRole));
+		}
+		else if (Cmd == TEXT("CLUB_OPEN"))
+		{
+			bClubFullWindowOpen = true;
+			RefreshPhase3EconomyUI();
+			RefreshUIState();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK CLUB_OPEN Role=%s ClubID=%d MarkVer=%d"),
+				*QaRole, LocalClubInfo.ClubID, LocalClubInfo.MarkVer));
+		}
+		else if (Cmd == TEXT("CLUB_CREATE"))
+		{
+			const int32 NpcID = (SelectedTargetCrowType == 1 && SelectedTargetID > 0) ? SelectedTargetID : ResolveNearestNpc(-1, -1, FString());
+			const FString ClubName = Args.IsEmpty() ? TEXT("UEZESTQaClub") : Args;
+			if (Net)
+			{
+				const bool bSent = Net->SendClubCreate(NpcID, ClubName);
+				Audit(FString::Printf(TEXT("[Step10QA] %s CLUB_CREATE Role=%s NpcGlob=%d Name='%s'"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, NpcID, *ClubName));
+			}
+		}
+		else if (Cmd == TEXT("CLUB_INVITE"))
+		{
+			OnClubInviteClicked();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK CLUB_INVITE Role=%s TargetID=%d"), *QaRole, SelectedTargetID));
+		}
+		else if (Cmd == TEXT("CLUB_ACCEPT"))
+		{
+			if (PendingClubInviteMasterID > 0)
+			{
+				const int32 MasterID = PendingClubInviteMasterID;
+				OnClubInviteAnswerClicked(true);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK CLUB_ACCEPT Role=%s MasterGaeaID=%d"), *QaRole, MasterID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR CLUB_ACCEPT Role=%s Reason=NoPendingClubInvite"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("PMARKET_TITLE"))
+		{
+			const FString Title = Args.IsEmpty() ? TEXT("UEZEST QA Shop") : Args;
+			if (PMarketTitleInputBox.IsValid())
+			{
+				PMarketTitleInputBox->SetText(FText::FromString(Title));
+			}
+			const bool bSent = Net ? Net->SendPrivateMarketTitle(Title) : false;
+			Audit(FString::Printf(TEXT("[Step10QA] %s PMARKET_TITLE Role=%s Title='%s'"),
+				bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, *Title));
+		}
+		else if (Cmd == TEXT("PMARKET_REG_FIRST"))
+		{
+			const int64 Price = FMath::Max<int64>(1, Args.IsEmpty() ? 10000 : FCString::Atoi64(*Args));
+			if (PMarketPriceInputBox.IsValid())
+			{
+				PMarketPriceInputBox->SetText(FText::FromString(FString::Printf(TEXT("%lld"), Price)));
+			}
+			int32 RegX = -1, RegY = -1, RegM = -1, RegS = -1;
+			for (const FRanInvenItemInfo& It : LocalInventory)
+			{
+				if (It.MainID < 0 || It.SubID < 0 || It.TurnNum <= 0) continue;
+				if (Net)
+				{
+					FRanItemStatMeta Stat;
+					if (Net->GetItemStatMeta(It.MainID, It.SubID, Stat))
+					{
+						if (Stat.ItemType == 21 || !Stat.CanTrade()) continue; // skip Private Market permit & untradeable items
+					}
+				}
+				RegX = It.PosX; RegY = It.PosY; RegM = It.MainID; RegS = It.SubID;
+				break;
+			}
+			if (RegX >= 0 && RegY >= 0)
+			{
+				OnPMarketRegisterBagItem(RegX, RegY);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PMARKET_REG_FIRST Role=%s BagPos=(%d,%d) Item=(%d,%d) Price=%lld"),
+					*QaRole, RegX, RegY, RegM, RegS, Price));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR PMARKET_REG_FIRST Role=%s Reason=NoTradeableItem"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("PMARKET_OPEN"))
+		{
+			OnPMarketOpenStallClicked();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PMARKET_OPEN Role=%s"), *QaRole));
+		}
+		else if (Cmd == TEXT("PMARKET_INSPECT"))
+		{
+			int32 SellerID = Args.IsEmpty() ? 0 : FCString::Atoi(*Args);
+			if (SellerID <= 0 && SelectedTargetCrowType == 0 && SelectedTargetID > 0)
+			{
+				SellerID = SelectedTargetID;
+			}
+			if (SellerID <= 0 && NearbyPMarketStalls.Num() > 0)
+			{
+				SellerID = NearbyPMarketStalls.CreateConstIterator()->Key;
+			}
+			if (SellerID <= 0 && Net)
+			{
+				for (const auto& Pair : Net->GetRemotePlayers())
+				{
+					if (Pair.Value.bPrivateMarketOpen)
+					{
+						SellerID = Pair.Key;
+						break;
+					}
+				}
+			}
+			if (SellerID > 0)
+			{
+				InspectRemotePMarket(SellerID);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PMARKET_INSPECT Role=%s SellerGaeaID=%d"), *QaRole, SellerID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR PMARKET_INSPECT Role=%s Reason=NoSellerFound"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("PMARKET_BUY_FIRST"))
+		{
+			bool bBought = false;
+			for (const FRanPMarketItemInfo& B : ActiveBrowsePMarketItems)
+			{
+				if (!B.bSold && B.TurnNum > 0)
+				{
+					OnPMarketBuyItemClicked(B.SellerGaeaID, B.SaleX, B.SaleY, 1);
+					Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PMARKET_BUY_FIRST Role=%s Seller=%d Sale=(%d,%d) Item=(%d,%d) Price=%lld"),
+						*QaRole, B.SellerGaeaID, B.SaleX, B.SaleY, B.MainID, B.SubID, B.Price));
+					bBought = true;
+					break;
+				}
+			}
+			if (!bBought)
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR PMARKET_BUY_FIRST Role=%s Reason=NoBrowseItems Count=%d"),
+					*QaRole, ActiveBrowsePMarketItems.Num()));
+			}
+		}
+		else if (Cmd == TEXT("PMARKET_CLOSE"))
+		{
+			OnPMarketCloseStallClicked();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PMARKET_CLOSE Role=%s"), *QaRole));
+		}
+		else if (Cmd == TEXT("WARP_GATE"))
+		{
+			const int32 GateID = FCString::Atoi(*Args);
+			if (GateID >= 0)
+			{
+				RequestWarpGate(GateID);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK WARP_GATE Role=%s GateID=%d FromMap=(%d,%d)"),
+					*QaRole, GateID, CurrentMapMain, CurrentMapSub));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR WARP_GATE Role=%s Reason=InvalidGate(%s)"), *QaRole, *Args));
+			}
+		}
+		else if (Cmd == TEXT("BUS_TAKE"))
+		{
+			TArray<FString> Toks;
+			Args.ParseIntoArrayWS(Toks);
+			const int32 StationID = (Toks.Num() >= 1) ? FCString::Atoi(*Toks[0]) : 0;
+			int32 NpcID = (Toks.Num() >= 2) ? FCString::Atoi(*Toks[1]) : 0;
+			if (NpcID <= 0 && SelectedTargetCrowType == 1 && SelectedTargetID > 0)
+			{
+				NpcID = SelectedTargetID;
+			}
+			if (NpcID <= 0)
+			{
+				NpcID = ResolveNearestNpc(-1, -1, TEXT("dialogue"));
+			}
+			if (Net && NpcID > 0)
+			{
+				const bool bSent = Net->SendBusRequest(NpcID, StationID);
+				Audit(FString::Printf(TEXT("[Step10QA] %s BUS_TAKE Role=%s NpcGlob=%d StationID=%d"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, NpcID, StationID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR BUS_TAKE Role=%s Reason=NoNpc"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("USE_RECALL"))
+		{
+			int32 RecX = -1, RecY = -1;
+			if (Net)
+			{
+				for (const FRanInvenItemInfo& It : LocalInventory)
+				{
+					if (It.MainID < 0 || It.SubID < 0 || It.TurnNum <= 0) continue;
+					FString Stem; int32 IX = 0, IY = 0, IType = -1;
+					Net->GetItemIconInfo(It.MainID, It.SubID, Stem, IX, IY, IType);
+					if (IType != 4)
+					{
+						FRanItemStatMeta Stat;
+						if (Net->GetItemStatMeta(It.MainID, It.SubID, Stat)) IType = Stat.ItemType;
+					}
+					if (IType == 4)
+					{
+						RecX = It.PosX; RecY = It.PosY;
+						break;
+					}
+				}
+			}
+			if (Net && RecX >= 0 && RecY >= 0)
+			{
+				const bool bSent = Net->SendUseRecall(RecX, RecY);
+				Audit(FString::Printf(TEXT("[Step10QA] %s USE_RECALL Role=%s BagPos=(%d,%d)"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, RecX, RecY));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR USE_RECALL Role=%s Reason=NoRecallItem"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("UI_SHOW"))
+		{
+			FString Panel = Args.ToLower().TrimStartAndEnd();
+			Panel.ReplaceInline(TEXT("["), TEXT(""));
+			Panel.ReplaceInline(TEXT("]"), TEXT(""));
+
+			if (Panel == TEXT("i") || Panel == TEXT("inven") || Panel == TEXT("inventory"))
+			{
+				bInventoryOpen = true;
+				RefreshInventoryUI();
+			}
+			else if (Panel == TEXT("k") || Panel == TEXT("skill") || Panel == TEXT("skills"))
+			{
+				bSkillWindowOpen = true;
+				RefreshSkillWindowUI();
+			}
+			else if (Panel == TEXT("c") || Panel == TEXT("char") || Panel == TEXT("character"))
+			{
+				bCharacterOpen = true;
+				RefreshCharacterUI();
+			}
+			else if (Panel == TEXT("t") || Panel == TEXT("quest"))
+			{
+				bQuestWindowOpen = true;
+				if (ParityWindows.IsValid()) ParityWindows->RefreshQuestWindow(this);
+			}
+			else if (Panel == TEXT("m") || Panel == TEXT("map") || Panel == TEXT("worldmap"))
+			{
+				bLargeMapOpen = true;
+				if (ParityWindows.IsValid()) ParityWindows->RefreshWorldMapWindow(this, true);
+			}
+			else if (Panel == TEXT("b") || Panel == TEXT("bank") || Panel == TEXT("itembank") || Panel == TEXT("mall"))
+			{
+				bItemMallOpen = true;
+				bItemBankOpen = true;
+				if (Net) Net->SendGetChargedItemFromDB();
+				if (ParityWindows.IsValid()) ParityWindows->RefreshItemBankWindow(this);
+			}
+			else if (Panel == TEXT("l") || Panel == TEXT("locker") || Panel == TEXT("storage"))
+			{
+				bStorageOpen = true;
+				OnRequestStorageClicked();
+				RefreshPhase3EconomyUI();
+			}
+			else if (Panel == TEXT("g") || Panel == TEXT("club") || Panel == TEXT("guild"))
+			{
+				bClubFullWindowOpen = true;
+				RefreshPhase3EconomyUI();
+			}
+			else if (Panel == TEXT("p") || Panel == TEXT("party"))
+			{
+				ActiveSocialMode = 1;
+				RefreshSocialWindowUI();
+			}
+			else if (Panel == TEXT("pmarket") || Panel == TEXT("stall"))
+			{
+				bPMarketWindowOpen = true;
+				RefreshPhase3EconomyUI();
+			}
+			else if (Panel == TEXT("trade"))
+			{
+				bTradeWindowOpen = true;
+				RefreshPhase3EconomyUI();
+			}
+			else if (Panel == TEXT("war") || Panel == TEXT("tyranny"))
+			{
+				if (WarAndPetHelper.IsValid())
+				{
+					WarAndPetHelper->SetWarScoreboardOpen(this, true);
+				}
+			}
+			else if (Panel == TEXT("o") || Panel == TEXT("settings") || Panel == TEXT("menu"))
+			{
+				bSettingsOpen = true;
+				RefreshSettingsUI();
+			}
+			else if (Panel == TEXT("charselect"))
+			{
+				UIPhase = 1;
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetLobbyCameraMode(true, 148.0f);
+				}
+			}
+			else if (Panel == TEXT("world") || Panel == TEXT("hud"))
+			{
+				UIPhase = 2;
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetLobbyCameraMode(false);
+				}
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR UI_SHOW Role=%s UnknownPanel='%s'"), *QaRole, *Args));
+				continue;
+			}
+			RefreshUIState();
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK UI_SHOW Role=%s Panel=%s UIPhase=%d"), *QaRole, *Panel, UIPhase));
+		}
+		else
+		{
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR UNKNOWN Role=%s Raw='%s'"), *QaRole, *CmdLine));
+		}
 	}
 }

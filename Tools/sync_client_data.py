@@ -58,7 +58,6 @@ CURATED_PRESERVED_TABLES: dict[str, bool] = {
     # filename -> has_header
     "AudioRegistry.tsv": True,
     "CrowChfMap.tsv": True,
-    "GateRegistry.tsv": True,
     "GuiXmlRegistry.tsv": True,
     "ItemCpsMap.tsv": True,
     "MapLightsRegistry.tsv": True,
@@ -2505,6 +2504,177 @@ def build_map_registry_and_parse_spawns(
     return header, map_rows, spawn_rows, crow_to_maps
 
 
+def parse_lev_landgates(
+    lev_path: str,
+    mid: int,
+    sid: int,
+    map_display_names: dict[tuple[int, int], str],
+) -> list[tuple[int, int, int, float, float, float, int, int, str]]:
+    """Extract valid GATE_OUT DxLandGate portals from a .lev binary file."""
+    b = open(lev_path, "rb").read()
+    o = 128
+    lv, o = r_u32(b, o)
+    _hv, o = r_u32(b, o)
+    hsz, o = r_u32(b, o)
+    o += hsz
+    _rv, o = r_u32(b, o)
+    rsz, o = r_u32(b, o)
+    o += rsz
+
+    if lv == 0x103:
+        for _ in range(2):
+            _, o = r_u32(b, o)
+            bsz, o = r_u32(b, o)
+            o += bsz
+    elif lv == 0x104:
+        _, o = r_u32(b, o)
+        esz, o = r_u32(b, o)
+        o += esz
+        for _ in range(2):
+            _, o = r_u32(b, o)
+            bsz, o = r_u32(b, o)
+            o += bsz
+    elif lv >= 0x105:
+        mob_bsz, o = r_u32(b, o)
+        o += mob_bsz
+    else:
+        return []
+
+    if o + 4 > len(b):
+        return []
+    gate_bsz, o = r_u32(b, o)
+    gate_end = min(len(b), o + gate_bsz)
+
+    gates: list[tuple[int, int, int, float, float, float, int, int, str]] = []
+    while o + 4 <= gate_end:
+        b_ex = struct.unpack_from("<i", b, o)[0]
+        o += 4
+        if not b_ex:
+            continue
+        if o + 8 > gate_end:
+            break
+        gv, gsz = struct.unpack_from("<II", b, o)
+        o += 8
+        gstart = o
+
+        if gv == 0x0200:
+            prop_sz = 800
+            gate_id, flags, start_pnum = struct.unpack_from("<III", b, gstart + 132)
+            to_maps = [struct.unpack_from("<HH", b, gstart + 696 + i * 4) for i in range(8)]
+            to_map_num = struct.unpack_from("<I", b, gstart + 760)[0]
+            vmin = struct.unpack_from("<fff", b, gstart + 776)
+            vmax = struct.unpack_from("<fff", b, gstart + 788)
+        elif gv == 0x0103:
+            prop_sz = 796
+            gate_id, flags, start_pnum = struct.unpack_from("<III", b, gstart + 132)
+            to_maps = [struct.unpack_from("<HH", b, gstart + 696 + i * 4) for i in range(8)]
+            to_map_num = struct.unpack_from("<I", b, gstart + 760)[0]
+            vmin = struct.unpack_from("<fff", b, gstart + 772)
+            vmax = struct.unpack_from("<fff", b, gstart + 784)
+        elif gv == 0x0102:
+            prop_sz = 184
+            gate_id, flags, start_pnum = struct.unpack_from("<III", b, gstart + 132)
+            to_maps = [struct.unpack_from("<HH", b, gstart + 144)]
+            to_map_num = 1
+            vmin = struct.unpack_from("<fff", b, gstart + 160)
+            vmax = struct.unpack_from("<fff", b, gstart + 172)
+        elif gv == 0x0101:
+            prop_sz = 120
+            gate_id, flags, start_pnum = struct.unpack_from("<III", b, gstart + 68)
+            to_maps = [struct.unpack_from("<HH", b, gstart + 80)]
+            to_map_num = 1
+            vmin = struct.unpack_from("<fff", b, gstart + 96)
+            vmax = struct.unpack_from("<fff", b, gstart + 108)
+        elif gv == 0x0100:
+            prop_sz = 120
+            flags, gate_id = struct.unpack_from("<II", b, gstart + 68)
+            to_maps = [struct.unpack_from("<HH", b, gstart + 76)]
+            vmax = struct.unpack_from("<fff", b, gstart + 92)
+            vmin = struct.unpack_from("<fff", b, gstart + 104)
+            start_pnum = struct.unpack_from("<I", b, gstart + 116)[0]
+            to_map_num = 1
+        else:
+            o = gstart + gsz
+            continue
+
+        # DxLandGate::Save adds sizeof(DWORD) (+4) to dwSize without writing it;
+        # real payload ends at gstart + prop_sz + 12 * start_pnum (== gstart + gsz - 4).
+        o = gstart + prop_sz + 12 * start_pnum
+
+        if (flags & 0x0002) == 0:
+            continue
+
+        dest_main, dest_sub = to_maps[0]
+        if (dest_main == 0xFFFF or dest_sub == 0xFFFF) and to_map_num > 1:
+            for idx in range(min(to_map_num, len(to_maps))):
+                dm, ds = to_maps[idx]
+                if dm != 0xFFFF and ds != 0xFFFF:
+                    dest_main, dest_sub = dm, ds
+                    break
+
+        if dest_main == 0xFFFF or dest_sub == 0xFFFF:
+            continue
+        if (dest_main, dest_sub) not in map_display_names:
+            continue
+
+        cx = (vmin[0] + vmax[0]) * 0.5
+        cy = (vmin[1] + vmax[1]) * 0.5
+        cz = (vmin[2] + vmax[2]) * 0.5
+        dest_name = clean_tsv_field(map_display_names[(dest_main, dest_sub)])
+        label = f"[E] วาร์ป: {dest_name}"
+        gates.append((mid, sid, int(gate_id), cx, cy, cz, int(dest_main), int(dest_sub), label))
+
+    return gates
+
+
+def build_gate_registry_rows(
+    map_rows: list[list[str]],
+    mapslist: dict[tuple[int, int], dict],
+    level_dec_map: dict[str, tuple[str, str]],
+) -> list[list[str]]:
+    map_display_names: dict[tuple[int, int], str] = {}
+    for row in map_rows:
+        if len(row) >= 4:
+            m_id, s_id = int(row[0]), int(row[1])
+            d_name = clean_tsv_field(row[3]) or clean_tsv_field(row[2])
+            map_display_names[(m_id, s_id)] = d_name
+    for (m_id, s_id), info in mapslist.items():
+        if info.get("used", 1) and (m_id, s_id) not in map_display_names:
+            map_display_names[(m_id, s_id)] = clean_tsv_field(info.get("map_name", "")) or f"Map {m_id},{s_id}"
+
+    all_gates: list[tuple[int, int, int, float, float, float, int, int, str]] = []
+    seen_keys: set[tuple[int, int, int]] = set()
+    for (m_id, s_id), info in sorted(mapslist.items()):
+        if not info.get("used", 1):
+            continue
+        lev_key = info["lev_file"].lower()
+        if lev_key not in level_dec_map:
+            continue
+        _, lev_path = level_dec_map[lev_key]
+        for g in parse_lev_landgates(lev_path, m_id, s_id, map_display_names):
+            g_key = (g[0], g[1], g[2])
+            if g_key in seen_keys:
+                continue
+            seen_keys.add(g_key)
+            all_gates.append(g)
+
+    all_gates.sort(key=lambda x: (x[0], x[1], x[2]))
+    return [
+        [
+            str(mid),
+            str(sid),
+            str(gid),
+            f"{cx:.1f}",
+            f"{cy:.1f}",
+            f"{cz:.1f}",
+            str(dm),
+            str(ds),
+            clean_tsv_field(lbl),
+        ]
+        for (mid, sid, gid, cx, cy, cz, dm, ds, lbl) in all_gates
+    ]
+
+
 def parse_quests(
     quest_map: dict[str, tuple[str, str]],
     quest_start_talk_files: dict[int, set[str]],
@@ -2979,6 +3149,7 @@ def build_all_tables(
             emap["level"],
             crows,
         )
+        gate_rows = build_gate_registry_rows(map_rows, mapslist, emap["level"])
         quest_rows = parse_quests(emap["quest"], quest_start_talk_files, talk_to_crows, crow_to_maps)
 
         generated: dict[str, bytes] = {
@@ -3046,6 +3217,14 @@ def build_all_tables(
                 "CrowSpawnRegistry.tsv",
             ),
             "MapRegistry.tsv": serialize_tsv(mr_header, map_rows, "MapRegistry.tsv"),
+            "GateRegistry.tsv": serialize_tsv(
+                [
+                    "MapMain", "MapSub", "GateID", "RanX", "RanY", "RanZ",
+                    "DestMain", "DestSub", "Label",
+                ],
+                gate_rows,
+                "GateRegistry.tsv",
+            ),
             "ItemNames.tsv": serialize_tsv(None, item_names_rows, "ItemNames.tsv"),
             "SkillNames.tsv": serialize_tsv(None, skill_names_rows, "SkillNames.tsv"),
             "CrowNames.tsv": serialize_tsv(None, crow_names_rows, "CrowNames.tsv"),

@@ -1,0 +1,9 @@
+{
+  "version": "4.0.0",
+  "patchVer": 83,
+  "gameVer": 1051,
+  "buildDate": "2026-12-16 00:57:47",
+  "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
+  "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
+  "notes": "Step 10 (v4.0.0): Authentic RAN Auto-Patching Launcher (SHA-256 delta downloader, live TCP probes, pre-launch Display/Audio/Quality settings), Duel/Confront protocol, and full 2-account live QA verified release."
+}

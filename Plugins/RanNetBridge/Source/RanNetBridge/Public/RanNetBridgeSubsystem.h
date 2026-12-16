@@ -1841,6 +1841,9 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanTyrannyRegisterFeedback, int3
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanTyrannyTowerUpdated, int32, TowerIndex, int32, OwnerSchool, int32, OwnerClubID);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanTyrannyRankingUpdated);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanClubWarRankingUpdated);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanConfrontInviteReceived, int32, EmType, int32, RequesterGaeaID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanConfrontStateChanged, int32, State, int32, PartnerOrEndCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanBusFeedback, int32, FeedbackCode);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -1968,6 +1971,10 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendUseTeleport(int32 PosX, int32 PosY);
+
+	/** Step 10B: Take Bus Station via NPC (NET_MSG_GCTRL_REQ_BUS = 3409 -> FieldServer, requires ItemType == 8 ticket). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendBusRequest(int32 NpcGlobID, int32 StationID);
 
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	void CheckActionBindTimeout();
@@ -2145,6 +2152,23 @@ public:
 	/** Cancel active Trade (NET_MSG_GCTRL_TRADE_CANCEL -> FieldServer). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendTradeCancel();
+
+	/** Step 10B: Request PvP Duel / Confront (NET_MSG_GCTRL_CONFRONT = 3512 -> AgentServer). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendConfrontRequest(int32 TargetGaeaID);
+
+	/** Step 10B: Answer incoming PvP Duel / Confront invite (NET_MSG_GCTRL_CONFRONT_ANS = 3514 -> AgentServer). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendConfrontAnswer(int32 RequesterGaeaID, bool bAgree);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetConfrontState() const { return ConfrontState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetConfrontPartnerGaeaID() const { return ConfrontPartnerGaeaID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetPendingConfrontRequesterGaeaID() const { return PendingConfrontRequesterGaeaID; }
 
 	/** Set Private Market title (NET_MSG_GCTRL_PMARKET_TITLE = 3702 -> FieldServer). Call before registering items. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -2814,6 +2838,15 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanClubWarRankingUpdated OnClubWarRankingUpdated;
 
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanConfrontInviteReceived OnConfrontInviteReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanConfrontStateChanged OnConfrontStateChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanBusFeedback OnBusFeedback;
+
 private:
 	struct FPendingActionSwap
 	{
@@ -2880,6 +2913,7 @@ private:
 	TArray<int32> CharacterIds;
 	FString LastStatus = TEXT("Disconnected");
 	FString EncryptKey;
+	uint8 EncryptKeyHeartBytes[13] = {};
 	int32 GarbageIndex = 0;
 	int32 FieldGarbageIndex = 0;
 	bool bRequestedServerList = false;
@@ -2970,6 +3004,13 @@ private:
 	TArray<FRanWarClubRankEntry> TyrannyClubRankings;
 	TArray<FRanWarPlayerRankEntry> ClubWarPlayerRankings;
 	TArray<FRanWarClubRankEntry> ClubWarClubRankings;
+
+	// Step 10B: Confront / PvP Duel state (3512..3520)
+	int32 PendingConfrontEmType = 1;
+	int32 PendingConfrontRequesterGaeaID = 0;
+	uint8 PendingConfrontOption[16] = {};
+	int32 ConfrontState = 0; // 0=None/Feedback, 1=Countdown, 2=FightActive, 3=Ended
+	int32 ConfrontPartnerGaeaID = 0;
 
 	TArray<FRanPutOnItemInfo> EquippedPutOnItems;
 	TMap<int32, FRanCrowInfo> CachedCrows;
@@ -3114,6 +3155,8 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILLUP_FB = RAN_NET_MSG_GCTRL + 404;     // 3405
 	static constexpr int32 RAN_MSG_GCTRL_REQ_RECALL = RAN_NET_MSG_GCTRL + 405;         // 3406
 	static constexpr int32 RAN_MSG_GCTRL_REQ_RECALL_FB = RAN_NET_MSG_GCTRL + 406;      // 3407
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BUS = RAN_NET_MSG_GCTRL + 408;            // 3409
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BUS_FB = RAN_NET_MSG_GCTRL + 409;         // 3410
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILL = RAN_NET_MSG_GCTRL + 411;          // 3412
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILL_FB = RAN_NET_MSG_GCTRL + 412;       // 3413
 	static constexpr int32 RAN_MSG_GCTRL_REQ_SKILL_BRD = RAN_NET_MSG_GCTRL + 413;      // 3414
@@ -3156,6 +3199,13 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_SECEDE = RAN_NET_MSG_GCTRL + 769; // 3770
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_MEMBER_SECEDE_FB = RAN_NET_MSG_GCTRL + 770; // 3771
 	static constexpr int32 RAN_MSG_GCTRL_INVEN_GRINDING = RAN_NET_MSG_GCTRL + 501;     // 3502
+	static constexpr int32 RAN_MSG_GCTRL_CONFRONT = RAN_NET_MSG_GCTRL + 511;           // 3512
+	static constexpr int32 RAN_MSG_GCTRL_CONFRONT_TAR = RAN_NET_MSG_GCTRL + 512;       // 3513
+	static constexpr int32 RAN_MSG_GCTRL_CONFRONT_ANS = RAN_NET_MSG_GCTRL + 513;       // 3514
+	static constexpr int32 RAN_MSG_GCTRL_CONFRONT_FB = RAN_NET_MSG_GCTRL + 514;        // 3515
+	static constexpr int32 RAN_MSG_GCTRL_CONFRONT_START2_CLT = RAN_NET_MSG_GCTRL + 516;// 3517
+	static constexpr int32 RAN_MSG_GCTRL_CONFRONT_FIGHT2_CLT = RAN_NET_MSG_GCTRL + 517;// 3518
+	static constexpr int32 RAN_MSG_GCTRL_CONFRONT_END2_CLT = RAN_NET_MSG_GCTRL + 519;  // 3520
 	static constexpr int32 RAN_MSG_GCTRL_REQ_QUEST_START = RAN_NET_MSG_GCTRL + 646;    // 3647
 	static constexpr int32 RAN_MSG_GCTRL_REQ_QUEST_COMPLETE = RAN_NET_MSG_GCTRL + 674; // 3675
 	static constexpr int32 RAN_MSG_GCTRL_ACTIVE_VEHICLE = RAN_NET_MSG_GCTRL + 1420;    // 4421

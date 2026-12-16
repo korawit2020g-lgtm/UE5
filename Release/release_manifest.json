@@ -1,9 +1,12 @@
 ﻿{
-    "version":  "3.9.0",
-    "zipFile":  "UEZEST_v3.9.0_Win64_Shipping.zip",
-    "sizeBytes":  1388613186,
-    "sizeMB":  1324.3,
-    "sha256":  "BDA2AC54D4F2A045C334DA72E491A376D7BE1AA06E28A39C378139D21B55B211",
-    "releaseDate":  "2026-12-16T00:30:28+07:00",
-    "changelog":  "Step 9 (v3.9.0): Standalone Tools/sync_client_data.py (--check/--sync, RAN_KEY_DIR/--key-dir key isolation, RANKEY26 + CRijndael v1..11 + RCryptByteArray2021 #else, cp874-first StrTable decoding, 19/19 TSV regression guard, client_sync_meta.json PatchVer=83/GameVer=1051); RanNetBridgeSubsystem GetSyncedPatchVer/GameVer JSON wiring into login; RanGraphicsOptimizer (Low 512MB / Medium 1024MB / High 1536MB / Epic 2560MB via ECVF_SetByCode, ResolveSavedGraphicsPreset restart recovery, DefaultScalability.ini, selective LOD/cull distance/point-light draw distances with LocalPawn + monolithic map/alpha exemptions, [O] Display re-apply)."
+  "version": "4.0.0",
+  "zipFile": "UEZEST_v4.0.0_Win64_Shipping.zip",
+  "sizeBytes": 1323356345,
+  "sizeMB": 1262.1,
+  "sha256": "3D7138CCA8A27AEFF0CA83EFC66C77BB1D4ACD75A2696805E6F41DA5AB94B73F",
+  "releaseDate": "2026-12-16T14:23:15+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.0.0",
+  "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.0.0",
+  "changelog": "Step 10 (v4.0.0): Authentic RAN Dark Gold WinForms Auto-Patching Launcher (UEZEST-Launcher.ps1 + Play-UEZEST.bat, SHA-256 delta downloader with HTTP 206 Range resume/retry, parallel 7001/7502/7103 server probes, pre-launch GameUserSettings.ini Display/Quality/NightMode/MuteAudio sync & CLI parity); Tools/generate_patch_manifest.py + Release/patch_manifest.json (975 files); 287 real DxLandGate portals extracted from Level.rcc into GateRegistry.tsv; cumulative TeaEncryptField Heartbeat fix across :7502/:7103; Juver2010 Duel/Confront (3512..3520), Bus (3409/3410), Private Market & Trade SScrollBox layout fixes, Party leave & combat HP/MP sync fixes; full 2-account live QA verified across all 9 scenarios (jv111 + jv222)."
 }

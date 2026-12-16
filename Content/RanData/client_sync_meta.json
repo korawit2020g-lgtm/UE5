@@ -3,15 +3,15 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-16T00:17:51+07:00",
+  "syncedAt": "2026-12-16T02:27:06+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
       "bytes": 8
     },
     "GLogic.rcc": {
-      "sha256": "862c4f361d7c3bd9492120ca9aa81ea098297b3e285cb5f8f88fc33da5b8cb51",
-      "bytes": 33334415
+      "sha256": "11375f60733ea84a48368920bc6bd804a2477a20557409cc59b51020309ce6e8",
+      "bytes": 33346541
     },
     "NpcTalk.rcc": {
       "sha256": "cd32e4e862107bb9c71c6cee601d06869d42c9dc33377af977b4d4d690f6a738",
@@ -32,9 +32,9 @@
   },
   "tables": {
     "ItemStats.tsv": {
-      "rows": 17419,
-      "lines": 17420,
-      "sha256": "f9edc4bc2f54f2a5439c1f34c9d19c3662c35365e41b726b4175857f84fbc096"
+      "rows": 17425,
+      "lines": 17426,
+      "sha256": "3e56b8b4e4ffbf126f401d628bac4ebcc142bd68e2c9d0e821fecb30bab9aff5"
     },
     "SkillMeta.tsv": {
       "rows": 991,
@@ -67,9 +67,9 @@
       "sha256": "00e7d7c8b83ff9ffb34132df57b29eddbf3d02f122e4ab3fd1d242793ac398b9"
     },
     "ItemNames.tsv": {
-      "rows": 16674,
-      "lines": 16674,
-      "sha256": "d2d0b42732542685947feca0ced21f1a7b5d2dfc98f69b3f4ce59b22341e3850"
+      "rows": 16680,
+      "lines": 16680,
+      "sha256": "be6c82def3a4e4ed79aa3b0feac4447ca4961cde441960f080101d09b73977fa"
     },
     "SkillNames.tsv": {
       "rows": 823,
@@ -82,9 +82,9 @@
       "sha256": "f4bad75847651d2bbee368d68fda6aeb0d6bda3dcb4c27575ffc6e06a04b9415"
     },
     "ItemIcons.tsv": {
-      "rows": 17419,
-      "lines": 17419,
-      "sha256": "7dbedd4d5ba3753070160a651318468763ece1d09b06bd5a6d557215239aacd1"
+      "rows": 17425,
+      "lines": 17425,
+      "sha256": "a7b2df4c5df3a3df3f6bc8780ea6fedf2a9da5ca249f2dc7df4672d0f7321349"
     },
     "SkillIcons.tsv": {
       "rows": 991,
@@ -102,9 +102,9 @@
       "sha256": "55f8fd6bb324ad180b1ea38224459a4ba458cfdbba6002ff2b7cb05674703df5"
     },
     "GateRegistry.tsv": {
-      "rows": 14,
-      "lines": 15,
-      "sha256": "2bca76c7e66f6731c030e4e69a45b43b8615b573f263df2f5cd8becb0a7abca3"
+      "rows": 287,
+      "lines": 288,
+      "sha256": "c4e802e5510d0ee66645bebccef6d3cbccdd87930adf775b45601641235ac6e9"
     },
     "GuiXmlRegistry.tsv": {
       "rows": 9128,

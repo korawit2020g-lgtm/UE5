@@ -246,6 +246,9 @@ private:
 	void BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayWidget);
 	void RefreshPhaseRXVisibility();
 	void TickPhaseRXSystems(float DeltaTime);
+	void TickStep10QaHook(float DeltaTime);
+	void LogStep10QaEvent(const FString& EventLine) const;
+	void PersistLauncherSettings() const;
 	void OpenNpcDialog(const FString& NpcName, int32 NpcGlobID = 0);
 	void ToggleQuestWindow();
 	void ToggleUpgradeWindow();
@@ -286,6 +289,9 @@ private:
 	FReply OnTradeAcceptClicked();
 	FReply OnTradeDeclineClicked();
 	FReply OnTradeCancelClicked();
+	FReply OnDuelRequestClicked();
+	FReply OnDuelAcceptClicked();
+	FReply OnDuelDeclineClicked();
 	FReply OnClubCreateClicked();
 	FReply OnClubInviteClicked();
 	FReply OnClubLeaveClicked();
@@ -644,6 +650,15 @@ private:
 	UFUNCTION()
 	void HandleClubWarRankingUpdated();
 
+	UFUNCTION()
+	void HandleConfrontInviteReceived(int32 EmType, int32 RequesterGaeaID);
+
+	UFUNCTION()
+	void HandleConfrontStateChanged(int32 State, int32 PartnerOrEndCode);
+
+	UFUNCTION()
+	void HandleBusFeedback(int32 FeedbackCode);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -682,6 +697,7 @@ private:
 	TSharedPtr<SHorizontalBox> TargetActionRow;
 	TSharedPtr<SWidget> CharStatUpBar;
 	int32 ActivePartyID = 0;
+	bool bHasPendingPartyInvite = false;
 	int32 PendingPartyID = 0;
 	int32 PendingPartyMasterID = 0;
 	FString PendingPartyInviterName;
@@ -806,6 +822,8 @@ private:
 	TSharedPtr<SWidget> StoragePanelBox;
 	TSharedPtr<SWidget> TradeDialogBox;
 	TSharedPtr<STextBlock> TradeDialogTextBlock;
+	TSharedPtr<SWidget> DuelDialogBox;
+	TSharedPtr<STextBlock> DuelDialogTextBlock;
 	TSharedPtr<STextBlock> PrivateMarketBtnText;
 	TSharedPtr<SWidget> ShopPanelBox;
 	TSharedPtr<STextBlock> ShopTitleTextBlock;
@@ -816,6 +834,9 @@ private:
 	bool bTradeWindowOpen = false;
 	bool bClubFullWindowOpen = false;
 	int32 PendingTradeRequesterID = 0;
+	int32 PendingConfrontRequesterID = 0;
+	int32 ActiveConfrontState = 0; // 0=None/Feedback, 1=Countdown, 2=FightActive, 3=Ended
+	int32 ActiveConfrontPartnerID = 0;
 
 	// Step 3: Live Economy & Social State + Slate Widgets (built in RanPhaseRXExtensions.cpp)
 	TMap<int32, FRanLobbyCharInfo> LobbyCharCache;
