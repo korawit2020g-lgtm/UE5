@@ -455,6 +455,20 @@ void ARanPlayerController::BeginPlay()
 			Net->OnInspectCharInfoReceived.AddDynamic(this, &ARanPlayerController::HandleInspectCharInfoReceived);
 			Net->OnFriendAddLure.AddDynamic(this, &ARanPlayerController::HandleFriendAddLure);
 			Net->OnFriendAddResult.AddDynamic(this, &ARanPlayerController::HandleFriendAddResult);
+			Net->OnHoldItemUpdated.AddDynamic(this, &ARanPlayerController::HandleHoldItemUpdated);
+			Net->OnBoxOpenResult.AddDynamic(this, &ARanPlayerController::HandleBoxOpenResult);
+			Net->OnDisguiseResult.AddDynamic(this, &ARanPlayerController::HandleDisguiseResult);
+			Net->OnResetSkillStatsResult.AddDynamic(this, &ARanPlayerController::HandleResetSkillStatsResult);
+			Net->OnPetGiveFoodResult.AddDynamic(this, &ARanPlayerController::HandlePetGiveFoodResult);
+			Net->OnVehicleGiveBatteryResult.AddDynamic(this, &ARanPlayerController::HandleVehicleGiveBatteryResult);
+			Net->OnArmSubChanged.AddDynamic(this, &ARanPlayerController::HandleArmSubChanged);
+			Net->OnSocialFeedback.AddDynamic(this, &ARanPlayerController::HandleSocialFeedback);
+			Net->OnClubAuthorityAsk.AddDynamic(this, &ARanPlayerController::HandleClubAuthorityAsk);
+			Net->OnClubAuthorityChanged.AddDynamic(this, &ARanPlayerController::HandleClubAuthorityChanged);
+			Net->OnClubMemberNickUpdated.AddDynamic(this, &ARanPlayerController::HandleClubMemberNickUpdated);
+			Net->OnClubAllianceAsk.AddDynamic(this, &ARanPlayerController::HandleClubAllianceAsk);
+			Net->OnClubAlliancesUpdated.AddDynamic(this, &ARanPlayerController::HandleClubAlliancesUpdated);
+			Net->OnTradeItemRegist.AddDynamic(this, &ARanPlayerController::HandleTradeItemRegist);
 
 			if (bAutoTestMode)
 			{
@@ -2326,13 +2340,16 @@ void ARanPlayerController::BuildSlateUI()
 				SNew(SVerticalBox)
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 5)
 				[
-					SAssignNew(ChatLogTextBlock, STextBlock)
-					.Font(SmallFont)
-					.Text(FText::FromString(TEXT("[System] ยินดีต้อนรับสู่ UEZEST — RAN Online UE5 Client")))
-					.AutoWrapText(true)
-					.ColorAndOpacity(FSlateColor(RanSRGB(238, 243, 250, 255)))
-					.ShadowOffset(FVector2D(1.0f, 1.0f))
-					.ShadowColorAndOpacity(FLinearColor::Black)
+					SNew(SBox)
+					.HeightOverride(118.0f)
+					.Clipping(EWidgetClipping::ClipToBounds)
+					[
+						SAssignNew(ChatScrollBox, SScrollBox)
+						+ SScrollBox::Slot()
+						[
+							SAssignNew(ChatLinesBox, SVerticalBox)
+						]
+					]
 				]
 				+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
 				[
@@ -2868,47 +2885,62 @@ void ARanPlayerController::BuildSlateUI()
 		)
 	];
 
-	// 9. Authentic RAN 2-Column Character Info Window ("ข้อมูลตัวละคร" — Exact Set 3 Layout!)
+	// 9. Authentic RAN 2-Column Character Info Window ("ข้อมูลตัวละคร" — Full 20 EMSLOT + Disguise C Badge + Weapon Set Switch)
 	EquipSlotImages.Reset();
+	for (int32 ei = 0; ei < 20; ++ei) EquipQuickCells[ei].Reset();
 	auto MakeEquipSlot = [&](int32 RanSlotIdx, const FString& SlotLabel, TSharedPtr<FSlateBrush> SlotArt = nullptr) -> TSharedRef<SWidget>
 	{
 		TSharedPtr<SImage> ItemImg;
-		TSharedRef<SWidget> SlotWidget = SNew(SBox).WidthOverride(32.0f).HeightOverride(32.0f)
+		TSharedPtr<SRanQuickSlotCell> QuickCell;
+		TSharedRef<SWidget> CellInner = SNew(SOverlay)
+			+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SlotArt.IsValid()
+				? StaticCastSharedRef<SWidget>(SNew(SImage).Image(SlotArt.Get()))
+				: StaticCastSharedRef<SWidget>(
+					SNew(STextBlock)
+					.Font(TinyFont)
+					.Text(FText::FromString(SlotLabel))
+					.ColorAndOpacity(FSlateColor(RanSRGB(135, 142, 154, 255)))
+				)
+			]
+			+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+			[
+				SAssignNew(ItemImg, SImage)
+				.Visibility(EVisibility::Collapsed)
+			];
+
+		TSharedRef<SWidget> SlotWidget = SNew(SBox).WidthOverride(34.0f).HeightOverride(34.0f)
 		[
 			SNew(SBorder)
 			.BorderImage(WhiteBrush)
 			.BorderBackgroundColor(RanSRGB(78, 82, 88, 230))
 			.Padding(FMargin(1.0f))
 			[
-				SNew(SButton)
-				.ButtonStyle(&SlotButtonStyle)
-				.ContentPadding(FMargin(0.0f))
-				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnEquipSlotClicked, RanSlotIdx))
-				.ToolTipText(FText::FromString(FString::Printf(TEXT("%s (คลิกเพื่อถอด)"), *SlotLabel)))
+				SNew(SBorder)
+				.BorderImage(WhiteBrush)
+				.BorderBackgroundColor(RanSRGB(18, 20, 24, 235))
+				.Padding(FMargin(0.0f))
 				[
-					SNew(SOverlay)
-					+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+					SAssignNew(QuickCell, SRanQuickSlotCell)
+					.Controller(this)
+					.SlotKind(ERanQuickSlotKind::PutOnSlot)
+					.SlotIndex(RanSlotIdx)
+					.MainID(-1)
+					.SubID(-1)
+					.ItemName(SlotLabel)
+					.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnEquipSlotClicked, RanSlotIdx))
+					.OnSlotRightClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnEquipSlotClicked, RanSlotIdx))
 					[
-						SlotArt.IsValid()
-						? StaticCastSharedRef<SWidget>(SNew(SImage).Image(SlotArt.Get()))
-						: StaticCastSharedRef<SWidget>(
-							SNew(STextBlock)
-							.Font(TinyFont)
-							.Text(FText::FromString(SlotLabel))
-							.ColorAndOpacity(FSlateColor(RanSRGB(135, 142, 154, 255)))
-						)
-					]
-					+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
-					[
-						SAssignNew(ItemImg, SImage)
-						.Visibility(EVisibility::Collapsed)
+						CellInner
 					]
 				]
 			]
 		];
-		if (RanSlotIdx >= 0 && ItemImg.IsValid())
+		if (RanSlotIdx >= 0 && RanSlotIdx < 20)
 		{
-			EquipSlotImages.Add(RanSlotIdx, ItemImg);
+			if (ItemImg.IsValid()) EquipSlotImages.Add(RanSlotIdx, ItemImg);
+			EquipQuickCells[RanSlotIdx] = QuickCell;
 		}
 		return SlotWidget;
 	};
@@ -2938,15 +2970,15 @@ void ARanPlayerController::BuildSlateUI()
 	}
 
 	SAssignNew(CharacterPanelBox, SBox)
-	.WidthOverride(404.0f)
-	.HeightOverride(396.0f)
+	.WidthOverride(472.0f)
+	.HeightOverride(478.0f)
 	[
 		MakeRanWindowFrame(TEXT("ข้อมูลตัวละคร"),
 			SNew(SHorizontalBox)
-			// Left Column: Character Header + Equipment Slots Layout
+			// Left Column: Character Header + Full 20 EMSLOT Equipment Layout (8 + 4 + 8)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 6.0f, 3.0f, 6.0f)
 			[
-				SNew(SBox).WidthOverride(196.0f)
+				SNew(SBox).WidthOverride(248.0f)
 				[
 					SNew(SBorder)
 					.BorderImage(WhiteBrush)
@@ -2959,18 +2991,18 @@ void ARanPlayerController::BuildSlateUI()
 						.Padding(FMargin(6.0f, 6.0f))
 						[
 							SNew(SVerticalBox)
-							+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)
+							+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 5)
 							[
 								SAssignNew(CharHeaderTextBlock, STextBlock)
 								.Font(SmallFont)
-								.Text(FText::FromString(TEXT("SacredGate\nCharacter #5")))
+								.Text(FText::FromString(TEXT("SacredGate")))
 								.ColorAndOpacity(FSlateColor(RanSRGB(255, 226, 98, 255)))
 								.Justification(ETextJustify::Center)
 							]
 							+ SVerticalBox::Slot().FillHeight(1.0f)
 							[
 								SNew(SHorizontalBox)
-								// Left armor column
+								// Left column: 8 armor/costume slots (0,1,2,3,4,14,18,19)
 								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 								[
 									SNew(SVerticalBox)
@@ -2979,9 +3011,12 @@ void ARanPlayerController::BuildSlateUI()
 									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(2, TEXT("กางเกง")) ]
 									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(3, TEXT("ถุงมือ")) ]
 									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(4, TEXT("รองเท้า")) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(14, TEXT("เข็มขัด")) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(18, TEXT("ตกแต่ง")) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(19, TEXT("ปีก")) ]
 								]
-								// Center character silhouette + weapon slots
-								+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(6.0f, 0.0f)
+								// Center silhouette + Primary Weapons (5,6) + Switch Weapon Button + Secondary Weapons (11,12)
+								+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(5.0f, 0.0f)
 								[
 									SNew(SVerticalBox)
 									+ SVerticalBox::Slot().FillHeight(1.0f).Padding(0, 2)
@@ -2998,22 +3033,57 @@ void ARanPlayerController::BuildSlateUI()
 											.Justification(ETextJustify::Center)
 										]
 									]
-									+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 4, 0, 0)
+									+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 3, 0, 2)
 									[
-										SNew(SHorizontalBox)
-										+ SHorizontalBox::Slot().AutoWidth().Padding(2, 0)[ MakeEquipSlot(5, TEXT("อาวุธ")) ]
-										+ SHorizontalBox::Slot().AutoWidth().Padding(2, 0)[ MakeEquipSlot(6, TEXT("รอง")) ]
+										SAssignNew(WeaponSetHighlightBorders[0], SBorder)
+										.BorderImage(WhiteBrush)
+										.BorderBackgroundColor(RanSRGB(245, 200, 75, 220))
+										.Padding(FMargin(2.0f))
+										[
+											SNew(SHorizontalBox)
+											+ SHorizontalBox::Slot().AutoWidth().Padding(1, 0)[ MakeEquipSlot(5, TEXT("อาวุธ")) ]
+											+ SHorizontalBox::Slot().AutoWidth().Padding(1, 0)[ MakeEquipSlot(6, TEXT("รอง")) ]
+										]
+									]
+									+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 2)
+									[
+										SNew(SButton)
+										.ButtonStyle(&RanButtonStyle)
+										.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnSwitchWeaponSetClicked))
+										.ToolTipText(FText::FromString(TEXT("สลับชุดอาวุธหลัก / อาวุธสำรอง")))
+										.ContentPadding(FMargin(6.0f, 2.0f))
+										[
+											SAssignNew(SwitchWeaponBtnText, STextBlock)
+											.Font(TinyFont)
+											.Text(FText::FromString(TEXT("สลับอาวุธ (I)")))
+											.ColorAndOpacity(FSlateColor(RanSRGB(255, 232, 145, 255)))
+										]
+									]
+									+ SVerticalBox::Slot().AutoHeight().HAlign(HAlign_Center).Padding(0, 2, 0, 0)
+									[
+										SAssignNew(WeaponSetHighlightBorders[1], SBorder)
+										.BorderImage(WhiteBrush)
+										.BorderBackgroundColor(RanSRGB(48, 54, 62, 180))
+										.Padding(FMargin(2.0f))
+										[
+											SNew(SHorizontalBox)
+											+ SHorizontalBox::Slot().AutoWidth().Padding(1, 0)[ MakeEquipSlot(11, TEXT("สำรอง")) ]
+											+ SHorizontalBox::Slot().AutoWidth().Padding(1, 0)[ MakeEquipSlot(12, TEXT("รอง2")) ]
+										]
 									]
 								]
-								// Right accessories column (real interface_main.png accessory slot art!)
+								// Right column: 8 accessory/vehicle slots (7,8,9,10,13,15,16,17)
 								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
 								[
 									SNew(SVerticalBox)
 									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(7,  TEXT("สร้อย"), NeckSlotBrush) ]
-									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(15, TEXT("หู"), EarSlotBrush) ]
-									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(9,  TEXT("แหวน"), Ring1SlotBrush) ]
-									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(10, TEXT("แหวน"), Ring2SlotBrush) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(8,  TEXT("ข้อมือ")) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(9,  TEXT("แหวนขวา"), Ring1SlotBrush) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(10, TEXT("แหวนซ้าย"), Ring2SlotBrush) ]
 									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(13, TEXT("รถ")) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(15, TEXT("ต่างหู"), EarSlotBrush) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(16, TEXT("ประดับขวา")) ]
+									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(17, TEXT("ประดับซ้าย")) ]
 								]
 							]
 						]
@@ -4322,8 +4392,137 @@ void ARanPlayerController::BuildSlateUI()
 	+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.0f, 78.0f, 0.0f, 0.0f)[ SoftBannerBox.ToSharedRef() ]
 	+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ SoftVfxBox.ToSharedRef() ];
 
+	// Phase B (v4.4.0) M2B: Drop / Reset / Teleport Modals + Strictly HitTestInvisible FloatingHoldItemBox
+	SAssignNew(DropConfirmModalBox, SBox)
+	.WidthOverride(330.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		MakeRanWindowFrame(TEXT("ยืนยันการทิ้งไอเท็ม"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 10.0f)
+			[
+				SAssignNew(DropConfirmTextBlock, STextBlock)
+				.Font(SmallFont)
+				.AutoWrapText(true)
+				.Text(FText::FromString(TEXT("ต้องการทิ้งไอเท็มลงพื้นใช่หรือไม่?")))
+				.ColorAndOpacity(FSlateColor(RanSRGB(245, 232, 185, 255)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 4.0f, 10.0f, 10.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRanButton(TEXT("ตกลง (ทิ้งลงพื้น)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnDropConfirmYesClicked), 26.0f) ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRanButton(TEXT("ยกเลิก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnDropConfirmNoClicked), 26.0f) ]
+			],
+			true,
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnDropConfirmNoClicked))
+	];
+
+	SAssignNew(ResetConfirmModalBox, SBox)
+	.WidthOverride(330.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		MakeRanWindowFrame(TEXT("ยืนยันการใช้ไอเท็มรีเซ็ต"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 10.0f)
+			[
+				SAssignNew(ResetConfirmTextBlock, STextBlock)
+				.Font(SmallFont)
+				.AutoWrapText(true)
+				.Text(FText::FromString(TEXT("ต้องการใช้งานไอเท็มรีเซ็ตสเตตัส / สกิลใช่หรือไม่?")))
+				.ColorAndOpacity(FSlateColor(RanSRGB(255, 225, 165, 255)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 4.0f, 10.0f, 10.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRanButton(TEXT("ยืนยันใช้งาน"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnResetConfirmYesClicked), 26.0f) ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRanButton(TEXT("ยกเลิก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnResetConfirmNoClicked), 26.0f) ]
+			],
+			true,
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnResetConfirmNoClicked))
+	];
+
+	SAssignNew(TeleportConfirmModalBox, SBox)
+	.WidthOverride(330.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		MakeRanWindowFrame(TEXT("ยืนยันการใช้การ์ดวาร์ป"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 10.0f)
+			[
+				SAssignNew(TeleportConfirmTextBlock, STextBlock)
+				.Font(SmallFont)
+				.AutoWrapText(true)
+				.Text(FText::FromString(TEXT("ต้องการใช้การ์ดวาร์ปทันทีใช่หรือไม่?")))
+				.ColorAndOpacity(FSlateColor(RanSRGB(180, 232, 255, 255)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 4.0f, 10.0f, 10.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRanButton(TEXT("วาร์ปทันที"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTeleportConfirmYesClicked), 26.0f) ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRanButton(TEXT("ยกเลิก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTeleportConfirmNoClicked), 26.0f) ]
+			],
+			true,
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnTeleportConfirmNoClicked))
+	];
+
+	SAssignNew(FloatingHoldItemBox, SBox)
+	.WidthOverride(36.0f)
+	.HeightOverride(36.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		SNew(SBorder)
+		.Visibility(EVisibility::HitTestInvisible)
+		.BorderImage(WhiteBrush)
+		.BorderBackgroundColor(RanSRGB(255, 215, 85, 240))
+		.Padding(FMargin(1.0f))
+		[
+			SNew(SBorder)
+			.Visibility(EVisibility::HitTestInvisible)
+			.BorderImage(WhiteBrush)
+			.BorderBackgroundColor(RanSRGB(16, 20, 28, 225))
+			.Padding(FMargin(0.0f))
+			[
+				SNew(SOverlay)
+				.Visibility(EVisibility::HitTestInvisible)
+				+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+				[
+					SAssignNew(FloatingHoldFallbackText, STextBlock)
+					.Visibility(EVisibility::HitTestInvisible)
+					.Font(TinyFont)
+					.Text(FText::GetEmpty())
+					.ColorAndOpacity(FSlateColor(FLinearColor::White))
+				]
+				+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+				[
+					SAssignNew(FloatingHoldItemImage, SImage)
+					.Visibility(EVisibility::HitTestInvisible)
+				]
+				+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(2.0f, 1.0f))
+				[
+					SAssignNew(FloatingHoldTurnText, STextBlock)
+					.Visibility(EVisibility::HitTestInvisible)
+					.Font(TinyFont)
+					.Text(FText::GetEmpty())
+					.ColorAndOpacity(FSlateColor(RanSRGB(255, 242, 120, 255)))
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
+			]
+		]
+	];
+
 	// Phases R-X: Tyranny HUD, NPC Dialog, Quest [T], Upgrade [U], Item Mall / Market Search [B]
 	BuildPhaseRXWindows(RootOverlay);
+	FRanParityWindows::PhaseBTestMockCallback = [](ARanPlayerController* C) { if (C) C->SetupPhaseBTestMockUI(); };
+
+	if (RootOverlay.IsValid())
+	{
+		TSharedRef<SOverlay> RootOv = StaticCastSharedRef<SOverlay>(RootOverlay.ToSharedRef());
+		RootOv->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ DropConfirmModalBox.ToSharedRef() ];
+		RootOv->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ ResetConfirmModalBox.ToSharedRef() ];
+		RootOv->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ TeleportConfirmModalBox.ToSharedRef() ];
+		RootOv->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top)[ FloatingHoldItemBox.ToSharedRef() ];
+	}
 
 	// Milestone 2 (Pillar 7): Minimal Compact Photo Mode Slate Strip [F9]
 	{
@@ -4456,9 +4655,9 @@ void ARanPlayerController::RebuildSlateUI()
 	};
 
 	FString SavedIp, SavedPort, SavedUser, SavedPass, SavedChatInput, SavedNewCharName;
-	FString SavedPMarketTitle, SavedPMarketPrice, SavedTradeGold, SavedLockerGold, SavedClubNotice, SavedMarketSearch;
+	FString SavedPMarketTitle, SavedPMarketPrice, SavedTradeGold, SavedLockerGold, SavedClubNotice, SavedMarketSearch, SavedClubNick, SavedClubAlliance;
 	bool bIp = false, bPort = false, bUser = false, bPass = false, bChat = false, bNewChar = false;
-	bool bPMTitle = false, bPMPrice = false, bTradeG = false, bLockerG = false, bClubN = false, bMSearch = false;
+	bool bPMTitle = false, bPMPrice = false, bTradeG = false, bLockerG = false, bClubN = false, bMSearch = false, bClubNick = false, bClubAlly = false;
 
 	ReadTextSafe(IpEditBox, SavedIp, bIp);
 	ReadTextSafe(PortEditBox, SavedPort, bPort);
@@ -4472,7 +4671,10 @@ void ARanPlayerController::RebuildSlateUI()
 	ReadTextSafe(LockerGoldInputBox, SavedLockerGold, bLockerG);
 	ReadTextSafe(ClubNoticeInputBox, SavedClubNotice, bClubN);
 	ReadTextSafe(MarketSearchBox, SavedMarketSearch, bMSearch);
+	ReadTextSafe(ClubNickInputBox, SavedClubNick, bClubNick);
+	ReadTextSafe(ClubAllianceInviteInputBox, SavedClubAlliance, bClubAlly);
 
+	ClearHoldAndModalsUI();
 	if (RootOverlay.IsValid())
 	{
 		GEngine->GameViewport->RemoveViewportWidgetContent(RootOverlay.ToSharedRef());
@@ -4493,6 +4695,8 @@ void ARanPlayerController::RebuildSlateUI()
 	RestoreTextSafe(LockerGoldInputBox, SavedLockerGold, bLockerG);
 	RestoreTextSafe(ClubNoticeInputBox, SavedClubNotice, bClubN);
 	RestoreTextSafe(MarketSearchBox, SavedMarketSearch, bMSearch);
+	RestoreTextSafe(ClubNickInputBox, SavedClubNick, bClubNick);
+	RestoreTextSafe(ClubAllianceInviteInputBox, SavedClubAlliance, bClubAlly);
 
 	if (StatusTextBlock.IsValid())
 	{
@@ -4584,6 +4788,14 @@ void ARanPlayerController::RefreshUIState()
 	if (TradeDialogBox.IsValid()) TradeDialogBox->SetVisibility((UIPhase == 2 && PendingTradeRequesterID > 0) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (SoftBannerBox.IsValid()) SoftBannerBox->SetVisibility(SoftBannerTimer > 0.0f ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
 	if (SoftVfxBox.IsValid()) SoftVfxBox->SetVisibility(ActiveSoftVfxType >= 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+	if (DropConfirmModalBox.IsValid()) DropConfirmModalBox->SetVisibility((UIPhase == 2 && bDropConfirmOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ResetConfirmModalBox.IsValid()) ResetConfirmModalBox->SetVisibility((UIPhase == 2 && bResetConfirmOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (TeleportConfirmModalBox.IsValid()) TeleportConfirmModalBox->SetVisibility((UIPhase == 2 && bTeleportConfirmOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (PMarketPriceModalBox.IsValid()) PMarketPriceModalBox->SetVisibility((UIPhase == 2 && bPMarketPriceModalOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (PMarketBuyConfirmBox.IsValid()) PMarketBuyConfirmBox->SetVisibility((UIPhase == 2 && bPMarketBuyConfirmOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ClubAuthorityAskModalBox.IsValid()) ClubAuthorityAskModalBox->SetVisibility((UIPhase == 2 && bClubAuthorityAskOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ClubAllianceAskModalBox.IsValid()) ClubAllianceAskModalBox->SetVisibility((UIPhase == 2 && PendingClubAllianceChiefID > 0) ? EVisibility::Visible : EVisibility::Collapsed);
+	RefreshFloatingHoldCursor();
 	RefreshPhaseRXVisibility();
 	RefreshTargetHUD();
 
@@ -4741,9 +4953,9 @@ void ARanPlayerController::RefreshTargetHUD()
 	}
 }
 
-void ARanPlayerController::AppendChatLine(const FString& Line, int32 TabIndex)
+void ARanPlayerController::AppendChatLine(const FString& Line, int32 TabIndex, const FString& SenderName, int32 ChannelType)
 {
-	ChatEntries.Add({ TabIndex, Line });
+	ChatEntries.Add({ TabIndex, Line, SenderName, ChannelType });
 	while (ChatEntries.Num() > 80)
 	{
 		ChatEntries.RemoveAt(0);
@@ -4751,30 +4963,116 @@ void ARanPlayerController::AppendChatLine(const FString& Line, int32 TabIndex)
 	RefreshChatDisplay();
 }
 
+void ARanPlayerController::FocusChatForWhisper(const FString& TargetName)
+{
+	if (TargetName.TrimStartAndEnd().IsEmpty()) return;
+	if (ChatInputBox.IsValid())
+	{
+		ChatInputBox->SetText(FText::FromString(FString::Printf(TEXT("/w %s "), *TargetName.TrimStartAndEnd())));
+		if (FSlateApplication::IsInitialized())
+		{
+			FSlateApplication::Get().SetKeyboardFocus(ChatInputBox, EFocusCause::SetDirectly);
+		}
+	}
+}
+
+FReply ARanPlayerController::OnChatSenderClicked(FString SenderName)
+{
+	FocusChatForWhisper(SenderName);
+	return FReply::Handled();
+}
+
 void ARanPlayerController::RefreshChatDisplay()
 {
-	if (!ChatLogTextBlock.IsValid()) return;
-	TArray<FString> Filtered;
+	if (!ChatLinesBox.IsValid()) return;
+	ChatLinesBox->ClearChildren();
+
+	const FSlateFontInfo LineFont = GetThaiFont(9);
+	TArray<FChatEntry> Filtered;
 	for (const FChatEntry& E : ChatEntries)
 	{
 		if (ActiveChatTab == 0 || E.TabIndex == ActiveChatTab)
 		{
-			Filtered.Add(E.Line);
+			Filtered.Add(E);
 		}
 	}
-	// Keep last 7 visible lines
-	if (Filtered.Num() > 7)
+	if (Filtered.Num() > 40)
 	{
-		Filtered.RemoveAt(0, Filtered.Num() - 7);
+		Filtered.RemoveAt(0, Filtered.Num() - 40);
 	}
 	if (Filtered.Num() == 0)
 	{
 		static const TCHAR* TabNames[7] = { TEXT("ทั้งหมด"), TEXT("กระซิบ"), TEXT("ปาร์ตี้"), TEXT("คลับ"), TEXT("พันธมิตร"), TEXT("พื้นที่"), TEXT("ระบบ") };
-		ChatLogTextBlock->SetText(FText::FromString(FString::Printf(TEXT("[%s] ยังไม่มีข้อความในช่องนี้"), TabNames[FMath::Clamp(ActiveChatTab, 0, 6)])));
+		ChatLinesBox->AddSlot().AutoHeight()
+		[
+			SNew(STextBlock)
+			.Font(LineFont)
+			.Text(FText::FromString(FString::Printf(TEXT("[%s] ยังไม่มีข้อความในช่องนี้"), TabNames[FMath::Clamp(ActiveChatTab, 0, 6)])))
+			.AutoWrapText(true)
+			.ColorAndOpacity(FSlateColor(RanSRGB(185, 195, 210, 255)))
+		];
+		return;
 	}
-	else
+
+	for (const FChatEntry& E : Filtered)
 	{
-		ChatLogTextBlock->SetText(FText::FromString(FString::Join(Filtered, TEXT("\n"))));
+		FLinearColor MsgColor = RanSRGB(238, 243, 250, 255);
+		if (E.TabIndex == 1) MsgColor = RanSRGB(255, 165, 235, 255);
+		else if (E.TabIndex == 2) MsgColor = RanSRGB(125, 225, 255, 255);
+		else if (E.TabIndex == 3) MsgColor = RanSRGB(155, 255, 165, 255);
+		else if (E.TabIndex == 4) MsgColor = RanSRGB(255, 218, 120, 255);
+		else if (E.TabIndex == 6) MsgColor = RanSRGB(210, 220, 235, 255);
+
+		if (!E.SenderName.IsEmpty())
+		{
+			ChatLinesBox->AddSlot().AutoHeight().Padding(0.0f, 1.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Top).Padding(0.0f, 0.0f, 4.0f, 0.0f)
+				[
+					SNew(SButton)
+					.ButtonStyle(&SlotButtonStyle)
+					.ContentPadding(FMargin(2.0f, 0.0f))
+					.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnChatSenderClicked, E.SenderName))
+					.ToolTipText(FText::FromString(FString::Printf(TEXT("คลิกเพื่อกระซิบ (/w %s)"), *E.SenderName)))
+					[
+						SNew(STextBlock)
+						.Font(LineFont)
+						.Text(FText::FromString(FString::Printf(TEXT("[%s]"), *E.SenderName)))
+						.ColorAndOpacity(FSlateColor(RanSRGB(125, 235, 255, 255)))
+						.ShadowOffset(FVector2D(1.0f, 1.0f))
+						.ShadowColorAndOpacity(FLinearColor::Black)
+					]
+				]
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Top)
+				[
+					SNew(STextBlock)
+					.Font(LineFont)
+					.Text(FText::FromString(E.Line))
+					.AutoWrapText(true)
+					.ColorAndOpacity(FSlateColor(MsgColor))
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
+			];
+		}
+		else
+		{
+			ChatLinesBox->AddSlot().AutoHeight().Padding(0.0f, 1.0f)
+			[
+				SNew(STextBlock)
+				.Font(LineFont)
+				.Text(FText::FromString(E.Line))
+				.AutoWrapText(true)
+				.ColorAndOpacity(FSlateColor(MsgColor))
+				.ShadowOffset(FVector2D(1.0f, 1.0f))
+				.ShadowColorAndOpacity(FLinearColor::Black)
+			];
+		}
+	}
+	if (ChatScrollBox.IsValid())
+	{
+		ChatScrollBox->ScrollToEnd();
 	}
 }
 
@@ -5434,6 +5732,8 @@ FReply ARanPlayerController::OnDisconnectClicked()
 	PendingPartyInviterName.Reset();
 	PendingConfrontRequesterID = 0;
 	PendingTradeRequesterID = 0;
+	bPhaseBMockActive = false;
+	ClearHoldAndModalsUI();
 	UIPhase = 0;
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
 	ApplyCurrentStyle3Visuals(false);
@@ -5947,6 +6247,8 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 	{
 		ApplyCharSelectPreview(SelectedCharId);
 	}
+	bPhaseBMockActive = false;
+	ClearHoldAndModalsUI();
 	UIPhase = 1;
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
 	ApplyCurrentStyle3Visuals(false);
@@ -6285,11 +6587,11 @@ void ARanPlayerController::HandleChatReceived(int32 ChatType, const FString& Sen
 	else if (ChatType >= 64) TabIdx = 6;  // System / ระบบ
 	if (ChatType == 4)
 	{
-		AppendChatLine(FString::Printf(TEXT("[กระซิบจาก %s] %s"), *SenderName, *Message), 1);
+		AppendChatLine(Message, 1, SenderName, ChatType);
 	}
 	else
 	{
-		AppendChatLine(FString::Printf(TEXT("[%s] %s"), *SenderName, *Message), TabIdx);
+		AppendChatLine(Message, TabIdx, SenderName, ChatType);
 	}
 }
 
@@ -6666,6 +6968,16 @@ void ARanPlayerController::HandleInvenItemReceived(const FRanInvenItemInfo& Item
 	FRanQuickbarSync::NotifyInvenItemReceived(ItemInfo.PosX, ItemInfo.PosY, ItemInfo.MainID, ItemInfo.SubID, ItemInfo.TurnNum);
 	RefreshInventoryUI();
 
+	if (bPendingHoldTradeDeposit && bTradeWindowOpen && !bMyTradeLocked)
+	{
+		bPendingHoldTradeDeposit = false;
+		if (URanNetBridgeSubsystem* TradeNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+		{
+			TradeNet->SendTradeInsertItem(PendingHoldTradeCell.X, PendingHoldTradeCell.Y, ItemInfo.PosX, ItemInfo.PosY);
+		}
+		PendingHoldTradeCell = FIntPoint(-1, -1);
+	}
+
 	if (bQuickbarSyncedFromServer)
 	{
 		// Authoritative server quickbar: never auto-populate PotionHotbar; recompute live (PosX, PosY) & stack totals
@@ -6934,10 +7246,10 @@ void ARanPlayerController::HandleInvenItemRemoved(int32 PosX, int32 PosY)
 void ARanPlayerController::HandleHoldItemChanged(bool bHolding, int32 MainID, int32 SubID)
 {
 	FRanQuickbarSync::NotifyHoldItemChanged(bHolding, MainID, SubID);
-	if (bInventoryOpen)
-	{
-		RefreshInventoryUI();
-	}
+	RefreshFloatingHoldCursor();
+	if (bInventoryOpen) RefreshInventoryUI();
+	if (bCharacterOpen) RefreshCharacterUI();
+	if (bStorageOpen || bTradeWindowOpen || bPMarketWindowOpen) RefreshPhase3EconomyUI();
 }
 
 void ARanPlayerController::HandleQuickbarNotice(const FString& Message)
@@ -7680,108 +7992,273 @@ FReply ARanPlayerController::OnToggleInventoryClicked()
 	return FReply::Handled();
 }
 
+bool ARanPlayerController::TryPlaceOrSwapHoldInInven(int32 CellX, int32 CellY)
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net || !Net->HasHoldItem() || Net->GetHoldActionMode() != ERanHoldActionMode::None)
+	{
+		return false;
+	}
+	const FIntPoint HoldSz = Net->GetItemGridFootprint(Net->GetHoldMainID(), Net->GetHoldSubID());
+	const int32 W = FMath::Clamp(HoldSz.X, 1, 6);
+	const int32 H = FMath::Clamp(HoldSz.Y, 1, 10);
+	const int32 PageBaseY = (CellY / 10) * 10;
+	if (CellX < 0 || CellX + W > 6 || CellY < 0 || CellY + H > PageBaseY + 10)
+	{
+		ShowSoftBanner(3, TEXT("วางไอเท็มไม่สำเร็จ"), TEXT("พื้นที่ไม่พอสำหรับวางไอเท็มนี้"), 2.2f);
+		return true;
+	}
+
+	int32 OverlapCount = 0;
+	int32 OverlapOriginX = -1;
+	int32 OverlapOriginY = -1;
+	for (const FRanInvenItemInfo& It : LocalInventory)
+	{
+		const FIntPoint ItSz = Net->GetItemGridFootprint(It.MainID, It.SubID);
+		const int32 IW = FMath::Max(1, ItSz.X);
+		const int32 IH = FMath::Max(1, ItSz.Y);
+		const bool bOverlaps = !(It.PosX + IW <= CellX || CellX + W <= It.PosX || It.PosY + IH <= CellY || CellY + H <= It.PosY);
+		if (bOverlaps)
+		{
+			++OverlapCount;
+			OverlapOriginX = It.PosX;
+			OverlapOriginY = It.PosY;
+			if (OverlapCount > 1)
+			{
+				ShowSoftBanner(3, TEXT("วางไอเท็มไม่สำเร็จ"), TEXT("พื้นที่ไม่พอสำหรับวางไอเท็มนี้"), 2.2f);
+				return true;
+			}
+		}
+	}
+
+	if (OverlapCount == 0)
+	{
+		Net->SendHoldToInven(CellX, CellY);
+	}
+	else
+	{
+		Net->SendInvenExHold(OverlapOriginX, OverlapOriginY);
+	}
+	return true;
+}
+
 FReply ARanPlayerController::OnInventoryItemClicked(int32 PosX, int32 PosY)
 {
 	if (ParityWindows.IsValid() && ParityWindows->TryHandleInventoryClickInParityMode(this, PosX, PosY))
 	{
 		return FReply::Handled();
 	}
-	if (UGameInstance* GI = GetGameInstance())
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return FReply::Handled();
+
+	if (bTradeWindowOpen && (!Net->HasHoldItem() || Net->GetHoldActionMode() != ERanHoldActionMode::None))
 	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		return OnTradeOfferBagItemClicked(PosX, PosY);
+	}
+	if (bPMarketWindowOpen && !bPrivateMarketOpen && ActiveInspectSellerID <= 0 && (!Net->HasHoldItem() || Net->GetHoldActionMode() != ERanHoldActionMode::None))
+	{
+		OpenPMarketRegModal(PosX, PosY);
+		return FReply::Handled();
+	}
+
+	if (Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None)
+	{
+		const FRanInvenItemInfo& Hold = Net->GetCachedHoldItem();
+		int32 HoldType = -1;
 		{
-			const FRanInvenItemInfo* FoundItem = LocalInventory.FindByPredicate([&](const FRanInvenItemInfo& I) {
-				return I.PosX == PosX && I.PosY == PosY;
-			});
+			FString HoldStem; int32 IX = 0, IY = 0;
+			Net->GetItemIconInfo(Hold.MainID, Hold.SubID, HoldStem, IX, IY, HoldType);
+		}
+		if (HoldType == 6) // ITEM_GRINDING
+		{
+			Net->SendGrindingRequest(PosX, PosY);
+			return FReply::Handled();
+		}
+		if (Net->IsDisguiseItem(Hold.MainID, Hold.SubID))
+		{
+			Net->SendInvenDisguise(PosX, PosY);
+			return FReply::Handled();
+		}
+		if (HoldType == 13) // ITEM_CLEANSER
+		{
+			Net->SendInvenCleanser(PosX, PosY);
+			return FReply::Handled();
+		}
+		if (HoldType == 36) // ITEM_PET_FOOD
+		{
+			const int32 ActivePetT = (Net->GetActivePetType() >= 0) ? Net->GetActivePetType() : 0;
+			Net->SendPetGiveFood(PosX, PosY, ActivePetT);
+			return FReply::Handled();
+		}
+		if (HoldType == 46) // ITEM_VEHICLE_OIL
+		{
+			Net->SendVehicleGiveBattery(PosX, PosY);
+			return FReply::Handled();
+		}
+		TryPlaceOrSwapHoldInInven(PosX, PosY);
+		return FReply::Handled();
+	}
 
-			int32 ItemType = 2; // Default consumable
-			FString ItemName;
-			if (FoundItem)
-			{
-				FString Stem; int32 IX = 0, IY = 0;
-				Net->GetItemIconInfo(FoundItem->MainID, FoundItem->SubID, Stem, IX, IY, ItemType);
-				ItemName = Net->GetItemName(FoundItem->MainID, FoundItem->SubID);
-			}
+	if (Net->IsFieldConnected())
+	{
+		Net->SendInvenToHold(PosX, PosY);
+		return FReply::Handled();
+	}
+	return OnInventoryCellRightClicked(PosX, PosY);
+}
 
-			if (FoundItem && ItemType == 0) // ITEM_SUIT -> Equip to matching RAN slot
-			{
-				int32 TargetSlot = -1;
-				FRanItemStatMeta Meta;
-				if (Net->GetItemStatMeta(FoundItem->MainID, FoundItem->SubID, Meta))
-				{
-					switch (Meta.SuitType)
-					{
-					case 0:  TargetSlot = 0; break;
-					case 1:  TargetSlot = 1; break;
-					case 2:  TargetSlot = 2; break;
-					case 3:  TargetSlot = 3; break;
-					case 4:  TargetSlot = 4; break;
-					case 5:  TargetSlot = 5; break;
-					case 6:  TargetSlot = 7; break;
-					case 7:  TargetSlot = 8; break;
-					case 8:  TargetSlot = 9; break;
-					case 11: TargetSlot = 13; break;
-					case 19: TargetSlot = 14; break;
-					case 20: TargetSlot = 15; break;
-					case 21: TargetSlot = 16; break;
-					case 22: TargetSlot = 18; break;
-					case 23: TargetSlot = 19; break;
-					default: break;
-					}
-				}
-				if (TargetSlot < 0)
-				{
-					TargetSlot = 5; // Default SLOT_RHAND (Weapon)
-					if (ItemName.Contains(TEXT("Hat")) || ItemName.Contains(TEXT("Helm")) || ItemName.Contains(TEXT("Cap")) || ItemName.Contains(TEXT("หมวก"))) TargetSlot = 0;
-					else if (ItemName.Contains(TEXT("Shirt")) || ItemName.Contains(TEXT("Suit")) || ItemName.Contains(TEXT("Coat")) || ItemName.Contains(TEXT("Jacket")) || ItemName.Contains(TEXT("เสื้อ"))) TargetSlot = 1;
-					else if (ItemName.Contains(TEXT("Pant")) || ItemName.Contains(TEXT("Skirt")) || ItemName.Contains(TEXT("กางเกง"))) TargetSlot = 2;
-					else if (ItemName.Contains(TEXT("Glove")) || ItemName.Contains(TEXT("ถุงมือ"))) TargetSlot = 3;
-					else if (ItemName.Contains(TEXT("Shoe")) || ItemName.Contains(TEXT("Boot")) || ItemName.Contains(TEXT("รองเท้า"))) TargetSlot = 4;
-					else if (ItemName.Contains(TEXT("Neck")) || ItemName.Contains(TEXT("สร้อย"))) TargetSlot = 7;
-					else if (ItemName.Contains(TEXT("Ring")) || ItemName.Contains(TEXT("แหวน"))) TargetSlot = 9;
-					else if (ItemName.Contains(TEXT("Ear")) || ItemName.Contains(TEXT("หู"))) TargetSlot = 15;
-				}
+FReply ARanPlayerController::OnInventoryEmptyCellClicked(int32 PosX, int32 PosY)
+{
+	TryPlaceOrSwapHoldInInven(PosX, PosY);
+	return FReply::Handled();
+}
 
-				Net->SendEquipInvenToSlot(PosX, PosY, TargetSlot);
-				AppendChatLine(FString::Printf(TEXT("[Equip] สวมใส่ %s -> ช่อง %d"), *ItemName, TargetSlot), 6);
-				if (TargetSlot == 5)
-				{
-					if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
-					{
-						RanChar->SetWeaponVisible(true);
-					}
-				}
-			}
-			else if (FoundItem)
+FReply ARanPlayerController::OnInventoryCellRightClicked(int32 PosX, int32 PosY)
+{
+	if (IsInputKeyDown(EKeys::LeftShift) || IsInputKeyDown(EKeys::RightShift))
+	{
+		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		const FRanInvenItemInfo* Found = LocalInventory.FindByPredicate([&](const FRanInvenItemInfo& I) { return I.PosX == PosX && I.PosY == PosY; });
+		if (Found)
+		{
+			int32 IType = -1;
+			if (Net) { FString S; int32 IX = 0, IY = 0; Net->GetItemIconInfo(Found->MainID, Found->SubID, S, IX, IY, IType); }
+			FRanQuickbarSync::HandleCellRightClick(this, ERanQuickSlotKind::InventoryItem, -1, Found->MainID, Found->SubID, PosX, PosY, IType, FRanQuickbarSync::IsAllowedActionQuickItemType(IType));
+		}
+		return FReply::Handled();
+	}
+
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net || Net->HasHoldItem()) return FReply::Handled();
+
+	FRanInvenItemInfo FoundCopy;
+	const FRanInvenItemInfo* FoundItem = LocalInventory.FindByPredicate([&](const FRanInvenItemInfo& I) {
+		return I.PosX == PosX && I.PosY == PosY;
+	});
+	if (!FoundItem && !Net->GetItemAtGridCell(LocalInventory, PosX, PosY, FoundCopy))
+	{
+		return FReply::Handled();
+	}
+	const FRanInvenItemInfo& TargetItem = FoundItem ? *FoundItem : FoundCopy;
+	const int32 UseX = TargetItem.PosX;
+	const int32 UseY = TargetItem.PosY;
+
+	int32 ItemType = 2;
+	{
+		FString Stem; int32 IX = 0, IY = 0;
+		Net->GetItemIconInfo(TargetItem.MainID, TargetItem.SubID, Stem, IX, IY, ItemType);
+	}
+	const FString ItemName = Net->GetItemName(TargetItem.MainID, TargetItem.SubID);
+
+	if (ItemType == 0 || ItemType == 45) // ITEM_SUIT / ITEM_VEHICLE
+	{
+		int32 TargetSlot = (ItemType == 45) ? 13 : -1;
+		FRanItemStatMeta Meta;
+		if (TargetSlot < 0 && Net->GetItemStatMeta(TargetItem.MainID, TargetItem.SubID, Meta))
+		{
+			switch (Meta.SuitType)
 			{
-				if (ItemType == 2) // ITEM_CURE
-				{
-					Net->SendUsePotion(PosX, PosY);
-					if (APawn* P = GetPawn())
-					{
-						SpawnSkillVfxRing(P->GetActorLocation(), FLinearColor(0.20f, 1.0f, 0.45f), 3.0f, 0.50f);
-					}
-				}
-				else if (ItemType == 4) // ITEM_RECALL
-				{
-					Net->SendUseRecall(PosX, PosY);
-					AppendChatLine(FString::Printf(TEXT("[Inven] ใช้ไอเท็มวาร์ปกลับจุดเซฟ %s"), *ItemName), 6);
-				}
-				else if (ItemType == 51) // ITEM_TELEPORT_CARD
-				{
-					Net->SendUseTeleport(PosX, PosY);
-					AppendChatLine(FString::Printf(TEXT("[Inven] ใช้การ์ดวาร์ป %s"), *ItemName), 6);
-				}
-				else if (ItemType == 35 || ItemType == 26) // ITEM_PET_CARD / ITEM_QITEM
-				{
-					AppendChatLine(TEXT("[QuickBar] ไอเท็มประเภทนี้พร้อมใช้งานในระบบ Pet/QItem"), 6);
-				}
-				else
-				{
-					Net->SendUsePotion(PosX, PosY);
-				}
+			case 0:  TargetSlot = 0; break;
+			case 1:  TargetSlot = 1; break;
+			case 2:  TargetSlot = 2; break;
+			case 3:  TargetSlot = 3; break;
+			case 4:  TargetSlot = 4; break;
+			case 5:  TargetSlot = Net->IsUseArmSub() ? 11 : 5; break;
+			case 6:  TargetSlot = 7; break;
+			case 7:  TargetSlot = 8; break;
+			case 8:  TargetSlot = LocalEquippedItems.Contains(9) && !LocalEquippedItems.Contains(10) ? 10 : 9; break;
+			case 11: TargetSlot = 13; break;
+			case 19: TargetSlot = 14; break;
+			case 20: TargetSlot = 15; break;
+			case 21: TargetSlot = LocalEquippedItems.Contains(16) && !LocalEquippedItems.Contains(17) ? 17 : 16; break;
+			case 22: TargetSlot = 18; break;
+			case 23: TargetSlot = 19; break;
+			default: break;
 			}
 		}
+		if (TargetSlot < 0)
+		{
+			TargetSlot = Net->IsUseArmSub() ? 11 : 5;
+			if (ItemName.Contains(TEXT("Hat")) || ItemName.Contains(TEXT("Helm")) || ItemName.Contains(TEXT("Cap")) || ItemName.Contains(TEXT("หมวก"))) TargetSlot = 0;
+			else if (ItemName.Contains(TEXT("Shirt")) || ItemName.Contains(TEXT("Suit")) || ItemName.Contains(TEXT("Coat")) || ItemName.Contains(TEXT("Jacket")) || ItemName.Contains(TEXT("เสื้อ"))) TargetSlot = 1;
+			else if (ItemName.Contains(TEXT("Pant")) || ItemName.Contains(TEXT("Skirt")) || ItemName.Contains(TEXT("กางเกง"))) TargetSlot = 2;
+			else if (ItemName.Contains(TEXT("Glove")) || ItemName.Contains(TEXT("ถุงมือ"))) TargetSlot = 3;
+			else if (ItemName.Contains(TEXT("Shoe")) || ItemName.Contains(TEXT("Boot")) || ItemName.Contains(TEXT("รองเท้า"))) TargetSlot = 4;
+			else if (ItemName.Contains(TEXT("Neck")) || ItemName.Contains(TEXT("สร้อย"))) TargetSlot = 7;
+			else if (ItemName.Contains(TEXT("Ring")) || ItemName.Contains(TEXT("แหวน"))) TargetSlot = 9;
+			else if (ItemName.Contains(TEXT("Ear")) || ItemName.Contains(TEXT("หู"))) TargetSlot = 15;
+		}
+		Net->SendEquipInvenToSlot(UseX, UseY, TargetSlot);
+		if (TargetSlot == 5 || TargetSlot == 11)
+		{
+			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn())) RanChar->SetWeaponVisible(true);
+		}
+	}
+	else if (ItemType == 2) // ITEM_CURE
+	{
+		Net->SendUsePotion(UseX, UseY);
+		if (APawn* P = GetPawn()) SpawnSkillVfxRing(P->GetActorLocation(), FLinearColor(0.20f, 1.0f, 0.45f), 3.0f, 0.50f);
+	}
+	else if (ItemType == 3) // ITEM_SKILL
+	{
+		Net->SendLearnSkill(UseX, UseY);
+		AppendChatLine(FString::Printf(TEXT("[Skill] ใช้ตำราเรียนทักษะ %s"), *ItemName), 6);
+	}
+	else if (ItemType == 4) // ITEM_RECALL
+	{
+		Net->SendUseRecall(UseX, UseY);
+		AppendChatLine(FString::Printf(TEXT("[Inven] ใช้ไอเท็มวาร์ปกลับจุดเซฟ %s"), *ItemName), 6);
+	}
+	else if (ItemType == 51) // ITEM_TELEPORT_CARD
+	{
+		PendingTeleportPosX = UseX;
+		PendingTeleportPosY = UseY;
+		bTeleportConfirmOpen = true;
+		if (TeleportConfirmTextBlock.IsValid())
+		{
+			TeleportConfirmTextBlock->SetText(FText::FromString(FString::Printf(TEXT("ต้องการใช้การ์ดวาร์ป '%s' ทันทีใช่หรือไม่?"), *ItemName)));
+		}
+		RefreshUIState();
+	}
+	else if (ItemType == 12) // ITEM_BOX
+	{
+		Net->SendBoxOpen(UseX, UseY, FMath::Max(0, LocalCharProfile.Level));
+	}
+	else if (ItemType == 22) // ITEM_RANDOMITEM
+	{
+		Net->SendRandomBoxOpen(UseX, UseY, FMath::Max(0, LocalCharProfile.Level));
+	}
+	else if (ItemType == 9 || ItemType == 10 || ItemType == 11) // SKP / STAT / SKP+STAT RESET
+	{
+		PendingResetPosX = UseX;
+		PendingResetPosY = UseY;
+		bResetConfirmOpen = true;
+		if (ResetConfirmTextBlock.IsValid())
+		{
+			ResetConfirmTextBlock->SetText(FText::FromString(FString::Printf(TEXT("ต้องการใช้งาน '%s' เพื่อรีเซ็ตแต้มใช่หรือไม่?"), *ItemName)));
+		}
+		RefreshUIState();
+	}
+	else if (ItemType == 19) // ITEM_STORAGE_CONNECT
+	{
+		Net->SendStorageOpenCard(UseX, UseY);
+	}
+	else if (ItemType == 35) // ITEM_PET_CARD
+	{
+		if (Net->IsPetActive()) Net->SendPetUnuseCard();
+		else Net->SendPetUseCard(UseX, UseY, false);
+	}
+	else if (ItemType == 6 || Net->IsDisguiseItem(TargetItem.MainID, TargetItem.SubID) || ItemType == 13 || ItemType == 36 || ItemType == 46)
+	{
+		if (Net->IsFieldConnected())
+		{
+			Net->SendInvenToHold(UseX, UseY);
+		}
+		ShowSoftBanner(2, TEXT("เลือกไอเท็มเป้าหมาย"), TEXT("คลิกไอเท็มเป้าหมายในกระเป๋า เพื่อใช้งาน"), 2.6f);
+	}
+	else if (FRanQuickbarSync::IsAllowedActionQuickItemType(ItemType))
+	{
+		Net->SendUsePotion(UseX, UseY);
 	}
 	return FReply::Handled();
 }
@@ -7800,18 +8277,7 @@ void ARanPlayerController::RefreshInventoryUI()
 	constexpr int32 RowsPerPage = 10;
 	const int32 PageStartY = ActiveInvenPage * RowsPerPage;
 	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
-
-	// Map items on the active page by exact (PosX, PosY)
-	TMap<FIntPoint, const FRanInvenItemInfo*> GridItems;
-	int32 PageItemCount = 0;
-	for (const FRanInvenItemInfo& Item : LocalInventory)
-	{
-		if (Item.PosY >= PageStartY && Item.PosY < PageStartY + RowsPerPage && Item.PosX >= 0 && Item.PosX < ColsPerRow)
-		{
-			GridItems.Add(FIntPoint(Item.PosX, Item.PosY - PageStartY), &Item);
-			PageItemCount++;
-		}
-	}
+	const bool bHolding = (Net && Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None);
 
 	for (int32 r = 0; r < RowsPerPage; ++r)
 	{
@@ -7819,19 +8285,30 @@ void ARanPlayerController::RefreshInventoryUI()
 		for (int32 c = 0; c < ColsPerRow; ++c)
 		{
 			const int32 GridPosY = PageStartY + r;
-			const FRanInvenItemInfo* const* FoundPtr = GridItems.Find(FIntPoint(c, r));
-			const bool bHasItem = (FoundPtr != nullptr && *FoundPtr != nullptr);
+			FRanInvenItemInfo CellItem;
+			bool bHasItem = false;
+			if (Net)
+			{
+				bHasItem = Net->GetItemAtGridCell(LocalInventory, c, GridPosY, CellItem);
+			}
+			else
+			{
+				for (const FRanInvenItemInfo& It : LocalInventory)
+				{
+					if (It.PosX == c && It.PosY == GridPosY) { CellItem = It; bHasItem = true; break; }
+				}
+			}
 
 			if (bHasItem)
 			{
-				const FRanInvenItemInfo& Item = **FoundPtr;
-				const FString Name = Net ? Net->GetItemName(Item.MainID, Item.SubID) : FString::Printf(TEXT("Item (%d,%d)"), Item.MainID, Item.SubID);
+				const bool bIsOriginCell = (CellItem.PosX == c && CellItem.PosY == GridPosY);
+				const FString Name = Net ? Net->GetItemName(CellItem.MainID, CellItem.SubID) : FString::Printf(TEXT("Item (%d,%d)"), CellItem.MainID, CellItem.SubID);
 				int32 IType = -1;
 				TSharedPtr<FSlateBrush> Brush;
 				if (Net)
 				{
 					FString Stem; int32 IX = 0, IY = 0;
-					if (Net->GetItemIconInfo(Item.MainID, Item.SubID, Stem, IX, IY, IType))
+					if (Net->GetItemIconInfo(CellItem.MainID, CellItem.SubID, Stem, IX, IY, IType))
 					{
 						Brush = MakeRanIconBrush(Stem, IX, IY, 38.0f);
 						if (Brush.IsValid()) InventoryIconBrushes.Add(Brush);
@@ -7839,63 +8316,42 @@ void ARanPlayerController::RefreshInventoryUI()
 				}
 				const bool bAllowedQuick = FRanQuickbarSync::IsAllowedActionQuickItemType(IType);
 				const FString Tooltip = bAllowedQuick
-					? FString::Printf(TEXT("%s\nช่อง (%d,%d) | จำนวน: %d\n[คลิกซ้าย: ใช้งาน | คลิกขวา/ลาก: วางช่อง Q W E A S D]"), *Name, Item.PosX, Item.PosY, Item.TurnNum)
-					: FString::Printf(TEXT("%s\nช่อง (%d,%d) | จำนวน: %d\n[คลิกเพื่อใช้งาน/สวมใส่]"), *Name, Item.PosX, Item.PosY, Item.TurnNum);
+					? FString::Printf(TEXT("%s\nจำนวน: %d\n[คลิกซ้าย: หยิบ/ใช้ | คลิกขวา: ใช้ทันที | ลาก: วางช่อง Q W E A S D]"), *Name, CellItem.TurnNum)
+					: FString::Printf(TEXT("%s\nจำนวน: %d\n[คลิกซ้าย: หยิบ/สลับ | คลิกขวา: สวมใส่/ใช้งาน]"), *Name, CellItem.TurnNum);
 
 				TSharedRef<SOverlay> SlotContent = SNew(SOverlay);
-				if (Brush.IsValid())
+				if (bIsOriginCell && Brush.IsValid())
 				{
-					SlotContent->AddSlot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
-					[
-						SNew(SImage).Image(Brush.Get())
-					];
+					SlotContent->AddSlot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)[ SNew(SImage).Image(Brush.Get()) ];
 				}
-				else
+				else if (Brush.IsValid())
+				{
+					SlotContent->AddSlot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)[ SNew(SImage).Image(Brush.Get()).ColorAndOpacity(FLinearColor(1.0f, 1.0f, 1.0f, 0.35f)) ];
+				}
+				else if (bIsOriginCell)
 				{
 					SlotContent->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
 					[
-						SNew(STextBlock)
-						.Font(ItemFont)
-						.Text(FText::FromString(Name.Left(4)))
-						.ColorAndOpacity(FSlateColor(FLinearColor(0.95f, 0.96f, 1.0f)))
-					];
-				}
-				if (Item.GetMaxGrade() > 0)
-				{
-					SlotContent->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(2.0f, 0.0f)
-					[
-						SNew(STextBlock)
-						.Font(GetThaiFont(7))
-						.Text(FText::FromString(FString::Printf(TEXT("+%d"), Item.GetMaxGrade())))
-						.ColorAndOpacity(FSlateColor(RanSRGB(140, 235, 255, 255)))
-						.ShadowOffset(FVector2D(1.0f, 1.0f))
-						.ShadowColorAndOpacity(FLinearColor::Black)
-					];
-				}
-				if (Item.TurnNum > 1)
-				{
-					SlotContent->AddSlot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(2.0f)
-					[
-						SNew(STextBlock)
-						.Font(ItemFont)
-						.Text(FText::FromString(FString::FromInt(Item.TurnNum)))
-						.ColorAndOpacity(FSlateColor(FLinearColor(1.0f, 0.95f, 0.45f)))
-						.ShadowOffset(FVector2D(1.0f, 1.0f))
-						.ShadowColorAndOpacity(FLinearColor::Black)
+						SNew(STextBlock).Font(ItemFont).Text(FText::FromString(Name.Left(4))).ColorAndOpacity(FSlateColor(FLinearColor(0.95f, 0.96f, 1.0f)))
 					];
 				}
 
 				TSharedRef<SRanQuickSlotCell> CellWidget = SNew(SRanQuickSlotCell)
 					.Controller(this)
 					.SlotKind(ERanQuickSlotKind::InventoryItem)
-					.MainID(Item.MainID)
-					.SubID(Item.SubID)
-					.PosX(Item.PosX)
-					.PosY(Item.PosY)
+					.MainID(CellItem.MainID)
+					.SubID(CellItem.SubID)
+					.PosX(CellItem.PosX)
+					.PosY(CellItem.PosY)
 					.ItemType(IType)
 					.bAllowedActionQuick(bAllowedQuick)
+					.bHasDisguise(CellItem.DisguiseMainID >= 0)
+					.Grade(bIsOriginCell ? CellItem.GetMaxGrade() : 0)
+					.StackCount(bIsOriginCell ? CellItem.TurnNum : 1)
 					.ItemName(Name)
 					.IconBrush(Brush)
+					.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnInventoryItemClicked, CellItem.PosX, CellItem.PosY))
+					.OnSlotRightClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnInventoryCellRightClicked, CellItem.PosX, CellItem.PosY))
 					[
 						SNew(SBorder)
 						.BorderImage(WhiteBrush)
@@ -7907,7 +8363,7 @@ void ARanPlayerController::RefreshInventoryUI()
 					];
 				if (ParityWindows.IsValid())
 				{
-					CellWidget->SetToolTip(ParityWindows->BuildItemToolTip(this, Item.MainID, Item.SubID, &Item));
+					CellWidget->SetToolTip(ParityWindows->BuildItemToolTip(this, CellItem.MainID, CellItem.SubID, &CellItem));
 				}
 				else
 				{
@@ -7920,7 +8376,7 @@ void ARanPlayerController::RefreshInventoryUI()
 					[
 						SNew(SBorder)
 						.BorderImage(WhiteBrush)
-						.BorderBackgroundColor(RanSRGB(72, 76, 82, 230))
+						.BorderBackgroundColor(CellItem.DisguiseMainID >= 0 ? RanSRGB(65, 165, 195, 235) : RanSRGB(72, 76, 82, 230))
 						.Padding(FMargin(1.0f))
 						[
 							CellWidget
@@ -7930,7 +8386,6 @@ void ARanPlayerController::RefreshInventoryUI()
 			}
 			else
 			{
-				const bool bHolding = (Net && Net->HasHoldItem());
 				RowBox->AddSlot().AutoWidth().Padding(1.0f)
 				[
 					SNew(SBox).WidthOverride(42.0f).HeightOverride(42.0f)
@@ -7947,8 +8402,9 @@ void ARanPlayerController::RefreshInventoryUI()
 							.SubID(-1)
 							.PosX(c)
 							.PosY(GridPosY)
+							.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnInventoryEmptyCellClicked, c, GridPosY))
 							.ToolTipText(bHolding
-								? FText::FromString(FString::Printf(TEXT("ช่องว่าง (%d,%d) — คลิกซ้ายเพื่อวางไอเท็มจากมือ"), c, GridPosY))
+								? FText::FromString(TEXT("ช่องว่าง — คลิกซ้ายเพื่อวางไอเท็มจากมือ"))
 								: FText::GetEmpty())
 							[
 								SNew(SBorder)
@@ -7965,7 +8421,7 @@ void ARanPlayerController::RefreshInventoryUI()
 
 	if (InventoryGoldTextBlock.IsValid())
 	{
-		const FString HoldSuffix = (Net && Net->HasHoldItem()) ? TEXT(" | [ถือไอเท็ม: คลิกช่องว่างเพื่อวาง]") : TEXT("");
+		const FString HoldSuffix = bHolding ? TEXT(" | [ถือไอเท็ม: คลิกช่องว่างเพื่อวาง หรือคลิกพื้นเพื่อทิ้ง]") : TEXT("");
 		InventoryGoldTextBlock->SetText(FText::FromString(FString::Printf(TEXT("เงิน: %lld Gold | ไอเท็ม: %d ชิ้น%s"), LocalMoney, LocalInventory.Num(), *HoldSuffix)));
 	}
 	if (ParityWindows.IsValid())
@@ -8005,9 +8461,11 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 		RanChar->SetFaceStyle(Profile.FaceIdx);
 		RanChar->SetHairStyle(Profile.HairIdx, Profile.HairColor);
 		RanChar->SetWeaponType(ClassIdx);
-		const bool bHasEquippedWeapon = LocalEquippedItems.Contains(5) || LocalEquippedItems.Contains(6) ||
-			LocalEquippedItems.Contains(7) || LocalEquippedItems.Contains(8) ||
-			LocalEquippedItems.Contains(11) || LocalEquippedItems.Contains(12);
+		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		const bool bUseSub = (Net && Net->IsUseArmSub());
+		const bool bHasEquippedWeapon = bUseSub
+			? (LocalEquippedItems.Contains(11) || LocalEquippedItems.Contains(12))
+			: (LocalEquippedItems.Contains(5) || LocalEquippedItems.Contains(6));
 		RanChar->SetWeaponVisible(bHasEquippedWeapon);
 		// Equip clean 3D RAN modular starter outfit if male and no PUTON body slots have been applied yet
 		if (!bIsFemale && !LocalEquippedItems.Contains(1) && !LocalEquippedItems.Contains(2))
@@ -8026,34 +8484,30 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID, int32 SubID)
 {
 	LocalEquippedItems.Add(SlotIndex, FIntPoint(MainID, SubID));
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	if (TSharedPtr<SImage>* ImgPtr = EquipSlotImages.Find(SlotIndex))
 	{
-		if (ImgPtr->IsValid())
+		if (ImgPtr->IsValid() && Net)
 		{
-			URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
-			if (Net)
+			FString Stem; int32 IX = 0, IY = 0, IType = 0;
+			if (Net->GetItemIconInfo(MainID, SubID, Stem, IX, IY, IType))
 			{
-				FString Stem; int32 IX = 0, IY = 0, IType = 0;
-				if (Net->GetItemIconInfo(MainID, SubID, Stem, IX, IY, IType))
+				TSharedPtr<FSlateBrush> Brush = MakeRanIconBrush(Stem, IX, IY, 32.0f);
+				if (Brush.IsValid())
 				{
-					TSharedPtr<FSlateBrush> Brush = MakeRanIconBrush(Stem, IX, IY, 30.0f);
-					if (Brush.IsValid())
-					{
-						EquipSlotBrushes.Add(SlotIndex, Brush);
-						(*ImgPtr)->SetImage(Brush.Get());
-						(*ImgPtr)->SetVisibility(EVisibility::Visible);
-						(*ImgPtr)->SetToolTipText(FText::FromString(Net->GetItemName(MainID, SubID)));
-					}
+					EquipSlotBrushes.Add(SlotIndex, Brush);
+					(*ImgPtr)->SetImage(Brush.Get());
+					(*ImgPtr)->SetVisibility(EVisibility::Visible);
 				}
 			}
 		}
 	}
 
-	// Update 3D modular headgear (Slot 0) or equipped weapon mesh (RHAND=7, LHAND=8, RHAND_S=11, LHAND_S=12) + upgrade aura
+	// Update 3D modular headgear (Slot 0), body armor, or active weapon mesh (RHAND=5, LHAND=6, RHAND_S=11, LHAND_S=12) + upgrade aura
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
-		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 		const FString GearAsset = Net ? Net->GetItemCpsAsset(MainID, SubID) : FString();
+		const bool bUseSub = (Net && Net->IsUseArmSub());
 		if (SlotIndex == 0 && !GearAsset.IsEmpty())
 		{
 			RanChar->SetHeadGearMesh(GearAsset);
@@ -8062,7 +8516,7 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 		{
 			RanChar->SetBodyArmorVariant(SlotIndex, MainID, SubID);
 		}
-		else if (SlotIndex == 5 || SlotIndex == 6 || SlotIndex == 7 || SlotIndex == 8 || SlotIndex == 11 || SlotIndex == 12)
+		else if (((SlotIndex == 5 || SlotIndex == 6) && !bUseSub) || ((SlotIndex == 11 || SlotIndex == 12) && bUseSub))
 		{
 			const FString WeaponCps = Net ? Net->GetItemCpsFileName(MainID, SubID) : FString();
 			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, WeaponCps, GearAsset);
@@ -8087,6 +8541,10 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 				RanChar->SetWeaponUpgradeAura(EffectiveGrade);
 			}
 		}
+	}
+	if (bCharacterOpen)
+	{
+		RefreshCharacterUI();
 	}
 }
 
@@ -8160,7 +8618,7 @@ void ARanPlayerController::RefreshCharacterUI()
 			TEXT("[K] ทักษะ   [M] แผนที่ 2D\n")
 			TEXT("[P] ปาร์ตี้  [T] ภารกิจ\n")
 			TEXT("[G] คลับ    [F] เพื่อน\n")
-			TEXT("[L] สัตว์เลี้ยง [V] พาหนะ\n")
+			TEXT("[L] คลังเก็บของ [N] พาหนะ [V] ขี่พาหนะ\n")
 			TEXT("[H] คู่มือ  [Space] เก็บของ"),
 			*MapName, CurrentMapMain, CurrentMapSub,
 			FMath::RoundToInt(RanPos.X), FMath::RoundToInt(RanPos.Z),
@@ -8174,6 +8632,87 @@ void ARanPlayerController::RefreshCharacterUI()
 	if (ParityWindows.IsValid())
 	{
 		ParityWindows->RefreshCharacterWindow(this);
+	}
+
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const bool bUseSub = bPhaseBMockActive ? bPhaseBMockUseArmSub : (Net ? Net->IsUseArmSub() : false);
+	if (WeaponSetHighlightBorders[0].IsValid())
+	{
+		WeaponSetHighlightBorders[0]->SetBorderBackgroundColor(bUseSub ? RanSRGB(48, 54, 62, 180) : RanSRGB(245, 200, 75, 220));
+	}
+	if (WeaponSetHighlightBorders[1].IsValid())
+	{
+		WeaponSetHighlightBorders[1]->SetBorderBackgroundColor(bUseSub ? RanSRGB(245, 200, 75, 220) : RanSRGB(48, 54, 62, 180));
+	}
+	if (SwitchWeaponBtnText.IsValid())
+	{
+		SwitchWeaponBtnText->SetText(FText::FromString(bUseSub ? TEXT("สลับอาวุธ (II)") : TEXT("สลับอาวุธ (I)")));
+	}
+	for (int32 s = 0; s < 20; ++s)
+	{
+		FRanPutOnItemInfo Eq;
+		bool bValidEq = false;
+		if (bPhaseBMockActive && PhaseBMockPutOnItems.IsValidIndex(s) && PhaseBMockPutOnItems[s].IsValid())
+		{
+			Eq = PhaseBMockPutOnItems[s];
+			bValidEq = true;
+		}
+		else if (Net && Net->GetEquippedPutOnItem(s, Eq) && Eq.IsValid())
+		{
+			bValidEq = true;
+		}
+		else if (const FIntPoint* FallbackPt = LocalEquippedItems.Find(s))
+		{
+			Eq.SlotIndex = s;
+			Eq.MainID = FallbackPt->X;
+			Eq.SubID = FallbackPt->Y;
+			bValidEq = (Eq.MainID >= 0 && Eq.SubID >= 0);
+		}
+
+		if (EquipQuickCells[s].IsValid())
+		{
+			if (bValidEq)
+			{
+				const FString IName = Net ? Net->GetItemName(Eq.MainID, Eq.SubID) : FString::Printf(TEXT("Item %d-%d"), Eq.MainID, Eq.SubID);
+				TSharedPtr<FSlateBrush> Brush;
+				int32 IType = 0;
+				if (Net)
+				{
+					FString Stem; int32 IX = 0, IY = 0;
+					if (Net->GetItemIconInfo(Eq.MainID, Eq.SubID, Stem, IX, IY, IType))
+					{
+						Brush = MakeRanIconBrush(Stem, IX, IY, 32.0f);
+						if (Brush.IsValid()) EquipSlotBrushes.Add(s, Brush);
+					}
+				}
+				if (TSharedPtr<SImage>* ImgPtr = EquipSlotImages.Find(s))
+				{
+					if (ImgPtr->IsValid())
+					{
+						if (Brush.IsValid()) (*ImgPtr)->SetImage(Brush.Get());
+						(*ImgPtr)->SetVisibility(Brush.IsValid() ? EVisibility::Visible : EVisibility::Collapsed);
+					}
+				}
+				EquipQuickCells[s]->UpdateSlotPayload(Eq.MainID, Eq.SubID, -1, -1, IType, false, IName, Brush);
+				EquipQuickCells[s]->SetDisguiseBadge(Eq.DisguiseMainID >= 0);
+				EquipQuickCells[s]->SetGradeBadge(Eq.GetMaxGrade());
+				if (ParityWindows.IsValid())
+				{
+					EquipQuickCells[s]->SetToolTip(ParityWindows->BuildItemToolTip(this, Eq.MainID, Eq.SubID, nullptr, nullptr, &Eq, s, Eq.DisguiseMainID, Eq.DisguiseSubID));
+				}
+			}
+			else
+			{
+				if (TSharedPtr<SImage>* ImgPtr = EquipSlotImages.Find(s))
+				{
+					if (ImgPtr->IsValid()) (*ImgPtr)->SetVisibility(EVisibility::Collapsed);
+				}
+				EquipQuickCells[s]->UpdateSlotPayload(-1, -1, -1, -1, -1, false, FString(), nullptr);
+				EquipQuickCells[s]->SetDisguiseBadge(false);
+				EquipQuickCells[s]->SetGradeBadge(0);
+				EquipQuickCells[s]->SetToolTip(TSharedPtr<IToolTip>());
+			}
+		}
 	}
 }
 
@@ -8191,19 +8730,45 @@ FReply ARanPlayerController::OnStatUpClicked(int32 StatType)
 
 FReply ARanPlayerController::OnEquipSlotClicked(int32 SlotIndex)
 {
-	if (UGameInstance* GI = GetGameInstance())
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		if (!Net->IsFieldConnected()) return FReply::Handled();
+		FRanPutOnItemInfo Eq;
+		const bool bSlotOccupied = (Net->GetEquippedPutOnItem(SlotIndex, Eq) && Eq.IsValid()) || LocalEquippedItems.Contains(SlotIndex);
+		if (Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None)
 		{
-			Net->SendUnequipSlot(SlotIndex);
-			AppendChatLine(FString::Printf(TEXT("[Equip] ส่งคำขอถอดอุปกรณ์จากช่อง %d"), SlotIndex), 6);
-			if (SlotIndex == 5)
-			{
-				if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
-				{
-					RanChar->SetWeaponVisible(false);
-				}
-			}
+			if (bSlotOccupied) Net->SendSlotExHold(SlotIndex);
+			else Net->SendHoldToSlot(SlotIndex);
+		}
+		else if (bSlotOccupied)
+		{
+			Net->SendSlotToHold(SlotIndex);
+		}
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnEquipCellClicked(int32 SlotIndex)
+{
+	return OnEquipSlotClicked(SlotIndex);
+}
+
+FReply ARanPlayerController::OnSwitchWeaponSetClicked()
+{
+	if (bPhaseBMockActive)
+	{
+		HandleArmSubChanged(!bPhaseBMockUseArmSub);
+		return FReply::Handled();
+	}
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		if (Net->IsFieldConnected())
+		{
+			Net->SendSlotChange();
+		}
+		else
+		{
+			HandleArmSubChanged(!Net->IsUseArmSub());
 		}
 	}
 	return FReply::Handled();
@@ -8419,6 +8984,10 @@ void ARanPlayerController::HandlePartyInviteReceived(int32 PartyID, int32 Master
 	PlaySoftVfx(0);
 	ActiveSocialMode = 1;
 	RefreshSocialWindowUI();
+	if (ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen())
+	{
+		ParityWindows->RefreshPartyWindow(this);
+	}
 	RefreshUIState();
 }
 
@@ -8436,6 +9005,10 @@ void ARanPlayerController::HandlePartyFeedback(int32 AnswerCode, const FString& 
 		AppendChatLine(FString::Printf(TEXT("[Party] %s ไม่สามารถเข้าร่วมปาร์ตี้ได้"), *TargetName), 2);
 	}
 	RefreshSocialWindowUI();
+	if (ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen())
+	{
+		ParityWindows->RefreshPartyWindow(this);
+	}
 }
 
 void ARanPlayerController::ShowSoftBanner(int32 BannerType, const FString& Title, const FString& SubText, float Duration)
@@ -9008,6 +9581,7 @@ void ARanPlayerController::HandleInspectCharInfoReceived(int32 FeedbackCode, con
 void ARanPlayerController::HandleFriendAddLure(const FString& RequesterName)
 {
 	UE_LOG(LogTemp, Log, TEXT("[Friend] AddLure from '%s'"), *RequesterName);
+	PendingFriendAddRequesterName = RequesterName;
 	if (ParityWindows.IsValid())
 	{
 		ParityWindows->ShowFriendInviteModal(this, RequesterName);
@@ -9017,6 +9591,7 @@ void ARanPlayerController::HandleFriendAddLure(const FString& RequesterName)
 void ARanPlayerController::HandleFriendAddResult(int32 FeedbackCode, const FString& TargetName)
 {
 	UE_LOG(LogTemp, Log, TEXT("[Friend] AddResult Code=%d Target='%s'"), FeedbackCode, *TargetName);
+	PendingFriendAddRequesterName.Reset();
 	if (FeedbackCode == 1)
 	{
 		AppendChatLine(FString::Printf(TEXT("[Friend] เพิ่ม '%s' เป็นเพื่อนเรียบร้อยแล้ว"), *TargetName), 6);
@@ -10018,6 +10593,16 @@ void ARanPlayerController::ToggleSocialWindow(int32 Mode)
 	if (Mode == 2)
 	{
 		ToggleClubFullWindow();
+		return;
+	}
+	if (Mode == 1)
+	{
+		if (ParityWindows.IsValid()) ParityWindows->TogglePartyWindow(this);
+		return;
+	}
+	if (Mode == 4)
+	{
+		if (ParityWindows.IsValid()) ParityWindows->ToggleFriendWindow(this);
 		return;
 	}
 	if (ActiveSocialMode == Mode)
@@ -11275,6 +11860,8 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 
 	if (UIPhase != 2) return;
 
+	RefreshFloatingHoldCursor();
+
 	UpdateEntityMovement(SpawnedPlayers, DeltaTime, 520.0f);
 	UpdateEntityMovement(SpawnedCrows, DeltaTime, 340.0f);
 	UpdateBillboardsAndLoot(DeltaTime);
@@ -11599,7 +12186,42 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		if (WasInputKeyJustPressed(EKeys::Escape))
 		{
 			PendingInteractNpcID = 0;
-			if (bP2PContextMenuOpen)
+			URanNetBridgeSubsystem* EscNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+			const bool bFriendInvModal = ParityWindows.IsValid() && ParityWindows->IsFriendInviteOpen();
+			if (bDropConfirmOpen || bResetConfirmOpen || bTeleportConfirmOpen || bPMarketPriceModalOpen || bPMarketBuyConfirmOpen || bClubAuthorityAskOpen || PendingClubAllianceChiefID > 0 || bFriendInvModal)
+			{
+				if (EscNet)
+				{
+					if (bClubAuthorityAskOpen) EscNet->SendClubAuthorityAnswer(false);
+					if (PendingClubAllianceChiefID > 0) EscNet->SendClubAllianceAnswer(PendingClubAllianceChiefID, false);
+					if (bFriendInvModal && !PendingFriendAddRequesterName.IsEmpty())
+					{
+						EscNet->SendFriendAddAnswer(PendingFriendAddRequesterName, false);
+						PendingFriendAddRequesterName.Reset();
+					}
+				}
+				if (ParityWindows.IsValid())
+				{
+					ParityWindows->CloseSplitModal();
+					if (bFriendInvModal) ParityWindows->CloseFriendInviteModal(this);
+				}
+				ClearHoldAndModalsUI();
+				RefreshUIState();
+			}
+			else if (EscNet && EscNet->HasHoldItem() && EscNet->GetHoldActionMode() == ERanHoldActionMode::None)
+			{
+				const FIntPoint Sz = EscNet->GetItemGridFootprint(EscNet->GetHoldMainID(), EscNet->GetHoldSubID());
+				int32 FreeX = 0, FreeY = 0;
+				if (EscNet->FindFirstFreeInventorySlot(FreeX, FreeY, Sz.X, Sz.Y) || FindFreeInvenCell(Sz.X, Sz.Y, FreeX, FreeY))
+				{
+					EscNet->SendHoldToInven(FreeX, FreeY);
+				}
+				else
+				{
+					ShowSoftBanner(3, TEXT("กระเป๋าเต็ม"), TEXT("กระเป๋าเต็ม ไม่สามารถคืนไอเท็มจากมือได้"), 2.4f);
+				}
+			}
+			else if (bP2PContextMenuOpen)
 			{
 				CloseP2PContextMenu();
 			}
@@ -11607,12 +12229,19 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			{
 				const bool bWarOpen = WarAndPetHelper.IsValid() && WarAndPetHelper->IsWarScoreboardOpen();
 				const bool bInspectOpen = ParityWindows.IsValid() && ParityWindows->IsInspectWindowOpen();
-				const bool bFriendInvOpen = ParityWindows.IsValid() && ParityWindows->IsFriendInviteOpen();
-				if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || bHelpWindowOpen || bChatMacroWindowOpen || bVehicleWindowOpen || bWarOpen || bInspectOpen || bFriendInvOpen || ActiveSocialMode != 0)
+				const bool bFriendWinOpen = ParityWindows.IsValid() && ParityWindows->IsFriendWindowOpen();
+				const bool bPartyWinOpen = ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen();
+				if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || bHelpWindowOpen || bChatMacroWindowOpen || bVehicleWindowOpen || bWarOpen || bInspectOpen || bFriendWinOpen || bPartyWinOpen || ActiveSocialMode != 0)
 				{
 					const bool bWasNpcInteractionOpen = (bNpcDialogOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen);
+					const bool bWasTradeOpen = bTradeWindowOpen;
 					bInventoryOpen = bCharacterOpen = bSkillWindowOpen = bLargeMapOpen = bSettingsOpen = bStorageOpen = bShopOpen = bNpcShopOpen = bNpcExchangeOpen = bNpcDialogOpen = bQuestWindowOpen = bUpgradeWindowOpen = bItemMallOpen = bItemBankOpen = bGameMenuOpen = bPMarketWindowOpen = bTradeWindowOpen = bClubFullWindowOpen = bHelpWindowOpen = bChatMacroWindowOpen = bVehicleWindowOpen = false;
 					ActiveSocialMode = 0;
+					ActiveInspectSellerID = 0;
+					if (bWasTradeOpen && EscNet)
+					{
+						EscNet->SendTradeCancel();
+					}
 					if (WarAndPetHelper.IsValid())
 					{
 						WarAndPetHelper->SetWarScoreboardOpen(this, false);
@@ -11621,7 +12250,8 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 					{
 						ParityWindows->CloseSplitModal();
 						if (bInspectOpen) ParityWindows->CloseInspectWindow(this);
-						if (bFriendInvOpen) ParityWindows->CloseFriendInviteModal(this);
+						if (bFriendWinOpen) ParityWindows->CloseFriendWindow(this);
+						if (bPartyWinOpen) ParityWindows->ClosePartyWindow(this);
 					}
 					if (bWasNpcInteractionOpen && NpcAnimHelper.IsValid())
 					{
@@ -11842,7 +12472,36 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			if (!bHandled && !bShiftDown)
 			{
 				PendingInteractNpcID = 0;
-				if (bCtrlDown && SelectedTargetID > 0 && SelectedTargetHP > 0 && (SelectedTargetCrowType == 2 || IsPvPAllowedWith(SelectedTargetID)))
+				URanNetBridgeSubsystem* DropNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+				if (DropNet && DropNet->HasHoldItem() && DropNet->GetHoldActionMode() == ERanHoldActionMode::None && Hit.ImpactNormal.Z > 0.35f)
+				{
+					const FRanInvenItemInfo& Hold = DropNet->GetCachedHoldItem();
+					FRanItemStatMeta HoldMeta;
+					const bool bHasMeta = DropNet->GetItemStatMeta(Hold.MainID, Hold.SubID, HoldMeta);
+					if (bHasMeta && !HoldMeta.CanDrop())
+					{
+						ShowSoftBanner(3, TEXT("ไม่สามารถทิ้งไอเท็มได้"), TEXT("ไอเท็มนี้ไม่อนุญาตให้ทิ้งลงพื้น"), 2.4f);
+					}
+					else
+					{
+						const FVector LastRan = DropNet->GetLastRanWorldPos();
+						const FVector RanClick = URanNetBridgeSubsystem::UnrealPosToRanPos(Hit.ImpactPoint);
+						FVector2D DeltaXZ(RanClick.X - LastRan.X, RanClick.Z - LastRan.Z);
+						if (DeltaXZ.Size() > 120.0f)
+						{
+							DeltaXZ = DeltaXZ.GetSafeNormal() * 120.0f;
+						}
+						PendingDropRanPos = FVector(LastRan.X + DeltaXZ.X, LastRan.Y, LastRan.Z + DeltaXZ.Y);
+						bDropConfirmOpen = true;
+						if (DropConfirmTextBlock.IsValid())
+						{
+							const FString ItemName = DropNet->GetItemName(Hold.MainID, Hold.SubID);
+							DropConfirmTextBlock->SetText(FText::FromString(FString::Printf(TEXT("ต้องการทิ้ง %s x%d ลงพื้นใช่หรือไม่?"), *ItemName, FMath::Max(1, Hold.TurnNum))));
+						}
+						RefreshUIState();
+					}
+				}
+				else if (bCtrlDown && SelectedTargetID > 0 && SelectedTargetHP > 0 && (SelectedTargetCrowType == 2 || IsPvPAllowedWith(SelectedTargetID)))
 				{
 					bAutoAttackActive = true;
 				}
@@ -11975,6 +12634,529 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			RanChar->AddCameraZoom(-1.0f);
 		}
 	}
+}
+
+void ARanPlayerController::ClearHoldAndModalsUI()
+{
+	bDropConfirmOpen = false;
+	PendingDropRanPos = FVector::ZeroVector;
+	bResetConfirmOpen = false;
+	PendingResetPosX = -1;
+	PendingResetPosY = -1;
+	bTeleportConfirmOpen = false;
+	PendingTeleportPosX = -1;
+	PendingTeleportPosY = -1;
+	bPMarketPriceModalOpen = false;
+	PendingModalPMarketX = -1;
+	PendingModalPMarketY = -1;
+	PendingModalPMarketMaxQty = 1;
+	bPMarketBuyConfirmOpen = false;
+	PendingBuySellerID = 0;
+	PendingBuySaleX = 0;
+	PendingBuySaleY = 0;
+	PendingBuyMaxQty = 1;
+	PendingBuyUnitPrice = 0;
+	bClubAuthorityAskOpen = false;
+	PendingClubAllianceChiefID = 0;
+	PendingClubAllianceChiefName.Reset();
+	if (FloatingHoldItemBox.IsValid())
+	{
+		FloatingHoldItemBox->SetVisibility(EVisibility::Collapsed);
+	}
+	FloatingHoldBrushHold.Reset();
+}
+
+void ARanPlayerController::RefreshFloatingHoldCursor()
+{
+	if (!FloatingHoldItemBox.IsValid()) return;
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const bool bRealHold = (Net && Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None);
+	const bool bShowHold = (UIPhase == 2 && !bPhotoModeActive && (bRealHold || (bPhaseBMockActive && bPhaseBMockHasHold)));
+	if (!bShowHold)
+	{
+		FloatingHoldItemBox->SetVisibility(EVisibility::Collapsed);
+		return;
+	}
+
+	const FRanInvenItemInfo& Hold = bRealHold ? Net->GetCachedHoldItem() : PhaseBMockHoldItem;
+	TSharedPtr<FSlateBrush> Brush;
+	FString ShortLbl;
+	if (Net)
+	{
+		FString Stem; int32 IX = 0, IY = 0, IType = 0;
+		if (Net->GetItemIconInfo(Hold.MainID, Hold.SubID, Stem, IX, IY, IType))
+		{
+			Brush = MakeRanIconBrush(Stem, IX, IY, 34.0f);
+		}
+		ShortLbl = Net->GetItemName(Hold.MainID, Hold.SubID).Left(3);
+	}
+	FloatingHoldBrushHold = Brush;
+	if (FloatingHoldItemImage.IsValid())
+	{
+		if (Brush.IsValid())
+		{
+			FloatingHoldItemImage->SetImage(Brush.Get());
+			FloatingHoldItemImage->SetVisibility(EVisibility::HitTestInvisible);
+		}
+		else
+		{
+			FloatingHoldItemImage->SetVisibility(EVisibility::Collapsed);
+		}
+	}
+	if (FloatingHoldFallbackText.IsValid())
+	{
+		FloatingHoldFallbackText->SetText(Brush.IsValid() ? FText::GetEmpty() : FText::FromString(ShortLbl));
+	}
+	if (FloatingHoldTurnText.IsValid())
+	{
+		FloatingHoldTurnText->SetText(Hold.TurnNum > 1 ? FText::FromString(FString::FromInt(Hold.TurnNum)) : FText::GetEmpty());
+	}
+
+	FVector2D LayoutPos(640.0f, 360.0f);
+	if (FSlateApplication::IsInitialized() && !bPhaseBMockActive && RootOverlay.IsValid() && RootOverlay->GetCachedGeometry().GetLocalSize().X > 1.0f)
+	{
+		const FVector2D CursorScreen = FSlateApplication::Get().GetCursorPos();
+		LayoutPos = RootOverlay->GetCachedGeometry().AbsoluteToLocal(CursorScreen) + FVector2D(8.0f, 8.0f);
+	}
+	else
+	{
+		float MX = 640.0f, MY = 360.0f;
+		GetMousePosition(MX, MY);
+		const float DpiScale = (GEngine && GEngine->GameViewport) ? FMath::Max(GEngine->GameViewport->GetDPIScale(), 0.01f) : 1.0f;
+		LayoutPos = (FVector2D(MX > 1.0f ? MX : 640.0f, MY > 1.0f ? MY : 360.0f) / DpiScale) + FVector2D(8.0f, 8.0f);
+	}
+	FloatingHoldItemBox->SetRenderTransform(FSlateRenderTransform(LayoutPos));
+	FloatingHoldItemBox->SetVisibility(EVisibility::HitTestInvisible);
+}
+
+bool ARanPlayerController::FindFreeInvenCell(int32 NeedW, int32 NeedH, int32& OutX, int32& OutY) const
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const int32 W = FMath::Clamp(NeedW, 1, 6);
+	const int32 H = FMath::Clamp(NeedH, 1, 10);
+	bool Occupied[6][30] = {};
+	for (const FRanInvenItemInfo& It : LocalInventory)
+	{
+		if (It.PosX < 0 || It.PosX >= 6 || It.PosY < 0 || It.PosY >= 30) continue;
+		const FIntPoint Sz = Net ? Net->GetItemGridFootprint(It.MainID, It.SubID) : FIntPoint(1, 1);
+		const int32 MaxX = FMath::Min(6, It.PosX + FMath::Max(1, Sz.X));
+		const int32 MaxY = FMath::Min(30, It.PosY + FMath::Max(1, Sz.Y));
+		for (int32 gx = It.PosX; gx < MaxX; ++gx)
+		{
+			for (int32 gy = It.PosY; gy < MaxY; ++gy)
+			{
+				Occupied[gx][gy] = true;
+			}
+		}
+	}
+	for (int32 Page = 0; Page < 3; ++Page)
+	{
+		const int32 BaseY = Page * 10;
+		for (int32 r = 0; r <= 10 - H; ++r)
+		{
+			for (int32 c = 0; c <= 6 - W; ++c)
+			{
+				bool bFree = true;
+				for (int32 dy = 0; dy < H && bFree; ++dy)
+				{
+					for (int32 dx = 0; dx < W; ++dx)
+					{
+						if (Occupied[c + dx][BaseY + r + dy]) { bFree = false; break; }
+					}
+				}
+				if (bFree) { OutX = c; OutY = BaseY + r; return true; }
+			}
+		}
+	}
+	return false;
+}
+
+FReply ARanPlayerController::OnDropConfirmYesClicked()
+{
+	bDropConfirmOpen = false;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		if (Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None)
+		{
+			Net->SendHoldToField(PendingDropRanPos);
+		}
+	}
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnDropConfirmNoClicked()
+{
+	bDropConfirmOpen = false;
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnResetConfirmYesClicked()
+{
+	bResetConfirmOpen = false;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		if (PendingResetPosX >= 0 && PendingResetPosY >= 0)
+		{
+			Net->SendResetSkillStats(PendingResetPosX, PendingResetPosY);
+		}
+	}
+	PendingResetPosX = -1;
+	PendingResetPosY = -1;
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnResetConfirmNoClicked()
+{
+	bResetConfirmOpen = false;
+	PendingResetPosX = -1;
+	PendingResetPosY = -1;
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnTeleportConfirmYesClicked()
+{
+	bTeleportConfirmOpen = false;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		if (PendingTeleportPosX >= 0 && PendingTeleportPosY >= 0)
+		{
+			Net->SendUseTeleport(PendingTeleportPosX, PendingTeleportPosY);
+		}
+	}
+	PendingTeleportPosX = -1;
+	PendingTeleportPosY = -1;
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnTeleportConfirmNoClicked()
+{
+	bTeleportConfirmOpen = false;
+	PendingTeleportPosX = -1;
+	PendingTeleportPosY = -1;
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+void ARanPlayerController::HandleHoldItemUpdated(bool bHasHold, const FRanInvenItemInfo& HoldItem)
+{
+	(void)bHasHold;
+	(void)HoldItem;
+	RefreshFloatingHoldCursor();
+	if (bInventoryOpen) RefreshInventoryUI();
+	if (bCharacterOpen) RefreshCharacterUI();
+	if (bStorageOpen || bTradeWindowOpen || bPMarketWindowOpen) RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleBoxOpenResult(bool bIsRandomBox, int32 FeedbackCode, int32 SelectedIndex)
+{
+	(void)SelectedIndex;
+	const bool bOk = (FeedbackCode == 0 || FeedbackCode == 1);
+	const FString Title = bIsRandomBox ? TEXT("สุ่มกล่องไอเท็ม") : TEXT("เปิดกล่องไอเท็ม");
+	ShowSoftBanner(bOk ? 0 : 3, Title, bOk ? TEXT("เปิดกล่องสำเร็จ โปรดตรวจสอบกระเป๋า [I]") : TEXT("ไม่สามารถเปิดกล่องได้ (พื้นที่ว่างไม่พอหรือเงื่อนไขไม่ครบ)"), 2.6f);
+	if (bInventoryOpen) RefreshInventoryUI();
+}
+
+void ARanPlayerController::HandleDisguiseResult(bool bIsCleanser, int32 FeedbackCode)
+{
+	const bool bOk = (FeedbackCode == 0 || FeedbackCode == 1);
+	const FString Title = bIsCleanser ? TEXT("ล้างชุดคลุม (Cleanser)") : TEXT("สวมชุดคลุม (Disguise)");
+	ShowSoftBanner(bOk ? 0 : 3, Title, bOk ? TEXT("ดำเนินการเรียบร้อยแล้ว") : TEXT("ไม่สามารถดำเนินการกับไอเท็มนี้ได้"), 2.6f);
+	if (bInventoryOpen) RefreshInventoryUI();
+	if (bCharacterOpen) RefreshCharacterUI();
+}
+
+void ARanPlayerController::HandleResetSkillStatsResult(int32 FeedbackCode, int32 ItemNum, int32 StatsPoint)
+{
+	(void)ItemNum;
+	if (FeedbackCode == 0 || FeedbackCode == 1)
+	{
+		LocalCharProfile.StatsPoint = StatsPoint;
+		ShowSoftBanner(0, TEXT("รีเซ็ตสเตตัส / สกิลสำเร็จ"), FString::Printf(TEXT("แต้มคงเหลือปัจจุบัน: %d"), StatsPoint), 2.8f);
+	}
+	else
+	{
+		ShowSoftBanner(3, TEXT("รีเซ็ตไม่สำเร็จ"), TEXT("กรุณาถอดอุปกรณ์หรือตรวจสอบเงื่อนไขก่อนรีเซ็ต"), 2.6f);
+	}
+	if (bCharacterOpen) RefreshCharacterUI();
+	if (bSkillWindowOpen) RefreshSkillWindowUI();
+}
+
+void ARanPlayerController::HandlePetGiveFoodResult(int32 FeedbackCode, int32 PetID, int32 NewFullness)
+{
+	(void)PetID;
+	const bool bOk = (FeedbackCode == 0 || FeedbackCode == 1);
+	ShowSoftBanner(bOk ? 0 : 3, TEXT("ให้อาหารสัตว์เลี้ยง"), bOk ? FString::Printf(TEXT("ความอิ่มปัจจุบัน: %d"), NewFullness) : TEXT("ไม่สามารถให้อาหารสัตว์เลี้ยงได้"), 2.4f);
+	if (bInventoryOpen) RefreshInventoryUI();
+}
+
+void ARanPlayerController::HandleVehicleGiveBatteryResult(int32 FeedbackCode, int32 VehicleID, int32 NewBatteryFullness)
+{
+	(void)VehicleID;
+	const bool bOk = (FeedbackCode == 0 || FeedbackCode == 1);
+	ShowSoftBanner(bOk ? 0 : 3, TEXT("เติมพลังงานพาหนะ"), bOk ? FString::Printf(TEXT("พลังงานปัจจุบัน: %d"), NewBatteryFullness) : TEXT("ไม่สามารถเติมพลังงานพาหนะได้"), 2.4f);
+	if (bInventoryOpen) RefreshInventoryUI();
+	if (bVehicleWindowOpen) RefreshVehicleWindowUI();
+}
+
+void ARanPlayerController::HandleArmSubChanged(bool bUseArmSub)
+{
+	bPhaseBMockUseArmSub = bUseArmSub;
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		const int32 MainSlot = bUseArmSub ? 11 : 5;
+		const int32 SubSlot = bUseArmSub ? 12 : 6;
+		FRanPutOnItemInfo MainEq, SubEq;
+		const bool bHasMain = Net && Net->GetEquippedPutOnItem(MainSlot, MainEq) && MainEq.IsValid();
+		const bool bHasSub = Net && Net->GetEquippedPutOnItem(SubSlot, SubEq) && SubEq.IsValid();
+		if (bHasMain)
+		{
+			const FString GearAsset = Net->GetItemCpsAsset(MainEq.MainID, MainEq.SubID);
+			const FString WeaponCps = Net->GetItemCpsFileName(MainEq.MainID, MainEq.SubID);
+			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, WeaponCps, GearAsset);
+			RanChar->SetWeaponType(Archetype);
+			if (!GearAsset.IsEmpty()) RanChar->SetCustomWeaponMesh(GearAsset, Archetype);
+			RanChar->SetWeaponVisible(true);
+		}
+		else
+		{
+			RanChar->SetWeaponVisible(false);
+		}
+		RanChar->SetLeftWeaponVisible(bHasSub, bHasSub ? Net->GetItemCpsAsset(SubEq.MainID, SubEq.SubID) : FString());
+	}
+	if (bCharacterOpen) RefreshCharacterUI();
+}
+
+void ARanPlayerController::HandleSocialFeedback(const FString& Domain, int32 FeedbackCode, const FString& TargetName)
+{
+	UE_LOG(LogTemp, Log, TEXT("[SocialFB] Domain=%s Code=%d Target=%s"), *Domain, FeedbackCode, *TargetName);
+	if (Domain.Equals(TEXT("Friend"), ESearchCase::IgnoreCase))
+	{
+		if (ParityWindows.IsValid()) ParityWindows->RefreshFriendWindow(this);
+	}
+	else if (Domain.Equals(TEXT("Party"), ESearchCase::IgnoreCase))
+	{
+		if (ParityWindows.IsValid()) ParityWindows->RefreshPartyWindow(this);
+		RefreshPartyOverlayHUD();
+	}
+	else if (Domain.Contains(TEXT("Club"), ESearchCase::IgnoreCase))
+	{
+		RefreshPhase3EconomyUI();
+	}
+}
+
+void ARanPlayerController::HandleClubAuthorityAsk()
+{
+	bClubAuthorityAskOpen = true;
+	bClubFullWindowOpen = true;
+	if (ClubAuthorityAskText.IsValid())
+	{
+		ClubAuthorityAskText->SetText(FText::FromString(TEXT("หัวหน้าคลับขอโอนตำแหน่งหัวหน้าคลับให้กับคุณ — ต้องการยอมรับหรือไม่?")));
+	}
+	RefreshUIState();
+}
+
+void ARanPlayerController::HandleClubAuthorityChanged(int32 FeedbackCode, int32 NewMasterCharID)
+{
+	bClubAuthorityAskOpen = false;
+	if (NewMasterCharID > 0)
+	{
+		LocalClubInfo.MasterID = NewMasterCharID;
+		for (const FRanClubMemberInfo& CM : CachedClubMembersList)
+		{
+			if (CM.CharID == NewMasterCharID)
+			{
+				LocalClubInfo.MasterName = CM.MemberName;
+				break;
+			}
+		}
+	}
+	ShowSoftBanner(FeedbackCode == 0 ? 0 : 3, TEXT("ตำแหน่งหัวหน้าคลับ"), FeedbackCode == 0 ? TEXT("เปลี่ยนหัวหน้าคลับเรียบร้อยแล้ว") : TEXT("ไม่สามารถโอนตำแหน่งหัวหน้าคลับได้"), 2.6f);
+	RefreshPhase3EconomyUI();
+	RefreshUIState();
+}
+
+void ARanPlayerController::HandleClubMemberNickUpdated(int32 FeedbackCode, const FString& NickName)
+{
+	if (FeedbackCode == 0 || FeedbackCode == 1)
+	{
+		LocalClubInfo.NickName = NickName;
+		PhaseBMockClubNick = NickName;
+		ShowSoftBanner(0, TEXT("ฉายาคลับ"), FString::Printf(TEXT("อัปเดตฉายาเป็น '%s'"), *NickName), 2.4f);
+	}
+	else
+	{
+		ShowSoftBanner(3, TEXT("ฉายาคลับ"), TEXT("ไม่สามารถเปลี่ยนฉายาได้"), 2.4f);
+	}
+	RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleClubAllianceAsk(int32 ChiefCharID, const FString& ChiefName)
+{
+	PendingClubAllianceChiefID = ChiefCharID;
+	PendingClubAllianceChiefName = ChiefName;
+	bClubFullWindowOpen = true;
+	if (ClubAllianceAskText.IsValid())
+	{
+		ClubAllianceAskText->SetText(FText::FromString(FString::Printf(TEXT("คลับ '%s' ขอเข้าร่วมพันธมิตรคลับ — ต้องการยอมรับหรือไม่?"), *ChiefName)));
+	}
+	RefreshUIState();
+}
+
+void ARanPlayerController::HandleClubAlliancesUpdated(const TArray<FRanClubAllianceEntry>& Alliances)
+{
+	(void)Alliances;
+	RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::SetupPhaseBTestMockUI()
+{
+	bPhaseBMockActive = true;
+	LocalMoney = 1234567;
+	LocalCharProfile.CharName = TEXT("SacredKnight");
+	LocalCharProfile.Level = 185;
+	LocalCharProfile.School = 0;
+
+	LocalInventory.Empty();
+	auto AddMockBag = [&](int32 X, int32 Y, int32 M, int32 S, int32 N, int32 Grade = 0, int32 DisM = -1, int32 DisS = -1)
+	{
+		FRanInvenItemInfo It;
+		It.PosX = X; It.PosY = Y; It.MainID = M; It.SubID = S; It.TurnNum = N;
+		It.cDAMAGE = Grade; It.cDEFENSE = Grade; It.DisguiseMainID = DisM; It.DisguiseSubID = DisS;
+		LocalInventory.Add(It);
+	};
+	AddMockBag(0, 0, 0, 0, 1, 7, 15, 2);
+	AddMockBag(1, 0, 1, 0, 1, 9);
+	AddMockBag(2, 0, 2, 0, 50);
+	AddMockBag(3, 0, 5, 0, 25);
+	AddMockBag(4, 0, 6, 0, 10);
+	AddMockBag(5, 0, 10, 0, 1);
+	AddMockBag(0, 1, 12, 0, 3);
+	AddMockBag(1, 1, 20, 0, 1);
+	AddMockBag(2, 1, 25, 0, 1);
+	AddMockBag(3, 1, 30, 0, 2);
+	AddMockBag(4, 1, 35, 0, 1);
+	AddMockBag(5, 1, 40, 0, 5);
+
+	PhaseBMockPutOnItems.Init(FRanPutOnItemInfo(), 20);
+	auto SetMockEq = [&](int32 Slot, int32 M, int32 S, int32 Grade, int32 DisM = -1, int32 DisS = -1)
+	{
+		FRanPutOnItemInfo Eq;
+		Eq.SlotIndex = Slot; Eq.MainID = M; Eq.SubID = S; Eq.cDAMAGE = Grade; Eq.cDEFENSE = Grade;
+		Eq.DisguiseMainID = DisM; Eq.DisguiseSubID = DisS;
+		PhaseBMockPutOnItems[Slot] = Eq;
+	};
+	SetMockEq(0, 0, 0, 5, 15, 1);
+	SetMockEq(1, 0, 1, 7, 15, 2);
+	SetMockEq(2, 0, 2, 6);
+	SetMockEq(3, 0, 3, 5);
+	SetMockEq(4, 0, 4, 5);
+	SetMockEq(5, 1, 0, 9, 15, 5);
+	SetMockEq(6, 1, 1, 7);
+	SetMockEq(7, 2, 0, 0);
+	SetMockEq(8, 2, 1, 0);
+	SetMockEq(9, 2, 2, 0);
+	SetMockEq(10, 2, 3, 0);
+	SetMockEq(11, 1, 2, 8);
+	SetMockEq(12, 1, 3, 6);
+	SetMockEq(13, 45, 0, 0);
+	SetMockEq(14, 2, 4, 0);
+	SetMockEq(15, 2, 5, 0);
+	SetMockEq(16, 2, 6, 0);
+	SetMockEq(17, 2, 7, 0);
+	SetMockEq(18, 15, 8, 0);
+	SetMockEq(19, 15, 9, 0);
+	bPhaseBMockUseArmSub = true;
+
+	bPhaseBMockHasHold = true;
+	PhaseBMockHoldItem = LocalInventory[0];
+	PhaseBMockHoldItem.TurnNum = 3;
+
+	PhaseBMockStorageItems.Empty();
+	for (int32 i = 0; i < 6; ++i)
+	{
+		FRanStorageItemInfo St;
+		St.Channel = 0; St.PosX = i; St.PosY = 0; St.MainID = i % 3; St.SubID = i; St.TurnNum = i + 1;
+		PhaseBMockStorageItems.Add(St);
+	}
+	bPhaseBMockStorageUnlocked[0] = bPhaseBMockStorageUnlocked[1] = bPhaseBMockStorageUnlocked[2] = bPhaseBMockStorageUnlocked[3] = true;
+	bPhaseBMockStorageUnlocked[4] = false;
+
+	MyTradeOfferSlots.Empty();
+	PartnerTradeOfferSlots.Empty();
+	for (int32 i = 0; i < 12; ++i)
+	{
+		FTradeOfferSlot MS; MS.PosX = i % 6; MS.PosY = i / 6; MS.MainID = i % 4; MS.SubID = i; MS.Label = FString::Printf(TEXT("Offer #%d"), i + 1);
+		MyTradeOfferSlots.Add(MS);
+		FTradeOfferSlot PS = MS; PS.Label = FString::Printf(TEXT("Partner #%d"), i + 1);
+		PartnerTradeOfferSlots.Add(PS);
+	}
+	ActiveTradePartnerName = TEXT("PhoenixAlly");
+	MyTradeGold = 50000;
+	PartnerTradeGold = 75000;
+
+	MyStallItems.Empty();
+	ActiveBrowsePMarketItems.Empty();
+	for (int32 i = 0; i < 6; ++i)
+	{
+		FRanPMarketItemInfo PM;
+		PM.SellerGaeaID = CurrentGaeaID; PM.SaleX = i; PM.SaleY = 0; PM.MainID = 1; PM.SubID = i; PM.TurnNum = 2; PM.Price = 25000 * (i + 1);
+		MyStallItems.Add(PM);
+		PM.SellerGaeaID = 2001;
+		ActiveBrowsePMarketItems.Add(PM);
+	}
+
+	LocalClubInfo.ClubID = 101;
+	LocalClubInfo.ClubName = TEXT("SacredVanguard");
+	LocalClubInfo.MasterID = 1001;
+	LocalClubInfo.MasterName = TEXT("SacredKnight");
+	LocalClubInfo.Rank = 5;
+	LocalClubInfo.Notice = TEXT("Welcome to Phase B Club Management!");
+	PhaseBMockClubNick = TEXT("ผู้พิทักษ์ประตู");
+	CachedClubMembersList.Empty();
+	{
+		FRanClubMemberInfo M1; M1.CharID = 1001; M1.Flags = 1; M1.MemberName = TEXT("SacredKnight"); M1.bOnline = true; M1.Channel = 1; M1.MapMain = 2; CachedClubMembersList.Add(M1);
+		FRanClubMemberInfo M2; M2.CharID = 1002; M2.Flags = 2; M2.MemberName = TEXT("MysticMage"); M2.bOnline = true; M2.Channel = 1; M2.MapMain = 22; CachedClubMembersList.Add(M2);
+		FRanClubMemberInfo M3; M3.CharID = 1003; M3.Flags = 0; M3.MemberName = TEXT("PhoenixBlade"); M3.bOnline = false; M3.Channel = 0; M3.MapMain = 5; CachedClubMembersList.Add(M3);
+	}
+	PhaseBMockAlliances.Empty();
+	{
+		FRanClubAllianceEntry A1; A1.ClubID = 202; A1.ClubName = TEXT("PhoenixAlliance"); PhaseBMockAlliances.Add(A1);
+	}
+
+	FString PhaseBSub;
+	FParse::Value(FCommandLine::Get(), TEXT("RanTestPhaseBPanel="), PhaseBSub);
+	PhaseBSub = PhaseBSub.ToLower().TrimStartAndEnd();
+	bCharacterOpen = true;
+	bInventoryOpen = true;
+	bTradeWindowOpen = (PhaseBSub.IsEmpty() || PhaseBSub == TEXT("trade"));
+	bStorageOpen = (PhaseBSub == TEXT("locker"));
+	bPMarketWindowOpen = (PhaseBSub == TEXT("pmarket"));
+	bClubFullWindowOpen = (PhaseBSub == TEXT("club"));
+	bItemBankOpen = (PhaseBSub == TEXT("bank"));
+
+	RefreshCharacterUI();
+	RefreshInventoryUI();
+	RefreshPhase3EconomyUI();
+	if (ParityWindows.IsValid())
+	{
+		if (PhaseBSub.IsEmpty() || PhaseBSub == TEXT("social"))
+		{
+			if (!ParityWindows->IsFriendWindowOpen()) ParityWindows->ToggleFriendWindow(this);
+			if (!ParityWindows->IsPartyWindowOpen()) ParityWindows->TogglePartyWindow(this);
+		}
+		ParityWindows->RefreshFriendWindow(this);
+		ParityWindows->RefreshPartyWindow(this);
+		if (bItemBankOpen) ParityWindows->RefreshItemBankWindow(this);
+	}
+	AppendChatLine(TEXT("ข้อความทดสอบระบบแชท คลิกชื่อผู้ส่งเพื่อกระซิบ"), 0, TEXT("PhoenixAlly"), 1);
+	RefreshUIState();
+	RefreshFloatingHoldCursor();
 }
 
 void ARanPlayerController::TickGraphicsTestHook(float DeltaTime)

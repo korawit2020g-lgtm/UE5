@@ -7,6 +7,7 @@
 #include "RanNetBridgeSubsystem.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
+#include "RanQuickbarSync.h"
 #include "RanPlayerCharacter.h"
 #include "RanRemotePlayerManager.h"
 #include "RanStyle3VisualsManager.h"
@@ -184,13 +185,13 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("เลือกไอเท็มจากกระเป๋าเพื่อวางขาย:")))
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("เลือกไอเท็มจากกระเป๋า [I] หรือคลิกด้านล่างเพื่อตั้งราคาขาย:")))
 				.ColorAndOpacity(FSlateColor(RxSRGB(175, 220, 255)))
 			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SBox)
-				.MaxDesiredHeight(105.0f)
+				.MaxDesiredHeight(86.0f)
 				.Clipping(EWidgetClipping::ClipToBounds)
 				[
 					SNew(SScrollBox)
@@ -202,46 +203,36 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("สินค้าที่วางขายในร้านของเรา:")))
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ตารางสินค้าในร้านของเรา (6x4 — คลิกเพื่อถอดออก):")))
 				.ColorAndOpacity(FSlateColor(RxSRGB(160, 255, 185)))
 			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
-				SNew(SBox)
-				.MaxDesiredHeight(90.0f)
-				.Clipping(EWidgetClipping::ClipToBounds)
-				[
-					SNew(SScrollBox)
-					+ SScrollBox::Slot()
-					[
-						SAssignNew(PMarketMyStallListBox, SVerticalBox)
-					]
-				]
+				SAssignNew(PMarketMyStallListBox, SVerticalBox)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ร้านค้าผู้เล่นใกล้เคียง (คลิกเพื่อดูและซื้อ):")))
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ร้านค้าผู้เล่นใกล้เคียง (คลิกเพื่อดูและซื้อสินค้าในตาราง 6x4):")))
 				.ColorAndOpacity(FSlateColor(RxSRGB(255, 210, 140)))
 			]
-			+ SVerticalBox::Slot().AutoHeight()
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(68.0f)
 			[
-				SNew(SBox)
-				.MaxDesiredHeight(110.0f)
-				.Clipping(EWidgetClipping::ClipToBounds)
+				SNew(SScrollBox)
+				+ SScrollBox::Slot()
 				[
-					SNew(SScrollBox)
-					+ SScrollBox::Slot()
-					[
-						SAssignNew(PMarketBrowseListBox, SVerticalBox)
-					]
+					SAssignNew(PMarketBrowseStallsBox, SVerticalBox)
 				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 3, 0, 0)
+			[
+				SAssignNew(PMarketBrowseListBox, SVerticalBox)
 			],
 			FOnClicked::CreateUObject(this, &ARanPlayerController::OnTogglePrivateMarketClicked))
 	];
 
-	// 7. Step 3: Upgraded 2-Sided Trade Window (แลกเปลี่ยน 2 ฝั่ง + ใส่เงิน + ล็อก + ตกลง)
+	// 7. Step 3: Upgraded 2-Sided Trade Window (6x2 My Offer + 6x2 Read-Only Partner Offer)
 	SAssignNew(TradeFullWindowBox, SBox)
-	.WidthOverride(440.0f)
+	.WidthOverride(520.0f)
 	[
 		MakeCard(TEXT("แลกเปลี่ยนไอเท็ม 2 ฝั่ง (Player Trade)"),
 			SNew(SVerticalBox)
@@ -260,8 +251,8 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 					SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(20, 26, 36, 210)).Padding(FMargin(6.0f))
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ฝั่งของเรา (My Offer)"))).ColorAndOpacity(FSlateColor(RxSRGB(140, 235, 255))) ]
-						+ SVerticalBox::Slot().AutoHeight().MinHeight(64.0f)[ SAssignNew(TradeMyOfferListBox, SVerticalBox) ]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 3)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ฝั่งของเรา (6x2 — คลิกเพื่อนำออก)"))).ColorAndOpacity(FSlateColor(RxSRGB(140, 235, 255))) ]
+						+ SVerticalBox::Slot().AutoHeight()[ SAssignNew(TradeMyOfferListBox, SVerticalBox) ]
 					]
 				]
 				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(4, 0, 0, 0)
@@ -269,19 +260,19 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 					SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(28, 22, 34, 210)).Padding(FMargin(6.0f))
 					[
 						SNew(SVerticalBox)
-						+ SVerticalBox::Slot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ฝั่งคู่ค้า (Partner Offer)"))).ColorAndOpacity(FSlateColor(RxSRGB(255, 195, 130))) ]
-						+ SVerticalBox::Slot().AutoHeight().MinHeight(64.0f)[ SAssignNew(TradePartnerOfferListBox, SVerticalBox) ]
+						+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 3)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ฝั่งคู่ค้า (6x2 — อ่านอย่างเดียว)"))).ColorAndOpacity(FSlateColor(RxSRGB(255, 195, 130))) ]
+						+ SVerticalBox::Slot().AutoHeight()[ SAssignNew(TradePartnerOfferListBox, SVerticalBox) ]
 					]
 				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("คลิกไอเท็มจากกระเป๋าเพื่อเพิ่มลงช่องแลกเปลี่ยน:"))).ColorAndOpacity(FSlateColor(RxSRGB(185, 215, 240)))
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("คลิกหรือลากไอเท็มจากกระเป๋า [I] หรือด้านล่างเพื่อเพิ่มลงช่องแลกเปลี่ยน:"))).ColorAndOpacity(FSlateColor(RxSRGB(185, 215, 240)))
 			]
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SBox)
-				.MaxDesiredHeight(96.0f)
+				.MaxDesiredHeight(92.0f)
 				.Clipping(EWidgetClipping::ClipToBounds)
 				[
 					SNew(SScrollBox)
@@ -313,32 +304,49 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			FOnClicked::CreateUObject(this, &ARanPlayerController::OnTradeCancelClicked))
 	];
 
-	// 8. Step 3: Upgraded Interactive Locker / Storage Window [L] (ฝาก-ถอนไอเท็มและเงิน)
+	// 8. Step 3 / Phase B: Upgraded Interactive Locker / Storage Window [L] (6x8 x 5 Channels)
+	TSharedRef<SHorizontalBox> LockerChannelsRow = SNew(SHorizontalBox);
+	for (int32 ch = 0; ch < 5; ++ch)
+	{
+		LockerChannelsRow->AddSlot().FillWidth(1.0f).Padding(ch == 0 ? 0.0f : 2.0f, 0.0f, ch == 4 ? 0.0f : 2.0f, 0.0f)
+		[
+			SAssignNew(LockerChannelTabBorders[ch], SBorder)
+			.BorderImage(WhiteBrush)
+			.BorderBackgroundColor(ch == 0 ? RxSRGB(40, 95, 165, 210) : RxSRGB(20, 32, 48, 160))
+			.Padding(FMargin(2.0f))
+			[
+				SNew(SButton)
+				.ButtonStyle(&RanButtonStyle)
+				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageChannelClicked, ch))
+				.ContentPadding(FMargin(4.0f, 3.0f))
+				.HAlign(HAlign_Center).VAlign(VAlign_Center)
+				[
+					SAssignNew(LockerChannelTabTexts[ch], STextBlock)
+					.Font(TinyFont)
+					.Text(FText::FromString(ch >= 3 ? FString::Printf(TEXT("ช่อง %d 🔒"), ch + 1) : FString::Printf(TEXT("ช่อง %d"), ch + 1)))
+					.ColorAndOpacity(FSlateColor(FLinearColor::White))
+				]
+			]
+		];
+	}
+
 	SAssignNew(LockerFullWindowBox, SBox)
-	.WidthOverride(410.0f)
+	.WidthOverride(330.0f)
 	[
-		MakeCard(TEXT("คลังเก็บของ (Locker / Storage)"),
+		MakeCard(TEXT("คลังเก็บของ (Locker / Storage) [L]"),
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)
 			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 2, 0)
-				[
-					SAssignNew(LockerChannelTabBorders[0], SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(40, 95, 165, 210)).Padding(FMargin(2.0f))
-					[ MakeRxBtn(TEXT("คลังช่อง 1"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageChannelClicked, 0)) ]
-				]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(2, 0, 2, 0)
-				[
-					SAssignNew(LockerChannelTabBorders[1], SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(20, 32, 48, 160)).Padding(FMargin(2.0f))
-					[ MakeRxBtn(TEXT("คลังช่อง 2"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageChannelClicked, 1)) ]
-				]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(2, 0, 0, 0)
-				[
-					SAssignNew(LockerChannelTabBorders[2], SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(20, 32, 48, 160)).Padding(FMargin(2.0f))
-					[ MakeRxBtn(TEXT("คลังช่อง 3"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageChannelClicked, 2)) ]
-				]
+				LockerChannelsRow
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)
+			[
+				SAssignNew(LockerCh45HintText, STextBlock)
+				.Font(TinyFont)
+				.Text(FText::FromString(TEXT("ช่อง 1-3: เปิดใช้งานปกติ | ช่อง 4-5: ตามสิทธิ์พรีเมียม")))
+				.ColorAndOpacity(FSlateColor(RxSRGB(180, 215, 245)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 2)
 			[
 				SAssignNew(LockerGoldText, STextBlock)
 				.Font(BodyFont)
@@ -359,19 +367,23 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ไอเท็มในคลัง (คลิกเพื่อถอนเข้ากระเป๋า):"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 245, 190)))
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ตารางคลังเก็บของ 6x8 (คลิกซ้าย: หยิบ/สลับ | คลิกขวา: ถอน | ลากจาก [I] เพื่อฝาก):"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 245, 190)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(105.0f)
+			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SAssignNew(LockerItemListBox, SVerticalBox)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ฝากไอเท็มจากกระเป๋าเข้าคลัง:"))).ColorAndOpacity(FSlateColor(RxSRGB(175, 215, 255)))
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ฝากด่วนจากกระเป๋า [I] (คลิกเพื่อฝาก):"))).ColorAndOpacity(FSlateColor(RxSRGB(175, 215, 255)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(95.0f)
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(78.0f)
 			[
-				SAssignNew(LockerBagQuickListBox, SVerticalBox)
+				SNew(SScrollBox)
+				+ SScrollBox::Slot()
+				[
+					SAssignNew(LockerBagQuickListBox, SVerticalBox)
+				]
 			],
 			FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleStorageClicked))
 	];
@@ -411,9 +423,9 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 		]
 	];
 
-	// 10. Step 3 / Step 8: Upgraded Club / Guild Window [G] (Emblem 16x11 + ประกาศ + สมาชิก + คำเชิญ)
+	// 10. Step 3 / Phase B: Upgraded Club / Guild Window [G] (Emblem 16x11 + ประกาศ + ฉายา + สมาชิก + พันธมิตร)
 	SAssignNew(ClubFullWindowBox, SBox)
-	.WidthOverride(390.0f)
+	.WidthOverride(475.0f)
 	[
 		MakeCard(TEXT("คลับ / กิลด์ (Club Management) [G]"),
 			SNew(SVerticalBox)
@@ -476,13 +488,53 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 				]
 				+ SHorizontalBox::Slot().AutoWidth()[ MakeRxBtn(TEXT("บันทึกประกาศ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubSaveNoticeClicked)) ]
 			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
+				[
+					SAssignNew(ClubNickInputBox, SEditableTextBox)
+					.Font(BodyFont)
+					.HintText(FText::FromString(TEXT("ตั้งฉายาของคุณในคลับ...")))
+				]
+				+ SHorizontalBox::Slot().AutoWidth()[ MakeRxBtn(TEXT("เปลี่ยนฉายาของฉัน"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubMemberNickSaveClicked)) ]
+			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("รายชื่อสมาชิกคลับ:"))).ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 130)))
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("รายชื่อสมาชิกคลับ (ยศ / สถานะ / แผนที่):"))).ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 130)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(105.0f)
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(110.0f)
 			[
-				SAssignNew(ClubMemberListBox, SVerticalBox)
+				SNew(SScrollBox)
+				+ SScrollBox::Slot()
+				[
+					SAssignNew(ClubMemberListBox, SVerticalBox)
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
+			[
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("พันธมิตรคลับ (Club Alliance):"))).ColorAndOpacity(FSlateColor(RxSRGB(145, 230, 255)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(72.0f)
+			[
+				SNew(SScrollBox)
+				+ SScrollBox::Slot()
+				[
+					SAssignNew(ClubAllianceListBox, SVerticalBox)
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 3)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
+				[
+					SAssignNew(ClubAllianceInviteInputBox, SEditableTextBox)
+					.Font(BodyFont)
+					.HintText(FText::FromString(TEXT("ระบุ CharID เป้าหมาย (หรือคลิกเลือกผู้เล่นเป้าหมาย)...")))
+				]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("ชวนพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceInviteClicked)) ]
+				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("ออกพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceSecedeClicked)) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ MakeRxBtn(TEXT("ยุบพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceDisbandClicked)) ]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
 			[
@@ -546,6 +598,122 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 	[
 		DuelDialogBox.ToSharedRef()
 	];
+
+	// 12. Phase B (v4.4.0) M2B: PMarket Price/Qty Modal, PMarket Buy Confirm Modal, Club Authority & Alliance Ask Modals
+	SAssignNew(PMarketPriceModalBox, SBox)
+	.WidthOverride(330.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		MakeCard(TEXT("ตั้งราคาและจำนวนขาย (Private Market)"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)
+			[
+				SAssignNew(PMarketPriceModalTitleText, STextBlock)
+				.Font(BodyFont)
+				.Text(FText::FromString(TEXT("ระบุราคาต่อชิ้นและจำนวนที่ต้องการวางขาย:")))
+				.ColorAndOpacity(FSlateColor(RxSRGB(255, 226, 140)))
+				.AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ราคา (Gold):"))).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
+				+ SHorizontalBox::Slot().FillWidth(1.0f)[ SAssignNew(PMarketModalPriceInputBox, SEditableTextBox).Font(BodyFont).Text(FText::FromString(TEXT("10000"))) ]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("จำนวน:"))).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
+				+ SHorizontalBox::Slot().FillWidth(1.0f)[ SAssignNew(PMarketModalQtyInputBox, SEditableTextBox).Font(BodyFont).Text(FText::FromString(TEXT("1"))) ]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRxBtn(TEXT("วางขาย"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketRegModalConfirmClicked)) ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRxBtn(TEXT("ยกเลิก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketRegModalCancelClicked)) ]
+			],
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketRegModalCancelClicked))
+	];
+
+	SAssignNew(PMarketBuyConfirmBox, SBox)
+	.WidthOverride(330.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		MakeCard(TEXT("ยืนยันการซื้อสินค้า (Private Market)"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)
+			[
+				SAssignNew(PMarketBuyConfirmText, STextBlock)
+				.Font(BodyFont)
+				.Text(FText::FromString(TEXT("ระบุจำนวนที่ต้องการซื้อ:")))
+				.ColorAndOpacity(FSlateColor(RxSRGB(180, 240, 255)))
+				.AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("จำนวนซื้อ:"))).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
+				+ SHorizontalBox::Slot().FillWidth(1.0f)[ SAssignNew(PMarketBuyQtyInputBox, SEditableTextBox).Font(BodyFont).Text(FText::FromString(TEXT("1"))) ]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRxBtn(TEXT("ยืนยันซื้อ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketBuyModalConfirmClicked)) ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRxBtn(TEXT("ยกเลิก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketBuyModalCancelClicked)) ]
+			],
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketBuyModalCancelClicked))
+	];
+
+	SAssignNew(ClubAuthorityAskModalBox, SBox)
+	.WidthOverride(340.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		MakeCard(TEXT("รับมอบตำแหน่งหัวหน้าคลับ"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)
+			[
+				SAssignNew(ClubAuthorityAskText, STextBlock)
+				.Font(BodyFont)
+				.Text(FText::FromString(TEXT("หัวหน้าคลับขอโอนตำแหน่งหัวหน้าคลับให้กับคุณ")))
+				.ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 130)))
+				.AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRxBtn(TEXT("ยอมรับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAuthorityAnswerClicked, true)) ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRxBtn(TEXT("ปฏิเสธ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAuthorityAnswerClicked, false)) ]
+			],
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAuthorityAnswerClicked, false))
+	];
+
+	SAssignNew(ClubAllianceAskModalBox, SBox)
+	.WidthOverride(340.0f)
+	.Visibility(EVisibility::Collapsed)
+	[
+		MakeCard(TEXT("คำเชิญเข้าร่วมพันธมิตรคลับ"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)
+			[
+				SAssignNew(ClubAllianceAskText, STextBlock)
+				.Font(BodyFont)
+				.Text(FText::FromString(TEXT("ได้รับคำเชิญเข้าร่วมพันธมิตรคลับ")))
+				.ColorAndOpacity(FSlateColor(RxSRGB(145, 235, 255)))
+				.AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRxBtn(TEXT("ตอบรับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, true)) ]
+				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRxBtn(TEXT("ปฏิเสธ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, false)) ]
+			],
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, false))
+	];
+
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ PMarketPriceModalBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ PMarketBuyConfirmBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ ClubAuthorityAskModalBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ ClubAllianceAskModalBox.ToSharedRef() ];
 }
 
 void ARanPlayerController::RefreshPhaseRXVisibility()
@@ -1354,7 +1522,7 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 		bool bHasLobbyWeapon = false;
 		if (Info && Info->PutOnMainIDs.Num() >= 13 && Info->PutOnSubIDs.Num() >= 13)
 		{
-			for (int32 WSlot : { 5, 7, 11, 6, 8, 12 })
+			for (int32 WSlot : { 5, 6, 11, 12 })
 			{
 				if (Info->PutOnMainIDs[WSlot] >= 0)
 				{
@@ -1394,7 +1562,7 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 					bAppliedAnyArmor = true;
 				}
 			}
-			for (int32 WSlot : { 5, 7, 11, 6, 8, 12 })
+			for (int32 WSlot : { 5, 6, 11, 12 })
 			{
 				if (Info->PutOnMainIDs[WSlot] >= 0 && Net)
 				{
@@ -1439,6 +1607,10 @@ FReply ARanPlayerController::OnTryArmorPresetClicked(int32 PresetIdx)
 void ARanPlayerController::TogglePrivateMarketWindow()
 {
 	bPMarketWindowOpen = !bPMarketWindowOpen;
+	if (!bPMarketWindowOpen)
+	{
+		ActiveInspectSellerID = 0;
+	}
 	PlayRanSfx(TEXT("SFX_Ran_Click"), 0.55f);
 	if (bPMarketWindowOpen) RefreshPhase3EconomyUI();
 	RefreshUIState();
@@ -1462,7 +1634,11 @@ void ARanPlayerController::ToggleClubFullWindow()
 void ARanPlayerController::RefreshPhase3EconomyUI()
 {
 	const FSlateFontInfo TinyFont = GetThaiFont(8);
+	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	LockerGridBrushes.Reset();
+	TradeGridBrushes.Reset();
+	PMarketGridBrushes.Reset();
 
 	auto MakeRowBtn = [&](const FString& Label, FOnClicked OnClick) -> TSharedRef<SWidget>
 	{
@@ -1475,78 +1651,254 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 		];
 	};
 
+	auto MakeGridIconInner = [&](int32 MainID, int32 SubID, TArray<TSharedPtr<FSlateBrush>>& OutBrushes, const FString& FallbackName, bool bDimmed) -> TPair<TSharedRef<SWidget>, TSharedPtr<FSlateBrush>>
+	{
+		TSharedPtr<FSlateBrush> Brush;
+		if (Net && MainID >= 0 && SubID >= 0)
+		{
+			FString Stem; int32 IX = 0, IY = 0, IType = -1;
+			if (Net->GetItemIconInfo(MainID, SubID, Stem, IX, IY, IType))
+			{
+				Brush = MakeRanIconBrush(Stem, IX, IY, 34.0f);
+				if (Brush.IsValid()) OutBrushes.Add(Brush);
+			}
+		}
+		TSharedRef<SOverlay> Inner = SNew(SOverlay);
+		if (Brush.IsValid())
+		{
+			Inner->AddSlot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+			[
+				SNew(SImage).Image(Brush.Get()).ColorAndOpacity(bDimmed ? FLinearColor(1.0f, 1.0f, 1.0f, 0.35f) : FLinearColor::White)
+			];
+		}
+		else if (!bDimmed)
+		{
+			Inner->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FallbackName.Left(3))).ColorAndOpacity(FSlateColor(FLinearColor::White))
+			];
+		}
+		return TPair<TSharedRef<SWidget>, TSharedPtr<FSlateBrush>>(
+			SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(16, 18, 22, 232)).Padding(FMargin(0.0f))[ Inner ],
+			Brush);
+	};
+
+	// Uncapped Bag Quick-Pick Grids (no 6/8-item cap!)
 	if (PMarketBagQuickListBox.IsValid())
 	{
 		PMarketBagQuickListBox->ClearChildren();
-		const int32 MaxShow = FMath::Min(LocalInventory.Num(), 8);
-		if (MaxShow == 0)
+		if (LocalInventory.Num() == 0)
 		{
 			PMarketBagQuickListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีไอเท็มในกระเป๋า)"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 170, 185))) ];
 		}
-		for (int32 i = 0; i < MaxShow; ++i)
+		for (int32 i = 0; i < LocalInventory.Num(); i += 8)
 		{
-			const FRanInvenItemInfo& It = LocalInventory[i];
-			const FString IName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("Item(%d,%d)"), It.MainID, It.SubID);
-			PMarketBagQuickListBox->AddSlot().AutoHeight().Padding(0, 1)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FString::Printf(TEXT("• %s x%d"), *IName, It.TurnNum))).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ MakeRowBtn(TEXT("+ วางขาย"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketRegisterBagItem, It.PosX, It.PosY)) ]
-			];
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 k = i; k < FMath::Min(i + 8, LocalInventory.Num()); ++k)
+			{
+				const FRanInvenItemInfo& It = LocalInventory[k];
+				const FString IName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("Item %d"), It.MainID);
+				auto IconRes = MakeGridIconInner(It.MainID, It.SubID, PMarketGridBrushes, IName, false);
+				TSharedRef<SRanQuickSlotCell> Cell = SNew(SRanQuickSlotCell)
+					.Controller(this)
+					.SlotKind(ERanQuickSlotKind::InventoryItem)
+					.MainID(It.MainID).SubID(It.SubID).PosX(It.PosX).PosY(It.PosY)
+					.bHasDisguise(It.DisguiseMainID >= 0).Grade(It.GetMaxGrade()).StackCount(It.TurnNum)
+					.ItemName(IName).IconBrush(IconRes.Value)
+					.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketRegisterBagItem, It.PosX, It.PosY))
+					[
+						IconRes.Key
+					];
+				if (ParityWindows.IsValid()) Cell->SetToolTip(ParityWindows->BuildItemToolTip(this, It.MainID, It.SubID, &It));
+				Row->AddSlot().AutoWidth().Padding(1.0f)[ SNew(SBox).WidthOverride(36.0f).HeightOverride(36.0f)[ SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(68, 72, 80, 220)).Padding(FMargin(1.0f))[ Cell ] ] ];
+			}
+			PMarketBagQuickListBox->AddSlot().AutoHeight()[ Row ];
 		}
 	}
+
+	// Private Market My Stall 6x4 Grid
 	if (PMarketMyStallListBox.IsValid())
 	{
 		PMarketMyStallListBox->ClearChildren();
-		if (MyStallItems.Num() == 0)
+		for (int32 r = 0; r < 4; ++r)
 		{
-			PMarketMyStallListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(bPrivateMarketOpen ? TEXT("(ร้านเปิดอยู่ — ยังไม่มีสินค้า)") : TEXT("(ยังไม่มีสินค้าวางขาย — กด '+ วางขาย' ด้านบน)"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 175, 190))) ];
-		}
-		for (const FRanPMarketItemInfo& M : MyStallItems)
-		{
-			const FString IName = Net ? Net->GetItemName(M.MainID, M.SubID) : FString::Printf(TEXT("Item(%d,%d)"), M.MainID, M.SubID);
-			PMarketMyStallListBox->AddSlot().AutoHeight().Padding(0, 1)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 c = 0; c < 6; ++c)
+			{
+				const FRanPMarketItemInfo* Found = nullptr;
+				bool bIsOrigin = false;
+				for (const FRanPMarketItemInfo& M : MyStallItems)
+				{
+					if (M.bSold || M.TurnNum <= 0) continue;
+					const FIntPoint Sz = Net ? Net->GetItemGridFootprint(M.MainID, M.SubID) : FIntPoint(1, 1);
+					if (c >= M.SaleX && c < M.SaleX + FMath::Max(1, Sz.X) && r >= M.SaleY && r < M.SaleY + FMath::Max(1, Sz.Y))
+					{
+						Found = &M;
+						bIsOrigin = (c == M.SaleX && r == M.SaleY);
+						break;
+					}
+				}
+				TSharedRef<SWidget> CellWidget = SNullWidget::NullWidget;
+				if (Found)
+				{
+					const FString IName = Net ? Net->GetItemName(Found->MainID, Found->SubID) : FString::Printf(TEXT("Item %d"), Found->MainID);
+					auto IconRes = MakeGridIconInner(Found->MainID, Found->SubID, PMarketGridBrushes, IName, !bIsOrigin);
+					TSharedRef<SRanQuickSlotCell> Cell = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::PMarketMySlot)
+						.MainID(Found->MainID).SubID(Found->SubID).PosX(Found->SaleX).PosY(Found->SaleY)
+						.bHasDisguise(Found->DisguiseMainID >= 0)
+						.Grade(bIsOrigin ? FMath::Max(Found->cDAMAGE, Found->cDEFENSE) : 0)
+						.StackCount(bIsOrigin ? Found->TurnNum : 1)
+						.ItemName(IName).IconBrush(IconRes.Value)
+						.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketMyCellClicked, Found->SaleX, Found->SaleY))
+						[
+							IconRes.Key
+						];
+					if (ParityWindows.IsValid())
+					{
+						FRanInvenItemInfo TmpInven;
+						TmpInven.MainID = Found->MainID; TmpInven.SubID = Found->SubID;
+						TmpInven.PosX = Found->SaleX; TmpInven.PosY = Found->SaleY;
+						TmpInven.TurnNum = Found->TurnNum;
+						TmpInven.DisguiseMainID = Found->DisguiseMainID; TmpInven.DisguiseSubID = Found->DisguiseSubID;
+						TmpInven.cDAMAGE = Found->cDAMAGE; TmpInven.cDEFENSE = Found->cDEFENSE;
+						TmpInven.cRESIST_FIRE = Found->cRESIST_FIRE; TmpInven.cRESIST_ICE = Found->cRESIST_ICE;
+						TmpInven.cRESIST_ELEC = Found->cRESIST_ELEC; TmpInven.cRESIST_POISON = Found->cRESIST_POISON;
+						TmpInven.cRESIST_SPIRIT = Found->cRESIST_SPIRIT;
+						TmpInven.OptType = Found->OptType; TmpInven.OptValue = Found->OptValue;
+						TmpInven.SetItemID = Found->SetItemID;
+						FRanCrowSaleItemEntry TmpSale;
+						TmpSale.Price = Found->Price;
+						Cell->SetToolTip(ParityWindows->BuildItemToolTip(this, Found->MainID, Found->SubID, &TmpInven, &TmpSale));
+					}
+					else
+					{
+						Cell->SetToolTipText(FText::FromString(FString::Printf(TEXT("%s x%d\nราคา: %lld Gold\n[คลิกเพื่อถอดสินค้า]"), *IName, Found->TurnNum, Found->Price)));
+					}
+					CellWidget = Cell;
+				}
+				else
+				{
+					CellWidget = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::PMarketMySlot)
+						.MainID(-1).SubID(-1).PosX(c).PosY(r)
+						[
+							SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(14, 15, 18, 225))
+						];
+				}
+				Row->AddSlot().AutoWidth().Padding(1.0f)
 				[
-					SNew(STextBlock).Font(TinyFont)
-					.Text(FText::FromString(FString::Printf(TEXT("• [%d,%d] %s x%d — %lld Gold"), M.SaleX, M.SaleY, *IName, M.TurnNum, M.Price)))
-					.ColorAndOpacity(FSlateColor(RxSRGB(165, 255, 180)))
-				]
-				+ SHorizontalBox::Slot().AutoWidth()
-				[
-					MakeRowBtn(TEXT("ถอด (DisItem)"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketDisItemClicked, M.SaleX, M.SaleY))
-				]
-			];
+					SNew(SBox).WidthOverride(38.0f).HeightOverride(38.0f)
+					[
+						SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(Found ? RxSRGB(90, 175, 115, 225) : RxSRGB(54, 58, 66, 210)).Padding(FMargin(1.0f))[ CellWidget ]
+					]
+				];
+			}
+			PMarketMyStallListBox->AddSlot().AutoHeight()[ Row ];
 		}
 	}
-	if (PMarketBrowseListBox.IsValid())
+
+	if (PMarketBrowseStallsBox.IsValid())
 	{
-		PMarketBrowseListBox->ClearChildren();
-		if (NearbyPMarketStalls.Num() == 0 && ActiveBrowsePMarketItems.Num() == 0)
+		PMarketBrowseStallsBox->ClearChildren();
+		if (NearbyPMarketStalls.Num() == 0)
 		{
-			PMarketBrowseListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่พบร้านตั้งแผงของผู้เล่นอื่นในบริเวณนี้)"))).ColorAndOpacity(FSlateColor(RxSRGB(175, 180, 195))) ];
+			PMarketBrowseStallsBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่พบร้านตั้งแผงของผู้เล่นอื่นในบริเวณนี้)"))).ColorAndOpacity(FSlateColor(RxSRGB(175, 180, 195))) ];
 		}
 		for (const auto& Pair : NearbyPMarketStalls)
 		{
-			PMarketBrowseListBox->AddSlot().AutoHeight().Padding(0, 1)
+			PMarketBrowseStallsBox->AddSlot().AutoHeight().Padding(0, 1)
 			[
 				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(IsDevToolsEnabled() ? FString::Printf(TEXT("[ร้าน #%d] %s"), Pair.Key, *Pair.Value) : Pair.Value)).ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 130))) ]
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(Pair.Value)).ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 130))) ]
 				+ SHorizontalBox::Slot().AutoWidth()[ MakeRowBtn(TEXT("ดูสินค้า"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketInspectSellerClicked, Pair.Key)) ]
 			];
 		}
-		for (const FRanPMarketItemInfo& B : ActiveBrowsePMarketItems)
+	}
+
+	// Private Market Browse 6x4 Grid
+	if (PMarketBrowseListBox.IsValid())
+	{
+		PMarketBrowseListBox->ClearChildren();
+		for (int32 r = 0; r < 4; ++r)
 		{
-			if (B.bSold || B.TurnNum <= 0) continue;
-			const FString IName = Net ? Net->GetItemName(B.MainID, B.SubID) : FString::Printf(TEXT("Item(%d,%d)"), B.MainID, B.SubID);
-			PMarketBrowseListBox->AddSlot().AutoHeight().Padding(0, 1)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FString::Printf(TEXT("  ↳ [%d,%d] %s x%d (%lld Gold)"), B.SaleX, B.SaleY, *IName, B.TurnNum, B.Price))).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ MakeRowBtn(TEXT("ซื้อ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketBuyItemClicked, B.SellerGaeaID, B.SaleX, B.SaleY, 1)) ]
-			];
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 c = 0; c < 6; ++c)
+			{
+				const FRanPMarketItemInfo* Found = nullptr;
+				bool bIsOrigin = false;
+				for (const FRanPMarketItemInfo& B : ActiveBrowsePMarketItems)
+				{
+					if (B.bSold || B.TurnNum <= 0) continue;
+					const FIntPoint Sz = Net ? Net->GetItemGridFootprint(B.MainID, B.SubID) : FIntPoint(1, 1);
+					if (c >= B.SaleX && c < B.SaleX + FMath::Max(1, Sz.X) && r >= B.SaleY && r < B.SaleY + FMath::Max(1, Sz.Y))
+					{
+						Found = &B;
+						bIsOrigin = (c == B.SaleX && r == B.SaleY);
+						break;
+					}
+				}
+				TSharedRef<SWidget> CellWidget = SNullWidget::NullWidget;
+				if (Found)
+				{
+					const FString IName = Net ? Net->GetItemName(Found->MainID, Found->SubID) : FString::Printf(TEXT("Item %d"), Found->MainID);
+					auto IconRes = MakeGridIconInner(Found->MainID, Found->SubID, PMarketGridBrushes, IName, !bIsOrigin);
+					TSharedRef<SRanQuickSlotCell> Cell = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::PMarketBrowseSlot)
+						.MainID(Found->MainID).SubID(Found->SubID).PosX(Found->SaleX).PosY(Found->SaleY)
+						.bHasDisguise(Found->DisguiseMainID >= 0)
+						.Grade(bIsOrigin ? FMath::Max(Found->cDAMAGE, Found->cDEFENSE) : 0)
+						.StackCount(bIsOrigin ? Found->TurnNum : 1)
+						.ItemName(IName).IconBrush(IconRes.Value)
+						.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnPMarketBrowseCellClicked, Found->SellerGaeaID, Found->SaleX, Found->SaleY))
+						[
+							IconRes.Key
+						];
+					if (ParityWindows.IsValid())
+					{
+						FRanInvenItemInfo TmpInven;
+						TmpInven.MainID = Found->MainID; TmpInven.SubID = Found->SubID;
+						TmpInven.PosX = Found->SaleX; TmpInven.PosY = Found->SaleY;
+						TmpInven.TurnNum = Found->TurnNum;
+						TmpInven.DisguiseMainID = Found->DisguiseMainID; TmpInven.DisguiseSubID = Found->DisguiseSubID;
+						TmpInven.cDAMAGE = Found->cDAMAGE; TmpInven.cDEFENSE = Found->cDEFENSE;
+						TmpInven.cRESIST_FIRE = Found->cRESIST_FIRE; TmpInven.cRESIST_ICE = Found->cRESIST_ICE;
+						TmpInven.cRESIST_ELEC = Found->cRESIST_ELEC; TmpInven.cRESIST_POISON = Found->cRESIST_POISON;
+						TmpInven.cRESIST_SPIRIT = Found->cRESIST_SPIRIT;
+						TmpInven.OptType = Found->OptType; TmpInven.OptValue = Found->OptValue;
+						TmpInven.SetItemID = Found->SetItemID;
+						FRanCrowSaleItemEntry TmpSale;
+						TmpSale.Price = Found->Price;
+						Cell->SetToolTip(ParityWindows->BuildItemToolTip(this, Found->MainID, Found->SubID, &TmpInven, &TmpSale));
+					}
+					else
+					{
+						Cell->SetToolTipText(FText::FromString(FString::Printf(TEXT("%s x%d\nราคาต่อชิ้น: %lld Gold\n[คลิกเพื่อซื้อ]"), *IName, Found->TurnNum, Found->Price)));
+					}
+					CellWidget = Cell;
+				}
+				else
+				{
+					CellWidget = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::PMarketBrowseSlot)
+						.MainID(-1).SubID(-1).PosX(c).PosY(r)
+						[
+							SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(14, 15, 18, 225))
+						];
+				}
+				Row->AddSlot().AutoWidth().Padding(1.0f)
+				[
+					SNew(SBox).WidthOverride(38.0f).HeightOverride(38.0f)
+					[
+						SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(Found ? RxSRGB(210, 165, 85, 225) : RxSRGB(54, 58, 66, 210)).Padding(FMargin(1.0f))[ CellWidget ]
+					]
+				];
+			}
+			PMarketBrowseListBox->AddSlot().AutoHeight()[ Row ];
 		}
 	}
 
@@ -1558,72 +1910,140 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 			bMyTradeLocked ? TEXT("[ล็อก]") : TEXT("[รอ]"), bMyTradeAgreed ? TEXT("[ตกลง]") : TEXT(""), MyTradeGold,
 			bPartnerTradeLocked ? TEXT("[ล็อก]") : TEXT("[รอ]"), bPartnerTradeAgreed ? TEXT("[ตกลง]") : TEXT(""), PartnerTradeGold)));
 	}
-	if (TradeMyOfferListBox.IsValid())
+	// Trade 6x2 My Offer & 6x2 Partner Offer Grids
+	auto BuildTrade6x2Grid = [&](const TSharedPtr<SVerticalBox>& Box, const TArray<FTradeOfferSlot>& Slots, bool bMine)
 	{
-		TradeMyOfferListBox->ClearChildren();
-		if (MyTradeOfferSlots.Num() == 0)
+		if (!Box.IsValid()) return;
+		Box->ClearChildren();
+		for (int32 r = 0; r < 2; ++r)
 		{
-			TradeMyOfferListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีของ)"))).ColorAndOpacity(FSlateColor(RxSRGB(150, 160, 175))) ];
-		}
-		for (const FTradeOfferSlot& S : MyTradeOfferSlots)
-		{
-			TradeMyOfferListBox->AddSlot().AutoHeight().Padding(0, 1)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 c = 0; c < 6; ++c)
+			{
+				const FTradeOfferSlot* Found = nullptr;
+				bool bIsOrigin = false;
+				for (const FTradeOfferSlot& S : Slots)
+				{
+					if (c >= S.PosX && c < S.PosX + FMath::Max(1, S.SizeX) && r >= S.PosY && r < S.PosY + FMath::Max(1, S.SizeY))
+					{
+						Found = &S;
+						bIsOrigin = (c == S.PosX && r == S.PosY);
+						break;
+					}
+				}
+				TSharedRef<SWidget> CellWidget = SNullWidget::NullWidget;
+				if (Found)
+				{
+					auto IconRes = MakeGridIconInner(Found->MainID, Found->SubID, TradeGridBrushes, Found->Label, !bIsOrigin);
+					TSharedRef<SRanQuickSlotCell> Cell = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(bMine ? ERanQuickSlotKind::TradeMyOffer : ERanQuickSlotKind::TradePartnerOffer)
+						.MainID(Found->MainID).SubID(Found->SubID).PosX(Found->PosX).PosY(Found->PosY)
+						.bHasDisguise(Found->DisguiseMainID >= 0)
+						.Grade(bIsOrigin ? Found->Grade : 0)
+						.StackCount(bIsOrigin ? Found->TurnNum : 1)
+						.ItemName(Found->Label).IconBrush(IconRes.Value)
+						.OnSlotClicked(bMine ? FOnClicked::CreateUObject(this, &ARanPlayerController::OnTradeMyCellClicked, Found->PosX, Found->PosY) : FOnClicked())
+						[
+							IconRes.Key
+						];
+					if (ParityWindows.IsValid())
+					{
+						FRanInvenItemInfo TmpInven;
+						TmpInven.MainID = Found->MainID; TmpInven.SubID = Found->SubID;
+						TmpInven.TurnNum = FMath::Max(1, Found->TurnNum);
+						TmpInven.DisguiseMainID = Found->DisguiseMainID; TmpInven.DisguiseSubID = Found->DisguiseSubID;
+						TmpInven.cDAMAGE = Found->Damage; TmpInven.cDEFENSE = Found->Defense;
+						TmpInven.cRESIST_FIRE = Found->ResistFire; TmpInven.cRESIST_ICE = Found->ResistIce;
+						TmpInven.cRESIST_ELEC = Found->ResistElec; TmpInven.cRESIST_POISON = Found->ResistPoison;
+						TmpInven.cRESIST_SPIRIT = Found->ResistSpirit;
+						TmpInven.OptType = Found->OptType; TmpInven.OptValue = Found->OptValue;
+						TmpInven.SetItemID = Found->SetItemID;
+						Cell->SetToolTip(ParityWindows->BuildItemToolTip(this, Found->MainID, Found->SubID, &TmpInven));
+					}
+					else if (bMine)
+					{
+						Cell->SetToolTipText(FText::FromString(FString::Printf(TEXT("%s\n[คลิกเพื่อนำออก]"), *Found->Label)));
+					}
+					else
+					{
+						Cell->SetToolTipText(FText::FromString(Found->Label));
+					}
+					CellWidget = Cell;
+				}
+				else
+				{
+					CellWidget = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(bMine ? ERanQuickSlotKind::TradeMyOffer : ERanQuickSlotKind::TradePartnerOffer)
+						.MainID(-1).SubID(-1).PosX(c).PosY(r)
+						.OnSlotClicked(bMine ? FOnClicked::CreateUObject(this, &ARanPlayerController::OnTradeMyEmptyCellClicked, c, r) : FOnClicked())
+						[
+							SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(14, 15, 18, 225))
+						];
+				}
+				Row->AddSlot().AutoWidth().Padding(1.0f)
 				[
-					SNew(STextBlock).Font(TinyFont)
-					.Text(FText::FromString(FString::Printf(TEXT("• (%d,%d) %s"), S.PosX, S.PosY, *S.Label)))
-					.ColorAndOpacity(FSlateColor(RxSRGB(155, 240, 255)))
-				]
-				+ SHorizontalBox::Slot().AutoWidth()
-				[
-					MakeRowBtn(TEXT("นำออก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTradeRemoveMyItemClicked, S.PosX, S.PosY))
-				]
-			];
+					SNew(SBox).WidthOverride(36.0f).HeightOverride(36.0f)
+					[
+						SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(Found ? (bMine ? RxSRGB(85, 185, 225, 220) : RxSRGB(220, 150, 95, 220)) : RxSRGB(54, 58, 66, 200)).Padding(FMargin(1.0f))[ CellWidget ]
+					]
+				];
+			}
+			Box->AddSlot().AutoHeight()[ Row ];
 		}
-	}
-	if (TradePartnerOfferListBox.IsValid())
-	{
-		TradePartnerOfferListBox->ClearChildren();
-		if (PartnerTradeOfferSlots.Num() == 0)
-		{
-			TradePartnerOfferListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีของ)"))).ColorAndOpacity(FSlateColor(RxSRGB(150, 160, 175))) ];
-		}
-		for (const FTradeOfferSlot& S : PartnerTradeOfferSlots)
-		{
-			TradePartnerOfferListBox->AddSlot().AutoHeight()
-			[
-				SNew(STextBlock).Font(TinyFont)
-				.Text(FText::FromString(FString::Printf(TEXT("• (%d,%d) %s"), S.PosX, S.PosY, *S.Label)))
-				.ColorAndOpacity(FSlateColor(RxSRGB(255, 200, 140)))
-			];
-		}
-	}
+	};
+	BuildTrade6x2Grid(TradeMyOfferListBox, MyTradeOfferSlots, true);
+	BuildTrade6x2Grid(TradePartnerOfferListBox, PartnerTradeOfferSlots, false);
+
 	if (TradeBagQuickListBox.IsValid())
 	{
 		TradeBagQuickListBox->ClearChildren();
-		const int32 MaxShow = FMath::Min(LocalInventory.Num(), 6);
-		for (int32 i = 0; i < MaxShow; ++i)
+		for (int32 i = 0; i < LocalInventory.Num(); i += 10)
 		{
-			const FRanInvenItemInfo& It = LocalInventory[i];
-			const FString IName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("Item(%d,%d)"), It.MainID, It.SubID);
-			TradeBagQuickListBox->AddSlot().AutoHeight().Padding(0, 1)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FString::Printf(TEXT("• %s x%d"), *IName, It.TurnNum))).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ MakeRowBtn(TEXT("เสนอแลก"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnTradeOfferBagItemClicked, It.PosX, It.PosY)) ]
-			];
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 k = i; k < FMath::Min(i + 10, LocalInventory.Num()); ++k)
+			{
+				const FRanInvenItemInfo& It = LocalInventory[k];
+				const FString IName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("Item %d"), It.MainID);
+				auto IconRes = MakeGridIconInner(It.MainID, It.SubID, TradeGridBrushes, IName, false);
+				TSharedRef<SRanQuickSlotCell> Cell = SNew(SRanQuickSlotCell)
+					.Controller(this)
+					.SlotKind(ERanQuickSlotKind::InventoryItem)
+					.MainID(It.MainID).SubID(It.SubID).PosX(It.PosX).PosY(It.PosY)
+					.bHasDisguise(It.DisguiseMainID >= 0).Grade(It.GetMaxGrade()).StackCount(It.TurnNum)
+					.ItemName(IName).IconBrush(IconRes.Value)
+					.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnTradeOfferBagItemClicked, It.PosX, It.PosY))
+					[
+						IconRes.Key
+					];
+				if (ParityWindows.IsValid()) Cell->SetToolTip(ParityWindows->BuildItemToolTip(this, It.MainID, It.SubID, &It));
+				Row->AddSlot().AutoWidth().Padding(1.0f)[ SNew(SBox).WidthOverride(36.0f).HeightOverride(36.0f)[ SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(68, 72, 80, 220)).Padding(FMargin(1.0f))[ Cell ] ] ];
+			}
+			TradeBagQuickListBox->AddSlot().AutoHeight()[ Row ];
 		}
 	}
 
-	for (int32 c = 0; c < 3; ++c)
+	// Locker [L] 5 Channels + 6x8 Icon Grid
+	for (int32 c = 0; c < 5; ++c)
 	{
+		const bool bUnlocked = bPhaseBMockActive ? bPhaseBMockStorageUnlocked[c] : (Net ? Net->IsStorageChannelUnlocked(c) : (c < 3));
 		if (LockerChannelTabBorders[c].IsValid())
 		{
 			LockerChannelTabBorders[c]->SetBorderBackgroundColor(
-				(c == ActiveStorageChannel) ? RxSRGB(40, 95, 165, 220) : RxSRGB(20, 32, 48, 165));
+				(c == ActiveStorageChannel) ? RxSRGB(40, 95, 165, 220) : (bUnlocked ? RxSRGB(20, 32, 48, 165) : RxSRGB(45, 22, 26, 175)));
 		}
+		if (LockerChannelTabTexts[c].IsValid())
+		{
+			LockerChannelTabTexts[c]->SetText(FText::FromString(bUnlocked ? FString::Printf(TEXT("ช่อง %d"), c + 1) : FString::Printf(TEXT("ช่อง %d 🔒"), c + 1)));
+		}
+	}
+	if (LockerCh45HintText.IsValid())
+	{
+		const bool bCurUnlocked = bPhaseBMockActive ? bPhaseBMockStorageUnlocked[ActiveStorageChannel] : (Net ? Net->IsStorageChannelUnlocked(ActiveStorageChannel) : (ActiveStorageChannel < 3));
+		LockerCh45HintText->SetText(FText::FromString(bCurUnlocked
+			? FString::Printf(TEXT("คลังช่อง %d: เปิดใช้งานอยู่"), ActiveStorageChannel + 1)
+			: FString::Printf(TEXT("คลังช่อง %d: ถูกล็อก (ต้องใช้บัตรขยายคลัง)"), ActiveStorageChannel + 1)));
 	}
 	const int64 EffectiveStorageGold = Net ? Net->GetCachedStorageMoney() : StorageGoldAmount;
 	StorageGoldAmount = EffectiveStorageGold;
@@ -1635,39 +2055,116 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 	if (LockerItemListBox.IsValid())
 	{
 		LockerItemListBox->ClearChildren();
-		const TArray<FRanStorageItemInfo> ChannelItems = Net ? Net->GetCachedStorageItems(ActiveStorageChannel) : StorageItems;
-		int32 Count = 0;
-		for (const FRanStorageItemInfo& S : ChannelItems)
+		const TArray<FRanStorageItemInfo> ChannelItems = bPhaseBMockActive
+			? PhaseBMockStorageItems
+			: (Net ? Net->GetCachedStorageItems(ActiveStorageChannel) : StorageItems);
+
+		for (int32 r = 0; r < 8; ++r)
 		{
-			if (S.Channel != ActiveStorageChannel) continue;
-			++Count;
-			const FString IName = Net ? Net->GetItemName(S.MainID, S.SubID) : FString::Printf(TEXT("Item(%d,%d)"), S.MainID, S.SubID);
-			LockerItemListBox->AddSlot().AutoHeight().Padding(0, 1)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FString::Printf(TEXT("• (%d,%d) %s x%d"), S.PosX, S.PosY, *IName, S.TurnNum))).ColorAndOpacity(FSlateColor(RxSRGB(160, 250, 190))) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ MakeRowBtn(TEXT("ถอน"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageWithdrawItemClicked, S.Channel, S.PosX, S.PosY)) ]
-			];
-		}
-		if (Count == 0)
-		{
-			LockerItemListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีไอเท็มในคลังช่องนี้ — กดฝากจากกระเป๋าด้านล่าง)"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 175, 190))) ];
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 c = 0; c < 6; ++c)
+			{
+				const FRanStorageItemInfo* Found = nullptr;
+				bool bIsOrigin = false;
+				for (const FRanStorageItemInfo& S : ChannelItems)
+				{
+					if (S.Channel != ActiveStorageChannel) continue;
+					const FIntPoint Sz = Net ? Net->GetItemGridFootprint(S.MainID, S.SubID) : FIntPoint(1, 1);
+					if (c >= S.PosX && c < S.PosX + FMath::Max(1, Sz.X) && r >= S.PosY && r < S.PosY + FMath::Max(1, Sz.Y))
+					{
+						Found = &S;
+						bIsOrigin = (c == S.PosX && r == S.PosY);
+						break;
+					}
+				}
+				TSharedRef<SWidget> CellWidget = SNullWidget::NullWidget;
+				if (Found)
+				{
+					const FString IName = Net ? Net->GetItemName(Found->MainID, Found->SubID) : FString::Printf(TEXT("Item %d"), Found->MainID);
+					auto IconRes = MakeGridIconInner(Found->MainID, Found->SubID, LockerGridBrushes, IName, !bIsOrigin);
+					TSharedRef<SRanQuickSlotCell> Cell = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::StorageItem)
+						.SlotIndex(ActiveStorageChannel)
+						.MainID(Found->MainID).SubID(Found->SubID).PosX(Found->PosX).PosY(Found->PosY)
+						.bHasDisguise(Found->DisguiseMainID >= 0)
+						.Grade(bIsOrigin ? FMath::Max(Found->cDAMAGE, Found->cDEFENSE) : 0)
+						.StackCount(bIsOrigin ? Found->TurnNum : 1)
+						.ItemName(IName).IconBrush(IconRes.Value)
+						.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageCellClicked, Found->PosX, Found->PosY))
+						.OnSlotRightClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageWithdrawItemClicked, ActiveStorageChannel, Found->PosX, Found->PosY))
+						[
+							IconRes.Key
+						];
+					if (ParityWindows.IsValid())
+					{
+						FRanInvenItemInfo TmpInven;
+						TmpInven.MainID = Found->MainID; TmpInven.SubID = Found->SubID;
+						TmpInven.PosX = Found->PosX; TmpInven.PosY = Found->PosY;
+						TmpInven.TurnNum = Found->TurnNum;
+						TmpInven.DisguiseMainID = Found->DisguiseMainID; TmpInven.DisguiseSubID = Found->DisguiseSubID;
+						TmpInven.cDAMAGE = Found->cDAMAGE; TmpInven.cDEFENSE = Found->cDEFENSE;
+						TmpInven.cRESIST_FIRE = Found->cRESIST_FIRE; TmpInven.cRESIST_ICE = Found->cRESIST_ICE;
+						TmpInven.cRESIST_ELEC = Found->cRESIST_ELEC; TmpInven.cRESIST_POISON = Found->cRESIST_POISON;
+						TmpInven.cRESIST_SPIRIT = Found->cRESIST_SPIRIT;
+						TmpInven.OptType = Found->OptType; TmpInven.OptValue = Found->OptValue;
+						TmpInven.SetItemID = Found->SetItemID;
+						Cell->SetToolTip(ParityWindows->BuildItemToolTip(this, Found->MainID, Found->SubID, &TmpInven));
+					}
+					else
+					{
+						Cell->SetToolTipText(FText::FromString(FString::Printf(TEXT("%s x%d\n[คลิกซ้าย: หยิบ/สลับ (Hold) | คลิกขวา: ถอนเข้ากระเป๋า]"), *IName, Found->TurnNum)));
+					}
+					CellWidget = Cell;
+				}
+				else
+				{
+					CellWidget = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::StorageItem)
+						.SlotIndex(ActiveStorageChannel)
+						.MainID(-1).SubID(-1).PosX(c).PosY(r)
+						.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageCellClicked, c, r))
+						[
+							SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(14, 15, 18, 225))
+						];
+				}
+				Row->AddSlot().AutoWidth().Padding(1.0f)
+				[
+					SNew(SBox).WidthOverride(38.0f).HeightOverride(38.0f)
+					[
+						SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(Found ? RxSRGB(75, 130, 95, 225) : RxSRGB(54, 58, 66, 200)).Padding(FMargin(1.0f))[ CellWidget ]
+					]
+				];
+			}
+			LockerItemListBox->AddSlot().AutoHeight()[ Row ];
 		}
 	}
 	if (LockerBagQuickListBox.IsValid())
 	{
 		LockerBagQuickListBox->ClearChildren();
-		const int32 MaxShow = FMath::Min(LocalInventory.Num(), 6);
-		for (int32 i = 0; i < MaxShow; ++i)
+		for (int32 i = 0; i < LocalInventory.Num(); i += 6)
 		{
-			const FRanInvenItemInfo& It = LocalInventory[i];
-			const FString IName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("Item(%d,%d)"), It.MainID, It.SubID);
-			LockerBagQuickListBox->AddSlot().AutoHeight().Padding(0, 1)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FString::Printf(TEXT("• %s x%d"), *IName, It.TurnNum))).ColorAndOpacity(FSlateColor(FLinearColor::White)) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ MakeRowBtn(TEXT("ฝากเข้าคลัง"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageDepositBagItemClicked, It.PosX, It.PosY)) ]
-			];
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 k = i; k < FMath::Min(i + 6, LocalInventory.Num()); ++k)
+			{
+				const FRanInvenItemInfo& It = LocalInventory[k];
+				const FString IName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("Item %d"), It.MainID);
+				auto IconRes = MakeGridIconInner(It.MainID, It.SubID, LockerGridBrushes, IName, false);
+				TSharedRef<SRanQuickSlotCell> Cell = SNew(SRanQuickSlotCell)
+					.Controller(this)
+					.SlotKind(ERanQuickSlotKind::InventoryItem)
+					.MainID(It.MainID).SubID(It.SubID).PosX(It.PosX).PosY(It.PosY)
+					.bHasDisguise(It.DisguiseMainID >= 0).Grade(It.GetMaxGrade()).StackCount(It.TurnNum)
+					.ItemName(IName).IconBrush(IconRes.Value)
+					.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnStorageDepositBagItemClicked, It.PosX, It.PosY))
+					[
+						IconRes.Key
+					];
+				if (ParityWindows.IsValid()) Cell->SetToolTip(ParityWindows->BuildItemToolTip(this, It.MainID, It.SubID, &It));
+				Row->AddSlot().AutoWidth().Padding(1.0f)[ SNew(SBox).WidthOverride(36.0f).HeightOverride(36.0f)[ SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(68, 72, 80, 220)).Padding(FMargin(1.0f))[ Cell ] ] ];
+			}
+			LockerBagQuickListBox->AddSlot().AutoHeight()[ Row ];
 		}
 	}
 
@@ -1709,17 +2206,14 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 		}
 	}
 
+	const FString MyClubNick = !PhaseBMockClubNick.IsEmpty() ? PhaseBMockClubNick : (Net ? Net->GetClubMyNickName() : LocalClubInfo.NickName);
 	if (ClubHeaderText.IsValid())
 	{
 		if (LocalClubInfo.ClubID > 0)
 		{
-			const FString HeaderLine = IsDevToolsEnabled()
-				? FString::Printf(TEXT("คลับ: %s (ID #%d, Ver:%d) | ระดับ: %d\nหัวหน้าคลับ: %s\nประกาศ: %s"),
-					*LocalClubInfo.ClubName, LocalClubInfo.ClubID, LocalClubInfo.MarkVer, LocalClubInfo.Rank,
-					*LocalClubInfo.MasterName, LocalClubInfo.Notice.IsEmpty() ? TEXT("-") : *LocalClubInfo.Notice)
-				: FString::Printf(TEXT("คลับ: %s | ระดับ: %d\nหัวหน้าคลับ: %s\nประกาศ: %s"),
-					*LocalClubInfo.ClubName, LocalClubInfo.Rank,
-					*LocalClubInfo.MasterName, LocalClubInfo.Notice.IsEmpty() ? TEXT("-") : *LocalClubInfo.Notice);
+			const FString HeaderLine = FString::Printf(TEXT("คลับ: %s | ระดับ: %d | ฉายาของฉัน: %s\nหัวหน้าคลับ: %s\nประกาศ: %s"),
+				*LocalClubInfo.ClubName, LocalClubInfo.Rank, MyClubNick.IsEmpty() ? TEXT("-") : *MyClubNick,
+				*LocalClubInfo.MasterName, LocalClubInfo.Notice.IsEmpty() ? TEXT("-") : *LocalClubInfo.Notice);
 			ClubHeaderText->SetText(FText::FromString(HeaderLine));
 		}
 		else
@@ -1727,22 +2221,62 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 			ClubHeaderText->SetText(FText::FromString(TEXT("สถานะ: ยังไม่ได้สังกัดคลับ\nสามารถกด 'สร้างคลับ' หรือรับคำเชิญจากผู้เล่นอื่น")));
 		}
 	}
+
 	if (ClubMemberListBox.IsValid())
 	{
 		ClubMemberListBox->ClearChildren();
-		const TArray<FRanClubMemberInfo> Members = Net ? Net->GetCachedClubMembers() : CachedClubMembersList;
+		const TArray<FRanClubMemberInfo> Members = bPhaseBMockActive ? CachedClubMembersList : (Net && Net->GetCachedClubMembers().Num() > 0 ? Net->GetCachedClubMembers() : CachedClubMembersList);
+		int32 MyClubCharID = bPhaseBMockActive ? 1001 : 0;
+		bool bAmIMaster = (LocalClubInfo.MasterName == LocalCharProfile.CharName && !LocalCharProfile.CharName.IsEmpty());
+		bool bAmISubMaster = false;
+		for (const FRanClubMemberInfo& CM : Members)
+		{
+			if (CM.MemberName == LocalCharProfile.CharName)
+			{
+				MyClubCharID = CM.CharID;
+				if (CM.CharID == LocalClubInfo.MasterID || (CM.Flags & 0x01) != 0) bAmIMaster = true;
+				if ((CM.Flags & 0x02) != 0) bAmISubMaster = true;
+			}
+		}
+
 		if (Members.Num() > 0)
 		{
 			for (const FRanClubMemberInfo& CM : Members)
 			{
 				const bool bIsLeader = (CM.CharID == LocalClubInfo.MasterID);
-				ClubMemberListBox->AddSlot().AutoHeight().Padding(0, 1)
-				[
-					SNew(STextBlock).Font(TinyFont)
-					.Text(FText::FromString(FString::Printf(TEXT("• %s%s"),
-						bIsLeader ? TEXT("[Master] ") : TEXT(""), *CM.MemberName)))
-					.ColorAndOpacity(FSlateColor(bIsLeader ? RxSRGB(255, 224, 120) : FLinearColor::White))
-				];
+				const bool bIsSub = (!bIsLeader && (CM.Flags & 0x02) != 0);
+				const FString RoleTag = bIsLeader ? TEXT("[Master]") : (bIsSub ? TEXT("[Sub]") : TEXT("[Member]"));
+				const FString MapLabel = (CM.MapMain >= 0) ? URanNetBridgeSubsystem::GetRanMapName(CM.MapMain, FMath::Max(0, CM.MapSub)) : TEXT("-");
+				const FString StatusStr = CM.bOnline
+					? FString::Printf(TEXT("ออนไลน์ (%s Ch.%d)"), *MapLabel, FMath::Max(1, CM.Channel))
+					: TEXT("ออฟไลน์");
+
+				TSharedRef<SHorizontalBox> MemberRow = SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+					[
+						SNew(STextBlock).Font(TinyFont)
+						.Text(FText::FromString(FString::Printf(TEXT("• %s %s — %s"), *RoleTag, *CM.MemberName, *StatusStr)))
+						.ColorAndOpacity(FSlateColor(bIsLeader ? RxSRGB(255, 224, 120) : (CM.bOnline ? FLinearColor::White : RxSRGB(145, 152, 165))))
+					];
+
+				if (CM.CharID != MyClubCharID && CM.CharID > 0)
+				{
+					if (bAmIMaster)
+					{
+						MemberRow->AddSlot().AutoWidth().Padding(2, 0)
+						[
+							MakeRowBtn(TEXT("โอนหัวหน้า"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAuthorityReqClicked, CM.CharID))
+						];
+					}
+					if ((bAmIMaster || bAmISubMaster) && !bIsLeader)
+					{
+						MemberRow->AddSlot().AutoWidth().Padding(2, 0)
+						[
+							MakeRowBtn(TEXT("เตะ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubMemberKickClicked, CM.CharID))
+						];
+					}
+				}
+				ClubMemberListBox->AddSlot().AutoHeight().Padding(0, 1)[ MemberRow ];
 			}
 		}
 		else if (LocalClubInfo.MemberNames.Num() > 0)
@@ -1755,6 +2289,25 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 		else
 		{
 			ClubMemberListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีรายชื่อสมาชิก)"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 170, 185))) ];
+		}
+	}
+
+	if (ClubAllianceListBox.IsValid())
+	{
+		ClubAllianceListBox->ClearChildren();
+		const TArray<FRanClubAllianceEntry> Alliances = bPhaseBMockActive ? PhaseBMockAlliances : (Net ? Net->GetCachedClubAlliances() : TArray<FRanClubAllianceEntry>());
+		if (Alliances.Num() == 0)
+		{
+			ClubAllianceListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีคลับพันธมิตร)"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 170, 185))) ];
+		}
+		for (const FRanClubAllianceEntry& A : Alliances)
+		{
+			ClubAllianceListBox->AddSlot().AutoHeight().Padding(0, 1)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FString::Printf(TEXT("• %s"), *A.ClubName))).ColorAndOpacity(FSlateColor(RxSRGB(155, 235, 255))) ]
+				+ SHorizontalBox::Slot().AutoWidth()[ MakeRowBtn(TEXT("เตะพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceKickClicked, A.ClubID)) ]
+			];
 		}
 	}
 }
@@ -1856,6 +2409,7 @@ void ARanPlayerController::HandlePartyMemberUpdated(const FRanPartyMemberInfo& M
 	Entry.MaxMP = FMath::Max(1, Member.MaxMP);
 	RefreshPartyOverlayHUD();
 	if (ActiveSocialMode == 1) RefreshSocialWindowUI();
+	if (ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen()) ParityWindows->RefreshPartyWindow(this);
 }
 
 void ARanPlayerController::HandlePartyMemberRemoved(int32 MemberGaeaID)
@@ -1872,6 +2426,7 @@ void ARanPlayerController::HandlePartyMemberRemoved(int32 MemberGaeaID)
 	}
 	RefreshPartyOverlayHUD();
 	if (ActiveSocialMode == 1) RefreshSocialWindowUI();
+	if (ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen()) ParityWindows->RefreshPartyWindow(this);
 }
 
 void ARanPlayerController::HandlePartyDissolved()
@@ -1883,6 +2438,7 @@ void ARanPlayerController::HandlePartyDissolved()
 	PendingPartyMasterID = 0;
 	RefreshPartyOverlayHUD();
 	if (ActiveSocialMode == 1) RefreshSocialWindowUI();
+	if (ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen()) ParityWindows->RefreshPartyWindow(this);
 }
 
 void ARanPlayerController::HandleStorageItemReceived(const FRanStorageItemInfo& StorageItem)
@@ -2028,8 +2584,20 @@ void ARanPlayerController::HandlePMarketFeedback(int32 MsgType, int32 FeedbackCo
 					M.InvenPosY = PendingPMarketInvenY;
 					M.MainID = It.MainID;
 					M.SubID = It.SubID;
-					M.TurnNum = 1;
+					M.TurnNum = FMath::Clamp(PendingPMarketQty, 1, FMath::Max(1, It.TurnNum));
 					M.Price = PendingPMarketPrice;
+					M.DisguiseMainID = It.DisguiseMainID;
+					M.DisguiseSubID = It.DisguiseSubID;
+					M.cDAMAGE = It.cDAMAGE;
+					M.cDEFENSE = It.cDEFENSE;
+					M.cRESIST_FIRE = It.cRESIST_FIRE;
+					M.cRESIST_ICE = It.cRESIST_ICE;
+					M.cRESIST_ELEC = It.cRESIST_ELEC;
+					M.cRESIST_POISON = It.cRESIST_POISON;
+					M.cRESIST_SPIRIT = It.cRESIST_SPIRIT;
+					M.OptType = It.OptType;
+					M.OptValue = It.OptValue;
+					M.SetItemID = It.SetItemID;
 					MyStallItems.Add(M);
 					break;
 				}
@@ -2218,11 +2786,67 @@ void ARanPlayerController::HandleTradeStateUpdated(int32 EventType, int64 Value,
 		Slot.MainID = Param1;
 		Slot.SubID = Param2;
 		Slot.Label = IName;
+		if (Net)
+		{
+			const FRanInvenItemInfo& Reg = Net->GetLastTradeRegistItem();
+			if (Reg.MainID == Param1 && Reg.SubID == Param2)
+			{
+				Slot.TurnNum = FMath::Max(1, Reg.TurnNum);
+				Slot.Grade = Reg.GetMaxGrade();
+				Slot.DisguiseMainID = Reg.DisguiseMainID;
+				Slot.DisguiseSubID = Reg.DisguiseSubID;
+				Slot.Damage = Reg.cDAMAGE;
+				Slot.Defense = Reg.cDEFENSE;
+				Slot.ResistFire = Reg.cRESIST_FIRE;
+				Slot.ResistIce = Reg.cRESIST_ICE;
+				Slot.ResistElec = Reg.cRESIST_ELEC;
+				Slot.ResistPoison = Reg.cRESIST_POISON;
+				Slot.ResistSpirit = Reg.cRESIST_SPIRIT;
+				Slot.OptType = Reg.OptType;
+				Slot.OptValue = Reg.OptValue;
+				Slot.SetItemID = Reg.SetItemID;
+			}
+		}
 
 		TArray<FTradeOfferSlot>& TargetArr = (OwnerGaeaID == CurrentGaeaID) ? MyTradeOfferSlots : PartnerTradeOfferSlots;
 		TargetArr.RemoveAll([TX, TY](const FTradeOfferSlot& Existing) { return Existing.PosX == TX && Existing.PosY == TY; });
 		TargetArr.Add(Slot);
 	}
+	RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleTradeItemRegist(int32 OwnerGaeaID, bool bIsMine, const FRanInvenItemInfo& TradeItem)
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const FString IName = Net ? Net->GetItemName(TradeItem.MainID, TradeItem.SubID) : FString::Printf(TEXT("Item(%d,%d)"), TradeItem.MainID, TradeItem.SubID);
+	const FIntPoint Footprint = Net ? Net->GetItemGridFootprint(TradeItem.MainID, TradeItem.SubID) : FIntPoint(1, 1);
+
+	FTradeOfferSlot Slot;
+	Slot.PosX = TradeItem.PosX;
+	Slot.PosY = TradeItem.PosY;
+	Slot.SizeX = FMath::Max(1, Footprint.X);
+	Slot.SizeY = FMath::Max(1, Footprint.Y);
+	Slot.MainID = TradeItem.MainID;
+	Slot.SubID = TradeItem.SubID;
+	Slot.TurnNum = FMath::Max(1, TradeItem.TurnNum);
+	Slot.Grade = TradeItem.GetMaxGrade();
+	Slot.DisguiseMainID = TradeItem.DisguiseMainID;
+	Slot.DisguiseSubID = TradeItem.DisguiseSubID;
+	Slot.Damage = TradeItem.cDAMAGE;
+	Slot.Defense = TradeItem.cDEFENSE;
+	Slot.ResistFire = TradeItem.cRESIST_FIRE;
+	Slot.ResistIce = TradeItem.cRESIST_ICE;
+	Slot.ResistElec = TradeItem.cRESIST_ELEC;
+	Slot.ResistPoison = TradeItem.cRESIST_POISON;
+	Slot.ResistSpirit = TradeItem.cRESIST_SPIRIT;
+	Slot.OptType = TradeItem.OptType;
+	Slot.OptValue = TradeItem.OptValue;
+	Slot.SetItemID = TradeItem.SetItemID;
+	Slot.Label = IName;
+
+	TArray<FTradeOfferSlot>& TargetArr = (bIsMine || OwnerGaeaID == CurrentGaeaID) ? MyTradeOfferSlots : PartnerTradeOfferSlots;
+	TargetArr.RemoveAll([&](const FTradeOfferSlot& Existing) { return Existing.PosX == Slot.PosX && Existing.PosY == Slot.PosY; });
+	TargetArr.Add(Slot);
 	RefreshPhase3EconomyUI();
 }
 
@@ -2251,6 +2875,7 @@ void ARanPlayerController::HandlePartyOptionsUpdated(int32 PartyID, int32 GetIte
 	ActivePartyGetMoneyRule = GetMoneyRule;
 	bActivePartyPrivate = bPrivateParty;
 	RefreshPartyOverlayHUD();
+	if (ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen()) ParityWindows->RefreshPartyWindow(this);
 }
 
 void ARanPlayerController::HandlePartyMasterChanged(int32 PartyID, int32 NewMasterID)
@@ -2267,6 +2892,7 @@ void ARanPlayerController::HandlePartyMasterChanged(int32 PartyID, int32 NewMast
 	UE_LOG(LogTemp, Log, TEXT("[Party] New Master: %s (GaeaID=%d)"), *MasterLabel, NewMasterID);
 	AppendChatLine(FString::Printf(TEXT("[Party] หัวหน้าปาร์ตี้คนใหม่: %s"), *MasterLabel), 2);
 	RefreshPartyOverlayHUD();
+	if (ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen()) ParityWindows->RefreshPartyWindow(this);
 }
 
 void ARanPlayerController::HandleClubInviteReceived(int32 MasterGaeaID, const FString& ClubName, const FString& MasterName)
@@ -2419,17 +3045,157 @@ FReply ARanPlayerController::OnPMarketRegisterFirstBagItem()
 	return FReply::Handled();
 }
 
+void ARanPlayerController::OpenPMarketRegModal(int32 PosX, int32 PosY)
+{
+	if (bPrivateMarketOpen)
+	{
+		ShowSoftBanner(3, TEXT("ร้านกำลังเปิดอยู่"), TEXT("กรุณาปิดร้านก่อนวางขายสินค้าเพิ่มเติม"), 2.2f);
+		return;
+	}
+	PendingModalPMarketX = PosX;
+	PendingModalPMarketY = PosY;
+	PendingModalPMarketMaxQty = 1;
+	FString IName = TEXT("ไอเท็ม");
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		for (const FRanInvenItemInfo& It : LocalInventory)
+		{
+			if (It.PosX == PosX && It.PosY == PosY)
+			{
+				PendingModalPMarketMaxQty = FMath::Max(1, It.TurnNum);
+				IName = Net->GetItemName(It.MainID, It.SubID);
+				break;
+			}
+		}
+	}
+	bPMarketPriceModalOpen = true;
+	if (PMarketPriceModalTitleText.IsValid())
+	{
+		PMarketPriceModalTitleText->SetText(FText::FromString(FString::Printf(TEXT("วางขาย '%s' (มี %d ชิ้น)"), *IName, PendingModalPMarketMaxQty)));
+	}
+	if (PMarketModalPriceInputBox.IsValid()) PMarketModalPriceInputBox->SetText(FText::FromString(TEXT("10000")));
+	if (PMarketModalQtyInputBox.IsValid()) PMarketModalQtyInputBox->SetText(FText::FromString(TEXT("1")));
+	RefreshUIState();
+}
+
+FReply ARanPlayerController::OnPMarketRegModalConfirmClicked()
+{
+	const int64 Price = PMarketModalPriceInputBox.IsValid() ? FCString::Atoi64(*PMarketModalPriceInputBox->GetText().ToString()) : 0;
+	const int32 Qty = PMarketModalQtyInputBox.IsValid() ? FCString::Atoi(*PMarketModalQtyInputBox->GetText().ToString()) : 1;
+	if (Price <= 0 || Qty < 1 || Qty > PendingModalPMarketMaxQty)
+	{
+		ShowSoftBanner(3, TEXT("ข้อมูลไม่ถูกต้อง"), FString::Printf(TEXT("ราคาต้อง > 0 และจำนวนต้องอยู่ระหว่าง 1..%d"), PendingModalPMarketMaxQty), 2.4f);
+		return FReply::Handled();
+	}
+	bPMarketPriceModalOpen = false;
+	PendingPMarketInvenX = PendingModalPMarketX;
+	PendingPMarketInvenY = PendingModalPMarketY;
+	PendingPMarketPrice = Price;
+	PendingPMarketQty = Qty;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendPrivateMarketRegItem(PendingModalPMarketX, PendingModalPMarketY, Price, Qty);
+	}
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnPMarketRegModalCancelClicked()
+{
+	bPMarketPriceModalOpen = false;
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+void ARanPlayerController::OpenPMarketBuyModal(int32 SellerGaeaID, int32 SaleX, int32 SaleY)
+{
+	for (const FRanPMarketItemInfo& B : ActiveBrowsePMarketItems)
+	{
+		if (B.SellerGaeaID == SellerGaeaID && B.SaleX == SaleX && B.SaleY == SaleY && !B.bSold && B.TurnNum > 0)
+		{
+			PendingBuySellerID = SellerGaeaID;
+			PendingBuySaleX = SaleX;
+			PendingBuySaleY = SaleY;
+			PendingBuyMaxQty = B.TurnNum;
+			PendingBuyUnitPrice = B.Price;
+			bPMarketBuyConfirmOpen = true;
+			URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+			const FString IName = Net ? Net->GetItemName(B.MainID, B.SubID) : TEXT("สินค้า");
+			if (PMarketBuyConfirmText.IsValid())
+			{
+				PMarketBuyConfirmText->SetText(FText::FromString(FString::Printf(
+					TEXT("ซื้อ '%s'\nราคา: %lld Gold / ชิ้น (คงเหลือ %d ชิ้น)"), *IName, B.Price, B.TurnNum)));
+			}
+			if (PMarketBuyQtyInputBox.IsValid()) PMarketBuyQtyInputBox->SetText(FText::FromString(TEXT("1")));
+			RefreshUIState();
+			return;
+		}
+	}
+}
+
+FReply ARanPlayerController::OnPMarketBuyModalConfirmClicked()
+{
+	const int32 Qty = PMarketBuyQtyInputBox.IsValid() ? FCString::Atoi(*PMarketBuyQtyInputBox->GetText().ToString()) : 1;
+	const int64 TotalCost = static_cast<int64>(Qty) * PendingBuyUnitPrice;
+	if (Qty < 1 || Qty > PendingBuyMaxQty)
+	{
+		ShowSoftBanner(3, TEXT("จำนวนไม่ถูกต้อง"), FString::Printf(TEXT("ระบุจำนวนระหว่าง 1..%d"), PendingBuyMaxQty), 2.3f);
+		return FReply::Handled();
+	}
+	if (LocalMoney < TotalCost)
+	{
+		ShowSoftBanner(3, TEXT("เงินไม่เพียงพอ"), FString::Printf(TEXT("ต้องการ %lld Gold (มี %lld Gold)"), TotalCost, LocalMoney), 2.5f);
+		return FReply::Handled();
+	}
+	bPMarketBuyConfirmOpen = false;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendPrivateMarketBuy(PendingBuySellerID, PendingBuySaleX, PendingBuySaleY, Qty);
+	}
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnPMarketBuyModalCancelClicked()
+{
+	bPMarketBuyConfirmOpen = false;
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnPMarketMyCellClicked(int32 SaleX, int32 SaleY)
+{
+	if (bPrivateMarketOpen)
+	{
+		ShowSoftBanner(3, TEXT("ร้านกำลังเปิดอยู่"), TEXT("กรุณาปิดร้านก่อนถอดสินค้า"), 2.0f);
+		return FReply::Handled();
+	}
+	return OnPMarketDisItemClicked(SaleX, SaleY);
+}
+
+FReply ARanPlayerController::OnPMarketBrowseCellClicked(int32 SellerGaeaID, int32 SaleX, int32 SaleY)
+{
+	OpenPMarketBuyModal(SellerGaeaID, SaleX, SaleY);
+	return FReply::Handled();
+}
+
 FReply ARanPlayerController::OnPMarketRegisterBagItem(int32 PosX, int32 PosY)
 {
+	if (!bAutoTestMode && !FParse::Param(FCommandLine::Get(), TEXT("RanTestStep10")))
+	{
+		OpenPMarketRegModal(PosX, PosY);
+		return FReply::Handled();
+	}
 	const int64 Price = PMarketPriceInputBox.IsValid() ? FMath::Max<int64>(1, FCString::Atoi64(*PMarketPriceInputBox->GetText().ToString())) : 10000;
 	PendingPMarketInvenX = PosX;
 	PendingPMarketInvenY = PosY;
 	PendingPMarketPrice = Price;
+	PendingPMarketQty = 1;
 	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 	{
 		Net->SendPrivateMarketRegItem(PosX, PosY, Price, 1);
 	}
-	AppendChatLine(FString::Printf(TEXT("[Market] ส่งคำขอวางขายไอเท็ม (%d,%d) ราคา %lld Gold..."), PosX, PosY, Price), 6);
+	AppendChatLine(FString::Printf(TEXT("[Market] ส่งคำขอวางขายไอเท็มราคา %lld Gold..."), Price), 6);
 	return FReply::Handled();
 }
 
@@ -2544,6 +3310,11 @@ bool ARanPlayerController::FindFreeTradeGridSlot(int32 SizeX, int32 SizeY, int32
 
 FReply ARanPlayerController::OnTradeOfferBagItemClicked(int32 PosX, int32 PosY)
 {
+	if (bMyTradeLocked)
+	{
+		ShowSoftBanner(3, TEXT("ล็อกรายการแล้ว"), TEXT("ไม่สามารถเพิ่มไอเท็มหลังจากกดล็อกแล้ว"), 2.2f);
+		return FReply::Handled();
+	}
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	int32 NeedW = 1;
 	int32 NeedH = 1;
@@ -2570,28 +3341,81 @@ FReply ARanPlayerController::OnTradeOfferBagItemClicked(int32 PosX, int32 PosY)
 	{
 		Net->SendTradeInsertItem(TX, TY, PosX, PosY);
 	}
-	AppendChatLine(FString::Printf(TEXT("[Trade] ส่งคำขอเสนอไอเท็ม (%d,%d) [%dx%d] -> ช่อง (%d,%d)..."), PosX, PosY, NeedW, NeedH, TX, TY), 6);
+	AppendChatLine(TEXT("[Trade] ส่งคำขอเพิ่มไอเท็มลงช่องแลกเปลี่ยนแล้ว"), 6);
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnTradeMyCellClicked(int32 CellX, int32 CellY)
+{
+	if (bMyTradeLocked)
+	{
+		ShowSoftBanner(3, TEXT("ล็อกรายการแล้ว"), TEXT("ไม่สามารถถอดไอเท็มหลังจากกดล็อกแล้ว"), 2.2f);
+		return FReply::Handled();
+	}
+	return OnTradeRemoveMyItemClicked(CellX, CellY);
+}
+
+FReply ARanPlayerController::OnTradeMyEmptyCellClicked(int32 CellX, int32 CellY)
+{
+	if (bMyTradeLocked)
+	{
+		ShowSoftBanner(3, TEXT("ล็อกรายการแล้ว"), TEXT("ไม่สามารถเพิ่มไอเท็มหลังจากกดล็อกแล้ว"), 2.2f);
+		return FReply::Handled();
+	}
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		if (Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None)
+		{
+			const FIntPoint Sz = Net->GetItemGridFootprint(Net->GetHoldMainID(), Net->GetHoldSubID());
+			int32 FreeX = 0, FreeY = 0;
+			if (Net->FindFirstFreeInventorySlot(FreeX, FreeY, Sz.X, Sz.Y) || FindFreeInvenCell(Sz.X, Sz.Y, FreeX, FreeY))
+			{
+				bPendingHoldTradeDeposit = true;
+				PendingHoldTradeCell = FIntPoint(CellX, CellY);
+				Net->SendHoldToInven(FreeX, FreeY);
+			}
+			else
+			{
+				ShowSoftBanner(3, TEXT("กระเป๋าเต็ม"), TEXT("กระเป๋าเต็ม ไม่สามารถคืนไอเท็มจากมือเพื่อเสนอแลกเปลี่ยนได้"), 2.4f);
+			}
+		}
+	}
 	return FReply::Handled();
 }
 
 FReply ARanPlayerController::OnTradeRemoveMyItemClicked(int32 TradePosX, int32 TradePosY)
 {
+	if (bMyTradeLocked)
+	{
+		ShowSoftBanner(3, TEXT("ล็อกรายการแล้ว"), TEXT("ไม่สามารถถอดไอเท็มหลังจากกดล็อกแล้ว"), 2.2f);
+		return FReply::Handled();
+	}
 	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 	{
 		Net->SendTradeRemoveItem(TradePosX, TradePosY);
 	}
-	AppendChatLine(FString::Printf(TEXT("[Trade] ส่งคำขอถอนไอเท็มออกจากช่อง (%d,%d)..."), TradePosX, TradePosY), 6);
+	AppendChatLine(TEXT("[Trade] ส่งคำขอถอนไอเท็มออกจากช่องแลกเปลี่ยนแล้ว"), 6);
 	return FReply::Handled();
 }
 
 FReply ARanPlayerController::OnTradeSetGoldClicked()
 {
-	const int64 OfferGold = TradeGoldInputBox.IsValid() ? FMath::Max<int64>(0, FCString::Atoi64(*TradeGoldInputBox->GetText().ToString())) : 0;
+	if (bMyTradeLocked)
+	{
+		ShowSoftBanner(3, TEXT("ล็อกรายการแล้ว"), TEXT("ไม่สามารถแก้ไขจำนวนเงินหลังจากกดล็อกแล้ว"), 2.2f);
+		return FReply::Handled();
+	}
+	const int64 OfferGold = TradeGoldInputBox.IsValid() ? FCString::Atoi64(*TradeGoldInputBox->GetText().ToString()) : 0;
+	if (OfferGold < 0 || OfferGold > LocalMoney)
+	{
+		ShowSoftBanner(3, TEXT("จำนวนเงินไม่ถูกต้อง"), FString::Printf(TEXT("กรุณาระบุเงินระหว่าง 0..%lld Gold"), LocalMoney), 2.4f);
+		return FReply::Handled();
+	}
 	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 	{
 		Net->SendTradeMoney(OfferGold);
 	}
-	AppendChatLine(FString::Printf(TEXT("[Trade] ส่งคำขอเสนอเงินแลกเปลี่ยน %lld Gold..."), OfferGold), 6);
+	AppendChatLine(FString::Printf(TEXT("[Trade] ส่งคำขอเสนอเงินแลกเปลี่ยน %lld Gold"), OfferGold), 6);
 	return FReply::Handled();
 }
 
@@ -2617,9 +3441,49 @@ FReply ARanPlayerController::OnTradeAgreeClicked()
 
 FReply ARanPlayerController::OnStorageChannelClicked(int32 ChannelIdx)
 {
-	ActiveStorageChannel = FMath::Clamp(ChannelIdx, 0, 2);
+	ActiveStorageChannel = FMath::Clamp(ChannelIdx, 0, 4);
 	OnRequestStorageClicked();
 	RefreshPhase3EconomyUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnStorageCellClicked(int32 CellX, int32 CellY)
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return FReply::Handled();
+	if (!Net->IsStorageChannelUnlocked(ActiveStorageChannel) && !(bPhaseBMockActive && bPhaseBMockStorageUnlocked[ActiveStorageChannel]))
+	{
+		ShowSoftBanner(3, TEXT("คลังช่องนี้ยังไม่ปลดล็อก"), TEXT("กรุณาใช้บัตรขยายคลังเพื่อปลดล็อกช่อง 4-5"), 2.3f);
+		return FReply::Handled();
+	}
+	const int32 NpcId = (SelectedTargetCrowType == 1 && SelectedTargetID > 0) ? SelectedTargetID : 0;
+	const TArray<FRanStorageItemInfo> ChannelItems = Net->GetCachedStorageItems(ActiveStorageChannel);
+	int32 FoundX = -1, FoundY = -1;
+	for (const FRanStorageItemInfo& S : ChannelItems)
+	{
+		if (S.Channel != ActiveStorageChannel) continue;
+		const FIntPoint Sz = Net->GetItemGridFootprint(S.MainID, S.SubID);
+		if (CellX >= S.PosX && CellX < S.PosX + FMath::Max(1, Sz.X) && CellY >= S.PosY && CellY < S.PosY + FMath::Max(1, Sz.Y))
+		{
+			FoundX = S.PosX; FoundY = S.PosY;
+			break;
+		}
+	}
+	if (Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None)
+	{
+		if (FoundX >= 0 && FoundY >= 0)
+		{
+			Net->SendStorageExHold(ActiveStorageChannel, FoundX, FoundY, NpcId);
+		}
+		else
+		{
+			Net->SendHoldToStorage(ActiveStorageChannel, CellX, CellY, NpcId);
+		}
+	}
+	else if (FoundX >= 0 && FoundY >= 0)
+	{
+		Net->SendStorageToHold(ActiveStorageChannel, FoundX, FoundY, NpcId);
+	}
 	return FReply::Handled();
 }
 
@@ -2628,6 +3492,11 @@ FReply ARanPlayerController::OnStorageDepositBagItemClicked(int32 PosX, int32 Po
 	const int32 NpcId = (SelectedTargetCrowType == 1 && SelectedTargetID > 0) ? SelectedTargetID : 0;
 	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 	{
+		if (!Net->IsStorageChannelUnlocked(ActiveStorageChannel) && !(bPhaseBMockActive && bPhaseBMockStorageUnlocked[ActiveStorageChannel]))
+		{
+			ShowSoftBanner(3, TEXT("คลังช่องนี้ยังไม่ปลดล็อก"), TEXT("กรุณาใช้บัตรขยายคลังเพื่อปลดล็อกช่อง 4-5"), 2.3f);
+			return FReply::Handled();
+		}
 		Net->SendStorageDepositItem(ActiveStorageChannel, PosX, PosY, NpcId);
 	}
 	AppendChatLine(FString::Printf(TEXT("[Storage] ส่งคำขอฝากไอเท็ม (%d,%d) เข้าคลังช่อง %d"), PosX, PosY, ActiveStorageChannel + 1), 6);
@@ -2742,6 +3611,126 @@ FReply ARanPlayerController::OnClubInviteAnswerClicked(bool bAccept)
 	return FReply::Handled();
 }
 
+FReply ARanPlayerController::OnClubMemberKickClicked(int32 MemberCharID)
+{
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubMemberDel(MemberCharID);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubAuthorityReqClicked(int32 MemberCharID)
+{
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubAuthorityReq(MemberCharID);
+		ShowSoftBanner(2, TEXT("โอนตำแหน่งหัวหน้าคลับ"), TEXT("ส่งคำขอโอนตำแหน่งหัวหน้าคลับแล้ว รอการตอบรับ"), 2.5f);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubAuthorityAnswerClicked(bool bOK)
+{
+	bClubAuthorityAskOpen = false;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubAuthorityAnswer(bOK);
+	}
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubMemberNickSaveClicked()
+{
+	const FString Nick = ClubNickInputBox.IsValid() ? ClubNickInputBox->GetText().ToString().TrimStartAndEnd() : FString();
+	if (Nick.IsEmpty())
+	{
+		ShowSoftBanner(3, TEXT("กรุณากรอกฉายา"), TEXT("พิมพ์ฉายาที่ต้องการก่อนกดบันทึก"), 2.0f);
+		return FReply::Handled();
+	}
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubMemberNick(Nick);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubAllianceInviteClicked()
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	int32 TargetID = ClubAllianceInviteInputBox.IsValid() ? FCString::Atoi(*ClubAllianceInviteInputBox->GetText().ToString().TrimStartAndEnd()) : 0;
+	if (TargetID <= 0 && Net && SelectedTargetCrowType == 0 && SelectedTargetID > 0)
+	{
+		FString TargetPlayerName = SelectedTargetName;
+		if (const FRanRemotePlayerInfo* Remote = Net->FindRemotePlayer(SelectedTargetID))
+		{
+			if (!Remote->PlayerName.IsEmpty()) TargetPlayerName = Remote->PlayerName;
+		}
+		for (const FRanFriendInfo& F : Net->GetFriendList())
+		{
+			if (!TargetPlayerName.IsEmpty() && F.CharName == TargetPlayerName && F.CharID > 0)
+			{
+				TargetID = F.CharID;
+				break;
+			}
+		}
+	}
+	if (TargetID <= 0)
+	{
+		ShowSoftBanner(3, TEXT("กรุณาระบุ CharID เป้าหมาย"), TEXT("พิมพ์ CharID หัวหน้าคลับอื่นในช่องด้านซ้าย (หรือต้องเป็นเพื่อนเพื่อดึง CharID)"), 2.6f);
+		return FReply::Handled();
+	}
+	if (Net)
+	{
+		Net->SendClubAllianceReq(TargetID);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubAllianceAnswerClicked(bool bOK)
+{
+	const int32 ChiefID = PendingClubAllianceChiefID;
+	PendingClubAllianceChiefID = 0;
+	PendingClubAllianceChiefName.Reset();
+	if (ChiefID > 0)
+	{
+		if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+		{
+			Net->SendClubAllianceAnswer(ChiefID, bOK);
+		}
+	}
+	RefreshUIState();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubAllianceKickClicked(int32 DelClubID)
+{
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubAllianceDel(DelClubID);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubAllianceSecedeClicked()
+{
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubAllianceSec();
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubAllianceDisbandClicked()
+{
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubAllianceDis();
+	}
+	return FReply::Handled();
+}
+
 // ============================================================================
 // Step 7 Delegate Handlers -> FRanParityWindows
 // ============================================================================
@@ -2754,12 +3743,10 @@ void ARanPlayerController::HandlePutOnItemInfoUpdated(int32 SlotIndex, const FRa
 	}
 	else
 	{
-		LocalEquippedItems.Remove(SlotIndex);
+		HandlePutOnItemReleased(SlotIndex);
+		return;
 	}
-	if (ParityWindows.IsValid())
-	{
-		ParityWindows->RefreshCharacterWindow(this);
-	}
+	RefreshCharacterUI();
 }
 
 void ARanPlayerController::HandlePutOnItemReleased(int32 SlotIndex)
@@ -2767,10 +3754,24 @@ void ARanPlayerController::HandlePutOnItemReleased(int32 SlotIndex)
 	if (SlotIndex >= 0 && SlotIndex < 20)
 	{
 		LocalEquippedItems.Remove(SlotIndex);
-		if (ParityWindows.IsValid())
+		if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 		{
-			ParityWindows->RefreshCharacterWindow(this);
+			URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+			const bool bUseSub = (Net && Net->IsUseArmSub());
+			if (SlotIndex == (bUseSub ? 11 : 5))
+			{
+				RanChar->SetWeaponVisible(false);
+			}
+			else if (SlotIndex == (bUseSub ? 12 : 6))
+			{
+				RanChar->SetLeftWeaponVisible(false);
+			}
+			else if (SlotIndex == 0)
+			{
+				RanChar->SetHeadGearMesh(TEXT(""));
+			}
 		}
+		RefreshCharacterUI();
 	}
 }
 

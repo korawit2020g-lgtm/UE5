@@ -32,7 +32,7 @@
 
 namespace
 {
-	bool IsSkySphereActor(const AActor* A)
+	bool IsMapSkySphereActor(const AActor* A)
 	{
 		if (!A) return false;
 		if (A->GetName().Contains(TEXT("SkySphere"), ESearchCase::IgnoreCase))
@@ -53,7 +53,7 @@ namespace
 	{
 		if (!HitActor) return false;
 		if (HitActor == ExtraIgnoreActor) return true;
-		if (IsSkySphereActor(HitActor)) return true;
+		if (IsMapSkySphereActor(HitActor)) return true;
 		for (const FName& T : HitActor->Tags)
 		{
 			const FString TS = T.ToString();
@@ -332,7 +332,7 @@ double FRanMapVisualsHelper::GetActiveOpaqueMapScaleY(ARanPlayerController* Cont
 	{
 		for (const TWeakObjectPtr<AActor>& Ptr : *ActiveActors)
 		{
-			if (AActor* A = Ptr.Get(); A && !A->IsHidden() && !IsSkySphereActor(A))
+			if (AActor* A = Ptr.Get(); A && !A->IsHidden() && !IsMapSkySphereActor(A))
 			{
 				return A->GetActorScale3D().Y;
 			}
@@ -345,7 +345,7 @@ double FRanMapVisualsHelper::GetActiveOpaqueMapScaleY(ARanPlayerController* Cont
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
 		AActor* A = *It;
-		if (!A || A->IsHidden() || IsSkySphereActor(A)) continue;
+		if (!A || A->IsHidden() || IsMapSkySphereActor(A)) continue;
 		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
 			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
 			|| A->Tags.Contains(AutoReflectionCaptureTag)) continue;
@@ -491,7 +491,7 @@ FBox FRanMapVisualsHelper::ComputeActiveMapBounds(ARanPlayerController* Controll
 		{
 			for (const TWeakObjectPtr<AActor>& Ptr : *ActiveActors)
 			{
-				if (AActor* A = Ptr.Get(); A && !IsSkySphereActor(A))
+				if (AActor* A = Ptr.Get(); A && !IsMapSkySphereActor(A))
 				{
 					if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
 					{
@@ -509,7 +509,7 @@ FBox FRanMapVisualsHelper::ComputeActiveMapBounds(ARanPlayerController* Controll
 	{
 		for (const TWeakObjectPtr<AActor>& Ptr : Controller->CachedSchoolMapActors)
 		{
-			if (AActor* A = Ptr.Get(); A && !A->IsHidden() && !IsSkySphereActor(A))
+			if (AActor* A = Ptr.Get(); A && !A->IsHidden() && !IsMapSkySphereActor(A))
 			{
 				if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
 				{
@@ -528,7 +528,7 @@ FBox FRanMapVisualsHelper::ComputeActiveMapBounds(ARanPlayerController* Controll
 		for (TActorIterator<AActor> It(World); It; ++It)
 		{
 			AActor* A = *It;
-			if (!A || A == LocalPawn || A->IsHidden() || IsSkySphereActor(A)) continue;
+			if (!A || A == LocalPawn || A->IsHidden() || IsMapSkySphereActor(A)) continue;
 			if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
 			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
 			|| A->Tags.Contains(AutoReflectionCaptureTag)) continue;
@@ -1351,7 +1351,7 @@ int32 FRanMapVisualsHelper::SpawnReflectionCapturesForActiveMap(ARanPlayerContro
 	for (TActorIterator<AActor> It(World); It; ++It)
 	{
 		AActor* A = *It;
-		if (!A || A->IsHidden() || IsSkySphereActor(A)) continue;
+		if (!A || A->IsHidden() || IsMapSkySphereActor(A)) continue;
 		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
 			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
 			|| A->Tags.Contains(AutoReflectionCaptureTag))

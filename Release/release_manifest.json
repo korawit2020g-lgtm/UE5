@@ -1,15 +1,15 @@
 {
-  "version": "4.3.0",
-  "zipFile": "UEZEST_v4.3.0_Win64_Shipping.zip",
-  "sizeBytes": 2117675177,
-  "sizeMB": 2019.57,
-  "sha256": "7040cecf3295fb59388bbadc90c4068401b38fe0e851ad85005421393ec4de4d",
+  "version": "4.4.0",
+  "zipFile": "UEZEST_v4.4.0_Win64_Shipping.zip",
+  "sizeBytes": 2117780802,
+  "sizeMB": 2019.67,
+  "sha256": "1210276948e3c7d012014e392b4941a3535376418980c95456dc89d231febb09",
   "fileCount": 975,
   "patchVer": 83,
   "gameVer": 1051,
-  "releaseDate": "2026-12-17T01:52:50+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.3.0",
+  "releaseDate": "2026-12-17T02:59:34+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.4.0",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.3.0",
-  "changelog": "v4.3.0 (Phase A — PC DX11 Primary, Zero Debug Clutter & Authentic RAN Controls): (1) DirectX 11 (PCD3D_SM5) default RHI with CSM/SkyLight/SSR/ReflectionCaptures lookdev, DX12 Lumen Ultra selectable in UEZEST-Launcher.ps1 (GraphicsRHI=DX11|DX12 -> -dx11/-dx12) with DX12 -Y streamed map Lumen workaround, and bundled 72,396 B PCD3D_SM5 PSO cache; (2) Zero debug/dev HUD & chat clutter (all dev banners, GaeaID/opcode chat spam, [Style3Audit], F8, and dev bars gated behind -RanDevTools/-RanTestStyle3Audit); (3) [Esc] System Menu, 4-tab [O] Settings (Graphics, live BGM/SFX sliders + Mute, Style #3, conflict-checked KeySetting), [H] Help, [J] Chat Macro (Alt+1..9), [N] Vehicle, split [U] Item Shop vs [B] Item Bank, and [Y]/` Skill Tray Full/Mini (10 slots 1-9,0 x 4 pages F1-F4); (4) 100% authentic RAN PC Mouse (Slate UI click-through block, LMB hold-to-walk, Alt loot-only, Ctrl continue-attack, RMB/Shift+LMB P2P Context Menu, RMB skill cast, MMB/RMB-drag orbit) and AgentServer Inspect (4971/4974) + FriendAdd (3052-3055) protocols (975 files)."
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.4.0",
+  "changelog": "v4.4.0 (Phase B — True Icon Slot Grids, HoldItem, 20-Slot Character & Social Parity): (1) Replaced text-only item lists with real ItemIcons.tsv icon slot grids across Locker [L] (6x8 x 5 channels), 2-sided Trade (6x2 x 2 w/ 12-item capacity), Private Market (6x4 My Stall & Browse w/ price/qty modals), and Item Bank [B] (5x10); (2) Full [C] 20-slot EMSLOT layout with costume 'C' disguise badges, Extreme secondary weapon swap (3318/3315 bUseArmSub), and unified FloatingHoldItemBox (SLOT_HOLD=20) cursor + HoldToField (3308) drop confirm; (3) Inventory [I] RMB usage & Hold modifiers for Box (3497), RandomBox (3586), Disguise (3499), Cleanser (3552), Reset (3555), PetFood (4059), VehicleOil (4444), SkillBook, Recall, and Teleport; (4) Dedicated [F] Friend (Add/Del/Block/Whisper), [P] Party (28B Option/Kick/Transfer/Leave), [G] Club (Member state/pos/Kick/Authority/Alliance + FieldSocket MyNickname 3766), and clickable chat /w <Name> (975 files)."
 }

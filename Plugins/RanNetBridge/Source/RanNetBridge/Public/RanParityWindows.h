@@ -55,7 +55,9 @@ public:
 		const FRanInvenItemInfo* InvenOpt = nullptr,
 		const FRanCrowSaleItemEntry* SaleOpt = nullptr,
 		const FRanPutOnItemInfo* PutOnOpt = nullptr,
-		int32 EquipSlotHint = -1);
+		int32 EquipSlotHint = -1,
+		int32 DisguiseMainHint = -1,
+		int32 DisguiseSubHint = -1);
 
 	TSharedRef<IToolTip> BuildSkillToolTip(
 		ARanPlayerController* PC,
@@ -81,6 +83,18 @@ public:
 	void CloseFriendInviteModal(ARanPlayerController* PC);
 	bool IsInspectWindowOpen() const { return bInspectWindowOpen; }
 	bool IsFriendInviteOpen() const { return bFriendInviteOpen; }
+
+	// Phase B (v4.4.0) M2A -> M2B Public Interface: Dedicated Friend [F], Party [P], Whisper Focus & PhaseB Test Hook
+	void ToggleFriendWindow(ARanPlayerController* PC);
+	void TogglePartyWindow(ARanPlayerController* PC);
+	void CloseFriendWindow(ARanPlayerController* PC);
+	void ClosePartyWindow(ARanPlayerController* PC);
+	bool IsFriendWindowOpen() const { return bFriendWindowOpen; }
+	bool IsPartyWindowOpen() const { return bPartyWindowOpen; }
+	void RefreshFriendWindow(ARanPlayerController* PC);
+	void RefreshPartyWindow(ARanPlayerController* PC);
+	void FocusWhisperChat(ARanPlayerController* PC, const FString& TargetName);
+	static TFunction<void(ARanPlayerController*)> PhaseBTestMockCallback;
 
 	// Server feedback callbacks
 	void OnGrindingResult(ARanPlayerController* PC, bool bSucceeded, bool bReset, bool bTerminate, int32 AntiDisappear, int32 GrindFB);
@@ -227,13 +241,50 @@ private:
 	int32 PendingWarpDestSub = -1;
 	FString PendingWarpLabel;
 
-	// ---- ITEMBANK_WINDOW [B] & ITEMSHOP_WINDOW [U] ----
+	// ---- ITEMBANK_WINDOW [B] (5x10 Icon Grid) & ITEMSHOP_WINDOW [U] ----
 	TSharedPtr<SWidget> ItemBankWindowBox;
 	TSharedPtr<SWidget> ItemShopWindowBox;
 	TSharedPtr<SVerticalBox> ChargedItemListBox;
 	TSharedPtr<STextBlock> ItemBankStatusText;
+	TSharedPtr<SWidget> ItemBankConfirmBox;
+	TSharedPtr<STextBlock> ItemBankConfirmText;
 	TSharedPtr<SEditableTextBox> ParityMarketSearchBox;
 	TSharedPtr<STextBlock> ParityMarketSearchResultText;
+	bool bItemBankConfirmOpen = false;
+	int32 PendingClaimDwID = 0;
+	FString PendingClaimPurKey;
+	FString PendingClaimItemName;
+
+	// ---- FRIEND_WINDOW [F] (320x400) ----
+	TSharedPtr<SWidget> FriendWindowBox;
+	TSharedPtr<SBorder> FriendTabBorders[2];
+	TSharedPtr<STextBlock> FriendTabTexts[2];
+	TSharedPtr<SVerticalBox> FriendListBox;
+	TSharedPtr<SEditableTextBox> FriendAddInputBox;
+	TSharedPtr<STextBlock> FriendStatusText;
+	bool bFriendWindowOpen = false;
+	int32 ActiveFriendTab = 0; // 0=Friends, 1=Blocked
+	FString SelectedFriendName;
+
+	// ---- PARTY_WINDOW [P] (390x460) ----
+	TSharedPtr<SWidget> PartyWindowBox;
+	TSharedPtr<STextBlock> PartyHeaderText;
+	TSharedPtr<SVerticalBox> PartyMemberListBox;
+	TSharedPtr<SWidget> PartyInviteInlineBox;
+	TSharedPtr<STextBlock> PartyInviteInlineText;
+	TSharedPtr<STextBlock> PartyOptionSummaryText;
+	TSharedPtr<SWidget> PartyTransferLeaderBtnBox;
+	TSharedPtr<SWidget> PartyKickMemberBtnBox;
+	TSharedPtr<SWidget> PartyLeaderOptionsBox;
+	TSharedPtr<STextBlock> PartyItemOptText;
+	TSharedPtr<STextBlock> PartyMoneyOptText;
+	TSharedPtr<STextBlock> PartyPrivateToggleText;
+	bool bPartyWindowOpen = false;
+	int32 SelectedPartyMemberGaeaID = -1;
+	int32 EditPartyItemOpt = 0;
+	int32 EditPartyMoneyOpt = 0;
+	bool bEditPartyPrivate = false;
+	bool bPartyOptSyncedFromNet = false;
 
 	// ---- INSPECT_WINDOW (P2P View Equipment) ----
 	TSharedPtr<SWidget> InspectWindowBox;

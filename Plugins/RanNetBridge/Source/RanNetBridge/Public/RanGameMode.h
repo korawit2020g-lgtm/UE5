@@ -200,6 +200,8 @@ private:
 	{
 		int32 TabIndex = 6; // 0=All, 1=Whisper, 2=Party, 3=Club, 4=Alliance, 5=Area, 6=System
 		FString Line;
+		FString SenderName;
+		int32 ChannelType = 0;
 	};
 
 	struct FRanQuickTravelEntry
@@ -222,8 +224,10 @@ private:
 	void RefreshUIState();
 	void RefreshVitalsHUD();
 	void RefreshTargetHUD();
-	void AppendChatLine(const FString& Line, int32 TabIndex = 6);
+	void AppendChatLine(const FString& Line, int32 TabIndex = 6, const FString& SenderName = FString(), int32 ChannelType = 0);
 	void RefreshChatDisplay();
+	void FocusChatForWhisper(const FString& TargetName);
+	FReply OnChatSenderClicked(FString SenderName);
 	void SwitchSkillTrayPage(int32 NewPage);
 	void ToggleLargeMapWindow();
 	void RefreshTabVisuals();
@@ -415,7 +419,42 @@ private:
 	FReply OnSkillCardCastClicked(int32 MainID, int32 SubID);
 	FReply OnSkillUpClicked(int32 MainID, int32 SubID);
 	FReply OnStatUpClicked(int32 StatType);
+	bool TryPlaceOrSwapHoldInInven(int32 CellX, int32 CellY);
+	void RefreshFloatingHoldCursor();
+	void ClearHoldAndModalsUI();
+	bool FindFreeInvenCell(int32 NeedW, int32 NeedH, int32& OutX, int32& OutY) const;
+	FReply OnInventoryCellRightClicked(int32 PosX, int32 PosY);
+	FReply OnInventoryEmptyCellClicked(int32 PosX, int32 PosY);
 	FReply OnEquipSlotClicked(int32 SlotIndex);
+	FReply OnEquipCellClicked(int32 SlotIndex);
+	FReply OnSwitchWeaponSetClicked();
+	void OpenPMarketRegModal(int32 PosX, int32 PosY);
+	void OpenPMarketBuyModal(int32 SellerGaeaID, int32 SaleX, int32 SaleY);
+	FReply OnPMarketRegModalConfirmClicked();
+	FReply OnPMarketRegModalCancelClicked();
+	FReply OnPMarketBuyModalConfirmClicked();
+	FReply OnPMarketBuyModalCancelClicked();
+	FReply OnDropConfirmYesClicked();
+	FReply OnDropConfirmNoClicked();
+	FReply OnResetConfirmYesClicked();
+	FReply OnResetConfirmNoClicked();
+	FReply OnTeleportConfirmYesClicked();
+	FReply OnTeleportConfirmNoClicked();
+	FReply OnStorageCellClicked(int32 CellX, int32 CellY);
+	FReply OnTradeMyCellClicked(int32 CellX, int32 CellY);
+	FReply OnTradeMyEmptyCellClicked(int32 CellX, int32 CellY);
+	FReply OnPMarketMyCellClicked(int32 SaleX, int32 SaleY);
+	FReply OnPMarketBrowseCellClicked(int32 SellerGaeaID, int32 SaleX, int32 SaleY);
+	FReply OnClubMemberKickClicked(int32 MemberCharID);
+	FReply OnClubAuthorityReqClicked(int32 MemberCharID);
+	FReply OnClubAuthorityAnswerClicked(bool bOK);
+	FReply OnClubMemberNickSaveClicked();
+	FReply OnClubAllianceInviteClicked();
+	FReply OnClubAllianceAnswerClicked(bool bOK);
+	FReply OnClubAllianceKickClicked(int32 DelClubID);
+	FReply OnClubAllianceSecedeClicked();
+	FReply OnClubAllianceDisbandClicked();
+	void SetupPhaseBTestMockUI();
 	FReply OnNpcQuickBuyClicked();
 	FReply OnNpcQuickSellClicked();
 	FReply OnPartyInviteClicked();
@@ -760,6 +799,48 @@ private:
 	UFUNCTION()
 	void HandleFriendAddResult(int32 FeedbackCode, const FString& TargetName);
 
+	UFUNCTION()
+	void HandleHoldItemUpdated(bool bHasHold, const FRanInvenItemInfo& HoldItem);
+
+	UFUNCTION()
+	void HandleBoxOpenResult(bool bIsRandomBox, int32 FeedbackCode, int32 SelectedIndex);
+
+	UFUNCTION()
+	void HandleDisguiseResult(bool bIsCleanser, int32 FeedbackCode);
+
+	UFUNCTION()
+	void HandleResetSkillStatsResult(int32 FeedbackCode, int32 ItemNum, int32 StatsPoint);
+
+	UFUNCTION()
+	void HandlePetGiveFoodResult(int32 FeedbackCode, int32 PetID, int32 NewFullness);
+
+	UFUNCTION()
+	void HandleVehicleGiveBatteryResult(int32 FeedbackCode, int32 VehicleID, int32 NewBatteryFullness);
+
+	UFUNCTION()
+	void HandleArmSubChanged(bool bUseArmSub);
+
+	UFUNCTION()
+	void HandleSocialFeedback(const FString& Domain, int32 FeedbackCode, const FString& TargetName);
+
+	UFUNCTION()
+	void HandleClubAuthorityAsk();
+
+	UFUNCTION()
+	void HandleClubAuthorityChanged(int32 FeedbackCode, int32 NewMasterCharID);
+
+	UFUNCTION()
+	void HandleClubMemberNickUpdated(int32 FeedbackCode, const FString& NickName);
+
+	UFUNCTION()
+	void HandleClubAllianceAsk(int32 ChiefCharID, const FString& ChiefName);
+
+	UFUNCTION()
+	void HandleClubAlliancesUpdated(const TArray<FRanClubAllianceEntry>& Alliances);
+
+	UFUNCTION()
+	void HandleTradeItemRegist(int32 OwnerGaeaID, bool bIsMine, const FRanInvenItemInfo& TradeItem);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -812,6 +893,9 @@ private:
 	TSharedPtr<STextBlock> SkillTabTexts[4];
 	TMap<int32, TSharedPtr<SImage>> EquipSlotImages;
 	TMap<int32, TSharedPtr<FSlateBrush>> EquipSlotBrushes;
+	TSharedPtr<SRanQuickSlotCell> EquipQuickCells[20];
+	TSharedPtr<SBorder> WeaponSetHighlightBorders[2];
+	TSharedPtr<STextBlock> SwitchWeaponBtnText;
 	TMap<int32, FIntPoint> LocalEquippedItems;
 	FRanCharProfile LocalCharProfile;
 	TSharedPtr<SWidget> ChatBoxPanel;
@@ -1062,6 +1146,20 @@ private:
 		int32 SizeY = 1;
 		int32 MainID = 0;
 		int32 SubID = 0;
+		int32 TurnNum = 1;
+		int32 Grade = 0;
+		int32 DisguiseMainID = -1;
+		int32 DisguiseSubID = -1;
+		int32 Damage = 0;
+		int32 Defense = 0;
+		int32 ResistFire = 0;
+		int32 ResistIce = 0;
+		int32 ResistElec = 0;
+		int32 ResistPoison = 0;
+		int32 ResistSpirit = 0;
+		TArray<int32> OptType;
+		TArray<int32> OptValue;
+		int32 SetItemID = 0;
 		FString Label;
 	};
 
@@ -1081,6 +1179,10 @@ private:
 	int32 PendingPMarketInvenX = -1;
 	int32 PendingPMarketInvenY = -1;
 	int64 PendingPMarketPrice = 0;
+	int32 PendingPMarketQty = 1;
+	bool bPendingHoldTradeDeposit = false;
+	FIntPoint PendingHoldTradeCell = FIntPoint(-1, -1);
+	FString PendingFriendAddRequesterName;
 	int32 ActivePartyGetItemRule = 0;
 	int32 ActivePartyGetMoneyRule = 0;
 	bool bActivePartyPrivate = false;
@@ -1094,7 +1196,67 @@ private:
 	TSharedPtr<FSlateBrush> ClubEmblemBrushHold;
 	TSharedPtr<SWidget> ClubInviteBannerBox;
 	TSharedPtr<STextBlock> ClubInviteBannerText;
-	TSharedPtr<SBorder> LockerChannelTabBorders[3];
+	TSharedPtr<SBorder> LockerChannelTabBorders[5];
+	TSharedPtr<STextBlock> LockerChannelTabTexts[5];
+	TSharedPtr<STextBlock> LockerCh45HintText;
+	TSharedPtr<SBox> FloatingHoldItemBox;
+	TSharedPtr<SImage> FloatingHoldItemImage;
+	TSharedPtr<STextBlock> FloatingHoldTurnText;
+	TSharedPtr<STextBlock> FloatingHoldFallbackText;
+	TSharedPtr<FSlateBrush> FloatingHoldBrushHold;
+	bool bDropConfirmOpen = false;
+	FVector PendingDropRanPos = FVector::ZeroVector;
+	TSharedPtr<SBox> DropConfirmModalBox;
+	TSharedPtr<STextBlock> DropConfirmTextBlock;
+	bool bResetConfirmOpen = false;
+	int32 PendingResetPosX = -1;
+	int32 PendingResetPosY = -1;
+	TSharedPtr<SBox> ResetConfirmModalBox;
+	TSharedPtr<STextBlock> ResetConfirmTextBlock;
+	bool bTeleportConfirmOpen = false;
+	int32 PendingTeleportPosX = -1;
+	int32 PendingTeleportPosY = -1;
+	TSharedPtr<SBox> TeleportConfirmModalBox;
+	TSharedPtr<STextBlock> TeleportConfirmTextBlock;
+	bool bPMarketPriceModalOpen = false;
+	int32 PendingModalPMarketX = -1;
+	int32 PendingModalPMarketY = -1;
+	int32 PendingModalPMarketMaxQty = 1;
+	TSharedPtr<SBox> PMarketPriceModalBox;
+	TSharedPtr<STextBlock> PMarketPriceModalTitleText;
+	TSharedPtr<SEditableTextBox> PMarketModalPriceInputBox;
+	TSharedPtr<SEditableTextBox> PMarketModalQtyInputBox;
+	bool bPMarketBuyConfirmOpen = false;
+	int32 PendingBuySellerID = 0;
+	int32 PendingBuySaleX = 0;
+	int32 PendingBuySaleY = 0;
+	int32 PendingBuyMaxQty = 1;
+	int64 PendingBuyUnitPrice = 0;
+	TSharedPtr<SBox> PMarketBuyConfirmBox;
+	TSharedPtr<STextBlock> PMarketBuyConfirmText;
+	TSharedPtr<SEditableTextBox> PMarketBuyQtyInputBox;
+	bool bClubAuthorityAskOpen = false;
+	TSharedPtr<SBox> ClubAuthorityAskModalBox;
+	TSharedPtr<STextBlock> ClubAuthorityAskText;
+	int32 PendingClubAllianceChiefID = 0;
+	FString PendingClubAllianceChiefName;
+	TSharedPtr<SBox> ClubAllianceAskModalBox;
+	TSharedPtr<STextBlock> ClubAllianceAskText;
+	TSharedPtr<SEditableTextBox> ClubNickInputBox;
+	TSharedPtr<SEditableTextBox> ClubAllianceInviteInputBox;
+	TSharedPtr<SVerticalBox> ClubAllianceListBox;
+	TArray<TSharedPtr<FSlateBrush>> LockerGridBrushes;
+	TArray<TSharedPtr<FSlateBrush>> TradeGridBrushes;
+	TArray<TSharedPtr<FSlateBrush>> PMarketGridBrushes;
+	bool bPhaseBMockActive = false;
+	bool bPhaseBMockUseArmSub = false;
+	bool bPhaseBMockHasHold = false;
+	FRanInvenItemInfo PhaseBMockHoldItem;
+	TArray<FRanPutOnItemInfo> PhaseBMockPutOnItems;
+	TArray<FRanStorageItemInfo> PhaseBMockStorageItems;
+	bool bPhaseBMockStorageUnlocked[5] = { true, true, true, true, false };
+	TArray<FRanClubAllianceEntry> PhaseBMockAlliances;
+	FString PhaseBMockClubNick;
 
 	TSharedPtr<SWidget> PMarketWindowBox;
 	TSharedPtr<SEditableTextBox> PMarketTitleInputBox;
@@ -1102,6 +1264,7 @@ private:
 	TSharedPtr<SVerticalBox> PMarketMyStallListBox;
 	TSharedPtr<SVerticalBox> PMarketBagQuickListBox;
 	TSharedPtr<SVerticalBox> PMarketBrowseListBox;
+	TSharedPtr<SVerticalBox> PMarketBrowseStallsBox;
 	TSharedPtr<SWidget> TradeFullWindowBox;
 	TSharedPtr<SEditableTextBox> TradeGoldInputBox;
 	TSharedPtr<STextBlock> TradeStatusText;
@@ -1162,7 +1325,8 @@ private:
 	TSharedPtr<SEditableTextBox> ChatInputBox;
 	TSharedPtr<STextBlock> StatusTextBlock;
 	TSharedPtr<STextBlock> HudInfoTextBlock;
-	TSharedPtr<STextBlock> ChatLogTextBlock;
+	TSharedPtr<SScrollBox> ChatScrollBox;
+	TSharedPtr<SVerticalBox> ChatLinesBox;
 
 	// Player Status Bars
 	TSharedPtr<SProgressBar> HPBar;

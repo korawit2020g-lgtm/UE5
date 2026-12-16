@@ -11,6 +11,7 @@
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/SBoxPanel.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
 
 namespace
@@ -218,10 +219,20 @@ void SRanQuickSlotCell::Construct(const FArguments& InArgs)
 	PosY = InArgs._PosY;
 	ItemType = InArgs._ItemType;
 	bAllowedActionQuick = InArgs._bAllowedActionQuick;
+	bHasDisguise = InArgs._bHasDisguise;
+	Grade = InArgs._Grade;
+	StackCount = InArgs._StackCount;
 	ItemName = InArgs._ItemName;
 	IconBrush = InArgs._IconBrush;
+	OnSlotClicked = InArgs._OnSlotClicked;
+	OnSlotRightClicked = InArgs._OnSlotRightClicked;
+	OnCanAcceptDrop = InArgs._OnCanAcceptDrop;
+	OnSlotDropped = InArgs._OnSlotDropped;
 
 	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
+	const FSlateFontInfo BadgeFont = Controller.IsValid()
+		? Controller->GetThaiFont(7)
+		: FCoreStyle::GetDefaultFontStyle("Bold", 7);
 
 	ChildSlot
 	[
@@ -230,9 +241,97 @@ void SRanQuickSlotCell::Construct(const FArguments& InArgs)
 		.BorderBackgroundColor(FLinearColor(0.0f, 0.0f, 0.0f, 0.0f))
 		.Padding(FMargin(0.0f))
 		[
-			InArgs._Content.Widget
+			SNew(SOverlay)
+			+ SOverlay::Slot()
+			[
+				InArgs._Content.Widget
+			]
+			// Top-left: +N Upgrade Grade badge (optional)
+			+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(FMargin(2.0f, 1.0f))
+			[
+				SAssignNew(GradeBadgeText, STextBlock)
+				.Visibility(Grade > 0 ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+				.Font(BadgeFont)
+				.Text(Grade > 0 ? FText::FromString(FString::Printf(TEXT("+%d"), Grade)) : FText::GetEmpty())
+				.ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(FColor(140, 235, 255, 255))))
+				.ShadowOffset(FVector2D(1.0f, 1.0f))
+				.ShadowColorAndOpacity(FLinearColor::Black)
+			]
+			// Top-right: Cyan-gold "C" Disguise / Costume indicator badge
+			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(FMargin(1.0f))
+			[
+				SAssignNew(DisguiseBadgeBorder, SBorder)
+				.Visibility(bHasDisguise ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+				.BorderImage(WhiteBrush)
+				.BorderBackgroundColor(FLinearColor::FromSRGBColor(FColor(18, 56, 74, 240)))
+				.Padding(FMargin(2.5f, 0.0f))
+				[
+					SNew(STextBlock)
+					.Font(BadgeFont)
+					.Text(FText::FromString(TEXT("C")))
+					.ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(FColor(120, 242, 255, 255))))
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::FromSRGBColor(FColor(40, 28, 0, 255)))
+				]
+			]
+			// Bottom-right: Stack count badge (optional)
+			+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Bottom).Padding(FMargin(2.0f, 1.0f))
+			[
+				SAssignNew(StackCountText, STextBlock)
+				.Visibility(StackCount > 1 ? EVisibility::HitTestInvisible : EVisibility::Collapsed)
+				.Font(BadgeFont)
+				.Text(StackCount > 1 ? FText::FromString(FString::FromInt(StackCount)) : FText::GetEmpty())
+				.ColorAndOpacity(FSlateColor(FLinearColor::FromSRGBColor(FColor(255, 242, 120, 255))))
+				.ShadowOffset(FVector2D(1.0f, 1.0f))
+				.ShadowColorAndOpacity(FLinearColor::Black)
+			]
 		]
 	];
+}
+
+void SRanQuickSlotCell::SetDisguiseBadge(bool bInHasDisguise)
+{
+	bHasDisguise = bInHasDisguise;
+	if (DisguiseBadgeBorder.IsValid())
+	{
+		DisguiseBadgeBorder->SetVisibility(bHasDisguise ? EVisibility::HitTestInvisible : EVisibility::Collapsed);
+	}
+}
+
+void SRanQuickSlotCell::SetGradeBadge(int32 InGrade)
+{
+	Grade = InGrade;
+	if (GradeBadgeText.IsValid())
+	{
+		if (Grade > 0)
+		{
+			GradeBadgeText->SetText(FText::FromString(FString::Printf(TEXT("+%d"), Grade)));
+			GradeBadgeText->SetVisibility(EVisibility::HitTestInvisible);
+		}
+		else
+		{
+			GradeBadgeText->SetText(FText::GetEmpty());
+			GradeBadgeText->SetVisibility(EVisibility::Collapsed);
+		}
+	}
+}
+
+void SRanQuickSlotCell::SetStackCount(int32 InStackCount)
+{
+	StackCount = InStackCount;
+	if (StackCountText.IsValid())
+	{
+		if (StackCount > 1)
+		{
+			StackCountText->SetText(FText::FromString(FString::FromInt(StackCount)));
+			StackCountText->SetVisibility(EVisibility::HitTestInvisible);
+		}
+		else
+		{
+			StackCountText->SetText(FText::GetEmpty());
+			StackCountText->SetVisibility(EVisibility::Collapsed);
+		}
+	}
 }
 
 void SRanQuickSlotCell::UpdateSlotPayload(
@@ -263,7 +362,14 @@ bool SRanQuickSlotCell::CanDrag() const
 	case ERanQuickSlotKind::SkillQuickSlot:
 	case ERanQuickSlotKind::InventoryItem:
 	case ERanQuickSlotKind::ActionQuickSlot:
+	case ERanQuickSlotKind::PutOnSlot:
+	case ERanQuickSlotKind::StorageItem:
+	case ERanQuickSlotKind::TradeMyOffer:
+	case ERanQuickSlotKind::PMarketMySlot:
 		return (MainID >= 0 && SubID >= 0);
+	case ERanQuickSlotKind::TradePartnerOffer:
+	case ERanQuickSlotKind::PMarketBrowseSlot:
+	case ERanQuickSlotKind::ItemBankSlot:
 	default:
 		return false;
 	}
@@ -272,6 +378,10 @@ bool SRanQuickSlotCell::CanDrag() const
 bool SRanQuickSlotCell::CanAcceptDrop(const TSharedPtr<FRanQuickbarDragDropOp>& Op) const
 {
 	if (!Op.IsValid()) return false;
+	if (OnCanAcceptDrop.IsBound())
+	{
+		return OnCanAcceptDrop.Execute(Op);
+	}
 	if (SlotKind == ERanQuickSlotKind::SkillQuickSlot)
 	{
 		return (Op->SourceKind == ERanQuickSlotKind::SkillBook || Op->SourceKind == ERanQuickSlotKind::SkillQuickSlot);
@@ -283,6 +393,31 @@ bool SRanQuickSlotCell::CanAcceptDrop(const TSharedPtr<FRanQuickbarDragDropOp>& 
 			return Op->bAllowedActionQuick;
 		}
 		return (Op->SourceKind == ERanQuickSlotKind::ActionQuickSlot);
+	}
+	if (SlotKind == ERanQuickSlotKind::InventoryItem)
+	{
+		if (Op->SourceKind == ERanQuickSlotKind::InventoryItem)
+		{
+			return (Op->PosX != PosX || Op->PosY != PosY);
+		}
+		return (Op->SourceKind == ERanQuickSlotKind::PutOnSlot
+			|| Op->SourceKind == ERanQuickSlotKind::StorageItem);
+	}
+	if (SlotKind == ERanQuickSlotKind::PutOnSlot)
+	{
+		return (Op->SourceKind == ERanQuickSlotKind::InventoryItem);
+	}
+	if (SlotKind == ERanQuickSlotKind::StorageItem)
+	{
+		return (Op->SourceKind == ERanQuickSlotKind::InventoryItem);
+	}
+	if (SlotKind == ERanQuickSlotKind::TradeMyOffer)
+	{
+		return (Op->SourceKind == ERanQuickSlotKind::InventoryItem);
+	}
+	if (SlotKind == ERanQuickSlotKind::PMarketMySlot)
+	{
+		return (Op->SourceKind == ERanQuickSlotKind::InventoryItem);
 	}
 	return false;
 }
@@ -333,6 +468,10 @@ FReply SRanQuickSlotCell::OnMouseButtonUp(const FGeometry& MyGeometry, const FPo
 		bPendingLeftClick = false;
 		if (bDoClick)
 		{
+			if (OnSlotClicked.IsBound())
+			{
+				return OnSlotClicked.Execute();
+			}
 			FRanQuickbarSync::HandleCellLeftClick(Controller.Get(), SlotKind, SlotIndex, MainID, SubID, PosX, PosY);
 		}
 		return FReply::Handled();
@@ -343,7 +482,14 @@ FReply SRanQuickSlotCell::OnMouseButtonUp(const FGeometry& MyGeometry, const FPo
 		bPendingRightClick = false;
 		if (bDoClick)
 		{
-			FRanQuickbarSync::HandleCellRightClick(Controller.Get(), SlotKind, SlotIndex, MainID, SubID, PosX, PosY, ItemType, bAllowedActionQuick);
+			if (OnSlotRightClicked.IsBound())
+			{
+				OnSlotRightClicked.Execute();
+			}
+			else
+			{
+				FRanQuickbarSync::HandleCellRightClick(Controller.Get(), SlotKind, SlotIndex, MainID, SubID, PosX, PosY, ItemType, bAllowedActionQuick);
+			}
 		}
 		return FReply::Handled().ReleaseMouseCapture();
 	}
@@ -366,15 +512,11 @@ FReply SRanQuickSlotCell::OnDragDetected(const FGeometry& MyGeometry, const FPoi
 		return FReply::Unhandled();
 	}
 
-	int32 SrcSlot = -1;
+	int32 SrcSlot = SlotIndex;
 	if (SlotKind == ERanQuickSlotKind::SkillQuickSlot && Controller.IsValid())
 	{
 		// Resolve global 0..39 slot (ActiveSkillTrayPage * 10 + SlotIndex) via friend helper
 		SrcSlot = FRanQuickbarSync::FindSkillLevel(Controller.Get(), -1000, SlotIndex);
-	}
-	else if (SlotKind == ERanQuickSlotKind::ActionQuickSlot)
-	{
-		SrcSlot = SlotIndex;
 	}
 
 	// Build self-contained value-copy drag-drop operation
@@ -426,7 +568,15 @@ FReply SRanQuickSlotCell::OnDrop(const FGeometry& MyGeometry, const FDragDropEve
 	{
 		return FReply::Unhandled();
 	}
-	return FRanQuickbarSync::HandleCellDrop(Controller.Get(), SlotKind, SlotIndex, Op);
+	if (!CanAcceptDrop(Op))
+	{
+		return FReply::Unhandled();
+	}
+	if (OnSlotDropped.IsBound())
+	{
+		return OnSlotDropped.Execute(Op);
+	}
+	return FRanQuickbarSync::HandleCellDrop(Controller.Get(), SlotKind, SlotIndex, PosX, PosY, Op);
 }
 
 void SRanQuickSlotCell::OnMouseEnter(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent)
@@ -591,6 +741,12 @@ void FRanQuickbarSync::HandleCellLeftClick(
 			Controller->OnInventoryItemClicked(PosX, PosY);
 		}
 		break;
+	case ERanQuickSlotKind::PutOnSlot:
+		if (SlotIndex >= 0 && SlotIndex < 20)
+		{
+			Controller->OnEquipSlotClicked(SlotIndex);
+		}
+		break;
 	default:
 		break;
 	}
@@ -742,6 +898,17 @@ FReply FRanQuickbarSync::HandleCellDrop(
 	int32 TargetSlotIndex,
 	const TSharedPtr<FRanQuickbarDragDropOp>& Op)
 {
+	return HandleCellDrop(Controller, TargetKind, TargetSlotIndex, -1, -1, Op);
+}
+
+FReply FRanQuickbarSync::HandleCellDrop(
+	ARanPlayerController* Controller,
+	ERanQuickSlotKind TargetKind,
+	int32 TargetSlotIndex,
+	int32 TargetPosX,
+	int32 TargetPosY,
+	const TSharedPtr<FRanQuickbarDragDropOp>& Op)
+{
 	if (!Controller || !Op.IsValid()) return FReply::Unhandled();
 
 	URanNetBridgeSubsystem* Net = Controller->GetGameInstance()
@@ -860,6 +1027,100 @@ FReply FRanQuickbarSync::HandleCellDrop(
 			}
 			return FReply::Handled();
 		}
+	}
+
+	if (TargetKind == ERanQuickSlotKind::PutOnSlot && TargetSlotIndex >= 0 && TargetSlotIndex < 20)
+	{
+		if (Op->SourceKind == ERanQuickSlotKind::InventoryItem && Op->PosX >= 0 && Op->PosY >= 0)
+		{
+			if (bOnline)
+			{
+				Net->SendEquipInvenToSlot(Op->PosX, Op->PosY, TargetSlotIndex);
+			}
+			return FReply::Handled();
+		}
+		return FReply::Handled();
+	}
+
+	if (TargetKind == ERanQuickSlotKind::InventoryItem && TargetPosX >= 0 && TargetPosY >= 0)
+	{
+		if (Op->SourceKind == ERanQuickSlotKind::InventoryItem)
+		{
+			if (Op->PosX == TargetPosX && Op->PosY == TargetPosY)
+			{
+				return FReply::Handled();
+			}
+			if (bOnline)
+			{
+				if (Net->HasHoldItem())
+				{
+					FRanInvenItemInfo Existing;
+					if (Net->GetItemAtGridCell(Controller->LocalInventory, TargetPosX, TargetPosY, Existing))
+					{
+						Net->SendInvenExHold(TargetPosX, TargetPosY);
+					}
+					else
+					{
+						Net->SendHoldToInven(TargetPosX, TargetPosY);
+					}
+				}
+				else if (Op->PosX >= 0 && Op->PosY >= 0)
+				{
+					Net->SendInvenToHold(Op->PosX, Op->PosY);
+				}
+			}
+			return FReply::Handled();
+		}
+		if (Op->SourceKind == ERanQuickSlotKind::PutOnSlot && Op->SourceSlot >= 0 && Op->SourceSlot < 20)
+		{
+			if (bOnline)
+			{
+				Net->SendSlotToHold(Op->SourceSlot);
+			}
+			return FReply::Handled();
+		}
+		if (Op->SourceKind == ERanQuickSlotKind::StorageItem && Op->SourceSlot >= 0 && Op->PosX >= 0 && Op->PosY >= 0)
+		{
+			if (bOnline)
+			{
+				Net->SendStorageWithdrawItem(Op->SourceSlot, Op->PosX, Op->PosY);
+			}
+			return FReply::Handled();
+		}
+		return FReply::Handled();
+	}
+
+	if (TargetKind == ERanQuickSlotKind::StorageItem && TargetSlotIndex >= 0 && TargetPosX >= 0 && TargetPosY >= 0)
+	{
+		if (Op->SourceKind == ERanQuickSlotKind::InventoryItem && Op->PosX >= 0 && Op->PosY >= 0)
+		{
+			if (bOnline)
+			{
+				Net->SendStorageDepositItem(TargetSlotIndex, Op->PosX, Op->PosY);
+			}
+			return FReply::Handled();
+		}
+		return FReply::Handled();
+	}
+
+	if (TargetKind == ERanQuickSlotKind::TradeMyOffer)
+	{
+		if (Op->SourceKind == ERanQuickSlotKind::InventoryItem && Op->PosX >= 0 && Op->PosY >= 0)
+		{
+			Controller->OnTradeOfferBagItemClicked(Op->PosX, Op->PosY);
+			return FReply::Handled();
+		}
+		return FReply::Handled();
+	}
+
+	if (TargetKind == ERanQuickSlotKind::PMarketMySlot)
+	{
+		if (Op->SourceKind == ERanQuickSlotKind::InventoryItem && Op->PosX >= 0 && Op->PosY >= 0)
+		{
+			Controller->OnPMarketRegisterBagItem(Op->PosX, Op->PosY);
+			return FReply::Handled();
+		}
+		return FReply::Handled();
 	}
 
 	return FReply::Unhandled();

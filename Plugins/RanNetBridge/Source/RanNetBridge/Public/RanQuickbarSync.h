@@ -15,7 +15,14 @@ enum class ERanQuickSlotKind : uint8
 	SkillBook,
 	SkillQuickSlot,
 	InventoryItem,
-	ActionQuickSlot
+	ActionQuickSlot,
+	PutOnSlot,
+	StorageItem,
+	TradeMyOffer,
+	TradePartnerOffer,
+	PMarketMySlot,
+	PMarketBrowseSlot,
+	ItemBankSlot
 };
 
 /**
@@ -69,6 +76,9 @@ public:
 class RANNETBRIDGE_API SRanQuickSlotCell : public SCompoundWidget
 {
 public:
+	DECLARE_DELEGATE_RetVal_OneParam(bool, FOnRanQuickSlotCanAcceptDrop, const TSharedPtr<FRanQuickbarDragDropOp>&);
+	DECLARE_DELEGATE_RetVal_OneParam(FReply, FOnRanQuickSlotDropped, const TSharedPtr<FRanQuickbarDragDropOp>&);
+
 	SLATE_BEGIN_ARGS(SRanQuickSlotCell)
 		: _SlotKind(ERanQuickSlotKind::None)
 		, _SlotIndex(-1)
@@ -78,6 +88,9 @@ public:
 		, _PosY(-1)
 		, _ItemType(-1)
 		, _bAllowedActionQuick(false)
+		, _bHasDisguise(false)
+		, _Grade(0)
+		, _StackCount(0)
 	{}
 		SLATE_ARGUMENT(TWeakObjectPtr<ARanPlayerController>, Controller)
 		SLATE_ARGUMENT(ERanQuickSlotKind, SlotKind)
@@ -88,8 +101,15 @@ public:
 		SLATE_ARGUMENT(int32, PosY)
 		SLATE_ARGUMENT(int32, ItemType)
 		SLATE_ARGUMENT(bool, bAllowedActionQuick)
+		SLATE_ARGUMENT(bool, bHasDisguise)
+		SLATE_ARGUMENT(int32, Grade)
+		SLATE_ARGUMENT(int32, StackCount)
 		SLATE_ARGUMENT(FString, ItemName)
 		SLATE_ARGUMENT(TSharedPtr<FSlateBrush>, IconBrush)
+		SLATE_EVENT(FOnClicked, OnSlotClicked)
+		SLATE_EVENT(FOnClicked, OnSlotRightClicked)
+		SLATE_EVENT(FOnRanQuickSlotCanAcceptDrop, OnCanAcceptDrop)
+		SLATE_EVENT(FOnRanQuickSlotDropped, OnSlotDropped)
 		SLATE_DEFAULT_SLOT(FArguments, Content)
 	SLATE_END_ARGS()
 
@@ -104,6 +124,18 @@ public:
 		bool bInAllowedActionQuick,
 		const FString& InItemName,
 		const TSharedPtr<FSlateBrush>& InIconBrush);
+
+	void SetDisguiseBadge(bool bInHasDisguise);
+	void SetGradeBadge(int32 InGrade);
+	void SetStackCount(int32 InStackCount);
+	void SetSlotIndex(int32 InSlotIndex) { SlotIndex = InSlotIndex; }
+
+	int32 GetMainID() const { return MainID; }
+	int32 GetSubID() const { return SubID; }
+	int32 GetPosX() const { return PosX; }
+	int32 GetPosY() const { return PosY; }
+	int32 GetSlotIndex() const { return SlotIndex; }
+	ERanQuickSlotKind GetSlotKind() const { return SlotKind; }
 
 	virtual FReply OnMouseButtonDown(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
 	virtual FReply OnMouseButtonUp(const FGeometry& MyGeometry, const FPointerEvent& MouseEvent) override;
@@ -130,10 +162,21 @@ private:
 	int32 PosY = -1;
 	int32 ItemType = -1;
 	bool bAllowedActionQuick = false;
+	bool bHasDisguise = false;
+	int32 Grade = 0;
+	int32 StackCount = 0;
 	FString ItemName;
 	TSharedPtr<FSlateBrush> IconBrush;
 
+	FOnClicked OnSlotClicked;
+	FOnClicked OnSlotRightClicked;
+	FOnRanQuickSlotCanAcceptDrop OnCanAcceptDrop;
+	FOnRanQuickSlotDropped OnSlotDropped;
+
 	TSharedPtr<SBorder> CellFrameBorder;
+	TSharedPtr<SBorder> DisguiseBadgeBorder;
+	TSharedPtr<class STextBlock> GradeBadgeText;
+	TSharedPtr<class STextBlock> StackCountText;
 	bool bPendingLeftClick = false;
 	bool bPendingRightClick = false;
 	bool bIsHovered = false;
@@ -185,6 +228,14 @@ public:
 		ARanPlayerController* Controller,
 		ERanQuickSlotKind TargetKind,
 		int32 TargetSlotIndex,
+		const TSharedPtr<FRanQuickbarDragDropOp>& Op);
+
+	static FReply HandleCellDrop(
+		ARanPlayerController* Controller,
+		ERanQuickSlotKind TargetKind,
+		int32 TargetSlotIndex,
+		int32 TargetPosX,
+		int32 TargetPosY,
 		const TSharedPtr<FRanQuickbarDragDropOp>& Op);
 
 	static void NotifyQuickbarReset();
