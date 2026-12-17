@@ -1,15 +1,15 @@
 {
-  "version": "4.7.0",
-  "zipFile": "UEZEST_v4.7.0_Win64_Shipping.zip",
-  "sizeBytes": 2350893209,
-  "sizeMB": 2241.99,
-  "sha256": "362916a6334f78ddf7f51ea598054be37d1d39c54868411d594f964b7f0e7709",
-  "fileCount": 1006,
+  "version": "4.8.0",
+  "zipFile": "UEZEST_v4.8.0_Win64_Shipping.zip",
+  "sizeBytes": 3124485293,
+  "sizeMB": 2979.74,
+  "sha256": "410457a5bb8e859f2cffdabcc38b1d4b2901b3db06d7e7c61aa4a1f6abd997ab",
+  "fileCount": 1009,
   "patchVer": 83,
   "gameVer": 1051,
-  "releaseDate": "2026-12-17T10:22:11+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.7.0",
+  "releaseDate": "2026-12-17T18:32:00+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.8.0",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.7.0",
-  "changelog": "v4.7.0 (Phase E — Real Skill .egp VFX, EffectChar.rcc, Animation.rcc Frame Triggers, Full 826-WAV wavtable.sg SFX, exptable_pc/max EXP%, SetOption Tooltips & Full Bus/Taxi): (1) SkillEffectsRegistry.tsv (991 skills) + 886 newly baked T_Eff_* textures (1,707 cooked) driving real per-skill .egp layer playback & Delay4Damage in RanVfxAudioManager; (2) EffectCharRegistry.tsv (492 layers across 243/243 files) binding grade_1..5 weapon auras & body effects; (3) AnimCfgRegistry.tsv (7,392 .cfgs, 2,501 strike cfgs / 3,978 strikes, 2,153 sound cfgs / 4,357 triggers) driving StrikeFrame & Sound Trigger timeline callbacks; (4) AudioRegistry.tsv (1,628 rows covering 826/826 sounds/sfx/*.wav + 627 wavtable.sg IDs + 175 curated keys); (5) ExpTable.tsv (300 levels) + EXPBar + Extreme 2nd table sync; (6) SetOptionRegistry.tsv tooltips & TransportRegistry.tsv (105 BUS stops across 8 Bus*.ini + 42 TAXI stops across 19 TaxiMapIdx, BasicCharge=8000, REQ_TAXI 4549/4550); (7) Gate 1 (16/16 PASS, 6/6 preflight, 4/4 cross-run, 309.5 FPS DX11 1080p High, 74/74 maps, Dual-RHI DX11/DX12 & Live 2-Account QA PASS) & Gate 2 (Reviewers Shards 1-2 + Challenger PASS)."
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.8.0",
+  "changelog": "v4.8.0 (Phase F — Full SkinObject.rcc, 5,276 Baked .bin Animations, Rigged Crows/NPCs & Level.rcc DxSoundMan Ambient Sounds): (1) ItemCpsMap.tsv expanded to 12,501 rows (12,408 mapped, +1,595 new .cps/.vps/.abl/.vcf across Costumes, Weapons, Accessories, Vehicles & SKM_FArmor_Cps_* Female rigs); (2) AttBoneRegistry.tsv (3,438 rows) + AnimClipRegistry.tsv (5,276 baked .bin -> UE5 UAnimSequence across PlayerM 1,257 / PlayerW 1,185 / Vehicle 195 / Pet 521 / Crow 2,118) with SkillEffectsPairs=372/372; (3) CrowChfMap.tsv (1,328 rows: 1,054 rigged + 270 static props + 4 slim-missing, 100% SkeletonStem) + runtime upright/floor grounding + remote skeletal vehicle locomotion sync; (4) MapSoundsRegistry.tsv (730 DxSoundMan ambient emitters across Level.rcc, 0 MissingWav, distance/voice-cap culling, cooked USoundWave looping without transient duplication); (5) Gate 1 (13/13 PASS, 6/6 preflight, 3/3 cross-run, 268.5 FPS DX11 1080p High, 74/74 maps, Dual-RHI DX11/DX12 & Live 2-Account QA jv111+jv222 PASS) & Gate 2 (Reviewer PASS + Challenger PASS)."
 }

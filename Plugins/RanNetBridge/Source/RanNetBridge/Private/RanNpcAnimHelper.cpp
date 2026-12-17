@@ -4,6 +4,7 @@
 #include "RanNetBridgeSubsystem.h"
 #include "RanVfxAudioManager.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/Skeleton.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
@@ -12,7 +13,9 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
+#include "Misc/Paths.h"
 
 namespace
 {
@@ -524,6 +527,230 @@ void FRanNpcAnimHelper::NormalizeRiggedComponent(USkeletalMeshComponent* SkelMes
 	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, FallbackRelZ));
 }
 
+FString FRanNpcAnimHelper::ResolveCrowSkeletonStemForMesh(
+	URanNetBridgeSubsystem* Net,
+	ARanPlayerController* PC,
+	AActor* OwnerActor,
+	USkeletalMesh* SM)
+{
+		if (!Net || !SM)
+		{
+			return FString();
+		}
+
+		FString SkeletonStem;
+		if (PC && OwnerActor)
+		{
+			for (const auto& Pair : PC->SpawnedCrows)
+			{
+				if (Pair.Value.Actor.Get() == OwnerActor)
+				{
+					SkeletonStem = Net->GetCrowSkeletonStem(Pair.Value.NativeMainID, Pair.Value.NativeSubID);
+					if (!SkeletonStem.IsEmpty())
+					{
+						return SkeletonStem;
+					}
+					break;
+				}
+			}
+		}
+
+		FString ChfName = SM->GetName();
+		if (ChfName.StartsWith(TEXT("SKM_CrowMxf_"), ESearchCase::IgnoreCase))
+		{
+			ChfName = ChfName.Mid(12);
+		}
+		else if (ChfName.StartsWith(TEXT("SKM_HeroBoss_"), ESearchCase::IgnoreCase))
+		{
+			ChfName = ChfName.Mid(13);
+		}
+		else if (ChfName.StartsWith(TEXT("SKM_Crow_"), ESearchCase::IgnoreCase))
+		{
+			ChfName = ChfName.Mid(9);
+		}
+		else if (ChfName.StartsWith(TEXT("SKM_Npc_"), ESearchCase::IgnoreCase))
+		{
+			ChfName = ChfName.Mid(8);
+		}
+		else if (ChfName.StartsWith(TEXT("SKM_Pet_"), ESearchCase::IgnoreCase))
+		{
+			ChfName = ChfName.Mid(8);
+		}
+		else if (ChfName.StartsWith(TEXT("SKM_"), ESearchCase::IgnoreCase))
+		{
+			ChfName = ChfName.Mid(4);
+		}
+
+		SkeletonStem = Net->GetCrowSkeletonStemByChf(ChfName);
+		if (SkeletonStem.IsEmpty() && ChfName.StartsWith(TEXT("s_"), ESearchCase::IgnoreCase))
+		{
+			SkeletonStem = Net->GetCrowSkeletonStemByChf(ChfName.Mid(2));
+		}
+	return SkeletonStem.IsEmpty() ? ChfName : SkeletonStem;
+}
+
+bool FRanNpcAnimHelper::IsStaticPropCrowEntry(
+	const FString& ChfStem,
+	const FString& AssetName,
+	const FString& SkeletonStem)
+{
+	FString Stem = ChfStem.TrimStartAndEnd().ToLower();
+	if (Stem.StartsWith(TEXT("s_")))
+	{
+		Stem = Stem.Mid(2);
+	}
+	const FString RawLower = ChfStem.TrimStartAndEnd().ToLower();
+	const FString SkelLower = SkeletonStem.TrimStartAndEnd().ToLower();
+	const FString AssetLower = AssetName.TrimStartAndEnd().ToLower();
+
+	if (SkelLower == TEXT("b_trap"))
+	{
+		return true;
+	}
+
+	static const TCHAR* StaticPropExact[] = {
+		TEXT("emperium_crystal"), TEXT("gbox"), TEXT("gbox_02"), TEXT("gloveyard"),
+		TEXT("goally_farm"), TEXT("ldg_box"), TEXT("millerworks_smith"), TEXT("mob_goldingot"),
+		TEXT("mob_ng_02"), TEXT("mob_tf_01"), TEXT("muhantrap_blue"), TEXT("muhantrap_red"),
+		TEXT("npc_accountmachine"), TEXT("npc_cart"), TEXT("npc_dice_machine"),
+		TEXT("npc_flag_blue"), TEXT("npc_flag_red"), TEXT("npc_hangar"),
+		TEXT("npc_mobiletruck"), TEXT("npc_post"), TEXT("object_break_stones"),
+		TEXT("skill_skeleton"), TEXT("tombs"), TEXT("tradbur"), TEXT("trans"),
+		TEXT("trap"), TEXT("trap_2"), TEXT("tree"), TEXT("tree_01"),
+		TEXT("tree_mob2008"), TEXT("trickboom"), TEXT("trickrboom"), TEXT("trickvisibleboom")
+	};
+	for (const TCHAR* Exact : StaticPropExact)
+	{
+		if (Stem == Exact || RawLower == Exact)
+		{
+			return true;
+		}
+	}
+
+	static const TCHAR* StaticPropPrefixes[] = {
+		TEXT("object_"), TEXT("prop_"), TEXT("etc_"), TEXT("gate_"),
+		TEXT("door_"), TEXT("get_"), TEXT("event_photo_"),
+		TEXT("muhantrap_"), TEXT("npc_flag_"), TEXT("trick")
+	};
+	for (const TCHAR* Prefix : StaticPropPrefixes)
+	{
+		if (Stem.StartsWith(Prefix) || RawLower.StartsWith(Prefix))
+		{
+			return true;
+		}
+	}
+
+	static const TCHAR* StaticPropTokens[] = {
+		TEXT("s_trap"), TEXT("mobiletruck"), TEXT("dice_machine"),
+		TEXT("accountmachine"), TEXT("emperium_crystal"), TEXT("_cart"), TEXT("flag_")
+	};
+	for (const TCHAR* Tok : StaticPropTokens)
+	{
+		if (RawLower.Contains(Tok) || Stem.Contains(Tok) || AssetLower.Contains(Tok))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+UAnimSequence* FRanNpcAnimHelper::LoadEntityClipFromRegistry(
+	URanNetBridgeSubsystem* Net,
+	USkeletalMesh* SkelMeshAsset,
+	const FString& SkeletonStem,
+	const TCHAR* Clip)
+{
+	if (!Net || !SkelMeshAsset || SkeletonStem.IsEmpty() || !Clip)
+	{
+		return nullptr;
+	}
+
+	const FString ClipStr(Clip);
+	int32 MainType = 1;
+	int32 FallbackMainType = -1;
+	int32 SubType = 0;
+
+	if (ClipStr.Equals(TEXT("Idle"), ESearchCase::IgnoreCase) || ClipStr.Equals(TEXT("Talk"), ESearchCase::IgnoreCase))
+	{
+		MainType = 1;
+		FallbackMainType = 0;
+	}
+	else if (ClipStr.Equals(TEXT("Walk"), ESearchCase::IgnoreCase) || ClipStr.Equals(TEXT("Run"), ESearchCase::IgnoreCase))
+	{
+		MainType = 3;
+		FallbackMainType = 2;
+	}
+	else if (ClipStr.StartsWith(TEXT("Attack"), ESearchCase::IgnoreCase))
+	{
+		MainType = 4;
+		if (ClipStr.Len() > 6 && FChar::IsDigit(ClipStr[6]))
+		{
+			SubType = FMath::Max(0, FCString::Atoi(*ClipStr.Mid(6)) - 1);
+		}
+	}
+	else if (ClipStr.StartsWith(TEXT("Skill"), ESearchCase::IgnoreCase))
+	{
+		MainType = 5;
+		FallbackMainType = 9;
+		if (ClipStr.Len() > 5 && FChar::IsDigit(ClipStr[5]))
+		{
+			SubType = FMath::Max(0, FCString::Atoi(*ClipStr.Mid(5)) - 1);
+		}
+	}
+	else if (ClipStr.Equals(TEXT("Die"), ESearchCase::IgnoreCase))
+	{
+		MainType = 7;
+		FallbackMainType = 6;
+	}
+
+	auto TryResolvePath = [&](int32 InMain, int32 InSub) -> UAnimSequence*
+	{
+		const FString AssetPath = Net->ResolveAnimClipAssetPath(SkeletonStem, InMain, InSub);
+		if (AssetPath.IsEmpty())
+		{
+			return nullptr;
+		}
+		UAnimSequence* Seq = LoadObject<UAnimSequence>(nullptr, *AssetPath);
+		if (!Seq || !Seq->GetSkeleton() || !SkelMeshAsset->GetSkeleton())
+		{
+			return nullptr;
+		}
+		if (Seq->GetSkeleton() == SkelMeshAsset->GetSkeleton() || Seq->GetSkeleton()->IsCompatibleMesh(SkelMeshAsset))
+		{
+			return Seq;
+		}
+		return nullptr;
+	};
+
+	if (UAnimSequence* Seq = TryResolvePath(MainType, SubType))
+	{
+		return Seq;
+	}
+	if (SubType != 0)
+	{
+		if (UAnimSequence* Seq = TryResolvePath(MainType, 0))
+		{
+			return Seq;
+		}
+	}
+	if (FallbackMainType >= 0)
+	{
+		if (UAnimSequence* Seq = TryResolvePath(FallbackMainType, SubType))
+		{
+			return Seq;
+		}
+		if (SubType != 0)
+		{
+			if (UAnimSequence* Seq = TryResolvePath(FallbackMainType, 0))
+			{
+				return Seq;
+			}
+		}
+	}
+	return nullptr;
+}
+
 bool FRanNpcAnimHelper::PlayEntityClip(
 	USkeletalMeshComponent* SkelMesh,
 	const TCHAR* Clip,
@@ -540,7 +767,33 @@ bool FRanNpcAnimHelper::PlayEntityClip(
 	{
 		return false;
 	}
-	UAnimSequence* Seq = LoadEntityClip(SM, Clip);
+
+	AActor* OwnerActor = SkelMesh->GetOwner();
+	ARanPlayerController* PC = nullptr;
+	URanNetBridgeSubsystem* Net = nullptr;
+	if (UWorld* World = SkelMesh->GetWorld())
+	{
+		PC = Cast<ARanPlayerController>(World->GetFirstPlayerController());
+		if (PC && PC->GetGameInstance())
+		{
+			Net = PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
+		}
+	}
+
+	FString SkeletonStem;
+	UAnimSequence* Seq = nullptr;
+	if (Net)
+	{
+		SkeletonStem = ResolveCrowSkeletonStemForMesh(Net, PC, OwnerActor, SM);
+		if (!SkeletonStem.IsEmpty())
+		{
+			Seq = LoadEntityClipFromRegistry(Net, SM, SkeletonStem, Clip);
+		}
+	}
+	if (!Seq)
+	{
+		Seq = LoadEntityClip(SM, Clip);
+	}
 	if (!Seq)
 	{
 		return false;
@@ -553,7 +806,7 @@ bool FRanNpcAnimHelper::PlayEntityClip(
 	const bool bFixOrientation = !ClipStr.Equals(TEXT("Die"), ESearchCase::IgnoreCase);
 	NormalizeRiggedComponent(SkelMesh, MeshScale, bFixOrientation);
 
-	if (AActor* OwnerActor = SkelMesh->GetOwner())
+	if (OwnerActor)
 	{
 		if (bLoop)
 		{
@@ -575,55 +828,17 @@ bool FRanNpcAnimHelper::PlayEntityClip(
 				MainType = 7;
 			}
 
-			if (MainType > 0)
+			if (MainType > 0 && PC && !SkeletonStem.IsEmpty())
 			{
-				if (UWorld* World = SkelMesh->GetWorld())
-				{
-					if (ARanPlayerController* PC = Cast<ARanPlayerController>(World->GetFirstPlayerController()))
-					{
-						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
-						{
-							FString SkeletonStem;
-							for (const auto& Pair : PC->SpawnedCrows)
-							{
-								if (Pair.Value.Actor.Get() == OwnerActor)
-								{
-									SkeletonStem = Net->GetCrowSkeletonStem(Pair.Value.NativeMainID, Pair.Value.NativeSubID);
-									break;
-								}
-							}
-							if (SkeletonStem.IsEmpty())
-							{
-								FString ChfName = SM->GetName();
-								if (ChfName.StartsWith(TEXT("SKM_CrowMxf_"), ESearchCase::IgnoreCase))
-								{
-									ChfName = ChfName.Mid(12);
-								}
-								else if (ChfName.StartsWith(TEXT("SKM_"), ESearchCase::IgnoreCase))
-								{
-									ChfName = ChfName.Mid(4);
-								}
-								SkeletonStem = Net->GetCrowSkeletonStemByChf(ChfName);
-								if (SkeletonStem.IsEmpty())
-								{
-									SkeletonStem = ChfName;
-								}
-							}
-							if (!SkeletonStem.IsEmpty())
-							{
-								FRanVfxAudioManager::ScheduleAnimCfgEvents(
-									PC,
-									OwnerActor,
-									Seq,
-									SkeletonStem,
-									MainType,
-									0,
-									OwnerActor->GetActorLocation(),
-									PlayRate);
-							}
-						}
-					}
-				}
+				FRanVfxAudioManager::ScheduleAnimCfgEvents(
+					PC,
+					OwnerActor,
+					Seq,
+					SkeletonStem,
+					MainType,
+					0,
+					OwnerActor->GetActorLocation(),
+					PlayRate);
 			}
 		}
 	}
@@ -836,54 +1051,156 @@ void FRanNpcAnimHelper::HandleEntityRemoved(int32 EntityID)
 	}
 }
 
+void FRanNpcAnimHelper::AuditCrowRigCoverageDetailed(
+	URanNetBridgeSubsystem* Net,
+	int32& OutTotal,
+	int32& OutRigged,
+	int32& OutStaticProp,
+	int32& OutMissingSlim,
+	int32& OutIdleResolved,
+	FString& OutSummary)
+{
+	OutTotal = 0;
+	OutRigged = 0;
+	OutStaticProp = 0;
+	OutMissingSlim = 0;
+	OutIdleResolved = 0;
+
+	if (!Net)
+	{
+		OutSummary = TEXT("CrowAudit Total=0 Rigged=0 StaticProp=0 MissingSlim=0 (NoSubsystem)");
+		return;
+	}
+
+	TMap<FString, bool> PathIdleCache;
+	auto CheckIdleResolved = [&](const FString& RigPath, const FString& SkeletonStem) -> bool
+	{
+		if (RigPath.IsEmpty())
+		{
+			return false;
+		}
+		if (const bool* CachedOk = PathIdleCache.Find(RigPath))
+		{
+			return *CachedOk;
+		}
+		bool bIdleOk = false;
+		if (USkeletalMesh* SkelAsset = LoadObject<USkeletalMesh>(nullptr, *RigPath))
+		{
+			if (!SkeletonStem.IsEmpty())
+			{
+				bIdleOk = (LoadEntityClipFromRegistry(Net, SkelAsset, SkeletonStem, TEXT("Idle")) != nullptr);
+			}
+			if (!bIdleOk)
+			{
+				bIdleOk = (LoadEntityClip(SkelAsset, TEXT("Idle")) != nullptr);
+			}
+		}
+		PathIdleCache.Add(RigPath, bIdleOk);
+		return bIdleOk;
+	};
+
+	const FString CrowTsvPath = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("RanData"), TEXT("CrowChfMap.tsv"));
+	TArray<FString> Lines;
+	if (FFileHelper::LoadFileToStringArray(Lines, *CrowTsvPath) && Lines.Num() > 1)
+	{
+		for (int32 LineIdx = 1; LineIdx < Lines.Num(); ++LineIdx)
+		{
+			const FString& Line = Lines[LineIdx];
+			if (Line.TrimStartAndEnd().IsEmpty())
+			{
+				continue;
+			}
+			TArray<FString> Cols;
+			Line.ParseIntoArray(Cols, TEXT("\t"), false);
+			if (Cols.Num() < 2)
+			{
+				continue;
+			}
+
+			++OutTotal;
+			const FString ChfStem = Cols.IsValidIndex(1) ? Cols[1].TrimStartAndEnd() : FString();
+			const FString AssetName = Cols.IsValidIndex(2) ? Cols[2].TrimStartAndEnd() : FString();
+			FString RigPath = Cols.IsValidIndex(3) ? Cols[3].TrimStartAndEnd() : FString();
+			const FString SkeletonStem = Cols.IsValidIndex(4) ? Cols[4].TrimStartAndEnd() : FString();
+
+			if (RigPath.IsEmpty() && !AssetName.IsEmpty())
+			{
+				RigPath = FRanCharacterAppearance::ResolveHeroBossRigMeshPath(AssetName);
+			}
+
+			if (!RigPath.IsEmpty())
+			{
+				++OutRigged;
+				if (CheckIdleResolved(RigPath, SkeletonStem))
+				{
+					++OutIdleResolved;
+				}
+			}
+			else if (IsStaticPropCrowEntry(ChfStem, AssetName, SkeletonStem))
+			{
+				++OutStaticProp;
+			}
+			else
+			{
+				++OutMissingSlim;
+			}
+		}
+	}
+	else
+	{
+		for (int32 M = 0; M <= 255; ++M)
+		{
+			for (int32 S = 0; S <= 127; ++S)
+			{
+				const FString ChfAsset = Net->GetCrowChfAsset(M, S);
+				const FString RigPath = Net->GetCrowRigAssetPath(M, S);
+				if (ChfAsset.IsEmpty() && RigPath.IsEmpty())
+				{
+					continue;
+				}
+				++OutTotal;
+				const FString SkelStem = Net->GetCrowSkeletonStem(M, S);
+				if (!RigPath.IsEmpty())
+				{
+					++OutRigged;
+					if (CheckIdleResolved(RigPath, SkelStem))
+					{
+						++OutIdleResolved;
+					}
+				}
+				else if (IsStaticPropCrowEntry(ChfAsset, ChfAsset, SkelStem))
+				{
+					++OutStaticProp;
+				}
+				else
+				{
+					++OutMissingSlim;
+				}
+			}
+		}
+	}
+
+	OutSummary = FString::Printf(
+		TEXT("CrowAudit Total=%d Rigged=%d StaticProp=%d MissingSlim=%d UniqueMeshes=%d IdleResolved=%d/%d"),
+		OutTotal,
+		OutRigged,
+		OutStaticProp,
+		OutMissingSlim,
+		PathIdleCache.Num(),
+		OutIdleResolved,
+		OutRigged);
+}
+
 void FRanNpcAnimHelper::AuditCrowRigCoverage(
 	URanNetBridgeSubsystem* Net,
 	int32& OutTotalMapped,
 	int32& OutIdleResolved,
 	FString& OutSummary)
 {
-	OutTotalMapped = 0;
-	OutIdleResolved = 0;
-	if (!Net)
-	{
-		OutSummary = TEXT("CrowRigMapped=0 IdleResolved=0 (NoSubsystem)");
-		return;
-	}
-
-	TMap<FString, bool> PathIdleCache;
-	for (int32 M = 0; M <= 255; ++M)
-	{
-		for (int32 S = 0; S <= 127; ++S)
-		{
-			const FString RigPath = Net->GetCrowRigAssetPath(M, S);
-			if (RigPath.IsEmpty())
-			{
-				continue;
-			}
-			++OutTotalMapped;
-
-			if (const bool* CachedOk = PathIdleCache.Find(RigPath))
-			{
-				if (*CachedOk) ++OutIdleResolved;
-				continue;
-			}
-
-			bool bIdleOk = false;
-			if (USkeletalMesh* SkelAsset = LoadObject<USkeletalMesh>(nullptr, *RigPath))
-			{
-				bIdleOk = (LoadEntityClip(SkelAsset, TEXT("Idle")) != nullptr);
-			}
-			PathIdleCache.Add(RigPath, bIdleOk);
-			if (bIdleOk) ++OutIdleResolved;
-		}
-	}
-
-	OutSummary = FString::Printf(
-		TEXT("CrowRigMapped=%d UniqueMeshes=%d IdleResolved=%d/%d"),
-		OutTotalMapped,
-		PathIdleCache.Num(),
-		OutIdleResolved,
-		OutTotalMapped);
+	int32 Total = 0;
+	int32 StaticProp = 0;
+	int32 MissingSlim = 0;
+	AuditCrowRigCoverageDetailed(Net, Total, OutTotalMapped, StaticProp, MissingSlim, OutIdleResolved, OutSummary);
 }
 
 void FRanNpcAnimHelper::Reset()

@@ -40,6 +40,7 @@ public:
 	void ClearAll();
 
 	UAnimSequence* ResolveRemoteAnim(int32 GaeaID, const TCHAR* Suffix) const;
+	void UpdateRemoteVehicleAnim(ARanPlayerController* Controller, int32 GaeaID, bool bMoving, bool bBooster = false);
 	float GetRemoteMoveSpeed(int32 GaeaID) const;
 	static bool FindWalkableFloorZ(UWorld* World, double X, double Y, double SearchTopZ, double SearchBotZ, double RefFloorZ, const AActor* IgnoreActor, double& OutFloorZ);
 	static FVector SnapPosToGround(ARanPlayerController* Controller, const FVector& RanPos, float HalfHeight = 52.0f);
@@ -52,8 +53,13 @@ private:
 		int32 WeaponClassIdx = 1;
 		float ScaleRange = 1.0f;
 		bool bVehicleMounted = false;
+		bool bUsingSkeletalVehicle = false;
 		int32 VehicleType = -1;
 		FString VehicleMeshPath;
+		FString VehicleLookupToken;
+		FString VehicleAttBoneKey;
+		FString VehicleSkeletonStem;
+		TWeakObjectPtr<UAnimSequence> LastVehicleAnim;
 		bool bPrivateMarketOpen = false;
 		FString MarketTitle;
 		TWeakObjectPtr<AActor> OwnerActor;
@@ -71,6 +77,7 @@ private:
 		TWeakObjectPtr<UStaticMeshComponent> WeaponAuraShellComp;
 		TWeakObjectPtr<UPointLightComponent> WeaponAuraLightComp;
 		TWeakObjectPtr<UStaticMeshComponent> VehicleComp;
+		TWeakObjectPtr<USkeletalMeshComponent> VehicleSkelComp;
 		TWeakObjectPtr<UPointLightComponent> VehicleThrusterLight;
 		TWeakObjectPtr<UStaticMeshComponent> WingsComp;
 		TWeakObjectPtr<UWidgetComponent> MarketSignWidget;
@@ -88,7 +95,7 @@ private:
 
 	void ApplyAppearanceAndEquipment(ARanPlayerController* Controller, int32 GaeaID, FRemotePcVisualState& State);
 	void ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisualState& State, int32 Grade, const URanNetBridgeSubsystem* Net = nullptr);
-	void UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State);
+	void UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State, const URanNetBridgeSubsystem* Net = nullptr);
 	void UpdateMarketSignVisual(ARanPlayerController* Controller, AActor* OwnerActor, FRemotePcVisualState& State);
 	void UpdateRemoteEmblem(ARanPlayerController* Controller, FRemotePcVisualState& State);
 	void UpdateRemoteRankBadge(ARanPlayerController* Controller, FRemotePcVisualState& State);

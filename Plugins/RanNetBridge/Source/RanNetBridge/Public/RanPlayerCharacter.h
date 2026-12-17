@@ -80,7 +80,10 @@ public:
 	void SetVehicleStateFromServer(bool bActive, int32 InVehicleType, const FString& VehicleAsset = FString());
 	bool IsVehicleMounted() const { return bVehicleMounted; }
 	int32 GetVehicleType() const { return VehicleType; }
+	bool IsUsingSkeletalVehicle() const { return bUsingSkeletalVehicle; }
+	USkeletalMeshComponent* GetVehicleSkelMesh() const { return VehicleSkelMesh.Get(); }
 	static UAnimSequence* ResolveVehicleAnim(bool bFemale, int32 InVehicleType, const TCHAR* ActionName);
+	static UAnimSequence* ResolveVehicleAnim(const URanNetBridgeSubsystem* Net, bool bFemale, int32 InVehicleType, const TCHAR* ActionName, const FString& VehicleSkelOrAsset = FString());
 	void AuditVehicleAnims(FString& OutSummary) const;
 
 	void ToggleWings();
@@ -88,7 +91,10 @@ public:
 	bool IsWingsEquipped() const { return bWingsEquipped; }
 	void TogglePet();
 	void SetPetActiveFromServer(bool bActive, int32 PetType = 0);
+	void SetPetVisualFromServer(bool bActive, int32 PetType, const FString& ChfOrAssetStem, const URanNetBridgeSubsystem* Net = nullptr);
 	bool IsPetActive() const { return bPetActive; }
+	bool IsUsingSkeletalPet() const { return bUsingSkeletalPet; }
+	USkeletalMeshComponent* GetPetSkelMesh() const { return PetSkelMesh.Get(); }
 	int32 GetWeaponClassIdx() const { return CurrentWeaponClassIdx; }
 
 	/** Step 8 + Phase C (v4.5.0): Update local player overhead PcThaiNameplateWidget with 16x11 Club Emblem and Rank Badge/Name. */
@@ -180,9 +186,12 @@ private:
 	TWeakObjectPtr<AActor> CharSelectStudioActor;
 	TMap<TWeakObjectPtr<class ULightComponentBase>, float> StudioDimmedLightOriginals;
 
-	// Phase S: 3D Vehicle, Wings, and Pet Companion
+	// Phase S / Phase F: 3D Vehicle (Static + Skeletal .vcf), Wings, and Pet Companion (Static + Skeletal .chf)
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UStaticMeshComponent> VehicleMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> VehicleSkelMesh;
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UPointLightComponent> VehicleThrusterLight;
@@ -192,6 +201,9 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UStaticMeshComponent> PetMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> PetSkelMesh;
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UWidgetComponent> PcThaiNameplateWidget;
@@ -213,12 +225,36 @@ private:
 	bool bCachedNameplateRankMark = false;
 
 	bool bVehicleMounted = false;
+	bool bUsingSkeletalVehicle = false;
 	int32 VehicleStyleIdx = 0; // 0=Astral Bike, 1=Hoverboard
 	int32 VehicleType = -1;    // GLVehicle VEHICLE_TYPE_* (0=Board, 1=Bike, -1=Unset)
 	FString CurrentVehicleAsset;
+	FString CurrentVehicleSkeletonStem;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> CurrentVehicleIdleAnim;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> CurrentVehicleWalkAnim;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> CurrentVehicleRunAnim;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> CurrentVehicleBoosterAnim;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> LastAppliedVehicleAnim;
+
 	bool bWingsEquipped = false;
 	FString CurrentWingAsset;
 	bool bPetActive = false;
+	bool bUsingSkeletalPet = false;
+	int32 CurrentPetType = 0;
+	FString CurrentPetAssetStem;
+	FString CurrentPetSkeletonStem;
+	FVector CurrentPetAttOffset = FVector::ZeroVector;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> CurrentPetIdleAnim;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> CurrentPetWalkAnim;
+	UPROPERTY()
+	TObjectPtr<UAnimSequence> LastAppliedPetAnim;
 	float PetOrbitTime = 0.0f;
 
 	UPROPERTY()

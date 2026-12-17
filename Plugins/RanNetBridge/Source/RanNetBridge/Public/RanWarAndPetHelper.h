@@ -63,6 +63,7 @@ public:
 private:
 	void TickPetAutoLoot(ARanPlayerController* PC, float DeltaSeconds);
 	void TickStep8TestHook(ARanPlayerController* PC, float DeltaSeconds);
+	FString ResolvePetStemForServer(URanNetBridgeSubsystem* Net, int32 PetID, int32 PetType, FString& OutSkeletonStem) const;
 
 	// Pet state
 	bool bPetHudVisible = false;
@@ -71,7 +72,10 @@ private:
 	bool bPetRightOfItemA = true;
 	bool bPetRightOfItemB = false;
 	float PetAutoLootTimer = 0.0f;
+	float PetLootWalkTimer = 0.0f;
 	double LastPetReturnMoveSec = 0.0;
+	FString ActivePetStem;
+	FString ActivePetSkeletonStem;
 	TMap<int32, double> RecentlyLootedDropTimeSec;
 
 	// Tyranny & Club War UI & local state

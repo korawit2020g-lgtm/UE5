@@ -1,10 +1,14 @@
 // RanWarAndPetHelper.cpp — Step 8 (v3.8.0): Auto-Loot Companion Pet, Tyranny/Club War Scoreboard & Tower HUD, -RanTestStep8 Hook
 
 #include "RanWarAndPetHelper.h"
+#include "RanCharacterAppearance.h"
 #include "RanGameMode.h"
+#include "RanNpcAnimHelper.h"
 #include "RanPlayerCharacter.h"
 #include "RanClubEmblemManager.h"
 #include "RanNetBridgeSubsystem.h"
+#include "Animation/AnimSequence.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
 #include "Widgets/Layout/SScrollBox.h"
@@ -696,6 +700,91 @@ void FRanWarAndPetHelper::TogglePetAutoLoot(ARanPlayerController* PC)
 	RefreshPetStatusUI(PC);
 }
 
+FString FRanWarAndPetHelper::ResolvePetStemForServer(
+	URanNetBridgeSubsystem* Net,
+	int32 PetID,
+	int32 PetType,
+	FString& OutSkeletonStem) const
+{
+	OutSkeletonStem.Empty();
+	if (!Net)
+	{
+		return FString();
+	}
+
+	if (PetType >= 0)
+	{
+		OutSkeletonStem = Net->GetCrowSkeletonStem(64, PetType);
+	}
+
+	TArray<FString> StemCandidates;
+	auto AddCandidate = [&StemCandidates](const FString& InRaw)
+	{
+		FString S = InRaw.TrimStartAndEnd();
+		if (S.IsEmpty())
+		{
+			return;
+		}
+		StemCandidates.AddUnique(S);
+		if (S.StartsWith(TEXT("SM_CrowMxf_s_"), ESearchCase::IgnoreCase))
+		{
+			StemCandidates.AddUnique(S.Mid(13));
+		}
+		else if (S.StartsWith(TEXT("SM_CrowMxf_"), ESearchCase::IgnoreCase))
+		{
+			StemCandidates.AddUnique(S.Mid(11));
+		}
+		else if (S.StartsWith(TEXT("SM_Crow_"), ESearchCase::IgnoreCase))
+		{
+			StemCandidates.AddUnique(S.Mid(8));
+		}
+	};
+
+	const FString CrowChf = (PetType >= 0) ? Net->GetCrowChfAsset(64, PetType) : FString();
+	AddCandidate(CrowChf);
+
+	if (PetID > 0)
+	{
+		const int32 MainID = (PetID >> 16) & 0xFFFF;
+		const int32 SubID = PetID & 0xFFFF;
+		AddCandidate(Net->GetItemCpsFileName(MainID, SubID));
+		AddCandidate(Net->GetItemCpsAsset(MainID, SubID));
+	}
+	if (PetType >= 0)
+	{
+		StemCandidates.AddUnique(FString::Printf(TEXT("pet_%02d"), PetType + 1));
+		StemCandidates.AddUnique(FString::Printf(TEXT("pet_%03d"), PetType));
+	}
+
+	for (const FString& Cand : StemCandidates)
+	{
+		const FString Resolved = FRanCharacterAppearance::ResolvePetMeshPath(Cand);
+		if (!Resolved.IsEmpty() && !Resolved.Contains(TEXT("SM_RanPet_Cat")))
+		{
+			if (OutSkeletonStem.IsEmpty())
+			{
+				OutSkeletonStem = Net->GetCrowSkeletonStemByChf(Cand);
+			}
+			return Cand;
+		}
+	}
+
+	if (PetType >= 0)
+	{
+		const FString CrowRigPath = Net->GetCrowRigAssetPath(64, PetType);
+		if (!CrowRigPath.IsEmpty())
+		{
+			const FString ResolvedRig = FRanCharacterAppearance::ResolvePetMeshPath(CrowRigPath);
+			if (!ResolvedRig.IsEmpty() && !ResolvedRig.Contains(TEXT("SM_RanPet_Cat")))
+			{
+				return CrowRigPath;
+			}
+		}
+	}
+
+	return StemCandidates.Num() > 0 ? StemCandidates[0] : FString();
+}
+
 void FRanWarAndPetHelper::HandlePetStateChanged(ARanPlayerController* PC, bool bActive, int32 PetGUID, int32 PetID, int32 PetType, int32 FeedbackCode)
 {
 	bServerPetActive = bActive;
@@ -703,21 +792,40 @@ void FRanWarAndPetHelper::HandlePetStateChanged(ARanPlayerController* PC, bool b
 	{
 		bPetHudVisible = true;
 	}
+	else
+	{
+		PetLootWalkTimer = 0.0f;
+	}
 	if (PC)
 	{
+		URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		if (bActive)
+		{
+			ActivePetStem = ResolvePetStemForServer(Net, PetID, PetType, ActivePetSkeletonStem);
+		}
+		else
+		{
+			ActivePetStem.Empty();
+			ActivePetSkeletonStem.Empty();
+		}
+
 		if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(PC->GetPawn()))
 		{
-			RanChar->SetPetActiveFromServer(bActive, PetType);
-		}
-		if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
-		{
-			if (bActive && bPetAutoLootEnabled)
+			if (bActive && !ActivePetStem.IsEmpty())
 			{
-				Net->SendPetGetRightOfItemA(true);
+				RanChar->SetPetVisualFromServer(true, PetType, ActivePetStem, Net);
+			}
+			else
+			{
+				RanChar->SetPetActiveFromServer(bActive, PetType);
 			}
 		}
-		UE_LOG(LogTemp, Log, TEXT("[Pet] Server state: %s (GUID=%d ID=%d Type=%d FB=%d)"),
-			bActive ? TEXT("ACTIVE") : TEXT("INACTIVE"), PetGUID, PetID, PetType, FeedbackCode);
+		if (Net && bActive && bPetAutoLootEnabled)
+		{
+			Net->SendPetGetRightOfItemA(true);
+		}
+		UE_LOG(LogTemp, Log, TEXT("[Pet] Server state: %s (GUID=%d ID=%d Type=%d FB=%d Stem=%s)"),
+			bActive ? TEXT("ACTIVE") : TEXT("INACTIVE"), PetGUID, PetID, PetType, FeedbackCode, *ActivePetStem);
 		PC->AppendChatLine(bActive ? TEXT("[Pet] เรียกสัตว์เลี้ยงคู่ใจแล้ว") : TEXT("[Pet] เก็บสัตว์เลี้ยงแล้ว"));
 		RefreshPetStatusUI(PC);
 		RefreshVisibility(PC);
@@ -824,6 +932,27 @@ void FRanWarAndPetHelper::Tick(ARanPlayerController* PC, float DeltaSeconds)
 
 void FRanWarAndPetHelper::TickPetAutoLoot(ARanPlayerController* PC, float DeltaSeconds)
 {
+	URanNetBridgeSubsystem* Net = PC ? (PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr) : nullptr;
+	ARanPlayerCharacter* RanChar = PC ? Cast<ARanPlayerCharacter>(PC->GetPawn()) : nullptr;
+
+	if (PetLootWalkTimer > 0.0f)
+	{
+		PetLootWalkTimer = FMath::Max(0.0f, PetLootWalkTimer - DeltaSeconds);
+		if (PetLootWalkTimer <= 0.0f && RanChar && RanChar->IsUsingSkeletalPet() && RanChar->GetVelocity().Size2D() <= 25.0f)
+		{
+			if (USkeletalMeshComponent* PetSkel = RanChar->GetPetSkelMesh())
+			{
+				if (Net && !ActivePetSkeletonStem.IsEmpty())
+				{
+					if (UAnimSequence* IdleSeq = FRanNpcAnimHelper::LoadEntityClipFromRegistry(Net, PetSkel->GetSkeletalMeshAsset(), ActivePetSkeletonStem, TEXT("Idle")))
+					{
+						PetSkel->PlayAnimation(IdleSeq, true);
+					}
+				}
+			}
+		}
+	}
+
 	if (!bPetAutoLootEnabled)
 	{
 		return;
@@ -836,10 +965,22 @@ void FRanWarAndPetHelper::TickPetAutoLoot(ARanPlayerController* PC, float DeltaS
 	}
 	PetAutoLootTimer = 0.0f;
 
-	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
-	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(PC->GetPawn());
 	const bool bNetPet = Net && Net->IsConnected() && Net->IsPetActive();
 	const bool bLocalPet = RanChar && RanChar->IsPetActive();
+	if (bNetPet && RanChar && !bLocalPet)
+	{
+		const int32 NetPetType = Net->GetActivePetType();
+		const int32 NetPetID = Net->GetActivePetID();
+		ActivePetStem = ResolvePetStemForServer(Net, NetPetID, NetPetType, ActivePetSkeletonStem);
+		if (!ActivePetStem.IsEmpty())
+		{
+			RanChar->SetPetVisualFromServer(true, NetPetType, ActivePetStem, Net);
+		}
+		else
+		{
+			RanChar->SetPetActiveFromServer(true, NetPetType);
+		}
+	}
 	if (!bNetPet && !(bLocalPet && Net && Net->IsConnected()))
 	{
 		return;
@@ -900,6 +1041,18 @@ void FRanWarAndPetHelper::TickPetAutoLoot(ARanPlayerController* PC, float DeltaS
 		Net->SendPetGoto(CurRanPos, TarRanPos, 0);
 		Net->SendPickupField(BestCrowType, BestGlobID, true); // bPet = true
 		RecentlyLootedDropTimeSec.Add(BestGlobID, NowSec);
+
+		PetLootWalkTimer = 1.25f;
+		if (RanChar && RanChar->IsUsingSkeletalPet() && !ActivePetSkeletonStem.IsEmpty())
+		{
+			if (USkeletalMeshComponent* PetSkel = RanChar->GetPetSkelMesh())
+			{
+				if (UAnimSequence* WalkSeq = FRanNpcAnimHelper::LoadEntityClipFromRegistry(Net, PetSkel->GetSkeletalMeshAsset(), ActivePetSkeletonStem, TEXT("Walk")))
+				{
+					PetSkel->PlayAnimation(WalkSeq, true);
+				}
+			}
+		}
 	}
 	else if ((NowSec - LastPetReturnMoveSec) >= 3.0)
 	{

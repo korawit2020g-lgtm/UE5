@@ -1,5 +1,6 @@
 #include "RanVfxAudioManager.h"
 #include "RanGameMode.h"
+#include "RanMapVisualsHelper.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanPlayerCharacter.h"
 #include "Animation/AnimSequence.h"
@@ -20,6 +21,7 @@
 #include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "NiagaraSystem.h"
+#include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWave.h"
 #include "AudioDevice.h"
 #include "Misc/CommandLine.h"
@@ -210,7 +212,6 @@ namespace
 		TMap<FObjectKey, TArray<FTimerHandle>> ActiveAnimTimers;
 		TArray<TSharedPtr<FPendingSkillImpact>> PendingSkillImpacts;
 		TMap<FString, TStrongObjectPtr<USoundWave>> CachedSfxMap;
-		TMap<FString, TStrongObjectPtr<USoundWave>> CachedLoopingSfxMap;
 		TMap<FString, TStrongObjectPtr<UTexture2D>> CachedEffTextures;
 		TStrongObjectPtr<UMaterialInterface> CachedEgpAdditiveMat;
 		TStrongObjectPtr<UMaterialInterface> CachedEgpAlphaMat;
@@ -323,7 +324,6 @@ namespace
 		Pool.ActiveTrails.Reset();
 
 		Pool.CachedSfxMap.Reset();
-		Pool.CachedLoopingSfxMap.Reset();
 		Pool.CachedEffTextures.Reset();
 		Pool.CachedEgpAdditiveMat.Reset();
 		Pool.CachedEgpAlphaMat.Reset();
@@ -342,6 +342,52 @@ namespace
 			GState.World = World;
 		}
 		return GState;
+	}
+
+	struct FRanAmbientEmitterEntry
+	{
+		FString WavStem;
+		FVector WorldPos = FVector::ZeroVector;
+		float MinRangeCm = 150.0f;
+		float MaxRangeCm = 750.0f;
+		float DefVolume = 1.0f;
+		float LoopTime = 0.0f;
+		bool bLoop = false;
+		bool bPlaying = false;
+		bool bPlayedOnceInRange = false;
+		float ReplayCooldown = 0.0f;
+		TWeakObjectPtr<UAudioComponent> AudioComp;
+		TStrongObjectPtr<USoundWave> BaseSoundWave;
+		TStrongObjectPtr<USoundWave> EffectiveSoundWave;
+	};
+
+	struct FRanAmbientSoundWorldState
+	{
+		TWeakObjectPtr<UWorld> World;
+		TWeakObjectPtr<AActor> HostActor;
+		FString ActiveWldStem;
+		TArray<FRanAmbientEmitterEntry> Entries;
+		int32 LastMapDefs = 0;
+		int32 LastActiveVoices = 0;
+		int32 LastCulled = 0;
+		int32 LastMissingWav = 0;
+	};
+
+	FRanAmbientSoundWorldState& GetAmbientSoundState()
+	{
+		static FRanAmbientSoundWorldState State;
+		return State;
+	}
+
+	int32 GetAmbientVoiceCapForTier(int32 QualityTier)
+	{
+		switch (FMath::Clamp(QualityTier, 0, 3))
+		{
+		case 0: return 4;   // Low
+		case 1: return 8;   // Medium
+		case 2: return 14;  // High
+		default: return 20; // Epic
+		}
 	}
 
 	int32 GetQualityTierEgpLayerCap(int32 QualityTier)
@@ -1403,7 +1449,11 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 				AC->DestroyComponent();
 				return true;
 			}
-			return !AC->IsPlaying();
+			if (!AC->IsPlaying())
+			{
+				AC->Play(0.0f);
+			}
+			return false;
 		});
 		if (bOwnerDead || It.Value().Num() == 0)
 		{
@@ -1420,6 +1470,7 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 void FRanVfxAudioManager::ClearPoolsForWorld(UWorld* World)
 {
 	if (!World) return;
+	ClearMapAmbientSoundsForWorld(World);
 	FRanCombatPoolState& Pool = GetPoolState(World);
 	ResetPoolState(Pool, World);
 }
@@ -2529,51 +2580,31 @@ UAudioComponent* FRanVfxAudioManager::PlaySoundAtLocationByStem(
 	USoundWave* SW = ResolveSoundWave(PC, WavStem);
 	if (!SW) return nullptr;
 
-	USoundWave* PlaySW = SW;
-	if (bLoop)
-	{
-		if (UWorld* World = PC->GetWorld())
-		{
-			FRanCombatPoolState& Pool = GetPoolState(World);
-			const FString LoopKey = FPaths::GetBaseFilename(WavStem.TrimStartAndEnd()).ToLower();
-			if (const TStrongObjectPtr<USoundWave>* CachedLoop = Pool.CachedLoopingSfxMap.Find(LoopKey))
-			{
-				if (CachedLoop->IsValid())
-				{
-					PlaySW = CachedLoop->Get();
-				}
-			}
-			if (PlaySW == SW)
-			{
-				if (USoundWave* Dup = DuplicateObject<USoundWave>(SW, GetTransientPackage()))
-				{
-					Dup->bLooping = true;
-					Pool.CachedLoopingSfxMap.Add(LoopKey, TStrongObjectPtr<USoundWave>(Dup));
-					PlaySW = Dup;
-				}
-			}
-		}
-	}
-
 	UAudioComponent* Comp = nullptr;
 	if (OwnerActor && IsValid(OwnerActor) && OwnerActor->GetRootComponent())
 	{
 		Comp = UGameplayStatics::SpawnSoundAttached(
-			PlaySW,
+			SW,
 			OwnerActor->GetRootComponent(),
 			NAME_None,
 			FVector::ZeroVector,
 			EAttachLocation::SnapToTarget,
 			true,
-			EffectiveVol);
+			EffectiveVol,
+			1.0f,
+			0.0f,
+			nullptr,
+			nullptr,
+			!bLoop);
 	}
 	else
 	{
-		Comp = UGameplayStatics::SpawnSoundAtLocation(PC, PlaySW, WorldPos, FRotator::ZeroRotator, EffectiveVol);
+		Comp = UGameplayStatics::SpawnSoundAtLocation(PC, SW, WorldPos, FRotator::ZeroRotator, EffectiveVol);
 	}
 
 	if (bLoop && Comp && OwnerActor && IsValid(OwnerActor))
 	{
+		Comp->bAutoDestroy = false;
 		if (UWorld* World = PC->GetWorld())
 		{
 			FRanCombatPoolState& Pool = GetPoolState(World);
@@ -2873,6 +2904,19 @@ void FRanVfxAudioManager::SetSFXVolume(float Volume)
 {
 	EnsureAudioSettingsLoaded();
 	SFXVolume = FMath::Clamp(Volume, 0.0f, 1.0f);
+
+	FRanAmbientSoundWorldState& AmbState = GetAmbientSoundState();
+	for (FRanAmbientEmitterEntry& Entry : AmbState.Entries)
+	{
+		if (UAudioComponent* AC = Entry.AudioComp.Get())
+		{
+			if (IsValid(AC) && AC->IsPlaying())
+			{
+				AC->SetVolumeMultiplier(FMath::Clamp(SFXVolume * Entry.DefVolume, 0.0f, 1.0f));
+			}
+		}
+	}
+
 	SaveAudioSettings();
 }
 
@@ -2892,6 +2936,30 @@ void FRanVfxAudioManager::SetAudioMuted(ARanPlayerController* PC, bool bMuted)
 	{
 		MainAudio->SetTransientPrimaryVolume(bMuted ? 0.0f : 1.0f);
 	}
+
+	FRanAmbientSoundWorldState& AmbState = GetAmbientSoundState();
+	if (bMuted)
+	{
+		for (FRanAmbientEmitterEntry& Entry : AmbState.Entries)
+		{
+			if (UAudioComponent* AC = Entry.AudioComp.Get())
+			{
+				if (IsValid(AC) && AC->IsPlaying())
+				{
+					AC->Stop();
+				}
+			}
+			Entry.bPlaying = false;
+		}
+		AmbState.LastActiveVoices = 0;
+		AmbState.LastCulled = AmbState.Entries.Num();
+	}
+	else if (PC)
+	{
+		const FVector ViewerLoc = PC->GetPawn() ? PC->GetPawn()->GetActorLocation() : FVector::ZeroVector;
+		UpdateMapAmbientSoundCulling(PC, ViewerLoc, PC->GetActiveGraphicsQuality(), 0.0f);
+	}
+
 	SaveAudioSettings();
 }
 
@@ -3102,4 +3170,347 @@ AActor* FRanVfxAudioManager::FindNearestActorNear(ARanPlayerController* PC, cons
 		}
 	}
 	return BestActor;
+}
+
+void FRanVfxAudioManager::ClearMapAmbientSoundsForWorld(UWorld* World)
+{
+	FRanAmbientSoundWorldState& State = GetAmbientSoundState();
+	if (World && State.World.IsValid() && State.World.Get() != World)
+	{
+		if (AActor* Existing = State.HostActor.Get())
+		{
+			if (IsValid(Existing) && Existing->GetWorld() == World)
+			{
+				Existing->Destroy();
+			}
+		}
+		return;
+	}
+
+	for (FRanAmbientEmitterEntry& Entry : State.Entries)
+	{
+		if (UAudioComponent* AC = Entry.AudioComp.Get())
+		{
+			if (IsValid(AC))
+			{
+				AC->Stop();
+				AC->DestroyComponent();
+			}
+		}
+		Entry.AudioComp.Reset();
+		Entry.BaseSoundWave.Reset();
+		Entry.EffectiveSoundWave.Reset();
+		Entry.bPlaying = false;
+	}
+
+	if (AActor* Host = State.HostActor.Get())
+	{
+		if (IsValid(Host))
+		{
+			Host->Destroy();
+		}
+	}
+
+	State.HostActor.Reset();
+	State.World.Reset();
+	State.ActiveWldStem.Empty();
+	State.Entries.Reset();
+	State.LastMapDefs = 0;
+	State.LastActiveVoices = 0;
+	State.LastCulled = 0;
+	State.LastMissingWav = 0;
+}
+
+void FRanVfxAudioManager::SpawnMapAmbientSoundsForActiveMap(ARanPlayerController* PC, const FString& WldStem, int32 QualityTier)
+{
+	if (!PC)
+	{
+		return;
+	}
+	UWorld* World = PC->GetWorld();
+	if (!World)
+	{
+		return;
+	}
+
+	ClearMapAmbientSoundsForWorld(nullptr);
+
+	FRanAmbientSoundWorldState& State = GetAmbientSoundState();
+	State.World = World;
+	State.ActiveWldStem = FPaths::GetBaseFilename(WldStem.TrimStartAndEnd()).ToLower();
+
+	UGameInstance* GI = PC->GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net || State.ActiveWldStem.IsEmpty())
+	{
+		return;
+	}
+
+	TArray<FRanMapAmbientSoundDef> Defs;
+	Net->GetMapAmbientSounds(State.ActiveWldStem, Defs);
+	State.LastMapDefs = Defs.Num();
+	if (Defs.Num() == 0)
+	{
+		return;
+	}
+
+	FActorSpawnParameters SP;
+	SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	SP.ObjectFlags |= RF_Transient;
+	AActor* HostActor = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SP);
+	if (!HostActor)
+	{
+		return;
+	}
+	HostActor->SetActorHiddenInGame(true);
+	HostActor->SetCanBeDamaged(false);
+	HostActor->Tags.AddUnique(TEXT("RanPhaseFAmbientSoundHost"));
+	USceneComponent* Root = NewObject<USceneComponent>(HostActor, TEXT("AmbientSoundRoot"));
+	HostActor->SetRootComponent(Root);
+	Root->RegisterComponent();
+	State.HostActor = HostActor;
+
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	const bool bFlipY = FRanMapVisualsHelper::ShouldFlipActiveMapY(PC);
+	// RanPosToUnrealPos default MapScale = 500.0f -> 500 / 100 = 5.0 cm per RAN world unit
+	constexpr float ScaleCmPerRanUnit = 5.0f;
+
+	State.Entries.Reserve(Defs.Num());
+	int32 MissingWavCount = 0;
+
+	for (const FRanMapAmbientSoundDef& Def : Defs)
+	{
+		FString Stem = FPaths::GetBaseFilename(Def.WavStem.TrimStartAndEnd()).ToLower();
+		if (Stem.IsEmpty())
+		{
+			Stem = FPaths::GetBaseFilename(Def.SoundName.TrimStartAndEnd()).ToLower();
+		}
+
+		USoundWave* BaseSW = !Stem.IsEmpty() ? ResolveSoundWave(PC, Stem) : nullptr;
+		if (!BaseSW && !Stem.IsEmpty())
+		{
+			const FString AmbPath = FString::Printf(TEXT("/Game/Audio/Ambient/%s.%s"), *Stem, *Stem);
+			BaseSW = LoadObject<USoundWave>(nullptr, *AmbPath);
+		}
+		if (!BaseSW)
+		{
+			++MissingWavCount;
+			continue;
+		}
+
+		FVector WorldPos = URanNetBridgeSubsystem::RanPosToUnrealPos(Def.RanPos);
+		if (bFlipY)
+		{
+			WorldPos.Y = -WorldPos.Y;
+		}
+
+		const float MinRangeCm = FMath::Max(50.0f, Def.MinRange * ScaleCmPerRanUnit);
+		const float RawMaxCm = (Def.MaxRange > 0.0f) ? (Def.MaxRange * ScaleCmPerRanUnit) : (MinRangeCm + 1500.0f);
+		const float MaxRangeCm = FMath::Max(MinRangeCm + 50.0f, RawMaxCm);
+
+		FRanAmbientEmitterEntry Entry;
+		Entry.WavStem = Stem;
+		Entry.WorldPos = WorldPos;
+		Entry.MinRangeCm = MinRangeCm;
+		Entry.MaxRangeCm = MaxRangeCm;
+		Entry.DefVolume = FMath::Clamp(Def.Volume > 0.0f ? Def.Volume : 1.0f, 0.0f, 1.0f);
+		Entry.LoopTime = FMath::Max(0.0f, Def.LoopTime);
+		Entry.bLoop = Def.bLoop;
+		Entry.bPlaying = false;
+		Entry.bPlayedOnceInRange = false;
+		Entry.ReplayCooldown = 0.0f;
+		Entry.BaseSoundWave = TStrongObjectPtr<USoundWave>(BaseSW);
+		Entry.EffectiveSoundWave = TStrongObjectPtr<USoundWave>(BaseSW);
+		State.Entries.Add(MoveTemp(Entry));
+	}
+
+	State.LastMissingWav = MissingWavCount;
+
+	const FVector InitialViewerLoc = PC->GetPawn() ? PC->GetPawn()->GetActorLocation() : FVector::ZeroVector;
+	UpdateMapAmbientSoundCulling(PC, InitialViewerLoc, QualityTier, 0.0f);
+}
+
+void FRanVfxAudioManager::UpdateMapAmbientSoundCulling(ARanPlayerController* PC, const FVector& ViewerLoc, int32 QualityTier, float DeltaTime)
+{
+	EnsureAudioSettingsLoaded();
+	FRanAmbientSoundWorldState& State = GetAmbientSoundState();
+	if (!PC || !State.World.IsValid() || PC->GetWorld() != State.World.Get())
+	{
+		return;
+	}
+
+	AActor* HostActor = State.HostActor.Get();
+	if (!HostActor || !IsValid(HostActor))
+	{
+		State.LastActiveVoices = 0;
+		State.LastCulled = State.Entries.Num();
+		return;
+	}
+
+	const bool bEffectiveMute = bAudioMuted || PC->IsAudioMuted();
+	if (bEffectiveMute)
+	{
+		for (FRanAmbientEmitterEntry& Entry : State.Entries)
+		{
+			if (UAudioComponent* AC = Entry.AudioComp.Get())
+			{
+				if (IsValid(AC) && AC->IsPlaying())
+				{
+					AC->Stop();
+				}
+			}
+			Entry.bPlaying = false;
+		}
+		State.LastActiveVoices = 0;
+		State.LastCulled = State.Entries.Num();
+		return;
+	}
+
+	const int32 VoiceCap = GetAmbientVoiceCapForTier(QualityTier);
+	const float StepDt = FMath::Max(0.0f, DeltaTime);
+
+	struct FCandidateVoice
+	{
+		int32 Index = INDEX_NONE;
+		double DistSq = 0.0;
+	};
+	TArray<FCandidateVoice> Candidates;
+	Candidates.Reserve(State.Entries.Num());
+
+	for (int32 i = 0; i < State.Entries.Num(); ++i)
+	{
+		FRanAmbientEmitterEntry& Entry = State.Entries[i];
+		if (Entry.ReplayCooldown > 0.0f && StepDt > 0.0f)
+		{
+			Entry.ReplayCooldown = FMath::Max(0.0f, Entry.ReplayCooldown - StepDt);
+		}
+
+		const double DistSq = FVector::DistSquared(Entry.WorldPos, ViewerLoc);
+		const double AudibleLimit = static_cast<double>(Entry.MaxRangeCm) * 1.25;
+		if (DistSq <= (AudibleLimit * AudibleLimit))
+		{
+			Candidates.Add({ i, DistSq });
+		}
+		else
+		{
+			Entry.bPlayedOnceInRange = false;
+		}
+	}
+
+	Candidates.Sort([](const FCandidateVoice& A, const FCandidateVoice& B)
+	{
+		return A.DistSq < B.DistSq;
+	});
+
+	TArray<bool> SelectedMask;
+	SelectedMask.Init(false, State.Entries.Num());
+	const int32 LimitCount = FMath::Min(VoiceCap, Candidates.Num());
+	for (int32 c = 0; c < LimitCount; ++c)
+	{
+		SelectedMask[Candidates[c].Index] = true;
+	}
+
+	int32 ActiveVoices = 0;
+	for (int32 i = 0; i < State.Entries.Num(); ++i)
+	{
+		FRanAmbientEmitterEntry& Entry = State.Entries[i];
+		const bool bSelected = SelectedMask[i];
+
+		if (!bSelected)
+		{
+			if (UAudioComponent* AC = Entry.AudioComp.Get())
+			{
+				if (IsValid(AC) && AC->IsPlaying())
+				{
+					AC->Stop();
+				}
+			}
+			Entry.bPlaying = false;
+			continue;
+		}
+
+		USoundWave* SW = Entry.EffectiveSoundWave.Get();
+		if (!SW)
+		{
+			Entry.bPlaying = false;
+			continue;
+		}
+
+		UAudioComponent* AC = Entry.AudioComp.Get();
+		if (!AC || !IsValid(AC))
+		{
+			AC = NewObject<UAudioComponent>(HostActor);
+			if (!AC)
+			{
+				Entry.bPlaying = false;
+				continue;
+			}
+			AC->bAutoActivate = false;
+			AC->bAutoDestroy = false;
+			AC->bAllowSpatialization = true;
+			AC->bOverrideAttenuation = true;
+			AC->AttenuationOverrides.bAttenuate = true;
+			AC->AttenuationOverrides.bSpatialize = true;
+			AC->AttenuationOverrides.DistanceAlgorithm = EAttenuationDistanceModel::Linear;
+			AC->AttenuationOverrides.AttenuationShape = EAttenuationShape::Sphere;
+			AC->AttenuationOverrides.AttenuationShapeExtents = FVector(Entry.MinRangeCm, 0.0f, 0.0f);
+			AC->AttenuationOverrides.FalloffDistance = FMath::Max(50.0f, Entry.MaxRangeCm - Entry.MinRangeCm);
+			AC->SetWorldLocation(Entry.WorldPos);
+			AC->SetSound(SW);
+			if (USceneComponent* Root = HostActor->GetRootComponent())
+			{
+				AC->AttachToComponent(Root, FAttachmentTransformRules::KeepWorldTransform);
+			}
+			AC->RegisterComponent();
+			Entry.AudioComp = AC;
+		}
+
+		const float EffectiveVol = FMath::Clamp(SFXVolume * Entry.DefVolume, 0.0f, 1.0f);
+		AC->SetVolumeMultiplier(EffectiveVol);
+
+		const double DistSq = FVector::DistSquared(Entry.WorldPos, ViewerLoc);
+		const double MaxSq = static_cast<double>(Entry.MaxRangeCm) * static_cast<double>(Entry.MaxRangeCm);
+
+		if (Entry.bLoop)
+		{
+			if (!AC->IsPlaying())
+			{
+				AC->Play();
+			}
+		}
+		else if (Entry.LoopTime > 0.0f)
+		{
+			if (DistSq <= MaxSq && Entry.ReplayCooldown <= 0.0f && !AC->IsPlaying())
+			{
+				AC->Play();
+				Entry.ReplayCooldown = Entry.LoopTime;
+			}
+		}
+		else
+		{
+			if (DistSq <= MaxSq && !Entry.bPlayedOnceInRange && !AC->IsPlaying())
+			{
+				AC->Play();
+				Entry.bPlayedOnceInRange = true;
+			}
+		}
+
+		Entry.bPlaying = AC->IsPlaying();
+		if (Entry.bPlaying)
+		{
+			++ActiveVoices;
+		}
+	}
+
+	State.LastActiveVoices = ActiveVoices;
+	State.LastCulled = FMath::Max(0, State.Entries.Num() - ActiveVoices);
+}
+
+void FRanVfxAudioManager::GetLastAmbientSoundAuditStats(int32& OutMapDefs, int32& OutActiveVoices, int32& OutCulled, int32& OutMissingWav)
+{
+	const FRanAmbientSoundWorldState& State = GetAmbientSoundState();
+	OutMapDefs = State.LastMapDefs;
+	OutActiveVoices = State.LastActiveVoices;
+	OutCulled = State.LastCulled;
+	OutMissingWav = State.LastMissingWav;
 }

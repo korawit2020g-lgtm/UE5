@@ -46,6 +46,71 @@ STATIC_PROP_PREFIXES = (
 )
 
 
+MISSING_FROM_SLIM_CLIENT = {
+    "20060707event", "npc_gj_2", "npc_gj_3", "npc_gj_4",
+}
+
+
+def decompress_xof_robust(data: bytes) -> bytes:
+    """Decompress xof 0303bzip/tzip including MSZIP stored-block quirk (omitted NLEN)."""
+    if len(data) < 24 or data[:12] not in (b"xof 0303bzip", b"xof 0303tzip"):
+        return data
+    import zlib
+    kind = b"xof 0303bin " if data[:12] == b"xof 0303bzip" else b"xof 0303txt "
+    out = bytearray(kind + data[12:16])
+    pos = 20
+    hist = bytearray()
+    while pos + 4 <= len(data):
+        u_sz, c_sz = struct.unpack_from("<HH", data, pos)
+        pos += 4
+        if c_sz < 2 or pos + c_sz > len(data):
+            break
+        chunk = data[pos : pos + c_sz]
+        pos += c_sz
+        if chunk[:2] == b"CK":
+            payload = chunk[2:]
+            d = zlib.decompressobj(-15, zdict=bytes(hist[-32768:]))
+            try:
+                plain = d.decompress(payload) + d.flush()
+            except zlib.error:
+                d2 = zlib.decompressobj(-15, zdict=bytes(hist[-32768:]))
+                buf = bytearray()
+                i = 0
+                while i < len(payload):
+                    try:
+                        buf.extend(d2.decompress(payload[i : i + 1]))
+                        i += 1
+                    except zlib.error:
+                        break
+                need = u_sz - len(buf)
+                if 0 < need <= len(payload) and len(payload) >= need + 2:
+                    stored_len = struct.unpack_from("<H", payload, len(payload) - need - 2)[0]
+                    if stored_len == need:
+                        buf.extend(payload[-need:])
+                plain = bytes(buf)
+            out.extend(plain)
+            hist.extend(plain)
+            if len(hist) > 65536:
+                del hist[:-32768]
+    return bytes(out)
+
+
+def decrypt_mxf_or_x_bytes(path: Path, key203: bytes) -> bytes:
+    if not path.is_file() or path.stat().st_size == 0:
+        return b""
+    raw = path.read_bytes()
+    if len(raw) >= 12:
+        ver, length, _ = struct.unpack_from("<III", raw, 0)
+        if 0 < length == len(raw) - 12:
+            pay = raw[12:]
+            if ver == 0x4D580001:
+                return decompress_xof_robust(bytes(((b - 0xFF) & 0xFF) ^ key203[i % 256] for i, b in enumerate(pay)))
+            if ver == 0x0100:
+                return decompress_xof_robust(bytes(((b + 0x04) & 0xFF) ^ 0x48 for b in pay))
+            return decompress_xof_robust(pay)
+    return decompress_xof_robust(raw)
+
+
 def project_root() -> Path:
     return Path(__file__).resolve().parent.parent
 
@@ -180,7 +245,7 @@ def parse_cps_bytes(raw: bytes, scd, keys, aes) -> dict:
     unw = scd.unwrap_envelope_loop(raw, keys, aes)
     fv = struct.unpack_from("<I", unw, 132)[0]
     pay = unw[136:]
-    if fv >= 0x0203:
+    if 0x0203 <= fv <= 0x02FF:
         pay = pay.translate(scd.RCRYPT_DECRYPT_TABLES["2021_SKIN_PIECE_V1"])
     elif fv >= 0x0200:
         pay = pay.translate(scd.RCRYPT_DECRYPT_TABLES["SKIN_PIECE_VER_1"])
@@ -271,7 +336,7 @@ def _tokenize_xof(x_bytes: bytes) -> list[tuple[str, object]]:
     txt = x_bytes.decode("latin1", errors="ignore")
     txt = re.sub(r"//[^\n]*|#[^\n]*", "", txt)
     raw_toks = re.findall(
-        r'"[^"]*"|[{}]|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?|[A-Za-z_][A-Za-z0-9_.\-\[\]]*',
+        r'"[^"]*"|[{}]|;|[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?|[A-Za-z_][A-Za-z0-9_.\-\[\]]*',
         txt,
     )
     out = []
@@ -287,7 +352,9 @@ def _tokenize_xof(x_bytes: bytes) -> list[tuple[str, object]]:
         int_buf = []
 
     for rt in raw_toks:
-        if rt in ("{", "}"):
+        if rt == ";":
+            flush_nums()
+        elif rt in ("{", "}"):
             flush_nums()
             out.append((rt, rt))
         elif rt.startswith('"') and rt.endswith('"'):
@@ -327,6 +394,9 @@ class _TokCursor:
                 self.pos += 1
             elif k == "INT_LIST":
                 self.int_q.extend(v)
+                self.pos += 1
+            elif k == "FLOAT_LIST" and v and all(float(x).is_integer() for x in v):
+                self.int_q.extend(int(x) for x in v)
                 self.pos += 1
             else:
                 break
@@ -510,7 +580,7 @@ def parse_xof_skin_meshes(x_bytes: bytes, bone_worlds_dx: dict[str, tuple[float,
                                     if uv_off is not None and stride > 0 and len(dw_data) >= nv * stride:
                                         for vi in range(nv):
                                             base = vi * stride + uv_off
-                                            u_val, v_val = struct.unpack("<2f", struct.pack("<2i", dw_data[base], dw_data[base + 1]))
+                                            u_val, v_val = struct.unpack("<2f", struct.pack("<2I", dw_data[base] & 0xFFFFFFFF, dw_data[base + 1] & 0xFFFFFFFF))
                                             uvs[vi] = (u_val, 1.0 - v_val)
                             elif cv == "MeshMaterialList":
                                 sc = _TokCursor(toks, op + 1, sub_end)
@@ -690,7 +760,7 @@ def stage_all(args) -> dict:
 
     client = Path(args.client_dir)
     tsv_path = root / "Content" / "RanData" / "CrowChfMap.tsv"
-    stage_dir = root / "Saved" / "BlenderExports" / "PhaseC" / "Crows"
+    stage_dir = root / "Saved" / "StagePhaseF" / "Crows"
     if stage_dir.exists():
         shutil.rmtree(stage_dir, ignore_errors=True)
     fbx_dir = stage_dir / "FBX"
@@ -800,6 +870,9 @@ def stage_all(args) -> dict:
             if stem_lo in STATIC_PROP_EXACT or stem_lo.startswith(STATIC_PROP_PREFIXES):
                 skipped_static.append(orig_stem)
                 continue
+            if stem_lo in MISSING_FROM_SLIM_CLIENT:
+                skipped_missing.append((orig_stem, "MissingFromSlimClient"))
+                continue
             chf_name = f"{stem_lo}.chf"
             if chf_name not in so_map:
                 skipped_missing.append((orig_stem, "no_chf"))
@@ -833,7 +906,7 @@ def stage_all(args) -> dict:
                 skipped_missing.append((orig_stem, f"missing_skel:{skel_ref}"))
                 continue
 
-            skel_bytes = bpa.decrypt_mxf_bytes(skel_path, kskin203)
+            skel_bytes = decrypt_mxf_or_x_bytes(skel_path, kskin203)
             frames = bpa.parse_xof_frame_hierarchy(skel_bytes)
             if len(frames) < 3:
                 skipped_static.append(f"{orig_stem}(<3_bones)")
@@ -859,10 +932,12 @@ def stage_all(args) -> dict:
                 xf_name = Path(cp["xfile"]).name.lower()
                 xf_stem = Path(cp["xfile"]).stem.lower()
                 skin_path = skin_files.get(xf_name) or skin_stems.get(xf_stem)
-                if not skin_path:
+                if not skin_path or skin_path.stat().st_size == 0:
                     continue
                 try:
-                    skin_bytes = bpa.decrypt_mxf_bytes(skin_path, kskin203)
+                    skin_bytes = decrypt_mxf_or_x_bytes(skin_path, kskin203)
+                    if not skin_bytes:
+                        continue
                     sub_meshes = parse_xof_skin_meshes(skin_bytes, bone_worlds_dx, cp["mesh_name"])
                 except Exception as e:
                     print(f"[CrowPieceWarn] {orig_stem}/{skin_path.name}: {e}")
@@ -894,23 +969,34 @@ def stage_all(args) -> dict:
                 skipped_missing.append((orig_stem, "no_valid_skin_mesh"))
                 continue
 
-            # Resolve .bin animations
+            # Resolve .bin animations (with single-clip rest-pose & b_m/b_w2 human fallback)
             anim_slots = pick_crow_anim_slots(chf["anims"], is_npc, bin_lookup)
             if not anim_slots:
-                skipped_missing.append((orig_stem, "no_bin_anims"))
-                continue
+                if skel_stem == "b_m":
+                    fb = [("Idle", "a_m_01_stay.bin"), ("Walk", "a_m_01_walk.bin"), ("Attack", "a_m_01_att01.bin"), ("Die", "a_m_01_die.bin")]
+                    anim_slots = {s: bin_lookup[b] for s, b in fb if b in bin_lookup}
+                elif skel_stem in ("b_w", "b_w2"):
+                    fb = [("Idle", "a_w2_0_stay.bin"), ("Walk", "a_w2_0_walk.bin"), ("Talk", "a_w2_0_stamina.bin"), ("Attack", "a_w2_0_att01.bin")]
+                    anim_slots = {s: bin_lookup[b] for s, b in fb if b in bin_lookup}
 
             parsed_anims: dict[str, dict] = {}
+            had_bin_entry = bool(anim_slots)
             for slot_suffix, loc in anim_slots.items():
                 try:
                     tracks = parse_bin_source(loc)
                     if tracks:
                         parsed_anims[slot_suffix] = tracks
+                    elif slot_suffix == "Idle":
+                        # Valid 0-track static .bin (e.g. a_mob_wdm_stay01, a_npc_twbn, a_npc_twst)
+                        parsed_anims["Idle"] = {"_rest_pose_idle": []}
                 except Exception:
                     continue
             if not parsed_anims:
-                skipped_missing.append((orig_stem, "empty_bin_tracks"))
-                continue
+                if had_bin_entry:
+                    parsed_anims["Idle"] = {"_rest_pose_idle": []}
+                else:
+                    skipped_missing.append((orig_stem, "no_bin_anims"))
+                    continue
 
             # Compute scale_cm & soles Z-shift across all mesh vertices
             scale_cm = 10.0 * chf["scale"]
@@ -1236,40 +1322,56 @@ def run_blender_worker(job_path: str) -> None:
                 arm_obj.animation_data_create()
             arm_obj.animation_data.action = action
 
-            max_tick = max((k[0] for kl in tracks.values() for k in kl), default=0)
-            num_frames = max(1, int(round(max_tick / 160.0)) + 1)
-            scene.frame_start = 1
-            scene.frame_end = num_frames
-
-            for pb in arm_obj.pose.bones.values():
-                pb.rotation_mode = "QUATERNION"
-                pb.location = (0.0, 0.0, 0.0)
-                pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
-                pb.scale = (1.0, 1.0, 1.0)
-
-            for bname, klist in tracks.items():
-                if bname not in arm_obj.pose.bones or bname == "Bip01_Footsteps":
-                    continue
-                pb = arm_obj.pose.bones[bname]
-                bidx = name_to_idx[bname]
-                is_root = (frames[bidx]["parent_index"] < 0)
-                rest_inv = rest_locals[bidx].inverted()
-
-                for tm, pos_dx, q_dx, scl_dx in klist:
-                    fr = max(1, int(round(tm / 160.0)) + 1)
-                    t_bl, q_bl, s_bl = dx_to_bl(pos_dx, q_dx, scl_dx, apply_z_shift=is_root)
-                    tgt = (
-                        mathutils.Matrix.Translation(t_bl)
-                        @ q_bl.to_matrix().to_4x4()
-                        @ mathutils.Matrix.Diagonal((s_bl.x, s_bl.y, s_bl.z, 1.0))
-                    )
-                    dt, dq, ds = (rest_inv @ tgt).decompose()
-                    pb.location = dt
-                    pb.rotation_quaternion = dq
+            if "_rest_pose_idle" in tracks:
+                num_frames = 2
+                scene.frame_start = 1
+                scene.frame_end = 2
+                for pb in arm_obj.pose.bones.values():
+                    pb.rotation_mode = "QUATERNION"
+                    pb.location = (0.0, 0.0, 0.0)
+                    pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
                     pb.scale = (1.0, 1.0, 1.0)
-                    pb.keyframe_insert(data_path="location", frame=fr)
-                    pb.keyframe_insert(data_path="rotation_quaternion", frame=fr)
-                    pb.keyframe_insert(data_path="scale", frame=fr)
+                if frames and frames[0]["name"] in arm_obj.pose.bones:
+                    pb0 = arm_obj.pose.bones[frames[0]["name"]]
+                    for fr in (1, 2):
+                        pb0.keyframe_insert(data_path="location", frame=fr)
+                        pb0.keyframe_insert(data_path="rotation_quaternion", frame=fr)
+                        pb0.keyframe_insert(data_path="scale", frame=fr)
+            else:
+                max_tick = max((k[0] for kl in tracks.values() for k in kl), default=0)
+                num_frames = max(1, int(round(max_tick / 160.0)) + 1)
+                scene.frame_start = 1
+                scene.frame_end = num_frames
+
+                for pb in arm_obj.pose.bones.values():
+                    pb.rotation_mode = "QUATERNION"
+                    pb.location = (0.0, 0.0, 0.0)
+                    pb.rotation_quaternion = (1.0, 0.0, 0.0, 0.0)
+                    pb.scale = (1.0, 1.0, 1.0)
+
+                for bname, klist in tracks.items():
+                    if bname not in arm_obj.pose.bones or bname == "Bip01_Footsteps":
+                        continue
+                    pb = arm_obj.pose.bones[bname]
+                    bidx = name_to_idx[bname]
+                    is_root = (frames[bidx]["parent_index"] < 0)
+                    rest_inv = rest_locals[bidx].inverted()
+
+                    for tm, pos_dx, q_dx, scl_dx in klist:
+                        fr = max(1, int(round(tm / 160.0)) + 1)
+                        t_bl, q_bl, s_bl = dx_to_bl(pos_dx, q_dx, scl_dx, apply_z_shift=is_root)
+                        tgt = (
+                            mathutils.Matrix.Translation(t_bl)
+                            @ q_bl.to_matrix().to_4x4()
+                            @ mathutils.Matrix.Diagonal((s_bl.x, s_bl.y, s_bl.z, 1.0))
+                        )
+                        dt, dq, ds = (rest_inv @ tgt).decompose()
+                        pb.location = dt
+                        pb.rotation_quaternion = dq
+                        pb.scale = (1.0, 1.0, 1.0)
+                        pb.keyframe_insert(data_path="location", frame=fr)
+                        pb.keyframe_insert(data_path="rotation_quaternion", frame=fr)
+                        pb.keyframe_insert(data_path="scale", frame=fr)
 
             bpy.ops.object.mode_set(mode="OBJECT")
             bpy.ops.object.select_all(action="DESELECT")
@@ -1303,7 +1405,7 @@ def ue_import_all() -> None:
     import unreal
 
     root = project_root()
-    stage_dir = root / "Saved" / "BlenderExports" / "PhaseC" / "Crows"
+    stage_dir = root / "Saved" / "StagePhaseF" / "Crows"
     manifest_path = stage_dir / "ue_crows_manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
@@ -1444,12 +1546,18 @@ def ue_import_all() -> None:
         imported_stems[item["chf_stem_lo"]] = item["rigged_asset_path"]
         skm_ok += 1
 
-    # 4. Update CrowChfMap.tsv preserving all existing mapped rows
+    # 4. Update CrowChfMap.tsv preserving all existing mapped rows AND 5th column SkeletonStem
     tsv_path = root / "Content" / "RanData" / "CrowChfMap.tsv"
-    rows = list(csv.DictReader(open(tsv_path, "r", encoding="utf-8"), delimiter="\t"))
+    with open(tsv_path, "r", encoding="utf-8") as f:
+        reader = csv.DictReader(f, delimiter="\t")
+        fieldnames = list(reader.fieldnames or ["Key", "ChfStem", "AssetName", "RiggedAssetPath", "SkeletonStem"])
+        rows = list(reader)
+    if "SkeletonStem" not in fieldnames:
+        fieldnames.append("SkeletonStem")
+
     updated_rows = 0
     for r in rows:
-        if not r["RiggedAssetPath"].strip():
+        if not (r.get("RiggedAssetPath") or "").strip():
             lo = r["ChfStem"].strip().lower()
             if lo in imported_stems:
                 r["RiggedAssetPath"] = imported_stems[lo]
@@ -1458,13 +1566,27 @@ def ue_import_all() -> None:
     tmp_tsv = tsv_path.with_suffix(".tsv.tmp")
     with open(tmp_tsv, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow(["Key", "ChfStem", "AssetName", "RiggedAssetPath"])
+        w.writerow(fieldnames)
         for r in rows:
-            w.writerow([r["Key"], r["ChfStem"], r["AssetName"], r["RiggedAssetPath"]])
+            w.writerow([r.get(col, "") for col in fieldnames])
     os.replace(tmp_tsv, tsv_path)
 
-    total_mapped = sum(1 for r in rows if r["RiggedAssetPath"].strip())
-    print(f"[CrowUEImport OK] SKMs={skm_ok}/{len(manifest['ue_jobs'])} MIs={mi_ok} Anims={anim_ok} NewlyMappedRows={updated_rows} TotalMapped={total_mapped}/{len(rows)}")
+    total_mapped = sum(1 for r in rows if (r.get("RiggedAssetPath") or "").strip())
+    static_rows = sum(
+        1 for r in rows
+        if not (r.get("RiggedAssetPath") or "").strip()
+        and (r["ChfStem"].strip().lower() in STATIC_PROP_EXACT or r["ChfStem"].strip().lower().startswith(STATIC_PROP_PREFIXES))
+    )
+    missing_rows = sum(
+        1 for r in rows
+        if not (r.get("RiggedAssetPath") or "").strip()
+        and r["ChfStem"].strip().lower() in MISSING_FROM_SLIM_CLIENT
+    )
+    print(
+        f"[CrowUEImport OK] SKMs={skm_ok}/{len(manifest['ue_jobs'])} MIs={mi_ok} Anims={anim_ok} "
+        f"NewlyMappedRows={updated_rows} TotalRigged={total_mapped}/{len(rows)} "
+        f"StaticProp={static_rows} MissingFromSlimClient={missing_rows}"
+    )
 
 
 def main() -> int:
@@ -1507,7 +1629,7 @@ def main() -> int:
         raise RuntimeError(f"UnrealEditor-Cmd.exe failed with exit code {res.returncode}")
 
     if not args.keep_staging:
-        shutil.rmtree(root / "Saved" / "BlenderExports" / "PhaseC" / "Crows", ignore_errors=True)
+        shutil.rmtree(root / "Saved" / "StagePhaseF" / "Crows", ignore_errors=True)
     return 0
 
 

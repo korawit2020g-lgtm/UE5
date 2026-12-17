@@ -1,9 +1,9 @@
 {
-  "version": "4.7.0",
+  "version": "4.8.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-17 09:50:00",
+  "buildDate": "2026-12-17 17:46:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.7.0 (Phase E — Real Skill .egp VFX, EffectChar.rcc, Animation.rcc Frame Triggers, Full 826-WAV wavtable.sg SFX, exptable_pc/max EXP%, SetOption Tooltips & Full Bus/Taxi): Real per-skill .egp layer playback + 886 textures, EffectChar.rcc skin/weapon grade FX, Animation.rcc StrikeFrame & Sound triggers, 826 SFX WAVs, exact EXP% bar, Set Option tooltips, and all 8 Bus*.ini + 42 taxistation.tsf stops."
+  "notes": "v4.8.0 (Phase F — Full SkinObject.rcc, 5,258 Baked .bin Animations, Rigged Crows/NPCs & Level.rcc DxSoundMan Ambient Sounds)"
 }

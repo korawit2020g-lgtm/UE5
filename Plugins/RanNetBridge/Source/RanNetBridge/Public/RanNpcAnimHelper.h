@@ -73,6 +73,27 @@ public:
 		int32& OutIdleResolved,
 		FString& OutSummary);
 
+	/** Phase F (v4.8.0): Full accounting over CrowChfMap.tsv where Rigged + StaticProp + MissingSlim == Total. */
+	static void AuditCrowRigCoverageDetailed(
+		URanNetBridgeSubsystem* Net,
+		int32& OutTotal,
+		int32& OutRigged,
+		int32& OutStaticProp,
+		int32& OutMissingSlim,
+		int32& OutIdleResolved,
+		FString& OutSummary);
+
+	static bool IsStaticPropCrowEntry(
+		const FString& ChfStem,
+		const FString& AssetName = TEXT(""),
+		const FString& SkeletonStem = TEXT(""));
+
+	static UAnimSequence* LoadEntityClipFromRegistry(
+		URanNetBridgeSubsystem* Net,
+		USkeletalMesh* SkelMeshAsset,
+		const FString& SkeletonStem,
+		const TCHAR* Clip);
+
 	void PlayNpcTalkAnimation(ARanPlayerController* Controller, int32 NpcGlobID);
 	void RestoreNpcIdleAnimation(ARanPlayerController* Controller);
 	void HandleEntityRemoved(int32 EntityID);
@@ -80,5 +101,11 @@ public:
 	int32 GetActiveTalkingNpcGlobID() const { return ActiveTalkingNpcGlobID; }
 
 private:
+	static FString ResolveCrowSkeletonStemForMesh(
+		URanNetBridgeSubsystem* Net,
+		ARanPlayerController* PC,
+		AActor* OwnerActor,
+		USkeletalMesh* SM);
+
 	int32 ActiveTalkingNpcGlobID = 0;
 };

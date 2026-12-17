@@ -35,6 +35,136 @@
 #include "Widgets/Images/SImage.h"
 #include "Widgets/Text/STextBlock.h"
 #include "Styling/CoreStyle.h"
+#include "Misc/Paths.h"
+
+namespace
+{
+	bool ResolveAttBoneForSlot(
+		const URanNetBridgeSubsystem* Net,
+		int32 SlotA,
+		int32 SlotB,
+		const FString& LookupToken,
+		FRanAttBoneDef& OutDef)
+	{
+		if (!Net)
+		{
+			return false;
+		}
+		if (!LookupToken.IsEmpty() && Net->ResolveAttBoneAsset(LookupToken, OutDef))
+		{
+			return true;
+		}
+		auto TryPutOnSlot = [Net, &OutDef](int32 SlotIdx) -> bool
+		{
+			if (SlotIdx < 0)
+			{
+				return false;
+			}
+			FRanPutOnItemInfo Eq;
+			if (!Net->GetEquippedPutOnItem(SlotIdx, Eq) || !Eq.IsValid())
+			{
+				return false;
+			}
+			const int32 EffM = (Eq.DisguiseMainID >= 0 && Eq.DisguiseSubID >= 0) ? Eq.DisguiseMainID : Eq.MainID;
+			const int32 EffS = (Eq.DisguiseMainID >= 0 && Eq.DisguiseSubID >= 0) ? Eq.DisguiseSubID : Eq.SubID;
+			const FString CpsFile = Net->GetItemCpsFileName(EffM, EffS);
+			if (!CpsFile.IsEmpty() && Net->ResolveAttBoneAsset(CpsFile, OutDef))
+			{
+				return true;
+			}
+			const FString AssetName = Net->GetItemCpsAsset(EffM, EffS);
+			if (!AssetName.IsEmpty() && Net->ResolveAttBoneAsset(AssetName, OutDef))
+			{
+				return true;
+			}
+			return false;
+		};
+		return TryPutOnSlot(SlotA) || TryPutOnSlot(SlotB);
+	}
+
+	void ApplyAttBoneToAttachedMesh(
+		USkeletalMeshComponent* SkelMesh,
+		UStaticMeshComponent* Comp,
+		const FName& DefaultSocket,
+		const FVector& DefaultRelLoc,
+		const FRotator& DefaultRelRot,
+		float DefaultWorldScale,
+		const FRanAttBoneDef& AttDef)
+	{
+		if (!SkelMesh || !Comp)
+		{
+			return;
+		}
+		FName TargetSocket = DefaultSocket;
+		if (!AttDef.AttachBone.IsEmpty())
+		{
+			const FName CustomSocket = FRanCharacterAppearance::ResolveAttachBoneName(SkelMesh, AttDef.AttachBone);
+			if (CustomSocket != NAME_None)
+			{
+				TargetSocket = CustomSocket;
+			}
+		}
+		Comp->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TargetSocket);
+		Comp->SetUsingAbsoluteScale(true);
+
+		double SockScale = 1.0;
+		if (TargetSocket != NAME_None && SkelMesh->DoesSocketExist(TargetSocket))
+		{
+			const FVector S = SkelMesh->GetSocketTransform(TargetSocket, RTS_World).GetScale3D();
+			if (S.X > 0.002)
+			{
+				SockScale = S.X;
+			}
+		}
+
+		const float AttScale = (AttDef.Scale > 0.01f && AttDef.Scale <= 20.0f) ? AttDef.Scale : 1.0f;
+		const FVector ScaledOffset = AttDef.Offset.IsNearlyZero() ? FVector::ZeroVector : (AttDef.Offset / SockScale);
+		Comp->SetRelativeLocation(DefaultRelLoc + ScaledOffset);
+		Comp->SetRelativeRotation(DefaultRelRot + AttDef.Rot);
+		Comp->SetWorldScale3D(FVector(DefaultWorldScale * AttScale));
+	}
+
+	UAnimSequence* LoadAnimClipFromRegistry(
+		const URanNetBridgeSubsystem* Net,
+		const FString& SkelStem,
+		int32 MainType,
+		int32 SubType,
+		const FString& FallbackCfgStem = FString())
+	{
+		if (!Net || SkelStem.IsEmpty())
+		{
+			return nullptr;
+		}
+		const FString ClipPath = Net->ResolveAnimClipAssetPath(SkelStem, MainType, SubType, FallbackCfgStem);
+		return !ClipPath.IsEmpty() ? LoadObject<UAnimSequence>(nullptr, *ClipPath) : nullptr;
+	}
+
+	FString InferVehicleOrPetSkelStem(const FString& AssetOrObjPath, const FRanAttBoneDef* AttDef, bool bIsPet)
+	{
+		if (AttDef && !AttDef->SkeletonStem.IsEmpty())
+		{
+			return AttDef->SkeletonStem;
+		}
+		FString Stem = FPaths::GetBaseFilename(AssetOrObjPath).TrimStartAndEnd().ToLower();
+		if (Stem.IsEmpty())
+		{
+			return FString();
+		}
+		if (bIsPet && Stem.StartsWith(TEXT("skm_pet_")))
+		{
+			Stem.RightChopInline(8);
+		}
+		else if (!bIsPet && Stem.StartsWith(TEXT("skm_vehicle_")))
+		{
+			Stem.RightChopInline(12);
+		}
+		else if (!bIsPet && Stem.StartsWith(TEXT("sm_vehicle_")))
+		{
+			Stem.RightChopInline(11);
+		}
+		return Stem;
+	}
+}
 
 ARanPlayerCharacter::ARanPlayerCharacter()
 {
@@ -263,7 +393,7 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	WeaponAuraEmbersComp->SetAutoActivate(false);
 	WeaponAuraEmbersComp->SetVisibility(false);
 
-	// Phase S: 3D Vehicle (Astral Bike / Hoverboard), Phoenix Wings, and Companion Pet
+	// Phase S / Phase F: 3D Vehicle (Static + Skeletal .vcf), Wings, and Companion Pet (Static + Skeletal .chf)
 	VehicleMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("VehicleMesh"));
 	VehicleMesh->SetupAttachment(RootComponent);
 	VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
@@ -272,9 +402,19 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	VehicleMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	VehicleMesh->SetVisibility(false);
 
+	VehicleSkelMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("VehicleSkelMesh"));
+	VehicleSkelMesh->SetupAttachment(RootComponent);
+	VehicleSkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+	VehicleSkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+	VehicleSkelMesh->SetRelativeScale3D(FVector(0.54f));
+	VehicleSkelMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	VehicleSkelMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	VehicleSkelMesh->SetCastShadow(true);
+	VehicleSkelMesh->SetVisibility(false);
+
 	VehicleThrusterLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("VehicleThrusterLight"));
-	VehicleThrusterLight->SetupAttachment(VehicleMesh);
-	VehicleThrusterLight->SetRelativeLocation(FVector(0.0f, 0.0f, 12.0f));
+	VehicleThrusterLight->SetupAttachment(RootComponent);
+	VehicleThrusterLight->SetRelativeLocation(FVector(0.0f, 0.0f, -40.0f));
 	VehicleThrusterLight->SetLightColor(FLinearColor(0.15f, 0.85f, 1.0f));
 	VehicleThrusterLight->SetIntensity(3200.0f);
 	VehicleThrusterLight->SetAttenuationRadius(360.0f);
@@ -304,6 +444,16 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	PetMesh->SetRelativeScale3D(FVector(0.38f));
 	PetMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	PetMesh->SetVisibility(false);
+
+	PetSkelMesh = CreateDefaultSubobject<USkeletalMeshComponent>(TEXT("PetSkelMesh"));
+	PetSkelMesh->SetupAttachment(RootComponent);
+	PetSkelMesh->SetRelativeLocation(FVector(-45.0f, 75.0f, -52.0f));
+	PetSkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+	PetSkelMesh->SetRelativeScale3D(FVector(0.54f));
+	PetSkelMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+	PetSkelMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	PetSkelMesh->SetCastShadow(true);
+	PetSkelMesh->SetVisibility(false);
 
 	// Optional static fallback component (unused when rigged SkeletalMesh is active)
 	RanCharMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("RanCharMesh"));
@@ -649,24 +799,42 @@ void ARanPlayerCharacter::TriggerSkillAnimVariant(int32 SkillMainID, int32 Skill
 	bEmoteLooping = false;
 	AttackAnimTimer = 0.70f;
 
-	const uint32 Hash = static_cast<uint32>(FMath::Abs(SkillMainID * 31 + SkillSubID * 17));
-	const uint32 Slot = Hash % 3u;
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
 	UAnimSequence* Chosen = nullptr;
-	if (Slot == 1)
+	if (Net && SkillMainID >= 0 && SkillSubID >= 0)
 	{
-		Chosen = Skill2Anim ? Skill2Anim.Get() : SkillAnim.Get();
+		FRanSkillEffectsEntry SkillEff;
+		if (Net->GetSkillEffectsEntry(SkillMainID, SkillSubID, SkillEff) && SkillEff.AnimMain >= 0)
+		{
+			Chosen = LoadAnimClipFromRegistry(Net, SkelStem, SkillEff.AnimMain, SkillEff.AnimSub);
+		}
 	}
-	else if (Slot == 2)
+
+	if (!Chosen)
 	{
-		Chosen = Skill3Anim ? Skill3Anim.Get() : (Skill2Anim ? Skill2Anim.Get() : SkillAnim.Get());
+		const uint32 Hash = static_cast<uint32>(FMath::Abs(SkillMainID * 31 + SkillSubID * 17));
+		const uint32 Slot = Hash % 3u;
+		if (Slot == 1)
+		{
+			Chosen = Skill2Anim ? Skill2Anim.Get() : SkillAnim.Get();
+		}
+		else if (Slot == 2)
+		{
+			Chosen = Skill3Anim ? Skill3Anim.Get() : (Skill2Anim ? Skill2Anim.Get() : SkillAnim.Get());
+		}
+		else
+		{
+			Chosen = SkillAnim.Get();
+		}
+		if (!Chosen)
+		{
+			Chosen = AttackAnim.Get();
+		}
 	}
 	else
 	{
-		Chosen = SkillAnim.Get();
-	}
-	if (!Chosen)
-	{
-		Chosen = AttackAnim.Get();
+		AttackAnimTimer = FMath::Clamp(Chosen->GetPlayLength(), 0.70f, 1.80f);
 	}
 
 	if (USkeletalMeshComponent* SkelMesh = GetMesh())
@@ -682,7 +850,6 @@ void ARanPlayerCharacter::TriggerSkillAnimVariant(int32 SkillMainID, int32 Skill
 			{
 				static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
 				const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(CurrentWeaponClassIdx, 0, 6)];
-				const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
 				FRanVfxAudioManager::ScheduleAnimCfgEvents(
 					PC,
 					this,
@@ -729,37 +896,76 @@ bool ARanPlayerCharacter::PlayEmoteAnim(const FString& EmoteKey)
 	const FString Key = EmoteKey.TrimStartAndEnd().ToLower();
 	const TCHAR* EmoteSuffix = nullptr;
 	bool bLoop = false;
+	int32 RegistryMainType = -1;
+	int32 RegistrySubType = -1;
+	int32 AltSubType = -1;
 	if (Key == TEXT("rest") || Key == TEXT("sit"))
 	{
 		EmoteSuffix = TEXT("Rest");
 		bLoop = true;
+		RegistryMainType = 1; // AN_PLACID
+		RegistrySubType = 0;
+		AltSubType = 75;
 	}
 	else if (Key == TEXT("wave"))
 	{
 		EmoteSuffix = TEXT("Wave");
 		bLoop = false;
+		RegistryMainType = 10; // AN_GESTURE
+		RegistrySubType = 77;
+		AltSubType = 1;
 	}
 	else if (Key == TEXT("dance"))
 	{
 		EmoteSuffix = TEXT("Dance");
 		bLoop = true;
-	}
-	if (!EmoteSuffix)
-	{
-		return false;
+		RegistryMainType = 10; // AN_GESTURE
+		RegistrySubType = 78;
+		AltSubType = 79;
 	}
 
-	const TCHAR* MeshStem = bIsFemaleCharacter ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
-	const FString PrimaryPath = FString::Printf(
-		TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%sEmote_%s.%sEmote_%s"),
-		MeshStem, MeshStem, MeshStem, EmoteSuffix, MeshStem, EmoteSuffix);
-	UAnimSequence* EmoteSeq = LoadObject<UAnimSequence>(nullptr, *PrimaryPath);
-	if (!EmoteSeq && bIsFemaleCharacter)
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
+	UAnimSequence* EmoteSeq = nullptr;
+
+	if (Net)
 	{
-		const FString FallbackPath = FString::Printf(
-			TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterEmote_%s.SKM_RanPlayer_MasterEmote_%s"),
-			EmoteSuffix, EmoteSuffix);
-		EmoteSeq = LoadObject<UAnimSequence>(nullptr, *FallbackPath);
+		if (RegistryMainType >= 0)
+		{
+			EmoteSeq = LoadAnimClipFromRegistry(Net, SkelStem, RegistryMainType, RegistrySubType);
+			if (!EmoteSeq && AltSubType >= 0)
+			{
+				const int32 AltMain = (RegistryMainType == 1) ? 10 : RegistryMainType;
+				EmoteSeq = LoadAnimClipFromRegistry(Net, SkelStem, AltMain, AltSubType);
+			}
+		}
+		else if (!Key.IsEmpty())
+		{
+			if (Key.IsNumeric())
+			{
+				EmoteSeq = LoadAnimClipFromRegistry(Net, SkelStem, 10, FCString::Atoi(*Key));
+			}
+			else
+			{
+				EmoteSeq = LoadAnimClipFromRegistry(Net, SkelStem, -1, -1, Key);
+			}
+		}
+	}
+
+	if (!EmoteSeq && EmoteSuffix)
+	{
+		const TCHAR* MeshStem = bIsFemaleCharacter ? TEXT("SKM_RanPlayer_Female") : TEXT("SKM_RanPlayer_Master");
+		const FString PrimaryPath = FString::Printf(
+			TEXT("/Game/RanChars/PlayerV2/%s/%s/SkeletalMeshes/%sEmote_%s.%sEmote_%s"),
+			MeshStem, MeshStem, MeshStem, EmoteSuffix, MeshStem, EmoteSuffix);
+		EmoteSeq = LoadObject<UAnimSequence>(nullptr, *PrimaryPath);
+		if (!EmoteSeq && bIsFemaleCharacter)
+		{
+			const FString FallbackPath = FString::Printf(
+				TEXT("/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_MasterEmote_%s.SKM_RanPlayer_MasterEmote_%s"),
+				EmoteSuffix, EmoteSuffix);
+			EmoteSeq = LoadObject<UAnimSequence>(nullptr, *FallbackPath);
+		}
 	}
 	if (!EmoteSeq)
 	{
@@ -969,6 +1175,47 @@ UAnimSequence* ARanPlayerCharacter::ResolveVehicleAnim(bool bFemale, int32 InVeh
 	return nullptr;
 }
 
+UAnimSequence* ARanPlayerCharacter::ResolveVehicleAnim(const URanNetBridgeSubsystem* Net, bool bFemale, int32 InVehicleType, const TCHAR* ActionName, const FString& VehicleSkelOrAsset)
+{
+	if (Net)
+	{
+		const FString EffAction = ActionName ? FString(ActionName).TrimStartAndEnd() : FString(TEXT("Stay"));
+		int32 SubType = 1; // Stay
+		if (EffAction.Equals(TEXT("Walk"), ESearchCase::IgnoreCase)) SubType = 2;
+		else if (EffAction.Equals(TEXT("Run"), ESearchCase::IgnoreCase)) SubType = 3;
+		else if (EffAction.Equals(TEXT("Booster"), ESearchCase::IgnoreCase) || EffAction.Equals(TEXT("Boost"), ESearchCase::IgnoreCase)) SubType = 4;
+		else if (EffAction.Equals(TEXT("Die"), ESearchCase::IgnoreCase)) SubType = 5;
+
+		const bool bIsBoard = (InVehicleType == 0);
+		const int32 PrimaryMain = bIsBoard ? 25 : 21; // AN_FLIGHT (25) / AN_BIKE_A (21)
+		const FString SkelStem = bFemale ? TEXT("b_w") : TEXT("b_m");
+		if (UAnimSequence* Seq = LoadAnimClipFromRegistry(Net, SkelStem, PrimaryMain, SubType))
+		{
+			return Seq;
+		}
+		if (!bIsBoard)
+		{
+			if (UAnimSequence* Seq = LoadAnimClipFromRegistry(Net, SkelStem, 22, SubType))
+			{
+				return Seq;
+			}
+			if (UAnimSequence* Seq = LoadAnimClipFromRegistry(Net, SkelStem, 23, SubType))
+			{
+				return Seq;
+			}
+		}
+		(void)VehicleSkelOrAsset;
+		if (SubType != 1)
+		{
+			if (UAnimSequence* Seq = LoadAnimClipFromRegistry(Net, SkelStem, PrimaryMain, 1))
+			{
+				return Seq;
+			}
+		}
+	}
+	return ResolveVehicleAnim(bFemale, InVehicleType, ActionName);
+}
+
 void ARanPlayerCharacter::AuditVehicleAnims(FString& OutSummary) const
 {
 	const TCHAR* ClipNames[] = {
@@ -1028,31 +1275,137 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 		CurrentVehicleAsset.Reset();
 	}
 
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (bVehicleMounted && CurrentVehicleAsset.IsEmpty() && Net)
+	{
+		FRanPutOnItemInfo VehEq;
+		if (Net->GetEquippedPutOnItem(13, VehEq) && VehEq.IsValid())
+		{
+			const int32 EffM = (VehEq.DisguiseMainID >= 0 && VehEq.DisguiseSubID >= 0) ? VehEq.DisguiseMainID : VehEq.MainID;
+			const int32 EffS = (VehEq.DisguiseMainID >= 0 && VehEq.DisguiseSubID >= 0) ? VehEq.DisguiseSubID : VehEq.SubID;
+			const FString AssetFirst = Net->GetItemCpsAsset(EffM, EffS);
+			CurrentVehicleAsset = !AssetFirst.IsEmpty() ? AssetFirst : Net->GetItemCpsFileName(EffM, EffS);
+		}
+	}
+
 	const int32 EffType = (VehicleType >= 0) ? VehicleType : (VehicleStyleIdx == 1 ? 0 : 1);
 	const bool bIsBoard = (EffType == 0);
+	const bool bMoving = GetVelocity().Size2D() > 25.0f;
 
-	if (VehicleMesh)
+	bUsingSkeletalVehicle = false;
+	CurrentVehicleSkeletonStem.Reset();
+	CurrentVehicleIdleAnim = nullptr;
+	CurrentVehicleWalkAnim = nullptr;
+	CurrentVehicleRunAnim = nullptr;
+	CurrentVehicleBoosterAnim = nullptr;
+	LastAppliedVehicleAnim = nullptr;
+
+	if (bVehicleMounted)
 	{
-		if (bVehicleMounted)
+		FRanAttBoneDef AttDef;
+		const bool bHasAttBone = ResolveAttBoneForSlot(Net, 13, -1, CurrentVehicleAsset, AttDef);
+		const FString AttVehiclePath = bHasAttBone ? FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, AttDef.Key, nullptr) : FString();
+		const FString ResolvedVehiclePath = FRanCharacterAppearance::ResolveVehicleMeshPath(CurrentVehicleAsset, EffType);
+
+		USkeletalMesh* SkelVeh = !ResolvedVehiclePath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *ResolvedVehiclePath) : nullptr;
+		if (!SkelVeh && !AttVehiclePath.IsEmpty())
 		{
-			const FString ResolvedVehiclePath = FRanCharacterAppearance::ResolveVehicleMeshPath(CurrentVehicleAsset, EffType);
-			if (UStaticMesh* M = !ResolvedVehiclePath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedVehiclePath) : nullptr)
+			SkelVeh = LoadObject<USkeletalMesh>(nullptr, *AttVehiclePath);
+		}
+
+		if (SkelVeh && VehicleSkelMesh)
+		{
+			bUsingSkeletalVehicle = true;
+			if (VehicleMesh)
 			{
-				VehicleMesh->EmptyOverrideMaterials();
-				VehicleMesh->SetStaticMesh(M);
-				VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
-				VehicleMesh->SetRelativeScale3D(FVector(0.54f));
+				VehicleMesh->SetVisibility(false, true);
 			}
-			else if (UStaticMesh* Fallback = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+			const float VehScale = (bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? (0.54f * AttDef.Scale) : 0.54f;
+			VehicleSkelMesh->SetSkeletalMesh(SkelVeh);
+			VehicleSkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f) + (bHasAttBone ? AttDef.Offset : FVector::ZeroVector));
+			VehicleSkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f) + (bHasAttBone ? AttDef.Rot : FRotator::ZeroRotator));
+			VehicleSkelMesh->SetRelativeScale3D(FVector(VehScale));
+			VehicleSkelMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+			VehicleSkelMesh->SetVisibility(true, true);
+
+			CurrentVehicleSkeletonStem = InferVehicleOrPetSkelStem(SkelVeh->GetPathName(), bHasAttBone ? &AttDef : nullptr, false);
+			if (Net && !CurrentVehicleSkeletonStem.IsEmpty())
 			{
-				VehicleMesh->SetStaticMesh(Fallback);
-				VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
-				VehicleMesh->SetRelativeScale3D(FVector(1.8f, 0.65f, 0.25f));
-				ApplyMeshColor(VehicleMesh, FLinearColor(0.10f, 0.78f, 1.0f));
+				CurrentVehicleIdleAnim = LoadAnimClipFromRegistry(Net, CurrentVehicleSkeletonStem, 0, -1);
+				if (!CurrentVehicleIdleAnim)
+				{
+					CurrentVehicleIdleAnim = LoadAnimClipFromRegistry(Net, CurrentVehicleSkeletonStem, 1, -1);
+				}
+				CurrentVehicleWalkAnim = LoadAnimClipFromRegistry(Net, CurrentVehicleSkeletonStem, 1, -1);
+				CurrentVehicleRunAnim = LoadAnimClipFromRegistry(Net, CurrentVehicleSkeletonStem, 3, -1);
+				if (!CurrentVehicleRunAnim)
+				{
+					CurrentVehicleRunAnim = CurrentVehicleWalkAnim;
+				}
+				CurrentVehicleBoosterAnim = LoadAnimClipFromRegistry(Net, CurrentVehicleSkeletonStem, 2, -1);
+				if (!CurrentVehicleBoosterAnim)
+				{
+					CurrentVehicleBoosterAnim = CurrentVehicleRunAnim;
+				}
+			}
+
+			UAnimSequence* InitVehAnim = bMoving
+				? (CurrentVehicleRunAnim ? CurrentVehicleRunAnim.Get() : (CurrentVehicleWalkAnim ? CurrentVehicleWalkAnim.Get() : CurrentVehicleIdleAnim.Get()))
+				: CurrentVehicleIdleAnim.Get();
+			if (InitVehAnim)
+			{
+				VehicleSkelMesh->PlayAnimation(InitVehAnim, true);
+				VehicleSkelMesh->SetPlayRate(1.0f);
+				LastAppliedVehicleAnim = InitVehAnim;
+				VehicleSkelMesh->TickAnimation(0.0f, false);
+				VehicleSkelMesh->RefreshBoneTransforms();
 			}
 		}
-		VehicleMesh->SetVisibility(bVehicleMounted);
+		else
+		{
+			if (VehicleSkelMesh)
+			{
+				VehicleSkelMesh->SetVisibility(false, true);
+			}
+			if (VehicleMesh)
+			{
+				UStaticMesh* M = !ResolvedVehiclePath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedVehiclePath) : nullptr;
+				if (!M && !AttVehiclePath.IsEmpty())
+				{
+					M = LoadObject<UStaticMesh>(nullptr, *AttVehiclePath);
+				}
+				if (M)
+				{
+					VehicleMesh->EmptyOverrideMaterials();
+					VehicleMesh->SetStaticMesh(M);
+					const float VehScale = (bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? (0.54f * AttDef.Scale) : 0.54f;
+					VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f) + (bHasAttBone ? AttDef.Offset : FVector::ZeroVector));
+					VehicleMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f) + (bHasAttBone ? AttDef.Rot : FRotator::ZeroRotator));
+					VehicleMesh->SetRelativeScale3D(FVector(VehScale));
+				}
+				else if (UStaticMesh* Fallback = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")))
+				{
+					VehicleMesh->SetStaticMesh(Fallback);
+					VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+					VehicleMesh->SetRelativeScale3D(FVector(1.8f, 0.65f, 0.25f));
+					ApplyMeshColor(VehicleMesh, FLinearColor(0.10f, 0.78f, 1.0f));
+				}
+				VehicleMesh->SetVisibility(true, true);
+			}
+		}
 	}
+	else
+	{
+		if (VehicleMesh)
+		{
+			VehicleMesh->SetVisibility(false, true);
+		}
+		if (VehicleSkelMesh)
+		{
+			VehicleSkelMesh->SetVisibility(false, true);
+		}
+	}
+
 	if (VehicleThrusterLight)
 	{
 		VehicleThrusterLight->SetLightColor(bIsBoard ? FLinearColor(1.0f, 0.72f, 0.18f) : FLinearColor(0.15f, 0.85f, 1.0f));
@@ -1067,12 +1420,11 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 	{
 		const float BaseZ = bVehicleMounted ? (bIsBoard ? -42.0f : -34.0f) : -52.0f;
 		SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
-		const bool bMoving = GetVelocity().Size2D() > 25.0f;
 		UAnimSequence* TargetAnim = nullptr;
 		if (bVehicleMounted)
 		{
 			AttackAnimTimer = 0.0f;
-			TargetAnim = ResolveVehicleAnim(bIsFemaleCharacter, EffType, bMoving ? TEXT("Run") : TEXT("Stay"));
+			TargetAnim = ResolveVehicleAnim(Net, bIsFemaleCharacter, EffType, bMoving ? TEXT("Run") : TEXT("Stay"), CurrentVehicleAsset);
 		}
 		else
 		{
@@ -1128,12 +1480,41 @@ void ARanPlayerCharacter::SetWingsFromPutOn(bool bActive, const FString& WingAss
 
 	if (bWingsEquipped)
 	{
-		const FString ResolvedWingPath = FRanCharacterAppearance::ResolveWingMeshPath(WingAsset);
+		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		if (CurrentWingAsset.IsEmpty() && Net)
+		{
+			FRanPutOnItemInfo WingEq;
+			if (Net->GetEquippedPutOnItem(19, WingEq) && WingEq.IsValid())
+			{
+				const int32 EffM = (WingEq.DisguiseMainID >= 0 && WingEq.DisguiseSubID >= 0) ? WingEq.DisguiseMainID : WingEq.MainID;
+				const int32 EffS = (WingEq.DisguiseMainID >= 0 && WingEq.DisguiseSubID >= 0) ? WingEq.DisguiseSubID : WingEq.SubID;
+				const FString AssetFirst = Net->GetItemCpsAsset(EffM, EffS);
+				CurrentWingAsset = !AssetFirst.IsEmpty() ? AssetFirst : Net->GetItemCpsFileName(EffM, EffS);
+			}
+		}
+
+		FRanAttBoneDef AttDef;
+		const bool bHasAttBone = ResolveAttBoneForSlot(Net, 19, -1, CurrentWingAsset, AttDef);
+		FString ResolvedWingPath = FRanCharacterAppearance::ResolveWingMeshPath(CurrentWingAsset);
+		if (bHasAttBone && ResolvedWingPath.Contains(TEXT("SM_RanWings_Phoenix")))
+		{
+			const FString AttPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, AttDef.Key, nullptr);
+			if (!AttPath.IsEmpty())
+			{
+				ResolvedWingPath = AttPath;
+			}
+		}
+
 		if (UStaticMesh* M = !ResolvedWingPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedWingPath) : nullptr)
 		{
 			WingsMesh->EmptyOverrideMaterials();
 			WingsMesh->SetStaticMesh(M);
 			AttachWingsToSpineSocket();
+			if (bHasAttBone && GetMesh())
+			{
+				const FName CurSock = WingsMesh->GetAttachSocketName();
+				ApplyAttBoneToAttachedMesh(GetMesh(), WingsMesh, CurSock, FVector(-14.0f, 0.0f, 6.0f), FRotator(0.0f, -90.0f, 0.0f), 0.44f, AttDef);
+			}
 			if (ResolvedWingPath.Contains(TEXT("SM_RanWings_Phoenix")))
 			{
 				if (UMaterialInterface* GoldWingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
@@ -1163,28 +1544,139 @@ void ARanPlayerCharacter::SetWingsFromPutOn(bool bActive, const FString& WingAss
 
 void ARanPlayerCharacter::SetPetActiveFromServer(bool bActive, int32 PetType)
 {
-	if (bPetActive == bActive && PetMesh && PetMesh->IsVisible() == bActive)
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	FString StemToUse = CurrentPetAssetStem;
+	if (bActive && StemToUse.IsEmpty() && PetType >= 0)
 	{
+		StemToUse = FString::Printf(TEXT("pet_%02d"), PetType + 1);
+	}
+	SetPetVisualFromServer(bActive, PetType, StemToUse, Net);
+}
+
+void ARanPlayerCharacter::SetPetVisualFromServer(bool bActive, int32 PetType, const FString& ChfOrAssetStem, const URanNetBridgeSubsystem* Net)
+{
+	if (!Net && GetGameInstance())
+	{
+		Net = GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
+	}
+
+	bPetActive = bActive;
+	CurrentPetType = PetType;
+	if (!ChfOrAssetStem.IsEmpty())
+	{
+		CurrentPetAssetStem = ChfOrAssetStem;
+	}
+
+	if (!bPetActive)
+	{
+		bUsingSkeletalPet = false;
+		CurrentPetAttOffset = FVector::ZeroVector;
+		CurrentPetIdleAnim = nullptr;
+		CurrentPetWalkAnim = nullptr;
+		LastAppliedPetAnim = nullptr;
+		if (PetMesh)
+		{
+			PetMesh->SetVisibility(false, true);
+		}
+		if (PetSkelMesh)
+		{
+			PetSkelMesh->SetVisibility(false, true);
+		}
 		return;
 	}
-	bPetActive = bActive;
-	if (PetMesh)
+
+	FRanAttBoneDef AttDef;
+	const bool bHasAttBone = (Net != nullptr && !ChfOrAssetStem.IsEmpty() && Net->ResolveAttBoneAsset(ChfOrAssetStem, AttDef));
+	FString PetMeshPath = FRanCharacterAppearance::ResolvePetMeshPath(ChfOrAssetStem);
+	if (bHasAttBone && PetMeshPath.Contains(TEXT("SM_RanPet_Cat")))
 	{
-		if (bPetActive)
+		const FString AttPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, AttDef.Key, nullptr);
+		if (!AttPath.IsEmpty())
 		{
-			if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanChars/Accessories/SM_RanPet_Cat.SM_RanPet_Cat")))
+			PetMeshPath = AttPath;
+		}
+	}
+
+	USkeletalMesh* SkelPet = !PetMeshPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *PetMeshPath) : nullptr;
+	if (SkelPet && PetSkelMesh)
+	{
+		bUsingSkeletalPet = true;
+		if (PetMesh)
+		{
+			PetMesh->SetVisibility(false, true);
+		}
+		CurrentPetAttOffset = bHasAttBone ? AttDef.Offset : FVector::ZeroVector;
+		const float PetScale = (bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? (0.54f * AttDef.Scale) : 0.54f;
+		PetSkelMesh->SetSkeletalMesh(SkelPet);
+		PetSkelMesh->SetRelativeLocation(FVector(-45.0f, 75.0f, -52.0f) + CurrentPetAttOffset);
+		PetSkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f) + (bHasAttBone ? AttDef.Rot : FRotator::ZeroRotator));
+		PetSkelMesh->SetRelativeScale3D(FVector(PetScale));
+		PetSkelMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		PetSkelMesh->SetVisibility(true, true);
+
+		CurrentPetSkeletonStem = InferVehicleOrPetSkelStem(SkelPet->GetPathName(), bHasAttBone ? &AttDef : nullptr, true);
+		if (CurrentPetSkeletonStem.IsEmpty() && Net && !ChfOrAssetStem.IsEmpty())
+		{
+			CurrentPetSkeletonStem = Net->GetCrowSkeletonStemByChf(ChfOrAssetStem);
+		}
+
+		CurrentPetIdleAnim = nullptr;
+		CurrentPetWalkAnim = nullptr;
+		LastAppliedPetAnim = nullptr;
+		if (Net && !CurrentPetSkeletonStem.IsEmpty())
+		{
+			CurrentPetIdleAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 0, -1);
+			if (!CurrentPetIdleAnim)
 			{
-				PetMesh->SetStaticMesh(M);
-				PetMesh->SetRelativeScale3D(FVector(1.0f));
+				CurrentPetIdleAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 1, -1);
 			}
-			else if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
+			CurrentPetWalkAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 2, -1);
+			if (!CurrentPetWalkAnim)
 			{
-				PetMesh->SetStaticMesh(Sphere);
-				PetMesh->SetRelativeScale3D(FVector(0.36f));
-				ApplyMeshColor(PetMesh, FLinearColor(0.95f, 0.82f, 0.30f));
+				CurrentPetWalkAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 3, -1);
 			}
 		}
-		PetMesh->SetVisibility(bPetActive);
+
+		const bool bMoving = GetVelocity().Size2D() > 25.0f;
+		UAnimSequence* InitPetAnim = (bMoving && CurrentPetWalkAnim) ? CurrentPetWalkAnim.Get() : CurrentPetIdleAnim.Get();
+		if (InitPetAnim)
+		{
+			PetSkelMesh->PlayAnimation(InitPetAnim, true);
+			PetSkelMesh->SetPlayRate(1.0f);
+			LastAppliedPetAnim = InitPetAnim;
+			PetSkelMesh->TickAnimation(0.0f, false);
+			PetSkelMesh->RefreshBoneTransforms();
+		}
+		return;
+	}
+
+	bUsingSkeletalPet = false;
+	CurrentPetIdleAnim = nullptr;
+	CurrentPetWalkAnim = nullptr;
+	LastAppliedPetAnim = nullptr;
+	if (PetSkelMesh)
+	{
+		PetSkelMesh->SetVisibility(false, true);
+	}
+	if (PetMesh)
+	{
+		if (UStaticMesh* M = !PetMeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *PetMeshPath) : nullptr)
+		{
+			PetMesh->SetStaticMesh(M);
+			PetMesh->SetRelativeScale3D(FVector(1.0f));
+		}
+		else if (UStaticMesh* FallbackCat = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanChars/Accessories/SM_RanPet_Cat.SM_RanPet_Cat")))
+		{
+			PetMesh->SetStaticMesh(FallbackCat);
+			PetMesh->SetRelativeScale3D(FVector(1.0f));
+		}
+		else if (UStaticMesh* Sphere = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere")))
+		{
+			PetMesh->SetStaticMesh(Sphere);
+			PetMesh->SetRelativeScale3D(FVector(0.36f));
+			ApplyMeshColor(PetMesh, FLinearColor(0.95f, 0.82f, 0.30f));
+		}
+		PetMesh->SetVisibility(true, true);
 	}
 }
 
@@ -1420,8 +1912,9 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	const float BaseZ = bVehicleMounted ? (EffType == 0 ? -42.0f : -34.0f) : -52.0f;
 	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
 
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	UAnimSequence* InitialClip = bVehicleMounted
-		? ResolveVehicleAnim(bIsFemaleCharacter, EffType, TEXT("Stay"))
+		? ResolveVehicleAnim(Net, bIsFemaleCharacter, EffType, TEXT("Stay"), CurrentVehicleAsset)
 		: IdleAnim.Get();
 	if (InitialClip)
 	{
@@ -1528,7 +2021,14 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int32 WeaponArchetypeOverride)
 {
 	if (!EquippedWeaponMesh || GearAssetName.IsEmpty()) return;
-	const FString MeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	FRanAttBoneDef AttDef;
+	const bool bHasAttBone = ResolveAttBoneForSlot(Net, 5, 11, GearAssetName, AttDef);
+	FString MeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
+	if (MeshPath.IsEmpty() && bHasAttBone)
+	{
+		MeshPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, AttDef.Key, nullptr);
+	}
 	if (UStaticMesh* CustomMesh = !MeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *MeshPath) : nullptr)
 	{
 		const int32 Archetype = (WeaponArchetypeOverride >= 0)
@@ -1541,10 +2041,18 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 		EquippedWeaponMesh->EmptyOverrideMaterials();
 		WeaponAuraDynMat = nullptr;
 		EquippedWeaponMesh->SetStaticMesh(CustomMesh);
-		EquippedWeaponMesh->SetRelativeLocation(RelLocR);
-		EquippedWeaponMesh->SetRelativeRotation(Grip.RightRelRotation);
-		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
-		EquippedWeaponMesh->SetWorldScale3D(FVector(WScale));
+		if (bHasAttBone && GetMesh())
+		{
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMesh, TEXT("Bip01_R_Hand"), RelLocR, Grip.RightRelRotation, WScale, AttDef);
+		}
+		else
+		{
+			EquippedWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_R_Hand"));
+			EquippedWeaponMesh->SetRelativeLocation(RelLocR);
+			EquippedWeaponMesh->SetRelativeRotation(Grip.RightRelRotation);
+			EquippedWeaponMesh->SetUsingAbsoluteScale(true);
+			EquippedWeaponMesh->SetWorldScale3D(FVector(WScale));
+		}
 		EquippedWeaponMesh->SetVisibility(true, true);
 		SetWeaponUpgradeAura(CurrentWeaponUpgradeGrade);
 	}
@@ -1559,11 +2067,18 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 		EquippedWeaponMeshL->SetVisibility(false, true);
 		return;
 	}
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	FRanAttBoneDef AttDef;
+	const bool bHasAttBone = ResolveAttBoneForSlot(Net, 6, 12, GearAssetName, AttDef);
 	const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(CurrentWeaponClassIdx, bIsFemaleCharacter);
 	UStaticMesh* LMesh = nullptr;
 	if (!GearAssetName.IsEmpty())
 	{
-		const FString LMeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
+		FString LMeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
+		if (LMeshPath.IsEmpty() && bHasAttBone)
+		{
+			LMeshPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, AttDef.Key, nullptr);
+		}
 		if (!LMeshPath.IsEmpty())
 		{
 			LMesh = LoadObject<UStaticMesh>(nullptr, *LMeshPath);
@@ -1578,10 +2093,18 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 		const FVector RelLocL = FRanCharacterAppearance::ComputeHandRelativeLocation(
 			GetMesh(), TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, Grip.LeftGripPointCm, Grip.WorldScale, Grip.LeftPalmOffsetCm);
 		EquippedWeaponMeshL->SetStaticMesh(LMesh);
-		EquippedWeaponMeshL->SetRelativeLocation(RelLocL);
-		EquippedWeaponMeshL->SetRelativeRotation(Grip.LeftRelRotation);
-		EquippedWeaponMeshL->SetUsingAbsoluteScale(true);
-		EquippedWeaponMeshL->SetWorldScale3D(FVector(Grip.WorldScale));
+		if (bHasAttBone && GetMesh())
+		{
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMeshL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, Grip.WorldScale, AttDef);
+		}
+		else
+		{
+			EquippedWeaponMeshL->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_L_Hand"));
+			EquippedWeaponMeshL->SetRelativeLocation(RelLocL);
+			EquippedWeaponMeshL->SetRelativeRotation(Grip.LeftRelRotation);
+			EquippedWeaponMeshL->SetUsingAbsoluteScale(true);
+			EquippedWeaponMeshL->SetWorldScale3D(FVector(Grip.WorldScale));
+		}
 		EquippedWeaponMeshL->SetVisibility(EquippedWeaponMesh && EquippedWeaponMesh->IsVisible(), true);
 	}
 }
@@ -1645,10 +2168,24 @@ void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 		EquippedHeadMesh->SetVisibility(false, true);
 		return;
 	}
-	const FString MeshPath = FRanCharacterAppearance::ResolveHeadGearMeshPath(GearAssetName);
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	FRanAttBoneDef AttDef;
+	const bool bHasAttBone = ResolveAttBoneForSlot(Net, 0, -1, GearAssetName, AttDef);
+	FString MeshPath = FRanCharacterAppearance::ResolveHeadGearMeshPath(GearAssetName);
+	if (MeshPath.IsEmpty() && bHasAttBone)
+	{
+		MeshPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, AttDef.Key, nullptr);
+	}
 	if (UStaticMesh* HeadMesh = !MeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *MeshPath) : nullptr)
 	{
 		AttachHeadGearToHeadBone();
+		if (bHasAttBone && GetMesh())
+		{
+			const bool bHasHeadBone = (GetMesh()->GetBoneIndex(TEXT("Bip01_Head")) != INDEX_NONE);
+			const FName HeadSocket = bHasHeadBone ? FName(TEXT("Bip01_Head")) : FName(NAME_None);
+			const FVector DefRelLoc = bHasHeadBone ? FVector(0.0f, 0.0f, 4.0f) : FVector(0.0f, 0.0f, 140.0f);
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedHeadMesh, HeadSocket, DefRelLoc, FRotator::ZeroRotator, 0.50f, AttDef);
+		}
 		EquippedHeadMesh->EmptyOverrideMaterials();
 		EquippedHeadMesh->SetStaticMesh(HeadMesh);
 		EquippedHeadMesh->SetVisibility(true, true);
@@ -1666,17 +2203,27 @@ FString ARanPlayerCharacter::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 Mai
 
 void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID)
 {
-	// Step 2 + v3.2.0: Direct ItemCpsMap (.cps -> SKM_*Armor_Cps_*) + starter fallback modular 3D body armor!
+	// Step 2 + v4.8.0: Query ItemCpsMap AssetName FIRST (deduplicated canonical UE paths/stems), falling back to CpsFileName + starter legacy!
 	if (!GetMesh()) return;
+	FString CpsAssetName;
 	FString CpsFileName;
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
+			CpsAssetName = Net->GetItemCpsAsset(MainID, SubID);
 			CpsFileName = Net->GetItemCpsFileName(MainID, SubID);
 		}
 	}
-	const FString MeshPath = ResolveBodyArmorMeshPath(SlotIndex, MainID, SubID, bIsFemaleCharacter, CpsFileName);
+	FString MeshPath;
+	if (!CpsAssetName.IsEmpty())
+	{
+		MeshPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(CpsAssetName, bIsFemaleCharacter);
+	}
+	if (MeshPath.IsEmpty())
+	{
+		MeshPath = ResolveBodyArmorMeshPath(SlotIndex, MainID, SubID, bIsFemaleCharacter, CpsFileName);
+	}
 	if (MeshPath.IsEmpty()) return;
 
 	USkeletalMeshComponent* TargetSlot = nullptr;
@@ -1706,8 +2253,8 @@ void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int
 		{
 			ArmorCostumeMesh->SetVisibility(false, true);
 		}
-		UE_LOG(LogTemp, Display, TEXT("[RanPlayer] Equipped 3D Skeletal Armor (Female=%d) Slot=%d Item=(%d,%d) Cps='%s' -> %s"),
-			bIsFemaleCharacter ? 1 : 0, SlotIndex, MainID, SubID, *CpsFileName, *MeshPath);
+		UE_LOG(LogTemp, Display, TEXT("[RanPlayer] Equipped 3D Skeletal Armor (Female=%d) Slot=%d Item=(%d,%d) Asset='%s' Cps='%s' -> %s"),
+			bIsFemaleCharacter ? 1 : 0, SlotIndex, MainID, SubID, *CpsAssetName, *CpsFileName, *MeshPath);
 	}
 }
 
@@ -2095,14 +2642,45 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 				MoveComp->MaxWalkSpeed = bVehicleBoost ? 1140.0f : 860.0f;
 			}
 		}
+		URanNetBridgeSubsystem* NetForVeh = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 		UAnimSequence* TargetIdle = bVehicleMounted
-			? ResolveVehicleAnim(bIsFemaleCharacter, EffType, TEXT("Stay"))
+			? ResolveVehicleAnim(NetForVeh, bIsFemaleCharacter, EffType, TEXT("Stay"), CurrentVehicleAsset)
 			: IdleAnim.Get();
 		UAnimSequence* GroundMoveClip = (Speed > 320.0f && RunAnim) ? RunAnim.Get() : WalkAnim.Get();
 		UAnimSequence* TargetWalk = bVehicleMounted
-			? ResolveVehicleAnim(bIsFemaleCharacter, EffType, bVehicleBoost ? TEXT("Booster") : ((Speed > 420.0f) ? TEXT("Run") : TEXT("Walk")))
+			? ResolveVehicleAnim(NetForVeh, bIsFemaleCharacter, EffType, bVehicleBoost ? TEXT("Booster") : ((Speed > 420.0f) ? TEXT("Run") : TEXT("Walk")), CurrentVehicleAsset)
 			: GroundMoveClip;
 		UAnimSequence* DesiredClip = bShouldWalk ? (TargetWalk ? TargetWalk : TargetIdle) : TargetIdle;
+
+		if (bVehicleMounted && bUsingSkeletalVehicle && VehicleSkelMesh)
+		{
+			UAnimSequence* DesiredVehAnim = CurrentVehicleIdleAnim.Get();
+			if (bShouldWalk)
+			{
+				if (bVehicleBoost && CurrentVehicleBoosterAnim)
+				{
+					DesiredVehAnim = CurrentVehicleBoosterAnim.Get();
+				}
+				else if (Speed > 420.0f && CurrentVehicleRunAnim)
+				{
+					DesiredVehAnim = CurrentVehicleRunAnim.Get();
+				}
+				else if (CurrentVehicleWalkAnim)
+				{
+					DesiredVehAnim = CurrentVehicleWalkAnim.Get();
+				}
+				else if (CurrentVehicleRunAnim)
+				{
+					DesiredVehAnim = CurrentVehicleRunAnim.Get();
+				}
+			}
+			if (DesiredVehAnim && LastAppliedVehicleAnim.Get() != DesiredVehAnim)
+			{
+				VehicleSkelMesh->PlayAnimation(DesiredVehAnim, true);
+				LastAppliedVehicleAnim = DesiredVehAnim;
+			}
+			VehicleSkelMesh->SetPlayRate(bShouldWalk ? FMath::Clamp(Speed / 360.0f, 0.9f, 1.8f) : 1.0f);
+		}
 
 		if (bShouldWalk || bVehicleMounted)
 		{
@@ -2233,13 +2811,30 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 		WeaponAuraLight->SetIntensity(WeaponAuraBaseIntensity * Pulse);
 	}
 
-	// Phase S: Animate Companion Pet gentle hover + Wings subtle breath
-	if (bPetActive && PetMesh)
+	// Phase S / Phase F: Animate Companion Pet (skeletal Walk/Idle or static hover)
+	if (bPetActive)
 	{
 		PetOrbitTime += DeltaTime;
-		const float BobZ = -40.0f + 12.0f * FMath::Sin(PetOrbitTime * 3.4f);
 		const float SwayY = 78.0f + 8.0f * FMath::Cos(PetOrbitTime * 1.9f);
-		PetMesh->SetRelativeLocation(FVector(-40.0f, SwayY, BobZ));
+		if (bUsingSkeletalPet && PetSkelMesh)
+		{
+			const float Speed = GetVelocity().Size2D();
+			const bool bPetWalk = (Speed > 25.0f);
+			const float BobZ = -52.0f + 3.0f * FMath::Sin(PetOrbitTime * 3.4f);
+			PetSkelMesh->SetRelativeLocation(FVector(-45.0f, SwayY, BobZ) + CurrentPetAttOffset);
+			UAnimSequence* DesiredPetAnim = (bPetWalk && CurrentPetWalkAnim) ? CurrentPetWalkAnim.Get() : CurrentPetIdleAnim.Get();
+			if (DesiredPetAnim && LastAppliedPetAnim.Get() != DesiredPetAnim)
+			{
+				PetSkelMesh->PlayAnimation(DesiredPetAnim, true);
+				LastAppliedPetAnim = DesiredPetAnim;
+			}
+			PetSkelMesh->SetPlayRate(bPetWalk ? FMath::Clamp(Speed / 240.0f, 0.9f, 1.8f) : 1.0f);
+		}
+		else if (PetMesh)
+		{
+			const float BobZ = -40.0f + 12.0f * FMath::Sin(PetOrbitTime * 3.4f);
+			PetMesh->SetRelativeLocation(FVector(-40.0f, SwayY, BobZ));
+		}
 	}
 
 	// Style #3 R4: Keep golden magic circle & 3D rising sparks hugging sloped terrain when moving in world gameplay
@@ -2340,9 +2935,10 @@ void ARanPlayerCharacter::ApplyCharacterShadowQuality(int32 QualityTier)
 	const bool bEnableCapsule = (CachedShadowQualityTier >= 1);
 
 	FRanCharacterAppearance::ApplyContactAndCapsuleShadows(GetMesh(), bEnableContact, bEnableCapsule, 0.25f);
-	USkeletalMeshComponent* ModularSlots[7] = {
+	USkeletalMeshComponent* ModularSlots[9] = {
 		FaceMesh.Get(), HairMesh.Get(), ArmorUpperMesh.Get(),
-		ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get()
+		ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get(),
+		VehicleSkelMesh.Get(), PetSkelMesh.Get()
 	};
 	for (USkeletalMeshComponent* Comp : ModularSlots)
 	{

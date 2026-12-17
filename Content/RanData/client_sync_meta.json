@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-17T09:40:56+07:00",
+  "syncedAt": "2026-12-17T18:21:22+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -119,7 +119,7 @@
     "CrowChfMap.tsv": {
       "rows": 1328,
       "lines": 1329,
-      "sha256": "f1c708e664b93ce25621efd6e0de8ba3e340105ff8ad9f691ead28332a9ed4b7"
+      "sha256": "d94504f93770da5f11619506ceba41376b6f827b92181accfb81781758348798"
     },
     "GateRegistry.tsv": {
       "rows": 287,
@@ -132,9 +132,9 @@
       "sha256": "93ff20f316c080849b980ff02298dcab2912883ae33fdc841788690d5823fb3a"
     },
     "ItemCpsMap.tsv": {
-      "rows": 10906,
-      "lines": 10907,
-      "sha256": "7bd7ac55d4d1919f49d3b67a0bbf3923adf06e089c4b8c939bd46e3424cdbd31"
+      "rows": 12501,
+      "lines": 12502,
+      "sha256": "d703eeca3a2de7c76d9f44b8c20c9d18cc28343f3fea96fa27f74d1d0420d2ed"
     },
     "MapLightsRegistry.tsv": {
       "rows": 7129,
@@ -195,6 +195,21 @@
       "rows": 147,
       "lines": 148,
       "sha256": "8da259ba92191c74aaa4c8e3dec40f8308182d48c20ca69c25453915cecabc57"
+    },
+    "MapSoundsRegistry.tsv": {
+      "rows": 730,
+      "lines": 731,
+      "sha256": "f7721ffd30e10bf633b7db5fb22f31e24c679e5424a8ccc30d100df8ccb18db9"
+    },
+    "AttBoneRegistry.tsv": {
+      "rows": 3438,
+      "lines": 3439,
+      "sha256": "3e43ca8f4fdce4c928ac231c98b72ed5d1acdbf7fc928651d179a8f54c72a141"
+    },
+    "AnimClipRegistry.tsv": {
+      "rows": 5276,
+      "lines": 5277,
+      "sha256": "c6437b71e15943c7dd8a8ea9e4c6899edc92b63d6bee3aec1c486a912ad02278"
     }
   }
 }

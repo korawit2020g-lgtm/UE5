@@ -18,6 +18,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "HAL/IConsoleManager.h"
+#include "Misc/Paths.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "Styling/CoreStyle.h"
@@ -84,6 +85,94 @@ namespace
 			NewComp->RegisterComponent();
 		}
 		return NewComp;
+	}
+
+	bool ResolveRemoteAttBone(
+		const URanNetBridgeSubsystem* Net,
+		const FString& PrimaryToken,
+		const FString& FallbackToken,
+		FRanAttBoneDef& OutDef)
+	{
+		if (!Net)
+		{
+			return false;
+		}
+		if (!PrimaryToken.IsEmpty() && Net->ResolveAttBoneAsset(PrimaryToken, OutDef))
+		{
+			return true;
+		}
+		if (!FallbackToken.IsEmpty() && Net->ResolveAttBoneAsset(FallbackToken, OutDef))
+		{
+			return true;
+		}
+		return false;
+	}
+
+	void ApplyRemoteAttBoneTransform(
+		USkeletalMeshComponent* SkelMesh,
+		UStaticMeshComponent* Comp,
+		const FName& DefaultSocket,
+		const FVector& DefaultRelLoc,
+		const FRotator& DefaultRelRot,
+		float DefaultWorldScale,
+		const FRanAttBoneDef& AttDef)
+	{
+		if (!SkelMesh || !Comp)
+		{
+			return;
+		}
+		FName TargetSocket = DefaultSocket;
+		if (!AttDef.AttachBone.IsEmpty())
+		{
+			const FName CustomSocket = FRanCharacterAppearance::ResolveAttachBoneName(SkelMesh, AttDef.AttachBone);
+			if (CustomSocket != NAME_None)
+			{
+				TargetSocket = CustomSocket;
+			}
+		}
+		Comp->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TargetSocket);
+		Comp->SetUsingAbsoluteScale(true);
+
+		double SockScale = 1.0;
+		if (TargetSocket != NAME_None && SkelMesh->DoesSocketExist(TargetSocket))
+		{
+			const FVector S = SkelMesh->GetSocketTransform(TargetSocket, RTS_World).GetScale3D();
+			if (S.X > 0.002)
+			{
+				SockScale = S.X;
+			}
+		}
+
+		const float AttScale = (AttDef.Scale > 0.01f && AttDef.Scale <= 20.0f) ? AttDef.Scale : 1.0f;
+		const FVector ScaledOffset = AttDef.Offset.IsNearlyZero() ? FVector::ZeroVector : (AttDef.Offset / SockScale);
+		Comp->SetRelativeLocation(DefaultRelLoc + ScaledOffset);
+		Comp->SetRelativeRotation(DefaultRelRot + AttDef.Rot);
+		Comp->SetWorldScale3D(FVector(DefaultWorldScale * AttScale));
+	}
+
+	UAnimSequence* LoadRemoteVehicleClip(const URanNetBridgeSubsystem* Net, const FString& SkelStem, bool bMoving, bool bBooster)
+	{
+		if (!Net || SkelStem.IsEmpty())
+		{
+			return nullptr;
+		}
+		auto TryMain = [Net, &SkelStem](int32 MainType) -> UAnimSequence*
+		{
+			const FString Path = Net->ResolveAnimClipAssetPath(SkelStem, MainType, -1);
+			return !Path.IsEmpty() ? LoadObject<UAnimSequence>(nullptr, *Path) : nullptr;
+		};
+
+		if (bMoving)
+		{
+			if (bBooster)
+			{
+				if (UAnimSequence* Seq = TryMain(2)) return Seq; // AN_VEHICLE_BOOSTER
+			}
+			if (UAnimSequence* Seq = TryMain(3)) return Seq; // AN_VEHICLE_RUN
+			if (UAnimSequence* Seq = TryMain(1)) return Seq; // AN_VEHICLE_WALK
+		}
+		if (UAnimSequence* Seq = TryMain(0)) return Seq; // AN_VEHICLE_STAY
+		return TryMain(1); // Fallback if sheet uses 1 for Idle
 	}
 }
 
@@ -604,22 +693,31 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		TWeakObjectPtr<USkeletalMeshComponent>* CompPtr;
 		const TCHAR* CompName;
 	};
-	FArmorSlotDesc ArmorDescs[4] = {
-		{ 1, &State.ArmorUpperComp, TEXT("RemotePcArmor_Upper") },
-		{ 2, &State.ArmorLowerComp, TEXT("RemotePcArmor_Lower") },
-		{ 3, &State.ArmorHandComp,  TEXT("RemotePcArmor_Hand") },
-		{ 4, &State.ArmorFootComp,  TEXT("RemotePcArmor_Foot") }
+	FArmorSlotDesc ArmorDescs[5] = {
+		{ 1,  &State.ArmorUpperComp,   TEXT("RemotePcArmor_Upper") },
+		{ 2,  &State.ArmorLowerComp,   TEXT("RemotePcArmor_Lower") },
+		{ 3,  &State.ArmorHandComp,    TEXT("RemotePcArmor_Hand") },
+		{ 4,  &State.ArmorFootComp,    TEXT("RemotePcArmor_Foot") },
+		{ 14, &State.ArmorCostumeComp, TEXT("RemotePcArmor_Costume") }
 	};
+	bool bEquippedCostumeSlot14 = false;
 	for (const FArmorSlotDesc& Desc : ArmorDescs)
 	{
 		int32 VisMain = -1, VisSub = -1, Grade = 0;
 		const bool bHasItem = State.Info.GetVisualPutOnItem(Desc.SlotIdx, VisMain, VisSub, Grade);
 		USkeletalMeshComponent* ArmorComp = EnsureArmorComp(*Desc.CompPtr, Desc.CompName);
 		bool bEquippedMesh = false;
-		if (bHasItem && ArmorComp)
+		if (bHasItem && ArmorComp && !(Desc.SlotIdx != 14 && bEquippedCostumeSlot14 && Desc.SlotIdx != 3))
 		{
+			const FString CpsAsset = Net ? Net->GetItemCpsAsset(VisMain, VisSub) : FString();
 			const FString CpsFile = Net ? Net->GetItemCpsFileName(VisMain, VisSub) : FString();
-			const FString ArmorPath = FRanCharacterAppearance::ResolveBodyArmorMeshPath(Desc.SlotIdx, VisMain, VisSub, State.bIsFemale, CpsFile);
+			FString ArmorPath = !CpsAsset.IsEmpty()
+				? FRanCharacterAppearance::ResolveCpsArmorMeshPath(CpsAsset, State.bIsFemale)
+				: FString();
+			if (ArmorPath.IsEmpty())
+			{
+				ArmorPath = FRanCharacterAppearance::ResolveBodyArmorMeshPath(Desc.SlotIdx, VisMain, VisSub, State.bIsFemale, CpsFile);
+			}
 			if (!ArmorPath.IsEmpty())
 			{
 				if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *ArmorPath))
@@ -629,6 +727,13 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 					ArmorComp->SetVisibility(true, true);
 					FRanCharacterAppearance::SetBaseBodyRegionVisible(SkelMesh, Desc.SlotIdx, false);
 					bEquippedMesh = true;
+					if (Desc.SlotIdx == 14)
+					{
+						bEquippedCostumeSlot14 = true;
+						if (USkeletalMeshComponent* C = State.ArmorUpperComp.Get()) C->SetVisibility(false, true);
+						if (USkeletalMeshComponent* C = State.ArmorLowerComp.Get()) C->SetVisibility(false, true);
+						if (USkeletalMeshComponent* C = State.ArmorFootComp.Get()) C->SetVisibility(false, true);
+					}
 				}
 			}
 		}
@@ -638,14 +743,20 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		}
 	}
 
-	// 3. Headgear (Slot 0) via ItemCpsMap -> /Game/RanChars/Gear/
+	// 3. Headgear (Slot 0) via ItemCpsMap + AttBoneRegistry -> /Game/RanChars/Gear/
 	{
 		int32 HeadM = -1, HeadS = -1, HeadGrade = 0;
 		const bool bHasHead = State.Info.GetVisualPutOnItem(0, HeadM, HeadS, HeadGrade);
 		const FString HeadAsset = (bHasHead && Net) ? Net->GetItemCpsAsset(HeadM, HeadS) : FString();
 		const FString HeadCpsFile = (bHasHead && Net) ? Net->GetItemCpsFileName(HeadM, HeadS) : FString();
 		const FString HeadLookup = !HeadAsset.IsEmpty() ? HeadAsset : HeadCpsFile;
-		const FString HeadPath = !HeadLookup.IsEmpty() ? FRanCharacterAppearance::ResolveHeadGearMeshPath(HeadLookup) : FString();
+		FRanAttBoneDef HeadAttDef;
+		const bool bHasHeadAttBone = bHasHead && ResolveRemoteAttBone(Net, HeadLookup, HeadCpsFile, HeadAttDef);
+		FString HeadPath = !HeadLookup.IsEmpty() ? FRanCharacterAppearance::ResolveHeadGearMeshPath(HeadLookup) : FString();
+		if (HeadPath.IsEmpty() && bHasHeadAttBone)
+		{
+			HeadPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, HeadAttDef.Key, nullptr);
+		}
 		if (UStaticMesh* HeadMesh = !HeadPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *HeadPath) : nullptr)
 		{
 			UStaticMeshComponent* HeadComp = State.HeadComp.Get();
@@ -661,14 +772,19 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 				HeadComp->RegisterComponent();
 				State.HeadComp = HeadComp;
 			}
+			const FVector DefHeadLoc = bHasHeadBone ? FVector(0.0f, 0.0f, 4.0f) : FVector(0.0f, 0.0f, 140.0f);
+			if (bHasHeadAttBone)
+			{
+				ApplyRemoteAttBoneTransform(SkelMesh, HeadComp, HeadSocket, DefHeadLoc, FRotator::ZeroRotator, 0.50f * State.ScaleRange, HeadAttDef);
+			}
 			else
 			{
 				HeadComp->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, HeadSocket);
 				HeadComp->SetUsingAbsoluteScale(true);
+				HeadComp->SetRelativeLocation(DefHeadLoc);
+				HeadComp->SetRelativeRotation(FRotator::ZeroRotator);
+				HeadComp->SetWorldScale3D(FVector(0.50f * State.ScaleRange));
 			}
-			HeadComp->SetRelativeLocation(bHasHeadBone ? FVector(0.0f, 0.0f, 4.0f) : FVector(0.0f, 0.0f, 140.0f));
-			HeadComp->SetRelativeRotation(FRotator::ZeroRotator);
-			HeadComp->SetWorldScale3D(FVector(0.50f * State.ScaleRange));
 			HeadComp->EmptyOverrideMaterials();
 			HeadComp->SetStaticMesh(HeadMesh);
 			HeadComp->SetVisibility(true, true);
@@ -697,7 +813,13 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			State.WeaponCompR = WeaponR;
 		}
 		const FString RWeaponLookup = !RGear.IsEmpty() ? RGear : RCpsFile;
-		const FString RWeaponPath = !RWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(RWeaponLookup) : FString();
+		FRanAttBoneDef RAttDef;
+		const bool bHasRAttBone = ResolveRemoteAttBone(Net, RWeaponLookup, RCpsFile, RAttDef);
+		FString RWeaponPath = !RWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(RWeaponLookup) : FString();
+		if (RWeaponPath.IsEmpty() && bHasRAttBone)
+		{
+			RWeaponPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, RAttDef.Key, nullptr);
+		}
 		RMesh = !RWeaponPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *RWeaponPath) : nullptr;
 		if (!RMesh)
 		{
@@ -720,9 +842,18 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			WeaponR->EmptyOverrideMaterials();
 			State.WeaponAuraDynMat = nullptr;
 			WeaponR->SetStaticMesh(RMesh);
-			WeaponR->SetRelativeLocation(RelLocR);
-			WeaponR->SetRelativeRotation(Grip.RightRelRotation);
-			WeaponR->SetWorldScale3D(FVector(WScale));
+			if (bHasRAttBone)
+			{
+				ApplyRemoteAttBoneTransform(SkelMesh, WeaponR, TEXT("Bip01_R_Hand"), RelLocR, Grip.RightRelRotation, WScale, RAttDef);
+			}
+			else
+			{
+				WeaponR->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_R_Hand"));
+				WeaponR->SetUsingAbsoluteScale(true);
+				WeaponR->SetRelativeLocation(RelLocR);
+				WeaponR->SetRelativeRotation(Grip.RightRelRotation);
+				WeaponR->SetWorldScale3D(FVector(WScale));
+			}
 			WeaponR->SetVisibility(true, true);
 		}
 		ApplyWeaponAura(Actor, State, FMath::Max(RGrade, LGrade), Net);
@@ -751,12 +882,19 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			State.WeaponCompL = WeaponL;
 		}
 		UStaticMesh* LMesh = nullptr;
+		FRanAttBoneDef LAttDef;
+		bool bHasLAttBone = false;
 		if (bHasLWeapon)
 		{
 			const FString LGear = Net ? Net->GetItemCpsAsset(LMain, LSub) : FString();
 			const FString LCpsFile = Net ? Net->GetItemCpsFileName(LMain, LSub) : FString();
 			const FString LWeaponLookup = !LGear.IsEmpty() ? LGear : LCpsFile;
-			const FString LWeaponPath = !LWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(LWeaponLookup) : FString();
+			bHasLAttBone = ResolveRemoteAttBone(Net, LWeaponLookup, LCpsFile, LAttDef);
+			FString LWeaponPath = !LWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(LWeaponLookup) : FString();
+			if (LWeaponPath.IsEmpty() && bHasLAttBone)
+			{
+				LWeaponPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, LAttDef.Key, nullptr);
+			}
 			if (!LWeaponPath.IsEmpty())
 			{
 				LMesh = LoadObject<UStaticMesh>(nullptr, *LWeaponPath);
@@ -785,9 +923,18 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 				SkelMesh, TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, Grip.LeftGripPointCm, WScaleL, Grip.LeftPalmOffsetCm * State.ScaleRange);
 			WeaponL->EmptyOverrideMaterials();
 			WeaponL->SetStaticMesh(LMesh);
-			WeaponL->SetRelativeLocation(RelLocL);
-			WeaponL->SetRelativeRotation(Grip.LeftRelRotation);
-			WeaponL->SetWorldScale3D(FVector(WScaleL));
+			if (bHasLAttBone)
+			{
+				ApplyRemoteAttBoneTransform(SkelMesh, WeaponL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, WScaleL, LAttDef);
+			}
+			else
+			{
+				WeaponL->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_L_Hand"));
+				WeaponL->SetUsingAbsoluteScale(true);
+				WeaponL->SetRelativeLocation(RelLocL);
+				WeaponL->SetRelativeRotation(Grip.LeftRelRotation);
+				WeaponL->SetWorldScale3D(FVector(WScaleL));
+			}
 			WeaponL->SetVisibility(true, true);
 		}
 	}
@@ -796,7 +943,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		WeaponL->SetVisibility(false, true);
 	}
 
-	// 5. Wings (Slot 19) attached to Bip01_Spine2 (with Bip01_Spine1 -> Bip01_Spine -> SkelMesh fallback)
+	// 5. Wings (Slot 19) attached to Bip01_Spine2 (or AttBoneRegistry AttachBone)
 	int32 WingM = -1, WingS = -1, WingGrade = 0;
 	bool bShowWings = false;
 	if (State.Info.GetVisualPutOnItem(19, WingM, WingS, WingGrade))
@@ -804,7 +951,17 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		const FString WingAsset = Net ? Net->GetItemCpsAsset(WingM, WingS) : FString();
 		const FString WingCps = Net ? Net->GetItemCpsFileName(WingM, WingS) : FString();
 		const FString WingLookup = !WingAsset.IsEmpty() ? WingAsset : WingCps;
-		const FString WingPath = FRanCharacterAppearance::ResolveWingMeshPath(WingLookup);
+		FRanAttBoneDef WingAttDef;
+		const bool bHasWingAttBone = ResolveRemoteAttBone(Net, WingLookup, WingCps, WingAttDef);
+		FString WingPath = FRanCharacterAppearance::ResolveWingMeshPath(WingLookup);
+		if (bHasWingAttBone && WingPath.Contains(TEXT("SM_RanWings_Phoenix")))
+		{
+			const FString AttWingPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, WingAttDef.Key, nullptr);
+			if (!AttWingPath.IsEmpty())
+			{
+				WingPath = AttWingPath;
+			}
+		}
 		if (UStaticMesh* WingMesh = !WingPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *WingPath) : nullptr)
 		{
 			static const TCHAR* SpineCandidates[] = {
@@ -832,14 +989,18 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 				Wings->RegisterComponent();
 				State.WingsComp = Wings;
 			}
+			if (bHasWingAttBone)
+			{
+				ApplyRemoteAttBoneTransform(SkelMesh, Wings, SpineSocket, FVector(-14.0f, 0.0f, 6.0f), FRotator(0.0f, -90.0f, 0.0f), 0.44f * State.ScaleRange, WingAttDef);
+			}
 			else
 			{
 				Wings->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, SpineSocket);
 				Wings->SetUsingAbsoluteScale(true);
+				Wings->SetRelativeLocation(FVector(-14.0f, 0.0f, 6.0f));
+				Wings->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+				Wings->SetWorldScale3D(FVector(0.44f * State.ScaleRange));
 			}
-			Wings->SetRelativeLocation(FVector(-14.0f, 0.0f, 6.0f));
-			Wings->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-			Wings->SetWorldScale3D(FVector(0.44f * State.ScaleRange));
 			Wings->EmptyOverrideMaterials();
 			Wings->SetStaticMesh(WingMesh);
 			if (WingPath.Contains(TEXT("SM_RanWings_Phoenix")))
@@ -871,14 +1032,29 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		{
 			const FString VehAsset = Net->GetItemCpsAsset(VehM, VehS);
 			const FString VehCps = Net->GetItemCpsFileName(VehM, VehS);
-			State.VehicleMeshPath = FRanCharacterAppearance::ResolveVehicleMeshPath(!VehAsset.IsEmpty() ? VehAsset : VehCps, State.VehicleType);
+			State.VehicleLookupToken = !VehAsset.IsEmpty() ? VehAsset : VehCps;
+			State.VehicleMeshPath = FRanCharacterAppearance::ResolveVehicleMeshPath(State.VehicleLookupToken, State.VehicleType);
+			FRanAttBoneDef VehAttDef;
+			if (ResolveRemoteAttBone(Net, State.VehicleLookupToken, VehCps, VehAttDef))
+			{
+				State.VehicleAttBoneKey = !VehAttDef.Key.IsEmpty() ? VehAttDef.Key : VehCps;
+				State.VehicleSkeletonStem = VehAttDef.SkeletonStem;
+			}
+			else
+			{
+				State.VehicleAttBoneKey = VehCps;
+				State.VehicleSkeletonStem.Reset();
+			}
 		}
 		else
 		{
 			State.VehicleMeshPath.Reset();
+			State.VehicleLookupToken.Reset();
+			State.VehicleAttBoneKey.Reset();
+			State.VehicleSkeletonStem.Reset();
 		}
 	}
-	UpdateVehicleVisual(Actor, SkelMesh, State);
+	UpdateVehicleVisual(Actor, SkelMesh, State, Net);
 	UpdateMarketSignVisual(Controller, Actor, State);
 }
 
@@ -1016,44 +1192,122 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 	}
 }
 
-void FRanRemotePlayerManager::UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State)
+void FRanRemotePlayerManager::UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State, const URanNetBridgeSubsystem* Net)
 {
 	if (!OwnerActor || !SkelMesh) return;
+	if (!Net && OwnerActor->GetWorld() && OwnerActor->GetWorld()->GetGameInstance())
+	{
+		Net = OwnerActor->GetWorld()->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
+	}
 	const float MountedBaseZ = (State.VehicleType == 0) ? -42.0f : -34.0f;
 	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? MountedBaseZ : -52.0f));
 
 	if (State.bVehicleMounted)
 	{
-		UStaticMeshComponent* Vehicle = State.VehicleComp.Get();
-		if (!Vehicle)
-		{
-			Vehicle = NewObject<UStaticMeshComponent>(OwnerActor, TEXT("RemotePcVehicle"));
-			Vehicle->SetupAttachment(OwnerActor->GetRootComponent());
-			Vehicle->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
-			Vehicle->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-			Vehicle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			Vehicle->SetCastShadow(true);
-			Vehicle->RegisterComponent();
-			State.VehicleComp = Vehicle;
-		}
 		const bool bIsBike = (State.VehicleType != 0); // 0=Board, 1/2/3/10=Bike
+		FRanAttBoneDef AttDef;
+		const bool bHasAttBone = ResolveRemoteAttBone(Net, State.VehicleAttBoneKey, State.VehicleLookupToken, AttDef);
+		const FString AttVehiclePath = bHasAttBone ? FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, AttDef.Key, nullptr) : FString();
 		const FString ResolvedVehiclePath = !State.VehicleMeshPath.IsEmpty()
 			? State.VehicleMeshPath
 			: FRanCharacterAppearance::ResolveVehicleMeshPath(FString(), State.VehicleType);
-		if (UStaticMesh* VMesh = !ResolvedVehiclePath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedVehiclePath) : nullptr)
+
+		USkeletalMesh* VSkel = !ResolvedVehiclePath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *ResolvedVehiclePath) : nullptr;
+		if (!VSkel && !AttVehiclePath.IsEmpty())
 		{
-			Vehicle->EmptyOverrideMaterials();
-			Vehicle->SetStaticMesh(VMesh);
-			Vehicle->SetRelativeScale3D(FVector(0.54f * State.ScaleRange));
+			VSkel = LoadObject<USkeletalMesh>(nullptr, *AttVehiclePath);
 		}
-		Vehicle->SetVisibility(true, true);
+
+		const float VehScale = 0.54f * State.ScaleRange * ((bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? AttDef.Scale : 1.0f);
+		if (VSkel)
+		{
+			State.bUsingSkeletalVehicle = true;
+			if (UStaticMeshComponent* StaticVeh = State.VehicleComp.Get())
+			{
+				StaticVeh->SetVisibility(false, true);
+			}
+			USkeletalMeshComponent* VehSkelComp = State.VehicleSkelComp.Get();
+			if (!VehSkelComp)
+			{
+				VehSkelComp = NewObject<USkeletalMeshComponent>(OwnerActor, TEXT("RemotePcVehicleSkel"));
+				VehSkelComp->SetupAttachment(OwnerActor->GetRootComponent());
+				VehSkelComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				VehSkelComp->SetCastShadow(true);
+				VehSkelComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+				VehSkelComp->RegisterComponent();
+				State.VehicleSkelComp = VehSkelComp;
+			}
+			VehSkelComp->SetSkeletalMesh(VSkel);
+			VehSkelComp->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f) + (bHasAttBone ? AttDef.Offset : FVector::ZeroVector));
+			VehSkelComp->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f) + (bHasAttBone ? AttDef.Rot : FRotator::ZeroRotator));
+			VehSkelComp->SetRelativeScale3D(FVector(VehScale));
+			VehSkelComp->SetVisibility(true, true);
+
+			if (State.VehicleSkeletonStem.IsEmpty())
+			{
+				if (bHasAttBone && !AttDef.SkeletonStem.IsEmpty())
+				{
+					State.VehicleSkeletonStem = AttDef.SkeletonStem;
+				}
+				else
+				{
+					FString Stem = FPaths::GetBaseFilename(VSkel->GetPathName()).ToLower();
+					if (Stem.StartsWith(TEXT("skm_vehicle_"))) Stem.RightChopInline(12);
+					State.VehicleSkeletonStem = Stem;
+				}
+			}
+			if (UAnimSequence* VehAnim = LoadRemoteVehicleClip(Net, State.VehicleSkeletonStem, false, false))
+			{
+				if (State.LastVehicleAnim.Get() != VehAnim)
+				{
+					VehSkelComp->PlayAnimation(VehAnim, true);
+					VehSkelComp->SetPlayRate(1.0f);
+					State.LastVehicleAnim = VehAnim;
+				}
+			}
+		}
+		else
+		{
+			State.bUsingSkeletalVehicle = false;
+			State.LastVehicleAnim.Reset();
+			if (USkeletalMeshComponent* VehSkelComp = State.VehicleSkelComp.Get())
+			{
+				VehSkelComp->SetVisibility(false, true);
+			}
+			UStaticMeshComponent* Vehicle = State.VehicleComp.Get();
+			if (!Vehicle)
+			{
+				Vehicle = NewObject<UStaticMeshComponent>(OwnerActor, TEXT("RemotePcVehicle"));
+				Vehicle->SetupAttachment(OwnerActor->GetRootComponent());
+				Vehicle->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+				Vehicle->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
+				Vehicle->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				Vehicle->SetCastShadow(true);
+				Vehicle->RegisterComponent();
+				State.VehicleComp = Vehicle;
+			}
+			UStaticMesh* VMesh = !ResolvedVehiclePath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedVehiclePath) : nullptr;
+			if (!VMesh && !AttVehiclePath.IsEmpty())
+			{
+				VMesh = LoadObject<UStaticMesh>(nullptr, *AttVehiclePath);
+			}
+			if (VMesh)
+			{
+				Vehicle->EmptyOverrideMaterials();
+				Vehicle->SetStaticMesh(VMesh);
+				Vehicle->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f) + (bHasAttBone ? AttDef.Offset : FVector::ZeroVector));
+				Vehicle->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f) + (bHasAttBone ? AttDef.Rot : FRotator::ZeroRotator));
+				Vehicle->SetRelativeScale3D(FVector(VehScale));
+			}
+			Vehicle->SetVisibility(true, true);
+		}
 
 		UPointLightComponent* Thruster = State.VehicleThrusterLight.Get();
 		if (!Thruster)
 		{
 			Thruster = NewObject<UPointLightComponent>(OwnerActor, TEXT("RemotePcVehicleLight"));
-			Thruster->SetupAttachment(Vehicle);
-			Thruster->SetRelativeLocation(FVector(0.0f, 0.0f, 12.0f));
+			Thruster->SetupAttachment(OwnerActor->GetRootComponent());
+			Thruster->SetRelativeLocation(FVector(0.0f, 0.0f, -40.0f));
 			Thruster->SetAttenuationRadius(340.0f);
 			Thruster->SetCastShadows(false);
 			Thruster->RegisterComponent();
@@ -1065,9 +1319,15 @@ void FRanRemotePlayerManager::UpdateVehicleVisual(AActor* OwnerActor, USkeletalM
 	}
 	else
 	{
+		State.bUsingSkeletalVehicle = false;
+		State.LastVehicleAnim.Reset();
 		if (UStaticMeshComponent* Vehicle = State.VehicleComp.Get())
 		{
 			Vehicle->SetVisibility(false, true);
+		}
+		if (USkeletalMeshComponent* VehSkelComp = State.VehicleSkelComp.Get())
+		{
+			VehSkelComp->SetVisibility(false, true);
 		}
 		if (UPointLightComponent* Thruster = State.VehicleThrusterLight.Get())
 		{
@@ -1292,28 +1552,48 @@ void FRanRemotePlayerManager::HandleRemoteSkill(ARanPlayerController* Controller
 		}
 	}
 
-	static const TCHAR* SkillVariants[3] = { TEXT("Skill"), TEXT("Skill2"), TEXT("Skill3") };
-	const uint32 Hash = static_cast<uint32>(FMath::Abs(SkillMainID * 31 + SkillSubID * 17));
-	UAnimSequence* SkillSeq = ResolveRemoteAnim(CasterGaeaID, SkillVariants[Hash % 3u]);
-	if (!SkillSeq) SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Skill"));
-	if (!SkillSeq) SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Attack"));
+	int32 WeaponClassIdx = 1;
+	bool bIsFemaleCaster = false;
+	if (const FRemotePcVisualState* State = VisualStates.Find(CasterGaeaID))
+	{
+		WeaponClassIdx = State->WeaponClassIdx;
+		bIsFemaleCaster = State->bIsFemale;
+	}
+	const FString SkelStem = bIsFemaleCaster ? TEXT("b_w") : TEXT("b_m");
+	URanNetBridgeSubsystem* Net = Controller->GetGameInstance()
+		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
+		: nullptr;
+
+	UAnimSequence* SkillSeq = nullptr;
+	if (Net && SkillMainID >= 0 && SkillSubID >= 0)
+	{
+		FRanSkillEffectsEntry SkillEff;
+		if (Net->GetSkillEffectsEntry(SkillMainID, SkillSubID, SkillEff) && SkillEff.AnimMain >= 0)
+		{
+			const FString ClipPath = Net->ResolveAnimClipAssetPath(SkelStem, SkillEff.AnimMain, SkillEff.AnimSub);
+			if (!ClipPath.IsEmpty())
+			{
+				SkillSeq = LoadObject<UAnimSequence>(nullptr, *ClipPath);
+			}
+		}
+	}
+	if (!SkillSeq)
+	{
+		static const TCHAR* SkillVariants[3] = { TEXT("Skill"), TEXT("Skill2"), TEXT("Skill3") };
+		const uint32 Hash = static_cast<uint32>(FMath::Abs(SkillMainID * 31 + SkillSubID * 17));
+		SkillSeq = ResolveRemoteAnim(CasterGaeaID, SkillVariants[Hash % 3u]);
+		if (!SkillSeq) SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Skill"));
+		if (!SkillSeq) SkillSeq = ResolveRemoteAnim(CasterGaeaID, TEXT("Attack"));
+	}
 	if (SkillSeq)
 	{
 		Skel->PlayAnimation(SkillSeq, false);
 		Skel->SetPlayRate(1.05f);
-		Caster->ActionAnimTimer = 0.70f;
+		Caster->ActionAnimTimer = FMath::Clamp(SkillSeq->GetPlayLength(), 0.70f, 1.80f);
 		Caster->bIsWalking = false;
 
-		int32 WeaponClassIdx = 1;
-		bool bIsFemaleCaster = false;
-		if (const FRemotePcVisualState* State = VisualStates.Find(CasterGaeaID))
-		{
-			WeaponClassIdx = State->WeaponClassIdx;
-			bIsFemaleCaster = State->bIsFemale;
-		}
 		static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
 		const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(WeaponClassIdx, 0, 6)];
-		const FString SkelStem = bIsFemaleCaster ? TEXT("b_w") : TEXT("b_m");
 		FRanVfxAudioManager::ScheduleAnimCfgEvents(
 			Controller,
 			CasterActor,
@@ -1351,19 +1631,70 @@ void FRanRemotePlayerManager::HandleVehicleChanged(ARanPlayerController* Control
 	{
 		const FString VehAsset = Net->GetItemCpsAsset(VehM, VehS);
 		const FString VehCps = Net->GetItemCpsFileName(VehM, VehS);
-		State->VehicleMeshPath = FRanCharacterAppearance::ResolveVehicleMeshPath(!VehAsset.IsEmpty() ? VehAsset : VehCps, State->VehicleType);
+		State->VehicleLookupToken = !VehAsset.IsEmpty() ? VehAsset : VehCps;
+		State->VehicleMeshPath = FRanCharacterAppearance::ResolveVehicleMeshPath(State->VehicleLookupToken, State->VehicleType);
+		FRanAttBoneDef VehAttDef;
+		if (ResolveRemoteAttBone(Net, State->VehicleLookupToken, VehCps, VehAttDef))
+		{
+			State->VehicleAttBoneKey = !VehAttDef.Key.IsEmpty() ? VehAttDef.Key : VehCps;
+			State->VehicleSkeletonStem = VehAttDef.SkeletonStem;
+		}
+		else
+		{
+			State->VehicleAttBoneKey = VehCps;
+			State->VehicleSkeletonStem.Reset();
+		}
 	}
 	else
 	{
 		State->VehicleMeshPath.Reset();
+		State->VehicleLookupToken.Reset();
+		State->VehicleAttBoneKey.Reset();
+		State->VehicleSkeletonStem.Reset();
 	}
-	UpdateVehicleVisual(Entity->Actor.Get(), Entity->SkelMesh.Get(), *State);
+	UpdateVehicleVisual(Entity->Actor.Get(), Entity->SkelMesh.Get(), *State, Net);
+	UpdateRemoteVehicleAnim(Controller, GaeaID, Entity->bIsWalking, false);
 	if (UAnimSequence* Seq = ResolveRemoteAnim(GaeaID, Entity->bIsWalking ? TEXT("Walk") : TEXT("Idle")))
 	{
 		if (USkeletalMeshComponent* Skel = Entity->SkelMesh.Get())
 		{
 			Skel->PlayAnimation(Seq, true);
 		}
+	}
+}
+
+void FRanRemotePlayerManager::UpdateRemoteVehicleAnim(ARanPlayerController* Controller, int32 GaeaID, bool bMoving, bool bBooster)
+{
+	FRemotePcVisualState* State = VisualStates.Find(GaeaID);
+	if (!State || !State->bVehicleMounted || !State->bUsingSkeletalVehicle)
+	{
+		return;
+	}
+	USkeletalMeshComponent* VehSkelComp = State->VehicleSkelComp.Get();
+	if (!VehSkelComp || !VehSkelComp->IsVisible())
+	{
+		return;
+	}
+	URanNetBridgeSubsystem* Net = nullptr;
+	if (Controller && Controller->GetGameInstance())
+	{
+		Net = Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
+	}
+	else if (AActor* Owner = State->OwnerActor.Get())
+	{
+		if (Owner->GetWorld() && Owner->GetWorld()->GetGameInstance())
+		{
+			Net = Owner->GetWorld()->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
+		}
+	}
+	if (UAnimSequence* VehAnim = LoadRemoteVehicleClip(Net, State->VehicleSkeletonStem, bMoving, bBooster))
+	{
+		if (State->LastVehicleAnim.Get() != VehAnim)
+		{
+			VehSkelComp->PlayAnimation(VehAnim, true);
+			State->LastVehicleAnim = VehAnim;
+		}
+		VehSkelComp->SetPlayRate(bMoving ? (bBooster ? 1.5f : 1.15f) : 1.0f);
 	}
 }
 
@@ -1543,7 +1874,15 @@ UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TC
 	{
 		const int32 EffType = (State->VehicleType >= 0) ? State->VehicleType : 1;
 		const TCHAR* Action = (Suffix && FCString::Stricmp(Suffix, TEXT("Walk")) == 0) ? TEXT("Run") : TEXT("Stay");
-		if (UAnimSequence* VehicleSeq = ARanPlayerCharacter::ResolveVehicleAnim(bIsFemale, EffType, Action))
+		const URanNetBridgeSubsystem* Net = nullptr;
+		if (AActor* Owner = State->OwnerActor.Get())
+		{
+			if (Owner->GetWorld() && Owner->GetWorld()->GetGameInstance())
+			{
+				Net = Owner->GetWorld()->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
+			}
+		}
+		if (UAnimSequence* VehicleSeq = ARanPlayerCharacter::ResolveVehicleAnim(Net, bIsFemale, EffType, Action, State->VehicleLookupToken))
 		{
 			return VehicleSeq;
 		}

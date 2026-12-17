@@ -140,6 +140,12 @@ public:
 		AActor* OwnerActor = nullptr,
 		float Volume = 0.78f);
 
+	// Phase F (v4.8.0): DxSoundMan / CStaticSoundMan Map Ambient Point Sounds
+	static void SpawnMapAmbientSoundsForActiveMap(ARanPlayerController* PC, const FString& WldStem, int32 QualityTier);
+	static void UpdateMapAmbientSoundCulling(ARanPlayerController* PC, const FVector& ViewerLoc, int32 QualityTier, float DeltaTime = 0.0f);
+	static void ClearMapAmbientSoundsForWorld(UWorld* World);
+	static void GetLastAmbientSoundAuditStats(int32& OutMapDefs, int32& OutActiveVoices, int32& OutCulled, int32& OutMissingWav);
+
 	static FString NormalizeBgmStem(const FString& RawBgmName);
 	static FString PlayMapBgm(ARanPlayerController* PC, int32 MapMainID, int32 MapSubID = 0);
 	static void PlayFootstepSfx(ARanPlayerController* PC, const FVector& WorldLoc, int32 StepIndex);

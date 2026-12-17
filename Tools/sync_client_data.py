@@ -64,10 +64,16 @@ BASELINE_LINE_FLOORS: dict[str, int] = {
     "ExpTable.tsv": 301,
     "SetOptionRegistry.tsv": 2,
     "TransportRegistry.tsv": 120,
+    # Phase F (v4.8.0) 3 new tables
+    "MapSoundsRegistry.tsv": 731,
+    "AttBoneRegistry.tsv": 2,
+    "AnimClipRegistry.tsv": 2,
 }
 
 CURATED_PRESERVED_TABLES: dict[str, bool] = {
     # filename -> has_header
+    "AnimClipRegistry.tsv": True,
+    "AttBoneRegistry.tsv": True,
     "AudioRegistry.tsv": True,
     "CrowChfMap.tsv": True,
     "GuiXmlRegistry.tsv": True,
@@ -4928,6 +4934,184 @@ def build_audio_registry(
 
 
 # ---------------------------------------------------------------------------
+# Phase F (v4.8.0) Builders
+# ---------------------------------------------------------------------------
+
+MAP_SOUNDS_HEADERS: list[str] = [
+    "WldStem",
+    "SoundName",
+    "WavStem",
+    "MinRange",
+    "MaxRange",
+    "Volume",
+    "LoopTime",
+    "Loop",
+    "RanX",
+    "RanY",
+    "RanZ",
+]
+
+
+def _strip_ctrl_chars(text: str) -> str:
+    return "".join(ch for ch in text if ord(ch) >= 0x20 and ord(ch) != 0x7F).replace("\ufffd", "")
+
+
+def build_map_sounds_registry(
+    client_dir: str,
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+) -> list[list[str]]:
+    map_dir = os.path.join(client_dir, "data", "map")
+    if not os.path.isdir(map_dir):
+        raise FileNotFoundError(f"Missing client map directory: {map_dir}")
+    wld_files = sorted(f for f in os.listdir(map_dir) if f.lower().endswith(".wld"))
+    hdr_pats = [
+        struct.pack("<HHH", 100, vver, snd_ver)
+        for vver in (100, 101, 102)
+        for snd_ver in (100, 101)
+    ]
+
+    rows: list[list[str]] = []
+    for fname in wld_files:
+        wld_stem = os.path.splitext(fname)[0].lower()
+        raw = open(os.path.join(map_dir, fname), "rb").read()
+        cur = unwrap_envelope_loop(raw, keys, aes)
+        if len(cur) < 132:
+            continue
+        wld_ver = struct.unpack_from("<I", cur, 128)[0]
+        pay = cur[132:]
+        if wld_ver >= 0x0206:
+            pay = pay.translate(RCRYPT_DECRYPT_TABLES["2021_WLD1_V1"])
+        elif wld_ver == 0x0205:
+            pay = pay.translate(RCRYPT_DECRYPT_TABLES["WLD1_VER_4"])
+        elif wld_ver == 0x0204:
+            pay = pay.translate(RCRYPT_DECRYPT_TABLES["WLD1_VER_3"])
+        elif wld_ver == 0x0203:
+            pay = pay.translate(RCRYPT_DECRYPT_TABLES["WLD1_VER_2"])
+        elif wld_ver >= 0x0200:
+            pay = pay.translate(RCRYPT_DECRYPT_TABLES["WLD1_VER_1"])
+
+        n = len(pay)
+        matched_entries: list[list[str]] | None = None
+        for pat in hdr_pats:
+            start = 0
+            while True:
+                pos = pay.find(pat, start)
+                if pos < 0:
+                    break
+                start = pos + 1
+                if pos < 30 or pos + 8 > n:
+                    continue
+                b_exist = struct.unpack_from("<I", pay, pos - 4)[0]
+                dm_ver = struct.unpack_from("<H", pay, pos - 30)[0]
+                if b_exist != 1 or dm_ver not in (100, 101):
+                    continue
+                sver, vver, snd_ver, cnt = struct.unpack_from("<HHHH", pay, pos)
+                if sver != 100 or not (1 <= cnt <= 500):
+                    continue
+
+                p = pos + 8
+                ok = True
+                entries: list[list[str]] = []
+                for _ in range(cnt):
+                    if p + 256 + 24 > n:
+                        ok = False
+                        break
+                    sname_raw = pay[p : p + 256]
+                    if b"\x00" not in sname_raw:
+                        ok = False
+                        break
+                    p += 256
+                    vx, vy, vz, min_r, max_r, loop_t = struct.unpack_from("<6f", pay, p)
+                    p += 24
+                    if not all(math.isfinite(x) for x in (vx, vy, vz, min_r, max_r, loop_t)):
+                        ok = False
+                        break
+                    if min_r < 0.0 or max_r < 0.0 or max_r > 1e6 or loop_t < 0.0 or loop_t > 1e5:
+                        ok = False
+                        break
+
+                    vol = 1.0
+                    if vver == 101:
+                        if p + 4 > n:
+                            ok = False
+                            break
+                        lvol = struct.unpack_from("<i", pay, p)[0]
+                        p += 4
+                        vol = max(0.05, min(1.0, math.pow(10.0, lvol / 2000.0)))
+
+                    if snd_ver == 100:
+                        if p + 256 + 6 > n:
+                            ok = False
+                            break
+                        wav_raw = pay[p : p + 256]
+                        if b"\x00" not in wav_raw:
+                            ok = False
+                            break
+                        p += 256
+                        _wbuf, bloop = struct.unpack_from("<Hi", pay, p)
+                        p += 6
+                    else:
+                        if p + 4 > n:
+                            ok = False
+                            break
+                        nlen = struct.unpack_from("<i", pay, p)[0]
+                        p += 4
+                        if nlen <= 0 or nlen > 260 or p + nlen + 4 > n:
+                            ok = False
+                            break
+                        wav_raw = pay[p : p + nlen]
+                        p += nlen
+                        bloop = struct.unpack_from("<i", pay, p)[0]
+                        p += 4
+
+                    if bloop not in (0, 1):
+                        ok = False
+                        break
+
+                    wav_dec = decode_ran_bytes(wav_raw).strip()
+                    if not wav_dec or ".wav" not in wav_dec.lower():
+                        ok = False
+                        break
+                    wav_stem = _strip_ctrl_chars(
+                        clean_tsv_field(os.path.splitext(os.path.basename(wav_dec.replace("\\", "/")))[0].lower())
+                    )
+                    if not wav_stem:
+                        ok = False
+                        break
+                    sound_name = _strip_ctrl_chars(clean_tsv_field(decode_ran_bytes(sname_raw)))
+
+                    entries.append([
+                        wld_stem,
+                        sound_name,
+                        wav_stem,
+                        _fmt_f(min_r, 3),
+                        _fmt_f(max_r, 3),
+                        _fmt_f(vol, 4),
+                        _fmt_f(loop_t, 3),
+                        "1" if bloop else "0",
+                        _fmt_f(vx, 3),
+                        _fmt_f(vy, 3),
+                        _fmt_f(vz, 3),
+                    ])
+
+                if not ok:
+                    continue
+                if p + 4 <= n:
+                    tail_b_exist = struct.unpack_from("<I", pay, p)[0]
+                    if tail_b_exist not in (0, 1):
+                        continue
+                matched_entries = entries
+                break
+            if matched_entries is not None:
+                break
+
+        if matched_entries:
+            rows.extend(matched_entries)
+    return rows
+
+
+# ---------------------------------------------------------------------------
 # Main Orchestration (--check / --sync)
 # ---------------------------------------------------------------------------
 
@@ -5049,6 +5233,7 @@ def build_all_tables(
             keys,
             aes,
         )
+        map_sound_rows = build_map_sounds_registry(client_dir, keys, aes)
 
         generated: dict[str, bytes] = {
             "ItemStats.tsv": serialize_tsv(
@@ -5209,6 +5394,11 @@ def build_all_tables(
                 "TransportRegistry.tsv",
             ),
             "AudioRegistry.tsv": serialize_tsv(audio_header, audio_rows, "AudioRegistry.tsv"),
+            "MapSoundsRegistry.tsv": serialize_tsv(
+                MAP_SOUNDS_HEADERS,
+                map_sound_rows,
+                "MapSoundsRegistry.tsv",
+            ),
         }
         return patch_ver, game_ver, generated, archives_meta
     finally:
@@ -5407,6 +5597,36 @@ def run_sync(
     return 0
 
 
+def run_map_sounds_only(
+    client_dir: str,
+    project_dir: str,
+    key_dir: str,
+) -> int:
+    ran_data_dir = os.path.join(project_dir, "Content", "RanData")
+    out_path = os.path.join(ran_data_dir, "MapSoundsRegistry.tsv")
+
+    keys = RuntimeKeyring(key_dir)
+    aes = AesEcbProvider()
+    try:
+        rows = build_map_sounds_registry(client_dir, keys, aes)
+    finally:
+        aes.close()
+
+    raw_bytes = serialize_tsv(MAP_SOUNDS_HEADERS, rows, "MapSoundsRegistry.tsv")
+    line_count = count_text_lines(raw_bytes)
+    floor = BASELINE_LINE_FLOORS["MapSoundsRegistry.tsv"]
+    if line_count < floor:
+        raise RuntimeError(f"MapSoundsRegistry.tsv regression: {line_count} lines < {floor}")
+    atomic_write_bytes(out_path, raw_bytes)
+    unique_maps = len({r[0] for r in rows})
+    unique_wavs = len({r[2] for r in rows})
+    print(
+        f"[MAP_SOUNDS OK] Wrote {out_path} | lines={line_count} rows={len(rows)} "
+        f"maps={unique_maps} wavs={unique_wavs} sha256={sha256_bytes(raw_bytes)[:12]}"
+    )
+    return 0
+
+
 def main() -> int:
     default_project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     default_key_dir = os.environ.get("RAN_KEY_DIR") or DEFAULT_KEY_DIR
@@ -5417,6 +5637,7 @@ def main() -> int:
     mode_group = parser.add_mutually_exclusive_group(required=True)
     mode_group.add_argument("--check", action="store_true", help="Verify client data vs UEZEST RanData without modifying files")
     mode_group.add_argument("--sync", action="store_true", help="Decrypt, merge, validate, and atomically update RanData & ProjectVersion")
+    mode_group.add_argument("--map-sounds-only", action="store_true", help="Extract and write Content/RanData/MapSoundsRegistry.tsv standalone")
     parser.add_argument("--client-dir", default=DEFAULT_CLIENT_DIR, help="Read-only path to Juver2010 client root")
     parser.add_argument("--project-dir", default=default_project_dir, help="Path to UEZEST project root")
     parser.add_argument("--key-dir", default=default_key_dir, help="Read-only path to KeyRotation header directory (or set RAN_KEY_DIR)")
@@ -5427,6 +5648,8 @@ def main() -> int:
     try:
         if args.check:
             return run_check(args.client_dir, args.project_dir, args.key_dir)
+        if args.map_sounds_only:
+            return run_map_sounds_only(args.client_dir, args.project_dir, args.key_dir)
         return run_sync(args.client_dir, args.project_dir, args.key_dir, args.app_version, args.force)
     except Exception as exc:
         print(f"[ERROR] {exc}", file=sys.stderr)

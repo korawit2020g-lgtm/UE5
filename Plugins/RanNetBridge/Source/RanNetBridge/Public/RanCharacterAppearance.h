@@ -4,6 +4,7 @@
 
 class USkeletalMeshComponent;
 class URanNetBridgeSubsystem;
+struct FRanAttBoneDef;
 
 struct RANNETBRIDGE_API FRanWeaponGripSpec
 {
@@ -105,6 +106,15 @@ public:
 	/** Phase D (v4.6.0): Resolves Wing static mesh path under /Game/RanChars/Accessories/<Asset> (+ SM_Wing_*), falling back to SM_RanWings_Phoenix. */
 	static FString ResolveWingMeshPath(const FString& WingAssetOrCps);
 
-	/** Phase D (v4.6.0): Resolves Vehicle static mesh path under /Game/RanChars/Accessories/<Asset> (+ SM_Vehicle_*), falling back to SM_RanVehicle_Bike / SM_RanVehicle_Board. */
+	/** Phase D (v4.6.0): Resolves Vehicle static/skeletal mesh path under /Game/RanChars/Vehicles/<Asset> or /Game/RanChars/Accessories/<Asset>, falling back to SM_RanVehicle_Bike / SM_RanVehicle_Board. */
 	static FString ResolveVehicleMeshPath(const FString& VehicleAssetOrCps, int32 VehicleType);
+
+	/** Phase F (v4.8.0): Resolves an AttBoneRegistry.tsv (.abl/.abf/.aps/.vcf/.vps) entry to its baked UE mesh path and optional transform metadata. */
+	static FString ResolveAttBoneMeshPath(const URanNetBridgeSubsystem* Net, const FString& CpsOrAblKey, FRanAttBoneDef* OutDef = nullptr);
+
+	/** Phase F (v4.8.0): Resolves skeletal Pet mesh path under /Game/RanChars/Pets/<PetStem>/SKM_Pet_* or /Game/RanChars/Accessories/, falling back to SM_RanPet_Cat. */
+	static FString ResolvePetMeshPath(const FString& PetChfOrAssetStem);
+
+	/** Phase F (v4.8.0): Resolves a RAN bone name (e.g. "Bip01 R Hand" or "Bip01_R_Hand") to an existing socket/bone FName on SkelMesh. */
+	static FName ResolveAttachBoneName(const USkeletalMeshComponent* SkelMesh, const FString& RawBoneName);
 };

@@ -1081,6 +1081,11 @@ private:
 	float PhaseEAuditTimer = 0.0f;
 	float LastExpBarPercent = 0.0f;
 	void TickPhaseEAuditHooks(float DeltaTime);
+
+	// Phase F (v4.8.0) audit hook (-RanTestPhaseF)
+	bool bPhaseFAuditCompleted = false;
+	float PhaseFAuditTimer = 0.0f;
+	void TickPhaseFAuditHooks(float DeltaTime);
 	bool bGraphicsTestEnabled = false;
 	bool bGraphicsTestDone = false;
 	bool bGraphicsTestHasPreset = false;

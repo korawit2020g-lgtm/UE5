@@ -82,6 +82,124 @@ namespace
 		return Clean;
 	}
 
+	FString NormalizeWldStem(const FString& Raw)
+	{
+		FString Clean = FPaths::GetCleanFilename(Raw.TrimStartAndEnd()).ToLower();
+		if (Clean.EndsWith(TEXT(".wld0")))
+		{
+			Clean.LeftChopInline(5);
+		}
+		else if (Clean.EndsWith(TEXT(".wld2")))
+		{
+			Clean.LeftChopInline(5);
+		}
+		else if (Clean.EndsWith(TEXT(".wld")))
+		{
+			Clean.LeftChopInline(4);
+		}
+		return Clean;
+	}
+
+	FString NormalizeRegistryAssetPathOrStem(const FString& Raw)
+	{
+		FString Clean = Raw.TrimStartAndEnd();
+		if (Clean.IsEmpty()
+			|| Clean.Equals(TEXT("-"))
+			|| Clean.Equals(TEXT("none"), ESearchCase::IgnoreCase)
+			|| Clean.Equals(TEXT("null"), ESearchCase::IgnoreCase))
+		{
+			return FString();
+		}
+		if (Clean.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase)
+			|| Clean.StartsWith(TEXT("\\Game\\"), ESearchCase::IgnoreCase))
+		{
+			Clean.ReplaceInline(TEXT("\\"), TEXT("/"));
+			while (Clean.EndsWith(TEXT("/")))
+			{
+				Clean.LeftChopInline(1);
+			}
+			if (Clean.StartsWith(TEXT("/game/")))
+			{
+				Clean = TEXT("/Game/") + Clean.RightChop(6);
+			}
+			int32 LastSlash = INDEX_NONE;
+			Clean.FindLastChar(TEXT('/'), LastSlash);
+			const FString Tail = (LastSlash != INDEX_NONE) ? Clean.Mid(LastSlash + 1) : Clean;
+			if (!Tail.IsEmpty() && !Tail.Contains(TEXT(".")))
+			{
+				Clean = FString::Printf(TEXT("%s.%s"), *Clean, *Tail);
+			}
+		}
+		return Clean;
+	}
+
+	float ParseRegistryScaleScalar(const FString& Raw)
+	{
+		const FString Clean = Raw.TrimStartAndEnd();
+		if (Clean.IsEmpty())
+		{
+			return 1.0f;
+		}
+		if (Clean.Contains(TEXT(",")))
+		{
+			TArray<FString> Parts;
+			Clean.ParseIntoArray(Parts, TEXT(","), true);
+			float Sum = 0.0f;
+			int32 Count = 0;
+			for (const FString& P : Parts)
+			{
+				const FString PT = P.TrimStartAndEnd();
+				if (!PT.IsEmpty())
+				{
+					Sum += FCString::Atof(*PT);
+					++Count;
+				}
+			}
+			const float Avg = (Count > 0) ? (Sum / static_cast<float>(Count)) : 1.0f;
+			return FMath::IsNearlyZero(Avg) ? 1.0f : Avg;
+		}
+		const float Val = FCString::Atof(*Clean);
+		return FMath::IsNearlyZero(Val) ? 1.0f : Val;
+	}
+
+	FVector ParseRegistryVec3(const FString& Raw)
+	{
+		const FString Clean = Raw.TrimStartAndEnd();
+		if (Clean.IsEmpty())
+		{
+			return FVector::ZeroVector;
+		}
+		TArray<FString> Parts;
+		Clean.ParseIntoArray(Parts, TEXT(","), true);
+		if (Parts.Num() >= 3)
+		{
+			return FVector(
+				FCString::Atof(*Parts[0].TrimStartAndEnd()),
+				FCString::Atof(*Parts[1].TrimStartAndEnd()),
+				FCString::Atof(*Parts[2].TrimStartAndEnd()));
+		}
+		return FVector::ZeroVector;
+	}
+
+	FRotator ParseRegistryRotPYR(const FString& Raw)
+	{
+		const FString Clean = Raw.TrimStartAndEnd();
+		if (Clean.IsEmpty())
+		{
+			return FRotator::ZeroRotator;
+		}
+		TArray<FString> Parts;
+		Clean.ParseIntoArray(Parts, TEXT(","), true);
+		if (Parts.Num() >= 3)
+		{
+			return FRotator(
+				FCString::Atof(*Parts[0].TrimStartAndEnd()),
+				FCString::Atof(*Parts[1].TrimStartAndEnd()),
+				FCString::Atof(*Parts[2].TrimStartAndEnd()));
+		}
+		return FRotator::ZeroRotator;
+	}
+
 	void ParseSkillEffectSlotSpec(const FString& RawSpec, int32 InTime, int32 InPos, FRanSkillEffectSlot& OutSlot)
 	{
 		OutSlot.EffectTime = InTime;
@@ -608,18 +726,23 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 	CrowRigAssetMap.Reset();
 	CrowSkeletonMap.Reset();
 	CrowChfStemToSkeletonMap.Reset();
+	TotalCrowChfRowCount = 0;
 	{
 		TArray<FString> ChfLines;
 		if (FFileHelper::LoadFileToStringArray(ChfLines, *FPaths::Combine(DataDir, TEXT("CrowChfMap.tsv"))))
 		{
-			for (const FString& L : ChfLines)
+			for (const FString& RawL : ChfLines)
 			{
+				FString L = RawL;
+				L.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (L.TrimStartAndEnd().IsEmpty()) continue;
 				TArray<FString> Cols;
 				L.ParseIntoArray(Cols, TEXT("\t"), false);
 				if (Cols.Num() < 3) continue;
 				FString MainS, SubS;
-				if (Cols[0].Split(TEXT(","), &MainS, &SubS) && MainS.IsNumeric() && SubS.IsNumeric())
+				if (Cols[0].TrimStartAndEnd().Split(TEXT(","), &MainS, &SubS) && MainS.IsNumeric() && SubS.IsNumeric())
 				{
+					++TotalCrowChfRowCount;
 					const uint32 Key = MakeNativeKey(FCString::Atoi(*MainS), FCString::Atoi(*SubS));
 					const FString ChfStem = NormalizeRanStem(Cols[1], TEXT(".chf"));
 					const FString ChfAsset = Cols[2].TrimStartAndEnd();
@@ -629,7 +752,7 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 					}
 					if (Cols.Num() >= 4)
 					{
-						const FString RigAsset = Cols[3].TrimStartAndEnd();
+						const FString RigAsset = NormalizeRegistryAssetPathOrStem(Cols[3]);
 						if (!RigAsset.IsEmpty())
 						{
 							CrowRigAssetMap.Add(Key, RigAsset);
@@ -655,18 +778,23 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 	ItemCpsAssetMap.Reset();
 	ItemCpsFileMap.Reset();
 	ItemCpsCategoryMap.Reset();
+	TotalItemCpsRowCount = 0;
 	{
 		TArray<FString> ItemCpsLines;
 		if (FFileHelper::LoadFileToStringArray(ItemCpsLines, *FPaths::Combine(DataDir, TEXT("ItemCpsMap.tsv"))))
 		{
-			for (const FString& L : ItemCpsLines)
+			for (const FString& RawL : ItemCpsLines)
 			{
+				FString L = RawL;
+				L.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (L.TrimStartAndEnd().IsEmpty()) continue;
 				TArray<FString> Cols;
 				L.ParseIntoArray(Cols, TEXT("\t"), false);
 				if (Cols.Num() < 2) continue;
 				FString MainS, SubS;
-				if (Cols[0].Split(TEXT(","), &MainS, &SubS) && MainS.IsNumeric() && SubS.IsNumeric())
+				if (Cols[0].TrimStartAndEnd().Split(TEXT(","), &MainS, &SubS) && MainS.IsNumeric() && SubS.IsNumeric())
 				{
+					++TotalItemCpsRowCount;
 					const uint32 Key = MakeNativeKey(FCString::Atoi(*MainS), FCString::Atoi(*SubS));
 					const FString CpsFile = Cols[1].TrimStartAndEnd();
 					if (!CpsFile.IsEmpty())
@@ -675,7 +803,7 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 					}
 					if (Cols.Num() >= 3)
 					{
-						const FString AssetName = Cols[2].TrimStartAndEnd();
+						const FString AssetName = NormalizeRegistryAssetPathOrStem(Cols[2]);
 						if (!AssetName.IsEmpty())
 						{
 							ItemCpsAssetMap.Add(Key, AssetName);
@@ -2005,6 +2133,178 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 		TEXT("[RanNetBridge] Phase E Tables: SkillEffects=%d EffectChar=%d AnimCfg=%d (Strikes=%d Sounds=%d) CrowSkels=%d ExpRows=%d SetOptions=%d TransportStops=%d"),
 		SkillEffectsMap.Num(), EffectCharMap.Num(), AnimCfgMap.Num(), TotalAnimCfgStrikeCount, TotalAnimCfgSoundCount,
 		CrowSkeletonMap.Num(), ExpTableRows.Num(), SetOptionMap.Num(), TransportStops.Num());
+
+	// Phase F (v4.8.0): Load MapSoundsRegistry.tsv
+	// WldStem\tSoundName\tWavStem\tMinRange\tMaxRange\tVolume\tLoopTime\tLoop\tRanX\tRanY\tRanZ
+	MapAmbientSoundsRegistry.Reset();
+	TotalMapAmbientSoundCount = 0;
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("MapSoundsRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 11) continue;
+				const FString WldKey = NormalizeWldStem(Cols[0]);
+				if (WldKey.IsEmpty() || WldKey.Equals(TEXT("wldstem"))) continue;
+
+				FRanMapAmbientSoundDef Def;
+				Def.WldStem = WldKey;
+				Def.SoundName = Cols[1].TrimStartAndEnd();
+				Def.WavStem = NormalizeRanStem(Cols[2], TEXT(".wav"));
+				if (Def.WavStem.IsEmpty()) continue;
+				Def.MinRange = FCString::Atof(*Cols[3].TrimStartAndEnd());
+				Def.MaxRange = FCString::Atof(*Cols[4].TrimStartAndEnd());
+				const FString VolStr = Cols[5].TrimStartAndEnd();
+				Def.Volume = VolStr.IsEmpty() ? 1.0f : FMath::Clamp(FCString::Atof(*VolStr), 0.0f, 1.0f);
+				Def.LoopTime = FCString::Atof(*Cols[6].TrimStartAndEnd());
+				const FString LoopStr = Cols[7].TrimStartAndEnd();
+				Def.bLoop = (FCString::Atoi(*LoopStr) != 0) || LoopStr.Equals(TEXT("true"), ESearchCase::IgnoreCase);
+				Def.RanPos = FVector(
+					FCString::Atof(*Cols[8].TrimStartAndEnd()),
+					FCString::Atof(*Cols[9].TrimStartAndEnd()),
+					FCString::Atof(*Cols[10].TrimStartAndEnd()));
+
+				MapAmbientSoundsRegistry.FindOrAdd(WldKey).Add(Def);
+				++TotalMapAmbientSoundCount;
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] MapSoundsRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase F (v4.8.0): Load AnimClipRegistry.tsv
+	// SkeletonStem\tMainType\tSubType\tCfgStem\tUEAssetPath\tDurationSec\tFlag
+	AnimClipActionMap.Reset();
+	AnimClipMainTypeMap.Reset();
+	AnimClipSkelCfgMap.Reset();
+	AnimClipCfgMap.Reset();
+	TotalAnimClipCount = 0;
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("AnimClipRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 5) continue;
+				const FString RawSkel = Cols[0].TrimStartAndEnd();
+				if (RawSkel.IsEmpty() || RawSkel.Equals(TEXT("SkeletonStem"), ESearchCase::IgnoreCase)) continue;
+				const FString SkelKey = NormalizeAnimSkeletonStem(RawSkel);
+				if (SkelKey.IsEmpty()) continue;
+
+				const FString MainStr = Cols[1].TrimStartAndEnd();
+				const FString SubStr = Cols[2].TrimStartAndEnd();
+				if (MainStr.IsEmpty() || SubStr.IsEmpty()) continue;
+
+				FRanAnimClipDef Def;
+				Def.SkeletonStem = SkelKey;
+				Def.MainType = FCString::Atoi(*MainStr);
+				Def.SubType = FCString::Atoi(*SubStr);
+				Def.CfgStem = NormalizeRanStem(Cols[3], TEXT(".cfg"));
+				if (Def.CfgStem.EndsWith(TEXT(".bin")))
+				{
+					Def.CfgStem.LeftChopInline(4);
+				}
+				Def.UEAssetPath = NormalizeRegistryAssetPathOrStem(Cols[4]);
+				if (Def.UEAssetPath.IsEmpty()) continue;
+				Def.DurationSec = Cols.IsValidIndex(5) ? FCString::Atof(*Cols[5].TrimStartAndEnd()) : 0.0f;
+				Def.Flag = Cols.IsValidIndex(6) ? ParseIntFlexible(Cols[6]) : 0;
+
+				const FString ActionKey = FString::Printf(TEXT("%s|%d|%d"), *Def.SkeletonStem, Def.MainType, Def.SubType);
+				if (!AnimClipActionMap.Contains(ActionKey))
+				{
+					AnimClipActionMap.Add(ActionKey, Def);
+				}
+				const FString MainKey = FString::Printf(TEXT("%s|%d"), *Def.SkeletonStem, Def.MainType);
+				if (!AnimClipMainTypeMap.Contains(MainKey))
+				{
+					AnimClipMainTypeMap.Add(MainKey, Def);
+				}
+				if (!Def.CfgStem.IsEmpty())
+				{
+					const FString SkelCfgKey = FString::Printf(TEXT("%s|%s"), *Def.SkeletonStem, *Def.CfgStem);
+					if (!AnimClipSkelCfgMap.Contains(SkelCfgKey))
+					{
+						AnimClipSkelCfgMap.Add(SkelCfgKey, Def);
+					}
+					if (!AnimClipCfgMap.Contains(Def.CfgStem))
+					{
+						AnimClipCfgMap.Add(Def.CfgStem, Def);
+					}
+				}
+				++TotalAnimClipCount;
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] AnimClipRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase F (v4.8.0): Load AttBoneRegistry.tsv
+	// Key\tType\tSourceFile\tSkeletonStem\tAttachBone\tMaskFile\tPieceFiles\tScale\tOffsetXYZ\tRotPYR\tAssetPath
+	AttBoneRegistryMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("AttBoneRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			AttBoneRegistryMap.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 11) continue;
+				const FString Key = FPaths::GetCleanFilename(Cols[0].TrimStartAndEnd()).ToLower();
+				if (Key.IsEmpty() || Key.Equals(TEXT("key"))) continue;
+
+				FRanAttBoneDef Def;
+				Def.Key = Key;
+				Def.Type = Cols[1].TrimStartAndEnd().ToUpper();
+				if (Def.Type.IsEmpty())
+				{
+					Def.Type = FPaths::GetExtension(Key).ToUpper();
+				}
+				Def.SourceFile = FPaths::GetCleanFilename(Cols[2].TrimStartAndEnd()).ToLower();
+				Def.SkeletonStem = NormalizeAnimSkeletonStem(Cols[3]);
+				Def.AttachBone = Cols[4].TrimStartAndEnd();
+				Def.MaskFile = Cols[5].TrimStartAndEnd();
+				Def.PieceFiles = Cols[6].TrimStartAndEnd();
+				Def.Scale = ParseRegistryScaleScalar(Cols[7]);
+				Def.Offset = ParseRegistryVec3(Cols[8]);
+				Def.Rot = ParseRegistryRotPYR(Cols[9]);
+				Def.AssetPath = NormalizeRegistryAssetPathOrStem(Cols[10]);
+
+				AttBoneRegistryMap.Add(Key, Def);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] AttBoneRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	UE_LOG(LogRanNetBridge, Display,
+		TEXT("[RanNetBridge] Phase F Tables: MapSoundStems=%d MapSounds=%d AnimClips=%d AttBones=%d ItemCpsMapped=%d/%d CrowRigged=%d/%d"),
+		MapAmbientSoundsRegistry.Num(), TotalMapAmbientSoundCount, TotalAnimClipCount, AttBoneRegistryMap.Num(),
+		ItemCpsAssetMap.Num(), TotalItemCpsRowCount, CrowRigAssetMap.Num(), TotalCrowChfRowCount);
 }
 
 bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
@@ -2729,7 +3029,12 @@ void URanNetBridgeSubsystem::AuditItemCpsCoverage(FString& OutSummary, int32& Ou
 			if (Asset.IsEmpty() && CpsFile.IsEmpty()) return FString();
 			const FString Token = !Asset.IsEmpty() ? Asset : CpsFile;
 			const FString Path = FRanCharacterAppearance::ResolveWingMeshPath(Token);
-			if (Asset.StartsWith(TEXT("SM_Wing_"), ESearchCase::IgnoreCase) && Path.Contains(TEXT("SM_RanWings_Phoenix")))
+			FString AssetPkg = Asset;
+			int32 DotIdx = INDEX_NONE;
+			if (AssetPkg.FindChar(TEXT('.'), DotIdx)) AssetPkg.LeftInline(DotIdx);
+			const FString AssetLeaf = FPackageName::GetShortName(AssetPkg);
+			if ((AssetLeaf.StartsWith(TEXT("SM_Wing_"), ESearchCase::IgnoreCase) || Asset.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
+				&& Path.Contains(TEXT("SM_RanWings_Phoenix")))
 			{
 				return FString();
 			}
@@ -2740,7 +3045,11 @@ void URanNetBridgeSubsystem::AuditItemCpsCoverage(FString& OutSummary, int32& Ou
 			if (Asset.IsEmpty() && CpsFile.IsEmpty()) return FString();
 			const FString Token = !Asset.IsEmpty() ? Asset : CpsFile;
 			const FString Path = FRanCharacterAppearance::ResolveVehicleMeshPath(Token, 1);
-			if (Asset.StartsWith(TEXT("SM_Vehicle_"), ESearchCase::IgnoreCase)
+			FString AssetPkg = Asset;
+			int32 DotIdx = INDEX_NONE;
+			if (AssetPkg.FindChar(TEXT('.'), DotIdx)) AssetPkg.LeftInline(DotIdx);
+			const FString AssetLeaf = FPackageName::GetShortName(AssetPkg);
+			if ((AssetLeaf.StartsWith(TEXT("SM_Vehicle_"), ESearchCase::IgnoreCase) || Asset.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
 				&& (Path.Contains(TEXT("SM_RanVehicle_Bike")) || Path.Contains(TEXT("SM_RanVehicle_Board"))))
 			{
 				return FString();
@@ -2827,6 +3136,180 @@ void URanNetBridgeSubsystem::AuditItemCpsCoverage(FString& OutSummary, int32& Ou
 		WingS.Resolved, WingS.Total, WingS.TsvMapped,
 		VehS.Resolved, VehS.Total, VehS.TsvMapped,
 		SamplesVerified, OutFailedSamples);
+}
+
+TArray<FRanMapAmbientSoundDef> URanNetBridgeSubsystem::GetMapAmbientSounds(const FString& WldStem) const
+{
+	TArray<FRanMapAmbientSoundDef> Out;
+	GetMapAmbientSounds(WldStem, Out);
+	return Out;
+}
+
+void URanNetBridgeSubsystem::GetMapAmbientSounds(const FString& WldStem, TArray<FRanMapAmbientSoundDef>& OutSounds) const
+{
+	OutSounds.Reset();
+	const FString Key = NormalizeWldStem(WldStem);
+	if (Key.IsEmpty())
+	{
+		return;
+	}
+	if (const TArray<FRanMapAmbientSoundDef>* Found = MapAmbientSoundsRegistry.Find(Key))
+	{
+		OutSounds = *Found;
+	}
+}
+
+bool URanNetBridgeSubsystem::GetAnimClipDef(const FString& SkeletonStem, int32 MainType, int32 SubType, FRanAnimClipDef& OutDef) const
+{
+	const FString SkelKey = NormalizeAnimSkeletonStem(SkeletonStem);
+	if (SkelKey.IsEmpty())
+	{
+		return false;
+	}
+
+	auto TryLookup = [this, MainType, SubType, &OutDef](const FString& SKey) -> bool
+	{
+		if (SubType >= 0)
+		{
+			const FString ActionKey = FString::Printf(TEXT("%s|%d|%d"), *SKey, MainType, SubType);
+			if (const FRanAnimClipDef* Found = AnimClipActionMap.Find(ActionKey))
+			{
+				OutDef = *Found;
+				return true;
+			}
+			return false;
+		}
+		const FString MainKey = FString::Printf(TEXT("%s|%d"), *SKey, MainType);
+		if (const FRanAnimClipDef* FoundMain = AnimClipMainTypeMap.Find(MainKey))
+		{
+			OutDef = *FoundMain;
+			return true;
+		}
+		return false;
+	};
+
+	if (TryLookup(SkelKey))
+	{
+		return true;
+	}
+	if (SkelKey == TEXT("b_m1") || SkelKey == TEXT("b_m2"))
+	{
+		return TryLookup(TEXT("b_m"));
+	}
+	if (SkelKey == TEXT("b_w1") || SkelKey == TEXT("b_w2"))
+	{
+		return TryLookup(TEXT("b_w"));
+	}
+	return false;
+}
+
+FString URanNetBridgeSubsystem::ResolveAnimClipAssetPath(const FString& SkeletonStem, int32 MainType, int32 SubType, const FString& FallbackCfgStem) const
+{
+	FRanAnimClipDef Def;
+	if (GetAnimClipDef(SkeletonStem, MainType, SubType, Def) && !Def.UEAssetPath.IsEmpty())
+	{
+		return Def.UEAssetPath;
+	}
+
+	FString CleanCfg = NormalizeRanStem(FallbackCfgStem, TEXT(".cfg"));
+	if (CleanCfg.EndsWith(TEXT(".bin")))
+	{
+		CleanCfg.LeftChopInline(4);
+	}
+	if (!CleanCfg.IsEmpty())
+	{
+		const FString SkelKey = NormalizeAnimSkeletonStem(SkeletonStem);
+		auto TrySkelCfg = [this, &CleanCfg](const FString& SKey) -> FString
+		{
+			if (SKey.IsEmpty())
+			{
+				return FString();
+			}
+			if (const FRanAnimClipDef* Found = AnimClipSkelCfgMap.Find(FString::Printf(TEXT("%s|%s"), *SKey, *CleanCfg)))
+			{
+				return Found->UEAssetPath;
+			}
+			return FString();
+		};
+
+		FString FoundPath = TrySkelCfg(SkelKey);
+		if (FoundPath.IsEmpty() && (SkelKey == TEXT("b_m1") || SkelKey == TEXT("b_m2")))
+		{
+			FoundPath = TrySkelCfg(TEXT("b_m"));
+		}
+		else if (FoundPath.IsEmpty() && (SkelKey == TEXT("b_w1") || SkelKey == TEXT("b_w2")))
+		{
+			FoundPath = TrySkelCfg(TEXT("b_w"));
+		}
+		if (!FoundPath.IsEmpty())
+		{
+			return FoundPath;
+		}
+		if (const FRanAnimClipDef* FoundCfg = AnimClipCfgMap.Find(CleanCfg))
+		{
+			return FoundCfg->UEAssetPath;
+		}
+	}
+
+	return FString();
+}
+
+bool URanNetBridgeSubsystem::ResolveAttBoneAsset(const FString& KeyOrStem, FRanAttBoneDef& OutDef) const
+{
+	const FString Clean = FPaths::GetCleanFilename(KeyOrStem.TrimStartAndEnd()).ToLower();
+	if (Clean.IsEmpty())
+	{
+		return false;
+	}
+	if (const FRanAttBoneDef* FoundExact = AttBoneRegistryMap.Find(Clean))
+	{
+		OutDef = *FoundExact;
+		return true;
+	}
+	if (FPaths::GetExtension(Clean).IsEmpty())
+	{
+		static const TCHAR* FallbackExts[] = { TEXT(".abl"), TEXT(".vcf"), TEXT(".abf"), TEXT(".aps"), TEXT(".vps") };
+		for (const TCHAR* Ext : FallbackExts)
+		{
+			if (const FRanAttBoneDef* Found = AttBoneRegistryMap.Find(Clean + Ext))
+			{
+				OutDef = *Found;
+				return true;
+			}
+		}
+	}
+	return false;
+}
+
+void URanNetBridgeSubsystem::AuditPhaseFCoverage(
+	int32& OutItemCpsTotal,
+	int32& OutItemCpsMapped,
+	int32& OutAttBones,
+	int32& OutAnimClips,
+	int32& OutMapSounds,
+	int32& OutCrowTotal,
+	int32& OutCrowRigged) const
+{
+	TSet<uint32> AllItemKeys;
+	AllItemKeys.Reserve(FMath::Max(ItemCpsFileMap.Num(), ItemCpsCategoryMap.Num()));
+	for (const auto& P : ItemCpsFileMap) AllItemKeys.Add(P.Key);
+	for (const auto& P : ItemCpsAssetMap) AllItemKeys.Add(P.Key);
+	for (const auto& P : ItemCpsCategoryMap) AllItemKeys.Add(P.Key);
+
+	OutItemCpsTotal = FMath::Max(TotalItemCpsRowCount, AllItemKeys.Num());
+	OutItemCpsMapped = ItemCpsAssetMap.Num();
+	OutAttBones = AttBoneRegistryMap.Num();
+	OutAnimClips = TotalAnimClipCount;
+	OutMapSounds = TotalMapAmbientSoundCount;
+
+	TSet<uint32> AllCrowKeys;
+	AllCrowKeys.Reserve(FMath::Max(CrowChfAssetMap.Num(), CrowSkeletonMap.Num()));
+	for (const auto& P : CrowChfAssetMap) AllCrowKeys.Add(P.Key);
+	for (const auto& P : CrowRigAssetMap) AllCrowKeys.Add(P.Key);
+	for (const auto& P : CrowSkeletonMap) AllCrowKeys.Add(P.Key);
+
+	OutCrowTotal = FMath::Max(TotalCrowChfRowCount, AllCrowKeys.Num());
+	OutCrowRigged = CrowRigAssetMap.Num();
 }
 
 FString URanNetBridgeSubsystem::GetItemName(int32 MainID, int32 SubID) const

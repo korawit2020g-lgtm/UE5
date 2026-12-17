@@ -5076,6 +5076,20 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PHASEE_AUDIT Role=%s SkillFx=%d EffChar=%d AnimCfg=%d ExpRows=%d SetOpts=%d Trans=%d Audio=%d ExpNow=%lld ExpMax=%lld BarPct=%.4f TooltipLen=%d"),
 				*QaRole, SkFx, EffCh, AnimC, ExpRows, SetOpts, Trans, Aud, LocalExp, ExpMax, LastExpBarPercent, TooltipLen));
 		}
+		else if (Cmd == TEXT("PHASEF_AUDIT"))
+		{
+			bPhaseFAuditCompleted = false;
+			PhaseFAuditTimer = 10.0f;
+			int32 ItemCpsTotal = 0, ItemCpsMapped = 0, AttBones = 0, AnimClips = 0, MapSounds = 0, CrowTotal = 0, CrowRigged = 0;
+			if (Net)
+			{
+				Net->AuditPhaseFCoverage(ItemCpsTotal, ItemCpsMapped, AttBones, AnimClips, MapSounds, CrowTotal, CrowRigged);
+			}
+			int32 AmbDefs = 0, AmbActive = 0, AmbCulled = 0, AmbMissingWav = 0;
+			FRanVfxAudioManager::GetLastAmbientSoundAuditStats(AmbDefs, AmbActive, AmbCulled, AmbMissingWav);
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PHASEF_AUDIT Role=%s ItemCpsMapped=%d AttBones=%d AnimClips=%d MapSounds=%d CrowRigged=%d AmbientDefs=%d"),
+				*QaRole, ItemCpsMapped, AttBones, AnimClips, MapSounds, CrowRigged, AmbDefs));
+		}
 		else
 		{
 			Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR UNKNOWN Role=%s Raw='%s'"), *QaRole, *CmdLine));

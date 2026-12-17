@@ -2446,6 +2446,105 @@ struct RANNETBRIDGE_API FRanTransportStop
 	FString StopName;
 };
 
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanMapAmbientSoundDef
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString WldStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SoundName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString WavStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float MinRange = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float MaxRange = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Volume = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float LoopTime = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bLoop = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FVector RanPos = FVector::ZeroVector;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanAnimClipDef
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SkeletonStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CfgStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString UEAssetPath;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float DurationSec = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Flag = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanAttBoneDef
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Key;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Type;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SourceFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SkeletonStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString AttachBone;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString MaskFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString PieceFiles;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Scale = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FVector Offset = FVector::ZeroVector;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FRotator Rot = FRotator::ZeroRotator;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString AssetPath;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanStatusChanged, const FString&, StatusMessage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanVersionVerified, int32, ServerPatchVer, int32, ServerGameVer);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanServerListReceived, const TArray<FRanGameServerInfo>&, Servers);
@@ -3467,6 +3566,36 @@ public:
 	const TMap<uint32, FString>& GetItemCpsFileMap() const { return ItemCpsFileMap; }
 	const TMap<uint32, FString>& GetItemCpsCategoryMap() const { return ItemCpsCategoryMap; }
 
+	/** Phase F (v4.8.0): MapSoundsRegistry.tsv, AnimClipRegistry.tsv, AttBoneRegistry.tsv & coverage audit APIs. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanMapAmbientSoundDef> GetMapAmbientSounds(const FString& WldStem) const;
+
+	void GetMapAmbientSounds(const FString& WldStem, TArray<FRanMapAmbientSoundDef>& OutSounds) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetMapAmbientSoundTotalCount() const { return TotalMapAmbientSoundCount; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString ResolveAnimClipAssetPath(const FString& SkeletonStem, int32 MainType, int32 SubType, const FString& FallbackCfgStem = TEXT("")) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetAnimClipDef(const FString& SkeletonStem, int32 MainType, int32 SubType, FRanAnimClipDef& OutDef) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetAnimClipCount() const { return TotalAnimClipCount; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool ResolveAttBoneAsset(const FString& KeyOrStem, FRanAttBoneDef& OutDef) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetAttBoneCount() const { return AttBoneRegistryMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetItemCpsMappedCount() const { return ItemCpsAssetMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	void AuditPhaseFCoverage(int32& OutItemCpsTotal, int32& OutItemCpsMapped, int32& OutAttBones, int32& OutAnimClips, int32& OutMapSounds, int32& OutCrowTotal, int32& OutCrowRigged) const;
+
 	/** Resolve real RAN Online Item/Potion name from ItemNames.tsv. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemName(int32 MainID, int32 SubID) const;
@@ -4130,6 +4259,18 @@ private:
 	TMap<int32, FRanSetOptionEntry> SetOptionMap;
 	TArray<FRanTransportStop> TransportStops;
 	int64 CachedTaxiBasicCharge = 8000;
+
+	// Phase F (v4.8.0): MapSoundsRegistry.tsv, AnimClipRegistry.tsv & AttBoneRegistry.tsv
+	int32 TotalCrowChfRowCount = 0;
+	int32 TotalItemCpsRowCount = 0;
+	TMap<FString, TArray<FRanMapAmbientSoundDef>> MapAmbientSoundsRegistry;
+	int32 TotalMapAmbientSoundCount = 0;
+	TMap<FString, FRanAnimClipDef> AnimClipActionMap;
+	TMap<FString, FRanAnimClipDef> AnimClipMainTypeMap;
+	TMap<FString, FRanAnimClipDef> AnimClipSkelCfgMap;
+	TMap<FString, FRanAnimClipDef> AnimClipCfgMap;
+	int32 TotalAnimClipCount = 0;
+	TMap<FString, FRanAttBoneDef> AttBoneRegistryMap;
 
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UTexture2D>> CachedRankTextures;

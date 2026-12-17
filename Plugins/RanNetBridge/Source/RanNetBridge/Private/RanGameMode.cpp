@@ -597,6 +597,7 @@ void ARanPlayerController::BeginPlay()
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPerfBench"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseE"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseF"))
 			|| FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), DummyThemeVal)
 			|| bHasM2WorldTest
 			|| !CliMapStem.IsEmpty();
@@ -1022,6 +1023,7 @@ void ARanPlayerController::BeginPlay()
 				: (ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey);
 			FRanLevelEffectManager::SpawnEffectsForActiveMap(this, InitEffStem, ActiveGraphicsQuality);
 			FRanMapPropManager::SpawnPropsForActiveMap(this, InitEffStem, ActiveGraphicsQuality);
+			FRanVfxAudioManager::SpawnMapAmbientSoundsForActiveMap(this, InitEffStem, ActiveGraphicsQuality);
 		}
 	}
 	RefreshSettingsUI();
@@ -5837,6 +5839,7 @@ FReply ARanPlayerController::OnDisconnectClicked()
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
 	FRanLevelEffectManager::ClearEffectsForWorld(GetWorld());
 	FRanMapPropManager::ClearPropsForWorld(GetWorld());
+	FRanVfxAudioManager::ClearMapAmbientSoundsForWorld(GetWorld());
 	ApplyCurrentStyle3Visuals(false);
 	RefreshUIState();
 	return FReply::Handled();
@@ -6402,6 +6405,7 @@ void ARanPlayerController::HandleJoinedWorld(int32 GaeaID, int32 MapMainID, int3
 		RanChar->SetLobbyCameraMode(false);
 		RanChar->TeleportToRanPos(RanWorldPos);
 		FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality);
+		FRanVfxAudioManager::UpdateMapAmbientSoundCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality, 0.0f);
 	}
 	RefreshLocalPlayerNameplate();
 	// Rebuild Style #3 foliage AFTER player teleportation so FocusCenter uses destination coordinates
@@ -10310,7 +10314,9 @@ FReply ARanPlayerController::OnSettingsGraphicsQualityClicked(int32 QualityLevel
 	FRanGraphicsOptimizer::ApplyQualityPreset(GetWorld(), ActiveGraphicsQuality, true, true);
 	ApplyCurrentStyle3Visuals(true);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
-	FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector, ActiveGraphicsQuality);
+	const FVector QualityViewerLoc = GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector;
+	FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, QualityViewerLoc, ActiveGraphicsQuality);
+	FRanVfxAudioManager::UpdateMapAmbientSoundCulling(this, QualityViewerLoc, ActiveGraphicsQuality, 0.0f);
 	FRanMapPropManager::UpdatePropQualityBudget(GetWorld(), ActiveGraphicsQuality);
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
@@ -11200,6 +11206,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		ActiveStreamedMapKey = TEXT("mrm_tradezone_new");
 		FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 		FRanMapPropManager::SpawnPropsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
+		FRanVfxAudioManager::SpawnMapAmbientSoundsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 		return;
 	}
 
@@ -11226,6 +11233,12 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		if (PropUnique == 0 && PropInst == 0 && PropMissing == 0)
 		{
 			FRanMapPropManager::SpawnPropsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
+		}
+		int32 AmbDefs = 0, AmbActive = 0, AmbCulled = 0, AmbMissingWav = 0;
+		FRanVfxAudioManager::GetLastAmbientSoundAuditStats(AmbDefs, AmbActive, AmbCulled, AmbMissingWav);
+		if (AmbDefs == 0 && AmbActive == 0 && AmbCulled == 0 && AmbMissingWav == 0)
+		{
+			FRanVfxAudioManager::SpawnMapAmbientSoundsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 		}
 		return;
 	}
@@ -11416,6 +11429,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(World, ActiveGraphicsQuality);
 	FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 	FRanMapPropManager::SpawnPropsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
+	FRanVfxAudioManager::SpawnMapAmbientSoundsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 }
 
 void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubID, FVector NewRanWorldPos, int32 FeedbackCode)
@@ -11438,6 +11452,7 @@ void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubI
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
 		RanChar->TeleportToRanPos(NewRanWorldPos);
+		FRanVfxAudioManager::UpdateMapAmbientSoundCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality, 0.0f);
 		SpawnSkillVfxRing(RanChar->GetActorLocation(), FLinearColor(1.0f, 0.85f, 0.25f), 5.5f, 0.85f);
 		SpawnFloatingText(RanChar->GetActorLocation(), FString::Printf(TEXT("WARP: %s"), *MapName), FColor(255, 225, 80), 34.0f);
 	}
@@ -11552,6 +11567,10 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 					Skel->PlayAnimation(WalkSeq, true);
 					Skel->SetPlayRate(1.35f);
 					E.bIsWalking = true;
+					if (RemotePlayerManager.IsValid())
+					{
+						RemotePlayerManager->UpdateRemoteVehicleAnim(this, E.EntityID, E.bIsWalking, false);
+					}
 				}
 			}
 			else if (!bMoving && (E.bIsWalking || bActionJustFinished))
@@ -11568,6 +11587,10 @@ void ARanPlayerController::UpdateEntityMovement(TMap<int32, FSyncedEntity>& Enti
 					Skel->PlayAnimation(IdleSeq, true);
 					Skel->SetPlayRate(1.0f);
 					E.bIsWalking = false;
+					if (RemotePlayerManager.IsValid())
+					{
+						RemotePlayerManager->UpdateRemoteVehicleAnim(this, E.EntityID, E.bIsWalking, false);
+					}
 				}
 			}
 		}
@@ -12454,6 +12477,80 @@ void ARanPlayerController::TickPhaseEAuditHooks(float DeltaTime)
 	}
 }
 
+void ARanPlayerController::TickPhaseFAuditHooks(float DeltaTime)
+{
+	if (UIPhase != 2 || bPhaseFAuditCompleted)
+	{
+		return;
+	}
+	if (!FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseF")))
+	{
+		return;
+	}
+
+	PhaseFAuditTimer += DeltaTime;
+	if (PhaseFAuditTimer < 1.8f)
+	{
+		return;
+	}
+	bPhaseFAuditCompleted = true;
+
+	UGameInstance* GI = GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
+	const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
+
+	// Ensure ambient sounds for the active/requested -RanTestMapStem are spawned & culled once before stats capture
+	int32 AmbDefs = 0, AmbActive = 0, AmbCulled = 0, AmbMissingWav = 0;
+	FRanVfxAudioManager::GetLastAmbientSoundAuditStats(AmbDefs, AmbActive, AmbCulled, AmbMissingWav);
+	if (AmbDefs == 0 && AmbActive == 0 && AmbCulled == 0 && AmbMissingWav == 0)
+	{
+		FRanVfxAudioManager::SpawnMapAmbientSoundsForActiveMap(this, ActiveStem, ActiveGraphicsQuality);
+	}
+	const FVector ViewerLoc = RanChar ? RanChar->GetActorLocation() : FVector::ZeroVector;
+	FRanVfxAudioManager::UpdateMapAmbientSoundCulling(this, ViewerLoc, ActiveGraphicsQuality, 0.0f);
+	FRanVfxAudioManager::GetLastAmbientSoundAuditStats(AmbDefs, AmbActive, AmbCulled, AmbMissingWav);
+
+	TArray<FString> PhaseFLines;
+
+	int32 ItemCpsTotal = 0, ItemCpsMapped = 0, AttBones = 0, AnimClips = 0, MapSounds = 0, CrowTotal = 0, CrowRigged = 0;
+	if (Net)
+	{
+		Net->AuditPhaseFCoverage(ItemCpsTotal, ItemCpsMapped, AttBones, AnimClips, MapSounds, CrowTotal, CrowRigged);
+	}
+	const FString CoverageLine = FString::Printf(
+		TEXT("[PhaseF] Coverage ItemCpsTotal=%d ItemCpsMapped=%d AttBones=%d AnimClips=%d MapSounds=%d CrowTotal=%d CrowRigged=%d"),
+		ItemCpsTotal, ItemCpsMapped, AttBones, AnimClips, MapSounds, CrowTotal, CrowRigged);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *CoverageLine);
+	PhaseFLines.Add(CoverageLine);
+
+	int32 AudTotal = 0, AudRigged = 0, AudStaticProp = 0, AudMissingSlim = 0, AudIdleResolved = 0;
+	FString CrowSummary;
+	FRanNpcAnimHelper::AuditCrowRigCoverageDetailed(Net, AudTotal, AudRigged, AudStaticProp, AudMissingSlim, AudIdleResolved, CrowSummary);
+	const FString CrowAuditLine = FString::Printf(
+		TEXT("[PhaseF] CrowAudit Total=%d Rigged=%d StaticProp=%d MissingSlim=%d"),
+		AudTotal, AudRigged, AudStaticProp, AudMissingSlim);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *CrowAuditLine);
+	PhaseFLines.Add(CrowAuditLine);
+
+	const FString AmbientLine = FString::Printf(
+		TEXT("[PhaseF] AmbientSounds WldStem=%s MapDefs=%d ActiveVoices=%d Culled=%d MissingWav=%d"),
+		*ActiveStem, AmbDefs, AmbActive, AmbCulled, AmbMissingWav);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *AmbientLine);
+	PhaseFLines.Add(AmbientLine);
+
+	const FString PhaseFLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanPhaseFAudit.txt"));
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(PhaseFLogPath), true);
+	FFileHelper::SaveStringArrayToFile(PhaseFLines, *PhaseFLogPath);
+
+	FString ShotArg;
+	const bool bHasShot = FParse::Value(FCommandLine::Get(), TEXT("RanTestShot="), ShotArg) && !ShotArg.TrimStartAndEnd().IsEmpty();
+	if (!bHasShot && !bAutoTestMode && !FParse::Param(FCommandLine::Get(), TEXT("RanTestStep10")))
+	{
+		FGenericPlatformMisc::RequestExit(false);
+	}
+}
+
 void ARanPlayerController::UpdateBillboardsAndLoot(float DeltaTime)
 {
 	if (!PlayerCameraManager) return;
@@ -12675,6 +12772,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	TickM3VfxAuditHook(DeltaTime);
 	TickPhaseCAuditHooks(DeltaTime);
 	TickPhaseEAuditHooks(DeltaTime);
+	TickPhaseFAuditHooks(DeltaTime);
 	UpdateHotbarCooldowns(DeltaTime);
 	UpdateMinimap();
 	if (AutoTestTargetTimer > 0.0f)
@@ -12703,8 +12801,10 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	LevelEffectCullTimer += DeltaTime;
 	if (LevelEffectCullTimer >= 0.45f)
 	{
+		const float CullStepDt = LevelEffectCullTimer;
 		LevelEffectCullTimer = 0.0f;
 		FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality);
+		FRanVfxAudioManager::UpdateMapAmbientSoundCulling(this, RanChar->GetActorLocation(), ActiveGraphicsQuality, CullStepDt);
 	}
 
 	// Hold-to-PK / Vehicle Booster tracking
