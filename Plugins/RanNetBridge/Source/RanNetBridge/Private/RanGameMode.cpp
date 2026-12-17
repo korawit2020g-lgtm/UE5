@@ -5399,7 +5399,12 @@ FReply ARanPlayerController::OnSkillCardCastClicked(int32 MainID, int32 SubID)
 			Net->SendUseSkill(MainID, SubID, SelectedTargetCrowType >= 0 ? SelectedTargetCrowType : 2, SelectedTargetID, TargetRan);
 			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 			{
-				RanChar->TriggerSkillAnim();
+				const FVector Dir = TargetUE - RanChar->GetActorLocation();
+				if (Dir.Size2D() > 5.0f)
+				{
+					RanChar->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
+				}
+				RanChar->TriggerSkillAnimVariant(MainID, SubID);
 				TriggerSkillVfxForSkill(MainID, SubID, TargetUE, RanChar->GetActorLocation());
 				if (USceneComponent* Skel = RanChar->GetMesh())
 				{
@@ -5535,48 +5540,121 @@ AActor* ARanPlayerController::SpawnStylizedHumanoid(const FVector& Location, UTe
 	return Actor;
 }
 
-AActor* ARanPlayerController::SpawnDroppedLootActor(const FVector& Location, bool bIsMoney, const FString& LabelText, const FName& EntityTag, UTextRenderComponent*& OutNameplate)
+AActor* ARanPlayerController::SpawnDroppedLootActor(const FVector& Location, bool bIsMoney, const FString& LabelText, const FName& EntityTag, UTextRenderComponent*& OutNameplate, const FString& DropMeshPath, bool bIsRareDrop)
 {
 	OutNameplate = nullptr;
 	if (!GetWorld()) return nullptr;
 
+	// v4.9.3: Location is already UE world coordinates (HandleDropItemSpawned/MoneySpawned snap RanPos -> Ground UEPos).
+	// Do NOT call SnapPosToGround(Location) again because SnapPosToGround expects RanPos!
+	const FVector GroundPos = Location;
+
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	AActor* Actor = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), Location, FRotator::ZeroRotator, SpawnParams);
+	AActor* Actor = GetWorld()->SpawnActor<AActor>(AActor::StaticClass(), GroundPos, FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0), SpawnParams);
 	if (!Actor) return nullptr;
 
 	Actor->Tags.Add(EntityTag);
 
-	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, bIsMoney
-		? TEXT("/Engine/BasicShapes/Cylinder.Cylinder")
-		: TEXT("/Engine/BasicShapes/Cube.Cube"));
-	UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	// Load authentic 3D RAN Online field-drop mesh (/Game/RanChars/Drops/SM_Drop_*)
+	UStaticMesh* Mesh = nullptr;
+	if (!DropMeshPath.IsEmpty())
+	{
+		Mesh = LoadObject<UStaticMesh>(nullptr, *DropMeshPath);
+	}
+	if (!Mesh)
+	{
+		Mesh = LoadObject<UStaticMesh>(nullptr, bIsMoney
+			? TEXT("/Game/RanChars/Drops/SM_Drop_money_1.SM_Drop_money_1")
+			: TEXT("/Game/RanChars/Drops/SM_Drop_nd_item.SM_Drop_nd_item"));
+	}
+	const bool bLoadedAuthenticMesh = (Mesh != nullptr);
+	if (!Mesh)
+	{
+		Mesh = LoadObject<UStaticMesh>(nullptr, bIsMoney
+			? TEXT("/Engine/BasicShapes/Cylinder.Cylinder")
+			: TEXT("/Engine/BasicShapes/Cube.Cube"));
+	}
 
 	UStaticMeshComponent* LootMesh = NewObject<UStaticMeshComponent>(Actor, TEXT("LootMesh"));
 	if (Mesh) LootMesh->SetStaticMesh(Mesh);
-	LootMesh->SetWorldScale3D(bIsMoney ? FVector(0.32f, 0.32f, 0.16f) : FVector(0.30f, 0.30f, 0.30f));
+	if (bLoadedAuthenticMesh)
+	{
+		LootMesh->SetWorldScale3D(FVector(1.0f));
+	}
+	else
+	{
+		LootMesh->SetWorldScale3D(bIsMoney ? FVector(0.18f, 0.18f, 0.06f) : FVector(0.16f, 0.16f, 0.16f));
+		if (UMaterialInstanceDynamic* Mat = RanProceduralTextures::CreateTexturedMaterial(
+			Actor, bIsMoney ? LootGoldTex : LootItemTex,
+			bIsMoney ? FLinearColor(0.95f, 0.78f, 0.18f) : FLinearColor(0.55f, 0.42f, 0.28f)))
+		{
+			LootMesh->SetMaterial(0, Mat);
+		}
+	}
+	LootMesh->SetCastShadow(true);
 	LootMesh->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 	LootMesh->SetCollisionResponseToAllChannels(ECR_Ignore);
 	LootMesh->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-	if (UMaterialInstanceDynamic* Mat = RanProceduralTextures::CreateTexturedMaterial(
-		Actor, bIsMoney ? LootGoldTex : LootItemTex,
-		bIsMoney ? FLinearColor(1.0f, 0.84f, 0.08f) : FLinearColor(0.75f, 0.25f, 1.0f)))
-	{
-		LootMesh->SetMaterial(0, Mat);
-	}
 	Actor->SetRootComponent(LootMesh);
 	LootMesh->RegisterComponent();
-	Actor->SetActorLocationAndRotation(Location, FRotator::ZeroRotator);
+	Actor->SetActorLocationAndRotation(GroundPos, FRotator(0.0, FMath::FRandRange(0.0, 360.0), 0.0));
 
-	UTextRenderComponent* Label = NewObject<UTextRenderComponent>(Actor, TEXT("LootLabel"));
-	Label->SetupAttachment(LootMesh);
-	Label->SetRelativeLocation(FVector(0.0f, 0.0f, 150.0f));
-	Label->SetText(FText::FromString(LabelText));
-	Label->SetTextRenderColor(bIsMoney ? FColor(255, 225, 64) : FColor(220, 140, 255));
-	Label->SetHorizontalAlignment(EHTA_Center);
-	Label->SetWorldSize(28.0f);
-	Label->RegisterComponent();
-	OutNameplate = Label;
+	// Subtle rare/unique drop glow light matching RAN Online rare drops
+	if (bIsRareDrop)
+	{
+		if (UPointLightComponent* RareGlow = NewObject<UPointLightComponent>(Actor, TEXT("RareDropGlow")))
+		{
+			RareGlow->SetupAttachment(LootMesh);
+			RareGlow->SetRelativeLocation(FVector(0.0f, 0.0f, 24.0f));
+			RareGlow->SetLightColor(FLinearColor(1.0f, 0.78f, 0.28f));
+			RareGlow->SetIntensity(2400.0f);
+			RareGlow->SetAttenuationRadius(160.0f);
+			RareGlow->SetCastShadows(false);
+			RareGlow->RegisterComponent();
+		}
+	}
+
+	// v4.9.3: Crisp Screen-Space Thai+English Slate drop label (zero [][] boxes, authentic RAN dark pill!)
+	if (UWidgetComponent* LabelWidget = NewObject<UWidgetComponent>(Actor, TEXT("LootLabelWidget")))
+	{
+		LabelWidget->SetupAttachment(LootMesh);
+		LabelWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bIsMoney ? 28.0f : 38.0f));
+		LabelWidget->SetWidgetSpace(EWidgetSpace::Screen);
+		LabelWidget->SetDrawAtDesiredSize(true);
+		LabelWidget->SetPivot(FVector2D(0.5f, 1.0f));
+		LabelWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+		const FLinearColor TextCol = bIsMoney
+			? FLinearColor(1.0f, 0.88f, 0.26f, 1.0f)
+			: (bIsRareDrop ? FLinearColor(0.45f, 0.88f, 1.0f, 1.0f) : FLinearColor(0.96f, 0.96f, 0.96f, 1.0f));
+		const FLinearColor BorderCol = bIsMoney
+			? FLinearColor(0.75f, 0.58f, 0.14f, 0.85f)
+			: (bIsRareDrop ? FLinearColor(0.28f, 0.65f, 0.95f, 0.85f) : FLinearColor(0.32f, 0.36f, 0.44f, 0.80f));
+
+		LabelWidget->SetSlateWidget(
+			SNew(SBorder)
+			.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+			.BorderBackgroundColor(BorderCol)
+			.Padding(FMargin(1.0f))
+			[
+				SNew(SBorder)
+				.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+				.BorderBackgroundColor(FLinearColor(0.03f, 0.04f, 0.07f, 0.78f))
+				.Padding(FMargin(5.0f, 1.5f))
+				[
+					SNew(STextBlock)
+					.Font(GetThaiFont(10))
+					.Text(FText::FromString(LabelText))
+					.ColorAndOpacity(FSlateColor(TextCol))
+					.Justification(ETextJustify::Center)
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
+			]
+		);
+		LabelWidget->RegisterComponent();
+	}
 
 	return Actor;
 }
@@ -5836,6 +5914,14 @@ FReply ARanPlayerController::OnLoginClicked()
 
 FReply ARanPlayerController::OnSelectCharacterClicked(int32 CharId)
 {
+	// v4.9.3: Strictly clear previous character's equipment, weapon stance & skill quickbar before joining a new character!
+	LocalEquippedItems.Reset();
+	HandleQuickbarReset();
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->ClearAllEquipmentSlots();
+		RanChar->SetWeaponAniSubType(-1);
+	}
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
@@ -5848,6 +5934,13 @@ FReply ARanPlayerController::OnSelectCharacterClicked(int32 CharId)
 
 FReply ARanPlayerController::OnDisconnectClicked()
 {
+	LocalEquippedItems.Reset();
+	HandleQuickbarReset();
+	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+	{
+		RanChar->ClearAllEquipmentSlots();
+		RanChar->SetWeaponAniSubType(-1);
+	}
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
@@ -7021,20 +7114,26 @@ void ARanPlayerController::HandleDropItemSpawned(const FRanDropItemInfo& ItemInf
 {
 	if (SpawnedItems.Contains(ItemInfo.GlobID)) return;
 
-	const FVector Pos = URanNetBridgeSubsystem::RanPosToUnrealPos(ItemInfo.RanPos) + FVector(0.0, 0.0, 22.0);
+	// v4.9.3: Snap RanPos cleanly to walkable floor (HalfHeight=0 so bottom of SM_Drop_* sits flush on ground!)
+	const FVector Pos = FRanRemotePlayerManager::SnapPosToGround(this, ItemInfo.RanPos, 0.0f);
 	FString ItemName = FString::Printf(TEXT("Item (%d,%d)"), ItemInfo.NativeMainID, ItemInfo.NativeSubID);
+	FString DropMeshPath;
+	bool bIsRareDrop = false;
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
 			ItemName = Net->GetItemName(ItemInfo.NativeMainID, ItemInfo.NativeSubID);
+			DropMeshPath = Net->GetItemDropMeshPath(ItemInfo.NativeMainID, ItemInfo.NativeSubID, bIsRareDrop);
 		}
 	}
-	const FString Label = FString::Printf(TEXT("%s x%d"), *ItemName, ItemInfo.TurnNum);
+	const FString Label = (ItemInfo.TurnNum > 1)
+		? FString::Printf(TEXT("%s (%d)"), *ItemName, ItemInfo.TurnNum)
+		: ItemName;
 	const FName Tag(*FString::Printf(TEXT("ITEM_%d"), ItemInfo.GlobID));
 
 	UTextRenderComponent* Nameplate = nullptr;
-	if (AActor* Actor = SpawnDroppedLootActor(Pos, false, Label, Tag, Nameplate))
+	if (AActor* Actor = SpawnDroppedLootActor(Pos, false, Label, Tag, Nameplate, DropMeshPath, bIsRareDrop))
 	{
 		SpawnedItems.Add(ItemInfo.GlobID, { Actor, Nameplate, 3, ItemInfo.GlobID, Label });
 		FRanGraphicsOptimizer::OptimizeActor(Actor, ActiveGraphicsQuality);
@@ -7047,12 +7146,14 @@ void ARanPlayerController::HandleDropMoneySpawned(const FRanDropMoneyInfo& Money
 {
 	if (SpawnedMoney.Contains(MoneyInfo.GlobID)) return;
 
-	const FVector Pos = URanNetBridgeSubsystem::RanPosToUnrealPos(MoneyInfo.RanPos) + FVector(0.0, 0.0, 18.0);
-	const FString Label = FString::Printf(TEXT("Gold: %lld"), MoneyInfo.Amount);
+	// v4.9.3: Snap RanPos cleanly to walkable floor (HalfHeight=0 so coin pile sits flush on ground!)
+	const FVector Pos = FRanRemotePlayerManager::SnapPosToGround(this, MoneyInfo.RanPos, 0.0f);
+	const FString Label = FString::Printf(TEXT("%lld Gold"), MoneyInfo.Amount);
 	const FName Tag(*FString::Printf(TEXT("MONEY_%d"), MoneyInfo.GlobID));
+	const FString DropMeshPath = URanNetBridgeSubsystem::GetMoneyDropMeshPath(MoneyInfo.Amount);
 
 	UTextRenderComponent* Nameplate = nullptr;
-	if (AActor* Actor = SpawnDroppedLootActor(Pos, true, Label, Tag, Nameplate))
+	if (AActor* Actor = SpawnDroppedLootActor(Pos, true, Label, Tag, Nameplate, DropMeshPath, false))
 	{
 		SpawnedMoney.Add(MoneyInfo.GlobID, { Actor, Nameplate, 4, MoneyInfo.GlobID, Label });
 		FRanGraphicsOptimizer::OptimizeActor(Actor, ActiveGraphicsQuality);
@@ -7903,10 +8004,9 @@ void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 	}
 	const FVector TargetRan = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
 
-	// Step 5: Per-skill elemental/class Niagara VFX + cast SFX (single dispatch; HandleSkillBroadcast dedups local PC)
+	// Step 5: Per-skill authentic .egp + 3D projectile/Niagara VFX + cast SFX (single dispatch; HandleSkillBroadcast dedups local PC)
 	const FVector CasterPos = RanChar ? RanChar->GetActorLocation() : TargetUE;
 	TriggerSkillVfxForSkill(S.MainID, S.SubID, TargetUE, CasterPos);
-	PlaySoftVfx(2); // Soft-Tone Wind Slash!
 	if (ARanPlayerCharacter* LocalRan = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
 		LocalRan->TriggerSkillAnimVariant(S.MainID, S.SubID);
@@ -8148,16 +8248,34 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 		Ring->RegisterComponent();
 		Portal->SetActorLocationAndRotation(UEPos, FRotator::ZeroRotator);
 
-		UTextRenderComponent* Label = NewObject<UTextRenderComponent>(Portal, TEXT("GateLabel"));
-		Label->SetupAttachment(Ring);
-		Label->SetRelativeLocation(FVector(0.0f, 0.0f, 1650.0f));
-		Label->SetText(FText::FromString(Def.Name));
-		Label->SetTextRenderColor(FColor(80, 255, 190));
-		Label->SetHorizontalAlignment(EHTA_Center);
-		Label->SetWorldSize(24.0f);
-		Label->RegisterComponent();
+		// v4.9.3: Crisp Screen-Space Thai+English portal label (zero [][] boxes!)
+		if (UWidgetComponent* GateWidget = NewObject<UWidgetComponent>(Portal, TEXT("GateLabelWidget")))
+		{
+			GateWidget->SetupAttachment(Ring);
+			GateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 1650.0f));
+			GateWidget->SetWidgetSpace(EWidgetSpace::Screen);
+			GateWidget->SetDrawAtDesiredSize(true);
+			GateWidget->SetPivot(FVector2D(0.5f, 1.0f));
+			GateWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			GateWidget->SetSlateWidget(
+				SNew(SBorder)
+				.BorderImage(FCoreStyle::Get().GetBrush("WhiteBrush"))
+				.BorderBackgroundColor(FLinearColor(0.04f, 0.09f, 0.12f, 0.78f))
+				.Padding(FMargin(6.0f, 2.0f))
+				[
+					SNew(STextBlock)
+					.Font(GetThaiFont(11))
+					.Text(FText::FromString(Def.Name))
+					.ColorAndOpacity(FSlateColor(FLinearColor(0.35f, 1.0f, 0.78f, 1.0f)))
+					.Justification(ETextJustify::Center)
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
+			);
+			GateWidget->RegisterComponent();
+		}
 
-		SpawnedWarpGates.Add({ Portal, Label, Def.ID, Def.Name });
+		SpawnedWarpGates.Add({ Portal, nullptr, Def.ID, Def.Name });
 		FRanGraphicsOptimizer::OptimizeActor(Portal, ActiveGraphicsQuality);
 	}
 }
@@ -8780,17 +8898,43 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 
 			if (SlotIndex == 6 || SlotIndex == 12)
 			{
-				// v4.9.2: NEVER show a left-hand 3D weapon for Ammo items (Arrows/Bullets/Charms) — fixes Double-Bow!
+				// v4.9.3: Check whether the active main weapon (Slot 5/11, incl. Disguise) already defines a dual-hand left piece (Dual Guns, Gauntlets, Dual Blades)!
+				FString MainDualLTok;
+				if (Net && CurRM >= 0 && CurRS >= 0)
+				{
+					int32 EffRM = CurRM, EffRS = CurRS;
+					FRanPutOnItemInfo MainEqInfo;
+					if (Net->GetEquippedPutOnItem(MainWeapSlot, MainEqInfo) && MainEqInfo.DisguiseMainID >= 0 && MainEqInfo.DisguiseSubID >= 0)
+					{
+						EffRM = MainEqInfo.DisguiseMainID;
+						EffRS = MainEqInfo.DisguiseSubID;
+					}
+					const FString MainDualLAsset = Net->GetItemCpsLeftAssetForGender(EffRM, EffRS, bFemaleChar);
+					const FString MainDualLCps   = Net->GetItemCpsLeftFileNameForGender(EffRM, EffRS, bFemaleChar);
+					MainDualLTok = (!MainDualLCps.IsEmpty() && MainDualLCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+						? MainDualLCps
+						: (!MainDualLAsset.IsEmpty() ? MainDualLAsset : MainDualLCps);
+				}
+
+				// v4.9.2/v4.9.3: NEVER show a left-hand 3D weapon for Ammo items (Arrows/Bullets/Charms) — fixes Double-Bow WITHOUT erasing Dual-Hand left weapons (Dual Guns)!
 				if (!Net || !Net->IsAmmoItem(MainID, SubID))
 				{
 					if (!WeapToken.IsEmpty())
 					{
 						RanChar->SetLeftWeaponVisible(true, WeapToken);
 					}
+					else if (!MainDualLTok.IsEmpty())
+					{
+						RanChar->SetLeftWeaponVisible(true, MainDualLTok);
+					}
 					else
 					{
 						RanChar->SetLeftWeaponVisible(false);
 					}
+				}
+				else if (!MainDualLTok.IsEmpty())
+				{
+					RanChar->SetLeftWeaponVisible(true, MainDualLTok);
 				}
 				else
 				{
@@ -12720,19 +12864,15 @@ void ARanPlayerController::UpdateBillboardsAndLoot(float DeltaTime)
 	for (auto& Pair : SpawnedCrows) FaceCamera(Pair.Value.Nameplate.Get());
 	for (auto& Pair : SpawnedPlayers) FaceCamera(Pair.Value.Nameplate.Get());
 
-	auto SpinLoot = [&](TMap<int32, FDroppedLoot>& Map)
+	auto FaceLootLabels = [&](TMap<int32, FDroppedLoot>& Map)
 	{
 		for (auto& Pair : Map)
 		{
-			if (AActor* A = Pair.Value.Actor.Get())
-			{
-				A->AddActorLocalRotation(FRotator(0.0f, 95.0f * DeltaTime, 0.0f));
-			}
 			FaceCamera(Pair.Value.Nameplate.Get());
 		}
 	};
-	SpinLoot(SpawnedItems);
-	SpinLoot(SpawnedMoney);
+	FaceLootLabels(SpawnedItems);
+	FaceLootLabels(SpawnedMoney);
 
 	for (FWarpGatePortal& G : SpawnedWarpGates)
 	{
@@ -13174,7 +13314,6 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 						AutoAttackCooldown = 1.05f;
 						RanChar->TriggerAttackAnim();
 						TriggerClassCombatVfx(WCls, TarActor->GetActorLocation(), RanChar->GetActorLocation());
-						PlaySoftVfx(2);
 						if (UGameInstance* GI = GetGameInstance())
 						{
 							if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())

@@ -5687,7 +5687,76 @@ void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
 			}
 		}
 
+		// v4.9.3 QA hook: spawn authentic dropped items & gold beside player to visually verify drop meshes + Thai Slate labels
+		if (FParse::Param(FCommandLine::Get(), TEXT("RanTestDropSample")) && GetPawn())
+		{
+			const FVector P = GetPawn()->GetActorLocation();
+			auto SpawnSampleItem = [&](int32 FakeGlobID, int32 MID, int32 SID, int32 Qty, const FVector& Offset)
+			{
+				FRanDropItemInfo Info;
+				Info.GlobID = FakeGlobID;
+				Info.NativeMainID = MID;
+				Info.NativeSubID = SID;
+				Info.TurnNum = Qty;
+				Info.RanPos = URanNetBridgeSubsystem::UnrealPosToRanPos(P + Offset);
+				HandleDropItemSpawned(Info);
+			};
+			// (0,23)=nd_item / potion or bag, (1,20)=nd_cloth, (11,0)=d_ron0001, (71,0)=d_isc0001 + Money 5000
+			SpawnSampleItem(99001, 20, 0, 1, FVector(95.0, -75.0, 0.0));    // SP/HP Potion (Thai name!)
+			SpawnSampleItem(99002, 1, 20, 1, FVector(120.0, -10.0, 0.0));   // Cloth drop (nd_cloth)
+			SpawnSampleItem(99003, 11, 0, 3, FVector(110.0, 65.0, 0.0));    // Grind stone (d_ron0001)
+			FRanDropMoneyInfo MInfo;
+			MInfo.GlobID = 99004;
+			MInfo.Amount = 5000;
+			MInfo.RanPos = URanNetBridgeSubsystem::UnrealPosToRanPos(P + FVector(65.0, 115.0, 0.0));
+			HandleDropMoneySpawned(MInfo);
+		}
+
 		ApplyCurrentStyle3Visuals(false);
+	}
+
+	// v4.9.3 QA hook: trigger live skill animation + 3D projectile + .egp VFX right before capture (~3.92s)
+	{
+		static bool bRanTestSkillFired = false;
+		FString SkillArg;
+		if (!bRanTestSkillFired && Style3CliSettleTimer >= 3.92f && FParse::Value(FCommandLine::Get(), TEXT("RanTestSkillVfx="), SkillArg))
+		{
+			bRanTestSkillFired = true;
+			FString LeftS, RightS;
+			int32 SkM = 36, SkS = 14;
+			if (SkillArg.Split(TEXT(","), &LeftS, &RightS))
+			{
+				SkM = FCString::Atoi(*LeftS.TrimStartAndEnd());
+				SkS = FCString::Atoi(*RightS.TrimStartAndEnd());
+			}
+			if (ARanPlayerCharacter* LocalRan = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				const FVector CasterLoc = LocalRan->GetActorLocation();
+				FVector TargetLoc = CasterLoc + LocalRan->GetActorForwardVector() * 320.0;
+				// Prefer nearest live mob in range so VFX fires cleanly at a real target!
+				float BestD2 = 700.0f * 700.0f;
+				for (const auto& Pair : SpawnedCrows)
+				{
+					if (Pair.Value.CrowType == 2 && !Pair.Value.bIsDead && Pair.Value.Actor.IsValid())
+					{
+						const FVector MLoc = Pair.Value.Actor->GetActorLocation();
+						const float D2 = static_cast<float>(FVector::DistSquared2D(CasterLoc, MLoc));
+						if (D2 > 80.0f * 80.0f && D2 < BestD2)
+						{
+							BestD2 = D2;
+							TargetLoc = MLoc;
+						}
+					}
+				}
+				const FVector AimDir = TargetLoc - CasterLoc;
+				if (AimDir.Size2D() > 5.0f)
+				{
+					LocalRan->SetActorRotation(FRotator(0.0f, AimDir.Rotation().Yaw, 0.0f));
+				}
+				LocalRan->TriggerSkillAnimVariant(SkM, SkS);
+				TriggerSkillVfxForSkill(SkM, SkS, TargetLoc, CasterLoc);
+			}
+		}
 	}
 
 	if (bHasAudit && !bStyle3AuditLogged && Style3CliSettleTimer >= 3.9f)

@@ -481,7 +481,7 @@ private:
 	void RefreshCharCreateUI();
 	void SpawnFloatingText(const FVector& WorldPos, const FString& Text, const FColor& Color, float WorldSize = 44.0f, float InDuration = 1.15f, float InRiseSpeed = 125.0f);
 	AActor* SpawnStylizedHumanoid(const FVector& Location, UTexture2D* ArmorTex, const FLinearColor& FallbackColor, const FString& LabelText, const FColor& LabelColor, const FName& EntityTag, float MeshScale, bool bAddNpcDiamond, UTextRenderComponent*& OutNameplate, USkeletalMeshComponent*& OutSkelMesh, UMaterialInstanceDynamic*& OutBodyMat);
-	AActor* SpawnDroppedLootActor(const FVector& Location, bool bIsMoney, const FString& LabelText, const FName& EntityTag, UTextRenderComponent*& OutNameplate);
+	AActor* SpawnDroppedLootActor(const FVector& Location, bool bIsMoney, const FString& LabelText, const FName& EntityTag, UTextRenderComponent*& OutNameplate, const FString& DropMeshPath = FString(), bool bIsRareDrop = false);
 	void UpdateEntityNameplate(FSyncedEntity& Entity);
 	void SelectTarget(int32 CrowType, int32 EntityID, const FString& DisplayName, AActor* TargetActor, int32 NowHP, int32 MaxHP);
 	void ClearTarget();

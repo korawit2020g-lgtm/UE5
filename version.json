@@ -1,9 +1,9 @@
 {
-  "version": "4.9.2",
+  "version": "4.9.3",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-17 23:45:00",
+  "buildDate": "2026-12-18 00:25:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.9.2 (Playtest Parity Fix — 928 Composed .abl Dummy-Bone Weapon Grips, Exact 29-Stance EMANI_SUBTYPE & Dual-Hand Weapons, Zero Double-Bow/Fake Hero Glove, Zero T-Posing Rigged Monsters Across 419/421 Crows, Authentic 3D Pet Card Resolution & Grounding, Verbatim gameword.xml Skill Tabs & Crisp Classic Titlebar)"
+  "notes": "v4.9.3 (World Dual-Gun Preservation, 20 Authentic 3D RAN Field-Drop Meshes, Thai Drop/Portal Slate Labels, Zero Black-Square .egp Materials, 3D Combat Projectiles & Authentic Skill Animations)"
 }

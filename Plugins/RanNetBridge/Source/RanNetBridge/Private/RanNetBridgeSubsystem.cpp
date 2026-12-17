@@ -1168,6 +1168,10 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 				{
 					M.HandFlags = ParseIntFlexible(Cols[31]);
 				}
+				if (Cols.Num() >= 33)
+				{
+					M.FieldFile = Cols[32].TrimStartAndEnd().ToLower();
+				}
 				ItemStatsMap.Add(MakeNativeKey(M.MainID, M.SubID), M);
 			}
 		}
@@ -3272,6 +3276,79 @@ int32 URanNetBridgeSubsystem::ComputeWeaponAniSubType(int32 RMainID, int32 RSubI
 	case 15: return 23; // ITEMATT_EXTREME_GLOVE -> AN_SUB_EXTREME_FIST
 	default: return -1;
 	}
+}
+
+FString URanNetBridgeSubsystem::GetItemDropMeshPath(int32 MainID, int32 SubID, bool& bOutIsRareDrop) const
+{
+	bOutIsRareDrop = false;
+	FRanItemStatMeta Meta;
+	const bool bHasMeta = GetItemStatMeta(MainID, SubID, Meta);
+	FString Stem;
+	if (bHasMeta && !Meta.FieldFile.IsEmpty())
+	{
+		FString FF = Meta.FieldFile.TrimStartAndEnd().ToLower();
+		if (FF.EndsWith(TEXT(".x")))
+		{
+			Stem = FF.LeftChop(2);
+		}
+		else if (FF.Equals(TEXT("q.egp")))
+		{
+			Stem = TEXT("drop_qbox01");
+			bOutIsRareDrop = true;
+		}
+		else if (FF.Contains(TEXT("drop_rare_armor")))
+		{
+			Stem = TEXT("nd_cloth");
+			bOutIsRareDrop = true;
+		}
+		else if (FF.Contains(TEXT("drop_unique_")) || FF.Contains(TEXT("drop_rare_")))
+		{
+			Stem = TEXT("nd_amulet");
+			bOutIsRareDrop = true;
+		}
+	}
+
+	if (bHasMeta && Meta.Grade >= 3)
+	{
+		bOutIsRareDrop = true;
+	}
+
+	if (Stem.IsEmpty())
+	{
+		if (bHasMeta)
+		{
+			if (Meta.ItemType == 3)      Stem = TEXT("d_isc0001"); // Skill book
+			else if (Meta.ItemType == 6) Stem = TEXT("d_ron0001"); // Grind stone
+			else if (Meta.ItemType == 0) Stem = (Meta.SuitType == 5 || Meta.SuitType == 11) ? TEXT("nd_amulet") : TEXT("nd_cloth");
+			else                         Stem = TEXT("nd_item");
+		}
+		else
+		{
+			Stem = TEXT("nd_item");
+		}
+	}
+
+	// Sanitize to UE asset name characters
+	FString SafeStem;
+	SafeStem.Reserve(Stem.Len());
+	for (TCHAR Ch : Stem)
+	{
+		SafeStem.AppendChar((FChar::IsAlnum(Ch) || Ch == TEXT('_')) ? Ch : TEXT('_'));
+	}
+	return FString::Printf(TEXT("/Game/RanChars/Drops/SM_Drop_%s.SM_Drop_%s"), *SafeStem, *SafeStem);
+}
+
+FString URanNetBridgeSubsystem::GetMoneyDropMeshPath(int64 Amount)
+{
+	if (Amount >= 10000)
+	{
+		return TEXT("/Game/RanChars/Drops/SM_Drop_money_3.SM_Drop_money_3");
+	}
+	if (Amount >= 1000)
+	{
+		return TEXT("/Game/RanChars/Drops/SM_Drop_money_2.SM_Drop_money_2");
+	}
+	return TEXT("/Game/RanChars/Drops/SM_Drop_money_1.SM_Drop_money_1");
 }
 
 FString URanNetBridgeSubsystem::GetItemCpsCategory(int32 MainID, int32 SubID) const

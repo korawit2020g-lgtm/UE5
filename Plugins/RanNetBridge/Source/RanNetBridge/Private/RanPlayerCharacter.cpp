@@ -838,7 +838,7 @@ void ARanPlayerCharacter::TriggerAttackAnim()
 			if (ARanPlayerController* PC = Cast<ARanPlayerController>(GetController()))
 			{
 				static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
-				const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(CurrentWeaponClassIdx, 0, 6)];
+				const int32 AniSub = (CurrentAniSubType >= 0) ? CurrentAniSubType : WeaponClassToAniSub[FMath::Clamp(CurrentWeaponClassIdx, 0, 6)];
 				const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
 				FRanVfxAudioManager::ScheduleAnimCfgEvents(
 					PC,
@@ -873,13 +873,22 @@ void ARanPlayerCharacter::TriggerSkillAnimVariant(int32 SkillMainID, int32 Skill
 
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
+	USkeleton* ActiveSkel = (GetMesh() && GetMesh()->GetSkeletalMeshAsset()) ? GetMesh()->GetSkeletalMeshAsset()->GetSkeleton() : nullptr;
 	UAnimSequence* Chosen = nullptr;
+	int32 ResolvedSkillAniMain = 9;
+	int32 ResolvedSkillAniSub = -1;
 	if (Net && SkillMainID >= 0 && SkillSubID >= 0)
 	{
 		FRanSkillEffectsEntry SkillEff;
 		if (Net->GetSkillEffectsEntry(SkillMainID, SkillSubID, SkillEff) && SkillEff.AnimMain >= 0)
 		{
-			Chosen = LoadAnimClipFromRegistry(Net, SkelStem, SkillEff.AnimMain, SkillEff.AnimSub);
+			UAnimSequence* Cand = LoadAnimClipFromRegistry(Net, SkelStem, SkillEff.AnimMain, SkillEff.AnimSub);
+			if (Cand && (!ActiveSkel || Cand->GetSkeleton() == ActiveSkel))
+			{
+				Chosen = Cand;
+				ResolvedSkillAniMain = SkillEff.AnimMain;
+				ResolvedSkillAniSub = SkillEff.AnimSub;
+			}
 		}
 	}
 
@@ -921,13 +930,15 @@ void ARanPlayerCharacter::TriggerSkillAnimVariant(int32 SkillMainID, int32 Skill
 			if (ARanPlayerController* PC = Cast<ARanPlayerController>(GetController()))
 			{
 				static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
-				const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(CurrentWeaponClassIdx, 0, 6)];
+				const int32 AniSub = (ResolvedSkillAniSub >= 0)
+					? ResolvedSkillAniSub
+					: ((CurrentAniSubType >= 0) ? CurrentAniSubType : WeaponClassToAniSub[FMath::Clamp(CurrentWeaponClassIdx, 0, 6)]);
 				FRanVfxAudioManager::ScheduleAnimCfgEvents(
 					PC,
 					this,
 					Chosen,
 					SkelStem,
-					5, // Skill (falls back to AN_SKILL_A=9 / AN_ATTACK=4)
+					ResolvedSkillAniMain,
 					AniSub,
 					GetActorLocation(),
 					1.0f,
@@ -2091,20 +2102,59 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 
 	HitAnim = LoadWeaponClip(TEXT("Hit"));
 
-	if (UAnimSequence* AuthAtk = LoadAuthenticClip(4, nullptr))        AttackAnim = AuthAtk;
-	else if (UAnimSequence* LegAtk = LoadWeaponClip(TEXT("Attack")))   AttackAnim = LegAtk;
-	Attack2Anim = LoadWeaponClip(TEXT("Attack2"));
-	if (!Attack2Anim) Attack2Anim = AttackAnim;
-	Attack3Anim = LoadWeaponClip(TEXT("Attack3"));
-	if (!Attack3Anim) Attack3Anim = Attack2Anim;
+	if (UAnimSequence* AuthAtk = LoadAuthenticClip(4, nullptr))
+	{
+		AttackAnim  = AuthAtk;
+		Attack2Anim = AuthAtk;
+		Attack3Anim = AuthAtk;
+	}
+	else
+	{
+		if (UAnimSequence* LegAtk = LoadWeaponClip(TEXT("Attack"))) AttackAnim = LegAtk;
+		Attack2Anim = LoadWeaponClip(TEXT("Attack2"));
+		if (!Attack2Anim) Attack2Anim = AttackAnim;
+		Attack3Anim = LoadWeaponClip(TEXT("Attack3"));
+		if (!Attack3Anim) Attack3Anim = Attack2Anim;
+	}
 
-	if (UAnimSequence* AuthSkill = LoadAuthenticClip(5, nullptr))      SkillAnim = AuthSkill;
-	else SkillAnim = LoadWeaponClip(TEXT("Skill"));
-	if (!SkillAnim) SkillAnim = AttackAnim;
-	Skill2Anim  = LoadWeaponClip(TEXT("Skill2"));
-	if (!Skill2Anim) Skill2Anim = SkillAnim;
-	Skill3Anim  = LoadWeaponClip(TEXT("Skill3"));
-	if (!Skill3Anim) Skill3Anim = Skill2Anim;
+	// v4.9.3: Strictly separate per-class skill fallback animations by EMANI_MAINTYPE — NEVER cross-load Gunner(26) onto Brawler(9) or vice versa!
+	auto LoadSkillClipPair = [&](int32 SkillMain, int32 SkillSub) -> UAnimSequence*
+	{
+		if (!Net) return nullptr;
+		UAnimSequence* Seq = LoadAnimClipFromRegistry(Net, SkelStem, SkillMain, SkillSub);
+		return (Seq && MasterMesh && Seq->GetSkeleton() == MasterMesh->GetSkeleton()) ? Seq : nullptr;
+	};
+	int32 DefSkillMain = 16;
+	int32 DefSkillSub1 = 0, DefSkillSub2 = 10, DefSkillSub3 = 17;
+	switch (FMath::Clamp(ClassIdx, 0, 6))
+	{
+	case 0: DefSkillMain = 9;  DefSkillSub1 = 0;  DefSkillSub2 = 25; DefSkillSub3 = 32; break; // Brawler (AN_SKILL_A: fs_backbo/boong/santa)
+	case 1: DefSkillMain = 16; DefSkillSub1 = 0;  DefSkillSub2 = 10; DefSkillSub3 = 17; break; // Swordsman (AN_SKILL_B: ks_2dan/gumkyuck/hoeori)
+	case 2: DefSkillMain = 17; DefSkillSub1 = 17; DefSkillSub2 = 4;  DefSkillSub3 = 10; break; // Archer (AN_SKILL_C: as_whayumsa/hyulgi/sooho)
+	case 3: DefSkillMain = 18; DefSkillSub1 = 20; DefSkillSub2 = 22; DefSkillSub3 = 27; break; // Shaman (AN_SKILL_D: ss_junkyuck/manwal/walyong)
+	case 4: DefSkillMain = 26; DefSkillSub1 = 4;  DefSkillSub2 = 5;  DefSkillSub3 = 6;  break; // Gunner (AN_SKILL_F: sc01_asid/slow/tearbomb)
+	case 5: DefSkillMain = 27; DefSkillSub1 = 0;  DefSkillSub2 = 7;  DefSkillSub3 = 10; break; // Scythe/Tricker (AN_SKILL_G: dw_julgae/byukcham/sohon)
+	case 6: DefSkillMain = 27; DefSkillSub1 = 0;  DefSkillSub2 = 4;  DefSkillSub3 = 2;  break; // Assassin (AN_SKILL_G: dw_julgae/daemyun/yojul)
+	default: break;
+	}
+	UAnimSequence* AuthSkill1 = LoadSkillClipPair(DefSkillMain, DefSkillSub1);
+	UAnimSequence* AuthSkill2 = LoadSkillClipPair(DefSkillMain, DefSkillSub2);
+	UAnimSequence* AuthSkill3 = LoadSkillClipPair(DefSkillMain, DefSkillSub3);
+	if (AuthSkill1)
+	{
+		SkillAnim  = AuthSkill1;
+		Skill2Anim = AuthSkill2 ? AuthSkill2 : AuthSkill1;
+		Skill3Anim = AuthSkill3 ? AuthSkill3 : Skill2Anim.Get();
+	}
+	else
+	{
+		SkillAnim = LoadWeaponClip(TEXT("Skill"));
+		if (!SkillAnim) SkillAnim = AttackAnim;
+		Skill2Anim  = LoadWeaponClip(TEXT("Skill2"));
+		if (!Skill2Anim) Skill2Anim = SkillAnim;
+		Skill3Anim  = LoadWeaponClip(TEXT("Skill3"));
+		if (!Skill3Anim) Skill3Anim = Skill2Anim;
+	}
 
 	const int32 EffType = (VehicleType >= 0) ? VehicleType : (VehicleStyleIdx == 1 ? 0 : 1);
 	const float BaseZ = bVehicleMounted ? (EffType == 0 ? -42.0f : -34.0f) : -52.0f;

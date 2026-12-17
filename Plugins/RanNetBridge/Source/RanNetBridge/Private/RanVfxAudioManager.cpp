@@ -166,6 +166,24 @@ namespace
 		bool bIsGround = false;
 	};
 
+	struct FActiveSkillProjectile
+	{
+		TWeakObjectPtr<ARanPlayerController> PC;
+		TWeakObjectPtr<AActor> TargetActor;
+		TWeakObjectPtr<USceneComponent> RootComp;
+		TWeakObjectPtr<UNiagaraComponent> TrailComp;
+		TWeakObjectPtr<UPointLightComponent> LightComp;
+		FVector StartPos = FVector::ZeroVector;
+		FVector EndPos = FVector::ZeroVector;
+		FLinearColor Tint = FLinearColor(0.25f, 0.90f, 1.0f, 1.0f);
+		ERanVfxArchetype ImpactArchetype = ERanVfxArchetype::HitSpark;
+		FString ImpactSfxKey;
+		float Age = 0.0f;
+		float TravelTime = 0.22f;
+		float ImpactScale = 1.0f;
+		bool bSpawnImpactDecal = true;
+	};
+
 	struct FBodyEffectFlashEntry
 	{
 		TWeakObjectPtr<AActor> Actor;
@@ -207,6 +225,7 @@ namespace
 		// Phase E pools & caches
 		TWeakObjectPtr<AActor> EgpPoolActor;
 		TArray<FTransientEgpLayerVisual> ActiveEgpLayers;
+		TArray<FActiveSkillProjectile> ActiveProjectiles;
 		TArray<FBodyEffectFlashEntry> ActiveBodyEffectFlashes;
 		TMap<FObjectKey, TArray<TWeakObjectPtr<UAudioComponent>>> ActiveLoopingAnimAudio;
 		TMap<FObjectKey, TArray<FTimerHandle>> ActiveAnimTimers;
@@ -288,6 +307,14 @@ namespace
 			}
 		}
 		Pool.ActiveEgpLayers.Reset();
+
+		for (FActiveSkillProjectile& Proj : Pool.ActiveProjectiles)
+		{
+			if (UNiagaraComponent* NC = Proj.TrailComp.Get()) { if (IsValid(NC)) { NC->DeactivateImmediate(); NC->DestroyComponent(); } }
+			if (UPointLightComponent* LC = Proj.LightComp.Get()) { if (IsValid(LC)) LC->DestroyComponent(); }
+			if (USceneComponent* RC = Proj.RootComp.Get()) { if (IsValid(RC)) RC->DestroyComponent(); }
+		}
+		Pool.ActiveProjectiles.Reset();
 
 		if (AActor* EA = Pool.EgpPoolActor.Get())
 		{
@@ -451,7 +478,8 @@ namespace
 
 	UMaterialInterface* LoadEgpBaseMaterial(int32 BlendMode, FRanCombatPoolState& Pool)
 	{
-		if (BlendMode == 0)
+		// v4.9.3: Match Juver2010 DxEffect m_nBlend exactly: 0..3 = Additive (D3DBLEND_ONE), >= 4 = Alpha Translucent
+		if (BlendMode <= 3)
 		{
 			if (!Pool.CachedEgpAdditiveMat.IsValid())
 			{
@@ -1371,6 +1399,65 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 		}
 	}
 
+	// 4b. Update 3D Moving Skill / Ranged Attack Projectiles (v4.9.3)
+	for (int32 i = Pool.ActiveProjectiles.Num() - 1; i >= 0; --i)
+	{
+		FActiveSkillProjectile& Proj = Pool.ActiveProjectiles[i];
+		USceneComponent* RootComp = Proj.RootComp.Get();
+		if (!RootComp || !IsValid(RootComp))
+		{
+			Pool.ActiveProjectiles.RemoveAtSwap(i);
+			continue;
+		}
+		if (AActor* TarAct = Proj.TargetActor.Get())
+		{
+			if (IsValid(TarAct))
+			{
+				Proj.EndPos = TarAct->GetActorLocation() + FVector(0.0, 0.0, 58.0);
+			}
+		}
+		Proj.Age += DeltaTime;
+		const float T = FMath::Clamp(Proj.Age / FMath::Max(Proj.TravelTime, 0.05f), 0.0f, 1.0f);
+		const FVector CurPos = FMath::Lerp(Proj.StartPos, Proj.EndPos, T);
+		const FVector MoveDir = (Proj.EndPos - Proj.StartPos).GetSafeNormal();
+		RootComp->SetWorldLocationAndRotation(CurPos, MoveDir.IsNearlyZero() ? FRotator::ZeroRotator : MoveDir.Rotation());
+
+		if (T >= 1.0f)
+		{
+			const FVector ImpactLoc = Proj.EndPos;
+			if (ARanPlayerController* PC = Proj.PC.Get())
+			{
+				if (IsValid(PC))
+				{
+					const FRotator HitRot = MoveDir.IsNearlyZero() ? FRotator::ZeroRotator : MoveDir.Rotation();
+					FRanVfxAudioManager::SpawnSkillNiagara(PC, Proj.ImpactArchetype, ImpactLoc, HitRot, Proj.Tint, Proj.ImpactScale);
+					if (Proj.ImpactArchetype != ERanVfxArchetype::HitSpark)
+					{
+						FRanVfxAudioManager::SpawnSkillNiagara(PC, ERanVfxArchetype::HitSpark, ImpactLoc, HitRot, Proj.Tint, Proj.ImpactScale * 0.85f);
+					}
+					FRanVfxAudioManager::SpawnDynamicSkillLight(World, ImpactLoc + FVector(0.0, 0.0, 20.0), Proj.Tint, 16000.0f, 460.0f, 0.38f);
+					if (Proj.bSpawnImpactDecal)
+					{
+						FRanVfxAudioManager::SpawnPooledImpactDecal(
+							World,
+							ImpactLoc - FVector(0.0, 0.0, 55.0),
+							ArchetypeToImpactDecalType(Proj.ImpactArchetype),
+							FVector(46.0f, 105.0f, 105.0f),
+							3.5f);
+					}
+					if (!Proj.ImpactSfxKey.IsEmpty())
+					{
+						FRanVfxAudioManager::PlayRanSfxAtLocation(PC, Proj.ImpactSfxKey, ImpactLoc, 0.72f);
+					}
+				}
+			}
+			if (UNiagaraComponent* NC = Proj.TrailComp.Get()) { if (IsValid(NC)) { NC->Deactivate(); NC->DestroyComponent(); } }
+			if (UPointLightComponent* LC = Proj.LightComp.Get()) { if (IsValid(LC)) LC->DestroyComponent(); }
+			RootComp->DestroyComponent();
+			Pool.ActiveProjectiles.RemoveAtSwap(i);
+		}
+	}
+
 	// 5. Update transient EffectChar body overlay tint pulses (without clobbering hit flash)
 	for (int32 i = Pool.ActiveBodyEffectFlashes.Num() - 1; i >= 0; --i)
 	{
@@ -1543,10 +1630,10 @@ namespace
 		}
 
 		const FLinearColor Tint(
-			FMath::Clamp(Layer.ColorR, 0.0f, 2.0f),
-			FMath::Clamp(Layer.ColorG, 0.0f, 2.0f),
-			FMath::Clamp(Layer.ColorB, 0.0f, 2.0f),
-			FMath::Clamp(Layer.ColorA > 0.01f ? Layer.ColorA : 0.90f, 0.08f, 1.0f));
+			FMath::Clamp(Layer.ColorR, 0.0f, 1.35f),
+			FMath::Clamp(Layer.ColorG, 0.0f, 1.35f),
+			FMath::Clamp(Layer.ColorB, 0.0f, 1.35f),
+			FMath::Clamp(Layer.ColorA > 0.01f ? Layer.ColorA * 0.65f : 0.58f, 0.08f, 0.72f));
 
 		if (!Layer.SfxStem.IsEmpty())
 		{
@@ -1558,11 +1645,20 @@ namespace
 			}
 		}
 
-		const float LifeTime = FMath::Clamp(Layer.LifeTime > 0.05f ? Layer.LifeTime : 1.05f, 0.25f, 4.0f);
+		// v4.9.3: Skip flat billboard fallback for 3D UV-strip MESH/BLURSYS layers (handled by 3D Projectiles & Niagara!)
+		if (Layer.TypeID == 0x0004 || Layer.TypeID == 0x0008)
+		{
+			return 0;
+		}
+
+		const float LifeTime = FMath::Clamp(Layer.LifeTime > 0.05f ? Layer.LifeTime : 0.85f, 0.22f, 2.2f);
 		const float RawStart = FMath::Max(Layer.SizeStart, 10.0f);
-		const float RawEnd = (Layer.SizeEnd > 1.0f) ? Layer.SizeEnd : RawStart * 1.35f;
-		const float SizeStartCm = FMath::Clamp(RawStart * 3.5f * ScaleMul, 20.0f, 520.0f);
-		const float SizeEndCm = FMath::Clamp(RawEnd * 3.5f * ScaleMul, 20.0f, 680.0f);
+		const float RawEnd = (Layer.SizeEnd > 1.0f) ? Layer.SizeEnd : RawStart * 1.30f;
+		// v4.9.3: Proportional RAN combat sprite sizing (never 500-680cm fullscreen whiteout sheets!)
+		const float MaxStart = bIsGround ? 180.0f : 96.0f;
+		const float MaxEnd   = bIsGround ? 240.0f : 138.0f;
+		const float SizeStartCm = FMath::Clamp(RawStart * 1.45f * ScaleMul, 24.0f, MaxStart);
+		const float SizeEndCm   = FMath::Clamp(RawEnd   * 1.55f * ScaleMul, 28.0f, MaxEnd);
 
 		// PointLight layer (0x0013)
 		if (Layer.TypeID == 0x0013)
@@ -1591,6 +1687,11 @@ namespace
 
 		UMaterialInterface* BaseMat = LoadEgpBaseMaterial(Layer.BlendMode, Pool);
 		UTexture2D* LayerTex = LoadEgpTexture(Layer.TextureStem, Pool);
+		if (!LayerTex && !Layer.TextureStem.IsEmpty())
+		{
+			// v4.9.3: Skip layers with unresolved textures rather than drawing blank squares
+			return 0;
+		}
 		UMaterialInstanceDynamic* MID = BaseMat ? UMaterialInstanceDynamic::Create(BaseMat, HostActor) : nullptr;
 		if (!MID) return 0;
 
@@ -1603,6 +1704,8 @@ namespace
 		}
 		MID->SetVectorParameterValue(TEXT("TintColor"), Tint);
 		MID->SetScalarParameterValue(TEXT("Opacity"), Tint.A);
+		const float BlendIntensity = (Layer.BlendMode == 3) ? 1.30f : ((Layer.BlendMode == 2) ? 1.05f : 0.90f);
+		MID->SetScalarParameterValue(TEXT("Intensity"), BlendIntensity);
 
 		if (bIsGround)
 		{
@@ -1695,14 +1798,17 @@ namespace
 		const TArray<FRanEffectEgpLayer> Layers = Net->GetEffectEgpLayers(EgpStem);
 		int32 Spawned = 0;
 		bool bSpawnedNiagaraEnhance = false;
+		// v4.9.3: Cap per-stem additive layers to 3 so stacked sprites stay crisp instead of washing out to solid white
+		int32 StemVisualCap = 3;
 		for (const FRanEffectEgpLayer& Layer : Layers)
 		{
-			if (InOutRemainingBudget <= 0) break;
+			if (InOutRemainingBudget <= 0 || StemVisualCap <= 0) break;
 			const int32 Added = SpawnTransientEgpLayerVisual(PC, Layer, BasePos, YawDeg, bStrikeHeight, 1.0f, InOutPlayedSfx);
 			if (Added > 0)
 			{
 				Spawned += Added;
 				--InOutRemainingBudget;
+				--StemVisualCap;
 				if (!bSpawnedNiagaraEnhance && QualityTier >= 1 && Layer.TypeID == 0x0002)
 				{
 					ERanVfxArchetype Arch = ERanVfxArchetype::Buff;
@@ -1865,6 +1971,125 @@ namespace
 				false);
 		}
 	}
+	void SpawnCombatProjectile(
+		ARanPlayerController* PC,
+		const FVector& CasterPos,
+		const FVector& TargetPos,
+		AActor* TargetActor,
+		ERanVfxArchetype TrailArchetype,
+		ERanVfxArchetype ImpactArchetype,
+		const FLinearColor& Tint,
+		const FString& ImpactSfxKey,
+		float SpeedCmPerSec = 1900.0f,
+		float BoltLengthScale = 0.65f,
+		float ImpactScale = 1.0f,
+		bool bSpawnImpactDecal = true,
+		const FVector& StartLocalOffset = FVector(34.0, 0.0, 62.0))
+	{
+		if (!PC) return;
+		UWorld* World = PC->GetWorld();
+		if (!World) return;
+		FRanCombatPoolState& Pool = GetPoolState(World);
+		AActor* HostActor = EnsureEgpPoolActor(World, Pool);
+		if (!HostActor) return;
+
+		while (Pool.ActiveProjectiles.Num() >= 24)
+		{
+			FActiveSkillProjectile& Old = Pool.ActiveProjectiles[0];
+			if (UNiagaraComponent* NC = Old.TrailComp.Get()) { if (IsValid(NC)) { NC->DeactivateImmediate(); NC->DestroyComponent(); } }
+			if (UPointLightComponent* LC = Old.LightComp.Get()) { if (IsValid(LC)) LC->DestroyComponent(); }
+			if (USceneComponent* RC = Old.RootComp.Get()) { if (IsValid(RC)) RC->DestroyComponent(); }
+			Pool.ActiveProjectiles.RemoveAt(0);
+		}
+
+		const FVector Delta2D = TargetPos - CasterPos;
+		const FRotator AimRot = (Delta2D.SizeSquared2D() > 16.0) ? Delta2D.Rotation() : FRotator::ZeroRotator;
+		const FVector StartPos = CasterPos + AimRot.RotateVector(FVector(StartLocalOffset.X, StartLocalOffset.Y, 0.0)) + FVector(0.0, 0.0, StartLocalOffset.Z);
+		const FVector EndPos = (TargetActor && IsValid(TargetActor))
+			? (TargetActor->GetActorLocation() + FVector(0.0, 0.0, 58.0))
+			: (TargetPos + FVector(0.0, 0.0, 58.0));
+		const float Dist = FVector::Dist(StartPos, EndPos);
+		const float TravelTime = FMath::Clamp(Dist / FMath::Max(SpeedCmPerSec, 600.0f), 0.10f, 0.42f);
+
+		UStaticMesh* BoltMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+		UMaterialInterface* AddMat = LoadEgpBaseMaterial(0, Pool);
+		UTexture2D* FlareTex = LoadEgpTexture(TEXT("flare"), Pool);
+		if (!FlareTex) FlareTex = LoadObject<UTexture2D>(nullptr, TEXT("/Game/RanEffects/T_Eff_Flare.T_Eff_Flare"));
+
+		UStaticMeshComponent* BoltComp = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+		if (!BoltComp) return;
+		BoltComp->SetupAttachment(HostActor->GetRootComponent());
+		if (BoltMesh) BoltComp->SetStaticMesh(BoltMesh);
+		BoltComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		BoltComp->SetCastShadow(false);
+		BoltComp->SetWorldLocationAndRotation(StartPos, AimRot);
+		BoltComp->SetWorldScale3D(FVector(BoltLengthScale, 0.14f, 0.14f));
+		if (AddMat)
+		{
+			if (UMaterialInstanceDynamic* BoltMID = UMaterialInstanceDynamic::Create(AddMat, HostActor))
+			{
+				if (FlareTex) BoltMID->SetTextureParameterValue(TEXT("EffectTex"), FlareTex);
+				BoltMID->SetVectorParameterValue(TEXT("TintColor"), Tint);
+				BoltMID->SetScalarParameterValue(TEXT("Opacity"), 1.0f);
+				BoltMID->SetScalarParameterValue(TEXT("Intensity"), 3.2f);
+				BoltComp->SetMaterial(0, BoltMID);
+			}
+		}
+		BoltComp->RegisterComponent();
+
+		UNiagaraComponent* TrailNC = nullptr;
+		if (UNiagaraSystem* Sys = FRanVfxAudioManager::LoadOrGetNiagaraSystem(PC, TrailArchetype))
+		{
+			TrailNC = UNiagaraFunctionLibrary::SpawnSystemAttached(
+				Sys,
+				BoltComp,
+				NAME_None,
+				FVector::ZeroVector,
+				FRotator::ZeroRotator,
+				FVector(0.62f),
+				EAttachLocation::KeepRelativeOffset,
+				false,
+				ENCPoolMethod::None,
+				true,
+				true);
+			if (TrailNC)
+			{
+				TrailNC->SetColorParameter(TEXT("TintColor"), Tint);
+				TrailNC->SetVariableLinearColor(TEXT("User.TintColor"), Tint);
+				TrailNC->SetVariableFloat(TEXT("User.VfxScale"), 0.62f);
+			}
+		}
+
+		UPointLightComponent* BoltLight = NewObject<UPointLightComponent>(HostActor, NAME_None, RF_Transient);
+		if (BoltLight)
+		{
+			BoltLight->SetupAttachment(BoltComp);
+			BoltLight->SetRelativeLocation(FVector::ZeroVector);
+			BoltLight->SetLightColor(Tint);
+			BoltLight->SetIntensity(5500.0f);
+			BoltLight->SetAttenuationRadius(240.0f);
+			BoltLight->bUseInverseSquaredFalloff = false;
+			BoltLight->SetCastShadows(false);
+			BoltLight->RegisterComponent();
+		}
+
+		FActiveSkillProjectile Proj;
+		Proj.PC = PC;
+		Proj.TargetActor = TargetActor;
+		Proj.RootComp = BoltComp;
+		Proj.TrailComp = TrailNC;
+		Proj.LightComp = BoltLight;
+		Proj.StartPos = StartPos;
+		Proj.EndPos = EndPos;
+		Proj.Tint = Tint;
+		Proj.ImpactArchetype = ImpactArchetype;
+		Proj.ImpactSfxKey = ImpactSfxKey;
+		Proj.Age = 0.0f;
+		Proj.TravelTime = TravelTime;
+		Proj.ImpactScale = ImpactScale;
+		Proj.bSpawnImpactDecal = bSpawnImpactDecal;
+		Pool.ActiveProjectiles.Add(Proj);
+	}
 }
 
 void FRanVfxAudioManager::TriggerSkillVfxForSkill(
@@ -1888,18 +2113,147 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 	}
 
 	const FVector Delta = TargetPos - CasterPos;
+	const float Dist2D = static_cast<float>(Delta.Size2D());
 	const FRotator CastRot = (Delta.SizeSquared2D() > 25.0) ? Delta.Rotation() : FRotator::ZeroRotator;
 	const float CastYawDeg = static_cast<float>(CastRot.Yaw);
 	const int32 QualityTier = ResolveQualityTier(PC->GetWorld());
 
-	// Phase E: Real SkillEffectsRegistry .egp VFX dispatch
+	// Resolve deterministic elemental/class visual identity FIRST so both .egp and 3D Niagara/Projectile work together seamlessly!
+	const FString Low = SkillName.ToLower();
+	int32 WeaponClassIdx = 1;
+	if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(PC->GetPawn()))
+	{
+		WeaponClassIdx = RC->GetWeaponClassIdx();
+	}
+	int32 EffectiveClass = WeaponClassIdx;
+	const bool bIsExtremeSkill = (SkillMainID >= 30 && SkillMainID <= 33);
+	if (SkillMainID >= 0 && SkillMainID <= 3) EffectiveClass = 0;        // Brawler
+	else if (SkillMainID >= 4 && SkillMainID <= 7) EffectiveClass = 1;   // Swordsman
+	else if (SkillMainID >= 8 && SkillMainID <= 11) EffectiveClass = 2;  // Archer
+	else if (SkillMainID >= 12 && SkillMainID <= 15) EffectiveClass = 3; // Shaman
+	else if (bIsExtremeSkill) EffectiveClass = 1;                        // Extreme
+	else if (SkillMainID >= 36 && SkillMainID <= 39) EffectiveClass = 4; // Gunner
+	else if (SkillMainID >= 43 && SkillMainID <= 46) EffectiveClass = 6; // Assassin
+	else if (SkillMainID >= 56 && SkillMainID <= 59) EffectiveClass = 5; // Tricker
+
+	ERanVfxArchetype Primary = ERanVfxArchetype::SwordWave;
+	ERanVfxArchetype Secondary = ERanVfxArchetype::HitSpark;
+	FLinearColor PrimaryColor = GetArchetypeDef(Primary).DefaultTint;
+	FLinearColor SecondaryColor = FLinearColor(0.55f, 0.85f, 1.0f);
+	FString SfxKey = TEXT("SFX_Ran_Sword_Cast");
+	bool bIsSelfBuffOrHeal = false;
+
+	if (Low.Contains(TEXT("fire")) || Low.Contains(TEXT("flame")) || Low.Contains(TEXT("burn")) || Low.Contains(TEXT("inferno")) || Low.Contains(TEXT("ไฟ")) || Low.Contains(TEXT("เพลิง")))
+	{
+		Primary = ERanVfxArchetype::Fire; Secondary = ERanVfxArchetype::HitSpark;
+		PrimaryColor = FLinearColor(1.0f, 0.34f, 0.06f); SecondaryColor = FLinearColor(1.0f, 0.78f, 0.18f);
+		SfxKey = TEXT("SFX_Ran_Elem_Fire");
+	}
+	else if (Low.Contains(TEXT("ice")) || Low.Contains(TEXT("frost")) || Low.Contains(TEXT("cold")) || Low.Contains(TEXT("freeze")) || Low.Contains(TEXT("น้ำแข็ง")) || Low.Contains(TEXT("เยือก")))
+	{
+		Primary = ERanVfxArchetype::Ice; Secondary = ERanVfxArchetype::Buff;
+		PrimaryColor = FLinearColor(0.32f, 0.86f, 1.0f); SecondaryColor = FLinearColor(0.85f, 0.96f, 1.0f);
+		SfxKey = TEXT("SFX_Ran_Elem_Ice");
+	}
+	else if (Low.Contains(TEXT("light")) || Low.Contains(TEXT("elec")) || Low.Contains(TEXT("thunder")) || Low.Contains(TEXT("shock")) || Low.Contains(TEXT("สายฟ้า")) || Low.Contains(TEXT("อัสนี")))
+	{
+		Primary = ERanVfxArchetype::Lightning; Secondary = ERanVfxArchetype::HitSpark;
+		PrimaryColor = FLinearColor(0.55f, 0.72f, 1.0f); SecondaryColor = FLinearColor(1.0f, 0.98f, 0.65f);
+		SfxKey = TEXT("SFX_Ran_Elem_Lightning");
+	}
+	else if (Low.Contains(TEXT("poison")) || Low.Contains(TEXT("venom")) || Low.Contains(TEXT("toxic")) || Low.Contains(TEXT("acid")) || Low.Contains(TEXT("curse")) || Low.Contains(TEXT("พิษ")))
+	{
+		Primary = ERanVfxArchetype::Poison; Secondary = ERanVfxArchetype::HitSpark;
+		PrimaryColor = FLinearColor(0.28f, 0.95f, 0.34f); SecondaryColor = FLinearColor(0.68f, 0.25f, 0.95f);
+		SfxKey = TEXT("SFX_Ran_Elem_Poison");
+	}
+	else if (Low.Contains(TEXT("heal")) || Low.Contains(TEXT("cure")) || Low.Contains(TEXT("recover")) || Low.Contains(TEXT("ฟื้น")) || Low.Contains(TEXT("รักษา")))
+	{
+		Primary = ERanVfxArchetype::Heal; Secondary = ERanVfxArchetype::Buff; bIsSelfBuffOrHeal = true;
+		PrimaryColor = FLinearColor(0.25f, 1.0f, 0.55f); SecondaryColor = FLinearColor(1.0f, 0.94f, 0.55f);
+		SfxKey = TEXT("SFX_Ran_Elem_Heal");
+	}
+	else if (Low.Contains(TEXT("buff")) || Low.Contains(TEXT("aura")) || Low.Contains(TEXT("shield")) || Low.Contains(TEXT("bless")) || Low.Contains(TEXT("เสริม")))
+	{
+		Primary = ERanVfxArchetype::Buff; Secondary = ERanVfxArchetype::Heal; bIsSelfBuffOrHeal = true;
+		PrimaryColor = FLinearColor(1.0f, 0.86f, 0.32f); SecondaryColor = FLinearColor(0.45f, 0.95f, 1.0f);
+		SfxKey = TEXT("SFX_Ran_Elem_Heal");
+	}
+	else if (EffectiveClass == 4 && (Low.Contains(TEXT("laser")) || Low.Contains(TEXT("rail")) || Low.Contains(TEXT("plasma")) || Low.Contains(TEXT("beam")) || Low.Contains(TEXT("เลเซอร์"))))
+	{
+		Primary = ERanVfxArchetype::Laser; Secondary = ERanVfxArchetype::HitSpark;
+		PrimaryColor = FLinearColor(0.10f, 0.88f, 1.0f); SecondaryColor = FLinearColor(0.90f, 0.98f, 1.0f);
+		SfxKey = TEXT("SFX_Ran_Gun_Cast");
+	}
+	else if (EffectiveClass == 4 && (Low.Contains(TEXT("gun")) || Low.Contains(TEXT("shot")) || Low.Contains(TEXT("bullet")) || Low.Contains(TEXT("snipe")) || Low.Contains(TEXT("ปืน"))))
+	{
+		Primary = ERanVfxArchetype::Bullet; Secondary = ERanVfxArchetype::Laser;
+		PrimaryColor = FLinearColor(0.45f, 0.92f, 1.0f); SecondaryColor = FLinearColor(1.0f, 0.86f, 0.35f);
+		SfxKey = TEXT("SFX_Ran_Gun_Cast");
+	}
+	else if ((EffectiveClass == 1 || EffectiveClass == 5 || EffectiveClass == 6) && (Low.Contains(TEXT("sword")) || Low.Contains(TEXT("slash")) || Low.Contains(TEXT("blade")) || Low.Contains(TEXT("cut")) || Low.Contains(TEXT("ดาบ"))))
+	{
+		Primary = ERanVfxArchetype::SwordWave; Secondary = ERanVfxArchetype::Lightning;
+		PrimaryColor = FLinearColor(1.0f, 0.84f, 0.20f); SecondaryColor = FLinearColor(0.55f, 0.85f, 1.0f);
+		SfxKey = TEXT("SFX_Ran_Sword_Cast");
+	}
+	else
+	{
+		switch (FMath::Clamp(EffectiveClass, 0, 6))
+		{
+		case 0:
+			Primary = ERanVfxArchetype::Fire; Secondary = ERanVfxArchetype::HitSpark;
+			PrimaryColor = FLinearColor(1.0f, 0.42f, 0.12f); SecondaryColor = FLinearColor(1.0f, 0.82f, 0.30f);
+			SfxKey = TEXT("SFX_Ran_Knuckle_Cast"); break;
+		case 2:
+			Primary = ERanVfxArchetype::Bullet; Secondary = ERanVfxArchetype::Buff;
+			PrimaryColor = FLinearColor(0.24f, 0.96f, 0.52f); SecondaryColor = FLinearColor(0.85f, 1.0f, 0.65f);
+			SfxKey = TEXT("SFX_Ran_Bow_Cast"); break;
+		case 3:
+			if ((SkillSubID & 1) == 0)
+			{
+				Primary = ERanVfxArchetype::Lightning; Secondary = ERanVfxArchetype::Buff;
+				PrimaryColor = FLinearColor(0.45f, 0.40f, 1.0f); SecondaryColor = FLinearColor(0.20f, 0.90f, 1.0f);
+				SfxKey = TEXT("SFX_Ran_Elem_Lightning");
+			}
+			else
+			{
+				Primary = ERanVfxArchetype::Ice; Secondary = ERanVfxArchetype::Buff;
+				PrimaryColor = FLinearColor(0.32f, 0.86f, 1.0f); SecondaryColor = FLinearColor(0.85f, 0.96f, 1.0f);
+				SfxKey = TEXT("SFX_Ran_Staff_Cast");
+			}
+			break;
+		case 4:
+			Primary = ERanVfxArchetype::Bullet; Secondary = ERanVfxArchetype::Laser;
+			PrimaryColor = FLinearColor(0.10f, 0.88f, 1.0f); SecondaryColor = FLinearColor(0.85f, 0.96f, 1.0f);
+			SfxKey = TEXT("SFX_Ran_Gun_Cast"); break;
+		case 5:
+			Primary = ERanVfxArchetype::Poison; Secondary = ERanVfxArchetype::SwordWave;
+			PrimaryColor = FLinearColor(0.55f, 0.28f, 1.0f); SecondaryColor = FLinearColor(0.32f, 0.95f, 0.45f);
+			SfxKey = TEXT("SFX_Ran_Scythe_Cast"); break;
+		case 6:
+			Primary = ERanVfxArchetype::SwordWave; Secondary = ERanVfxArchetype::HitSpark;
+			PrimaryColor = FLinearColor(0.75f, 0.22f, 0.95f); SecondaryColor = FLinearColor(1.0f, 0.45f, 0.75f);
+			SfxKey = TEXT("SFX_Ran_Dagger_Cast"); break;
+		default:
+			Primary = ERanVfxArchetype::SwordWave; Secondary = bIsExtremeSkill ? ERanVfxArchetype::Buff : ERanVfxArchetype::HitSpark;
+			PrimaryColor = FLinearColor(1.0f, 0.84f, 0.20f); SecondaryColor = FLinearColor(0.55f, 0.85f, 1.0f);
+			SfxKey = TEXT("SFX_Ran_Sword_Cast"); break;
+		}
+	}
+
+	AActor* CasterActor = FindNearestActorNear(PC, CasterPos, 180.0f, true);
+	AActor* TargetActor = FindNearestActorNear(PC, TargetPos, 240.0f, false);
+	const bool bIsRangedSkill = !bIsSelfBuffOrHeal && (Dist2D > 135.0f) && (EffectiveClass == 2 || EffectiveClass == 3 || EffectiveClass == 4 || Primary == ERanVfxArchetype::Bullet || Primary == ERanVfxArchetype::Laser);
+
+	// Phase E: Real SkillEffectsRegistry .egp VFX dispatch (additive-clean, zero black squares!)
+	bool bAnyEgpDispatched = false;
+	bool bPlayedAnySfx = false;
 	if (Net)
 	{
 		FRanSkillEffectsEntry SkillFx;
 		if (Net->GetSkillEffectsEntry(SkillMainID, SkillSubID, SkillFx) && SkillEffectsHasAnyEgpStem(SkillFx))
 		{
-			AActor* CasterActor = FindNearestActorNear(PC, CasterPos, 180.0f, true);
-			AActor* TargetActor = FindNearestActorNear(PC, TargetPos, 240.0f, false);
 			int32 RemainingBudget = GetQualityTierEgpLayerCap(QualityTier);
 			TSet<FString> PlayedSfx;
 			int32 ImmediateSpawned = 0;
@@ -1949,7 +2303,6 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 				DispatchImmediateOrCheckDelayed(Slot, FString(), TargetPos, true, TargetActor);
 			}
 
-			// Also count whether any delayed slot actually resolves EGP layers
 			if (bHasDelayedImpact && PC->GetWorld() && RemainingBudget > 0)
 			{
 				UWorld* World = PC->GetWorld();
@@ -2015,206 +2368,52 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 				Pool.PendingSkillImpacts.Add(Pending);
 			}
 
-			if (ImmediateSpawned > 0 || bHasDelayedImpact)
-			{
-				if (APawn* LocalPawn = PC->GetPawn())
-				{
-					if (FVector::DistSquared2D(CasterPos, LocalPawn->GetActorLocation()) < 10000.0)
-					{
-						if (USceneComponent* AttachComp = FindLocalWeaponAttachComp(PC))
-						{
-							AttachOrTriggerWeaponTrail(AttachComp, FLinearColor(0.88f, 0.92f, 1.0f), 0.50f);
-						}
-					}
-				}
-				return;
-			}
+			bAnyEgpDispatched = (ImmediateSpawned > 0 || bHasDelayedImpact);
+			bPlayedAnySfx = (PlayedSfx.Num() > 0);
 		}
 	}
 
-	const FString Low = SkillName.ToLower();
-
-	int32 WeaponClassIdx = 1;
-	if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(PC->GetPawn()))
+	// v4.9.3: ALWAYS complement .egp layers with crisp 3D Moving Projectile (ranged) or 3D Niagara Burst + Dynamic Light + Impact Decal!
+	if (bIsRangedSkill)
 	{
-		WeaponClassIdx = RC->GetWeaponClassIdx();
-	}
-
-	ERanVfxArchetype Primary = ERanVfxArchetype::SwordWave;
-	ERanVfxArchetype Secondary = ERanVfxArchetype::HitSpark;
-	FLinearColor PrimaryColor = GetArchetypeDef(Primary).DefaultTint;
-	FLinearColor SecondaryColor = FLinearColor(0.55f, 0.85f, 1.0f);
-	FString SfxKey = TEXT("SFX_Ran_Sword_Cast");
-
-	if (Low.Contains(TEXT("fire")) || Low.Contains(TEXT("flame")) || Low.Contains(TEXT("burn")) || Low.Contains(TEXT("inferno")) || Low.Contains(TEXT("ไฟ")) || Low.Contains(TEXT("เพลิง")))
-	{
-		Primary = ERanVfxArchetype::Fire;
-		Secondary = ERanVfxArchetype::HitSpark;
-		PrimaryColor = FLinearColor(1.0f, 0.34f, 0.06f);
-		SecondaryColor = FLinearColor(1.0f, 0.78f, 0.18f);
-		SfxKey = TEXT("SFX_Ran_Elem_Fire");
-	}
-	else if (Low.Contains(TEXT("ice")) || Low.Contains(TEXT("frost")) || Low.Contains(TEXT("cold")) || Low.Contains(TEXT("freeze")) || Low.Contains(TEXT("น้ำแข็ง")) || Low.Contains(TEXT("เยือก")))
-	{
-		Primary = ERanVfxArchetype::Ice;
-		Secondary = ERanVfxArchetype::Buff;
-		PrimaryColor = FLinearColor(0.32f, 0.86f, 1.0f);
-		SecondaryColor = FLinearColor(0.85f, 0.96f, 1.0f);
-		SfxKey = TEXT("SFX_Ran_Elem_Ice");
-	}
-	else if (Low.Contains(TEXT("light")) || Low.Contains(TEXT("elec")) || Low.Contains(TEXT("thunder")) || Low.Contains(TEXT("shock")) || Low.Contains(TEXT("สายฟ้า")) || Low.Contains(TEXT("อัสนี")))
-	{
-		Primary = ERanVfxArchetype::Lightning;
-		Secondary = ERanVfxArchetype::HitSpark;
-		PrimaryColor = FLinearColor(0.55f, 0.72f, 1.0f);
-		SecondaryColor = FLinearColor(1.0f, 0.98f, 0.65f);
-		SfxKey = TEXT("SFX_Ran_Elem_Lightning");
-	}
-	else if (Low.Contains(TEXT("poison")) || Low.Contains(TEXT("venom")) || Low.Contains(TEXT("toxic")) || Low.Contains(TEXT("curse")) || Low.Contains(TEXT("พิษ")))
-	{
-		Primary = ERanVfxArchetype::Poison;
-		Secondary = ERanVfxArchetype::HitSpark;
-		PrimaryColor = FLinearColor(0.28f, 0.95f, 0.34f);
-		SecondaryColor = FLinearColor(0.68f, 0.25f, 0.95f);
-		SfxKey = TEXT("SFX_Ran_Elem_Poison");
-	}
-	else if (Low.Contains(TEXT("heal")) || Low.Contains(TEXT("cure")) || Low.Contains(TEXT("recover")) || Low.Contains(TEXT("ฟื้น")) || Low.Contains(TEXT("รักษา")))
-	{
-		Primary = ERanVfxArchetype::Heal;
-		Secondary = ERanVfxArchetype::Buff;
-		PrimaryColor = FLinearColor(0.25f, 1.0f, 0.55f);
-		SecondaryColor = FLinearColor(1.0f, 0.94f, 0.55f);
-		SfxKey = TEXT("SFX_Ran_Elem_Heal");
-	}
-	else if (Low.Contains(TEXT("buff")) || Low.Contains(TEXT("aura")) || Low.Contains(TEXT("shield")) || Low.Contains(TEXT("bless")) || Low.Contains(TEXT("เสริม")))
-	{
-		Primary = ERanVfxArchetype::Buff;
-		Secondary = ERanVfxArchetype::Heal;
-		PrimaryColor = FLinearColor(1.0f, 0.86f, 0.32f);
-		SecondaryColor = FLinearColor(0.45f, 0.95f, 1.0f);
-		SfxKey = TEXT("SFX_Ran_Elem_Heal");
-	}
-	else if (Low.Contains(TEXT("laser")) || Low.Contains(TEXT("rail")) || Low.Contains(TEXT("plasma")) || Low.Contains(TEXT("beam")) || Low.Contains(TEXT("เลเซอร์")))
-	{
-		Primary = ERanVfxArchetype::Laser;
-		Secondary = ERanVfxArchetype::HitSpark;
-		PrimaryColor = FLinearColor(0.10f, 0.88f, 1.0f);
-		SecondaryColor = FLinearColor(0.90f, 0.98f, 1.0f);
-		SfxKey = TEXT("SFX_Ran_Gun_Cast");
-	}
-	else if (Low.Contains(TEXT("gun")) || Low.Contains(TEXT("shot")) || Low.Contains(TEXT("bullet")) || Low.Contains(TEXT("snipe")) || Low.Contains(TEXT("ปืน")))
-	{
-		Primary = ERanVfxArchetype::Bullet;
-		Secondary = ERanVfxArchetype::Laser;
-		PrimaryColor = FLinearColor(0.45f, 0.92f, 1.0f);
-		SecondaryColor = FLinearColor(1.0f, 0.86f, 0.35f);
-		SfxKey = TEXT("SFX_Ran_Gun_Cast");
-	}
-	else if (Low.Contains(TEXT("sword")) || Low.Contains(TEXT("slash")) || Low.Contains(TEXT("blade")) || Low.Contains(TEXT("cut")) || Low.Contains(TEXT("ดาบ")))
-	{
-		Primary = ERanVfxArchetype::SwordWave;
-		Secondary = ERanVfxArchetype::Lightning;
-		PrimaryColor = FLinearColor(1.0f, 0.84f, 0.20f);
-		SecondaryColor = FLinearColor(0.55f, 0.85f, 1.0f);
-		SfxKey = TEXT("SFX_Ran_Sword_Cast");
+		const ERanVfxArchetype TrailArch = (Primary == ERanVfxArchetype::Laser || Primary == ERanVfxArchetype::Lightning)
+			? ERanVfxArchetype::Laser
+			: ERanVfxArchetype::Bullet;
+		const ERanVfxArchetype ImpactArch = (Primary == ERanVfxArchetype::Bullet || Primary == ERanVfxArchetype::Laser)
+			? Secondary
+			: Primary;
+		SpawnCombatProjectile(PC, CasterPos, TargetPos, TargetActor, TrailArch, ImpactArch, PrimaryColor, TEXT(""), 2000.0f, 0.72f, 1.15f, true);
+		// Muzzle / cast burst at caster hands
+		SpawnSkillNiagara(PC, ERanVfxArchetype::HitSpark, CasterPos + CastRot.RotateVector(FVector(36.0, 0.0, 62.0)), CastRot, PrimaryColor, 0.65f);
+		SpawnDynamicSkillLight(PC->GetWorld(), CasterPos + FVector(0.0, 0.0, 72.0), PrimaryColor, 10000.0f, 360.0f, 0.28f);
 	}
 	else
 	{
-		// Deterministic class-aware & SkillMainID-range mapping (zero random % 6!)
-		int32 EffectiveClass = WeaponClassIdx;
-		const bool bIsExtremeSkill = (SkillMainID >= 30 && SkillMainID <= 33);
-		if (SkillMainID >= 0 && SkillMainID <= 3) EffectiveClass = 0;        // Brawler
-		else if (SkillMainID >= 4 && SkillMainID <= 7) EffectiveClass = 1;   // Swordsman
-		else if (SkillMainID >= 8 && SkillMainID <= 11) EffectiveClass = 2;  // Archer
-		else if (SkillMainID >= 12 && SkillMainID <= 15) EffectiveClass = 3; // Shaman
-		else if (bIsExtremeSkill) EffectiveClass = 1;                        // Extreme
-		else if (SkillMainID >= 36 && SkillMainID <= 39) EffectiveClass = 4; // Gunner
-		else if (SkillMainID >= 43 && SkillMainID <= 46) EffectiveClass = 6; // Assassin
-
-		switch (FMath::Clamp(EffectiveClass, 0, 6))
+		const FVector BurstPos = bIsSelfBuffOrHeal ? CasterPos : TargetPos;
+		SpawnSkillNiagara(PC, Primary, BurstPos + FVector(0.0, 0.0, 28.0), CastRot, PrimaryColor, bAnyEgpDispatched ? 0.95f : 1.20f);
+		if (!bAnyEgpDispatched)
 		{
-		case 0: // Brawler -> Fiery Impact + HitSpark
-			Primary = ERanVfxArchetype::Fire;
-			Secondary = ERanVfxArchetype::HitSpark;
-			PrimaryColor = FLinearColor(1.0f, 0.42f, 0.12f);
-			SecondaryColor = FLinearColor(1.0f, 0.82f, 0.30f);
-			SfxKey = TEXT("SFX_Ran_Knuckle_Cast");
-			break;
-		case 2: // Archer -> High-velocity Bullet + Buff Wind
-			Primary = ERanVfxArchetype::Bullet;
-			Secondary = ERanVfxArchetype::Buff;
-			PrimaryColor = FLinearColor(0.24f, 0.96f, 0.52f);
-			SecondaryColor = FLinearColor(0.85f, 1.0f, 0.65f);
-			SfxKey = TEXT("SFX_Ran_Bow_Cast");
-			break;
-		case 3: // Shaman -> Deterministic elemental rotation by SkillMainID/SubID
-			if ((SkillSubID & 1) == 0)
-			{
-				Primary = ERanVfxArchetype::Lightning;
-				Secondary = ERanVfxArchetype::Buff;
-				PrimaryColor = FLinearColor(0.45f, 0.40f, 1.0f);
-				SecondaryColor = FLinearColor(0.20f, 0.90f, 1.0f);
-				SfxKey = TEXT("SFX_Ran_Elem_Lightning");
-			}
-			else
-			{
-				Primary = ERanVfxArchetype::Ice;
-				Secondary = ERanVfxArchetype::Buff;
-				PrimaryColor = FLinearColor(0.32f, 0.86f, 1.0f);
-				SecondaryColor = FLinearColor(0.85f, 0.96f, 1.0f);
-				SfxKey = TEXT("SFX_Ran_Staff_Cast");
-			}
-			break;
-		case 4: // Gunner -> Bullet + Laser
-			Primary = ERanVfxArchetype::Bullet;
-			Secondary = ERanVfxArchetype::Laser;
-			PrimaryColor = FLinearColor(0.10f, 0.88f, 1.0f);
-			SecondaryColor = FLinearColor(0.85f, 0.96f, 1.0f);
-			SfxKey = TEXT("SFX_Ran_Gun_Cast");
-			break;
-		case 5: // Tricker / Scythe -> Poison + SwordWave
-			Primary = ERanVfxArchetype::Poison;
-			Secondary = ERanVfxArchetype::SwordWave;
-			PrimaryColor = FLinearColor(0.55f, 0.28f, 1.0f);
-			SecondaryColor = FLinearColor(0.32f, 0.95f, 0.45f);
-			SfxKey = TEXT("SFX_Ran_Scythe_Cast");
-			break;
-		case 6: // Assassin / Dagger -> SwordWave + HitSpark
-			Primary = ERanVfxArchetype::SwordWave;
-			Secondary = ERanVfxArchetype::HitSpark;
-			PrimaryColor = FLinearColor(0.75f, 0.22f, 0.95f);
-			SecondaryColor = FLinearColor(1.0f, 0.45f, 0.75f);
-			SfxKey = TEXT("SFX_Ran_Dagger_Cast");
-			break;
-		default: // Swordsman / Extreme
-			Primary = ERanVfxArchetype::SwordWave;
-			Secondary = bIsExtremeSkill ? ERanVfxArchetype::Buff : ERanVfxArchetype::HitSpark;
-			PrimaryColor = FLinearColor(1.0f, 0.84f, 0.20f);
-			SecondaryColor = FLinearColor(0.55f, 0.85f, 1.0f);
-			SfxKey = TEXT("SFX_Ran_Sword_Cast");
-			break;
+			SpawnSkillNiagara(PC, Secondary, BurstPos + FVector(0.0, 0.0, 42.0), CastRot, SecondaryColor, 0.90f);
+		}
+		SpawnDynamicSkillLight(PC->GetWorld(), BurstPos + FVector(0.0, 0.0, 75.0), PrimaryColor, 14000.0f, 520.0f, 0.50f);
+		if (!bIsSelfBuffOrHeal)
+		{
+			SpawnPooledImpactDecal(PC->GetWorld(), BurstPos, ArchetypeToImpactDecalType(Primary), FVector(52.0f, 125.0f, 125.0f), 3.8f);
 		}
 	}
 
-	const FVector FallbackDelta = TargetPos - CasterPos;
-	const FRotator FallbackCastRot = (FallbackDelta.SizeSquared2D() > 25.0) ? FallbackDelta.Rotation() : FRotator::ZeroRotator;
-	const bool bBeamOrProjectile = (Primary == ERanVfxArchetype::Laser || Primary == ERanVfxArchetype::Bullet);
-	const FVector PrimarySpawnPos = bBeamOrProjectile ? (CasterPos + FVector(0.0, 0.0, 55.0)) : TargetPos;
+	if (!bPlayedAnySfx)
+	{
+		PlayRanSfxAtLocation(PC, SfxKey, bIsSelfBuffOrHeal ? CasterPos : TargetPos, 0.74f);
+	}
 
-	SpawnSkillNiagara(PC, Primary, PrimarySpawnPos, FallbackCastRot, PrimaryColor, 1.20f);
-	SpawnSkillNiagara(PC, Secondary, TargetPos + FVector(0.0, 0.0, 32.0), FallbackCastRot, SecondaryColor, 0.90f);
-	PlayRanSfxAtLocation(PC, SfxKey, TargetPos, 0.74f);
-
-	// M3: Capped dynamic skill light bounce (max 4 concurrent, 0 on Low) + pooled ground impact decal (max 16)
-	SpawnDynamicSkillLight(PC->GetWorld(), TargetPos + FVector(0.0, 0.0, 75.0), PrimaryColor, 14000.0f, 560.0f, 0.55f);
-	SpawnPooledImpactDecal(PC->GetWorld(), TargetPos, ArchetypeToImpactDecalType(Primary), FVector(52.0f, 130.0f, 130.0f), 4.0f);
 	if (APawn* LocalPawn = PC->GetPawn())
 	{
 		if (FVector::DistSquared2D(CasterPos, LocalPawn->GetActorLocation()) < 10000.0)
 		{
 			if (USceneComponent* AttachComp = FindLocalWeaponAttachComp(PC))
 			{
-				AttachOrTriggerWeaponTrail(AttachComp, PrimaryColor, 0.50f);
+				AttachOrTriggerWeaponTrail(AttachComp, PrimaryColor, 0.48f);
 			}
 		}
 	}
@@ -2624,43 +2823,41 @@ void FRanVfxAudioManager::TriggerClassCombatVfx(
 
 	const FVector Delta = TargetPos - CasterPos;
 	const FRotator AttackRot = (Delta.SizeSquared2D() > 25.0) ? Delta.Rotation() : FRotator::ZeroRotator;
+	AActor* TargetActor = FindNearestActorNear(PC, TargetPos, 240.0f, false);
 
 	switch (FMath::Clamp(WeaponClassIdx, 0, 6))
 	{
 	case 0: // Knuckle / Brawler
-		SpawnSkillNiagara(PC, ERanVfxArchetype::HitSpark, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(1.0f, 0.45f, 0.12f), 1.05f);
+		SpawnSkillNiagara(PC, ERanVfxArchetype::HitSpark, TargetPos + FVector(0.0, 0.0, 42.0), AttackRot, FLinearColor(1.0f, 0.45f, 0.12f), 1.05f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Knuckle_Cast"), CasterPos, 0.72f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Knuckle_Hit"), TargetPos, 0.72f);
 		break;
-	case 2: // Bow / Archer
-		SpawnSkillNiagara(PC, ERanVfxArchetype::Bullet, CasterPos + FVector(0.0, 0.0, 55.0), AttackRot, FLinearColor(0.28f, 0.95f, 0.48f), 0.95f);
-		SpawnSkillNiagara(PC, ERanVfxArchetype::HitSpark, TargetPos + FVector(0.0, 0.0, 40.0), AttackRot, FLinearColor(0.65f, 1.0f, 0.45f), 0.90f);
+	case 2: // Bow / Archer -> real moving energy arrow projectile!
+		SpawnCombatProjectile(PC, CasterPos, TargetPos, TargetActor, ERanVfxArchetype::Bullet, ERanVfxArchetype::HitSpark, FLinearColor(0.32f, 0.98f, 0.52f), TEXT("SFX_Ran_Bow_Hit"), 2100.0f, 0.80f, 0.95f, false);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Bow_Cast"), CasterPos, 0.70f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Bow_Hit"), TargetPos, 0.70f);
 		break;
-	case 3: // Staff / Shaman
-		SpawnSkillNiagara(PC, ERanVfxArchetype::Laser, CasterPos + FVector(0.0, 0.0, 55.0), AttackRot, FLinearColor(0.45f, 0.35f, 1.0f), 1.0f);
-		SpawnSkillNiagara(PC, ERanVfxArchetype::HitSpark, TargetPos + FVector(0.0, 0.0, 40.0), AttackRot, FLinearColor(0.20f, 0.90f, 1.0f), 1.0f);
+	case 3: // Staff / Shaman -> real moving arcane bolt projectile!
+		SpawnCombatProjectile(PC, CasterPos, TargetPos, TargetActor, ERanVfxArchetype::Laser, ERanVfxArchetype::Lightning, FLinearColor(0.45f, 0.52f, 1.0f), TEXT(""), 1800.0f, 0.50f, 1.0f, true);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Staff_Cast"), CasterPos, 0.75f);
 		break;
-	case 4: // Gun / Gunner
-		SpawnSkillNiagara(PC, ERanVfxArchetype::Laser, CasterPos + FVector(0.0, 0.0, 55.0), AttackRot, FLinearColor(0.10f, 0.88f, 1.0f), 1.0f);
-		SpawnSkillNiagara(PC, ERanVfxArchetype::Bullet, CasterPos + FVector(0.0, 0.0, 55.0), AttackRot, FLinearColor(0.55f, 0.94f, 1.0f), 0.95f);
+	case 4: // Gun / Gunner -> real moving plasma bullet projectile(s) + muzzle flash!
+		SpawnCombatProjectile(PC, CasterPos, TargetPos, TargetActor, ERanVfxArchetype::Bullet, ERanVfxArchetype::HitSpark, FLinearColor(0.18f, 0.92f, 1.0f), TEXT("SFX_Ran_Gun_Hit"), 2350.0f, 0.65f, 0.95f, false, FVector(38.0, 14.0, 60.0));
+		SpawnCombatProjectile(PC, CasterPos, TargetPos, TargetActor, ERanVfxArchetype::Laser, ERanVfxArchetype::HitSpark, FLinearColor(0.65f, 0.96f, 1.0f), TEXT(""), 2200.0f, 0.55f, 0.80f, false, FVector(34.0, -14.0, 60.0));
+		SpawnSkillNiagara(PC, ERanVfxArchetype::HitSpark, CasterPos + AttackRot.RotateVector(FVector(38.0, 0.0, 60.0)), AttackRot, FLinearColor(0.45f, 0.94f, 1.0f), 0.55f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Gun_Cast"), CasterPos, 0.76f);
-		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Gun_Hit"), TargetPos, 0.74f);
 		break;
 	case 5: // Scythe / Tricker
-		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(0.75f, 0.25f, 0.95f), 1.15f);
+		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 40.0), AttackRot, FLinearColor(0.75f, 0.25f, 0.95f), 1.15f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Scythe_Cast"), CasterPos, 0.74f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Scythe_Hit"), TargetPos, 0.72f);
 		break;
 	case 6: // Dagger / Assassin
-		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(0.95f, 0.28f, 0.55f), 0.95f);
+		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 40.0), AttackRot, FLinearColor(0.95f, 0.28f, 0.55f), 0.95f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Dagger_Cast"), CasterPos, 0.72f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Dagger_Hit"), TargetPos, 0.72f);
 		break;
 	default: // 1: Sword / Swordsman
-		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 35.0), AttackRot, FLinearColor(1.0f, 0.86f, 0.22f), 1.10f);
+		SpawnSkillNiagara(PC, ERanVfxArchetype::SwordWave, TargetPos + FVector(0.0, 0.0, 40.0), AttackRot, FLinearColor(1.0f, 0.86f, 0.22f), 1.10f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Cast"), CasterPos, 0.72f);
 		PlayRanSfxAtLocation(PC, TEXT("SFX_Ran_Sword_Hit"), TargetPos, 0.70f);
 		break;

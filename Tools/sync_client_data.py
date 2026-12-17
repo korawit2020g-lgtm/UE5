@@ -2113,7 +2113,8 @@ def parse_item_isf(path: str):
         icon_nid, p_icon = r_u32(b1, p_icon)
         icon_x = icon_nid & 0xFFFF
         icon_y = (icon_nid >> 16) & 0xFFFF
-        _field_file, p_icon = r_str(b1, p_icon)
+        field_file_raw, p_icon = r_str(b1, p_icon)
+        field_file = clean_tsv_field(os.path.basename(field_file_raw.strip()).lower())
         inven_file, p_icon = r_str(b1, p_icon)
         inven_dds = os.path.basename(inven_file.strip())
         if inven_dds:
@@ -2220,6 +2221,7 @@ def parse_item_isf(path: str):
             "|".join(box_items),
             str(atk_type),
             str(hand_flags),
+            field_file,
         ])
     if off != len(d):
         raise RuntimeError(f"item.isf parse did not reach EOF: {off} != {len(d)}")
@@ -6357,7 +6359,7 @@ def build_all_tables(
                     "ResistFire", "ResistIce", "ResistElec", "ResistPoison", "ResistSpirit",
                     "BuyPrice", "SellPrice", "TurnNum", "MaxPile", "Weight", "FlagsMask",
                     "SkillBookMainID", "SkillBookSubID", "BoxItems",
-                    "AttackType", "HandFlags",
+                    "AttackType", "HandFlags", "FieldFile",
                 ],
                 item_rows,
                 "ItemStats.tsv",

@@ -1262,6 +1262,10 @@ struct RANNETBRIDGE_API FRanItemStatMeta
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 HandFlags = 0;
 
+	/** v4.9.3: Authentic Juver2010 SITEMBASIC::strFieldFile (e.g. nd_item.x, nd_cloth.x, nd_amulet.x, d_isc0001.x, drop_rare_*.egp). */
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString FieldFile;
+
 	bool CanSell() const { return (FlagsMask & 0x01) != 0; }
 	bool CanTrade() const { return (FlagsMask & 0x02) != 0; }
 	bool CanDrop() const { return (FlagsMask & 0x04) != 0; }
@@ -3638,6 +3642,13 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	int32 ComputeWeaponAniSubType(int32 RMainID, int32 RSubID, int32 LMainID = -1, int32 LSubID = -1) const;
+
+	/** v4.9.3: Resolve authentic 3D field-drop StaticMesh path (/Game/RanChars/Drops/SM_Drop_*) for dropped items & gold. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemDropMeshPath(int32 MainID, int32 SubID, bool& bOutIsRareDrop) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	static FString GetMoneyDropMeshPath(int64 Amount);
 
 	/** Phase D (v4.6.0): Category from ItemCpsMap.tsv (BODY / HEAD / WEAPON / WING / VEHICLE) & -RanTestCpsCoverage audit helper. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")

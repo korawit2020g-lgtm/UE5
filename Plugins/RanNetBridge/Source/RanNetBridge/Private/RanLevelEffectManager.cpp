@@ -108,7 +108,9 @@ namespace
 	UMaterialInterface* LoadLevelEffBaseMaterial(int32 BlendMode, FRanLevelEffWorldState& State, bool& bOutUsedFallback)
 	{
 		bOutUsedFallback = false;
-		const TCHAR* Primary = (BlendMode == 0) ? GLevelEffAdditiveMatPath : GLevelEffAlphaMatPath;
+		// v4.9.3: Match Juver2010 DxEffectDecal/DxEffectLighting m_nBlend exactly:
+		// 0, 1, 2, 3 = D3DBLEND_ONE (Additive, 1x/2x/4x); >= 4 = D3DBLEND_INVSRCALPHA (Alpha Translucent)
+		const TCHAR* Primary = (BlendMode <= 3) ? GLevelEffAdditiveMatPath : GLevelEffAlphaMatPath;
 		UMaterialInterface* Mat = LoadObject<UMaterialInterface>(nullptr, Primary);
 		if (!Mat)
 		{
@@ -305,9 +307,15 @@ void FRanLevelEffectManager::SpawnEffectsForActiveMap(ARanPlayerController* Cont
 		}
 
 		bool bSpawnedNiagaraForPlacement = false;
+		int32 SpawnedVisualForPlacement = 0;
 		for (int32 LIdx = 0; LIdx < Layers.Num(); ++LIdx)
 		{
 			const FRanEffectEgpLayer& Layer = Layers[LIdx];
+			// v4.9.3: Avoid over-brightening 5 identical stacked MESH layers on the same point (e.g. world_gate)
+			if (Layer.TypeID != 0x0013 && SpawnedVisualForPlacement >= 2)
+			{
+				continue;
+			}
 			float EffectiveYaw = 0.0f;
 			const FVector LayerWorldPos = ComputeLevelEffLayerWorldPos(Placement, Layer, bFlipY, EffectiveYaw);
 
@@ -348,6 +356,11 @@ void FRanLevelEffectManager::SpawnEffectsForActiveMap(ARanPlayerController* Cont
 			}
 
 			UTexture2D* LayerTex = LoadLevelEffTexture(Layer.TextureStem, State, TexCache, MissingTexCount);
+			if (!LayerTex && !Layer.TextureStem.IsEmpty())
+			{
+				// Never draw an untextured opaque/blank billboard square when texture is absent
+				continue;
+			}
 			UMaterialInstanceDynamic* MID = BaseMat ? UMaterialInstanceDynamic::Create(BaseMat, HostActor) : nullptr;
 			if (MID)
 			{
@@ -358,15 +371,18 @@ void FRanLevelEffectManager::SpawnEffectsForActiveMap(ARanPlayerController* Cont
 					MID->SetTextureParameterValue(TEXT("BaseTexture"), LayerTex);
 				}
 				const FLinearColor Tint(
-					FMath::Clamp(Layer.ColorR, 0.0f, 2.0f),
-					FMath::Clamp(Layer.ColorG, 0.0f, 2.0f),
-					FMath::Clamp(Layer.ColorB, 0.0f, 2.0f),
-					FMath::Clamp(Layer.ColorA > 0.01f ? Layer.ColorA : 0.85f, 0.05f, 1.0f));
+					FMath::Clamp(Layer.ColorR, 0.0f, 1.4f),
+					FMath::Clamp(Layer.ColorG, 0.0f, 1.4f),
+					FMath::Clamp(Layer.ColorB, 0.0f, 1.4f),
+					FMath::Clamp(Layer.ColorA > 0.01f ? Layer.ColorA * 0.65f : 0.55f, 0.08f, 0.72f));
 				MID->SetVectorParameterValue(TEXT("TintColor"), Tint);
+				MID->SetScalarParameterValue(TEXT("Opacity"), Tint.A);
+				const float BlendIntensity = (Layer.BlendMode == 3) ? 1.35f : ((Layer.BlendMode == 2) ? 1.10f : 0.95f);
+				MID->SetScalarParameterValue(TEXT("Intensity"), BlendIntensity);
 			}
 
-			const float RawSize = FMath::Max(FMath::Max(Layer.SizeStart, Layer.SizeEnd), 12.0f);
-			const float WorldSizeCm = FMath::Clamp(RawSize * Placement.Scale * 4.5f, 24.0f, 1400.0f);
+			const float RawSize = FMath::Max(FMath::Max(Layer.SizeStart, Layer.SizeEnd), 10.0f);
+			const float WorldSizeCm = FMath::Clamp(RawSize * Placement.Scale * 2.5f, 28.0f, 165.0f);
 
 			// Ground / Decal horizontal quad (0x0003 GROUND, 0x0006 DECAL)
 			if ((Layer.TypeID == 0x0003 || Layer.TypeID == 0x0006) && PlaneMesh && MID)
@@ -392,6 +408,7 @@ void FRanLevelEffectManager::SpawnEffectsForActiveMap(ARanPlayerController* Cont
 					Entry.WorldPos = LayerWorldPos;
 					Entry.Component = QuadComp;
 					State.Entries.Add(Entry);
+					++SpawnedVisualForPlacement;
 				}
 			}
 			else if (MID)
@@ -413,6 +430,7 @@ void FRanLevelEffectManager::SpawnEffectsForActiveMap(ARanPlayerController* Cont
 					Entry.WorldPos = LayerWorldPos;
 					Entry.Component = BillComp;
 					State.Entries.Add(Entry);
+					++SpawnedVisualForPlacement;
 				}
 			}
 
