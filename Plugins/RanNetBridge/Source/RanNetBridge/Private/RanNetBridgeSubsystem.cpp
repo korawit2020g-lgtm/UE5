@@ -519,9 +519,10 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 			}
 		}
 	}
-	// Load 1:1 Item (MainID,SubID) -> Modular CPS filename & 3D Asset Name (ItemCpsMap.tsv)
+	// Load 1:1 Item (MainID,SubID) -> Modular CPS filename, 3D Asset Name & Category (ItemCpsMap.tsv)
 	ItemCpsAssetMap.Reset();
 	ItemCpsFileMap.Reset();
+	ItemCpsCategoryMap.Reset();
 	{
 		TArray<FString> ItemCpsLines;
 		if (FFileHelper::LoadFileToStringArray(ItemCpsLines, *FPaths::Combine(DataDir, TEXT("ItemCpsMap.tsv"))))
@@ -546,6 +547,14 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 						if (!AssetName.IsEmpty())
 						{
 							ItemCpsAssetMap.Add(Key, AssetName);
+						}
+					}
+					if (Cols.Num() >= 4)
+					{
+						const FString Category = Cols[3].TrimStartAndEnd().ToUpper();
+						if (!Category.IsEmpty())
+						{
+							ItemCpsCategoryMap.Add(Key, Category);
 						}
 					}
 				}
@@ -1354,9 +1363,57 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 		}
 	}
 
+	// Phase D (v4.6.0): Load MapPropsRegistry.tsv (WldStem\tPropAsset\tRanX\tRanY\tRanZ\tPitchDeg\tYawDeg\tRollDeg\tScaleX\tScaleY\tScaleZ\tIsMasked)
+	MapPropsRegistry.Reset();
+	TotalMapPropPlacementCount = 0;
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("MapPropsRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 11) continue;
+				const FString WldLower = Cols[0].TrimStartAndEnd().ToLower();
+				if (WldLower.IsEmpty() || WldLower.Equals(TEXT("wldstem"))) continue;
+				const FString PropAsset = Cols[1].TrimStartAndEnd();
+				if (PropAsset.IsEmpty()) continue;
+
+				FRanMapPropPlacement P;
+				P.WldStem = WldLower;
+				P.PropAsset = PropAsset;
+				P.RanX = FCString::Atof(*Cols[2].TrimStartAndEnd());
+				P.RanY = FCString::Atof(*Cols[3].TrimStartAndEnd());
+				P.RanZ = FCString::Atof(*Cols[4].TrimStartAndEnd());
+				P.PitchDeg = FCString::Atof(*Cols[5].TrimStartAndEnd());
+				P.YawDeg = FCString::Atof(*Cols[6].TrimStartAndEnd());
+				P.RollDeg = FCString::Atof(*Cols[7].TrimStartAndEnd());
+				P.ScaleX = FCString::Atof(*Cols[8].TrimStartAndEnd());
+				P.ScaleY = FCString::Atof(*Cols[9].TrimStartAndEnd());
+				P.ScaleZ = FCString::Atof(*Cols[10].TrimStartAndEnd());
+				if (FMath::IsNearlyZero(P.ScaleX)) P.ScaleX = 1.0f;
+				if (FMath::IsNearlyZero(P.ScaleY)) P.ScaleY = 1.0f;
+				if (FMath::IsNearlyZero(P.ScaleZ)) P.ScaleZ = 1.0f;
+				P.bIsMasked = (Cols.Num() >= 12)
+					&& (FCString::Atoi(*Cols[11].TrimStartAndEnd()) != 0 || Cols[11].TrimStartAndEnd().Equals(TEXT("true"), ESearchCase::IgnoreCase));
+
+				MapPropsRegistry.FindOrAdd(WldLower).Add(P);
+				++TotalMapPropPlacementCount;
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] MapPropsRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
 	UE_LOG(LogRanNetBridge, Display,
-		TEXT("[RanNetBridge] Phase C Tables: MapEffectStems=%d MapEffectPlacements=%d EgpStems=%d Ranks=%d"),
-		MapEffectsRegistry.Num(), TotalMapEffectPlacementCount, EffectEgpRegistry.Num(), RankRegistry.Num());
+		TEXT("[RanNetBridge] Phase C/D Tables: MapEffectStems=%d MapEffectPlacements=%d EgpStems=%d Ranks=%d MapPropStems=%d MapPropPlacements=%d ItemCpsRows=%d"),
+		MapEffectsRegistry.Num(), TotalMapEffectPlacementCount, EffectEgpRegistry.Num(), RankRegistry.Num(), MapPropsRegistry.Num(), TotalMapPropPlacementCount, ItemCpsCategoryMap.Num());
 }
 
 bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
@@ -1558,6 +1615,16 @@ TArray<FRanMapEffectPlacement> URanNetBridgeSubsystem::GetMapEffectsForStem(cons
 	return TArray<FRanMapEffectPlacement>();
 }
 
+TArray<FRanMapPropPlacement> URanNetBridgeSubsystem::GetMapPropsForStem(const FString& WldStem) const
+{
+	const FString Key = WldStem.TrimStartAndEnd().ToLower();
+	if (const TArray<FRanMapPropPlacement>* Found = MapPropsRegistry.Find(Key))
+	{
+		return *Found;
+	}
+	return TArray<FRanMapPropPlacement>();
+}
+
 TArray<FRanEffectEgpLayer> URanNetBridgeSubsystem::GetEffectEgpLayers(const FString& EgpStem) const
 {
 	FString Key = EgpStem.TrimStartAndEnd().ToLower();
@@ -1755,6 +1822,170 @@ FString URanNetBridgeSubsystem::GetItemCpsFileName(int32 MainID, int32 SubID) co
 		return *Found;
 	}
 	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetItemCpsCategory(int32 MainID, int32 SubID) const
+{
+	if (const FString* Found = ItemCpsCategoryMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return *Found;
+	}
+	return FString();
+}
+
+void URanNetBridgeSubsystem::AuditItemCpsCoverage(FString& OutSummary, int32& OutTotalRows, int32& OutMappedRows, int32& OutFailedSamples) const
+{
+	OutTotalRows = 0;
+	OutMappedRows = 0;
+	OutFailedSamples = 0;
+
+	TSet<uint32> AllKeys;
+	AllKeys.Reserve(FMath::Max(ItemCpsFileMap.Num(), ItemCpsCategoryMap.Num()));
+	for (const auto& P : ItemCpsFileMap) AllKeys.Add(P.Key);
+	for (const auto& P : ItemCpsAssetMap) AllKeys.Add(P.Key);
+	for (const auto& P : ItemCpsCategoryMap) AllKeys.Add(P.Key);
+
+	struct FCatStats
+	{
+		int32 Total = 0;
+		int32 TsvMapped = 0;
+		int32 Resolved = 0;
+		TArray<FString> SampleObjPaths;
+	};
+	TMap<FString, FCatStats> Stats;
+	static const TCHAR* Categories[5] = { TEXT("BODY"), TEXT("HEAD"), TEXT("WEAPON"), TEXT("WING"), TEXT("VEHICLE") };
+	for (const TCHAR* C : Categories)
+	{
+		Stats.Add(C, FCatStats());
+	}
+
+	auto ResolveForCat = [](const FString& Cat, const FString& Asset, const FString& CpsFile) -> FString
+	{
+		if (Cat == TEXT("BODY"))
+		{
+			FString Path = FRanCharacterAppearance::ResolveCpsArmorMeshPath(CpsFile, false);
+			if (Path.IsEmpty()) Path = FRanCharacterAppearance::ResolveCpsArmorMeshPath(CpsFile, true);
+			if (Path.IsEmpty() && !Asset.IsEmpty())
+			{
+				const bool bLooksFemale = Asset.Contains(TEXT("FArmor"), ESearchCase::IgnoreCase);
+				Path = FRanCharacterAppearance::ResolveCpsArmorMeshPath(Asset, bLooksFemale);
+				if (Path.IsEmpty()) Path = FRanCharacterAppearance::ResolveCpsArmorMeshPath(Asset, !bLooksFemale);
+			}
+			return Path;
+		}
+		if (Cat == TEXT("HEAD"))
+		{
+			const FString Token = !Asset.IsEmpty() ? Asset : CpsFile;
+			return FRanCharacterAppearance::ResolveHeadGearMeshPath(Token);
+		}
+		if (Cat == TEXT("WEAPON"))
+		{
+			const FString Token = !Asset.IsEmpty() ? Asset : CpsFile;
+			return FRanCharacterAppearance::ResolveWeaponSkinMeshPath(Token);
+		}
+		if (Cat == TEXT("WING"))
+		{
+			if (Asset.IsEmpty() && CpsFile.IsEmpty()) return FString();
+			const FString Token = !Asset.IsEmpty() ? Asset : CpsFile;
+			const FString Path = FRanCharacterAppearance::ResolveWingMeshPath(Token);
+			if (Asset.StartsWith(TEXT("SM_Wing_"), ESearchCase::IgnoreCase) && Path.Contains(TEXT("SM_RanWings_Phoenix")))
+			{
+				return FString();
+			}
+			return Path;
+		}
+		if (Cat == TEXT("VEHICLE"))
+		{
+			if (Asset.IsEmpty() && CpsFile.IsEmpty()) return FString();
+			const FString Token = !Asset.IsEmpty() ? Asset : CpsFile;
+			const FString Path = FRanCharacterAppearance::ResolveVehicleMeshPath(Token, 1);
+			if (Asset.StartsWith(TEXT("SM_Vehicle_"), ESearchCase::IgnoreCase)
+				&& (Path.Contains(TEXT("SM_RanVehicle_Bike")) || Path.Contains(TEXT("SM_RanVehicle_Board"))))
+			{
+				return FString();
+			}
+			return Path;
+		}
+		return FString();
+	};
+
+	TSet<FString> SeenMissingAssets;
+	for (const uint32 Key : AllKeys)
+	{
+		++OutTotalRows;
+		const FString CatRaw = ItemCpsCategoryMap.FindRef(Key);
+		const FString Cat = CatRaw.IsEmpty() ? TEXT("OTHER") : CatRaw;
+		const FString Asset = ItemCpsAssetMap.FindRef(Key);
+		const FString CpsFile = ItemCpsFileMap.FindRef(Key);
+
+		FCatStats& CS = Stats.FindOrAdd(Cat);
+		++CS.Total;
+		if (!Asset.IsEmpty())
+		{
+			++CS.TsvMapped;
+		}
+
+		const FString ResolvedPath = ResolveForCat(Cat, Asset, CpsFile);
+		if (!ResolvedPath.IsEmpty())
+		{
+			++CS.Resolved;
+			++OutMappedRows;
+			if (CS.SampleObjPaths.Num() < 5)
+			{
+				CS.SampleObjPaths.AddUnique(ResolvedPath);
+			}
+		}
+		else if (!Asset.IsEmpty() && !SeenMissingAssets.Contains(Asset))
+		{
+			SeenMissingAssets.Add(Asset);
+			++OutFailedSamples;
+			UE_LOG(LogRanNetBridge, Warning, TEXT("[PhaseD][CpsCoverage] Mapped TSV asset missing on disk: Category=%s Asset='%s' Cps='%s'"),
+				*Cat, *Asset, *CpsFile);
+		}
+	}
+
+	int32 SamplesVerified = 0;
+	for (const TCHAR* C : Categories)
+	{
+		const FCatStats& CS = Stats.FindChecked(C);
+		for (const FString& ObjPath : CS.SampleObjPaths)
+		{
+			FString Pkg = ObjPath;
+			int32 DotIdx = INDEX_NONE;
+			if (Pkg.FindChar(TEXT('.'), DotIdx))
+			{
+				Pkg.LeftInline(DotIdx);
+			}
+			const bool bPkgOk = !Pkg.IsEmpty() && FPackageName::DoesPackageExist(Pkg);
+			UObject* Loaded = bPkgOk ? LoadObject<UObject>(nullptr, *ObjPath) : nullptr;
+			if (bPkgOk && Loaded != nullptr)
+			{
+				++SamplesVerified;
+			}
+			else
+			{
+				++OutFailedSamples;
+				UE_LOG(LogRanNetBridge, Warning, TEXT("[PhaseD][CpsCoverage] Sample asset resolution FAILED for Category=%s Path='%s' (PkgOk=%d Loaded=%d)"),
+					C, *ObjPath, bPkgOk ? 1 : 0, Loaded ? 1 : 0);
+			}
+		}
+	}
+
+	const FCatStats& BodyS = Stats.FindChecked(TEXT("BODY"));
+	const FCatStats& HeadS = Stats.FindChecked(TEXT("HEAD"));
+	const FCatStats& WeapS = Stats.FindChecked(TEXT("WEAPON"));
+	const FCatStats& WingS = Stats.FindChecked(TEXT("WING"));
+	const FCatStats& VehS  = Stats.FindChecked(TEXT("VEHICLE"));
+
+	OutSummary = FString::Printf(
+		TEXT("Total=%d Resolved=%d BODY=%d/%d(tsv:%d) HEAD=%d/%d(tsv:%d) WEAPON=%d/%d(tsv:%d) WING=%d/%d(tsv:%d) VEHICLE=%d/%d(tsv:%d) SamplesOK=%d Failed=%d"),
+		OutTotalRows, OutMappedRows,
+		BodyS.Resolved, BodyS.Total, BodyS.TsvMapped,
+		HeadS.Resolved, HeadS.Total, HeadS.TsvMapped,
+		WeapS.Resolved, WeapS.Total, WeapS.TsvMapped,
+		WingS.Resolved, WingS.Total, WingS.TsvMapped,
+		VehS.Resolved, VehS.Total, VehS.TsvMapped,
+		SamplesVerified, OutFailedSamples);
 }
 
 FString URanNetBridgeSubsystem::GetItemName(int32 MainID, int32 SubID) const
@@ -5339,8 +5570,10 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&HPMax, D + 56, 2);
 		FMemory::Memcpy(&LvVal, D + 84, 2);
 		// Fallback check if server sent #pragma pack(1) SCHARINFO_LOBBY (ClassVal==0 at +40)
+		bool bPackedLobby = false;
 		if (ClassVal == 0 && DLen >= 80)
 		{
+			bPackedLobby = true;
 			FMemory::Memcpy(&ClassVal, D + 37, 4);
 			FMemory::Memcpy(&SchoolVal, D + 41, 2);
 			FMemory::Memcpy(&HairVal, D + 43, 2);
@@ -5359,14 +5592,16 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		Info.HPMax = FMath::Max<int32>(1, HPMax);
 		Info.Level = FMath::Clamp<int32>(LvVal, 1, 500);
 
-		// Extract PutOnItems[0..15] sNativeID (wMainID, wSubID)
-		Info.PutOnMainIDs.Init(-1, 16);
-		Info.PutOnSubIDs.Init(-1, 16);
-		const int32 PutOnStart = (DLen >= 104 + 16 * 48) ? 104 : ((DLen >= 92 + 16 * 44) ? 92 : -1);
+		// Extract PutOnItems[0..19] sNativeID (wMainID, wSubID) — expanded from 16 to 20 slots so SLOT_VEHICLE(13) & SLOT_WING(19) resolve in CharSelect
+		Info.PutOnMainIDs.Init(-1, 20);
+		Info.PutOnSubIDs.Init(-1, 20);
+		const int32 PutOnStart = bPackedLobby
+			? ((DLen >= 92 + 16 * 44) ? 92 : -1)
+			: ((DLen >= 104 + 16 * 48) ? 104 : ((DLen >= 92 + 16 * 44) ? 92 : -1));
 		const int32 ItemStride = (PutOnStart == 104) ? 48 : 44;
 		if (PutOnStart > 0)
 		{
-			for (int32 s = 0; s < 16; ++s)
+			for (int32 s = 0; s < 20; ++s)
 			{
 				const int32 Off = PutOnStart + s * ItemStride;
 				if (Off + 4 <= DLen)

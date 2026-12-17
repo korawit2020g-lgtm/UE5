@@ -90,4 +90,16 @@ public:
 
 	/** Phase C (v4.5.0): Returns the GUI MMR header icon texture path (/Game/RanUI/Ranks/T_RanGui_MMR). */
 	static FString GetRankGuiMmrIconPath();
+
+	/** Phase D (v4.6.0): Resolves HeadGear static mesh path under /Game/RanChars/Gear/<Asset> or /Game/RanChars/Accessories/<Asset>. */
+	static FString ResolveHeadGearMeshPath(const FString& GearAsset);
+
+	/** Phase D (v4.6.0): Resolves Weapon Skin static mesh path under /Game/RanChars/Gear/<Asset> or /Game/RanChars/Weapons/Skins/<Asset>. */
+	static FString ResolveWeaponSkinMeshPath(const FString& GearAsset);
+
+	/** Phase D (v4.6.0): Resolves Wing static mesh path under /Game/RanChars/Accessories/<Asset> (+ SM_Wing_*), falling back to SM_RanWings_Phoenix. */
+	static FString ResolveWingMeshPath(const FString& WingAssetOrCps);
+
+	/** Phase D (v4.6.0): Resolves Vehicle static mesh path under /Game/RanChars/Accessories/<Asset> (+ SM_Vehicle_*), falling back to SM_RanVehicle_Bike / SM_RanVehicle_Board. */
+	static FString ResolveVehicleMeshPath(const FString& VehicleAssetOrCps, int32 VehicleType);
 };

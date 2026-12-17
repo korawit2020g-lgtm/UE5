@@ -1,9 +1,9 @@
 {
-  "version": "4.5.0",
+  "version": "4.6.0",
   "patchVer": 83,
   "gameVer": 1051,
   "buildDate": "2026-12-16 21:05:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.5.0 (Phase C World/Char Effects, Full Rig Parity, Expanded SFX & Rank Icons): DXLANDEFF (.lev) & .egp/.effskin LevelEdit world/character effects, batch-rigged Crows & NPCs with skeleton/bone parity, expanded /sounds SFX bank, and authentic ranks/ranks2/gui_mmr.dds UI bindings."
+  "notes": "v4.6.0 (Phase D Full CPS Costumes/Weapons/Vehicles, Missing PIE/PIS World Props & Dual-RHI Production Ready): Batch-converted .cps costumes/weapons/vehicles + .mtf textures, missing .pie/.pis world props in /Game/RanMaps, and full DX11/DX12 dual-RHI & 2-account live QA."
 }

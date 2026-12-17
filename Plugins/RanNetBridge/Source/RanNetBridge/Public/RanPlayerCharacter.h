@@ -77,13 +77,14 @@ public:
 
 	// Phase S / Step 8: 3D Vehicle (Bike/Board [V]) with sitting anims, Phoenix Wings, Companion Pet, Local Nameplate+Emblem
 	void ToggleVehicle(int32 StyleIdx = -1);
-	void SetVehicleStateFromServer(bool bActive, int32 InVehicleType);
+	void SetVehicleStateFromServer(bool bActive, int32 InVehicleType, const FString& VehicleAsset = FString());
 	bool IsVehicleMounted() const { return bVehicleMounted; }
 	int32 GetVehicleType() const { return VehicleType; }
 	static UAnimSequence* ResolveVehicleAnim(bool bFemale, int32 InVehicleType, const TCHAR* ActionName);
 	void AuditVehicleAnims(FString& OutSummary) const;
 
 	void ToggleWings();
+	void SetWingsFromPutOn(bool bActive, const FString& WingAsset = FString());
 	bool IsWingsEquipped() const { return bWingsEquipped; }
 	void TogglePet();
 	void SetPetActiveFromServer(bool bActive, int32 PetType = 0);
@@ -213,7 +214,9 @@ private:
 	bool bVehicleMounted = false;
 	int32 VehicleStyleIdx = 0; // 0=Astral Bike, 1=Hoverboard
 	int32 VehicleType = -1;    // GLVehicle VEHICLE_TYPE_* (0=Board, 1=Bike, -1=Unset)
+	FString CurrentVehicleAsset;
 	bool bWingsEquipped = false;
+	FString CurrentWingAsset;
 	bool bPetActive = false;
 	float PetOrbitTime = 0.0f;
 

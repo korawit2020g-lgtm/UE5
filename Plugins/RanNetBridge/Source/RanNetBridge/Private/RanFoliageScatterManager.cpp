@@ -581,7 +581,7 @@ namespace
 		OutCandidates = MoveTemp(Deduped);
 	}
 
-	bool HasCeilingAbove(UWorld* World, double X, double Y, double FloorZ, bool bNegScaleSurface)
+	bool HasFoliageCeilingAbove(UWorld* World, double X, double Y, double FloorZ, bool bNegScaleSurface)
 	{
 		if (!World)
 		{
@@ -1316,7 +1316,7 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 							&& IsStreetDecalSurfaceAllowed(Cand.MaterialLowerName))
 						{
 							++TraceAttempts;
-							if (!HasCeilingAbove(World, Cand.ImpactPoint.X, Cand.ImpactPoint.Y, Cand.ImpactPoint.Z, Cand.bNegScale)
+							if (!HasFoliageCeilingAbove(World, Cand.ImpactPoint.X, Cand.ImpactPoint.Y, Cand.ImpactPoint.Z, Cand.bNegScale)
 								&& PassesFourNeighborEdgeCheck(World, Cand.ImpactPoint, 14.0, 55.0))
 							{
 								bool bTooCloseDecal = false;
@@ -1359,7 +1359,7 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 							continue;
 						}
 						++TraceAttempts;
-						if (HasCeilingAbove(World, Cand.ImpactPoint.X, Cand.ImpactPoint.Y, Cand.ImpactPoint.Z, Cand.bNegScale))
+						if (HasFoliageCeilingAbove(World, Cand.ImpactPoint.X, Cand.ImpactPoint.Y, Cand.ImpactPoint.Z, Cand.bNegScale))
 						{
 							continue;
 						}
@@ -1417,7 +1417,7 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 									&& !IsMarketCentralStallZone(LowerStem, ShrubHit.ImpactPoint, ShrubHit.bNegScale)
 									&& ShrubHit.EffectiveNormal.Z >= 0.45f
 									&& IsGrassMaterialAllowed(ShrubHit.MaterialLowerName)
-									&& !HasCeilingAbove(World, ShrubHit.ImpactPoint.X, ShrubHit.ImpactPoint.Y, ShrubHit.ImpactPoint.Z, ShrubHit.bNegScale)
+									&& !HasFoliageCeilingAbove(World, ShrubHit.ImpactPoint.X, ShrubHit.ImpactPoint.Y, ShrubHit.ImpactPoint.Z, ShrubHit.bNegScale)
 									&& PassesFourNeighborEdgeCheck(World, ShrubHit.ImpactPoint))
 								{
 									const float SXY = Rng.FRandRange(0.75f, 1.25f);
@@ -1462,7 +1462,7 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 									continue;
 								}
 								++TraceAttempts;
-								if (HasCeilingAbove(World, BladeHit.ImpactPoint.X, BladeHit.ImpactPoint.Y, BladeHit.ImpactPoint.Z, BladeHit.bNegScale))
+								if (HasFoliageCeilingAbove(World, BladeHit.ImpactPoint.X, BladeHit.ImpactPoint.Y, BladeHit.ImpactPoint.Z, BladeHit.bNegScale))
 								{
 									continue;
 								}

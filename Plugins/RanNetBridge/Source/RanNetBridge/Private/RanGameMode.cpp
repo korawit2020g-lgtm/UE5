@@ -4,6 +4,7 @@
 #include "RanFoliageScatterManager.h"
 #include "RanGraphicsOptimizer.h"
 #include "RanLevelEffectManager.h"
+#include "RanMapPropManager.h"
 #include "RanMapVisualsHelper.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
@@ -589,6 +590,9 @@ void ARanPlayerController::BeginPlay()
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestAnims"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestRanks"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestSfx"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestCpsCoverage"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestMapProps"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestFemale"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPerfBench"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
 			|| FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), DummyThemeVal)
@@ -1006,10 +1010,17 @@ void ARanPlayerController::BeginPlay()
 	ApplyLightingMood(LightingMood);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
 	{
-		const FString InitEffStem = bIsMarketLevel
-			? TEXT("mrm_tradezone_new")
-			: (ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey);
-		FRanLevelEffectManager::SpawnEffectsForActiveMap(this, InitEffStem, ActiveGraphicsQuality);
+		FString InitCliMapStem;
+		FParse::Value(FCommandLine::Get(), TEXT("RanTestMapStem="), InitCliMapStem);
+		InitCliMapStem = InitCliMapStem.TrimStartAndEnd();
+		if (InitCliMapStem.IsEmpty() && !FParse::Param(FCommandLine::Get(), TEXT("RanTestMarket")))
+		{
+			const FString InitEffStem = bIsMarketLevel
+				? TEXT("mrm_tradezone_new")
+				: (ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey);
+			FRanLevelEffectManager::SpawnEffectsForActiveMap(this, InitEffStem, ActiveGraphicsQuality);
+			FRanMapPropManager::SpawnPropsForActiveMap(this, InitEffStem, ActiveGraphicsQuality);
+		}
 	}
 	RefreshSettingsUI();
 }
@@ -1186,6 +1197,7 @@ void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
 	FRanLevelEffectManager::ClearEffectsForWorld(GetWorld());
+	FRanMapPropManager::ClearPropsForWorld(GetWorld());
 	FRanVfxAudioManager::ClearPoolsForWorld(GetWorld());
 	RemotePlayerManager.Reset();
 	if (RootOverlay.IsValid() && GEngine && GEngine->GameViewport)
@@ -5775,6 +5787,7 @@ FReply ARanPlayerController::OnDisconnectClicked()
 	UIPhase = 0;
 	FRanFoliageScatterManager::ClearFoliage(GetWorld());
 	FRanLevelEffectManager::ClearEffectsForWorld(GetWorld());
+	FRanMapPropManager::ClearPropsForWorld(GetWorld());
 	ApplyCurrentStyle3Visuals(false);
 	RefreshUIState();
 	return FReply::Handled();
@@ -8577,7 +8590,7 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 		}
 	}
 
-	// Update 3D modular headgear (Slot 0), body armor, or active weapon mesh (RHAND=5, LHAND=6, RHAND_S=11, LHAND_S=12) + upgrade aura
+	// Update 3D modular headgear (Slot 0), body armor (1..4), active weapon mesh (RHAND=5, LHAND=6, RHAND_S=11, LHAND_S=12), vehicle (13), or wings (19)
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
 		const FString GearAsset = Net ? Net->GetItemCpsAsset(MainID, SubID) : FString();
@@ -8586,9 +8599,20 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 		{
 			RanChar->SetHeadGearMesh(GearAsset);
 		}
-		else if (SlotIndex == 1 || SlotIndex == 2 || SlotIndex == 3 || SlotIndex == 4 || SlotIndex == 14)
+		else if (SlotIndex == 1 || SlotIndex == 2 || SlotIndex == 3 || SlotIndex == 4)
 		{
 			RanChar->SetBodyArmorVariant(SlotIndex, MainID, SubID);
+		}
+		else if (SlotIndex == 19)
+		{
+			RanChar->SetWingsFromPutOn(true, GearAsset);
+		}
+		else if (SlotIndex == 13)
+		{
+			if (RanChar->IsVehicleMounted())
+			{
+				RanChar->SetVehicleStateFromServer(true, RanChar->GetVehicleType(), GearAsset);
+			}
 		}
 		else if (((SlotIndex == 5 || SlotIndex == 6) && !bUseSub) || ((SlotIndex == 11 || SlotIndex == 12) && bUseSub))
 		{
@@ -10214,6 +10238,7 @@ FReply ARanPlayerController::OnSettingsGraphicsQualityClicked(int32 QualityLevel
 	ApplyCurrentStyle3Visuals(true);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(GetWorld(), ActiveGraphicsQuality);
 	FRanLevelEffectManager::UpdateEffectBudgetAndDistanceCulling(this, GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector, ActiveGraphicsQuality);
+	FRanMapPropManager::UpdatePropQualityBudget(GetWorld(), ActiveGraphicsQuality);
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
 		RanChar->ApplyCharacterShadowQuality(ActiveGraphicsQuality);
@@ -11081,6 +11106,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		ActiveStreamedMapId = 22;
 		ActiveStreamedMapKey = TEXT("mrm_tradezone_new");
 		FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
+		FRanMapPropManager::SpawnPropsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 		return;
 	}
 
@@ -11101,6 +11127,12 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 		if (EffSpawned == 0 && EffCulled == 0 && EffLights == 0)
 		{
 			FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
+		}
+		int32 PropUnique = 0, PropInst = 0, PropMissing = 0;
+		FRanMapPropManager::GetLastAuditStats(PropUnique, PropInst, PropMissing);
+		if (PropUnique == 0 && PropInst == 0 && PropMissing == 0)
+		{
+			FRanMapPropManager::SpawnPropsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 		}
 		return;
 	}
@@ -11290,6 +11322,7 @@ void ARanPlayerController::SwitchMapVisualGeometryByStem(const FString& InWldSte
 	ApplyLightingMood(LightingMood);
 	FRanGraphicsOptimizer::OptimizeWorldActorsAndCulling(World, ActiveGraphicsQuality);
 	FRanLevelEffectManager::SpawnEffectsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
+	FRanMapPropManager::SpawnPropsForActiveMap(this, ActiveStreamedMapKey, ActiveGraphicsQuality);
 }
 
 void ARanPlayerController::HandleMapChanged(int32 NewMapMainID, int32 NewMapSubID, FVector NewRanWorldPos, int32 FeedbackCode)
@@ -11830,7 +11863,9 @@ void ARanPlayerController::TickPhaseCAuditHooks(float DeltaTime)
 	const bool bTestAnims = FParse::Param(FCommandLine::Get(), TEXT("RanTestAnims"));
 	const bool bTestRanks = FParse::Param(FCommandLine::Get(), TEXT("RanTestRanks"));
 	const bool bTestSfx = FParse::Param(FCommandLine::Get(), TEXT("RanTestSfx"));
-	if (!bTestLevelEff && !bTestAnims && !bTestRanks && !bTestSfx)
+	const bool bTestCpsCov = FParse::Param(FCommandLine::Get(), TEXT("RanTestCpsCoverage"));
+	const bool bTestMapProps = FParse::Param(FCommandLine::Get(), TEXT("RanTestMapProps"));
+	if (!bTestLevelEff && !bTestAnims && !bTestRanks && !bTestSfx && !bTestCpsCov && !bTestMapProps)
 	{
 		return;
 	}
@@ -11846,6 +11881,7 @@ void ARanPlayerController::TickPhaseCAuditHooks(float DeltaTime)
 	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
 	TArray<FString> AuditLines;
+	TArray<FString> PhaseDAuditLines;
 
 	if (bTestLevelEff)
 	{
@@ -12027,11 +12063,81 @@ void ARanPlayerController::TickPhaseCAuditHooks(float DeltaTime)
 		AuditLines.Add(Line);
 	}
 
+	if (bTestCpsCov)
+	{
+		FString CpsSummary;
+		int32 TotalRows = 0, MappedRows = 0, FailedSamples = 0;
+		if (Net)
+		{
+			Net->AuditItemCpsCoverage(CpsSummary, TotalRows, MappedRows, FailedSamples);
+		}
+		auto ParseCatPair = [&CpsSummary](const TCHAR* Prefix, int32& OutMapped, int32& OutTotal)
+		{
+			OutMapped = 0;
+			OutTotal = 0;
+			const int32 Pos = CpsSummary.Find(Prefix, ESearchCase::CaseSensitive);
+			if (Pos != INDEX_NONE)
+			{
+				const FString Tail = CpsSummary.Mid(Pos + FCString::Strlen(Prefix));
+				FString MappedStr, RestStr;
+				if (Tail.Split(TEXT("/"), &MappedStr, &RestStr))
+				{
+					OutMapped = FCString::Atoi(*MappedStr);
+					OutTotal = FCString::Atoi(*RestStr);
+				}
+			}
+		};
+		int32 BodyMapped = 0, BodyTotal = 0, HeadMapped = 0, HeadTotal = 0;
+		int32 WeaponMapped = 0, WeaponTotal = 0, WingMapped = 0, WingTotal = 0;
+		int32 VehicleMapped = 0, VehicleTotal = 0;
+		ParseCatPair(TEXT("BODY="), BodyMapped, BodyTotal);
+		ParseCatPair(TEXT("HEAD="), HeadMapped, HeadTotal);
+		ParseCatPair(TEXT("WEAPON="), WeaponMapped, WeaponTotal);
+		ParseCatPair(TEXT("WING="), WingMapped, WingTotal);
+		ParseCatPair(TEXT("VEHICLE="), VehicleMapped, VehicleTotal);
+
+		const FString Line = FString::Printf(
+			TEXT("[PhaseD][CpsCoverage] TotalRows=%d MappedRows=%d BodyTotal=%d BodyMapped=%d HeadTotal=%d HeadMapped=%d WeaponTotal=%d WeaponMapped=%d WingTotal=%d WingMapped=%d VehicleTotal=%d VehicleMapped=%d Failed=%d"),
+			TotalRows, MappedRows,
+			BodyTotal, BodyMapped,
+			HeadTotal, HeadMapped,
+			WeaponTotal, WeaponMapped,
+			WingTotal, WingMapped,
+			VehicleTotal, VehicleMapped,
+			FailedSamples);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		UE_LOG(LogTemp, Display, TEXT("[PhaseD][CpsCoverageDetail] %s"), *CpsSummary);
+		PhaseDAuditLines.Add(Line);
+	}
+
+	if (bTestMapProps)
+	{
+		const FString ActiveStem = ActiveStreamedMapKey.IsEmpty() ? TEXT("w_school_01") : ActiveStreamedMapKey;
+		int32 UniqueMeshes = 0, Instances = 0, MissingAssets = 0;
+		FRanMapPropManager::GetLastAuditStats(UniqueMeshes, Instances, MissingAssets);
+		if (UniqueMeshes == 0 && Instances == 0 && MissingAssets == 0)
+		{
+			FRanMapPropManager::SpawnPropsForActiveMap(this, ActiveStem, ActiveGraphicsQuality);
+			FRanMapPropManager::GetLastAuditStats(UniqueMeshes, Instances, MissingAssets);
+		}
+		const FString Line = FString::Printf(
+			TEXT("[PhaseD][MapProps] WldStem=%s UniqueMeshes=%d Instances=%d MissingAssets=%d Quality=%d"),
+			*ActiveStem, UniqueMeshes, Instances, MissingAssets, ActiveGraphicsQuality);
+		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
+		PhaseDAuditLines.Add(Line);
+	}
+
 	if (AuditLines.Num() > 0)
 	{
 		const FString AuditLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanPhaseCAudit.txt"));
 		IFileManager::Get().MakeDirectory(*FPaths::GetPath(AuditLogPath), true);
 		FFileHelper::SaveStringArrayToFile(AuditLines, *AuditLogPath);
+	}
+	if (PhaseDAuditLines.Num() > 0)
+	{
+		const FString PhaseDLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanPhaseDAudit.txt"));
+		IFileManager::Get().MakeDirectory(*FPaths::GetPath(PhaseDLogPath), true);
+		FFileHelper::SaveStringArrayToFile(PhaseDAuditLines, *PhaseDLogPath);
 	}
 }
 

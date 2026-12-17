@@ -1,7 +1,9 @@
 #include "RanCharacterAppearance.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "HAL/CriticalSection.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
+#include "Misc/ScopeLock.h"
 
 namespace
 {
@@ -66,6 +68,103 @@ namespace
 			TEXT("gbn0041_a"), TEXT("gbn0041_s"), TEXT("gbn0300_a_w"), TEXT("gbn0400_s_w")
 		};
 		return FemaleSet;
+	}
+
+	FCriticalSection& GetAppearanceCacheMutex()
+	{
+		static FCriticalSection Mutex;
+		return Mutex;
+	}
+
+	TMap<FString, FString>& GetCpsArmorPathCache()
+	{
+		static TMap<FString, FString> Cache;
+		return Cache;
+	}
+
+	TMap<FString, FString>& GetStaticAssetPathCache()
+	{
+		static TMap<FString, FString> Cache;
+		return Cache;
+	}
+
+	FString NormalizeAssetTokenBase(const FString& Raw)
+	{
+		FString S = Raw.TrimStartAndEnd();
+		if (S.IsEmpty())
+		{
+			return S;
+		}
+		int32 SlashIdx = INDEX_NONE;
+		if (S.FindLastChar(TEXT('/'), SlashIdx))
+		{
+			S.RightChopInline(SlashIdx + 1);
+		}
+		if (S.FindLastChar(TEXT('\\'), SlashIdx))
+		{
+			S.RightChopInline(SlashIdx + 1);
+		}
+		static const TCHAR* KnownExts[] = {
+			TEXT(".cps"), TEXT(".abf"), TEXT(".vcf"), TEXT(".mxf"), TEXT(".uasset"), TEXT(".x")
+		};
+		for (const TCHAR* Ext : KnownExts)
+		{
+			if (S.EndsWith(Ext, ESearchCase::IgnoreCase))
+			{
+				S.LeftChopInline(FCString::Strlen(Ext));
+				break;
+			}
+		}
+		FString Left, Right;
+		if (S.Split(TEXT("."), &Left, &Right) && Left.Equals(Right, ESearchCase::IgnoreCase))
+		{
+			S = Left;
+		}
+		return S.TrimStartAndEnd();
+	}
+
+	FString ToPackagePathOnly(const FString& AssetOrPkgPath)
+	{
+		FString Pkg = AssetOrPkgPath.TrimStartAndEnd();
+		int32 DotIdx = INDEX_NONE;
+		if (Pkg.FindChar(TEXT('.'), DotIdx))
+		{
+			Pkg.LeftInline(DotIdx);
+		}
+		return Pkg;
+	}
+
+	FString ResolveFirstExistingPackageCached(const FString& CacheKey, const TArray<FString>& CandidatePackagePaths)
+	{
+		{
+			FScopeLock Lock(&GetAppearanceCacheMutex());
+			if (const FString* Found = GetStaticAssetPathCache().Find(CacheKey))
+			{
+				return *Found;
+			}
+		}
+
+		FString ResolvedObjPath;
+		for (const FString& RawCand : CandidatePackagePaths)
+		{
+			const FString Pkg = ToPackagePathOnly(RawCand);
+			if (Pkg.IsEmpty())
+			{
+				continue;
+			}
+			if (FPackageName::DoesPackageExist(Pkg))
+			{
+				const FString Leaf = FPackageName::GetShortName(Pkg);
+				ResolvedObjPath = FString::Printf(TEXT("%s.%s"), *Pkg, *Leaf);
+				break;
+			}
+		}
+
+		{
+			FScopeLock Lock(&GetAppearanceCacheMutex());
+			GetStaticAssetPathCache().Add(CacheKey, ResolvedObjPath);
+		}
+		return ResolvedObjPath;
 	}
 }
 
@@ -132,33 +231,85 @@ FString FRanCharacterAppearance::ResolveHairMeshPath(bool bFemale, int32 HairIdx
 
 FString FRanCharacterAppearance::ResolveCpsArmorMeshPath(const FString& CpsFileName, bool bFemale)
 {
-	if (CpsFileName.IsEmpty())
+	const FString Trimmed = CpsFileName.TrimStartAndEnd();
+	if (Trimmed.IsEmpty())
 	{
 		return FString();
 	}
-	const FString Stem = FPaths::GetBaseFilename(CpsFileName).TrimStartAndEnd().ToLower();
+
+	if (Trimmed.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
+	{
+		const FString CacheKey = FString::Printf(TEXT("RAW:%s"), *Trimmed.ToLower());
+		return ResolveFirstExistingPackageCached(CacheKey, { Trimmed });
+	}
+
+	const FString RawBase = NormalizeAssetTokenBase(Trimmed);
+	FString Stem = RawBase.ToLower();
+	if (Stem.StartsWith(TEXT("skm_armor_cps_")))
+	{
+		Stem.RightChopInline(14);
+	}
+	else if (Stem.StartsWith(TEXT("skm_farmor_cps_")))
+	{
+		Stem.RightChopInline(15);
+	}
 	if (Stem.IsEmpty())
 	{
 		return FString();
 	}
 
-	if (bFemale)
+	const FString CacheKey = FString::Printf(TEXT("%s:%s"), bFemale ? TEXT("F") : TEXT("M"), *Stem);
 	{
-		if (GetFemaleCpsStemSet().Contains(Stem))
+		FScopeLock Lock(&GetAppearanceCacheMutex());
+		if (const FString* Cached = GetCpsArmorPathCache().Find(CacheKey))
 		{
-			const FString AssetStem = FString::Printf(TEXT("SKM_FArmor_Cps_%s"), *Stem);
-			return FString::Printf(TEXT("/Game/RanChars/ArmorFemale/%s/%s/SkeletalMeshes/%s.%s"), *AssetStem, *AssetStem, *AssetStem, *AssetStem);
+			return *Cached;
 		}
 	}
-	else
+
+	const TCHAR* Folder = bFemale ? TEXT("ArmorFemale") : TEXT("Armor");
+	const TCHAR* Prefix = bFemale ? TEXT("SKM_FArmor_Cps_") : TEXT("SKM_Armor_Cps_");
+	const FString AssetStem = FString::Printf(TEXT("%s%s"), Prefix, *Stem);
+
+	// Fast-path: preserve existing curated 78 Male + 64 Female stems without disk check
+	const bool bFastPathHit = bFemale ? GetFemaleCpsStemSet().Contains(Stem) : GetMaleCpsStemSet().Contains(Stem);
+	if (bFastPathHit)
 	{
-		if (GetMaleCpsStemSet().Contains(Stem))
+		const FString FastPath = FString::Printf(
+			TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s.%s"),
+			Folder, *AssetStem, *AssetStem, *AssetStem, *AssetStem);
+		FScopeLock Lock(&GetAppearanceCacheMutex());
+		GetCpsArmorPathCache().Add(CacheKey, FastPath);
+		return FastPath;
+	}
+
+	// Dynamic lookup (lifts 78/64 cap for all newly baked Phase D BODY costumes/armors)
+	TArray<FString> Candidates;
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s"), Folder, *AssetStem, *AssetStem, *AssetStem));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s"), Folder, *AssetStem));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s"), Folder, *AssetStem, *AssetStem));
+	if (RawBase.StartsWith(TEXT("SKM_Armor_"), ESearchCase::IgnoreCase) || RawBase.StartsWith(TEXT("SKM_FArmor_"), ESearchCase::IgnoreCase))
+	{
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s"), Folder, *RawBase, *RawBase, *RawBase));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s"), Folder, *RawBase));
+	}
+
+	FString ResolvedPath;
+	for (const FString& Pkg : Candidates)
+	{
+		if (FPackageName::DoesPackageExist(Pkg))
 		{
-			const FString AssetStem = FString::Printf(TEXT("SKM_Armor_Cps_%s"), *Stem);
-			return FString::Printf(TEXT("/Game/RanChars/Armor/%s/%s/SkeletalMeshes/%s.%s"), *AssetStem, *AssetStem, *AssetStem, *AssetStem);
+			const FString Leaf = FPackageName::GetShortName(Pkg);
+			ResolvedPath = FString::Printf(TEXT("%s.%s"), *Pkg, *Leaf);
+			break;
 		}
 	}
-	return FString();
+
+	{
+		FScopeLock Lock(&GetAppearanceCacheMutex());
+		GetCpsArmorPathCache().Add(CacheKey, ResolvedPath);
+	}
+	return ResolvedPath;
 }
 
 FString FRanCharacterAppearance::ResolveLegacyBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale)
@@ -580,4 +731,147 @@ FString FRanCharacterAppearance::ResolveRankBadgePath(int32 RankIndex, bool bAlt
 FString FRanCharacterAppearance::GetRankGuiMmrIconPath()
 {
 	return TEXT("/Game/RanUI/Ranks/T_RanGui_MMR.T_RanGui_MMR");
+}
+
+FString FRanCharacterAppearance::ResolveHeadGearMeshPath(const FString& GearAsset)
+{
+	const FString Trimmed = GearAsset.TrimStartAndEnd();
+	if (Trimmed.IsEmpty())
+	{
+		return FString();
+	}
+	if (Trimmed.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
+	{
+		return ResolveFirstExistingPackageCached(FString::Printf(TEXT("HG:%s"), *Trimmed.ToLower()), { Trimmed });
+	}
+
+	const FString Base = NormalizeAssetTokenBase(Trimmed);
+	if (Base.IsEmpty())
+	{
+		return FString();
+	}
+
+	const FString BaseLower = Base.ToLower();
+	TArray<FString> Candidates;
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/%s"), *Base));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/%s"), *Base));
+	if (!Base.StartsWith(TEXT("SM_"), ESearchCase::IgnoreCase))
+	{
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/SM_Head_%s"), *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/SM_Head_%s"), *Base));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/SM_Head_%s"), *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/SM_Head_%s"), *Base));
+	}
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/%s/%s"), *Base, *Base));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/%s/%s"), *Base, *Base));
+
+	return ResolveFirstExistingPackageCached(FString::Printf(TEXT("HG:%s"), *BaseLower), Candidates);
+}
+
+FString FRanCharacterAppearance::ResolveWeaponSkinMeshPath(const FString& GearAsset)
+{
+	const FString Trimmed = GearAsset.TrimStartAndEnd();
+	if (Trimmed.IsEmpty())
+	{
+		return FString();
+	}
+	if (Trimmed.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
+	{
+		return ResolveFirstExistingPackageCached(FString::Printf(TEXT("WS:%s"), *Trimmed.ToLower()), { Trimmed });
+	}
+
+	const FString Base = NormalizeAssetTokenBase(Trimmed);
+	if (Base.IsEmpty())
+	{
+		return FString();
+	}
+
+	const FString BaseLower = Base.ToLower();
+	TArray<FString> Candidates;
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/%s"), *Base));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Weapons/Skins/%s"), *Base));
+	if (!Base.StartsWith(TEXT("SM_"), ESearchCase::IgnoreCase))
+	{
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Weapons/Skins/SM_Weap_%s"), *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Weapons/Skins/SM_Weap_%s"), *Base));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/SM_Weap_%s"), *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/SM_Gear_%s"), *BaseLower));
+	}
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Weapons/Skins/%s/%s"), *Base, *Base));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Weapons/%s"), *Base));
+
+	return ResolveFirstExistingPackageCached(FString::Printf(TEXT("WS:%s"), *BaseLower), Candidates);
+}
+
+FString FRanCharacterAppearance::ResolveWingMeshPath(const FString& WingAssetOrCps)
+{
+	static const TCHAR* DefaultWingPath = TEXT("/Game/RanChars/Accessories/SM_RanWings_Phoenix.SM_RanWings_Phoenix");
+
+	const FString Trimmed = WingAssetOrCps.TrimStartAndEnd();
+	if (Trimmed.IsEmpty())
+	{
+		return DefaultWingPath;
+	}
+	if (Trimmed.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
+	{
+		const FString Found = ResolveFirstExistingPackageCached(FString::Printf(TEXT("WG:%s"), *Trimmed.ToLower()), { Trimmed });
+		return Found.IsEmpty() ? FString(DefaultWingPath) : Found;
+	}
+
+	const FString Base = NormalizeAssetTokenBase(Trimmed);
+	if (Base.IsEmpty())
+	{
+		return DefaultWingPath;
+	}
+
+	const FString BaseLower = Base.ToLower();
+	TArray<FString> Candidates;
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/%s"), *Base));
+	if (!Base.StartsWith(TEXT("SM_"), ESearchCase::IgnoreCase))
+	{
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/SM_Wing_%s"), *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/SM_Wing_%s"), *Base));
+	}
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/%s"), *Base));
+
+	const FString Found = ResolveFirstExistingPackageCached(FString::Printf(TEXT("WG:%s"), *BaseLower), Candidates);
+	return Found.IsEmpty() ? FString(DefaultWingPath) : Found;
+}
+
+FString FRanCharacterAppearance::ResolveVehicleMeshPath(const FString& VehicleAssetOrCps, int32 VehicleType)
+{
+	const bool bIsBoard = (VehicleType == 0);
+	const TCHAR* DefaultVehiclePath = bIsBoard
+		? TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Board.SM_RanVehicle_Board")
+		: TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Bike.SM_RanVehicle_Bike");
+
+	const FString Trimmed = VehicleAssetOrCps.TrimStartAndEnd();
+	if (Trimmed.IsEmpty())
+	{
+		return DefaultVehiclePath;
+	}
+	if (Trimmed.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
+	{
+		const FString Found = ResolveFirstExistingPackageCached(FString::Printf(TEXT("VH:%s"), *Trimmed.ToLower()), { Trimmed });
+		return Found.IsEmpty() ? FString(DefaultVehiclePath) : Found;
+	}
+
+	const FString Base = NormalizeAssetTokenBase(Trimmed);
+	if (Base.IsEmpty())
+	{
+		return DefaultVehiclePath;
+	}
+
+	const FString BaseLower = Base.ToLower();
+	TArray<FString> Candidates;
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/%s"), *Base));
+	if (!Base.StartsWith(TEXT("SM_"), ESearchCase::IgnoreCase))
+	{
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/SM_Vehicle_%s"), *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/SM_Vehicle_%s"), *Base));
+	}
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/%s"), *Base));
+
+	const FString Found = ResolveFirstExistingPackageCached(FString::Printf(TEXT("VH:%s"), *BaseLower), Candidates);
+	return Found.IsEmpty() ? FString(DefaultVehiclePath) : Found;
 }

@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-17T04:57:14+07:00",
+  "syncedAt": "2026-12-17T06:05:04+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -116,14 +116,19 @@
       "sha256": "93ff20f316c080849b980ff02298dcab2912883ae33fdc841788690d5823fb3a"
     },
     "ItemCpsMap.tsv": {
-      "rows": 10689,
-      "lines": 10690,
-      "sha256": "a047b82101104be74065cee51df04e3bc906188d3dd4861b94929c4598c4d2a9"
+      "rows": 10906,
+      "lines": 10907,
+      "sha256": "7bd7ac55d4d1919f49d3b67a0bbf3923adf06e089c4b8c939bd46e3424cdbd31"
     },
     "MapLightsRegistry.tsv": {
       "rows": 7129,
       "lines": 7130,
       "sha256": "434868e5489caf34240c1d619b00714300795b76191aba2d60a8ef59d75852d7"
+    },
+    "MapPropsRegistry.tsv": {
+      "rows": 13597,
+      "lines": 13598,
+      "sha256": "cf33401a5659feb243a3b8d091eb2c3525dba4c50112d290e562f0489e805140"
     },
     "SkillHashes.tsv": {
       "rows": 991,

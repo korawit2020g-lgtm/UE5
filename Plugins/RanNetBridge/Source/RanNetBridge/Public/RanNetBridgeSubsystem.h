@@ -1778,6 +1778,48 @@ struct RANNETBRIDGE_API FRanMapEffectPlacement
 };
 
 USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanMapPropPlacement
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString WldStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString PropAsset;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RanX = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RanY = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RanZ = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float PitchDeg = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float YawDeg = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float RollDeg = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ScaleX = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ScaleY = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ScaleZ = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bIsMasked = false;
+};
+
+USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanEffectEgpLayer
 {
 	GENERATED_BODY()
@@ -2914,6 +2956,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	int32 GetMapEffectsCount() const { return TotalMapEffectPlacementCount; }
 
+	/** Phase D (v4.6.0): MapPropsRegistry.tsv lookups for FRanMapPropManager. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanMapPropPlacement> GetMapPropsForStem(const FString& WldStem) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetMapPropsCount() const { return TotalMapPropPlacementCount; }
+
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	int32 GetEffectEgpCount() const { return EffectEgpRegistry.Num(); }
 
@@ -2959,6 +3008,16 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemCpsFileName(int32 MainID, int32 SubID) const;
+
+	/** Phase D (v4.6.0): Category from ItemCpsMap.tsv (BODY / HEAD / WEAPON / WING / VEHICLE) & -RanTestCpsCoverage audit helper. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsCategory(int32 MainID, int32 SubID) const;
+
+	void AuditItemCpsCoverage(FString& OutSummary, int32& OutTotalRows, int32& OutMappedRows, int32& OutFailedSamples) const;
+
+	const TMap<uint32, FString>& GetItemCpsAssetMap() const { return ItemCpsAssetMap; }
+	const TMap<uint32, FString>& GetItemCpsFileMap() const { return ItemCpsFileMap; }
+	const TMap<uint32, FString>& GetItemCpsCategoryMap() const { return ItemCpsCategoryMap; }
 
 	/** Resolve real RAN Online Item/Potion name from ItemNames.tsv. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
@@ -3581,6 +3640,7 @@ private:
 	TMap<uint32, FString> CrowRigAssetMap;
 	TMap<uint32, FString> ItemCpsAssetMap;
 	TMap<uint32, FString> ItemCpsFileMap;
+	TMap<uint32, FString> ItemCpsCategoryMap;
 	TMap<uint32, FString> ItemNameMap;
 	TMap<uint32, FString> SkillNameMap;
 	TMap<uint32, FString> SkillHashMap;
@@ -3597,6 +3657,10 @@ private:
 	TMap<FString, TArray<FRanEffectEgpLayer>> EffectEgpRegistry;
 	TArray<FRanRankEntry> RankRegistry;
 	int32 TotalMapEffectPlacementCount = 0;
+
+	// Phase D (v4.6.0): Curated missing map props registry (MapPropsRegistry.tsv)
+	TMap<FString, TArray<FRanMapPropPlacement>> MapPropsRegistry;
+	int32 TotalMapPropPlacementCount = 0;
 
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UTexture2D>> CachedRankTextures;

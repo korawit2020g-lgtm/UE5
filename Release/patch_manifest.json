@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "4.5.0",
+  "version": "4.6.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "generatedAt": "2026-12-17T05:05:08+07:00",
-  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.5.0/",
-  "totalFiles": 999,
-  "totalBytes": 2378341476,
+  "generatedAt": "2026-12-17T07:20:25+07:00",
+  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.6.0/",
+  "totalFiles": 1000,
+  "totalBytes": 2474396657,
   "files": [
     {
       "path": "Play-UEZEST.bat",
@@ -17,7 +17,7 @@
     {
       "path": "UEZEST-Launcher.ps1",
       "sizeBytes": 75731,
-      "sha256": "192f791370f15db4861ac57bf1c4e219fb58f1bd40968e3dc2760b6be8cf9db4",
+      "sha256": "a6c42cf5d2c93bf149d7a90317290526d017dac865de3a03aba3f776371ff706",
       "url": "UEZEST-Launcher.ps1"
     },
     {
@@ -100,14 +100,14 @@
     },
     {
       "path": "Windows/Manifest_NonUFSFiles_Win64.txt",
-      "sizeBytes": 67351,
-      "sha256": "1693a764e1cd590a98a30de72f1e403ca38b0c52be11270146a92ebcf88cd957",
+      "sizeBytes": 67421,
+      "sha256": "64956d7a3795d6f4192efd94365ad50b80a96894f60f4fb002cd8ffde5a51476",
       "url": "Windows/Manifest_NonUFSFiles_Win64.txt"
     },
     {
       "path": "Windows/Manifest_UFSFiles_Win64.txt",
-      "sizeBytes": 2705730,
-      "sha256": "e84ed135e08bc4bcb2c95598b0907c7b6d8f0421d7aeb17c5e6fd1763fe4ea23",
+      "sizeBytes": 3043908,
+      "sha256": "e35f84177c1734da6888977cb51f474d690baf8ecb64c78c2566b4af56b927f6",
       "url": "Windows/Manifest_UFSFiles_Win64.txt"
     },
     {
@@ -142,8 +142,8 @@
     },
     {
       "path": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe",
-      "sizeBytes": 168408064,
-      "sha256": "11b48d875e8efd8b2ae61b13ea10629b08d123e6571819d4168040c0a3d55743",
+      "sizeBytes": 168459776,
+      "sha256": "fca1be630fe4daa74071187635be98025524b220ebdbea2a4d0d038851592025",
       "url": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe"
     },
     {
@@ -160,32 +160,32 @@
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak",
-      "sizeBytes": 11972727,
-      "sha256": "eb0d7f573062a8bcca914a5924b4af2cbfff95358ce2045d78b472f19dd13ae0",
+      "sizeBytes": 12069031,
+      "sha256": "bca1207f56cbc932ecb31c80d53d7da8aa05696808195d065720f0199dba228e",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas",
-      "sizeBytes": 1834742192,
-      "sha256": "52068a2825229daacf37e04fd137b05957c42b5fa39fc623fe6b6b24057da1a8",
+      "sizeBytes": 1928270992,
+      "sha256": "ce926b242199f4f2f575e8973d69beaee701cc14671f512ac1658af65d4b61ac",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc",
-      "sizeBytes": 3260666,
-      "sha256": "cc9a550265e8685aa8641f68019469a53e5c1c8d0df7cf74cab20d8578440200",
+      "sizeBytes": 3657646,
+      "sha256": "0e29232a116590edd453542967900490afb1ee06f5f9d759c0892067259a16b8",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.ucas",
-      "sizeBytes": 3369584,
-      "sha256": "a42e961ca6a2bb2aacf6c74b3e3a951889af285fa5415a34b715172088d7e5db",
+      "sizeBytes": 3370000,
+      "sha256": "7eaf30c1c9b6b1d6ad82fe153b3c75ef59562342c0013783392b455ced3154b3",
       "url": "Windows/UEZEST/Content/Paks/global.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.utoc",
       "sizeBytes": 818,
-      "sha256": "b8dc09795c001346f3ef46552cfd8c1b239f04274aab4c6783c5b741c5c111e5",
+      "sha256": "2c2281f03262b025fe65d14dd2c815246c0b47d9325bed7fc2c030781e0ad262",
       "url": "Windows/UEZEST/Content/Paks/global.utoc"
     },
     {
@@ -238,8 +238,8 @@
     },
     {
       "path": "Windows/UEZEST/Content/RanData/ItemCpsMap.tsv",
-      "sizeBytes": 371048,
-      "sha256": "a047b82101104be74065cee51df04e3bc906188d3dd4861b94929c4598c4d2a9",
+      "sizeBytes": 473775,
+      "sha256": "7bd7ac55d4d1919f49d3b67a0bbf3923adf06e089c4b8c939bd46e3424cdbd31",
       "url": "Windows/UEZEST/Content/RanData/ItemCpsMap.tsv"
     },
     {
@@ -271,6 +271,12 @@
       "sizeBytes": 521619,
       "sha256": "434868e5489caf34240c1d619b00714300795b76191aba2d60a8ef59d75852d7",
       "url": "Windows/UEZEST/Content/RanData/MapLightsRegistry.tsv"
+    },
+    {
+      "path": "Windows/UEZEST/Content/RanData/MapPropsRegistry.tsv",
+      "sizeBytes": 1539840,
+      "sha256": "cf33401a5659feb243a3b8d091eb2c3525dba4c50112d290e562f0489e805140",
+      "url": "Windows/UEZEST/Content/RanData/MapPropsRegistry.tsv"
     },
     {
       "path": "Windows/UEZEST/Content/RanData/MapRegistry.tsv",
@@ -322,8 +328,8 @@
     },
     {
       "path": "Windows/UEZEST/Content/RanData/client_sync_meta.json",
-      "sizeBytes": 4574,
-      "sha256": "79150a619d46b3ed297590f9cc7e2975d3d484a3dc1d503a0f77d55201fab007",
+      "sizeBytes": 4737,
+      "sha256": "e02427d61de16a08507fa05f508ce49e6c5253c29db50f15f7ba7993037a0df2",
       "url": "Windows/UEZEST/Content/RanData/client_sync_meta.json"
     },
     {
@@ -5998,8 +6004,8 @@
     },
     {
       "path": "version.json",
-      "sizeBytes": 624,
-      "sha256": "105d801cfdb18df5d9f345f55f5bdf4036c13ae128a7283f1290da085edcda8f",
+      "sizeBytes": 615,
+      "sha256": "19074014ec515dca8bf74b69c07633270150eed944e83f9a124fee18415b6267",
       "url": "version.json"
     }
   ]

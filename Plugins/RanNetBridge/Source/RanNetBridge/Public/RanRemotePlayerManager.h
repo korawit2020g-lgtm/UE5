@@ -53,6 +53,7 @@ private:
 		float ScaleRange = 1.0f;
 		bool bVehicleMounted = false;
 		int32 VehicleType = -1;
+		FString VehicleMeshPath;
 		bool bPrivateMarketOpen = false;
 		FString MarketTitle;
 

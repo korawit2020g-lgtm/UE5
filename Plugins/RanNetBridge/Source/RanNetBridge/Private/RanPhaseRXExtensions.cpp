@@ -3,6 +3,8 @@
 #include "RanClubEmblemManager.h"
 #include "RanFoliageScatterManager.h"
 #include "RanGraphicsOptimizer.h"
+#include "RanLevelEffectManager.h"
+#include "RanMapPropManager.h"
 #include "RanMapVisualsHelper.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanNpcAnimHelper.h"
@@ -770,9 +772,45 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		if (TestHookDelay >= 3.5f)
 		{
 			bTestHooksRan = true;
+			const bool bTestFemale = FParse::Param(FCommandLine::Get(), TEXT("RanTestFemale"));
+			if (bTestFemale)
+			{
+				if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RC->SetGenderFemale(true);
+					RC->SetCostumePreset(0);
+					RC->SetFaceStyle(0);
+					RC->SetHairStyle(1);
+				}
+			}
 			if (FParse::Param(FCommandLine::Get(), TEXT("RanTestArmor")))
 			{
-				OnTryArmorPresetClicked(3); // Equip modular 4-piece Dandy Jacket+Pants+Gloves+Boots
+				if (bTestFemale)
+				{
+					if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+					{
+						// Equip newly baked Phase D Female SKM_FArmor_Cps_* pieces (archer_mob_body torso 112,244 + peccfn_e_w shoes 112,256)
+						RC->SetBodyArmorVariant(1, 112, 244);
+						RC->SetBodyArmorVariant(4, 112, 256);
+						UE_LOG(LogTemp, Display, TEXT("[PhaseD][FemaleCostume] Equipped Female SKM_FArmor_Cps_* (112,244 / 112,256)"));
+					}
+				}
+				else
+				{
+					OnTryArmorPresetClicked(3); // Equip modular 4-piece Dandy Jacket+Pants+Gloves+Boots
+				}
+			}
+			FString CliHeadgear;
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestHeadgear="), CliHeadgear))
+			{
+				CliHeadgear = CliHeadgear.TrimStartAndEnd();
+				if (!CliHeadgear.IsEmpty())
+				{
+					if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+					{
+						RC->SetHeadGearMesh(CliHeadgear);
+					}
+				}
 			}
 			int32 TestVal = 0;
 			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestFace="), TestVal))
@@ -881,6 +919,8 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		static int32 SweepLightsRegistryCount = 0;
 		static int32 SweepIndoorPoleViolations = 0;
 		static int32 SweepIndoorGrassViolations = 0;
+		static int32 SweepMissingLevelEff = 0;
+		static int32 SweepMissingProps = 0;
 		static int32 SweepCursor = 0;
 		static int32 SweepFallbackCount = 0;
 		static int32 SweepTotalLamps = 0;
@@ -895,6 +935,8 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 			SweepReportLines.Reset();
 			SweepIndoorPoleViolations = 0;
 			SweepIndoorGrassViolations = 0;
+			SweepMissingLevelEff = 0;
+			SweepMissingProps = 0;
 			SweepCursor = 0;
 			SweepFallbackCount = 0;
 			SweepTotalLamps = 0;
@@ -1002,6 +1044,14 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 					CurrentMapMain = Step.MainID;
 					CurrentMapSub = Step.SubID;
 					SwitchMapVisualGeometryByStem(Step.Stem, Step.MainID, Step.SubID);
+					FRanLevelEffectManager::SpawnEffectsForActiveMap(this, Step.Stem, ActiveGraphicsQuality);
+					FRanMapPropManager::SpawnPropsForActiveMap(this, Step.Stem, ActiveGraphicsQuality);
+					int32 StepEffMissingTex = 0, StepEffMissingMat = 0;
+					FRanLevelEffectManager::GetLastAuditDetail(StepEffMissingTex, StepEffMissingMat);
+					int32 StepPropMeshes = 0, StepPropInst = 0, StepPropMissing = 0;
+					FRanMapPropManager::GetLastAuditStats(StepPropMeshes, StepPropInst, StepPropMissing);
+					SweepMissingLevelEff += (StepEffMissingTex + StepEffMissingMat);
+					SweepMissingProps += StepPropMissing;
 					TeleportPlayerToSafeGroundOnCurrentMap(Step.MainID, Step.Stem);
 					RebuildActiveMapFoliage();
 
@@ -1040,13 +1090,14 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 					SweepTotalLamps += LampCount;
 
 					const FString Line = FString::Printf(
-						TEXT("[RanMapSweep] [%d/%d] Map=(%d,%d) stem='%s' Loaded=%s Bounds=%s GroundZ=%.1f Type=%s FixtureLights=%d SupplementalPoles=%d Lamps=%d Grass=%d"),
+						TEXT("[RanMapSweep] [%d/%d] Map=(%d,%d) stem='%s' Loaded=%s Bounds=%s GroundZ=%.1f Type=%s FixtureLights=%d SupplementalPoles=%d Lamps=%d Grass=%d EffMissing=%d PropInst=%d PropMissing=%d"),
 						SweepCursor + 1, SweepQueue.Num(), Step.MainID, Step.SubID, *Step.Stem,
 						bLoadedOk ? TEXT("OK") : TEXT("FALLBACK"),
 						Bounds.IsValid ? TEXT("OK") : TEXT("INVALID"),
 						PawnZ,
 						bIndoorMap ? TEXT("Indoor") : TEXT("Outdoor"),
-						FixtureLights, SupplementalPoles, LampCount, GrassCount);
+						FixtureLights, SupplementalPoles, LampCount, GrassCount,
+						StepEffMissingTex + StepEffMissingMat, StepPropInst, StepPropMissing);
 					SweepReportLines.Add(Line);
 					UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
 					AppendChatLine(Line, 6);
@@ -1063,15 +1114,17 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 				{
 					bSweepFinished = true;
 					const FString SummaryLine = FString::Printf(
-						TEXT("[RanMapSweep] COMPLETE Total=%d LoadedOK=%d FallbackCount=%d NightMode=%d LightingMood=%d StreetLampAsset=%s MapLightsRegistry=%d/74 IndoorPoleViolations=%d IndoorGrassViolations=%d TotalLamps=%d"),
-						SweepQueue.Num(), SweepQueue.Num() - SweepFallbackCount, SweepFallbackCount, bNightMode ? 1 : 0, LightingMood,
+						TEXT("[RanMapSweep] COMPLETE MapsTested=%d Total=%d LoadedOK=%d FallbackCount=%d NightMode=%d LightingMood=%d StreetLampAsset=%s MapLightsRegistry=%d/74 IndoorPoleViolations=%d IndoorGrassViolations=%d MissingLevelEff=%d MissingProps=%d TotalLamps=%d"),
+						SweepQueue.Num(), SweepQueue.Num(), SweepQueue.Num() - SweepFallbackCount, SweepFallbackCount, bNightMode ? 1 : 0, LightingMood,
 						bSweepStreetLampOk ? TEXT("OK") : TEXT("MISSING"),
 						SweepLightsRegistryCount,
 						SweepIndoorPoleViolations,
 						SweepIndoorGrassViolations,
+						SweepMissingLevelEff,
+						SweepMissingProps,
 						SweepTotalLamps);
 					SweepReportLines.Add(SummaryLine);
-					if (!bSweepStreetLampOk || SweepLightsRegistryCount < 74 || SweepIndoorPoleViolations > 0 || SweepIndoorGrassViolations > 0)
+					if (!bSweepStreetLampOk || SweepLightsRegistryCount < 74 || SweepFallbackCount > 0 || SweepIndoorPoleViolations > 0 || SweepIndoorGrassViolations > 0 || SweepMissingLevelEff > 0 || SweepMissingProps > 0)
 					{
 						UE_LOG(LogTemp, Error, TEXT("%s"), *SummaryLine);
 					}
@@ -1574,6 +1627,24 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 					}
 				}
 			}
+			if (Info->PutOnMainIDs.IsValidIndex(19) && Info->PutOnSubIDs.IsValidIndex(19) && Info->PutOnMainIDs[19] >= 0)
+			{
+				const FString WingAsset = Net ? Net->GetItemCpsAsset(Info->PutOnMainIDs[19], Info->PutOnSubIDs[19]) : FString();
+				RanChar->SetWingsFromPutOn(true, WingAsset);
+			}
+			else
+			{
+				RanChar->SetWingsFromPutOn(false);
+			}
+			if (RanChar->IsVehicleMounted() && Info->PutOnMainIDs.IsValidIndex(13) && Info->PutOnSubIDs.IsValidIndex(13) && Info->PutOnMainIDs[13] >= 0 && Net)
+			{
+				const FString VehAsset = Net->GetItemCpsAsset(Info->PutOnMainIDs[13], Info->PutOnSubIDs[13]);
+				RanChar->SetVehicleStateFromServer(true, RanChar->GetVehicleType(), VehAsset);
+			}
+		}
+		else
+		{
+			RanChar->SetWingsFromPutOn(false);
 		}
 		if (!bAppliedAnyArmor)
 		{
@@ -2965,7 +3036,16 @@ void ARanPlayerController::HandleLocalVehicleChanged(bool bActive, int32 InVehic
 {
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
-		RanChar->SetVehicleStateFromServer(bActive, InVehicleType);
+		FString VehAsset;
+		if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+		{
+			FRanPutOnItemInfo VehEq;
+			if (Net->GetEquippedPutOnItem(13, VehEq) && VehEq.IsValid())
+			{
+				VehAsset = Net->GetItemCpsAsset(VehEq.MainID, VehEq.SubID);
+			}
+		}
+		RanChar->SetVehicleStateFromServer(bActive, InVehicleType, VehAsset);
 	}
 	if (FeedbackCode > 1)
 	{
@@ -3748,7 +3828,9 @@ void ARanPlayerController::HandlePutOnItemInfoUpdated(int32 SlotIndex, const FRa
 {
 	if (ItemInfo.IsValid())
 	{
-		HandlePutOnItemReceived(SlotIndex, ItemInfo.MainID, ItemInfo.SubID);
+		const int32 EffMainID = (ItemInfo.DisguiseMainID >= 0) ? ItemInfo.DisguiseMainID : ItemInfo.MainID;
+		const int32 EffSubID  = (ItemInfo.DisguiseMainID >= 0) ? ItemInfo.DisguiseSubID  : ItemInfo.SubID;
+		HandlePutOnItemReceived(SlotIndex, EffMainID, EffSubID);
 		if (UIPhase == 2 && (bCharacterOpen || bInventoryOpen))
 		{
 			PlayRanSfx(TEXT("SFX_Ran_Equip"), 0.72f);
@@ -3786,6 +3868,18 @@ void ARanPlayerController::HandlePutOnItemReleased(int32 SlotIndex)
 			else if (SlotIndex == 0)
 			{
 				RanChar->SetHeadGearMesh(TEXT(""));
+			}
+			else if (SlotIndex >= 1 && SlotIndex <= 4)
+			{
+				RanChar->ClearBodyArmorSlot(SlotIndex);
+			}
+			else if (SlotIndex == 13)
+			{
+				RanChar->SetVehicleStateFromServer(false, -1);
+			}
+			else if (SlotIndex == 19)
+			{
+				RanChar->SetWingsFromPutOn(false);
 			}
 		}
 		RefreshCharacterUI();

@@ -66,6 +66,7 @@ namespace
 				|| TS == TEXT("RAN_NIGHT_POLE")
 				|| TS == TEXT("RanStyle3FoliageActor")
 				|| TS == TEXT("RanStyle3MagicCircle")
+				|| TS == TEXT("RanPhaseDMapPropsActor")
 				|| TS == TEXT("RanAutoReflectionCapture"))
 			{
 				return true;
@@ -227,7 +228,7 @@ namespace
 		return true;
 	}
 
-	bool HasCeilingAbove(UWorld* World, double X, double Y, double FloorZ, const AActor* IgnoreActor, bool bNegScaleMap)
+	bool HasLampCeilingAbove(UWorld* World, double X, double Y, double FloorZ, const AActor* IgnoreActor, bool bNegScaleMap)
 	{
 		if (!World) return false;
 		FCollisionQueryParams Params(SCENE_QUERY_STAT(RanLampCeilingProbe), false);
@@ -348,6 +349,7 @@ double FRanMapVisualsHelper::GetActiveOpaqueMapScaleY(ARanPlayerController* Cont
 		if (!A || A->IsHidden() || IsMapSkySphereActor(A)) continue;
 		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
 			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
+			|| A->Tags.Contains(TEXT("RanPhaseDMapPropsActor"))
 			|| A->Tags.Contains(AutoReflectionCaptureTag)) continue;
 		if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
 		{
@@ -531,6 +533,7 @@ FBox FRanMapVisualsHelper::ComputeActiveMapBounds(ARanPlayerController* Controll
 			if (!A || A == LocalPawn || A->IsHidden() || IsMapSkySphereActor(A)) continue;
 			if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
 			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
+			|| A->Tags.Contains(TEXT("RanPhaseDMapPropsActor"))
 			|| A->Tags.Contains(AutoReflectionCaptureTag)) continue;
 			if (A->Tags.Num() > 0 && !A->Tags.Contains(TEXT("RAN_EXTRA_MAP")) && !A->Tags.Contains(TEXT("RAN_MARKET_MAP")))
 			{
@@ -644,7 +647,7 @@ int32 FRanMapVisualsHelper::SpawnNightLampsForActiveMap(ARanPlayerController* Co
 			const double PY = ProbeBase.Y + Off.Y;
 			double FZ = RefFloorZ;
 			FindFlatWalkableHit(World, PX, PY, TraceTopZ, TraceBotZ, RefFloorZ, LocalPawn, false, FZ);
-			if (HasCeilingAbove(World, PX, PY, FZ, LocalPawn, bNegScaleMap))
+			if (HasLampCeilingAbove(World, PX, PY, FZ, LocalPawn, bNegScaleMap))
 			{
 				CeilingHits++;
 			}
@@ -1354,6 +1357,7 @@ int32 FRanMapVisualsHelper::SpawnReflectionCapturesForActiveMap(ARanPlayerContro
 		if (!A || A->IsHidden() || IsMapSkySphereActor(A)) continue;
 		if (A->Tags.Contains(TEXT("RAN_NIGHT_LAMP")) || A->Tags.Contains(TEXT("RAN_NIGHT_POLE"))
 			|| A->Tags.Contains(TEXT("RanStyle3FoliageActor")) || A->Tags.Contains(TEXT("RanStyle3MagicCircle"))
+			|| A->Tags.Contains(TEXT("RanPhaseDMapPropsActor"))
 			|| A->Tags.Contains(AutoReflectionCaptureTag))
 		{
 			continue;

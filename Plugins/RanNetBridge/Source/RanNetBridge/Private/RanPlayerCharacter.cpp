@@ -961,9 +961,10 @@ void ARanPlayerCharacter::AuditVehicleAnims(FString& OutSummary) const
 		bVehicleMounted ? 1 : 0, VehicleType);
 }
 
-void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicleType)
+void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicleType, const FString& VehicleAsset)
 {
 	const bool bWasMounted = bVehicleMounted;
+	const int32 PrevVehicleType = VehicleType;
 	bVehicleMounted = bActive;
 
 	if (InVehicleType >= 0)
@@ -977,6 +978,15 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 		VehicleType = (VehicleStyleIdx == 1) ? 0 : 1;
 	}
 
+	if (!VehicleAsset.IsEmpty())
+	{
+		CurrentVehicleAsset = VehicleAsset;
+	}
+	else if (InVehicleType >= 0 && PrevVehicleType >= 0 && InVehicleType != PrevVehicleType)
+	{
+		CurrentVehicleAsset.Reset();
+	}
+
 	const int32 EffType = (VehicleType >= 0) ? VehicleType : (VehicleStyleIdx == 1 ? 0 : 1);
 	const bool bIsBoard = (EffType == 0);
 
@@ -984,11 +994,10 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 	{
 		if (bVehicleMounted)
 		{
-			const TCHAR* AssetPath = bIsBoard
-				? TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Board.SM_RanVehicle_Board")
-				: TEXT("/Game/RanChars/Accessories/SM_RanVehicle_Bike.SM_RanVehicle_Bike");
-			if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, AssetPath))
+			const FString ResolvedVehiclePath = FRanCharacterAppearance::ResolveVehicleMeshPath(CurrentVehicleAsset, EffType);
+			if (UStaticMesh* M = !ResolvedVehiclePath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedVehiclePath) : nullptr)
 			{
+				VehicleMesh->EmptyOverrideMaterials();
 				VehicleMesh->SetStaticMesh(M);
 				VehicleMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
 				VehicleMesh->SetRelativeScale3D(FVector(0.54f));
@@ -1047,30 +1056,45 @@ void ARanPlayerCharacter::ToggleVehicle(int32 StyleIdx)
 	if (StyleIdx >= 0)
 	{
 		const int32 ClampedStyle = FMath::Clamp(StyleIdx, 0, 1);
-		SetVehicleStateFromServer(true, (ClampedStyle == 0) ? 1 : 0);
+		SetVehicleStateFromServer(true, (ClampedStyle == 0) ? 1 : 0, CurrentVehicleAsset);
 	}
 	else if (!bVehicleMounted)
 	{
 		const int32 NextType = (VehicleType >= 0) ? VehicleType : ((VehicleStyleIdx == 1) ? 0 : 1);
-		SetVehicleStateFromServer(true, NextType);
+		SetVehicleStateFromServer(true, NextType, CurrentVehicleAsset);
 	}
 	else
 	{
-		SetVehicleStateFromServer(false, VehicleType);
+		SetVehicleStateFromServer(false, VehicleType, CurrentVehicleAsset);
 	}
 }
 
 void ARanPlayerCharacter::ToggleWings()
 {
-	bWingsEquipped = !bWingsEquipped;
-	if (WingsMesh)
+	const FString SavedWingAsset = CurrentWingAsset;
+	SetWingsFromPutOn(!bWingsEquipped, SavedWingAsset);
+	CurrentWingAsset = SavedWingAsset;
+}
+
+void ARanPlayerCharacter::SetWingsFromPutOn(bool bActive, const FString& WingAsset)
+{
+	bWingsEquipped = bActive;
+	CurrentWingAsset = bActive ? WingAsset : FString();
+	if (!WingsMesh)
 	{
-		if (bWingsEquipped)
+		return;
+	}
+
+	if (bWingsEquipped)
+	{
+		const FString ResolvedWingPath = FRanCharacterAppearance::ResolveWingMeshPath(WingAsset);
+		if (UStaticMesh* M = !ResolvedWingPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedWingPath) : nullptr)
 		{
-			if (UStaticMesh* M = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/RanChars/Accessories/SM_RanWings_Phoenix.SM_RanWings_Phoenix")))
+			WingsMesh->EmptyOverrideMaterials();
+			WingsMesh->SetStaticMesh(M);
+			AttachWingsToSpineSocket();
+			if (ResolvedWingPath.Contains(TEXT("SM_RanWings_Phoenix")))
 			{
-				WingsMesh->SetStaticMesh(M);
-				AttachWingsToSpineSocket();
 				if (UMaterialInterface* GoldWingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
 				{
 					const int32 NumWM = FMath::Max(1, WingsMesh->GetNumMaterials());
@@ -1080,15 +1104,19 @@ void ARanPlayerCharacter::ToggleWings()
 					}
 				}
 			}
-			else if (UStaticMesh* Cone = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone")))
-			{
-				WingsMesh->SetStaticMesh(Cone);
-				AttachWingsToSpineSocket();
-				WingsMesh->SetWorldScale3D(FVector(0.22f, 1.65f, 0.95f));
-				ApplyMeshColor(WingsMesh, FLinearColor(1.0f, 0.52f, 0.10f));
-			}
 		}
-		WingsMesh->SetVisibility(bWingsEquipped);
+		else if (UStaticMesh* Cone = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cone.Cone")))
+		{
+			WingsMesh->SetStaticMesh(Cone);
+			AttachWingsToSpineSocket();
+			WingsMesh->SetWorldScale3D(FVector(0.22f, 1.65f, 0.95f));
+			ApplyMeshColor(WingsMesh, FLinearColor(1.0f, 0.52f, 0.10f));
+		}
+		WingsMesh->SetVisibility(true, true);
+	}
+	else
+	{
+		WingsMesh->SetVisibility(false, true);
 	}
 }
 
@@ -1459,8 +1487,8 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int32 WeaponArchetypeOverride)
 {
 	if (!EquippedWeaponMesh || GearAssetName.IsEmpty()) return;
-	const FString MeshPath = FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *GearAssetName, *GearAssetName);
-	if (UStaticMesh* CustomMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath))
+	const FString MeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
+	if (UStaticMesh* CustomMesh = !MeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *MeshPath) : nullptr)
 	{
 		const int32 Archetype = (WeaponArchetypeOverride >= 0)
 			? FMath::Clamp(WeaponArchetypeOverride, 0, 6)
@@ -1494,7 +1522,11 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 	UStaticMesh* LMesh = nullptr;
 	if (!GearAssetName.IsEmpty())
 	{
-		LMesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *GearAssetName, *GearAssetName));
+		const FString LMeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
+		if (!LMeshPath.IsEmpty())
+		{
+			LMesh = LoadObject<UStaticMesh>(nullptr, *LMeshPath);
+		}
 	}
 	if (!LMesh)
 	{
@@ -1572,12 +1604,17 @@ void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 		EquippedHeadMesh->SetVisibility(false, true);
 		return;
 	}
-	const FString MeshPath = FString::Printf(TEXT("/Game/RanChars/Gear/%s.%s"), *GearAssetName, *GearAssetName);
-	if (UStaticMesh* HeadMesh = LoadObject<UStaticMesh>(nullptr, *MeshPath))
+	const FString MeshPath = FRanCharacterAppearance::ResolveHeadGearMeshPath(GearAssetName);
+	if (UStaticMesh* HeadMesh = !MeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *MeshPath) : nullptr)
 	{
 		AttachHeadGearToHeadBone();
+		EquippedHeadMesh->EmptyOverrideMaterials();
 		EquippedHeadMesh->SetStaticMesh(HeadMesh);
 		EquippedHeadMesh->SetVisibility(true, true);
+	}
+	else
+	{
+		EquippedHeadMesh->SetVisibility(false, true);
 	}
 }
 
