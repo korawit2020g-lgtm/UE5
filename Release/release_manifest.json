@@ -1,15 +1,15 @@
 {
-  "version": "4.9.1",
-  "zipFile": "UEZEST_v4.9.1_Win64_Shipping.zip",
-  "sizeBytes": 3211241764,
-  "sizeMB": 3062.48,
-  "sha256": "56b944ea5d6379368cd3b989a331fc26afb1f29d4e49cd1725263581228dd37b",
+  "version": "4.9.2",
+  "zipFile": "UEZEST_v4.9.2_Win64_Shipping.zip",
+  "sizeBytes": 3172068929,
+  "sizeMB": 3025.12,
+  "sha256": "e35801941422200d9268efdd423a39966f192a26c5af098867ffb9e24a1e2849",
   "fileCount": 1033,
   "patchVer": 83,
   "gameVer": 1051,
-  "releaseDate": "2026-12-17T22:48:41+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.9.1",
+  "releaseDate": "2026-12-17T23:45:45+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.9.2",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.9.1",
-  "changelog": "v4.9.1 (Full Equipment, Weapon, Headgear, Wing, Vehicle & Female Dual-Gender Overhaul): (1) Fixed all 6 root causes in Tools/bake_phase_f_assets.py (Phase D Scene_Root Armature RefPose calibration, outward triangle winding flip + mirrored frame det<0 guard, binary XOF TOKEN_TEMPLATE & ancestor Frame name parsing, rigid .cps weapon frame_world_mat & hand bone binding, textures/char priority before textures/item, stale nested SkeletalMeshes cleanup) and re-baked 4,493/4,498 assets (99.89%) including all Phase F armors/vehicles/wings, 41 Phase D rigid weapons, and missing Female counterparts; (2) Upgraded ItemCpsMap.tsv to 8-column per-gender + left-hand schema (12,404/12,501 mapped, 10,110 Female mapped) and rebuilt AttBoneRegistry.tsv (3,438 rows, 1,643 ABL transforms fixed with exact gimbal-lock-safe DX->UE bone-local matrix math & world-cm scale); (3) Overhauled C++ character/remote/CharSelect assembly (unified modular SkeletalMesh slots for Head/WeaponR/WeaponL/Wings, strict IsCompatibleWithBaseSkeleton guard preventing floating-head invisible body, Bow in Bip01_L_Hand, upright Bip01_Spine2 wing basis (90,180,0), calibrated 0.26x/0.27x static equipment & VCF vehicle scales, Disguise override in PutOn/ArmSub, CharSelect Lv.250 badge width, Female base foot preservation on Slot 2, and active-only BuffBar filter removing empty Skill(65535) boxes); (4) Verified via live Win64 Shipping -dx11 visual QA across EU55as (Lv.1 Female Archer), Gnngng (Lv.49 Female Gunner), หมัดมวย (Lv.250 Male Brawler), full 4-piece Female/Male armor, .cps Bow/Sword/Staff/Hat, .abl Dragon Wings, and Fire Horse vehicle."
-}
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.9.2",
+  "changelog": "v4.9.2 (Playtest Parity Fix — Weapon Stances, 928 Composed .abl Dummy-Bone Grips, Zero T-Posing Monsters, Authentic 3D Pets & Verbatim Skill Window): (1) Extended ItemStats.tsv (+AttackType, +HandFlags across all 4,576 weapons) and implemented exact Juver2010 CHECK_ANISUB 29-stance EMANI_SUBTYPE mapping (a_m/a_w_00..28) across local, remote, and CharSelect characters; (2) Composed all 928 dummy-bone .abl weapons (gum, r_gun, l_gun, whal, stick, sickle, two_sword01/02_dummy, Circle_knife, Bone36/39) onto core Bip01_R_Hand/Bip01_L_Hand bones in AttBoneRegistry.tsv (3,438 rows, 0.00 deg error), wired dual-hand Slot 5/11 left weapons (Gnngng dual pistols), guarded ammo slots (Arrow/Bullet/Charm) eliminating Archer Double-Bow, and cleared stale Hero off-hand gloves eliminating Brawler fake Hero Glove; (3) Fixed T-posing Little Vulgarian & 9 shared-skeleton Crow/NPC rigs by preferring each mesh's verified local clips first across 419/421 rigged Crows; (4) Fixed Pet Card spawning a katana sword by resolving ActivePetMainID/SubID via CrowChfMap rigged pet assets first (matching GLPetClient::SkinLoad), blocking /Armor/ and /Weapons/ paths in ResolvePetMeshPath, and preserving ground-pet CurrentPetGroundBaseZ in Tick; (5) Replaced Skill Window [K] tab labels with 100% verbatim Juver2010 gameword.xml tabs for all 9 classes and upgraded MakeRanWindowFrame classic titlebar contrast; (6) Verified via 9/9 packaged Win64 Shipping -dx11 screenshots (read_file) + Phase F Audit on live 140.99.98.179."
+}

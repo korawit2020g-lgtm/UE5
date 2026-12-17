@@ -553,12 +553,12 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 			0.78f, 0.76f, false, false,
 			FVector(7.73f, -1.53f, 2.82f), FVector(7.73f, 1.53f, -2.82f)
 		},
-		// 2: Archer / Bow (+Y limbs; held vertically in LEFT HAND Bip01_L_Hand matching RAN Bow Idle; 270cm Hero Bow * 0.30 = 81cm!)
+		// 2: Archer / Bow (+Y limbs; held vertically upright in LEFT HAND Bip01_L_Hand matching RAN Bow Idle AN_SUB_BOW=6)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
 			TEXT("Bow"), 2,
-			FVector(0.0f, 0.0f, 0.0f), FRotator(10.0f, 0.0f, 90.0f),
-			FVector(0.0f, 0.0f, 0.0f), FRotator(10.0f, 0.0f, 90.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 90.0f, 0.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 90.0f, 0.0f),
 			0.31f, 0.30f, false, true,
 			FVector::ZeroVector, FVector::ZeroVector
 		},
@@ -1209,9 +1209,18 @@ FString FRanCharacterAppearance::ResolvePetMeshPath(const FString& PetChfOrAsset
 	{
 		return DefaultPetPath;
 	}
+	// v4.9.2 STRICT GUARD: Never let a Pet resolve to a Player Weapon or Armor asset (fixes Pet Card spawning katana sword!)
+	const FString TrimLower = Trimmed.ToLower();
+	if (TrimLower.Contains(TEXT("/armor/")) || TrimLower.Contains(TEXT("/armorfemale/"))
+		|| TrimLower.Contains(TEXT("/weapons/")) || TrimLower.Contains(TEXT("skm_armor_cps_"))
+		|| TrimLower.Contains(TEXT("skm_farmor_cps_")) || TrimLower.Contains(TEXT("sm_weap_"))
+		|| TrimLower.Contains(TEXT("sdn00")))
+	{
+		return DefaultPetPath;
+	}
 	if (Trimmed.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
 	{
-		const FString Found = ResolveFirstExistingPackageCached(FString::Printf(TEXT("PET:%s"), *Trimmed.ToLower()), { Trimmed });
+		const FString Found = ResolveFirstExistingPackageCached(FString::Printf(TEXT("PET:%s"), *TrimLower), { Trimmed });
 		return Found.IsEmpty() ? FString(DefaultPetPath) : Found;
 	}
 
@@ -1222,10 +1231,18 @@ FString FRanCharacterAppearance::ResolvePetMeshPath(const FString& PetChfOrAsset
 	}
 
 	const FString BaseLower = Base.ToLower();
+	if (BaseLower.StartsWith(TEXT("sdn")) || BaseLower.StartsWith(TEXT("skm_armor")) || BaseLower.StartsWith(TEXT("sm_weap")))
+	{
+		return DefaultPetPath;
+	}
 	FString PetDirStem = BaseLower;
 	if (PetDirStem.StartsWith(TEXT("skm_pet_")))
 	{
 		PetDirStem.RightChopInline(8);
+	}
+	else if (PetDirStem.StartsWith(TEXT("skm_crow_")))
+	{
+		PetDirStem.RightChopInline(9);
 	}
 
 	TArray<FString> Candidates;
@@ -1246,8 +1263,18 @@ FString FRanCharacterAppearance::ResolvePetMeshPath(const FString& PetChfOrAsset
 		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Pets/SKM_Pet_%s"), *BaseLower));
 		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Pets/SKM_Pet_%s/SKM_Pet_%s"), *BaseLower, *BaseLower));
 		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Pets/SKM_Pet_%s/SKM_Pet_%s/SkeletalMeshes/SKM_Pet_%s"), *BaseLower, *BaseLower, *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/CrowsRigged/SKM_Crow_%s/SKM_Crow_%s/SkeletalMeshes/SKM_Crow_%s"), *BaseLower, *BaseLower, *BaseLower));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/CrowsRigged/SKM_CrowMxf_s_%s/SKM_CrowMxf_s_%s/SkeletalMeshes/SKM_CrowMxf_s_%s"), *BaseLower, *BaseLower, *BaseLower));
 	}
-	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/%s"), *Base));
+	else if (Base.StartsWith(TEXT("SKM_Crow"), ESearchCase::IgnoreCase))
+	{
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/CrowsRigged/%s/%s/SkeletalMeshes/%s"), *Base, *Base, *Base));
+	}
+	// Only check /Accessories/ for explicit pet/cat meshes (never arbitrary weapons/wings)
+	if (BaseLower.Contains(TEXT("pet")) || BaseLower.Contains(TEXT("cat")) || BaseLower.Contains(TEXT("dog")) || BaseLower.Contains(TEXT("fox")))
+	{
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Accessories/%s"), *Base));
+	}
 
 	const FString Found = ResolveFirstExistingPackageCached(FString::Printf(TEXT("PET:%s"), *BaseLower), Candidates);
 	return Found.IsEmpty() ? FString(DefaultPetPath) : Found;

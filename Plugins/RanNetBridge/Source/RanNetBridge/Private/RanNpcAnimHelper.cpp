@@ -781,18 +781,17 @@ bool FRanNpcAnimHelper::PlayEntityClip(
 	}
 
 	FString SkeletonStem;
-	UAnimSequence* Seq = nullptr;
 	if (Net)
 	{
 		SkeletonStem = ResolveCrowSkeletonStemForMesh(Net, PC, OwnerActor, SM);
-		if (!SkeletonStem.IsEmpty())
-		{
-			Seq = LoadEntityClipFromRegistry(Net, SM, SkeletonStem, Clip);
-		}
 	}
-	if (!Seq)
+	// v4.9.2: Prefer each rigged Crow/NPC mesh's OWN verified local clip FIRST (419/421 Crows/NPCs incl. Little Vulgarian,
+	// Henchman, campus NPCs — completely prevents the T-pose bug from mismatched CrowAnims refposes!), falling back to
+	// AnimClipRegistry ONLY for extra clips (e.g. Attack2/Skill2) or meshes without a local clip!
+	UAnimSequence* Seq = LoadEntityClip(SM, Clip);
+	if (!Seq && Net && !SkeletonStem.IsEmpty())
 	{
-		Seq = LoadEntityClip(SM, Clip);
+		Seq = LoadEntityClipFromRegistry(Net, SM, SkeletonStem, Clip);
 	}
 	if (!Seq)
 	{
@@ -953,6 +952,14 @@ bool FRanNpcAnimHelper::ApplyRiggedCrowOrNpcVisual(
 	if (!RigIdle)
 	{
 		RigIdle = LoadRigClip(Rig.RootFolder, Rig.MeshName, TEXT("Idle"));
+	}
+	if (!RigIdle && Net)
+	{
+		const FString SkelStem = Net->GetCrowSkeletonStem(NativeMainID, NativeSubID);
+		if (!SkelStem.IsEmpty())
+		{
+			RigIdle = LoadEntityClipFromRegistry(Net, RiggedMesh, SkelStem, TEXT("Idle"));
+		}
 	}
 	if (RigIdle)
 	{

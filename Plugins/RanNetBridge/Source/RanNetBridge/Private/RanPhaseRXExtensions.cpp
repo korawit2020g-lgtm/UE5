@@ -1706,12 +1706,21 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 			ClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(Info->ClassFlags, WeaponCps, WeaponGear);
 		}
 
-		// v4.9.1: ALWAYS clear all previous character slots before applying new preview!
+		// v4.9.1 + v4.9.2: ALWAYS clear all previous character slots & compute exact Juver2010 CHECK_ANISUB weapon stance!
 		RanChar->SetGenderFemale(bIsFemale);
 		RanChar->ClearAllEquipmentSlots();
 		RanChar->SetFaceStyle(Info ? Info->FaceIdx : 0);
 		RanChar->SetHairStyle(Info ? Info->HairIdx : 0, Info ? Info->HairColor : 0);
+		const int32 LobbyAniSub = (Net && RWeaponM >= 0)
+			? Net->ComputeWeaponAniSubType(RWeaponM, RWeaponS, LWeaponM, LWeaponS)
+			: 0;
+		if (Info)
+		{
+			UE_LOG(LogTemp, Display, TEXT("[CharSelectPreview] Name=%s Female=%d ClassFlags=0x%X R=(%d,%d) L=(%d,%d) AniSub=%d"),
+				*Info->CharName, bIsFemale ? 1 : 0, Info->ClassFlags, RWeaponM, RWeaponS, LWeaponM, LWeaponS, LobbyAniSub);
+		}
 		RanChar->SetWeaponType(ClassIdx);
+		RanChar->SetWeaponAniSubType(LobbyAniSub);
 		RanChar->SetWeaponVisible(bHasLobbyWeapon);
 
 		bool bAppliedAnyArmor = false;
@@ -1733,21 +1742,48 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 					bAppliedAnyArmor = true;
 				}
 			}
+			bool bEquippedLeftDual = false;
 			if (RWeaponM >= 0 && Net)
 			{
 				const FString WAsset = Net->GetItemCpsAssetForGender(RWeaponM, RWeaponS, bIsFemale);
 				const FString WCps = Net->GetItemCpsFileNameForGender(RWeaponM, RWeaponS, bIsFemale);
-				const FString WToken = !WAsset.IsEmpty() ? WAsset : WCps;
+				// Prefer .abl filename when item uses AttBoneLink so ResolveAttBoneForSlot loads exact composed Bip01_* grip!
+				const FString WToken = (!WCps.IsEmpty() && WCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+					? WCps
+					: (!WAsset.IsEmpty() ? WAsset : WCps);
 				if (!WToken.IsEmpty())
 				{
 					RanChar->SetCustomWeaponMesh(WToken, ClassIdx);
 				}
+				// v4.9.2: Auto-equip dual-hand Left piece defined on Slot 5 (Brawler Gauntlets, Dual Guns, Dual Blades, Dual Spears, Shurikens!)
+				const FString DualLAsset = Net->GetItemCpsLeftAssetForGender(RWeaponM, RWeaponS, bIsFemale);
+				const FString DualLCps = Net->GetItemCpsLeftFileNameForGender(RWeaponM, RWeaponS, bIsFemale);
+				const FString DualLTok = (!DualLCps.IsEmpty() && DualLCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+					? DualLCps
+					: (!DualLAsset.IsEmpty() ? DualLAsset : DualLCps);
+				if (!DualLTok.IsEmpty())
+				{
+					RanChar->SetLeftWeaponVisible(true, DualLTok);
+					bEquippedLeftDual = true;
+				}
 			}
-			if (LWeaponM >= 0 && Net)
+			if (LWeaponM >= 0 && Net && !Net->IsAmmoItem(LWeaponM, LWeaponS))
 			{
 				const FString LAsset = Net->GetItemCpsAssetForGender(LWeaponM, LWeaponS, bIsFemale);
 				const FString LCps = Net->GetItemCpsFileNameForGender(LWeaponM, LWeaponS, bIsFemale);
-				RanChar->SetLeftWeaponVisible(true, !LAsset.IsEmpty() ? LAsset : LCps);
+				const FString LToken = (!LCps.IsEmpty() && LCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+					? LCps
+					: (!LAsset.IsEmpty() ? LAsset : LCps);
+				if (!LToken.IsEmpty())
+				{
+					RanChar->SetLeftWeaponVisible(true, LToken);
+					bEquippedLeftDual = true;
+				}
+			}
+			if (!bEquippedLeftDual && RWeaponM >= 0)
+			{
+				// Ensure no stale Hero off-hand weapon remains visible on single-hand/bow/ammo-offhand characters
+				RanChar->SetLeftWeaponVisible(false);
 			}
 			int32 WingM = -1, WingS = -1;
 			if (GetEffectiveLobbySlot(19, WingM, WingS) && Net)
@@ -5636,6 +5672,19 @@ void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
 			bSettingsOpen = true;
 			RefreshSettingsUI();
 			RefreshUIState();
+		}
+		if (PanelsPage == TEXT("skill"))
+		{
+			ToggleSkillWindow();
+		}
+		int32 TestPetType = -1;
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestPet="), TestPetType) && TestPetType >= 0)
+		{
+			if (WarAndPetHelper.IsValid())
+			{
+				// Simulate real server SNETPET_REQ_USEPETCARD_FB with DB PetID=1 (previously spawned katana sword!) and PetType=TestPetType
+				WarAndPetHelper->HandlePetStateChanged(this, true, 9001, 1, TestPetType, 0);
+			}
 		}
 
 		ApplyCurrentStyle3Visuals(false);

@@ -52,6 +52,7 @@ private:
 		FRanRemotePlayerInfo Info;
 		bool bIsFemale = false;
 		int32 WeaponClassIdx = 1;
+		int32 WeaponAniSubType = -1;
 		float ScaleRange = 1.0f;
 		int32 ActiveTransformSkinID = -1;
 		bool bVehicleMounted = false;

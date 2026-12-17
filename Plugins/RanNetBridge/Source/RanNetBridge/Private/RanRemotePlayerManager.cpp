@@ -146,7 +146,8 @@ namespace
 
 		const float AttScale = (AttDef.Scale > 0.01f && AttDef.Scale <= 20.0f) ? AttDef.Scale : 1.0f;
 		const FVector ScaledOffset = AttDef.Offset.IsNearlyZero() ? FVector::ZeroVector : (AttDef.Offset / SockScale);
-		const bool bHasExplicitAtt = !AttDef.Offset.IsNearlyZero() || !AttDef.Rot.IsNearlyZero();
+		const bool bIsAbl = AttDef.Type.Equals(TEXT("ABL"), ESearchCase::IgnoreCase) && !AttDef.AttachBone.IsEmpty();
+		const bool bHasExplicitAtt = bIsAbl || !AttDef.Offset.IsNearlyZero() || !AttDef.Rot.IsNearlyZero();
 		Comp->SetRelativeLocation(bHasExplicitAtt ? ScaledOffset : DefaultRelLoc);
 		Comp->SetRelativeRotation(bHasExplicitAtt ? AttDef.Rot : DefaultRelRot);
 		Comp->SetWorldScale3D(FVector(DefaultWorldScale * AttScale));
@@ -579,6 +580,9 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	const FString RGear = (bHasRWeapon && Net) ? Net->GetItemCpsAssetForGender(RMain, RSub, State.bIsFemale) : FString();
 
 	State.WeaponClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(State.Info.ClassFlags, RCpsFile, RGear);
+	State.WeaponAniSubType = (Net && bHasRWeapon)
+		? Net->ComputeWeaponAniSubType(RMain, RSub, bHasLWeapon ? LMain : -1, bHasLWeapon ? LSub : -1)
+		: 0;
 	State.ScaleRange = FMath::Clamp(State.Info.ScaleRange <= 0.01f ? 1.0f : State.Info.ScaleRange, 0.75f, 1.35f);
 	State.bVehicleMounted = State.Info.bVehicle;
 	if (State.Info.VehicleType >= 0)
@@ -896,7 +900,9 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 
 	if (bHasRWeapon)
 	{
-		const FString RWeaponLookup = !RGear.IsEmpty() ? RGear : RCpsFile;
+		const FString RWeaponLookup = (!RCpsFile.IsEmpty() && RCpsFile.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+			? RCpsFile
+			: (!RGear.IsEmpty() ? RGear : RCpsFile);
 		const FString SkelWeapRPath = !RWeaponLookup.IsEmpty()
 			? FRanCharacterAppearance::ResolveCpsArmorMeshPath(RWeaponLookup, State.bIsFemale)
 			: FString();
@@ -994,18 +1000,27 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		ApplyWeaponAura(Actor, State, 0, Net);
 	}
 
-	const bool bShouldShowLeft = bHasLWeapon || (bHasRWeapon && !bAppliedSkelWeaponR && Grip.bDefaultDualWield);
+	// v4.9.2: Never show left-hand 3D weapon for Ammo (Arrows/Bullets/Charms), AND support dual-hand Left piece from RWeapon!
+	const bool bLIsAmmo = (bHasLWeapon && Net && Net->IsAmmoItem(LMain, LSub));
+	const FString DualLAsset = (bHasRWeapon && Net) ? Net->GetItemCpsLeftAssetForGender(RMain, RSub, State.bIsFemale) : FString();
+	const FString DualLCps = (bHasRWeapon && Net) ? Net->GetItemCpsLeftFileNameForGender(RMain, RSub, State.bIsFemale) : FString();
+	const FString DualLTok = (!DualLCps.IsEmpty() && DualLCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+		? DualLCps
+		: (!DualLAsset.IsEmpty() ? DualLAsset : DualLCps);
+	const bool bHasDualLeft = !DualLTok.IsEmpty();
+	const bool bHasRealLeft = (bHasLWeapon && !bLIsAmmo) || bHasDualLeft;
+	const bool bShouldShowLeft = bHasRealLeft;
 	if (bShouldShowLeft)
 	{
 		bool bAppliedSkelWeaponL = false;
-		if (bHasLWeapon)
+		const FString EffLGear = (bHasLWeapon && !bLIsAmmo && Net) ? Net->GetItemCpsAssetForGender(LMain, LSub, State.bIsFemale) : DualLAsset;
+		const FString EffLCps = (bHasLWeapon && !bLIsAmmo && Net) ? Net->GetItemCpsFileNameForGender(LMain, LSub, State.bIsFemale) : DualLCps;
+		const FString EffLLookup = (!EffLCps.IsEmpty() && EffLCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+			? EffLCps
+			: (!EffLGear.IsEmpty() ? EffLGear : EffLCps);
+		if (!EffLLookup.IsEmpty())
 		{
-			const FString LGear = Net ? Net->GetItemCpsAssetForGender(LMain, LSub, State.bIsFemale) : FString();
-			const FString LCpsFile = Net ? Net->GetItemCpsFileNameForGender(LMain, LSub, State.bIsFemale) : FString();
-			const FString LWeaponLookup = !LGear.IsEmpty() ? LGear : LCpsFile;
-			const FString SkelLPath = !LWeaponLookup.IsEmpty()
-				? FRanCharacterAppearance::ResolveCpsArmorMeshPath(LWeaponLookup, State.bIsFemale)
-				: FString();
+			const FString SkelLPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(EffLLookup, State.bIsFemale);
 			if (USkeletalMesh* SkelL = !SkelLPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *SkelLPath) : nullptr)
 			{
 				if (IsRemoteSkelCompatible(SkelL))
@@ -1040,13 +1055,10 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			bool bHasLAttBone = false;
 			bool bIsCustomL = false;
 			bool bIsHeroL = false;
-			if (bHasLWeapon)
+			if (!EffLLookup.IsEmpty())
 			{
-				const FString LGear = Net ? Net->GetItemCpsAssetForGender(LMain, LSub, State.bIsFemale) : FString();
-				const FString LCpsFile = Net ? Net->GetItemCpsFileNameForGender(LMain, LSub, State.bIsFemale) : FString();
-				const FString LWeaponLookup = !LGear.IsEmpty() ? LGear : LCpsFile;
-				bHasLAttBone = ResolveRemoteAttBone(Net, LWeaponLookup, LCpsFile, LAttDef);
-				FString LWeaponPath = !LWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(LWeaponLookup) : FString();
+				bHasLAttBone = ResolveRemoteAttBone(Net, EffLLookup, EffLCps, LAttDef);
+				FString LWeaponPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(EffLLookup);
 				if (LWeaponPath.IsEmpty() && bHasLAttBone)
 				{
 					LWeaponPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, LAttDef.Key, nullptr);
@@ -1056,23 +1068,6 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 					LMesh = LoadObject<UStaticMesh>(nullptr, *LWeaponPath);
 					bIsCustomL = (LMesh != nullptr);
 				}
-				if (!LMesh)
-				{
-					const FString HeroPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(State.WeaponClassIdx);
-					if (!HeroPath.IsEmpty())
-					{
-						LMesh = LoadObject<UStaticMesh>(nullptr, *HeroPath);
-						bIsHeroL = (LMesh != nullptr);
-					}
-					if (!LMesh && Grip.MeshPath)
-					{
-						LMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
-					}
-				}
-			}
-			else
-			{
-				LMesh = RMesh;
 			}
 			if (LMesh)
 			{
@@ -1098,6 +1093,10 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 					WeaponL->SetWorldScale3D(FVector(WScaleL));
 				}
 				WeaponL->SetVisibility(true, true);
+			}
+			else if (WeaponL)
+			{
+				WeaponL->SetVisibility(false, true);
 			}
 		}
 	}
@@ -2117,6 +2116,67 @@ UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TC
 		if (UAnimSequence* VehicleSeq = ARanPlayerCharacter::ResolveVehicleAnim(Net, bIsFemale, EffType, Action, State->VehicleLookupToken))
 		{
 			return VehicleSeq;
+		}
+	}
+
+	// v4.9.2: Resolve ALL 29 authentic Juver2010 EMANI_SUBTYPE stances from AnimClipRegistry.tsv for remote players too!
+	if (State && Suffix)
+	{
+		const URanNetBridgeSubsystem* Net = nullptr;
+		if (AActor* Owner = State->OwnerActor.Get())
+		{
+			if (Owner->GetWorld() && Owner->GetWorld()->GetGameInstance())
+			{
+				Net = Owner->GetWorld()->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
+			}
+		}
+		if (Net)
+		{
+			int32 MainT = -1;
+			const TCHAR* UnarmedStem = nullptr;
+			if (FCString::Stricmp(Suffix, TEXT("Idle")) == 0) { MainT = 0; UnarmedStem = bIsFemale ? TEXT("a_w_00_stay") : TEXT("a_m_00_stay"); }
+			else if (FCString::Stricmp(Suffix, TEXT("Walk")) == 0) { MainT = 2; UnarmedStem = bIsFemale ? TEXT("a_w_00_walk") : TEXT("a_m_00_walk"); }
+			else if (FCString::Stricmp(Suffix, TEXT("Run")) == 0) { MainT = 3; UnarmedStem = bIsFemale ? TEXT("a_w_00_run") : TEXT("a_m_00_run"); }
+			else if (FCString::Stricmp(Suffix, TEXT("Attack")) == 0) { MainT = 4; }
+			else if (FCString::Stricmp(Suffix, TEXT("Skill")) == 0) { MainT = 5; }
+			if (MainT >= 0)
+			{
+				int32 EffSub = State->WeaponAniSubType;
+				if (EffSub < 0)
+				{
+					switch (FMath::Clamp(WeaponIdx, 0, 6))
+					{
+					case 0: EffSub = 15; break;
+					case 1: EffSub = 1;  break;
+					case 2: EffSub = 6;  break;
+					case 3: EffSub = 10; break;
+					case 4: EffSub = 19; break;
+					case 5: EffSub = 20; break;
+					case 6: EffSub = 4;  break;
+					default: EffSub = 0; break;
+					}
+				}
+				UAnimSequence* AuthSeq = nullptr;
+				if (EffSub == 0 && UnarmedStem)
+				{
+					const FString DirectPath = FString::Printf(
+						TEXT("/Game/RanChars/PlayerV2/Anims/%s/A_%s.A_%s"),
+						bIsFemale ? TEXT("Female") : TEXT("Male"), UnarmedStem, UnarmedStem);
+					AuthSeq = LoadObject<UAnimSequence>(nullptr, *DirectPath);
+				}
+				else if (EffSub > 0)
+				{
+					const FString ClipPath = Net->ResolveAnimClipAssetPath(bIsFemale ? TEXT("b_w") : TEXT("b_m"), MainT, EffSub);
+					if (!ClipPath.IsEmpty())
+					{
+						AuthSeq = LoadObject<UAnimSequence>(nullptr, *ClipPath);
+					}
+				}
+				if (AuthSeq)
+				{
+					return AuthSeq;
+				}
+			}
 		}
 	}
 

@@ -1255,11 +1255,21 @@ struct RANNETBRIDGE_API FRanItemStatMeta
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	FString BoxItems;
 
+	/** v4.9.2: Authentic Juver2010 SSUIT::emAttack (GLITEM_ATT 0..15) and SSUIT::dwHAND (BOTHHAND=1, BIG=2, BROOM=4). */
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AttackType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HandFlags = 0;
+
 	bool CanSell() const { return (FlagsMask & 0x01) != 0; }
 	bool CanTrade() const { return (FlagsMask & 0x02) != 0; }
 	bool CanDrop() const { return (FlagsMask & 0x04) != 0; }
 	bool IsCostume() const { return (FlagsMask & 0x08) != 0; }
 	bool IsGrindable() const { return (FlagsMask & 0x10) != 0; }
+	bool IsBothHand() const { return (HandFlags & 0x01) != 0; }
+	bool IsBigWeapon() const { return (HandFlags & 0x02) != 0; }
+	bool IsBroomWeapon() const { return (HandFlags & 0x04) != 0; }
 };
 
 USTRUCT(BlueprintType)
@@ -3326,6 +3336,12 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	int32 GetActivePetType() const { return ActivePetType; }
 
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetActivePetMainID() const { return ActivePetMainID; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetActivePetSubID() const { return ActivePetSubID; }
+
 	/** Step 8: Tyranny War & Club War protocol (4631..4666, 4717..4731, 4232..4238, 5722). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendTyrannyLateJoin(int32 CharID, int32 Level);
@@ -3609,6 +3625,19 @@ public:
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemCpsLeftFileName(int32 MainID, int32 SubID) const;
+
+	/** v4.9.2: Gender-aware dual-hand left weapon lookup + exact Juver2010 CHECK_ANISUB & ammo detection. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsLeftAssetForGender(int32 MainID, int32 SubID, bool bFemale) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsLeftFileNameForGender(int32 MainID, int32 SubID, bool bFemale) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsAmmoItem(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 ComputeWeaponAniSubType(int32 RMainID, int32 RSubID, int32 LMainID = -1, int32 LSubID = -1) const;
 
 	/** Phase D (v4.6.0): Category from ItemCpsMap.tsv (BODY / HEAD / WEAPON / WING / VEHICLE) & -RanTestCpsCoverage audit helper. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")

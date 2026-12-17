@@ -706,17 +706,47 @@ FString FRanWarAndPetHelper::ResolvePetStemForServer(
 	int32 PetType,
 	FString& OutSkeletonStem) const
 {
+	(void)PetID; // v4.9.2: NEVER decode DB m_dwPetID into ItemCpsMap(0, PetID) — that spawned a katana sword!
 	OutSkeletonStem.Empty();
 	if (!Net)
 	{
 		return FString();
 	}
 
+	// Priority 1: Exact m_sPetID (ActivePetMainID, ActivePetSubID) from SNETPET_REQ_USEPETCARD_FB / SDROPPET
+	// Matches Juver2010 GLPetClient::SkinLoad -> GLCrowDataMan::GetCrowData(m_sPetID)!
+	const int32 PetMainID = Net->GetActivePetMainID();
+	const int32 PetSubID  = Net->GetActivePetSubID();
+	if (PetMainID >= 0 && PetSubID >= 0)
+	{
+		const FString DirectRig = Net->GetCrowRigAssetPath(PetMainID, PetSubID);
+		if (!DirectRig.IsEmpty())
+		{
+			const FString ResolvedRig = FRanCharacterAppearance::ResolvePetMeshPath(DirectRig);
+			if (!ResolvedRig.IsEmpty() && !ResolvedRig.Contains(TEXT("SM_RanPet_Cat")))
+			{
+				OutSkeletonStem = Net->GetCrowSkeletonStem(PetMainID, PetSubID);
+				return DirectRig;
+			}
+		}
+	}
+
+	// Priority 2: Rigged Pet Crow at (64, PetType) in CrowChfMap.tsv!
 	if (PetType >= 0)
 	{
 		OutSkeletonStem = Net->GetCrowSkeletonStem(64, PetType);
+		const FString CrowRigPath = Net->GetCrowRigAssetPath(64, PetType);
+		if (!CrowRigPath.IsEmpty())
+		{
+			const FString ResolvedRig = FRanCharacterAppearance::ResolvePetMeshPath(CrowRigPath);
+			if (!ResolvedRig.IsEmpty() && !ResolvedRig.Contains(TEXT("SM_RanPet_Cat")))
+			{
+				return CrowRigPath;
+			}
+		}
 	}
 
+	// Priority 3: Pet CHF stem candidates under /Game/RanChars/Pets/ and /Game/RanChars/CrowsRigged/
 	TArray<FString> StemCandidates;
 	auto AddCandidate = [&StemCandidates](const FString& InRaw)
 	{
@@ -740,18 +770,13 @@ FString FRanWarAndPetHelper::ResolvePetStemForServer(
 		}
 	};
 
-	const FString CrowChf = (PetType >= 0) ? Net->GetCrowChfAsset(64, PetType) : FString();
-	AddCandidate(CrowChf);
-
-	if (PetID > 0)
+	if (PetMainID >= 0 && PetSubID >= 0)
 	{
-		const int32 MainID = (PetID >> 16) & 0xFFFF;
-		const int32 SubID = PetID & 0xFFFF;
-		AddCandidate(Net->GetItemCpsFileName(MainID, SubID));
-		AddCandidate(Net->GetItemCpsAsset(MainID, SubID));
+		AddCandidate(Net->GetCrowChfAsset(PetMainID, PetSubID));
 	}
 	if (PetType >= 0)
 	{
+		AddCandidate(Net->GetCrowChfAsset(64, PetType));
 		StemCandidates.AddUnique(FString::Printf(TEXT("pet_%02d"), PetType + 1));
 		StemCandidates.AddUnique(FString::Printf(TEXT("pet_%03d"), PetType));
 	}
@@ -769,20 +794,8 @@ FString FRanWarAndPetHelper::ResolvePetStemForServer(
 		}
 	}
 
-	if (PetType >= 0)
-	{
-		const FString CrowRigPath = Net->GetCrowRigAssetPath(64, PetType);
-		if (!CrowRigPath.IsEmpty())
-		{
-			const FString ResolvedRig = FRanCharacterAppearance::ResolvePetMeshPath(CrowRigPath);
-			if (!ResolvedRig.IsEmpty() && !ResolvedRig.Contains(TEXT("SM_RanPet_Cat")))
-			{
-				return CrowRigPath;
-			}
-		}
-	}
-
-	return StemCandidates.Num() > 0 ? StemCandidates[0] : FString();
+	// Safe fallback: Cute 3D Cat Pet (NEVER a sword or weapon!)
+	return TEXT("/Game/RanChars/Accessories/SM_RanPet_Cat.SM_RanPet_Cat");
 }
 
 void FRanWarAndPetHelper::HandlePetStateChanged(ARanPlayerController* PC, bool bActive, int32 PetGUID, int32 PetID, int32 PetType, int32 FeedbackCode)

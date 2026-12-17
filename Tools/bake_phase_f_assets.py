@@ -223,6 +223,27 @@ def parse_piece_bytes(raw: bytes, scd: Any, keys: Any, aes: Any) -> dict[str, An
     return None
 
 
+def _dx_mat3_to_ue_pyr(R_dx: tuple[tuple[float, float, float], ...]) -> tuple[float, float, float]:
+    """Convert a proper 3x3 DX row-vector rotation matrix into UE FRotator(Pitch, Yaw, Roll) degrees under P:(x,y,z)->(x,-z,y)."""
+    def _mm(A, B):
+        return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+    P = ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
+    P_inv = ((1.0, 0.0, 0.0), (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+    U = _mm(_mm(P_inv, R_dx), P)
+
+    # Exact UE FRotationMatrix inverse (handles gimbal lock at Pitch = +-90 cleanly!)
+    sp = max(-1.0, min(1.0, float(U[0][2])))
+    pitch = math.degrees(math.asin(sp))
+    if abs(abs(sp) - 1.0) > 1e-5:
+        yaw = math.degrees(math.atan2(U[0][1], U[0][0]))
+        roll = math.degrees(math.atan2(-U[1][2], U[2][2]))
+    else:
+        roll = 0.0
+        yaw = math.degrees(math.atan2(-U[1][0], U[1][1]))
+    return (round(pitch, 3), round(yaw, 3), round(roll, 3))
+
+
 def _dx_rot_ypr_to_ue_pyr(rx_deg: float, ry_deg: float, rz_deg: float) -> tuple[float, float, float]:
     """
     Convert DX D3DXMatrixRotationYawPitchRoll(Yaw=ry, Pitch=rx, Roll=rz) degrees (row-vector Rz * Rx * Ry)
@@ -243,20 +264,132 @@ def _dx_rot_ypr_to_ue_pyr(rx_deg: float, ry_deg: float, rz_deg: float) -> tuple[
         return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)) for i in range(3))
 
     R_aff = _mm(_mm(Rz, Rx), Ry)
-    P = ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
-    P_inv = ((1.0, 0.0, 0.0), (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
-    U = _mm(_mm(P_inv, R_aff), P)
+    return _dx_mat3_to_ue_pyr(R_aff)
 
-    # Exact UE FRotationMatrix inverse (handles gimbal lock at Pitch = +-90 cleanly!)
-    sp = max(-1.0, min(1.0, float(U[0][2])))
-    pitch = math.degrees(math.asin(sp))
-    if abs(abs(sp) - 1.0) > 1e-5:
-        yaw = math.degrees(math.atan2(U[0][1], U[0][0]))
-        roll = math.degrees(math.atan2(-U[1][2], U[2][2]))
-    else:
-        roll = 0.0
-        yaw = math.degrees(math.atan2(-U[1][0], U[1][1]))
-    return (round(pitch, 3), round(yaw, 3), round(roll, 3))
+
+def _build_player_dummy_bone_chains(client_root: Path, key_dir: Path) -> dict[str, dict[str, tuple[str, list[float]]]]:
+    """
+    Precompute M_dummy_to_bip01_dx (16-float row-major DX 4x4) for every non-Bip01 dummy sub-bone
+    (gum, r_gun, l_gun, whal, stick, sickle, two_sword01_dummy, two_sword02_dummy, Circle_knife, Bone36, Bone39, etc.)
+    in b_m.mxf and b_w.mxf, walking up to the nearest core Bip01_* ancestor guaranteed to exist in UE5 PlayerV2.
+    """
+    import bake_phase_c_assets as c_mod
+    import rig_remaining_crows_npcs as r_mod
+
+    def _mm4(A: list[float], B: list[float]) -> list[float]:
+        out = [0.0] * 16
+        for i in range(4):
+            for j in range(4):
+                out[i * 4 + j] = sum(A[i * 4 + k] * B[k * 4 + j] for k in range(4))
+        return out
+
+    skin_key = c_mod.load_binary_skin_203_key(key_dir)
+    ident4 = [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+    chains: dict[str, dict[str, tuple[str, list[float]]]] = {}
+    for sk_stem in ("b_m", "b_w"):
+        matches = list(client_root.rglob(f"{sk_stem}.mxf"))
+        if not matches:
+            continue
+        raw = r_mod.decrypt_mxf_or_x_bytes(matches[0], skin_key)
+        if not raw:
+            continue
+        frames = c_mod.parse_xof_frame_hierarchy(raw)
+        sk_map: dict[str, tuple[str, list[float]]] = {}
+        for idx, f in enumerate(frames):
+            bn = f["name"]
+            if bn.startswith("Bip01") or bn == "Scene_Root":
+                continue
+            cur = idx
+            m_rel = list(ident4)
+            ancestor = ""
+            while cur >= 0:
+                cname = frames[cur]["name"]
+                if cname.startswith("Bip01") or cname == "Scene_Root":
+                    ancestor = cname
+                    break
+                clm = list(frames[cur]["mat"]) if frames[cur]["mat"] else ident4
+                m_rel = _mm4(m_rel, clm)
+                cur = frames[cur]["parent_index"]
+            if ancestor:
+                sk_map[bn.lower()] = (ancestor, m_rel)
+        chains[sk_stem] = sk_map
+    return chains
+
+
+def _compose_abl_with_dummy_bone(
+    aff: dict[str, Any],
+    attach_bone: str,
+    skel_stem: str,
+    dummy_chains: dict[str, dict[str, tuple[str, list[float]]]],
+) -> tuple[str, float, tuple[float, float, float], tuple[float, float, float]]:
+    """
+    Compute exact (EffectiveAttachBone, EffectiveScale, DX_TransXYZ, UE_RotPYR) for an .abl entry.
+    Matches Juver2010 DxAttBone::Render: M_local = S_aff * R_aff * T_aff * M_dummy_to_bip01_dx!
+    """
+    tx, ty, tz = aff["trans"]
+    rx_deg, ry_deg, rz_deg = aff["rot"]
+    sc = float(aff["scale"])
+
+    sk_key = "b_w" if skel_stem in ("b_w", "b_w1", "b_w2") else ("b_m" if skel_stem in ("b_m", "b_m1", "b_m2") else "")
+    b_lo = attach_bone.strip().lower()
+    chain_entry = dummy_chains.get(sk_key, {}).get(b_lo) if (sk_key and b_lo) else None
+    if not chain_entry:
+        return attach_bone, sc, (tx, ty, tz), _dx_rot_ypr_to_ue_pyr(rx_deg, ry_deg, rz_deg)
+
+    ancestor, m_dummy = chain_entry
+    # Build DX row-vector M_aff = S * Rz * Rx * Ry * T
+    rx, ry, rz = math.radians(rx_deg), math.radians(ry_deg), math.radians(rz_deg)
+    cx, sx = math.cos(rx), math.sin(rx)
+    cy, sy = math.cos(ry), math.sin(ry)
+    cz, sz = math.cos(rz), math.sin(rz)
+    Rx = ((1.0, 0.0, 0.0), (0.0, cx, sx), (0.0, -sx, cx))
+    Ry = ((cy, 0.0, -sy), (0.0, 1.0, 0.0), (sy, 0.0, cy))
+    Rz = ((cz, sz, 0.0), (-sz, cz, 0.0), (0.0, 0.0, 1.0))
+
+    def _mm3(A, B):
+        return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+    def _mm4(A: list[float], B: list[float]) -> list[float]:
+        out = [0.0] * 16
+        for i in range(4):
+            for j in range(4):
+                out[i * 4 + j] = sum(A[i * 4 + k] * B[k * 4 + j] for k in range(4))
+        return out
+
+    R_aff = _mm3(_mm3(Rz, Rx), Ry)
+    m_aff = [
+        sc * R_aff[0][0], sc * R_aff[0][1], sc * R_aff[0][2], 0.0,
+        sc * R_aff[1][0], sc * R_aff[1][1], sc * R_aff[1][2], 0.0,
+        sc * R_aff[2][0], sc * R_aff[2][1], sc * R_aff[2][2], 0.0,
+        tx, ty, tz, 1.0,
+    ]
+
+    # If dummy bone has a reflection (e.g. whal det=-1), make dummy basis proper right/left-handed
+    # preserving r0 (bow height) and r1 (bow aim) by flipping r2 (bow side thickness symmetry axis)
+    md = list(m_dummy)
+    det_d = (
+        md[0] * (md[5] * md[10] - md[6] * md[9])
+        - md[1] * (md[4] * md[10] - md[6] * md[8])
+        + md[2] * (md[4] * md[9] - md[5] * md[8])
+    )
+    if det_d < 0.0:
+        md[8] = -md[8]
+        md[9] = -md[9]
+        md[10] = -md[10]
+
+    m_tot = _mm4(m_aff, md)
+    # Extract uniform scale & orthonormal rotation from upper 3x3
+    s0 = math.sqrt(m_tot[0] ** 2 + m_tot[1] ** 2 + m_tot[2] ** 2)
+    s1 = math.sqrt(m_tot[4] ** 2 + m_tot[5] ** 2 + m_tot[6] ** 2)
+    s2 = math.sqrt(m_tot[8] ** 2 + m_tot[9] ** 2 + m_tot[10] ** 2)
+    eff_scale = (s0 + s1 + s2) / 3.0 if (s0 > 1e-5 and s1 > 1e-5 and s2 > 1e-5) else sc
+    R_eff = (
+        (m_tot[0] / (s0 or 1.0), m_tot[1] / (s0 or 1.0), m_tot[2] / (s0 or 1.0)),
+        (m_tot[4] / (s1 or 1.0), m_tot[5] / (s1 or 1.0), m_tot[6] / (s1 or 1.0)),
+        (m_tot[8] / (s2 or 1.0), m_tot[9] / (s2 or 1.0), m_tot[10] / (s2 or 1.0)),
+    )
+    pyr = _dx_mat3_to_ue_pyr(R_eff)
+    return ancestor, eff_scale, (m_tot[12], m_tot[13], m_tot[14]), pyr
 
 
 def _extract_abl_aff(body: bytes, attach_bone: str) -> dict[str, Any]:
@@ -2594,6 +2727,10 @@ def finalize_registries(plan: dict[str, Any]) -> None:
             return FEMALE_SCALE_CM * 0.52
         return 5.03
 
+    # Precompute dummy sub-bone -> Bip01_* chains from b_m.mxf / b_w.mxf (v4.9.2: exact 928 weapon ABL grips!)
+    dummy_chains = _build_player_dummy_bone_chains(DEFAULT_CLIENT_ROOT, DEFAULT_KEY_DIR)
+    dummy_composed_count = 0
+
     # ABL links -> link to baked ABF/APS
     for abl_lo, rec in sorted(abl_records.items()):
         abf_name = Path(rec["abf_file"]).name.lower() if rec["abf_file"] else ""
@@ -2605,25 +2742,28 @@ def finalize_registries(plan: dict[str, Any]) -> None:
             skel_stem = all_jobs_map[abf_name]["skel_stem"]
         sc_cm = _skel_scale_cm(skel_stem)
         aff = rec["aff"]
-        tx, ty, tz = aff["trans"]
+        eff_bone, eff_scale, (tx, ty, tz), (pitch, yaw, roll) = _compose_abl_with_dummy_bone(
+            aff, rec["attach_bone"], skel_stem, dummy_chains
+        )
+        if eff_bone != rec["attach_bone"]:
+            dummy_composed_count += 1
         # UE offset (cm): (tx*sc, -tz*sc, ty*sc) matching UE coords
         ox, oy, oz = round(tx * sc_cm, 3), round(-tz * sc_cm, 3), round(ty * sc_cm, 3)
-        rx, ry, rz = aff["rot"]
-        pitch, yaw, roll = _dx_rot_ypr_to_ue_pyr(rx, ry, rz)
         pieces_str = ";".join(abf_records[abf_name]["pieces"]) if abf_name in abf_records else abf_name
         att_rows.append([
             abl_lo,
             "ABL",
             abf_name,
             skel_stem,
-            rec["attach_bone"],
+            eff_bone,
             "",
             pieces_str,
-            f"{aff['scale']:.3f}",
+            f"{eff_scale:.3f}",
             f"{ox:.3f},{oy:.3f},{oz:.3f}",
             f"{pitch:.3f},{yaw:.3f},{roll:.3f}",
             asset_path,
         ])
+    print(f"[FinalizeInfo] Composed {dummy_composed_count} dummy-bone .abl weapon transforms onto core Bip01_* bones")
 
     # ABF multi-piece
     for abf_lo, rec in sorted(abf_records.items()):

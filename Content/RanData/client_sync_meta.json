@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-17T22:33:25+07:00",
+  "syncedAt": "2026-12-17T23:30:34+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -54,7 +54,7 @@
     "ItemStats.tsv": {
       "rows": 17425,
       "lines": 17426,
-      "sha256": "3e56b8b4e4ffbf126f401d628bac4ebcc142bd68e2c9d0e821fecb30bab9aff5"
+      "sha256": "9e41ecff64a8c76065b6780154afcf751decf13ca02f1e5a431872d3a34fc904"
     },
     "SkillMeta.tsv": {
       "rows": 991,
@@ -204,7 +204,7 @@
     "AttBoneRegistry.tsv": {
       "rows": 3438,
       "lines": 3439,
-      "sha256": "b0dcc8b6304db7bdd3b73b6f70bb4be9af0394f972bd586c020a48589e6eb0a2"
+      "sha256": "9c25567b0df43e85e6a478c2140daf48b855ec76e49368ead3bc433edfbfd675"
     },
     "AnimClipRegistry.tsv": {
       "rows": 5276,

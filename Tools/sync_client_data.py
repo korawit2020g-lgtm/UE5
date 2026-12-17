@@ -2124,14 +2124,20 @@ def parse_item_isf(path: str):
             isf_names[(mid, sid)] = clean_isf_name
 
         suit_type = 0
+        hand_flags = 0
+        atk_type = 0
         atk_low = atk_high = defense = 0
         rf = ri = re_ = rp = rs = 0
         if 2 in blks:
             _, b2 = blks[2]
             suit_type = struct.unpack_from("<I", b2, 0)[0]
+            if len(b2) >= 8:
+                hand_flags = struct.unpack_from("<I", b2, 4)[0]
             atk_low, atk_high = struct.unpack_from("<HH", b2, 12)
             defense = struct.unpack_from("<h", b2, 16)[0]
             rf, ri, re_, rp, rs = struct.unpack_from("<5h", b2, 22)
+            if len(b2) >= 36:
+                atk_type = struct.unpack_from("<I", b2, 32)[0]
 
         max_pile = 1
         if 3 in blks:
@@ -2212,6 +2218,8 @@ def parse_item_isf(path: str):
             str(sb_mid),
             str(sb_sid),
             "|".join(box_items),
+            str(atk_type),
+            str(hand_flags),
         ])
     if off != len(d):
         raise RuntimeError(f"item.isf parse did not reach EOF: {off} != {len(d)}")
@@ -6349,6 +6357,7 @@ def build_all_tables(
                     "ResistFire", "ResistIce", "ResistElec", "ResistPoison", "ResistSpirit",
                     "BuyPrice", "SellPrice", "TurnNum", "MaxPile", "Weight", "FlagsMask",
                     "SkillBookMainID", "SkillBookSubID", "BoxItems",
+                    "AttackType", "HandFlags",
                 ],
                 item_rows,
                 "ItemStats.tsv",

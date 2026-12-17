@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "4.9.1",
+  "version": "4.9.2",
   "patchVer": 83,
   "gameVer": 1051,
-  "generatedAt": "2026-12-17T22:47:40+07:00",
-  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.9.1/",
+  "generatedAt": "2026-12-17T23:44:05+07:00",
+  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.9.2/",
   "totalFiles": 1033,
-  "totalBytes": 3452367543,
+  "totalBytes": 3427526708,
   "files": [
     {
       "path": "Play-UEZEST.bat",
@@ -17,7 +17,7 @@
     {
       "path": "UEZEST-Launcher.ps1",
       "sizeBytes": 75731,
-      "sha256": "cb216861bed2898fd17f39d6a182db975cd36a34352459fde8f471e11648163a",
+      "sha256": "8cba31fbe920f78b5ea9aad65731eb79b0506fbddaf3e9fbc91032784921b1ea",
       "url": "UEZEST-Launcher.ps1"
     },
     {
@@ -81,16 +81,16 @@
       "url": "Windows/Engine/Content/Slate/Cursor/invisible.cur"
     },
     {
-      "path": "Windows/Engine/Extras/Redist/en-us/vc_redist.arm64.exe",
-      "sizeBytes": 11751688,
-      "sha256": "ebc1b8dc6731b2c7e791dd619aba19d5554b9e678364f3c2a35f125baafc0f54",
-      "url": "Windows/Engine/Extras/Redist/en-us/vc_redist.arm64.exe"
+      "path": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.tps",
+      "sizeBytes": 930,
+      "sha256": "0f775fa99d05e21d43d2d06d55982b23dcdccdb512a9a5a07aff674f212c41b8",
+      "url": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.tps"
     },
     {
-      "path": "Windows/Engine/Extras/Redist/en-us/vc_redist.x64.exe",
-      "sizeBytes": 18569648,
-      "sha256": "6ffdeeff6aae9f5dcd52217571b2c2a47de367af8aa3db953542bf25c4c29a0d",
-      "url": "Windows/Engine/Extras/Redist/en-us/vc_redist.x64.exe"
+      "path": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.ttf",
+      "sizeBytes": 5395052,
+      "sha256": "fff0f8de0b868b964950fe97c9b60f893e9bc85a4f90b3629c5693db058b97b9",
+      "url": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.ttf"
     },
     {
       "path": "Windows/Engine/Plugins/NNE/NNERuntimeORT/Binaries/ThirdParty/Onnxruntime/Win64/onnxruntime.dll",
@@ -100,14 +100,14 @@
     },
     {
       "path": "Windows/Manifest_NonUFSFiles_Win64.txt",
-      "sizeBytes": 69905,
-      "sha256": "ed4c0a78ef249ce3d73764da4375fae2d82cae59ef0b31ff64e07f478a8513ba",
+      "sizeBytes": 69761,
+      "sha256": "d6d3b99ab941412c80c241166c2be39ad6aab94ca8ea709b727afed68d98d7b5",
       "url": "Windows/Manifest_NonUFSFiles_Win64.txt"
     },
     {
       "path": "Windows/Manifest_UFSFiles_Win64.txt",
       "sizeBytes": 5318880,
-      "sha256": "73987dd88800be81098c5e7b69a0b1ca325aeaf90b193632a1695a2fc9641266",
+      "sha256": "5089190fdcae5083005210db6a39574525efad1be2997ae26eec481640ea6d07",
       "url": "Windows/Manifest_UFSFiles_Win64.txt"
     },
     {
@@ -142,8 +142,8 @@
     },
     {
       "path": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe",
-      "sizeBytes": 169333760,
-      "sha256": "08f14fdf83f13ce58ea8c28aad5e64b79aba299b30a02121566fad6ef76c1604",
+      "sizeBytes": 169341440,
+      "sha256": "f9e422cac96b9c2b1a2a186ba0e2392085b06fe9fdbc2a962ca7c8a6dde0e3f7",
       "url": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe"
     },
     {
@@ -161,7 +161,7 @@
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak",
       "sizeBytes": 12745243,
-      "sha256": "fa578f0d05cd455d50c19b4c01332a5fc9b2925648e97f308993982bf9f33af6",
+      "sha256": "f098ff5ad67655ab98ca137faa77db14450f10f6282b9a4f8f7c307941d98936",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak"
     },
     {
@@ -178,14 +178,14 @@
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.ucas",
-      "sizeBytes": 3386112,
-      "sha256": "1c8d0d33904b1c78c7368816f0585d133e4f3191accbafc57aa0f721a90401b0",
+      "sizeBytes": 3386480,
+      "sha256": "3535373b82787fdc98d25a9960b4c6a773863587a2cae23aed09496a4101fa0e",
       "url": "Windows/UEZEST/Content/Paks/global.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.utoc",
       "sizeBytes": 818,
-      "sha256": "9f82e06e1f73e4f5a27f4135025e4432ed160fcf7f8b46cfd0dc7e69b51887f3",
+      "sha256": "304fbe071095a9928d0a47a5c1e73840731f2e76dbeb0fb5499dea00369cc83a",
       "url": "Windows/UEZEST/Content/Paks/global.utoc"
     },
     {
@@ -208,8 +208,8 @@
     },
     {
       "path": "Windows/UEZEST/Content/RanData/AttBoneRegistry.tsv",
-      "sizeBytes": 725451,
-      "sha256": "b0dcc8b6304db7bdd3b73b6f70bb4be9af0394f972bd586c020a48589e6eb0a2",
+      "sizeBytes": 731368,
+      "sha256": "9c25567b0df43e85e6a478c2140daf48b855ec76e49368ead3bc433edfbfd675",
       "url": "Windows/UEZEST/Content/RanData/AttBoneRegistry.tsv"
     },
     {
@@ -376,8 +376,8 @@
     },
     {
       "path": "Windows/UEZEST/Content/RanData/ItemStats.tsv",
-      "sizeBytes": 1318362,
-      "sha256": "3e56b8b4e4ffbf126f401d628bac4ebcc142bd68e2c9d0e821fecb30bab9aff5",
+      "sizeBytes": 1389009,
+      "sha256": "9e41ecff64a8c76065b6780154afcf751decf13ca02f1e5a431872d3a34fc904",
       "url": "Windows/UEZEST/Content/RanData/ItemStats.tsv"
     },
     {
@@ -527,7 +527,7 @@
     {
       "path": "Windows/UEZEST/Content/RanData/client_sync_meta.json",
       "sizeBytes": 10517,
-      "sha256": "bcc77ee2bce8a938c8a43dac5c87ded70ab527287f1af49194bdebbc4c169b1d",
+      "sha256": "0dece6d8e536ac5eed23734e3a99ac12cca1df7416808ee960b1d80f96478a58",
       "url": "Windows/UEZEST/Content/RanData/client_sync_meta.json"
     },
     {
@@ -6202,8 +6202,8 @@
     },
     {
       "path": "version.json",
-      "sizeBytes": 609,
-      "sha256": "3935cc8c36697bcc1041383aba1620653940f71a325360098e6de1c55a00d5a7",
+      "sizeBytes": 660,
+      "sha256": "7ea7acf644c313985e4335e3f5b301292e5d1413515a7cce97b6e700ca1695d6",
       "url": "version.json"
     }
   ]

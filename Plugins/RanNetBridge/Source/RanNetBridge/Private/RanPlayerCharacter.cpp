@@ -120,8 +120,9 @@ namespace
 
 		const float AttScale = (AttDef.Scale > 0.01f && AttDef.Scale <= 20.0f) ? AttDef.Scale : 1.0f;
 		const FVector ScaledOffset = AttDef.Offset.IsNearlyZero() ? FVector::ZeroVector : (AttDef.Offset / SockScale);
-		// v4.9.1: Never stack legacy m_gt_sword grip offset on top of explicit AttBone offsets!
-		const bool bHasExplicitAtt = !AttDef.Offset.IsNearlyZero() || !AttDef.Rot.IsNearlyZero();
+		// v4.9.2: For explicit ABL entries (including composed dummy-bone weapon grips), ALWAYS honor AttDef.Offset & AttDef.Rot even if (0,0,0)!
+		const bool bIsAbl = AttDef.Type.Equals(TEXT("ABL"), ESearchCase::IgnoreCase) && !AttDef.AttachBone.IsEmpty();
+		const bool bHasExplicitAtt = bIsAbl || !AttDef.Offset.IsNearlyZero() || !AttDef.Rot.IsNearlyZero();
 		Comp->SetRelativeLocation(bHasExplicitAtt ? ScaledOffset : DefaultRelLoc);
 		Comp->SetRelativeRotation(bHasExplicitAtt ? AttDef.Rot : DefaultRelRot);
 		Comp->SetWorldScale3D(FVector(DefaultWorldScale * AttScale));
@@ -655,6 +656,8 @@ void ARanPlayerCharacter::ClearAllEquipmentSlots()
 	bUsingSkelWings = false;
 	bWingsEquipped = false;
 	CurrentWingAsset.Reset();
+	CurrentAniSubType = -1;
+	bLeftHandWeaponActive = false;
 }
 
 void ARanPlayerCharacter::SetMapCalibration(const FVector& InMapOrigin, float InMapScale)
@@ -1677,6 +1680,7 @@ void ARanPlayerCharacter::SetPetVisualFromServer(bool bActive, int32 PetType, co
 	{
 		bUsingSkeletalPet = false;
 		CurrentPetAttOffset = FVector::ZeroVector;
+		CurrentPetGroundBaseZ = -52.0f;
 		CurrentPetIdleAnim = nullptr;
 		CurrentPetWalkAnim = nullptr;
 		LastAppliedPetAnim = nullptr;
@@ -1729,17 +1733,30 @@ void ARanPlayerCharacter::SetPetVisualFromServer(bool bActive, int32 PetType, co
 		CurrentPetIdleAnim = nullptr;
 		CurrentPetWalkAnim = nullptr;
 		LastAppliedPetAnim = nullptr;
+		// v4.9.2: Prefer rigged mesh's own verified local Idle/Walk clips FIRST (matching CrowsRigged/Pets skeletons, preventing T-pose!)
+		CurrentPetIdleAnim = FRanNpcAnimHelper::LoadEntityClip(SkelPet, TEXT("Idle"));
+		CurrentPetWalkAnim = FRanNpcAnimHelper::LoadEntityClip(SkelPet, TEXT("Walk"));
 		if (Net && !CurrentPetSkeletonStem.IsEmpty())
 		{
-			CurrentPetIdleAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 0, -1);
 			if (!CurrentPetIdleAnim)
 			{
-				CurrentPetIdleAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 1, -1);
+				UAnimSequence* Cand = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 0, -1);
+				if (Cand && Cand->GetSkeleton() == SkelPet->GetSkeleton()) CurrentPetIdleAnim = Cand;
 			}
-			CurrentPetWalkAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 2, -1);
+			if (!CurrentPetIdleAnim)
+			{
+				UAnimSequence* Cand = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 1, -1);
+				if (Cand && Cand->GetSkeleton() == SkelPet->GetSkeleton()) CurrentPetIdleAnim = Cand;
+			}
 			if (!CurrentPetWalkAnim)
 			{
-				CurrentPetWalkAnim = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 3, -1);
+				UAnimSequence* Cand = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 2, -1);
+				if (Cand && Cand->GetSkeleton() == SkelPet->GetSkeleton()) CurrentPetWalkAnim = Cand;
+			}
+			if (!CurrentPetWalkAnim)
+			{
+				UAnimSequence* Cand = LoadAnimClipFromRegistry(Net, CurrentPetSkeletonStem, 3, -1);
+				if (Cand && Cand->GetSkeleton() == SkelPet->GetSkeleton()) CurrentPetWalkAnim = Cand;
 			}
 		}
 
@@ -1752,6 +1769,27 @@ void ARanPlayerCharacter::SetPetVisualFromServer(bool bActive, int32 PetType, co
 			LastAppliedPetAnim = InitPetAnim;
 			PetSkelMesh->TickAnimation(0.0f, false);
 			PetSkelMesh->RefreshBoneTransforms();
+		}
+		// Normalize rigged Crow/Pet orientation & ground placement relative to capsule floor (-52cm)
+		CurrentPetGroundBaseZ = -52.0f;
+		const FBoxSphereBounds PetBounds = PetSkelMesh->CalcBounds(FTransform::Identity);
+		const float PetMinZ = PetBounds.Origin.Z - PetBounds.BoxExtent.Z;
+		const float PetHeight = PetBounds.BoxExtent.Z * 2.0f;
+		if (PetHeight > 5.0f)
+		{
+			// Keep pets compact (~45-85cm tall) and grounded nicely beside the player
+			float ClampedScale = PetScale;
+			if (PetHeight * PetScale > 105.0f)
+			{
+				ClampedScale = 72.0f / PetHeight;
+			}
+			else if (PetHeight * PetScale < 26.0f)
+			{
+				ClampedScale = 42.0f / PetHeight;
+			}
+			PetSkelMesh->SetRelativeScale3D(FVector(ClampedScale));
+			CurrentPetGroundBaseZ = FMath::Clamp(-52.0f - (PetMinZ * ClampedScale), -92.0f, -20.0f);
+			PetSkelMesh->SetRelativeLocation(FVector(-45.0f, 75.0f, CurrentPetGroundBaseZ) + CurrentPetAttOffset);
 		}
 		return;
 	}
@@ -1996,18 +2034,72 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 		return nullptr;
 	};
 
-	if (UAnimSequence* A = LoadWeaponClip(TEXT("Idle")))   IdleAnim = A;
-	WalkAnim    = LoadWeaponClip(TEXT("Walk"));
+	// v4.9.2: Resolve ALL 29 authentic Juver2010 EMANI_SUBTYPE weapon stances from AnimClipRegistry.tsv first!
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	int32 EffAniSub = CurrentAniSubType;
+	if (EffAniSub < 0)
+	{
+		switch (FMath::Clamp(ClassIdx, 0, 6))
+		{
+		case 0: EffAniSub = 15; break; // AN_SUB_GAUNT (Brawler)
+		case 1: EffAniSub = 1;  break; // AN_SUB_ONEHSWORD (Swordsman)
+		case 2: EffAniSub = 6;  break; // AN_SUB_BOW (Archer)
+		case 3: EffAniSub = 10; break; // AN_SUB_STICK (Shaman)
+		case 4: EffAniSub = 19; break; // AN_SUB_GUN (Gunner)
+		case 5: EffAniSub = 20; break; // AN_SUB_SCYTHE (Assassin/Scythe)
+		case 6: EffAniSub = 4;  break; // AN_SUB_DAGGER (Dagger)
+		default: EffAniSub = 0; break;
+		}
+	}
+	const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
+	const TCHAR* UnarmedStay = bIsFemaleCharacter ? TEXT("a_w_00_stay") : TEXT("a_m_00_stay");
+	const TCHAR* UnarmedWalk = bIsFemaleCharacter ? TEXT("a_w_00_walk") : TEXT("a_m_00_walk");
+	const TCHAR* UnarmedRun  = bIsFemaleCharacter ? TEXT("a_w_00_run")  : TEXT("a_m_00_run");
+	auto LoadAuthenticClip = [&](int32 MainType, const TCHAR* UnarmedStem) -> UAnimSequence*
+	{
+		if (!Net) return nullptr;
+		UAnimSequence* Seq = nullptr;
+		if (EffAniSub == 0 && UnarmedStem && UnarmedStem[0] != 0)
+		{
+			const FString DirectPath = FString::Printf(
+				TEXT("/Game/RanChars/PlayerV2/Anims/%s/A_%s.A_%s"),
+				bIsFemaleCharacter ? TEXT("Female") : TEXT("Male"),
+				UnarmedStem, UnarmedStem);
+			Seq = LoadObject<UAnimSequence>(nullptr, *DirectPath);
+		}
+		if (!Seq && EffAniSub > 0)
+		{
+			Seq = LoadAnimClipFromRegistry(Net, SkelStem, MainType, EffAniSub);
+		}
+		if (Seq && MasterMesh && Seq->GetSkeleton() == MasterMesh->GetSkeleton())
+		{
+			return Seq;
+		}
+		return nullptr;
+	};
+
+	if (UAnimSequence* AuthIdle = LoadAuthenticClip(0, UnarmedStay)) IdleAnim = AuthIdle;
+	else if (UAnimSequence* LegIdle = LoadWeaponClip(TEXT("Idle")))  IdleAnim = LegIdle;
+
+	WalkAnim = LoadAuthenticClip(2, UnarmedWalk);
+	if (!WalkAnim) WalkAnim = LoadWeaponClip(TEXT("Walk"));
 	if (!WalkAnim) WalkAnim = IdleAnim;
-	RunAnim     = LoadWeaponClip(TEXT("Run"));
+
+	RunAnim = LoadAuthenticClip(3, UnarmedRun);
+	if (!RunAnim) RunAnim = LoadWeaponClip(TEXT("Run"));
 	if (!RunAnim) RunAnim = WalkAnim;
-	HitAnim     = LoadWeaponClip(TEXT("Hit"));
-	if (UAnimSequence* A = LoadWeaponClip(TEXT("Attack"))) AttackAnim = A;
+
+	HitAnim = LoadWeaponClip(TEXT("Hit"));
+
+	if (UAnimSequence* AuthAtk = LoadAuthenticClip(4, nullptr))        AttackAnim = AuthAtk;
+	else if (UAnimSequence* LegAtk = LoadWeaponClip(TEXT("Attack")))   AttackAnim = LegAtk;
 	Attack2Anim = LoadWeaponClip(TEXT("Attack2"));
 	if (!Attack2Anim) Attack2Anim = AttackAnim;
 	Attack3Anim = LoadWeaponClip(TEXT("Attack3"));
 	if (!Attack3Anim) Attack3Anim = Attack2Anim;
-	SkillAnim   = LoadWeaponClip(TEXT("Skill"));
+
+	if (UAnimSequence* AuthSkill = LoadAuthenticClip(5, nullptr))      SkillAnim = AuthSkill;
+	else SkillAnim = LoadWeaponClip(TEXT("Skill"));
 	if (!SkillAnim) SkillAnim = AttackAnim;
 	Skill2Anim  = LoadWeaponClip(TEXT("Skill2"));
 	if (!Skill2Anim) Skill2Anim = SkillAnim;
@@ -2018,7 +2110,6 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	const float BaseZ = bVehicleMounted ? (EffType == 0 ? -42.0f : -34.0f) : -52.0f;
 	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
 
-	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	UAnimSequence* InitialClip = bVehicleMounted
 		? ResolveVehicleAnim(Net, bIsFemaleCharacter, EffType, TEXT("Stay"), CurrentVehicleAsset)
 		: IdleAnim.Get();
@@ -2068,6 +2159,16 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 		!(FaceMesh && FaceMesh->IsVisible() && FaceMesh->GetSkeletalMeshAsset()),
 		!(HairMesh && HairMesh->IsVisible() && HairMesh->GetSkeletalMeshAsset()));
 	ApplyCharacterShadowQuality(CachedShadowQualityTier);
+}
+
+void ARanPlayerCharacter::SetWeaponAniSubType(int32 AniSubType)
+{
+	if (CurrentAniSubType == AniSubType)
+	{
+		return;
+	}
+	CurrentAniSubType = AniSubType;
+	SetClassMesh(CurrentWeaponClassIdx);
 }
 
 void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
@@ -2169,6 +2270,12 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 			bWeaponVisibleDesired = true;
 			if (EquippedWeaponMesh) EquippedWeaponMesh->SetVisibility(false, true);
 			if (WeaponAuraShellMesh) WeaponAuraShellMesh->SetVisibility(false, true);
+			// v4.9.2: Hide any fallback Hero off-hand clone (e.g. SM_RanHeroWeapon_Glove on Brawler) unless explicit left weapon is set!
+			if (!bUsingSkelWeaponL && EquippedWeaponMeshL)
+			{
+				EquippedWeaponMeshL->SetVisibility(false, true);
+				bLeftHandWeaponActive = false;
+			}
 			SetWeaponUpgradeAura(CurrentWeaponUpgradeGrade);
 			return;
 		}
@@ -2214,6 +2321,12 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 		}
 		bWeaponVisibleDesired = true;
 		EquippedWeaponMesh->SetVisibility(true, true);
+		// v4.9.2: Clear fallback Hero off-hand clone when equipping a custom .abl/.cps weapon (explicit LeftAsset will re-enable it cleanly)
+		if (!bUsingSkelWeaponL && EquippedWeaponMeshL)
+		{
+			EquippedWeaponMeshL->SetVisibility(false, true);
+			bLeftHandWeaponActive = false;
+		}
 		SetWeaponUpgradeAura(CurrentWeaponUpgradeGrade);
 	}
 }
@@ -2273,7 +2386,18 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 	}
 	if (!LMesh)
 	{
-		LMesh = EquippedWeaponMesh ? EquippedWeaponMesh->GetStaticMesh() : nullptr;
+		// v4.9.2: NEVER clone right-hand weapon (e.g. hidden SM_RanHeroWeapon_Bow) into left hand for ammo slots (Arrows/Bullets/Charms)
+		// or when right hand is a rigged .cps weapon! Only clone for fallback static dual-wield archetypes with empty token.
+		if (!bUsingSkelWeaponR && GearAssetName.IsEmpty() && Grip.bDefaultDualWield)
+		{
+			LMesh = EquippedWeaponMesh ? EquippedWeaponMesh->GetStaticMesh() : nullptr;
+		}
+		else
+		{
+			bLeftHandWeaponActive = false;
+			if (EquippedWeaponMeshL) EquippedWeaponMeshL->SetVisibility(false, true);
+			return;
+		}
 	}
 	if (LMesh)
 	{
@@ -3134,7 +3258,7 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 		{
 			const float Speed = GetVelocity().Size2D();
 			const bool bPetWalk = (Speed > 25.0f);
-			const float BobZ = -52.0f + 3.0f * FMath::Sin(PetOrbitTime * 3.4f);
+			const float BobZ = CurrentPetGroundBaseZ + (bPetWalk ? 1.5f : 0.8f) * FMath::Sin(PetOrbitTime * 3.4f);
 			PetSkelMesh->SetRelativeLocation(FVector(-45.0f, SwayY, BobZ) + CurrentPetAttOffset);
 			UAnimSequence* DesiredPetAnim = (bPetWalk && CurrentPetWalkAnim) ? CurrentPetWalkAnim.Get() : CurrentPetIdleAnim.Get();
 			if (DesiredPetAnim && LastAppliedPetAnim.Get() != DesiredPetAnim)

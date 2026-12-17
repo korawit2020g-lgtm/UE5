@@ -3578,14 +3578,16 @@ void FRanParityWindows::RefreshUpgradeWindow(ARanPlayerController* PC)
 
 void FRanParityWindows::ResolveClassSkillRange(const ARanPlayerController* PC, int32& OutMinIdx, int32& OutMaxIdx, FString& OutClassLabel, const TCHAR* (&OutTabNames)[4]) const
 {
-	static const TCHAR* BrawlerTabs[4]   = { TEXT("หมัด (Punch)"), TEXT("เตะ (Kick)"), TEXT("ออร่า (Aura)"), TEXT("จิต (Spirit)") };
-	static const TCHAR* SwordTabs[4]     = { TEXT("ดาบ (Sword)"), TEXT("ดาบคู่ (Blade)"), TEXT("พลัง (Vital)"), TEXT("จิตดาบ (Soul)") };
-	static const TCHAR* ArcherTabs[4]    = { TEXT("ธนู (Bow)"), TEXT("เวทย์ธนู (Elem)"), TEXT("เสริม (Assist)"), TEXT("พิเศษ (Spec)") };
-	static const TCHAR* ShamanTabs[4]    = { TEXT("หอก (Spear)"), TEXT("ปราณ (Qi)"), TEXT("บัฟ (Buff)"), TEXT("คำสาป (Curse)") };
-	static const TCHAR* ExtremeTabs[4]   = { TEXT("มวย (Fist)"), TEXT("ดาบ (Sword)"), TEXT("ธนู (Bow)"), TEXT("คทา (Wand)") };
-	static const TCHAR* GunnerTabs[4]    = { TEXT("ปืนพก (Pistol)"), TEXT("ปืนยาว (Rifle)"), TEXT("เลเซอร์ (Rail)"), TEXT("พิเศษ (Tech)") };
-	static const TCHAR* AssassinTabs[4]  = { TEXT("เคียว (Scythe)"), TEXT("มีด (Dagger)"), TEXT("เงา (Shadow)"), TEXT("ลอบ (Stealth)") };
-	static const TCHAR* TrickerTabs[4]   = { TEXT("การ์ด (Card)"), TEXT("ลูกเต๋า (Dice)"), TEXT("กับดัก (Trap)"), TEXT("มายา (Trick)") };
+	// v4.9.2: 100% authentic Juver2010 gameword.xml SKILL_TAB_TITLE_* labels verbatim!
+	static const TCHAR* BrawlerTabs[4]   = { TEXT("ต่อย"), TEXT("เตะ"), TEXT("เวทย์"), TEXT("อื่นๆ") };
+	static const TCHAR* SwordTabs[4]     = { TEXT("แทง"), TEXT("เวทย์"), TEXT("ฟัน"), TEXT("อื่นๆ") };
+	static const TCHAR* ArcherTabs[4]    = { TEXT("ยิงถี่ๆ"), TEXT("ธนูพลัง"), TEXT("เวทย์"), TEXT("อื่นๆ") };
+	static const TCHAR* ShamanTabs[4]    = { TEXT("ทวน"), TEXT("โจมตี"), TEXT("ช่วยเหลือ"), TEXT("อื่นๆ") };
+	static const TCHAR* ExtremeTabs[4]   = { TEXT("หมัด"), TEXT("ดาบ"), TEXT("ธนู"), TEXT("เวทย์") };
+	static const TCHAR* GunnerTabs[4]    = { TEXT("เคมี"), TEXT("ชีวะ"), TEXT("ฟิสิกส์"), TEXT("พื้นฐาน") };
+	static const TCHAR* AssassinTabs[4]  = { TEXT("Eliminator"), TEXT("Infiltrator"), TEXT("Rogue"), TEXT("พื้นฐาน") };
+	static const TCHAR* TrickerTabs[4]   = { TEXT("Trick"), TEXT("Taming"), TEXT("Illusion"), TEXT("Basic") };
+	static const TCHAR* ShaperTabs[4]    = { TEXT("ค้อน"), TEXT("โล่"), TEXT("ร่ม"), TEXT("พื้นฐาน") };
 
 	uint32 CF = static_cast<uint32>(PC ? PC->LocalCharProfile.ClassFlags : 0);
 	if (CF == 0 && PC)
@@ -3601,6 +3603,7 @@ void FRanParityWindows::ResolveClassSkillRange(const ARanPlayerController* PC, i
 		for (int32 i = 0; i < 4; ++i) OutTabNames[i] = Src[i];
 	};
 
+	if (CF & (0x10000u | 0x20000u))    { OutMinIdx = 61; OutMaxIdx = 64; OutClassLabel = TEXT("Shaper"); CopyTabs(ShaperTabs); return; }
 	if (CF & (0x0400u | 0x0800u))      { OutMinIdx = 36; OutMaxIdx = 39; OutClassLabel = TEXT("Gunner"); CopyTabs(GunnerTabs); return; }
 	if (CF & (0x1000u | 0x2000u))      { OutMinIdx = 43; OutMaxIdx = 46; OutClassLabel = TEXT("Assassin"); CopyTabs(AssassinTabs); return; }
 	if (CF & (0x4000u | 0x8000u))      { OutMinIdx = 56; OutMaxIdx = 59; OutClassLabel = TEXT("Tricker"); CopyTabs(TrickerTabs); return; }
@@ -3614,6 +3617,7 @@ void FRanParityWindows::ResolveClassSkillRange(const ARanPlayerController* PC, i
 	if (PC && PC->LocalSkills.Num() > 0)
 	{
 		const int32 M = PC->LocalSkills[0].MainID;
+		if (M >= 61 && M <= 64) { OutMinIdx = 61; OutMaxIdx = 64; OutClassLabel = TEXT("Shaper"); CopyTabs(ShaperTabs); return; }
 		if (M >= 36 && M <= 39) { OutMinIdx = 36; OutMaxIdx = 39; OutClassLabel = TEXT("Gunner"); CopyTabs(GunnerTabs); return; }
 		if (M >= 43 && M <= 46) { OutMinIdx = 43; OutMaxIdx = 46; OutClassLabel = TEXT("Assassin"); CopyTabs(AssassinTabs); return; }
 		if (M >= 56 && M <= 59) { OutMinIdx = 56; OutMaxIdx = 59; OutClassLabel = TEXT("Tricker"); CopyTabs(TrickerTabs); return; }

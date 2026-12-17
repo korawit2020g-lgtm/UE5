@@ -1285,27 +1285,28 @@ TSharedRef<SWidget> ARanPlayerController::MakeRanWindowFrame(const FString& Titl
 	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
 	const FSlateFontInfo TitleBarFont = GetThaiFont(10);
 
-	// Authentic Juver2010 3-slice metallic silver-to-black gradient Titlebar from Interface_Main.png!
+	// Authentic Juver2010 3-slice metallic silver-to-black gradient Titlebar from Interface_Main.png
+	// v4.9.2: Subtle slate tint keeps bright silver highlight legible behind crisp white Thai window titles ("ทักษะ", etc.)
 	TSharedRef<SWidget> TitleBg = TitleMidBrush.IsValid()
 		? StaticCastSharedRef<SWidget>(
 			SNew(SHorizontalBox)
-			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SImage).Image(TitleLeftBrush.Get()) ]
-			+ SHorizontalBox::Slot().FillWidth(1.0f)[ SNew(SImage).Image(TitleMidBrush.Get()) ]
-			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SImage).Image(TitleRightBrush.Get()) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SImage).Image(TitleLeftBrush.Get()).ColorAndOpacity(RanSRGB(148, 154, 166, 255)) ]
+			+ SHorizontalBox::Slot().FillWidth(1.0f)[ SNew(SImage).Image(TitleMidBrush.Get()).ColorAndOpacity(RanSRGB(148, 154, 166, 255)) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ SNew(SImage).Image(TitleRightBrush.Get()).ColorAndOpacity(RanSRGB(148, 154, 166, 255)) ]
 		)
 		: StaticCastSharedRef<SWidget>(
-			SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RanSRGB(72, 74, 78, 245))
+			SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RanSRGB(44, 48, 56, 245))
 		);
 
 	TSharedRef<SHorizontalBox> TitleRow = SNew(SHorizontalBox)
 	+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).Padding(8.0f, 0.0f)
 	[
 		SNew(STextBlock)
-		.Font(TitleBarFont)
+		.Font(GetThaiFont(9))
 		.Text(FText::FromString(Title))
-		.ColorAndOpacity(FSlateColor(RanSRGB(245, 246, 248, 255)))
+		.ColorAndOpacity(FSlateColor(RanSRGB(255, 255, 255, 255)))
 		.ShadowOffset(FVector2D(1.0f, 1.0f))
-		.ShadowColorAndOpacity(FLinearColor::Black)
+		.ShadowColorAndOpacity(FLinearColor(0.0f, 0.0f, 0.0f, 0.95f))
 	];
 
 	if (bShowCloseButton)
@@ -1406,10 +1407,10 @@ TSharedRef<SWidget> ARanPlayerController::MakeRanWindowFrame(const FString& Titl
 				.Padding(FMargin(0.0f))
 				[
 					SNew(SVerticalBox)
-					// Real Interface_Main.png 18px metallic gradient Titlebar
+					// Real Interface_Main.png metallic gradient Titlebar (22px gives Thai vowels/tone marks crisp clearance)
 					+ SVerticalBox::Slot().AutoHeight()
 					[
-						SNew(SBox).HeightOverride(20.0f)
+						SNew(SBox).HeightOverride(22.0f)
 						[
 							SNew(SOverlay)
 							+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)[ TitleBg ]
@@ -6310,7 +6311,12 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 
 	if (SelectedCharId <= 0 && CharacterIds.Num() > 0)
 	{
-		SelectedCharId = CharacterIds[0];
+		int32 PickIdx = 0;
+		if (FParse::Value(FCommandLine::Get(), TEXT("RanTestCharIdx="), PickIdx))
+		{
+			PickIdx = FMath::Clamp(PickIdx, 0, CharacterIds.Num() - 1);
+		}
+		SelectedCharId = CharacterIds[PickIdx];
 	}
 
 	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
@@ -8763,17 +8769,61 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 		}
 		else if (((SlotIndex == 5 || SlotIndex == 6) && !bUseSub) || ((SlotIndex == 11 || SlotIndex == 12) && bUseSub))
 		{
-			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, GearCps, GearAsset);
+			const FString WeapToken = (!GearCps.IsEmpty() && GearCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+				? GearCps
+				: GearToken;
+			const int32 MainWeapSlot = bUseSub ? 11 : 5;
+			const int32 SubWeapSlot  = bUseSub ? 12 : 6;
+			int32 CurRM = -1, CurRS = -1, CurLM = -1, CurLS = -1;
+			if (const FIntPoint* P = LocalEquippedItems.Find(MainWeapSlot)) { CurRM = P->X; CurRS = P->Y; }
+			if (const FIntPoint* P = LocalEquippedItems.Find(SubWeapSlot))  { CurLM = P->X; CurLS = P->Y; }
+
 			if (SlotIndex == 6 || SlotIndex == 12)
 			{
-				RanChar->SetLeftWeaponVisible(true, GearToken);
+				// v4.9.2: NEVER show a left-hand 3D weapon for Ammo items (Arrows/Bullets/Charms) — fixes Double-Bow!
+				if (!Net || !Net->IsAmmoItem(MainID, SubID))
+				{
+					if (!WeapToken.IsEmpty())
+					{
+						RanChar->SetLeftWeaponVisible(true, WeapToken);
+					}
+					else
+					{
+						RanChar->SetLeftWeaponVisible(false);
+					}
+				}
+				else
+				{
+					RanChar->SetLeftWeaponVisible(false);
+				}
+				if (Net && CurRM >= 0)
+				{
+					RanChar->SetWeaponAniSubType(Net->ComputeWeaponAniSubType(CurRM, CurRS, CurLM, CurLS));
+				}
 			}
 			else
 			{
+				const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, GearCps, GearAsset);
+				const int32 AniSub = Net ? Net->ComputeWeaponAniSubType(MainID, SubID, CurLM, CurLS) : -1;
 				RanChar->SetWeaponType(Archetype);
-				if (!GearToken.IsEmpty())
+				RanChar->SetWeaponAniSubType(AniSub);
+				if (!WeapToken.IsEmpty())
 				{
-					RanChar->SetCustomWeaponMesh(GearToken, Archetype);
+					RanChar->SetCustomWeaponMesh(WeapToken, Archetype);
+				}
+				// v4.9.2: Auto-equip dual-hand Left piece defined on Slot 5/11 (Brawler Gauntlets, Dual Guns, Dual Blades, etc.)
+				const FString DualLAsset = Net ? Net->GetItemCpsLeftAssetForGender(VisMainID, VisSubID, bFemaleChar) : FString();
+				const FString DualLCps = Net ? Net->GetItemCpsLeftFileNameForGender(VisMainID, VisSubID, bFemaleChar) : FString();
+				const FString DualLTok = (!DualLCps.IsEmpty() && DualLCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+					? DualLCps
+					: (!DualLAsset.IsEmpty() ? DualLAsset : DualLCps);
+				if (!DualLTok.IsEmpty())
+				{
+					RanChar->SetLeftWeaponVisible(true, DualLTok);
+				}
+				else if (CurLM < 0 || (Net && Net->IsAmmoItem(CurLM, CurLS)))
+				{
+					RanChar->SetLeftWeaponVisible(false);
 				}
 				RanChar->SetWeaponVisible(true);
 				int32 EffectiveGrade = RanChar->GetWeaponUpgradeGrade();
@@ -13982,31 +14032,55 @@ void ARanPlayerController::HandleArmSubChanged(bool bUseArmSub)
 		const bool bHasMain = Net && Net->GetEquippedPutOnItem(MainSlot, MainEq) && MainEq.IsValid();
 		const bool bHasSub = Net && Net->GetEquippedPutOnItem(SubSlot, SubEq) && SubEq.IsValid();
 		const bool bFemaleChar = RanChar->IsFemaleCharacter();
+		const bool bSubIsAmmo = bHasSub && Net && Net->IsAmmoItem(SubEq.MainID, SubEq.SubID);
+		bool bEquippedDualLeft = false;
 		if (bHasMain)
 		{
 			const int32 EffM = (MainEq.DisguiseMainID >= 0 && MainEq.DisguiseSubID >= 0) ? MainEq.DisguiseMainID : MainEq.MainID;
 			const int32 EffS = (MainEq.DisguiseMainID >= 0 && MainEq.DisguiseSubID >= 0) ? MainEq.DisguiseSubID : MainEq.SubID;
 			const FString GearAsset = Net->GetItemCpsAssetForGender(EffM, EffS, bFemaleChar);
 			const FString WeaponCps = Net->GetItemCpsFileNameForGender(EffM, EffS, bFemaleChar);
-			const FString GearTok = !GearAsset.IsEmpty() ? GearAsset : WeaponCps;
+			const FString GearTok = (!WeaponCps.IsEmpty() && WeaponCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+				? WeaponCps
+				: (!GearAsset.IsEmpty() ? GearAsset : WeaponCps);
 			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, WeaponCps, GearAsset);
+			const int32 AniSub = Net->ComputeWeaponAniSubType(MainEq.MainID, MainEq.SubID, bHasSub ? SubEq.MainID : -1, bHasSub ? SubEq.SubID : -1);
 			RanChar->SetWeaponType(Archetype);
+			RanChar->SetWeaponAniSubType(AniSub);
 			if (!GearTok.IsEmpty()) RanChar->SetCustomWeaponMesh(GearTok, Archetype);
 			RanChar->SetWeaponVisible(true);
+
+			const FString DualLAsset = Net->GetItemCpsLeftAssetForGender(EffM, EffS, bFemaleChar);
+			const FString DualLCps = Net->GetItemCpsLeftFileNameForGender(EffM, EffS, bFemaleChar);
+			const FString DualLTok = (!DualLCps.IsEmpty() && DualLCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+				? DualLCps
+				: (!DualLAsset.IsEmpty() ? DualLAsset : DualLCps);
+			if (!DualLTok.IsEmpty())
+			{
+				RanChar->SetLeftWeaponVisible(true, DualLTok);
+				bEquippedDualLeft = true;
+			}
 		}
 		else
 		{
+			RanChar->SetWeaponAniSubType(0);
 			RanChar->SetWeaponVisible(false);
 		}
-		FString SubTok;
-		if (bHasSub)
+		if (bHasSub && !bSubIsAmmo)
 		{
 			const int32 EffLM = (SubEq.DisguiseMainID >= 0 && SubEq.DisguiseSubID >= 0) ? SubEq.DisguiseMainID : SubEq.MainID;
 			const int32 EffLS = (SubEq.DisguiseMainID >= 0 && SubEq.DisguiseSubID >= 0) ? SubEq.DisguiseSubID : SubEq.SubID;
-			SubTok = Net->GetItemCpsAssetForGender(EffLM, EffLS, bFemaleChar);
-			if (SubTok.IsEmpty()) SubTok = Net->GetItemCpsFileNameForGender(EffLM, EffLS, bFemaleChar);
+			const FString SubAsset = Net->GetItemCpsAssetForGender(EffLM, EffLS, bFemaleChar);
+			const FString SubCps = Net->GetItemCpsFileNameForGender(EffLM, EffLS, bFemaleChar);
+			const FString SubTok = (!SubCps.IsEmpty() && SubCps.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+				? SubCps
+				: (!SubAsset.IsEmpty() ? SubAsset : SubCps);
+			RanChar->SetLeftWeaponVisible(!SubTok.IsEmpty(), SubTok);
 		}
-		RanChar->SetLeftWeaponVisible(bHasSub, SubTok);
+		else if (!bEquippedDualLeft)
+		{
+			RanChar->SetLeftWeaponVisible(false);
+		}
 	}
 	if (bCharacterOpen) RefreshCharacterUI();
 }

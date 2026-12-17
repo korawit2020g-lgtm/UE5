@@ -56,6 +56,7 @@ public:
 	static void AuditRankBadges(URanNetBridgeSubsystem* Net, FString& OutSummary, int32& OutLoadedRanks, bool& bOutGuiMmrLoaded, bool& bOutThresholdsOk);
 	void SetWeaponVisible(bool bVisible);
 	void SetWeaponType(int32 ClassIdx);
+	void SetWeaponAniSubType(int32 AniSubType);
 	void SetCustomWeaponMesh(const FString& GearAssetName, int32 WeaponArchetypeOverride = -1);
 	void SetLeftWeaponVisible(bool bVisible, const FString& GearAssetName = FString());
 	void SetHeadGearMesh(const FString& GearAssetName);
@@ -275,6 +276,7 @@ private:
 	FString CurrentPetAssetStem;
 	FString CurrentPetSkeletonStem;
 	FVector CurrentPetAttOffset = FVector::ZeroVector;
+	float CurrentPetGroundBaseZ = -52.0f;
 	UPROPERTY()
 	TObjectPtr<UAnimSequence> CurrentPetIdleAnim;
 	UPROPERTY()
@@ -308,6 +310,7 @@ private:
 	TObjectPtr<UMaterialInstanceDynamic> WeaponAuraDynMat;
 
 	int32 CurrentWeaponClassIdx = 1;
+	int32 CurrentAniSubType = -1;
 	bool bIsFemaleCharacter = false;
 	bool bLeftHandWeaponActive = false;
 	int32 CurrentFaceIdx = 0;

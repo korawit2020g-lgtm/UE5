@@ -1160,6 +1160,14 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 				{
 					M.BoxItems = Cols[29].TrimStartAndEnd();
 				}
+				if (Cols.Num() >= 31)
+				{
+					M.AttackType = FCString::Atoi(*Cols[30].TrimStartAndEnd());
+				}
+				if (Cols.Num() >= 32)
+				{
+					M.HandFlags = ParseIntFlexible(Cols[31]);
+				}
 				ItemStatsMap.Add(MakeNativeKey(M.MainID, M.SubID), M);
 			}
 		}
@@ -3115,6 +3123,155 @@ FString URanNetBridgeSubsystem::GetItemCpsLeftFileName(int32 MainID, int32 SubID
 		return *Found;
 	}
 	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetItemCpsLeftFileNameForGender(int32 MainID, int32 SubID, bool bFemale) const
+{
+	const FString RawLeft = GetItemCpsLeftFileName(MainID, SubID);
+	if (RawLeft.IsEmpty() || !bFemale)
+	{
+		return RawLeft;
+	}
+	// Map Male left-hand weapon .abl/.cps to its Female counterpart if present in AttBoneRegistry / ArmorFemale
+	TArray<FString> FemaleCands;
+	FString Base = FPaths::GetCleanFilename(RawLeft);
+	FString Lower = Base.ToLower();
+	if (Lower.StartsWith(TEXT("m_")))
+	{
+		FemaleCands.Add(TEXT("w_") + Base.Mid(2));
+	}
+	if (Lower.Contains(TEXT("_ml.")))
+	{
+		FString Swap = Base;
+		Swap.ReplaceInline(TEXT("_ml."), TEXT("_wl."), ESearchCase::IgnoreCase);
+		FemaleCands.Add(Swap);
+	}
+	if (Lower.Contains(TEXT("_m_")))
+	{
+		FString Swap = Base;
+		Swap.ReplaceInline(TEXT("_m_"), TEXT("_w_"), ESearchCase::IgnoreCase);
+		FemaleCands.Add(Swap);
+	}
+	for (const FString& Cand : FemaleCands)
+	{
+		FRanAttBoneDef DummyDef;
+		if (ResolveAttBoneAsset(Cand, DummyDef))
+		{
+			return Cand;
+		}
+	}
+	return RawLeft;
+}
+
+FString URanNetBridgeSubsystem::GetItemCpsLeftAssetForGender(int32 MainID, int32 SubID, bool bFemale) const
+{
+	const FString LeftFile = GetItemCpsLeftFileNameForGender(MainID, SubID, bFemale);
+	if (bFemale && !LeftFile.IsEmpty())
+	{
+		FRanAttBoneDef Def;
+		if (ResolveAttBoneAsset(LeftFile, Def) && !Def.AssetPath.IsEmpty())
+		{
+			// Return the .abl filename so ResolveAttBoneForSlot picks the exact Female AttBone row!
+			if (LeftFile.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+			{
+				return LeftFile;
+			}
+			return Def.AssetPath;
+		}
+		// Check female skeletal .cps variant (e.g. w_infi_basic_gl.cps)
+		const FString RawOrig = GetItemCpsLeftFileName(MainID, SubID);
+		if (!RawOrig.IsEmpty() && !LeftFile.Equals(RawOrig, ESearchCase::IgnoreCase))
+		{
+			const FString Stem = FPaths::GetBaseFilename(LeftFile);
+			const FString FemSkel = FString::Printf(TEXT("/Game/RanChars/ArmorFemale/SKM_FArmor_Cps_%s/SKM_FArmor_Cps_%s.SKM_FArmor_Cps_%s"), *Stem, *Stem, *Stem);
+			if (FPackageName::DoesPackageExist(FemSkel))
+			{
+				return FemSkel;
+			}
+		}
+	}
+	// Prefer .abl filename when the left weapon is an AttBone link so ResolveAttBoneForSlot matches its exact AttachBone + Offset + Rot!
+	if (!LeftFile.IsEmpty() && LeftFile.EndsWith(TEXT(".abl"), ESearchCase::IgnoreCase))
+	{
+		FRanAttBoneDef Def;
+		if (ResolveAttBoneAsset(LeftFile, Def) && !Def.AssetPath.IsEmpty())
+		{
+			return LeftFile;
+		}
+	}
+	const FString RawAsset = GetItemCpsLeftAsset(MainID, SubID);
+	if (bFemale && RawAsset.Contains(TEXT("/RanChars/Armor/SKM_Armor_Cps_")))
+	{
+		// Avoid attaching Male skeletal mesh onto Female skeleton
+		return FString();
+	}
+	return RawAsset;
+}
+
+bool URanNetBridgeSubsystem::IsAmmoItem(int32 MainID, int32 SubID) const
+{
+	if (MainID < 0 || SubID < 0)
+	{
+		return false;
+	}
+	FRanItemStatMeta Meta;
+	if (GetItemStatMeta(MainID, SubID, Meta))
+	{
+		// GLItemDef.h: ITEM_ARROW=1, ITEM_CHARM=7, ITEM_BULLET=57
+		if (Meta.ItemType == 1 || Meta.ItemType == 7 || Meta.ItemType == 57)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+int32 URanNetBridgeSubsystem::ComputeWeaponAniSubType(int32 RMainID, int32 RSubID, int32 LMainID, int32 LSubID) const
+{
+	// 1:1 Juver2010 GLogicCommon.cpp::CHECK_ANISUB(pRHAND, pLHAND)
+	if (RMainID < 0 || RSubID < 0)
+	{
+		return 0; // AN_SUB_NONE
+	}
+	FRanItemStatMeta RMeta;
+	if (!GetItemStatMeta(RMainID, RSubID, RMeta))
+	{
+		return -1;
+	}
+	int32 LAtt = 0;
+	if (LMainID >= 0 && LSubID >= 0)
+	{
+		FRanItemStatMeta LMeta;
+		if (GetItemStatMeta(LMainID, LSubID, LMeta))
+		{
+			LAtt = LMeta.AttackType;
+		}
+	}
+	switch (RMeta.AttackType)
+	{
+	case 0:  return 0;  // ITEMATT_NOTHING -> AN_SUB_NONE
+	case 1:  // ITEMATT_SWORD
+		if (RMeta.IsBothHand()) return RMeta.IsBigWeapon() ? 9 : 2; // AN_SUB_BIGHSWORD : AN_SUB_TWOHSWORD
+		return (LAtt == 1) ? 3 : 1; // AN_SUB_EITHERSWORD : AN_SUB_ONEHSWORD
+	case 2:  // ITEMATT_BLADE
+		if (RMeta.IsBothHand()) return RMeta.IsBigWeapon() ? 13 : 12; // AN_SUB_BIGBLADE : AN_SUB_TWOBLADE
+		return (LAtt == 1 || LAtt == 2) ? 14 : 11; // AN_SUB_EITHERBLADE : AN_SUB_ONEBLADE
+	case 3:  return 4;  // ITEMATT_DAGGER -> AN_SUB_DAGGER
+	case 4:  return 5;  // ITEMATT_SPEAR -> AN_SUB_SPEAR
+	case 5:  return 10; // ITEMATT_STICK -> AN_SUB_STICK
+	case 6:  return 15; // ITEMATT_GAUNT -> AN_SUB_GAUNT
+	case 7:  return 6;  // ITEMATT_BOW -> AN_SUB_BOW
+	case 8:  return 7;  // ITEMATT_THROW -> AN_SUB_THROW
+	case 9:  return 18; // ITEMATT_GUN -> AN_SUB_DUALGUN
+	case 10: // ITEMATT_RAILGUN
+	case 11: // ITEMATT_PORTALGUN
+		return 19; // AN_SUB_GUN
+	case 12: return 20; // ITEMATT_SCYTHE -> AN_SUB_SCYTHE
+	case 13: return 21; // ITEMATT_DUALSPEAR -> AN_SUB_DUALSPEAR
+	case 14: return 22; // ITEMATT_SHURIKEN -> AN_SUB_SHURIKEN
+	case 15: return 23; // ITEMATT_EXTREME_GLOVE -> AN_SUB_EXTREME_FIST
+	default: return -1;
+	}
 }
 
 FString URanNetBridgeSubsystem::GetItemCpsCategory(int32 MainID, int32 SubID) const
