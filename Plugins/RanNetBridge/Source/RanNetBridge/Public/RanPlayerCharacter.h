@@ -117,6 +117,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	void ApplyMeshColor(UStaticMeshComponent* Comp, const FLinearColor& Color);

@@ -32,6 +32,123 @@ namespace
 		return FCString::Atoi(*S);
 	}
 
+	FString NormalizeRanStem(const FString& Raw, const TCHAR* OptionalExt = nullptr)
+	{
+		FString Clean = FPaths::GetCleanFilename(Raw.TrimStartAndEnd()).ToLower();
+		if (Clean.StartsWith(TEXT("-")))
+		{
+			Clean.RightChopInline(1);
+		}
+		if (OptionalExt && *OptionalExt && Clean.EndsWith(OptionalExt))
+		{
+			Clean.LeftChopInline(FCString::Strlen(OptionalExt));
+		}
+		if (Clean.Equals(TEXT("none")) || Clean.Equals(TEXT("null")) || Clean.Equals(TEXT("-")))
+		{
+			return FString();
+		}
+		return Clean;
+	}
+
+	FString NormalizeEffectCharStem(const FString& Raw)
+	{
+		FString Clean = NormalizeRanStem(Raw);
+		if (Clean.EndsWith(TEXT(".effskin_a")))
+		{
+			Clean.LeftChopInline(10);
+		}
+		else if (Clean.EndsWith(TEXT(".effskin")))
+		{
+			Clean.LeftChopInline(8);
+		}
+		else if (Clean.EndsWith(TEXT(".egp")))
+		{
+			Clean.LeftChopInline(4);
+		}
+		return Clean;
+	}
+
+	FString NormalizeAnimSkeletonStem(const FString& Raw)
+	{
+		FString Clean = NormalizeRanStem(Raw);
+		if (Clean.EndsWith(TEXT(".mxf")))
+		{
+			Clean.LeftChopInline(4);
+		}
+		else if (Clean.EndsWith(TEXT(".x")))
+		{
+			Clean.LeftChopInline(2);
+		}
+		return Clean;
+	}
+
+	void ParseSkillEffectSlotSpec(const FString& RawSpec, int32 InTime, int32 InPos, FRanSkillEffectSlot& OutSlot)
+	{
+		OutSlot.EffectTime = InTime;
+		OutSlot.EffectPos = InPos;
+		OutSlot.RawSpec = RawSpec.TrimStartAndEnd();
+		OutSlot.ElementStems.Init(FString(), 9);
+		OutSlot.DefaultStem.Reset();
+		if (OutSlot.RawSpec.IsEmpty())
+		{
+			return;
+		}
+
+		FString BasePart = OutSlot.RawSpec;
+		FString OverridePart;
+		if (OutSlot.RawSpec.Contains(TEXT("|")))
+		{
+			OutSlot.RawSpec.Split(TEXT("|"), &BasePart, &OverridePart);
+		}
+
+		OutSlot.ElementStems[0] = NormalizeRanStem(BasePart, TEXT(".egp"));
+		if (!OverridePart.IsEmpty())
+		{
+			TArray<FString> Pairs;
+			OverridePart.ParseIntoArray(Pairs, TEXT(","), true);
+			for (const FString& Pair : Pairs)
+			{
+				FString IdxStr, StemStr;
+				if (Pair.Split(TEXT(":"), &IdxStr, &StemStr))
+				{
+					const int32 ElemIdx = FCString::Atoi(*IdxStr.TrimStartAndEnd());
+					if (ElemIdx >= 0 && ElemIdx < 9)
+					{
+						OutSlot.ElementStems[ElemIdx] = NormalizeRanStem(StemStr, TEXT(".egp"));
+					}
+				}
+			}
+		}
+
+		OutSlot.DefaultStem = OutSlot.ElementStems[0];
+		if (OutSlot.DefaultStem.IsEmpty())
+		{
+			for (const FString& Candidate : OutSlot.ElementStems)
+			{
+				if (!Candidate.IsEmpty())
+				{
+					OutSlot.DefaultStem = Candidate;
+					break;
+				}
+			}
+		}
+	}
+
+#pragma pack(push, 1)
+	struct FRanSNetPcReqTaxi
+	{
+		uint32 dwSize;
+		uint32 nType;
+		uint16 wPosX;
+		uint16 wPosY;
+		uint32 dwSelectMap;
+		uint32 dwSelectStop;
+		uint32 dwGaeaID;
+		float vPos[3];
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanSNetPcReqTaxi) == 36, "SNETPC_REQ_TAXI must be 36 bytes (8B header + 28B body)");
+
 	FString DecodeRanBytes(const uint8* Bytes, int32 MaxBytes)
 	{
 		FString Out;
@@ -486,9 +603,11 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 	}
 
 	LoadTsvTable(FPaths::Combine(DataDir, TEXT("CrowNames.tsv")), CrowNameMap);
-	// Load 1:1 Crow (MainID,SubID) -> Real CHF 3D Asset Name & RiggedAssetPath (CrowChfMap.tsv)
+	// Load 1:1 Crow (MainID,SubID) -> Real CHF 3D Asset Name, RiggedAssetPath & SkeletonStem (CrowChfMap.tsv)
 	CrowChfAssetMap.Reset();
 	CrowRigAssetMap.Reset();
+	CrowSkeletonMap.Reset();
+	CrowChfStemToSkeletonMap.Reset();
 	{
 		TArray<FString> ChfLines;
 		if (FFileHelper::LoadFileToStringArray(ChfLines, *FPaths::Combine(DataDir, TEXT("CrowChfMap.tsv"))))
@@ -502,6 +621,7 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 				if (Cols[0].Split(TEXT(","), &MainS, &SubS) && MainS.IsNumeric() && SubS.IsNumeric())
 				{
 					const uint32 Key = MakeNativeKey(FCString::Atoi(*MainS), FCString::Atoi(*SubS));
+					const FString ChfStem = NormalizeRanStem(Cols[1], TEXT(".chf"));
 					const FString ChfAsset = Cols[2].TrimStartAndEnd();
 					if (!ChfAsset.IsEmpty())
 					{
@@ -513,6 +633,18 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 						if (!RigAsset.IsEmpty())
 						{
 							CrowRigAssetMap.Add(Key, RigAsset);
+						}
+					}
+					if (Cols.Num() >= 5)
+					{
+						const FString SkelStem = NormalizeAnimSkeletonStem(Cols[4]);
+						if (!SkelStem.IsEmpty())
+						{
+							CrowSkeletonMap.Add(Key, SkelStem);
+							if (!ChfStem.IsEmpty())
+							{
+								CrowChfStemToSkeletonMap.FindOrAdd(ChfStem) = SkelStem;
+							}
 						}
 					}
 				}
@@ -718,8 +850,10 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 		}
 	}
 
-	// Load AudioRegistry.tsv (LogicalKey\tCategory\tAssetPath\tSourceFile)
+	// Load AudioRegistry.tsv (LogicalKey\tCategory\tAssetPath\tSourceFile[\tWavID\tCategoryID])
 	AudioRegistryMap.Reset();
+	AudioStemAliasMap.Reset();
+	AudioWavIdMap.Reset();
 	{
 		TArray<FString> AudioLines;
 		const FString AudioRegPath = FPaths::Combine(DataDir, TEXT("AudioRegistry.tsv"));
@@ -727,8 +861,9 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 		{
 			for (const FString& RawLine : AudioLines)
 			{
-				const FString Line = RawLine.TrimStartAndEnd();
-				if (Line.IsEmpty()) continue;
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
 				TArray<FString> Cols;
 				Line.ParseIntoArray(Cols, TEXT("\t"), false);
 				if (Cols.Num() < 3) continue;
@@ -743,7 +878,51 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 						const FString BaseName = FPackageName::GetShortName(AssetPath);
 						AssetPath = FString::Printf(TEXT("%s.%s"), *AssetPath, *BaseName);
 					}
-					AudioRegistryMap.Add(KeyRaw.ToLower(), AssetPath);
+					const FString KeyLower = KeyRaw.ToLower();
+					AudioRegistryMap.Add(KeyLower, AssetPath);
+
+					const FString AssetShortLower = FPackageName::GetShortName(AssetPath).ToLower();
+					if (!AssetShortLower.IsEmpty())
+					{
+						AudioStemAliasMap.FindOrAdd(AssetShortLower) = AssetPath;
+					}
+					if (Cols.Num() >= 4)
+					{
+						const FString SrcLower = Cols[3].TrimStartAndEnd().ToLower();
+						if (!SrcLower.IsEmpty())
+						{
+							AudioStemAliasMap.FindOrAdd(SrcLower) = AssetPath;
+							const FString CleanFile = FPaths::GetCleanFilename(SrcLower);
+							if (!CleanFile.IsEmpty())
+							{
+								AudioStemAliasMap.FindOrAdd(CleanFile) = AssetPath;
+							}
+							const FString StemOnly = FPaths::GetBaseFilename(SrcLower);
+							if (!StemOnly.IsEmpty())
+							{
+								if (KeyLower.Equals(TEXT("sfx_") + StemOnly) || KeyLower.Equals(TEXT("bgm_") + StemOnly))
+								{
+									AudioStemAliasMap.Add(StemOnly, AssetPath);
+								}
+								else
+								{
+									AudioStemAliasMap.FindOrAdd(StemOnly) = AssetPath;
+								}
+							}
+						}
+					}
+					if (Cols.Num() >= 5)
+					{
+						const FString WavIdStr = Cols[4].TrimStartAndEnd();
+						if (WavIdStr.IsNumeric())
+						{
+							const int32 WavID = FCString::Atoi(*WavIdStr);
+							if (WavID > 0)
+							{
+								AudioWavIdMap.FindOrAdd(WavID) = AssetPath;
+							}
+						}
+					}
 				}
 			}
 		}
@@ -1414,6 +1593,418 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 	UE_LOG(LogRanNetBridge, Display,
 		TEXT("[RanNetBridge] Phase C/D Tables: MapEffectStems=%d MapEffectPlacements=%d EgpStems=%d Ranks=%d MapPropStems=%d MapPropPlacements=%d ItemCpsRows=%d"),
 		MapEffectsRegistry.Num(), TotalMapEffectPlacementCount, EffectEgpRegistry.Num(), RankRegistry.Num(), MapPropsRegistry.Num(), TotalMapPropPlacementCount, ItemCpsCategoryMap.Num());
+
+	// Phase E (v4.7.0): Load SkillEffectsRegistry.tsv
+	SkillEffectsMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("SkillEffectsRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			SkillEffectsMap.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 10) continue;
+				const FString MainS = Cols[0].TrimStartAndEnd();
+				if (!MainS.IsNumeric()) continue;
+
+				auto ColStr = [&Cols](int32 Idx) -> FString
+				{
+					return Cols.IsValidIndex(Idx) ? Cols[Idx].TrimStartAndEnd() : FString();
+				};
+				auto ColInt = [&Cols](int32 Idx) -> int32
+				{
+					return Cols.IsValidIndex(Idx) ? FCString::Atoi(*Cols[Idx].TrimStartAndEnd()) : 0;
+				};
+
+				FRanSkillEffectsEntry E;
+				E.MainID = FCString::Atoi(*MainS);
+				E.SubID = ColInt(1);
+				E.AnimMain = ColInt(2);
+				E.AnimSub = ColInt(3);
+				E.Delay4Damage = Cols.IsValidIndex(4) ? FCString::Atof(*Cols[4].TrimStartAndEnd()) : 0.0f;
+				E.TargTime = ColInt(5);
+				E.TargPosA = ColInt(6);
+				E.TargPosB = ColInt(7);
+				const FString TargOneStr = ColStr(8);
+				E.bTargOne = (FCString::Atoi(*TargOneStr) != 0) || TargOneStr.Equals(TEXT("true"), ESearchCase::IgnoreCase);
+				ParseSkillEffectSlotSpec(ColStr(9), E.TargTime, E.TargPosA, E.TargSlot);
+				E.TargEgp = E.TargSlot.DefaultStem;
+
+				ParseSkillEffectSlotSpec(ColStr(12), ColInt(10), ColInt(11), E.SelfZones[0]);
+				ParseSkillEffectSlotSpec(ColStr(15), ColInt(13), ColInt(14), E.SelfZones[1]);
+				ParseSkillEffectSlotSpec(ColStr(18), ColInt(16), ColInt(17), E.SelfZones[2]);
+
+				ParseSkillEffectSlotSpec(ColStr(21), ColInt(19), ColInt(20), E.TargZones[0]);
+				ParseSkillEffectSlotSpec(ColStr(24), ColInt(22), ColInt(23), E.TargZones[1]);
+				ParseSkillEffectSlotSpec(ColStr(27), ColInt(25), ColInt(26), E.TargZones[2]);
+
+				ParseSkillEffectSlotSpec(ColStr(29), ColInt(28), 0, E.SelfBodySlot);
+				E.SelfBodyEgp = E.SelfBodySlot.DefaultStem;
+
+				ParseSkillEffectSlotSpec(ColStr(31), ColInt(30), 0, E.TargBodies[0]);
+				ParseSkillEffectSlotSpec(ColStr(33), ColInt(32), 0, E.TargBodies[1]);
+
+				ParseSkillEffectSlotSpec(ColStr(34), 3, 0, E.HoldoutSlot);
+				E.HoldoutEgp = E.HoldoutSlot.DefaultStem;
+
+				SkillEffectsMap.Add(MakeNativeKey(E.MainID, E.SubID), E);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] SkillEffectsRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase E (v4.7.0): Load EffectCharRegistry.tsv
+	// FileName\tIsArray\tPieceType\tLayerIdx\tEffTypeID\tEffTypeName\tEgpRef\tTextureStem\tColorRGBA\tIntensity\tFlags
+	EffectCharMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("EffectCharRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 9) continue;
+				const FString RawFile = Cols[0].TrimStartAndEnd();
+				if (RawFile.IsEmpty() || RawFile.Equals(TEXT("FileName"), ESearchCase::IgnoreCase)) continue;
+				const FString FileKey = NormalizeRanStem(RawFile);
+				if (FileKey.IsEmpty()) continue;
+
+				FRanEffectCharLayer Layer;
+				Layer.FileName = FileKey;
+				const FString ArrStr = Cols[1].TrimStartAndEnd();
+				Layer.bIsArray = (FCString::Atoi(*ArrStr) != 0) || ArrStr.Equals(TEXT("true"), ESearchCase::IgnoreCase);
+				Layer.PieceType = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				Layer.LayerIdx = FCString::Atoi(*Cols[3].TrimStartAndEnd());
+				Layer.EffTypeID = ParseIntFlexible(Cols[4]);
+				Layer.EffTypeName = Cols[5].TrimStartAndEnd();
+				Layer.EgpRef = NormalizeRanStem(Cols[6], TEXT(".egp"));
+				Layer.TextureStem = NormalizeRanStem(Cols[7]);
+
+				const FString ColorStr = Cols[8].TrimStartAndEnd();
+				if (!ColorStr.IsEmpty())
+				{
+					TArray<FString> RgbaParts;
+					ColorStr.ParseIntoArray(RgbaParts, TEXT(","), true);
+					if (RgbaParts.Num() >= 3)
+					{
+						Layer.ColorR = FCString::Atof(*RgbaParts[0].TrimStartAndEnd());
+						Layer.ColorG = FCString::Atof(*RgbaParts[1].TrimStartAndEnd());
+						Layer.ColorB = FCString::Atof(*RgbaParts[2].TrimStartAndEnd());
+						Layer.ColorA = (RgbaParts.Num() >= 4) ? FCString::Atof(*RgbaParts[3].TrimStartAndEnd()) : 1.0f;
+					}
+				}
+				Layer.Color = FLinearColor(Layer.ColorR, Layer.ColorG, Layer.ColorB, Layer.ColorA);
+				Layer.Intensity = Cols.IsValidIndex(9) && !Cols[9].TrimStartAndEnd().IsEmpty()
+					? FCString::Atof(*Cols[9].TrimStartAndEnd())
+					: 1.0f;
+				Layer.Flags = Cols.IsValidIndex(10) ? ParseIntFlexible(Cols[10]) : 0;
+
+				EffectCharMap.FindOrAdd(FileKey).Add(Layer);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] EffectCharRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase E (v4.7.0): Load AnimCfgRegistry.tsv
+	// CfgStem\tSkeletonStem\tMainType\tSubType\tFlag\tUnitTime\tSTime\tETime\tStrikeEvents\tSoundEvents
+	AnimCfgMap.Reset();
+	AnimCfgActionIndex.Reset();
+	TotalAnimCfgStrikeCount = 0;
+	TotalAnimCfgSoundCount = 0;
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("AnimCfgRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			AnimCfgMap.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 8) continue;
+				const FString CfgRaw = Cols[0].TrimStartAndEnd();
+				if (CfgRaw.IsEmpty() || CfgRaw.Equals(TEXT("CfgStem"), ESearchCase::IgnoreCase)) continue;
+				const FString CfgStem = NormalizeRanStem(CfgRaw, TEXT(".cfg"));
+				if (CfgStem.IsEmpty()) continue;
+
+				FRanAnimCfgEntry Entry;
+				Entry.CfgStem = CfgStem;
+				Entry.SkeletonStem = NormalizeAnimSkeletonStem(Cols[1]);
+				Entry.MainType = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				Entry.SubType = FCString::Atoi(*Cols[3].TrimStartAndEnd());
+				Entry.Flag = ParseIntFlexible(Cols[4]);
+				Entry.UnitTime = FMath::Max(1, FCString::Atoi(*Cols[5].TrimStartAndEnd()));
+				Entry.STime = FCString::Atoi(*Cols[6].TrimStartAndEnd());
+				Entry.ETime = FCString::Atoi(*Cols[7].TrimStartAndEnd());
+
+				if (Cols.IsValidIndex(8))
+				{
+					const FString StrikeSpec = Cols[8].TrimStartAndEnd();
+					if (!StrikeSpec.IsEmpty())
+					{
+						TArray<FString> Tokens;
+						StrikeSpec.ParseIntoArray(Tokens, TEXT(";"), true);
+						for (const FString& Tok : Tokens)
+						{
+							TArray<FString> Parts;
+							Tok.ParseIntoArray(Parts, TEXT(":"), false);
+							if (Parts.Num() >= 3)
+							{
+								FRanAnimStrikeEvent Ev;
+								Ev.Piece = FCString::Atoi(*Parts[0].TrimStartAndEnd());
+								Ev.Effect = FCString::Atoi(*Parts[1].TrimStartAndEnd());
+								Ev.Frame = FCString::Atoi(*Parts[2].TrimStartAndEnd());
+								Entry.StrikeEvents.Add(Ev);
+								++TotalAnimCfgStrikeCount;
+							}
+						}
+					}
+				}
+
+				if (Cols.IsValidIndex(9))
+				{
+					const FString SoundSpec = Cols[9].TrimStartAndEnd();
+					if (!SoundSpec.IsEmpty())
+					{
+						TArray<FString> Tokens;
+						SoundSpec.ParseIntoArray(Tokens, TEXT(";"), true);
+						for (const FString& Tok : Tokens)
+						{
+							TArray<FString> Parts;
+							Tok.ParseIntoArray(Parts, TEXT(":"), false);
+							if (Parts.Num() >= 2)
+							{
+								FRanAnimSoundEvent Ev;
+								Ev.WavStem = NormalizeRanStem(Parts[0], TEXT(".wav"));
+								Ev.Frame = FCString::Atoi(*Parts[1].TrimStartAndEnd());
+								Ev.bLoop = Parts.IsValidIndex(2) && (FCString::Atoi(*Parts[2].TrimStartAndEnd()) != 0 || Parts[2].TrimStartAndEnd().Equals(TEXT("true"), ESearchCase::IgnoreCase));
+								if (!Ev.WavStem.IsEmpty())
+								{
+									Entry.SoundEvents.Add(Ev);
+									++TotalAnimCfgSoundCount;
+								}
+							}
+						}
+					}
+				}
+
+				AnimCfgMap.Add(CfgStem, Entry);
+				if (!Entry.SkeletonStem.IsEmpty())
+				{
+					const FString ActionKey = FString::Printf(TEXT("%s|%d|%d"), *Entry.SkeletonStem, Entry.MainType, Entry.SubType);
+					if (const FString* ExistingStem = AnimCfgActionIndex.Find(ActionKey))
+					{
+						// Prefer entry with strike/sound events if current indexed entry has none
+						const FRanAnimCfgEntry* ExistingEntry = AnimCfgMap.Find(*ExistingStem);
+						const bool bExistingEmpty = (!ExistingEntry || (ExistingEntry->StrikeEvents.Num() == 0 && ExistingEntry->SoundEvents.Num() == 0));
+						const bool bNewHasEvents = (Entry.StrikeEvents.Num() > 0 || Entry.SoundEvents.Num() > 0);
+						if (bExistingEmpty && bNewHasEvents)
+						{
+							AnimCfgActionIndex.Add(ActionKey, CfgStem);
+						}
+					}
+					else
+					{
+						AnimCfgActionIndex.Add(ActionKey, CfgStem);
+					}
+				}
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] AnimCfgRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase E (v4.7.0): Load ExpTable.tsv (Level\tExpMax\tExpMax2nd\tExpPcBase)
+	ExpTableRows.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("ExpTable.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			ExpTableRows.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 4) continue;
+				const FString LvStr = Cols[0].TrimStartAndEnd();
+				if (!LvStr.IsNumeric()) continue;
+
+				FRanExpTableRow Row;
+				Row.Level = FCString::Atoi(*LvStr);
+				Row.ExpMax = FCString::Atoi64(*Cols[1].TrimStartAndEnd());
+				Row.ExpMax2nd = FCString::Atoi64(*Cols[2].TrimStartAndEnd());
+				Row.ExpPcBase = FCString::Atoi(*Cols[3].TrimStartAndEnd());
+				ExpTableRows.Add(Row);
+			}
+			ExpTableRows.Sort([](const FRanExpTableRow& A, const FRanExpTableRow& B)
+			{
+				return A.Level < B.Level;
+			});
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] ExpTable.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase E (v4.7.0): Load SetOptionRegistry.tsv (SetID\tSetName\tPartsMask\tPartsLabels\tStagesSpec\tGenSources)
+	SetOptionMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("SetOptionRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 5) continue;
+				const FString IdStr = Cols[0].TrimStartAndEnd();
+				if (!IdStr.IsNumeric()) continue;
+
+				FRanSetOptionEntry Entry;
+				Entry.SetID = FCString::Atoi(*IdStr);
+				Entry.SetName = Cols[1].TrimStartAndEnd();
+				Entry.PartsMask = ParseIntFlexible(Cols[2]);
+
+				const FString LabelsRaw = Cols[3].TrimStartAndEnd();
+				if (!LabelsRaw.IsEmpty())
+				{
+					TArray<FString> Tokens;
+					if (LabelsRaw.Contains(TEXT(","))) LabelsRaw.ParseIntoArray(Tokens, TEXT(","), true);
+					else if (LabelsRaw.Contains(TEXT(";"))) LabelsRaw.ParseIntoArray(Tokens, TEXT(";"), true);
+					else LabelsRaw.ParseIntoArray(Tokens, TEXT("|"), true);
+					for (const FString& Tok : Tokens)
+					{
+						const FString CleanTok = Tok.TrimStartAndEnd();
+						if (!CleanTok.IsEmpty())
+						{
+							Entry.PartsLabels.Add(CleanTok);
+						}
+					}
+				}
+
+				const FString StagesRaw = Cols[4].TrimStartAndEnd();
+				if (!StagesRaw.IsEmpty())
+				{
+					TArray<FString> StageTokens;
+					StagesRaw.ParseIntoArray(StageTokens, TEXT(";"), true);
+					for (const FString& STok : StageTokens)
+					{
+						TArray<FString> Parts;
+						STok.ParseIntoArray(Parts, TEXT(":"), false);
+						if (Parts.Num() >= 4)
+						{
+							FRanSetOptionStage Stage;
+							Stage.PieceCount = FCString::Atoi(*Parts[0].TrimStartAndEnd());
+							Stage.VarType = FCString::Atoi(*Parts[1].TrimStartAndEnd());
+							Stage.VarName = Parts[2].TrimStartAndEnd();
+							Stage.DisplayValue = FCString::Atof(*Parts[3].TrimStartAndEnd());
+							Stage.bIsPercent = Parts.IsValidIndex(4) && (FCString::Atoi(*Parts[4].TrimStartAndEnd()) != 0 || Parts[4].TrimStartAndEnd().Equals(TEXT("true"), ESearchCase::IgnoreCase));
+							if (Stage.VarType != 0 && Stage.PieceCount >= 2)
+							{
+								Entry.Stages.Add(Stage);
+							}
+						}
+					}
+				}
+
+				Entry.GenSources = Cols.IsValidIndex(5) ? Cols[5].TrimStartAndEnd() : FString();
+				SetOptionMap.Add(Entry.SetID, Entry);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] SetOptionRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// Phase E (v4.7.0): Load TransportRegistry.tsv
+	// Kind\tSourceFile\tLinkID\tTaxiMapIdx\tTaxiStopIdx\tMapMain\tMapSub\tPosX\tPosY\tNpcMain\tNpcSub\tBasicCharge\tCharge\tProb\tMapName\tStopName
+	TransportStops.Reset();
+	CachedTaxiBasicCharge = 8000;
+	{
+		bool bFoundTaxiBasicCharge = false;
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("TransportRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			TransportStops.Reserve(Lines.Num());
+			for (const FString& RawLine : Lines)
+			{
+				FString Line = RawLine;
+				Line.ReplaceInline(TEXT("\r"), TEXT(""));
+				if (Line.TrimStartAndEnd().IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 16) continue;
+				const FString KindUpper = Cols[0].TrimStartAndEnd().ToUpper();
+				if (KindUpper.IsEmpty() || KindUpper.Equals(TEXT("KIND"))) continue;
+
+				FRanTransportStop Stop;
+				Stop.Kind = KindUpper;
+				Stop.SourceFile = FPaths::GetCleanFilename(Cols[1].TrimStartAndEnd()).ToLower();
+				Stop.LinkID = FCString::Atoi(*Cols[2].TrimStartAndEnd());
+				Stop.TaxiMapIdx = FCString::Atoi(*Cols[3].TrimStartAndEnd());
+				Stop.TaxiStopIdx = FCString::Atoi(*Cols[4].TrimStartAndEnd());
+				Stop.MapMain = FCString::Atoi(*Cols[5].TrimStartAndEnd());
+				Stop.MapSub = FCString::Atoi(*Cols[6].TrimStartAndEnd());
+				Stop.PosX = FCString::Atoi(*Cols[7].TrimStartAndEnd());
+				Stop.PosY = FCString::Atoi(*Cols[8].TrimStartAndEnd());
+				Stop.NpcMain = FCString::Atoi(*Cols[9].TrimStartAndEnd());
+				Stop.NpcSub = FCString::Atoi(*Cols[10].TrimStartAndEnd());
+				Stop.BasicCharge = FCString::Atoi64(*Cols[11].TrimStartAndEnd());
+				Stop.Charge = FCString::Atoi64(*Cols[12].TrimStartAndEnd());
+				Stop.Prob = FCString::Atoi(*Cols[13].TrimStartAndEnd());
+				Stop.MapName = Cols[14].TrimStartAndEnd();
+				Stop.StopName = Cols[15].TrimStartAndEnd();
+
+				if (!bFoundTaxiBasicCharge && Stop.Kind == TEXT("TAXI") && Stop.BasicCharge > 0)
+				{
+					CachedTaxiBasicCharge = Stop.BasicCharge;
+					bFoundTaxiBasicCharge = true;
+				}
+				TransportStops.Add(Stop);
+			}
+		}
+		else
+		{
+			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] TransportRegistry.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	UE_LOG(LogRanNetBridge, Display,
+		TEXT("[RanNetBridge] Phase E Tables: SkillEffects=%d EffectChar=%d AnimCfg=%d (Strikes=%d Sounds=%d) CrowSkels=%d ExpRows=%d SetOptions=%d TransportStops=%d"),
+		SkillEffectsMap.Num(), EffectCharMap.Num(), AnimCfgMap.Num(), TotalAnimCfgStrikeCount, TotalAnimCfgSoundCount,
+		CrowSkeletonMap.Num(), ExpTableRows.Num(), SetOptionMap.Num(), TransportStops.Num());
 }
 
 bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
@@ -1776,6 +2367,42 @@ FString URanNetBridgeSubsystem::ResolveAudioAssetPath(const FString& LogicalKey)
 	{
 		return *Found;
 	}
+	if (const FString* FoundAlias = AudioStemAliasMap.Find(KeyLower))
+	{
+		return *FoundAlias;
+	}
+	const FString Stem = FPaths::GetBaseFilename(KeyLower);
+	if (!Stem.IsEmpty())
+	{
+		if (const FString* FoundStem = AudioRegistryMap.Find(Stem))
+		{
+			return *FoundStem;
+		}
+		if (const FString* FoundSfx = AudioRegistryMap.Find(TEXT("sfx_") + Stem))
+		{
+			return *FoundSfx;
+		}
+		if (const FString* FoundBgm = AudioRegistryMap.Find(TEXT("bgm_") + Stem))
+		{
+			return *FoundBgm;
+		}
+		if (const FString* FoundAliasStem = AudioStemAliasMap.Find(Stem))
+		{
+			return *FoundAliasStem;
+		}
+		if (Stem.IsNumeric())
+		{
+			const int32 WavID = FCString::Atoi(*Stem);
+			if (const FString* FoundById = AudioWavIdMap.Find(WavID))
+			{
+				return *FoundById;
+			}
+			if (const FString* FoundWt = AudioRegistryMap.Find(TEXT("sfx_wt_") + Stem))
+			{
+				return *FoundWt;
+			}
+		}
+	}
 	return FString();
 }
 
@@ -1804,6 +2431,220 @@ FString URanNetBridgeSubsystem::GetCrowRigAssetPath(int32 MainID, int32 SubID) c
 		return *Found;
 	}
 	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetCrowSkeletonStem(int32 MainID, int32 SubID) const
+{
+	if (const FString* Found = CrowSkeletonMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return *Found;
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetCrowSkeletonStemByChf(const FString& ChfStem) const
+{
+	const FString Key = NormalizeRanStem(ChfStem, TEXT(".chf"));
+	if (Key.IsEmpty())
+	{
+		return FString();
+	}
+	if (const FString* Found = CrowChfStemToSkeletonMap.Find(Key))
+	{
+		return *Found;
+	}
+	return FString();
+}
+
+bool URanNetBridgeSubsystem::GetSkillEffectsEntry(int32 MainID, int32 SubID, FRanSkillEffectsEntry& OutEntry) const
+{
+	if (const FRanSkillEffectsEntry* Found = SkillEffectsMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		OutEntry = *Found;
+		return true;
+	}
+	return false;
+}
+
+TArray<FRanEffectCharLayer> URanNetBridgeSubsystem::GetEffectCharLayers(const FString& FileName) const
+{
+	const FString CleanKey = NormalizeRanStem(FileName);
+	if (CleanKey.IsEmpty())
+	{
+		return TArray<FRanEffectCharLayer>();
+	}
+	if (const TArray<FRanEffectCharLayer>* FoundExact = EffectCharMap.Find(CleanKey))
+	{
+		return *FoundExact;
+	}
+	const FString Stem = NormalizeEffectCharStem(CleanKey);
+	if (!Stem.IsEmpty())
+	{
+		if (const TArray<FRanEffectCharLayer>* FoundArr = EffectCharMap.Find(Stem + TEXT(".effskin_a")))
+		{
+			return *FoundArr;
+		}
+		if (const TArray<FRanEffectCharLayer>* FoundSingle = EffectCharMap.Find(Stem + TEXT(".effskin")))
+		{
+			return *FoundSingle;
+		}
+	}
+	return TArray<FRanEffectCharLayer>();
+}
+
+bool URanNetBridgeSubsystem::GetAnimCfgEntry(const FString& CfgStem, FRanAnimCfgEntry& OutEntry) const
+{
+	const FString Key = NormalizeRanStem(CfgStem, TEXT(".cfg"));
+	if (Key.IsEmpty())
+	{
+		return false;
+	}
+	if (const FRanAnimCfgEntry* Found = AnimCfgMap.Find(Key))
+	{
+		OutEntry = *Found;
+		return true;
+	}
+	return false;
+}
+
+bool URanNetBridgeSubsystem::FindAnimCfgByAction(const FString& SkeletonStem, int32 MainType, int32 SubType, FRanAnimCfgEntry& OutEntry) const
+{
+	const FString SkelKey = NormalizeAnimSkeletonStem(SkeletonStem);
+	if (SkelKey.IsEmpty())
+	{
+		return false;
+	}
+	if (SubType >= 0)
+	{
+		const FString ActionKey = FString::Printf(TEXT("%s|%d|%d"), *SkelKey, MainType, SubType);
+		if (const FString* CfgStemPtr = AnimCfgActionIndex.Find(ActionKey))
+		{
+			if (const FRanAnimCfgEntry* Found = AnimCfgMap.Find(*CfgStemPtr))
+			{
+				OutEntry = *Found;
+				return true;
+			}
+		}
+		return false;
+	}
+	for (const auto& Pair : AnimCfgMap)
+	{
+		if (Pair.Value.SkeletonStem == SkelKey && Pair.Value.MainType == MainType)
+		{
+			OutEntry = Pair.Value;
+			return true;
+		}
+	}
+	return false;
+}
+
+int64 URanNetBridgeSubsystem::GetExpMaxForLevel(int32 Level, bool bIs2nd) const
+{
+	if (ExpTableRows.Num() == 0)
+	{
+		return 0;
+	}
+	const int32 ClampedLv = FMath::Clamp(Level, 0, 259);
+	if (ExpTableRows.IsValidIndex(ClampedLv) && ExpTableRows[ClampedLv].Level == ClampedLv)
+	{
+		const FRanExpTableRow& Row = ExpTableRows[ClampedLv];
+		return bIs2nd ? Row.ExpMax2nd : Row.ExpMax;
+	}
+	for (const FRanExpTableRow& Row : ExpTableRows)
+	{
+		if (Row.Level == ClampedLv)
+		{
+			return bIs2nd ? Row.ExpMax2nd : Row.ExpMax;
+		}
+	}
+	return 0;
+}
+
+int64 URanNetBridgeSubsystem::GetLocalExpMax() const
+{
+	const int32 EffectiveLevel = FMath::Max(1, LocalCharProfile.Level);
+	const bool bIs2nd = (LocalCharProfile.ClassFlags & 0x0030) != 0;
+	if (!IsConnected() || LocalCharProfile.ExpMax <= 0 || (LocalCharProfile.ExpMax == 100 && EffectiveLevel <= 1))
+	{
+		const int64 TableExpMax = GetExpMaxForLevel(EffectiveLevel, bIs2nd);
+		if (TableExpMax > 0)
+		{
+			return TableExpMax;
+		}
+	}
+	return LocalCharProfile.ExpMax;
+}
+
+int32 URanNetBridgeSubsystem::GetExpPcBaseForLevel(int32 Level) const
+{
+	if (ExpTableRows.Num() == 0)
+	{
+		return 0;
+	}
+	const int32 ClampedLv = FMath::Clamp(Level, 0, 299);
+	if (ExpTableRows.IsValidIndex(ClampedLv) && ExpTableRows[ClampedLv].Level == ClampedLv)
+	{
+		return ExpTableRows[ClampedLv].ExpPcBase;
+	}
+	for (const FRanExpTableRow& Row : ExpTableRows)
+	{
+		if (Row.Level == ClampedLv)
+		{
+			return Row.ExpPcBase;
+		}
+	}
+	return 0;
+}
+
+bool URanNetBridgeSubsystem::GetSetOption(int32 SetID, FRanSetOptionEntry& OutEntry) const
+{
+	if (const FRanSetOptionEntry* Found = SetOptionMap.Find(SetID))
+	{
+		OutEntry = *Found;
+		return true;
+	}
+	return false;
+}
+
+TArray<FRanTransportStop> URanNetBridgeSubsystem::GetBusStopsForSource(const FString& SourceFile) const
+{
+	TArray<FRanTransportStop> Out;
+	const FString Key = FPaths::GetCleanFilename(SourceFile.TrimStartAndEnd()).ToLower();
+	for (const FRanTransportStop& Stop : TransportStops)
+	{
+		if (Stop.Kind == TEXT("BUS") && (Key.IsEmpty() || Stop.SourceFile == Key))
+		{
+			Out.Add(Stop);
+		}
+	}
+	return Out;
+}
+
+TArray<FRanTransportStop> URanNetBridgeSubsystem::GetTaxiStops() const
+{
+	TArray<FRanTransportStop> Out;
+	for (const FRanTransportStop& Stop : TransportStops)
+	{
+		if (Stop.Kind == TEXT("TAXI"))
+		{
+			Out.Add(Stop);
+		}
+	}
+	return Out;
+}
+
+int64 URanNetBridgeSubsystem::GetCalcTaxiCharge(int32 SelectMapIdx, int32 SelectStopIdx, int32 CurrentMapMain, int32 CurrentMapSub) const
+{
+	for (const FRanTransportStop& Stop : TransportStops)
+	{
+		if (Stop.Kind == TEXT("TAXI") && Stop.TaxiMapIdx == SelectMapIdx && Stop.TaxiStopIdx == SelectStopIdx)
+		{
+			const int64 Base = (Stop.BasicCharge > 0) ? Stop.BasicCharge : CachedTaxiBasicCharge;
+			const bool bSameMap = (Stop.MapMain == CurrentMapMain && Stop.MapSub == CurrentMapSub);
+			return Base + (bSameMap ? 0 : Stop.Charge);
+		}
+	}
+	return CachedTaxiBasicCharge;
 }
 
 FString URanNetBridgeSubsystem::GetItemCpsAsset(int32 MainID, int32 SubID) const
@@ -2123,6 +2964,8 @@ void URanNetBridgeSubsystem::Disconnect()
 	bRequestedServerList = false;
 	bIsAgentConnection = false;
 	bLoginSent = false;
+	LocalCharProfile = FRanCharProfile();
+	LastSyncedExpLevel = 0;
 	ResetQuickbarState(!HasAnyFlags(RF_BeginDestroyed | RF_FinishDestroyed) && !IsEngineExitRequested());
 }
 
@@ -3947,6 +4790,83 @@ bool URanNetBridgeSubsystem::SendBusRequest(int32 NpcGlobID, int32 StationID)
 	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_BUS, Body, sizeof(Body));
 }
 
+bool URanNetBridgeSubsystem::SendTaxiRequest(int32 PosX, int32 PosY, int32 SelectMapIdx, int32 SelectStopIdx, FVector RanPos)
+{
+	if (!IsConnected() || SelectMapIdx < 0 || SelectStopIdx < 0) return false;
+
+	int32 CardX = PosX;
+	int32 CardY = PosY;
+	if (CardX < 0 || CardY < 0)
+	{
+		for (const auto& Pair : CachedInventory)
+		{
+			const FRanInvenItemInfo& Item = Pair.Value;
+			if (Item.TurnNum <= 0 || Item.MainID < 0 || Item.SubID < 0) continue;
+			const uint32 Key = MakeNativeKey(Item.MainID, Item.SubID);
+			int32 ItemType = -1;
+			if (const FRanItemStatMeta* Stat = ItemStatsMap.Find(Key))
+			{
+				ItemType = Stat->ItemType;
+			}
+			else if (const FRanIconAtlasRef* Ref = ItemIconMap.Find(Key))
+			{
+				ItemType = Ref->ItemType;
+			}
+			if (ItemType == 54) // ITEM_TAXI_CARD
+			{
+				CardX = Item.PosX;
+				CardY = Item.PosY;
+				break;
+			}
+		}
+	}
+
+	if (CardX < 0 || CardY < 0)
+	{
+		const FString Msg = TEXT("[Taxi] ไม่พบการ์ดแท็กซี่ (Taxi Card, ItemType=54) ในกระเป๋า");
+		SetStatus(Msg);
+		OnQuickbarNotice.Broadcast(Msg);
+		OnTaxiFeedback.Broadcast(2); // EMTAXI_TAKE_TICKET
+		return false;
+	}
+
+	FRanSNetPcReqTaxi Pkt = {};
+	Pkt.dwSize = sizeof(FRanSNetPcReqTaxi);
+	Pkt.nType = static_cast<uint32>(RAN_MSG_GCTRL_REQ_TAXI);
+	Pkt.wPosX = static_cast<uint16>(CardX);
+	Pkt.wPosY = static_cast<uint16>(CardY);
+	Pkt.dwSelectMap = static_cast<uint32>(SelectMapIdx);
+	Pkt.dwSelectStop = static_cast<uint32>(SelectStopIdx);
+	Pkt.dwGaeaID = LocalGaeaID;
+	Pkt.vPos[0] = static_cast<float>(RanPos.X);
+	Pkt.vPos[1] = static_cast<float>(RanPos.Y);
+	Pkt.vPos[2] = static_cast<float>(RanPos.Z);
+
+	const uint8* BodyPtr = reinterpret_cast<const uint8*>(&Pkt) + 8;
+	constexpr int32 BodySize = sizeof(FRanSNetPcReqTaxi) - 8;
+	static_assert(BodySize == 28, "SNETPC_REQ_TAXI body must be 28 bytes");
+
+	SetStatus(FString::Printf(TEXT("Requesting Taxi Map=%u Stop=%u using Card(%u,%u) GaeaID=%u"),
+		Pkt.dwSelectMap, Pkt.dwSelectStop, Pkt.wPosX, Pkt.wPosY, Pkt.dwGaeaID));
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_GCTRL_REQ_TAXI, BodyPtr, BodySize);
+}
+
+FString URanNetBridgeSubsystem::GetTaxiFeedbackMessage(int32 FeedbackCode)
+{
+	switch (FeedbackCode)
+	{
+	case 0: return TEXT("ไม่สามารถเรียกแท็กซี่ได้ (เกิดข้อผิดพลาดทั่วไป)");
+	case 1: return TEXT("เรียกแท็กซี่สำเร็จ กำลังวาร์ปไปยังจุดหมาย...");
+	case 2: return TEXT("ไม่พบการ์ดแท็กซี่ (Taxi Card) ในกระเป๋า");
+	case 3: return TEXT("เงิน Gold ไม่เพียงพอสำหรับค่าโดยสารแท็กซี่");
+	case 4: return TEXT("ไม่ตรงตามเงื่อนไขการเข้าแผนที่ปลายทาง");
+	case 5: return TEXT("ไม่พบแผนที่ปลายทางในระบบแท็กซี่");
+	case 6: return TEXT("ไม่พบสถานีปลายทางในระบบแท็กซี่");
+	case 7: return TEXT("ไม่พบตำแหน่ง NPC แท็กซี่ที่แผนที่ปลายทาง");
+	default: return FString::Printf(TEXT("Taxi Feedback Code=%d"), FeedbackCode);
+	}
+}
+
 bool URanNetBridgeSubsystem::SendGateOut(int32 GateID, int32 ToIndex)
 {
 	if (!IsFieldConnected()) return false;
@@ -5730,7 +6650,7 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			int32 BrightVal = 0, LivingVal = 0;
 			uint16 SchoolVal = 0, HairVal = 0, HairColorVal = 0, FaceVal = 0, LvVal = 1, StatsPt = 0, APVal = 0, DPVal = 0, PAVal = 0, SAVal = 0, MAVal = 0, PKVal = 0;
 			uint16 StatsArr[6] = { 0 };
-			int64 MoneyVal = 0, ExpNowVal = 0, ExpMaxVal = 100;
+			int64 MoneyVal = 0, ExpNowVal = 0, ExpMaxVal = 0;
 
 			FMemory::Memcpy(&CharIdVal, CD + 76, 4);
 			FMemory::Memcpy(&ClassVal, CD + 120, 4);
@@ -5798,7 +6718,17 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			Prof.ContributionPoint = static_cast<int32>(ContribPt);
 			Prof.ActivityPoint = static_cast<int32>(ActivityPt);
 			Prof.ExpNow = ExpNowVal;
-			Prof.ExpMax = FMath::Max<int64>(1, ExpMaxVal);
+			Prof.ExpMax = (ExpMaxVal > 0) ? ExpMaxVal : 0;
+			{
+				const bool bIs2nd = (Prof.ClassFlags & 0x0030) != 0;
+				const int64 TableExpMax = GetExpMaxForLevel(Prof.Level, bIs2nd);
+				if (TableExpMax > 0 && (ExpMaxVal <= 0 || Prof.ExpMax <= 100 || LastSyncedExpLevel != Prof.Level))
+				{
+					Prof.ExpMax = TableExpMax;
+				}
+				LocalCharProfile = Prof;
+				LastSyncedExpLevel = Prof.Level;
+			}
 
 			// Phase B M1B: parse SCHARDATA m_tPREMIUM, m_bPREMIUM, m_tSTORAGE[3], m_bSTORAGE[3], m_szNick[33]
 			int64 PremiumTime = 0;
@@ -7013,6 +7943,21 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 
 		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] UPDATE_STATE: HP=%d/%d MP=%d/%d SP=%d/%d CP=%d/%d"),
 			Vitals.HP, Vitals.MaxHP, Vitals.MP, Vitals.MaxMP, Vitals.SP, Vitals.MaxSP, Vitals.CP, Vitals.MaxCP);
+		if (LocalCharProfile.ExpMax <= 0 || LastSyncedExpLevel != LocalCharProfile.Level)
+		{
+			const bool bIs2nd = (LocalCharProfile.ClassFlags & 0x0030) != 0;
+			const int64 TableExpMax = GetExpMaxForLevel(LocalCharProfile.Level, bIs2nd);
+			if (TableExpMax > 0)
+			{
+				const bool bChanged = (LocalCharProfile.ExpMax != TableExpMax);
+				LocalCharProfile.ExpMax = TableExpMax;
+				LastSyncedExpLevel = LocalCharProfile.Level;
+				if (bChanged)
+				{
+					OnCharProfileReceived.Broadcast(LocalCharProfile);
+				}
+			}
+		}
 		OnVitalsUpdated.Broadcast(Vitals);
 	}
 	else if (MsgType == RAN_MSG_GCTRL_UPDATE_STATE_BRD && PacketSize >= 16)
@@ -7176,7 +8121,52 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 	{
 		int64 NowExp = 0;
 		FMemory::Memcpy(&NowExp, PacketData + 8, 8);
+		LocalCharProfile.ExpNow = NowExp;
+		if (LocalCharProfile.ExpMax <= 0 || LastSyncedExpLevel != LocalCharProfile.Level)
+		{
+			const bool bIs2nd = (LocalCharProfile.ClassFlags & 0x0030) != 0;
+			const int64 TableExpMax = GetExpMaxForLevel(LocalCharProfile.Level, bIs2nd);
+			if (TableExpMax > 0)
+			{
+				const bool bChanged = (LocalCharProfile.ExpMax != TableExpMax);
+				LocalCharProfile.ExpMax = TableExpMax;
+				LastSyncedExpLevel = LocalCharProfile.Level;
+				if (bChanged)
+				{
+					OnCharProfileReceived.Broadcast(LocalCharProfile);
+				}
+			}
+		}
 		OnExpUpdated.Broadcast(NowExp);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_REQ_LEVELUP_FB && PacketSize >= 17)
+	{
+		// #pragma pack(1) SNETPC_REQ_LEVELUP_FB: [8..9]=wLevel, [10..11]=wStatsPoint, [12..15]=dwSkillPoint, [16]=bInitNowLevel
+		uint16 NewLevel = 1, NewStatsPt = 0;
+		uint32 NewSkillPt = 0;
+		FMemory::Memcpy(&NewLevel, PacketData + 8, 2);
+		FMemory::Memcpy(&NewStatsPt, PacketData + 10, 2);
+		FMemory::Memcpy(&NewSkillPt, PacketData + 12, 4);
+		const bool bInitNowLevel = (PacketData[16] != 0);
+
+		LocalCharProfile.Level = FMath::Max<int32>(1, static_cast<int32>(NewLevel));
+		LocalCharProfile.StatsPoint = static_cast<int32>(NewStatsPt);
+		LocalCharProfile.SkillPoint = static_cast<int32>(NewSkillPt);
+		if (bInitNowLevel)
+		{
+			LocalCharProfile.ExpNow = 0;
+		}
+		const bool bIs2nd = (LocalCharProfile.ClassFlags & 0x0030) != 0;
+		const int64 TableExpMax = GetExpMaxForLevel(LocalCharProfile.Level, bIs2nd);
+		if (TableExpMax > 0)
+		{
+			LocalCharProfile.ExpMax = TableExpMax;
+		}
+		LastSyncedExpLevel = LocalCharProfile.Level;
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] REQ_LEVELUP_FB: Lv=%d ExpMax=%lld StatPt=%d SkillPt=%d"),
+			LocalCharProfile.Level, LocalCharProfile.ExpMax, LocalCharProfile.StatsPoint, LocalCharProfile.SkillPoint);
+		OnCharProfileReceived.Broadcast(LocalCharProfile);
+		OnExpUpdated.Broadcast(LocalCharProfile.ExpNow);
 	}
 	else if (MsgType == RAN_MSG_GCTRL_UPDATE_MONEY && PacketSize >= 16)
 	{
@@ -7392,6 +8382,17 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
 		SetStatus(FString::Printf(TEXT("REQ_BUS_FB: Code=%d"), FbCode));
 		OnBusFeedback.Broadcast(FbCode);
+	}
+	else if (MsgType == RAN_MSG_GCTRL_REQ_TAXI_FB && PacketSize >= 12)
+	{
+		// SNETPC_REQ_TAXI_FB: [8..11]=EMTAXI_TAKE emFB (0..7) — received from AgentServer (bFromField==false) or FieldServer (bFromField==true)
+		int32 FbCode = 0;
+		FMemory::Memcpy(&FbCode, PacketData + 8, 4);
+		const FString FbMsg = GetTaxiFeedbackMessage(FbCode);
+		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] REQ_TAXI_FB (%s): Code=%d (%s)"),
+			bFromField ? TEXT("Field") : TEXT("Agent"), FbCode, *FbMsg);
+		SetStatus(FString::Printf(TEXT("REQ_TAXI_FB: %s (Code=%d)"), *FbMsg, FbCode));
+		OnTaxiFeedback.Broadcast(FbCode);
 	}
 	else if ((MsgType == RAN_MSG_LOBBY_QUEST_PROG || MsgType == RAN_MSG_LOBBY_QUEST_END
 		|| MsgType == RAN_MSG_GCTRL_QUEST_PROG_STREAM || MsgType == RAN_MSG_GCTRL_QUEST_END_STREAM) && PacketSize >= 12)

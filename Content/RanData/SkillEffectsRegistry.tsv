@@ -1,0 +1,992 @@
+MainID	SubID	AnimMain	AnimSub	Delay4Damage	TargTime	TargPosA	TargPosB	TargOne	TargEgp	SelfZone1Time	SelfZone1Pos	SelfZone1Egp	SelfZone2Time	SelfZone2Pos	SelfZone2Egp	SelfZone3Time	SelfZone3Pos	SelfZone3Egp	TargZone1Time	TargZone1Pos	TargZone1Egp	TargZone2Time	TargZone2Pos	TargZone2Egp	TargZone3Time	TargZone3Pos	TargZone3Egp	SelfBodyTime	SelfBodyEgp	TargBody1Time	TargBody1Egp	TargBody2Time	TargBody2Egp	HoldoutEgp
+0	0	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		1	0		5	0		2		2		3		
+0	1	9	25	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kcb112_t	5	0		0	faa101_st	2		3		
+0	2	9	32	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kpilsal_t	5	0		0	faa103_st	2		3		
+0	3	9	30	0	1	0	0	0		0	1		1	1		5	0		1	1	kcb112_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	1	fcc109	5	0		0	faa105_st	2		3		
+0	4	9	33	0	1	0	0	0		0	0	meongryoung_ready	1	0		5	0		1	1	fba101_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	miragekick_fire	5	0		0	fac109_st	1		3		
+0	5	9	24	0	1	1	1	0		0	0	faa108_st	1	0	meongryoung_ready	5	0		1	1	miragekick_fire	1	0	pungryonggak_fire	5	0		2		2		3		
+0	6	9	9	0	1	0	0	0		0	0		1	0	faa110	5	0		1	1	skill_shock	1	0	grounddestruction_fire|1:abb102_sk,2:abb102_sk,3:abb102_sk,4:abb102_sk,5:abb102_sk,7:abb102_sk	5	0		0	faa110_st	2		3		
+0	7	9	19	0	1	0	0	0	fcc111_at	0	0	meongryoung_ready	0	0	fcb112_at	5	0		2	1	kwon_t	1	1		5	0		0	faa112	2		3		
+0	8	9	2	0	1	0	0	0		0	0	fac111_st	1	0	meongryoung_ready	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	meongryoung_ready	5	0		0	fac111|1:faa101_st,2:faa101_st,3:faa101_st,4:faa101_st,5:faa101_st,7:faa101_st	2		3		
+0	9	9	8	0	1	0	0	0		0	0	fgg001_st	1	0		5	0		1	1	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	3	0	fgg001	5	0		0	|1:fac109_st,2:fac109_st,3:fac109_st,4:fac109_st	2		3		
+0	10	9	12	0	1	0	0	0		0	0	fac113	1	0	meongryoung_ready	5	0		1	1	skill_shock	1	0	meongryoung_ready	5	0		0	fac113	2		3		
+0	11	9	0	0	1	0	0	0	fab114_at	0	1		1	0		5	0		2	1	3punch_fire_2|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	2	1	kpilsal_t	5	0		0	fab114	2		3		
+0	12	9	36	0	1	0	0	0	fpg_02|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0	bowstring_att	1	0		5	0		2	1	kpilsal_t|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	fab114	2		3		
+0	13	9	41	0	1	0	0	0		0	0	gwangjo_ready	1	0		5	0		1	0	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,6:shock_p,7:sk_electric,8:shock_p	1	1	meongryoung_fire	5	0		0		2		3		
+0	14	9	45	0.2	1	0	0	1	sinkweontanyoun_fire	0	0	sinkweontanyoun_ready	2	0		5	0		1	0	skill_shock	2	0		5	0		0	sinkwantan_eff	2		0		
+0	15	9	48	0	1	0	0	0		0	0	flyingpunch_ready	1	0		5	0		1	0	flyingpunch_fire	1	0		5	0		0		2		3		
+0	16	9	51	0	1	0	0	0		0	0		1	0		5	0		1	0	meongryoung_ready|1:3punch_fire,2:3punch_fire,3:3punch_fire,4:3punch_fire,5:3punch_fire,6:3punch_fire,7:3punch_fire,8:3punch_fire	1	1	kpilsal_t	5	0		0		2		3		
+0	17	9	54	0	1	0	0	0	meongryoung_direct	0	0	meongryoung_ready	1	0	meongryoung_fire	5	0		1	0	meongryoung_fire	1	0	pungryonggak_ready	5	0		0		2		3		
+0	18	9	59	0	1	0	0	0	gyunbingjung_fire	0	0	gyunbingjung_ready|1:flyingpunch_ready,2:flyingpunch_ready,3:flyingpunch_ready,4:flyingpunch_ready,5:flyingpunch_ready,6:flyingpunch_ready,7:flyingpunch_ready,8:flyingpunch_ready	0	0	bowstring_att	5	0		1	0	sk_normal|1:flyingpunch_fire,2:flyingpunch_fire,3:flyingpunch_fire,4:flyingpunch_fire,5:flyingpunch_fire,6:flyingpunch_fire,7:flyingpunch_fire,8:flyingpunch_fire	2	0	gyunbingjung_att	5	0		0	fab114	2		3		
+0	19	9	56	0	1	0	0	0		0	0	hyeonchungkwon_ready	0	0		0	0		5	0	hyeonchungkwon_fire|1:3punch_fire,2:3punch_fire,3:3punch_fire,4:3punch_fire,5:3punch_fire,6:3punch_fire,7:3punch_fire,8:3punch_fire	1	1	heynmyungpaockwan_fire	5	0		0		2		3		
+0	20	9	64	0	1	0	0	0	bunhonma_direct	0	0	bunhonma_ready	1	0		5	0		2	0	bunhonma_fire	0	0		5	0		0		2		3		
+1	0	9	35	0	1	0	0	0		0	0		1	0		5	0		1	1	fba101_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	3punch_fire	5	0		0		2		3		
+1	1	9	28	0	1	0	0	0		0	1	kpilsal_t	1	0		5	0		1	1	kpilsal_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	3punch_fire	5	0		0	fba103	2		3		
+1	2	9	34	0	1	0	0	0		0	1	kpilsal_t	1	0		5	0		1	1	fba105_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	meongryoung_ready	5	0		0	fba107_st	2		3		
+1	3	9	29	0	1	0	0	0		1	0	pungryonggak_fire	1	0		5	0		1	1	fba105_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		0	fba107_st	2		3		
+1	4	9	55	0	0	0	0	0		0	0	pungryonggak_ready	1	0	meongryoung_direct	5	0		1	0	pungryonggak_fire	1	0	pungryonggak_ready	5	0		0		2		3		
+1	5	9	16	0	1	0	0	0		0	0	gwangjo_ready	1	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	1	kpilsal_t	5	0		0	fbc109	2		3		
+1	6	9	3	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	meongryoung_ready	5	0		1	fbd110	1	fbd110	3		
+1	7	9	22	0	1	0	0	0		0	0	fcb112_at	1	0		5	0		1	1	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fbc105_st|1:fba107_st,2:fba107_st,3:fba107_st,4:fba107_st	2		3	fbc105	
+1	8	9	15	0	1	0	0	0		0	0	youngsun	1	0		5	0		3	0	fcd109|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fcd109_st|1:fba107_st,2:fba107_st,3:fba107_st,4:fba107_st	2		3	fcd109	
+1	9	9	4	0	1	0	0	0		0	0	fbb109_st	0	0	meongryoung_ready	5	0		1	1	kcb112_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	pungryonggak_ready	5	0		0	fbb109	2		3		
+1	10	9	29	0	1	0	0	0	kaa109	0	0		1	0		5	0		2	0	sba108_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1		5	0		0	fba107_st	2		3		
+1	11	9	20	0	1	0	0	0		0	0		1	0		5	0		1	1	kcb112_t	1	0	fcb112_at	5	0		0	fba112	2		3		
+1	12	9	21	0	1	0	0	0		0	0	fba113	0	0	scd108_t	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	meongryoung_ready	5	0		0	fba113	2		3		
+1	13	9	18	0.1	1	0	0	0		0	0	agh|1:fbb114,2:fbb114,3:fbb114,4:fbb114,5:fbb114,7:fbb114	1	0	pungryonggak_ready	5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	1	kpilsal_t	5	0		0	fbb114	2		3		
+1	14	9	37	0.1	1	0	0	0		0	0	fsh01	0	0	fbb114	5	0		1	0	fsh	1	1	kwangsock_fire	5	0		0	fbb114	2		3		
+1	15	9	29	0	1	1	0	0	thunderforce_direct	0	0	youngsun	0	0	|8:yongsun	5	0		2	1	skill_shock|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	2	1	youngsun_att	5	0		0		2		3		
+1	16	9	46	0.2	2	0	0	0		0	0	ihyungpockyoulgak_ready	0	0		5	0		1	1	skill_shock	0	0		5	0		0	ihyengpok_eff	2		3		
+1	17	9	20	0	1	0	0	0		0	1	cyclekick_ready	0	0	deathcross_fire	5	0		1	1	cyclekick_fire	1	0	deathcross_fire	5	0		0		2		3		
+1	18	9	16	0	1	0	0	0	miragekick_direct	0	1	kpilsal_t	0	0		5	0		2	0	miragekick_fire	2	1	kcb112_t	5	0		0		2		3		
+1	19	9	60	0.2	1	0	0	0	hwanyoungsura_direct	0	0	hwanyoungsura_ready|1:ihyungpockyoulgak_ready,2:ihyungpockyoulgak_ready,3:ihyungpockyoulgak_ready,4:ihyungpockyoulgak_ready,5:ihyungpockyoulgak_ready,6:ihyungpockyoulgak_ready,7:ihyungpockyoulgak_ready,8:ihyungpockyoulgak_ready	0	0	meongryoung_ready	5	0		1	1	fsh|1:skill_shock,2:skill_shock,3:skill_shock,4:skill_shock,5:skill_shock,6:skill_shock,7:skill_shock,8:skill_shock	2	0	hwanyoungsura_fire	5	0		0	ihyengpok_eff	2		3		
+1	20	9	62	0	1	0	0	0		0	1	|1:cyclekick_ready,2:cyclekick_ready,3:cyclekick_ready,4:cyclekick_ready,5:cyclekick_ready,6:cyclekick_ready,7:cyclekick_ready,8:cyclekick_ready	0	0	|1:deathcross_fire,2:deathcross_fire,3:deathcross_fire,4:deathcross_fire,5:deathcross_fire,6:deathcross_fire,7:deathcross_fire,8:deathcross_fire	5	0		1	1	younghofung_fire01|1:cyclekick_fire,2:cyclekick_fire,3:cyclekick_fire,4:cyclekick_fire,5:cyclekick_fire,6:cyclekick_fire,7:cyclekick_fire,8:cyclekick_fire	5	0	younghofung_fire02|1:deathcross_fire,2:deathcross_fire,3:deathcross_fire,4:deathcross_fire,5:deathcross_fire,6:deathcross_fire,7:deathcross_fire,8:deathcross_fire	5	0		0		2		3		
+1	21	9	65	0	1	0	0	0	miragekick_direct	0	1	kpilsal_t	0	0		5	0		2	0	miragekick_fire	2	1	kcb112_t	5	0		0		2		3		
+2	0	9	23	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kpilsal_t	5	0		0	fca101_st	2		3		
+2	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		1	0		5	0		2		2		3		
+2	2	9	31	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kcb112_t	5	0		0	fca103_st	2		3		
+2	3	9	27	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kpilsal_t	5	0		0	fca105_st	2		3		
+2	4	9	26	0	1	0	0	0		0	1	kpilsal_t	1	0		5	0		1	0	meongryoung_ready|1:skill_shock,2:skill_shock,3:skill_shock,4:skill_shock,5:skill_shock,7:skill_shock	1	1	kcb112_t	5	0		0	fcb107_st	2		3		
+2	5	9	5	0	1	1	1	0		0	0	kpilsal_t	0	0	fcc109	5	0		1	1	skill_shock|1:shock,2:shock,3:shock,4:shock	0	0	pungryonggak_fire	5	0		0		2		3		
+2	6	9	6	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock	1	0	pungryonggak_fire	5	0		0	fcb110	2		3		
+2	7	9	56	0	0	0	0	0	guokyoul_direct	0	0	guokyoul_ready	1	0		5	0		2	0	guokyoul_fire	3	0		5	0		0		2		3		
+2	8	9	22	0	1	0	0	0		0	0		1	0		5	0		1	1	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fcb105_st|1:fba107_st,2:fba107_st,3:fba107_st,4:fba107_st	2		3	fcb105	
+2	9	9	15	0	1	0	0	0		0	0		1	0		5	0		3	0	fcd105|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fcd105_st|1:fba107_st,2:fba107_st,3:fba107_st,4:fba107_st	2		3		
+2	11	9	7	0	1	0	0	0		0	0	fcc106_st	1	0	fcc106	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	sba108_sk|1:fcc106,2:fcc106,3:fcc106,4:fcc106,5:fcc106,7:fcc106	5	0		0		2		3		
+2	12	9	11	0	1	0	0	0	fcc111_at	0	1	kpilsal_t	1	0		5	0		1	1	kpilsal_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	kcb112_t	5	0		0	fcc111_st	2		3		
+2	13	9	14	0	1	0	0	0		0	0	fcc112_st	1	0	fcc112_at	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0	fcc112_at	5	0		0		2		3		
+2	15	9	1	0	1	0	0	0		0	0	fcb112	1	0		5	0		1	0	fcb112_at	1	0		5	0		0		2		3		
+2	16	9	17	0	1	0	0	0		0	0	fcc114_bt	0	0	ays_02l	5	0		0	0	ays_02l	1	1	kpilsal_t	5	0		0	fcc114	2		3		
+2	17	9	38	0	1	0	0	0		0	0	fdf_01	1	0	fdf_02	5	0		1	0	grounddestruction_fire|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0	|1:grounddestruction_fire,2:grounddestruction_fire,3:grounddestruction_fire,4:grounddestruction_fire	5	0		0	fcc114	2		3		
+2	18	9	43	0	1	0	0	0		0	0		3	0		5	0		1	1	sk_normal|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0		5	0		0		2		3		
+2	19	9	47	0	1	0	0	0		0	0	grounddestruction_ready	1	0		5	0		2	0		1	0	grounddestruction_fire	5	0		0		2		3		
+2	20	9	50	0	1	0	0	0	finalflash_fire	0	0		1	1		5	0		2	0	meongryoung_ready	2	1	kpilsal_t	5	0		0		2		3		
+2	21	9	53	0	1	1	0	0	energycutter_direct	0	0	energycutter_ready	3	0		5	0		2	0	energycutter_fire	2	0	kwangsock_fire_4	5	0		0		2		3		
+2	22	9	58	0	1	0	0	0		0	0	grounddestruction_ready	1	0		5	0		2	0		1	0	grounddestruction_fire	5	0		0		2		3		
+2	23	9	61	0	1	0	0	0	finalflash_fire	0	0		1	1		5	0		2	0	meongryoung_ready	2	1	kpilsal_t	5	0		0		2		3		
+2	24	9	66	0	1	1	0	0	energycutter_direct	0	0	energycutter_ready	3	0		5	0		2	0	energycutter_fire	2	0	kwangsock_fire_4	5	0		0		2		3		
+3	0	9	10	0	1	0	0	0		0	0		1	0		5	0		3	0	skill_medit	3	0		5	0		0		3		3		
+3	2	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+3	3	9	22	0	1	0	0	0		0	0		1	0		5	0		1	1	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fac106_st|1:fba107_st,2:fba107_st,3:fba107_st,4:fba107_st	2		3	fac106	
+3	4	9	15	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+3	5	9	15	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	faa200	3		3		
+3	6	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+3	7	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+3	8	9	40	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kcb112_t	5	0		0	faa101_st	2		3		
+3	9	9	39	0	1	0	0	0		0	0		1	0		5	0		1	1	fba101_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	meongryoung_ready	5	0		0	fba103	2		3		
+3	10	9	49	0	1	0	0	0		0	0	transformer_ready	3	1		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		1		3	transform_nomal	3		transformer_guard
+3	11	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+3	13	9	44	0	1	0	0	1		0	0	hojosu_ready_s	1	0		5	0		1	0	hojosu_fire_s	2	0		5	0		0		2		3		
+3	14	9	44	0	1	0	0	1		0	0	hojosu_ready_s	1	0		5	0		1	0	hojosu_fire_s	2	0		5	0		0		2		3		
+3	15	9	44	0	1	0	0	1		0	0	hojosu_ready_n	1	0		5	0		1	0	hojosu_fire_n	2	0		5	0		0		2		3		
+3	16	9	44	0	1	0	0	1		0	0	hojosu_ready_n	1	0		5	0		1	0	hojosu_fire_n	2	0		5	0		0		2		3		
+3	17	9	44	0	1	0	0	1		0	0	hojosu_ready	1	0		5	0		1	0	hojosu_fire	2	0		5	0		0		2		3		
+3	18	9	44	0	1	0	0	1		0	0	hojosu_ready	1	0		5	0		1	0	hojosu_fire	2	0		5	0		0		2		3		
+3	19	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+3	20	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+4	0	16	17	0	0	0	0	0		1	0	kaa102	0	1	3punch_fire_2	5	0		1	1	skill_shock	1	0	3punch_fire	5	0		0	kac107_st	2		1		
+4	1	16	31	0	0	0	0	0		0	0	energyarrow_ready	0	0	|1:kaa102,2:kaa102,3:kaa102,4:kaa102,5:kaa102,7:kaa102	5	0		1	1	skill_shock	1	1	3punch_fire_2	5	0		2		2		3		
+4	2	16	0	0	1	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+4	3	16	27	0	1	0	0	0		0	0	kab105_st	1	0		5	0		1	0	kwangsock_fire_2	1	1	kdc106	5	0		0		2		3		
+4	4	16	22	0	1	0	0	0		0	0	youngsun	0	0		5	0		1	0	meongryoung_ready|1:shock_p,2:shock_p,3:shock_p,4:shock_p,5:shock_p,7:shock_p	1	1	kac109_t	5	0		0	kac107_st	2		3		
+4	5	16	10	0	0	1	0	0		0	1	kdc106	1	0		5	0		1	0	acc111_t	1	1	kdc106	5	0		0	kaa109_st	2		3		
+4	6	16	4	0.4	0	0	0	0	kcb105_s	0	0		0	0		5	0		1	1	skill_shock	2	0	meongryoung_ready	5	0		0	kaa112_st	2		3		
+4	7	16	21	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	1	1	kac111_t	5	0		0	kac111_st	2		3		
+4	8	16	23	0	1	0	0	0		0	0	kab113_st	0	0		5	0		1	0	kab113_t	1	0	drillshot_att	5	0		0		2		3		
+4	9	16	6	0	1	0	0	0	kab114_at	0	0	kab114_bt	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	1		5	0		0	kab114	2		3		
+4	10	16	32	0	1	0	0	0	kgp_02	0	0	kgp_01	0	0	youngsun	5	0		2	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,6:skill_shock,7:sk_electric,8:skill_shock	2	0	kwangsock_fire_3	5	0		0		2		3		
+4	11	16	17	0	1	0	0	0	kjh	0	0	kjh	1	0		5	0		2	1	shock_p_s	2	1	energyarrow_ready	5	0		0	kac107_st	2		1		
+4	12	16	38	0	1	0	0	0		0	0	chogukong_m	0	0		5	0		1	0	meongryoung_ready	1	1	kab105_st	5	0		0		2		3		
+4	13	16	10	0	1	0	0	0	amkwangpokryupa_fire	1	0		2	0		5	0		1	0		2	0	amkwangpokryupa_att	5	0		0		2		3		
+4	14	16	46	0	1	0	0	0	gumgislash_fire	0	0	energyarrow_ready_2|1:gumgislash_ready,2:gumgislash_ready,3:gumgislash_ready,4:gumgislash_ready,5:gumgislash_ready,6:gumgislash_ready,7:gumgislash_ready,8:gumgislash_ready	0	0	gumgislash_ready	5	0		2	1	kpilsal_t	1	1		5	0		0		2		3		
+4	15	16	49	0	1	0	0	0	shadowblade_ready	0	0		0	0		5	0		2	0	shadowblade_fire	1	1		5	0		0		2		3		
+4	16	16	52	0	0	0	0	0	wongi_fire_re	0	0	wongi_ready	1	0		5	0		1	0		3	0		5	0		0		2		3		
+4	17	16	57	0	1	0	0	0	|1:gumgislash_fire,2:gumgislash_fire,3:gumgislash_fire,4:gumgislash_fire,5:gumgislash_fire,6:gumgislash_fire,7:gumgislash_fire,8:gumgislash_fire	0	0	energyarrow_ready_2|1:gumgislash_ready,2:gumgislash_ready,3:gumgislash_ready,4:gumgislash_ready,5:gumgislash_ready,6:gumgislash_ready,7:gumgislash_ready,8:gumgislash_ready	5	0	daegumpokryu_fire	5	0		1	1	daegumpokryu_att01	1	1	miragekick_fire	5	0	daegumpokryu_att01	0		2		3		
+4	18	16	59	0	1	0	0	0	shadowblade_ready	0	0	chungwonryeokyeok_ready	1	0	chungwonryeokyeok_direct	5	0		1	0	chungwonryeokyeok_fire|1:shadowblade_fire,2:shadowblade_fire,3:shadowblade_fire,4:shadowblade_fire,5:shadowblade_fire,6:shadowblade_fire,7:shadowblade_fire,8:shadowblade_fire	3	1	chuhon_ready_4	5	0		0		2		3		
+4	19	16	61	0	3	0	0	0	ep4_nara	0	0	wongi_ready	1	0		5	0		2	0	ep3_ce_bomb	3	0		5	0		0		2		3		
+5	0	16	24	0	1	0	0	0		0	0	kcc103_st	0	0		5	0		2	0		3	0	kcc103	5	0		2		2		3		guard_s
+5	1	16	8	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_s	1	1	kwangsock_fire	5	0		0	kba101_st	2		3		
+5	2	16	24	0	1	0	0	0		0	0	kca106_st	0	0		5	0		2	0		3	0	kca106	5	0		2		2		3		guard_s
+5	3	16	15	0	0	0	0	0		0	0	kdc106_st	1	0	kdc106	5	0		1	0	shock_p	1	1	kpilsal_t	5	0		2		2		3		
+5	4	16	26	0	4	0	0	0		0	0	kdb107_st	1	0	kdb107	5	0		1	0	kdb107|1:shock_p,2:shock_p,3:shock_p,4:shock_p,5:shock_p,7:shock_p	1	1	kcb112_t	5	0		2		2		3		
+5	5	16	18	0	1	0	0	0		0	0		0	0		5	0		2	0		3	0	kcb111	5	0		2	kcb111_st	2		3		guard_s
+5	6	16	5	0	1	0	0	1	gumsincho_fire	0	0	gumsincho_fire	1	0		5	0		1	0	meongryoung_ready	0	0		5	0		0		2		3		
+5	7	16	14	0	1	0	0	0		0	0	kcb111_st	1	0	kcb111_at	5	0		1	0	kcb111_t	1	0	changryoungbaldo_fire	5	0		0	kcb111	2		3		
+5	8	16	12	0	1	0	0	0	kcb105_s	0	0	youngsun	0	0		5	0		2	0	meongryoung_ready|1:shock_p_s,2:shock_p_s,3:shock_p_s,4:shock_p_s,5:shock_p_s,7:shock_p_s	2	1	kdc106	5	0		0	kcb105_st	2		3		
+5	9	16	9	0	1	1	0	0	kcb112_a	0	0		0	0		5	0		2	1	kcb112_t	1	1	kdc106	5	0		0	kcb112_st	2		3		
+5	11	16	8	0	1	0	0	0		0	0	kca106_st	0	0		5	0		1	0	shock_s	1	0	kwangsock_fire_2	5	0		0	kba101_st	2		3		
+5	12	16	11	0	1	0	0	0	kcb114_at	0	0		0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	1		5	0		0	kcb114	2		3		
+5	13	16	34	0	1	0	0	0		0	0	khw01	1	0		5	0		1	0	khw	1	0	sca114_t	5	0		0	kcb111	2		3		
+5	14	16	35	0	1	0	0	0		0	0	fcb112_at	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	0	kjk	5	0		0	kcb114	2		3		
+5	15	16	39	0	1	0	0	0		0	0	pungkisung_ready	1	0	pungkisung_fire	5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	0		5	0		0		2		3		
+5	16	16	32	0.5	2	0	0	0		0	0	hwaryungpo_ready	1	0	hwaryungpo_fire	5	0		1	0	lightning_arrow	2	0		5	0		0		2		3		
+5	17	16	48	0	1	0	0	0	gumgirising_fire	0	0	gumgirising_ready	1	0	kdc106	5	0		1	1	kdc106	1	0		5	0		0		2		3		
+5	18	16	51	0	1	0	0	0	groundcutter_fire	0	0	groundcutter_ready	1	0		5	0		1	1		1	0		5	0		0		2		3		
+5	19	16	61	0.5	2	0	0	0		0	0	groundcutter_ready	1	0		5	0		0	0	bunsindo_ready	1	0	bunsindo_fire	5	0		0		2		3		
+5	20	16	49	0	1	0	0	0	|1:gumgirising_fire,2:gumgirising_fire,3:gumgirising_fire,4:gumgirising_fire,5:gumgirising_fire,6:gumgirising_fire,7:gumgirising_fire,8:gumgirising_fire	0	0	binghwagumpung_ready|1:gumgirising_ready,2:gumgirising_ready,3:gumgirising_ready,4:gumgirising_ready,5:gumgirising_ready,6:gumgirising_ready,7:gumgirising_ready,8:gumgirising_ready	1	0	binghwagumpung_direct	5	0		1	1	binghwagumpung_fire	3	0	chuhon_ready_4	5	0		0		2		3		
+5	21	16	19	0	1	0	0	0	seomgwngloe_direct|1:groundcutter_fire,2:groundcutter_fire,3:groundcutter_fire,4:groundcutter_fire,5:groundcutter_fire,6:groundcutter_fire,7:groundcutter_fire,8:groundcutter_fire	0	0	seomgwngloe_ready|1:groundcutter_ready,2:groundcutter_ready,3:groundcutter_ready,4:groundcutter_ready,5:groundcutter_ready,6:groundcutter_ready,7:groundcutter_ready,8:groundcutter_ready	1	0		5	0		2	1	seomgwngloe_fire	3	0	chuhon_ready_4	5	0		0		2		3		
+6	0	16	1	0	0	0	0	0	sandwind	1	0	kwangsock_fire_3	1	1	kpilsal_t	5	0		2	0	skill_shock	2	0	meongryoung_ready	5	0		0	kba101_st	2		3		
+6	1	16	0	0	4	0	0	0		0	0		0	0		5	0		1	0	meongryoung_ready	0	1	beokpacham_m	5	0		0	kbb104_st	2		3		
+6	2	16	16	0	1	0	0	0		1	1	kwangsock_fire	1	0		5	0		1	0	meongryoung_ready	1	1	skill_shock	5	0		0	kbb105_st	2		3		
+6	3	16	28	0	0	0	0	1	suracham_fire_n	0	0		0	0		5	0		1	0	shock_p_s	1	0	kba107_at	5	0		0	kba107_st	2		1		
+6	4	16	20	0	1	0	0	0	kcb105_s	1	0	pungryonggak_fire	0	0		5	0		2	0	kbc108_at|1:shock_p_s,2:shock_p_s,3:shock_p_s,4:shock_p_s,5:shock_p_s,7:shock_p_s	1	1	|1:kbc108_at,2:kbc108_at,3:kbc108_at,4:kbc108_at,5:kbc108_at	5	0		0	kbc108_st	2		3		
+6	5	16	19	0	4	0	0	0		0	0	kba109	0	0	kpilsal_t	5	0		1	0	shock_p_s	1	1	kac109_t	5	0		0		2		3		
+6	6	16	7	0	1	0	0	0		0	0	kbd105_st	1	1	kac109_t	5	0		2	0		3	0	kbd105	5	0		0		2		3		
+6	7	16	2	0	0	0	0	0	gumgirising_fire	0	0	pungkisung_ready	0	0		5	0		2	1	shock_p_s	2	1	kwangsock_fire	5	0		0	kbd111_st	2		3		
+6	8	16	5	0	1	0	0	0	kbb114_at	0	0	bowstring_fire_2	0	0		5	0		2	1	shock_p_s	2	0	kwangsock_fire_4	5	0		0	kbb114_st	2		3		
+6	9	16	29	0	1	0	0	0	kbd113_at	0	0	kpilsal_t	0	0		5	0		2	0	energyarrow_ready	1	1	kpilsal_t	5	0		0	kbd113_st	2		3		
+6	10	16	40	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_p_s	1	1	kwangsock_fire	5	0		0		2		3		
+6	11	16	48	0	1	0	0	0		0	0	kwangsock_fire_5	0	0	kxc_02	5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,6:skill_shock,7:sk_electric,8:skill_shock	1	0	kwangsock_fire_4	5	0		0	kba114_st	2		3		
+6	12	16	41	0	1	0	0	0		0	0	energyarrow_ready_2|1:beokpacham_m,2:beokpacham_m,3:beokpacham_m,4:beokpacham_m,5:beokpacham_m,7:beokpacham_m	1	0	beokpacham_fire	5	0		1	0	grounddestruction_fire	1	0	kwangsock_fire_4|1:beokpacham_att,2:beokpacham_att,3:beokpacham_att,4:beokpacham_att,5:beokpacham_att,7:beokpacham_att	5	0		0		2		3		
+6	13	16	5	0	1	0	0	0		0	0	changryoungbaldo_ready	1	0		5	0		1	0	changryoungbaldo_fire	3	0		5	0		0	changryoung_eff	2		3		
+6	14	16	46	0	1	0	0	0	bladecutter_direct_2|8:bladecutter_direct	0	0	bladecutter_ready	1	0		5	0		2	0	bladecutter_fire	2	0	kwangsock_fire_3	5	0		0		2		3		
+6	15	16	5	0	1	0	0	0	bigblade_fire	0	0	bigblade_ready	1	0		5	0		2	0	pungryonggak_fire	1	0		5	0		0		2		3		
+6	16	16	53	0	0	0	0	0		0	0	meongryoung_fire	1	0		5	0		1	0	kwangsock_fire	1	1	meongryoung_fire	5	0		0		2		3		
+6	17	16	56	0	1	0	0	0	|1:bladecutter_direct_2,2:bladecutter_direct_2,3:bladecutter_direct_2,4:bladecutter_direct_2,5:bladecutter_direct_2,6:bladecutter_direct_2,7:bladecutter_direct_2,8:bladecutter_direct	0	0	jilpungcham_ready|1:bladecutter_ready,2:bladecutter_ready,3:bladecutter_ready,4:bladecutter_ready,5:bladecutter_ready,6:bladecutter_ready,7:bladecutter_ready,8:bladecutter_ready	0	0	kba109	0	0	chuhon_ready	1	0	miragekick_fire|1:bladecutter_fire,2:bladecutter_fire,3:bladecutter_fire,4:bladecutter_fire,5:bladecutter_fire,6:bladecutter_fire,7:bladecutter_fire,8:bladecutter_fire	2	0	|1:kwangsock_fire_3,2:kwangsock_fire_3,3:kwangsock_fire_3,4:kwangsock_fire_3,5:kwangsock_fire_3,6:kwangsock_fire_3,7:kwangsock_fire_3,8:kwangsock_fire_3	5	0		0		2		3		
+6	18	16	58	0	1	0	0	0	|1:bigblade_fire,2:bigblade_fire,3:bigblade_fire,4:bigblade_fire,5:bigblade_fire,6:bigblade_fire,7:bigblade_fire,8:bigblade_fire	0	0	janwolgum_ready|1:bigblade_ready,2:bigblade_ready,3:bigblade_ready,4:bigblade_ready,5:bigblade_ready,6:bigblade_ready,7:bigblade_ready,8:bigblade_ready	1	0	janwolgum_fire	5	0		3	0	chuhon_ready_4	5	0	lightning_arrow	5	0		0		2		3		
+6	19	16	62	0	0	0	0	0		1	0	janhontal_fire01	5	0	janhontal_fire02	5	0		3	0	chuhon_ready_4	1	1	danchun_fire	5	0		0		2		3		
+7	0	16	25	0	1	0	0	0		0	0		1	0		5	0		3	0	skill_medit	3	0		5	0		0		3		3		
+7	3	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+7	4	16	30	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+7	5	16	30	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	kaa200	3		3		
+7	6	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+7	7	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+7	8	16	36	0	1	0	0	0		0	0	kpilsal_t	0	0		5	0		1	0	cham	1	0	meongryoung_ready	5	0		0	kba101_st	2		3		
+7	9	16	37	0	0	0	0	0	bowstring_fire_2|1:sandwind,2:sandwind,3:sandwind,4:sandwind,5:sandwind,7:sandwind	0	0		0	0		5	0		2	0	shock_p_s	2	0	sandwind	5	0		0	kba101_st	2		3		
+7	10	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard
+7	11	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+7	13	16	42	0	1	0	0	0		1	0	suracham_fire_s	1	0		5	0		1	1	shock_p_s	3	0		5	0		0	sword_force	2		3		
+7	14	16	42	0	1	0	0	0		1	0	suracham_fire_s	1	0		5	0		1	1	shock_p_s	3	0		5	0		0	sword_force	2		3		
+7	15	16	42	0	1	0	0	0		1	0	suracham_fire_n	1	0		5	0		1	1	shock_p_s	3	0		5	0		0	sword_force	2		3		
+7	16	16	42	0	1	0	0	0		1	0	suracham_fire_n	1	0		5	0		1	1	shock_p_s	3	0		5	0		0	sword_force	2		3		
+7	17	16	42	0	1	0	0	0		1	0	suracham_fire	1	0		5	0		1	1	shock_p_s	3	0		5	0		0	sword_force	2		3		
+7	18	16	42	0	1	0	0	0		1	0	suracham_fire	1	0		5	0		1	1	shock_p_s	3	0		5	0		0	sword_force	2		3		
+7	19	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+7	20	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+8	0	17	17	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	0		0	0		5	0		2	0	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		2		2		3		
+8	1	17	4	0	1	0	0	0		0	0	abb01_st	0	0		5	0		2	0		0	0	abb01	5	0		2		2		3		
+8	2	17	12	1	3	0	0	0		0	0		1	1	aaa105_a|1:abb105_a,2:abd105_a,3:abc105_a,4:abe105_a,5:abs105_a,7:abc105_a	5	0		2	0	abb102_sk|2:aac01_sk,3:aac02_sk,4:abe102_sk,5:sk_stone,7:aac02_sk	1	0	abb105_t|2:abd105_t,3:abc105_t,4:abe105_t,5:abs105_t,7:abc105_t	5	0		0	abb105_st|2:abd105_st,3:abc105_st,4:abe105_st,7:abc105_st	2		3		
+8	3	17	4	0	1	0	0	0		0	1	aba106_st	0	0		5	0		2	0		3	0	aba106	5	0		2		2		3		
+8	4	17	10	0	1	1	1	0	aba108_a	0	0	aba108	1	0		5	0		2	1		3	0		5	0		0	aba108_st	2		3		
+8	5	17	2	0	1	1	1	0	aaa102_a	0	1	aaa102_st	0	0		5	0		2	1	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		2		2		3		
+8	6	17	12	1	3	0	0	0		0	0		1	1	aaa105_a|1:abb105_a,2:abd105_a,3:abc105_a,4:abe105_a,5:abs105_a,7:abc105_a	5	0		2	0	abb102_sk|2:aac01_sk,3:aac02_sk,4:abe102_sk,5:sk_stone,7:aac02_sk	1	0	abb105_t|2:abd105_t,3:abc105_t,4:abe105_t,5:abs105_t,7:abc105_t	5	0		0	abb105_st|2:abd105_st,3:abc105_st,4:abe105_st,7:abc105_st	2		3		
+8	7	17	15	0	1	1	1	1	aad112_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	1	aad112_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	3	0		5	0		0	aad112_st	2		3		
+8	8	4	6	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	1	kpilsal_t	0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	2	0	skill_shock	5	0		2		2		3		
+8	9	17	6	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	0	aac113_st	0	0		5	0		2	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	3	0		5	0		0	aac113_st	2		3		
+8	10	17	13	0	1	1	1	0		1	1	aac114_a	0	1		5	0		2	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	aac114_t	5	0		0	aac114	2		3		
+8	11	17	19	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	1		0	0		5	0		2	0	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	3	0		5	0		2		2		3		
+8	12	17	20	0	1	0	0	0	adu	1	1		0	1		5	0		2	0	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0		5	0		0		2		3		
+8	13	17	27	0	1	1	1	0		0	0	siwinansa	0	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	3	0		5	0		0	|1:aac113_st,2:aac113_st,3:aac113_st,4:aac113_st,7:aac113_st	2		3		
+8	14	17	31	0	1	0	0	1	suhobuno_fire	0	0	suhobuno_ready	1	0		5	0		0	0	suhobuno_att	3	0		5	0		0		2		3		
+8	15	17	34	0	1	1	1	0	tripleshot_direct	0	0	tripleshot_ready	0	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	3	0		5	0		0	|1:aac113_st,2:aac113_st,3:aac113_st,4:aac113_st,7:aac113_st	2		3		
+8	16	17	37	0	1	1	1	1	cresento_direct	0	0	cresento_ready	0	0		5	0		2	1	cresento_att	3	0		5	0		0	|1:aac113_st,2:aac113_st,3:aac113_st,4:aac113_st,7:aac113_st	2		3		
+8	17	17	40	0	0	0	0	0	simyeongwan_direct	0	0	simyeongwan_ready	1	0		5	0		2	0	simyeongwan_fire	3	0		5	0		0		2		3		
+8	18	17	45	0	1	1	1	0	|1:tripleshot_direct,2:tripleshot_direct,3:tripleshot_direct,4:tripleshot_direct,5:tripleshot_direct,6:tripleshot_direct,7:tripleshot_direct,8:tripleshot_direct	0	0	ryoungkyukgi_ready|1:tripleshot_ready,2:tripleshot_ready,3:tripleshot_ready,4:tripleshot_ready,5:tripleshot_ready,6:tripleshot_ready,7:tripleshot_ready,8:tripleshot_ready	0	0		5	0		2	1	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	ryoungkyukgi_fire	5	0		0	|1:aac113_st,2:aac113_st,3:aac113_st,4:aac113_st,7:aac113_st	2		3		
+8	19	17	46	0	1	1	1	1	surachun_direct|1:cresento_direct,2:cresento_direct,3:cresento_direct,4:cresento_direct,5:cresento_direct,6:cresento_direct,7:cresento_direct,8:cresento_direct	0	0	surachun_ready|1:cresento_ready,2:cresento_ready,3:cresento_ready,4:cresento_ready,5:cresento_ready,6:cresento_ready,7:cresento_ready,8:cresento_ready	0	0		5	0		2	1	surachun_fire|1:cresento_att,2:cresento_att,3:cresento_att,4:cresento_att,5:cresento_att,6:cresento_att,7:cresento_att,8:cresento_att	3	0		5	0		0	|1:aac113_st,2:aac113_st,3:aac113_st,4:aac113_st,7:aac113_st	2		3		
+8	20	17	49	0	0	0	0	0		0	0	kwaeposeom_ready	1	0	kwaeposeom_direct	5	0		5	0	kwaeposeom_fire	3	0		5	0		0		2		3		
+9	0	17	15	0	1	1	0	0	aba101_a|1:acb107_a,2:acd107_a,3:acc107_a,4:ace107_a,5:acs107_a,7:acc107_a	0	0		0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		0	acb107_st|2:acd107_st,3:acc107_st,4:ace107_st,7:acc107_st	2		3		
+9	1	17	3	0	1	0	0	0		0	1		0	0		5	0		1	1	skill_shock|1:shock,2:shock,3:shock,4:shock,5:shock,7:shock	1	1	miragekick_fire	5	0		0	aca103_st	2		3		
+9	2	17	5	0	1	0	0	0	aba04	0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+9	3	17	3	0	1	1	1	0		0	0		0	0		5	0		1	1	skill_shock	1	1	kpilsal_t	5	0		0	abb106_st	2		3		
+9	4	17	1	0	1	1	1	0	aca108_a	0	0		0	0		5	0		2	0	aca108_sk	0	0		5	0		0	aca108_st	2		3		
+9	5	17	16	0	1	1	1	1	abc111_a	0	0		0	0		5	0		2	1	skill_shock	3	0	abc111	5	0		0	abc111_st	2		3		
+9	6	17	16	0	1	1	1	1	abb113_a	0	0		0	0		5	0		2	1	abb113_t	0	1		5	0		0	abb113_st	2		3		
+9	7	17	16	0	1	1	1	0	aba112_a	0	0	aba112_st01	0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	2	0	aba112_t	5	0		0	aba112_st	2		3		
+9	8	17	5	0	1	0	0	0	aba04	0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+9	9	17	16	0	1	1	1	0	abp113_a	0	0	abp113_st	0	0		5	0		1	1		2	0		5	0		0	abp113_st	2		3		
+9	10	17	16	0	1	1	0	0	abc114_a	0	0	abc114_st	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	2	0		5	0		0		2		3		
+9	11	17	21	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	1		0	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		0	aca103_st	2		3		
+9	12	17	22	0	1	0	0	0	adk	0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+9	13	17	23	0	1	1	0	0		0	0	scd108_st	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	0	ays_02l	5	0		0		2		3		
+9	14	17	28	0	1	1	0	0	chungroeng_fire	0	0	chungroeng_m	0	0		5	0		1	1	skill_shock|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	0		5	0		0		2		3		
+9	15	17	32	0	1	0	0	1	giryoungpamyaulsa_fire	0	0	giryoungpamyaulsa_ready	1	0		5	0		1	0		3	0		5	0		0		2		1		
+9	16	17	35	0	1	0	0	1	drillshot_direct	0	0	drillshot_ready	1	0		5	0		2	0	drillshot_att	1	0		5	0		0		2		0		
+9	17	17	38	0	1	1	0	1	hyperbow_direct	0	0	hyperbow_ready	0	0		5	0		2	1	hyperbow_fire	1	0		5	0		0		2		3		
+9	18	17	41	0	1	0	0	0		0	0	bakkweyjir_ready	1	0		5	0		1	0	bakkweyjir_fire	3	0		5	0		0		2		3		
+9	19	17	43	0	1	0	0	1	samhwajuksa_direct|1:drillshot_direct,2:drillshot_direct,3:drillshot_direct,4:drillshot_direct,5:drillshot_direct,6:drillshot_direct,7:drillshot_direct,8:drillshot_direct	0	0	samhwajuksa_ready|1:drillshot_ready,2:drillshot_ready,3:drillshot_ready,4:drillshot_ready,5:drillshot_ready,6:drillshot_ready,7:drillshot_ready,8:drillshot_ready	0	0	samhwajuksa_ready	5	0		2	0	|1:drillshot_att,2:drillshot_att,3:drillshot_att,4:drillshot_att,5:drillshot_att,6:drillshot_att,7:drillshot_att,8:drillshot_att	2	0	samhwajuksa_fire	5	0		0		2		0		
+9	20	17	47	0	1	1	0	1	ganghwana_direct|1:hyperbow_direct,2:hyperbow_direct,3:hyperbow_direct,4:hyperbow_direct,5:hyperbow_direct,6:hyperbow_direct,7:hyperbow_direct,8:hyperbow_direct	0	0	ganghwana_ready|1:hyperbow_ready,2:hyperbow_ready,3:hyperbow_ready,4:hyperbow_ready,5:hyperbow_ready,6:hyperbow_ready,7:hyperbow_ready,8:hyperbow_ready	0	0		5	0		2	1	ganghwana_fire|1:hyperbow_fire,2:hyperbow_fire,3:hyperbow_fire,4:hyperbow_fire,5:hyperbow_fire,6:hyperbow_fire,7:hyperbow_fire,8:hyperbow_fire	1	0		5	0		0		2		3		
+9	21	17	50	0	1	0	0	0		0	0		1	0		5	0		1	0	jihyeolpog_fire	3	0		5	0		0		2		3		
+10	0	17	18	0	0	0	0	0		0	1		1	0	kdc106	5	0		1	0	shock_p	1	0		5	0		2		2		3		
+10	1	17	5	0	0	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		0	ada103_st	2		3	ada103	
+10	2	17	4	0	1	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+10	3	4	6	0	1	1	1	0	ada108_a	0	0	ada108	0	0		5	0		2	1	health_e	0	0		5	0		2		2		3		
+10	4	17	42	0	0	0	0	1	payeoljul_fire_re	0	0	payeoljul_ready	1	0	simyeongwan_direct	5	0		1	0	payeoljul_fire_re	2	0	simyeongwan_direct	5	0		0		2		3		
+10	5	4	6	0	1	1	1	0	acb108_a	0	0		1	0		5	0		2	1	skill_shock	1	0		5	0		0	acb107_st	2		3		
+10	6	17	8	0	1	1	1	0	acb110_a	0	0	acb110	1	0		5	0		2	0		3	0		5	0		0		2		3		
+10	9	4	6	0	1	1	1	0	acb103_a	0	0		1	0		5	0		2	1	skill_shock	1	0		5	0		0	acb107_st	2		3		
+10	10	17	0	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	0		0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		2		2		3		
+10	11	17	7	0	1	1	1	0		0	0	acc111_st	0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	acc111_t	5	0		0	acc111_st	2		3		
+10	12	17	16	0	1	1	1	1	acb112_a	0	0		0	0		5	0		2	0	acb112_t	1	1		5	0		0	acb112_st	2		3		
+10	13	4	6	0	1	1	1	0	acb103_a	0	0		0	0		5	0		1	0	skill_shock	1	1		5	0		0	acb107_st	2		3		
+10	14	17	16	0	1	1	1	1	acb113_a	0	0		0	0		5	0		2	0	acb113_t	1	1		5	0		0	acb113_st	2		3		
+10	15	17	7	0	1	1	1	0		0	0	acb114_st	0	0		5	0		1	0	acb114_t	1	1		5	0		0	acb114	2		3		
+10	16	17	24	0	1	1	1	0		1	0	agh|1:acb114_st,2:acb114_st,3:acb114_st,4:acb114_st	0	0		5	0		1	0	shock_p|1:acb114_t,2:acb114_t,3:acb114_t,4:acb114_t	1	1		5	0		0	acb114	2		3		
+10	17	17	29	0.2	1	1	1	0	dayoung_fire	0	0	dayoung_ready	0	0		5	0		2	0	dayoung_att	1	1		5	0		0		2		3		
+10	18	17	33	0	1	0	0	1	jiryungmatan_att	0	0	jiryungmatan_ready	2	0		5	0		1	0		2	0	jiryungmatan_fire	5	0		0		2		3		
+10	19	17	36	0.2	1	0	1	0	energyarrow_direct	0	0	energyarrow_ready	0	0		5	0		2	0	energyarrow_att	1	1		5	0		0		2		3		
+10	20	17	39	0.2	1	0	1	1	speararrow_direct	0	0	speararrow_ready	0	0		5	0		2	0		1	1		5	0		0		2		3		
+10	21	17	44	0	1	0	0	1	chilsekjakryul_fire	0	0	chilsekjakryul_ready	2	0		5	0		2	0	skill_shock	2	0		5	0		0		2		3		
+10	22	17	48	0.2	1	0	1	0	chunhwapo_direct|1:energyarrow_direct,2:energyarrow_direct,3:energyarrow_direct,4:energyarrow_direct,5:energyarrow_direct,6:energyarrow_direct,7:energyarrow_direct,8:energyarrow_direct	0	0	chunhwapo_ready|1:energyarrow_ready,2:energyarrow_ready,3:energyarrow_ready,4:energyarrow_ready,5:energyarrow_ready,6:energyarrow_ready,7:energyarrow_ready,8:energyarrow_ready	0	0		5	0		2	0	chunhwapo_fire|1:energyarrow_att,2:energyarrow_att,3:energyarrow_att,4:energyarrow_att,5:energyarrow_att,6:energyarrow_att,7:energyarrow_att,8:energyarrow_att	1	1		5	0		0		2		3		
+10	23	17	51	0.2	1	0	1	0	myeolmawon_direct|1:speararrow_direct,2:speararrow_direct,3:speararrow_direct,4:speararrow_direct,5:speararrow_direct,6:speararrow_direct,7:speararrow_direct,8:speararrow_direct	0	0	|1:speararrow_ready,2:speararrow_ready,3:speararrow_ready,4:speararrow_ready,5:speararrow_ready,6:speararrow_ready,7:speararrow_ready,8:speararrow_ready	0	0		5	0		2	0	myeolmawon_fire	1	1		5	0		0		2		3		
+11	0	17	9	0	1	0	0	0		0	0		1	0		5	0		3	0	skill_medit	3	0		5	0		0		3		3		
+11	1	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+11	3	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+11	4	17	4	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+11	6	17	11	0	1	0	0	0		0	1		1	0		5	0		1	1		3	0		5	0		0	aaa200	3		3		
+11	7	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+11	8	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+11	9	17	26	0	1	1	0	0	yumsa02	0	0		0	0		5	0		2	0	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		0	sanen	2		3		
+11	10	17	0	0	1	1	0	0	emsal	0	0		0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		0	acb107_st|2:acd107_st,3:acc107_st,4:ace107_st,5:ace107_st,7:acc107_st	2		3		
+11	11	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard
+11	12	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+11	13	17	30	0	1	0	0	1		0	0	pakyung_ready_s	1	0		5	0		1	0	pakyung_fire_s	3	0		5	0		0		2		3		
+11	14	17	30	0	1	0	0	1		0	0	pakyung_ready_s	1	0		5	0		1	0	pakyung_fire_s	3	0		5	0		0		2		3		
+11	15	17	30	0	1	0	0	1		0	0	pakyung_ready_n	1	0		5	0		1	0	pakyung_fire_n	3	0		5	0		0		2		3		
+11	16	17	30	0	1	0	0	1		0	0	pakyung_ready_n	1	0		5	0		1	0	pakyung_fire_n	3	0		5	0		0		2		3		
+11	17	17	30	0	1	0	0	1		0	0	pakyung_ready	1	0		5	0		1	0	pakyung_fire	3	0		5	0		0		2		3		
+11	18	17	30	0	1	0	0	1		0	0	pakyung_ready	1	0		5	0		1	0	pakyung_fire	3	0		5	0		0		2		3		
+11	19	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+11	20	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+12	0	18	1	0	1	0	0	0		0	0	kaa102	0	0		5	0		1	1	shock_s	1	1	kcb112_t	5	0		0	saa101_st	2		3		
+12	1	18	20	0	1	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+12	2	18	4	0	1	0	0	0		0	0	kpilsal_t	0	0		5	0		1	1	skill_shock	1	0	meongryoung_ready	5	0		0	saa104_st	2		3		
+12	3	18	22	0	1	0	0	0		0	0	agh	0	0		5	0		1	1	skill_shock|1:shock_s,2:shock_s,3:shock_s,4:shock_s,5:shock_s,7:shock_s	1	1	skill_shock	5	0		0	sab106_st	2		3		
+12	4	18	7	0	1	0	0	0		0	1	kpilsal_t	1	0		5	0		1	0	meongryoung_ready	1	0	|1:shock_s,2:shock_s,3:shock_s,4:shock_s,5:shock_s,7:shock_s	5	0		0	sab108_st	2		3		
+12	5	18	27	0	1	0	0	0		0	0	saa108	1	0	kba109	5	0		1	1	skill_shock	1	0	skill_shock	5	0		0	saa108_st	2		3		
+12	6	18	18	0	0	1	0	0	thunderforce_direct	0	0		0	0		5	0		1	1	shock_s	1	1	kba109	5	0		0	sac109	2		3		
+12	7	18	0	0	1	0	0	0		0	1	kpilsal_t	0	0		5	0		1	1	shock_s|2:kpilsal_t,3:kpilsal_t,4:kpilsal_t,5:kpilsal_t,6:kpilsal_t,7:kpilsal_t,8:kpilsal_t	1	1	kpilsal_t|2:kba107_at,3:kba107_at,4:kba107_at,5:kba107_at,7:kba107_at	5	0		0	sac111_st	2		3		
+12	8	18	12	0	1	0	0	0	sab112_a	0	0	fcb112_at	0	0		5	0		2	1	skill_shock|1:shock_s,2:shock_s,3:shock_s,4:shock_s,5:shock_s,7:shock_s	2	0	skill_shock	5	0		0	sab112_st	2		3		
+12	9	18	15	0	1	0	0	0		0	0		0	0		5	0		3	0	sac106|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	sca105	5	0		0	|1:sab106_st,2:sab106_st,3:sab106_st,4:sab106_st	2		3		
+12	10	18	16	0	1	0	0	1	mirageslash_fire	0	0	pungryonggak_ready	1	0	pungryonggak_ready	5	0		1	0		1	0		5	0		0	sac113	2		3		
+12	11	18	4	0	1	0	0	0		0	1	kpilsal_t	0	0		5	0		1	1	kcb112_t|1:shock_s,2:shock_s,3:shock_s,4:shock_s,5:shock_s,7:shock_s	1	1	skill_shock	5	0		0	saa104_st	2		3		
+12	12	18	6	0	1	0	0	0	sab114_at	0	0		0	0		5	0		2	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	2	0	meongryoung_ready	5	0		0	sab114|1:sac113,2:sac113,3:sac113,4:sac113,5:sac113,7:sac113	2		3		
+12	13	18	30	0	1	0	0	0	sgc_02	0	1	kpilsal_t	0	0		5	0		2	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	2	1	kpilsal_t	5	0		0	sgc_hand	2		3		
+12	14	18	33	0	1	0	0	0		0	0	akgapung_ready	1	0	akgapung_fire	5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	0		5	0		0		2		3		
+12	15	18	37	0	1	0	0	1	bimachang_fire	0	0	bimachang_ready	1	0		5	0		1	0	fcb112_at	3	0		5	0		0	bimachang_eff	2		1		
+12	16	18	40	0	1	0	0	0	directlunge_fire	0	0	directlunge_ready	0	1	kac109_t	5	0		2	1	directlunge_att	2	1	kac109_t	5	0		0		2		3		
+12	17	18	43	0	1	0	0	0		0	0		1	0		5	0		1	0	mirageslash_fire	1	0		5	0		0		2		3		
+12	18	18	46	0	1	0	0	1	kweyryongheyl_fire	0	0		1	0		5	0		1	0		3	0		5	0		0		2		3		
+12	19	18	51	0	1	0	0	0	|1:directlunge_fire,2:directlunge_fire,3:directlunge_fire,4:directlunge_fire,5:directlunge_fire,6:directlunge_fire,7:directlunge_fire,8:directlunge_fire	0	0	chunsangpokgyuk_ready|1:directlunge_ready,2:directlunge_ready,3:directlunge_ready,4:directlunge_ready,5:directlunge_ready,6:directlunge_ready,7:directlunge_ready,8:directlunge_ready	0	1	|1:kac109_t,2:kac109_t,3:kac109_t,4:kac109_t,5:kac109_t,6:kac109_t,7:kac109_t,8:kac109_t	5	0		1	1	chunsangpokgyuk_att|1:directlunge_att,2:directlunge_att,3:directlunge_att,4:directlunge_att,5:directlunge_att,6:directlunge_att,7:directlunge_att,8:directlunge_att	1	1	chunsangpokgyuk_fire|1:kac109_t,2:kac109_t,3:kac109_t,4:kac109_t,5:kac109_t,6:kac109_t,7:kac109_t,8:kac109_t	5	0		0		2		3		
+12	20	18	52	0	1	0	0	0		1	0	owonbichang_direct	5	0	owonbichang_direct02	5	0		1	0	guokyoul_fire|1:mirageslash_fire,2:mirageslash_fire,3:mirageslash_fire,4:mirageslash_fire,5:mirageslash_fire,6:mirageslash_fire,7:mirageslash_fire,8:mirageslash_fire	5	0	danchun_fire	5	0		0		2		3		
+12	21	18	55	0	1	0	0	1	|1:kweyryongheyl_fire,2:kweyryongheyl_fire,3:kweyryongheyl_fire,4:kweyryongheyl_fire,5:kweyryongheyl_fire,6:kweyryongheyl_fire,7:kweyryongheyl_fire,8:kweyryongheyl_fire	1	0	talhonma_fire01	5	0	talhonma_fire02	5	0		1	0		3	0		5	0		0		2		3		
+13	0	18	2	0.2	1	1	1	0	sbb103	0	0	sbb103_st	0	0		5	0		2	0	abb102_sk	0	0		5	0		2		2		3		
+13	1	18	2	0.2	1	1	1	0	sba102	0	0	sba102_st	0	0		5	0		2	0	abe102_sk	3	0	sba102_t	5	0		2		2		3		
+13	2	18	20	0	1	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+13	3	18	15	0	4	0	0	0		0	0	sbc104_st	0	0		5	0		1	1	shock_p	1	1	sbc104	5	0		2		2		3		
+13	4	18	15	0	1	0	0	0		0	0	sbc106_st	1	0		5	0		1	0	sbc106_t	1	0		5	0		2		2		3		
+13	5	18	26	0.2	1	1	1	0	sbc107	0	0	sbc107_st	1	0		5	0		2	1	sbc107_t	1	1	kpilsal_t	5	0		0		2		3		
+13	6	18	24	0.4	1	1	1	0		1	1	sbd108	0	0		5	0		2	0	abe102_sk	1	0	acb114_t	5	0		0	sbd108_st	2		3		
+13	7	18	21	0.2	1	1	1	0	sbb106	0	0	sbb106_st	0	0		5	0		2	0	abc102_sk	0	0		5	0		2		2		3		
+13	8	18	28	0	0	0	0	0		0	0	sba108_st	0	0	sba108	5	0		1	0	sba108_sk	0	1	sba108	5	0		2		2		3		
+13	9	18	5	0	1	0	0	0		0	0	sca103_st	0	0		5	0		2	0		3	0	sbb106_n	5	0		2		2		3		
+13	10	18	2	0.2	1	1	1	0	sba111_a|1:sba111_af,2:sba111_ai,3:sba111_ae,4:sba111_ap,5:sba111_as,7:sba111_ae	0	0	sba111_st|1:sba111_stf,2:sba111_sti,3:sba111_ste,4:sba111_stp,5:sba111_sts,6:sba111_sts,7:sba111_ste,8:sba111_sts	0	0		5	0		2	1	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,6:skill_shock,7:abc102_sk,8:skill_shock	2	1	kac109_t	5	0		2		2		3		
+13	11	18	9	0.2	1	1	1	0	sbb112_a	0	0	sbb112_st	0	0		5	0		2	0	abe102_sk	3	0	sbb112_t	5	0		2		2		3		
+13	12	18	29	0	1	1	1	0		0	0	sba113_st	0	0		5	0		1	0	sba113_t	1	0	grounddestruction_fire	5	0		2		2		3		
+13	13	18	19	0	1	1	1	0	sba114_a	0	0	sba114_st	0	0		5	0		2	0	sba114_t	0	0		5	0		2		2		3		
+13	14	18	31	0	1	1	1	0		0	0	sba115_st	0	0		5	0		1	0	sms_02	0	0		5	0		2		2		3		
+13	15	18	34	0	1	1	1	0		0	0	jungluck_ready|1:sba113_st,2:sba113_st,3:sba113_st,4:sba113_st,5:sba113_st,7:sba113_st	1	0	jungluck_fire	5	0		1	0	|1:sba113_t,2:sba113_t,3:sba113_t,4:sba113_t,5:sba113_t,7:sba113_t	0	0		5	0		2		2		3		
+13	16	18	12	0	1	0	0	1	bingyulkangrim_fire	0	0	bingyulkangrim_ready	1	0		5	0		1	0		3	0		5	0		0		2		1	bingyulkangrim_01	
+13	17	18	41	0	1	1	1	0		0	0	icestorm_ready|1:sba113_st,2:sba113_st,3:sba113_st,4:sba113_st,5:sba113_st,7:sba113_st	1	0		5	0		0	0	icestorm_mob_ready|1:sba113_t,2:sba113_t,3:sba113_t,4:sba113_t,5:sba113_t,7:sba113_t	1	1	icestorm_att	5	0		2		2		3		
+13	18	18	40	0	1	1	1	0	thunderforce_direct	0	0	thunderforce_ready|1:sba113_st,2:sba113_st,4:sba113_st,5:sba113_st,7:sba113_st	1	0		5	0		2	0	|1:sba113_t,2:sba113_t,3:sba113_t,4:sba113_t,5:sba113_t,7:sba113_t	2	1	|3:thunderforce_direct	5	0		2		2		3		
+13	19	18	12	0	1	0	0	0		0	0	sakpungeong_ready	1	0		5	0		1	0	sakpungeong_fire	1	1	kwangsock_fire	5	0		0		2		3		
+13	20	18	56	0	1	1	1	1	junwiseongchun_fire	0	0	junwiseongchun_ready|1:sba113_st,2:sba113_st,3:sba113_st,4:sba113_st,5:sba113_st,7:sba113_st	0	0	chuhon_ready	5	0		1	0	junwiseongchun_att|1:sba113_t,2:sba113_t,3:sba113_t,4:sba113_t,5:sba113_t,7:sba113_t	1	1		5	0		2		2		3		
+13	21	18	49	0	1	1	1	0	|3:thunderforce_direct	0	0	nyoenpunggang_ready|1:sba113_st,2:sba113_st,3:thunderforce_ready,4:sba113_st,5:sba113_st,7:sba113_st	1	0	nyoenpunggang_direct	5	0		1	0	nyoenpunggang_fire|1:sba113_t,2:sba113_t,3:sba113_t,4:sba113_t,5:sba113_t,7:sba113_t	2	1	|3:thunderforce_direct	5	0		2		2		3		
+13	22	18	56	0	1	0	0	0		0	0	jeoglyonghon_ready	1	0	jeoglyonghon_direct	5	0		1	0	jeoglyonghon_fire	1	1		5	0		0		2		3		
+14	0	18	23	0	1	0	0	0		0	0	kcc103_st	0	0		5	0		2	0		0	0		5	0		2		2		3		
+14	1	18	26	0.2	1	1	1	0	scd101	0	0	scd101_st	0	0		5	0		2	1	health_e	0	0		5	0		0		2		3		
+14	2	18	23	0.2	1	0	0	0		0	0	sda101_st	0	0		5	0		1	0	sda101	1	0	sda101_t	5	0		2		2		3		
+14	3	18	24	0.2	1	1	1	0	scd101	0	0	scd103_st	0	0		5	0		2	1	health_e	0	0		5	0		0		2		3		
+14	4	18	5	0	1	0	0	0	sca103_t	0	0	sca103_st	0	0		5	0		2	0		3	0	sca103	5	0		2		2		3		guard_s
+14	5	18	23	0	1	0	0	0		0	0	sdc105_st	0	0		5	0		1	0	sdc105	3	0	sca110_t	5	0		2		2		3		
+14	6	18	10	0	1	0	0	0	scc107_t	0	0	scc107_st	0	0		5	0		2	0		3	0	scc107	5	0		2		2		3		
+14	7	18	20	0	1	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		2		2		3		
+14	8	18	8	0	1	0	0	0		0	0	scb108_st	0	0		5	0		1	0	sca105	3	0	scb108_t	5	0		2		2		3		
+14	9	18	22	0	0	0	0	0		0	0	biryoungnan_ready	1	0		5	0		1	0	biryoungnan_fire	0	0	biryoungnan_ready	5	0		0		2		3		
+14	10	18	15	0	1	0	0	0		0	0		0	0		5	0		2	0		3	0	kcc107	5	0		0	kba107_st	2		3		guard_s
+14	11	18	10	0	1	0	0	0	sda107_t	0	0	sda107_st	0	0		5	0		2	0		3	0	sda107	5	0		2		2		3		
+14	12	18	5	0	1	0	0	0		0	0	sca103_st	0	0		5	0		2	0		3	0	scd104	5	0		2		2		3		
+14	13	18	29	0.2	1	1	1	0		0	0	scd108_st	0	0		5	0		2	1		1	0	scd108_t	5	0		0		2		3		
+14	14	18	11	0.2	1	0	0	0		0	0	scd111_st	0	0		5	0		1	0	sda101	1	0		5	0		3		2		3	scd111_t	
+14	15	18	25	1	1	0	0	0		0	0	sca112_st	0	0		5	0		1	0		1	0	sca112_t	5	0		2		2		3		
+14	16	18	17	0	1	1	1	0	scd113_a|1:scd113_af,2:scd113_ai,3:scd113_ae,4:scd113_ap,5:scd113_as,7:scd113_ae	0	0		0	0		5	0		2	0	scd113_t	1	0		5	0		0	scd113_st	2		3		
+14	17	18	20	0	1	1	1	0		0	0	sca114_st	0	0		5	0		1	0	sca114_t	1	0		5	0		0		2		3		
+14	18	18	32	0	1	1	1	0		0	0	szn	0	0		5	0		1	0	kcb111_st	1	0		5	0		0		2		3		
+14	19	18	35	0	1	1	1	0		0	0	|1:szn,2:szn,3:szn,4:szn,5:szn,7:szn	1	0		5	0		0	0	samejin_mob|1:kcb111_st,2:kcb111_st,3:kcb111_st,4:kcb111_st,5:kcb111_st,7:kcb111_st	1	0	samejin_att	5	0		0		3		3		
+14	20	18	39	0	1	0	0	0		0	0	jingiyousang_ready	1	0		5	0		2	0		3	0		5	0		0		2		3		
+14	21	18	42	0	1	0	1	1	magicbeam_fire	0	0	magicbeam_ready|1:szn,2:szn,3:szn,4:szn,5:szn,7:szn	1	0		5	0		0	0	|1:kcb111_st,2:kcb111_st,3:kcb111_st,4:kcb111_st,5:kcb111_st,7:kcb111_st	1	0		5	0		0		3		3		
+14	22	18	45	0	1	1	1	0		0	0	deathcross_ready|1:szn,2:szn,3:szn,4:szn,5:szn,7:szn	1	0		5	0		1	0	deathcross_fire|1:kcb111_st,2:kcb111_st,3:kcb111_st,4:kcb111_st,5:kcb111_st,7:kcb111_st	1	0		5	0		0		3		3		
+14	23	18	50	0	1	0	0	0		0	0	bohojusl_ready|1:jingiyousang_ready,2:jingiyousang_ready,3:jingiyousang_ready,4:jingiyousang_ready,5:jingiyousang_ready,7:jingiyousang_ready	1	0		5	0		3	0	bohojusl_att	1	0	bohojusl_fire	5	0		0		2		3		
+14	24	18	54	0	1	0	1	0		0	0	sawonjunryu_ready|1:szn,2:szn,3:szn,4:szn,5:szn,7:szn	0	0	sawonjunryu_att01	5	0		1	0	sawonjunryu_fire|1:kcb111_st,2:kcb111_st,3:kcb111_st,4:kcb111_st,5:kcb111_st,7:kcb111_st	0	0	sawonjunryu_att01	5	0		0		3		3		
+14	25	18	57	0	1	1	1	0		0	0	gugungpal_ready|1:szn,2:szn,3:szn,4:szn,5:szn,7:szn	1	0	gugungpal_direct	5	0		1	0	gugungpal_fire|1:kcb111_st,2:kcb111_st,3:kcb111_st,4:kcb111_st,5:kcb111_st,7:kcb111_st	3	0	gugungpal_buff	5	0		0		3		3		
+14	26	18	22	0	0	0	0	0		0	0	tekenkbi_ready	1	0		5	0		1	0	tekenkbi_fire	0	0	tekenkbi_ready	3	0	tekenkbi_rotate	0		2		3		
+15	2	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+15	3	18	22	0	1	0	0	0		0	0	kcb111_st	1	0	kcb111_st	5	0		1	1		3	0		5	0		0		3		3		
+15	4	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+15	5	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+15	6	18	5	0	0	0	0	0		0	0	jindong_ready|1:sbc104_st,2:sbc104_st,3:sbc104_st,4:sbc104_st	0	0		5	0		1	0	jindong	0	0		5	0		2		2		3		
+15	7	18	2	0.2	1	1	1	0	sba102|1:sba111_af,2:sba111_ai,3:sba111_ae,4:sba111_ap	0	0	sba102_st|1:sba111_stf,2:sba111_sti,3:sba111_ste,4:sba111_stp	0	0		5	0		2	1	abe102_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk	3	0	sba102_t	5	0		2		2		3		
+15	8	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard
+15	9	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+15	13	18	36	0	1	0	0	0		0	0	noibongta_ready_s	1	0	noibongta_fire_s	5	0		1	1	abc102_sk	3	0		5	0		0		2		3		
+15	14	18	36	0	1	0	0	0		0	0	noibongta_ready_s	1	0	noibongta_fire_s	5	0		1	1	abc102_sk	3	0		5	0		0		2		3		
+15	15	18	36	0	1	0	0	0		0	0	noibongta_ready_n	1	0	noibongta_fire_n	5	0		1	1	abc102_sk	3	0		5	0		0		2		3		
+15	16	18	36	0	1	0	0	0		0	0	noibongta_ready_n	1	0	noibongta_fire_n	5	0		1	1	abc102_sk	3	0		5	0		0		2		3		
+15	17	18	36	0	1	0	0	0		0	0	noibongta_ready	1	0	noibongta_fire	5	0		1	1	abc102_sk	3	0		5	0		0		2		3		
+15	18	18	36	0	1	0	0	0		0	0	noibongta_ready	1	0	noibongta_fire	5	0		1	1	abc102_sk	3	0		5	0		0		2		3		
+15	19	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+15	20	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+16	0	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+16	1	16	0	0	4	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kbb104_st	2		3		
+16	2	16	8	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_s	0	0		5	0		0	kba101_st	2		3		
+16	3	16	0	0	4	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kbb104_st	2		3		
+16	4	16	0	0	4	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kbb104_st	2		3		
+16	5	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+16	6	16	19	0	4	0	0	0		0	0	kba109	0	0		5	0		1	0	shock_p_s	0	0		5	0		0		2		3		
+16	7	17	12	1	3	0	0	0		0	0		1	1	aaa105_a|1:abb105_a,2:abd105_a,3:abc105_a,4:abe105_a	5	0		2	0	abb102_sk|2:aac01_sk,3:aac02_sk,4:abe102_sk	1	0	abb105_t|2:abd105_t,3:abc105_t,4:abe105_t	5	0		0	abb105_st|2:abd105_st,3:abc105_st,4:abe105_st	2		3		
+16	8	17	3	0	1	1	1	0		0	0		0	0		5	0		1	1	skill_shock	0	0		5	0		0	abb106_st	2		3		
+16	9	16	27	0	1	0	0	0		0	0	kab105_st	1	0		5	0		1	0	shock_p_s	1	0		5	0		0		2		3		
+16	10	16	22	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	1	1	kac109_t	5	0		0	kac107_st	2		3		
+16	11	16	10	0	1	0	0	0	kaa109	0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kaa109_st	2		3		
+16	12	18	15	0	1	0	0	0		1	0	sbc106_t	1	0		5	0		1	0		1	0	sbc107_t	5	0		2		2		3		
+16	13	18	23	0.2	1	0	0	0		0	0	sda101_st	0	0		5	0		1	0	sda101	1	0	sda101_t	5	0		2		2		3		
+16	14	9	6	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock	1	0		5	0		1	km_dol	2		3		
+16	15	9	19	0	1	0	0	0		0	0	fcc106_st	1	0	fcc106	5	0		1	0	acc111_t	0	0		5	0		1		2		3		
+16	16	9	19	0	1	0	0	0		0	0	fbb109_st	1	0		5	0		1	1	skill_shock	1	0		5	0		0	fbb109	2		3		
+16	17	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_s	1	0	kba107_at	5	0		0	sac111_st	2		3		
+16	18	18	15	0	4	0	0	0		0	0	acb110	0	0		5	0		1	0	acc111_t	1	0	sbc104	5	0		2		2		3		
+16	19	18	28	0	0	0	0	0		0	0	|1:sba108_st,2:sba108_st,3:sba108_st,4:sba108_st	0	0	sba108	5	0		1	0	sba108_sk	0	0	scd108_t	5	0		2		2		3		
+16	20	18	28	0.2	1	1	0	0	scd101	0	0	|1:sba108_st,2:sba108_st,3:sba108_st,4:sba108_st	0	0	sba108	5	0		2	1	health_e|1:sba108_sk,2:sba108_sk,3:sba108_sk,4:sba108_sk	0	0		5	0		2		2		3		
+16	21	18	15	0	4	0	0	0		0	0	acb110	0	0		5	0		1	0	kcb111_t	1	0	sbc104	5	0		2		2		3		
+16	22	18	0	0	1	0	0	0	acb113_a	0	0		0	0		5	0		1	1	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	2	1	kba107_at	5	0		0	sac111_st	2		3		
+16	23	9	5	0	1	0	0	0	fcc111_at	0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fcc111_st	2		3		
+16	24	16	29	0	1	0	0	0	kbd113_at	1	0		0	0		5	0		2	1		0	0		5	0		0	kbd113_st	2		3		
+16	25	16	8	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_s	0	0		5	0		0	kba101_st	2		3		
+16	26	18	24	0	2	1	1	0	tegm_a|1:scd101,2:scd101,3:scd101,4:scd101	0	0	|1:scd103_st,2:scd103_st,3:scd103_st,4:scd103_st	0	0		5	0		2	1	tegm_b|1:health_e,2:health_e,3:health_e,4:health_e	0	0		5	0		0		2		3		
+16	27	18	20	0	1	1	1	0		0	0	|1:sca114_st,2:sca114_st,3:sca114_st,4:sca114_st	0	0		5	0		1	0	sca114_t	1	0		5	0		0		2		3		
+16	28	18	24	0	1	1	1	0	val_at02|1:scd101,2:scd101,3:scd101,4:scd101	0	1	val_at01|1:scd103_st,2:scd103_st,3:scd103_st,4:scd103_st	0	0		5	0		1	1	|1:health_e,2:health_e,3:health_e,4:health_e	0	0		5	0		0		2		3		
+16	29	18	15	0	4	0	0	0		0	0	acb110	0	0		5	0		1	0	kcb111_t	1	0	backdore_fire	5	0		2		2		3		
+16	30	18	15	0	4	0	0	0		0	0	acb110	0	0		5	0		1	0	kcb111_t	1	0	bmpshock_fire	5	0		2		2		3		
+16	31	18	15	0	4	0	0	0		0	0	acb110	0	0		5	0		1	0	kcb111_t	1	0	slow_area_fire	5	0		2		2		3		
+17	0	18	15	0	4	0	0	0		0	0		0	0		5	0		1	0	mob_ng_t	0	0	mob_ng_t	5	0		2		2		3		
+17	1	18	15	0	4	0	0	0		0	0		0	0		5	0		1	0		1	1	abc102_sk	5	0		2		2		3		
+17	2	17	17	0	1	1	1	0	abc102_a|1:abb102_a,2:abd102_a,4:abe102_a	0	0		0	0		5	0		2	0	abc102_sk|1:abb102_sk,2:abd102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+17	3	16	12	0	1	0	0	0	kcb105_s	0	0		0	0		5	0		2	1	shock_p_s	0	0		5	0		0	|1:kcb105_st,2:kcb105_st,3:kcb105_st,4:kcb105_st	2		3		
+17	4	16	5	0	1	0	0	0	kbb114_at	1	0		0	0		5	0		2	1	shock_p_s	0	0		5	0		0	|1:kbb114_st,2:kbb114_st,3:kbb114_st,4:kbb114_st	2		3		
+17	5	16	9	0	1	1	0	0	kcb112_a	0	0		0	0		5	0		2	1	kcb112_t	1	1		5	0		0	|1:kcb112_st,2:kcb112_st,3:kcb112_st,4:kcb112_st	2		3		
+17	6	18	17	0	1	1	1	0	scd113_a|1:scd113_af,2:scd113_ai,3:scd113_ae,4:scd113_ae	0	0		0	0		5	0		2	1	scd113_t	1	0		5	0		0	|1:scd113_st,2:scd113_st,3:scd113_st,4:scd113_st	2		3		
+17	7	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_s	1	0	|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+17	8	18	0	0	1	0	0	0		1	0	mob_fa_at	0	0		5	0		1	1	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+17	9	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	mob_er_at_2|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+17	10	17	0	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+17	11	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	mob_fa_at|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+17	12	18	0	0	1	0	0	0		1	0	mob_fa_at	0	0	sundo1	5	0		1	0	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	sundo|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+17	13	18	0	0	1	0	0	0		1	0	mob_fa_at	0	0		5	0		1	0	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	sundo|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+17	14	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_s	1	0	mob_gi_2|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	sac111_st	2		3		
+17	15	18	27	0	1	0	0	0		0	0		1	0		5	0		1	0	sundo	1	0	mob_gi_1	5	0		1		2		3		
+17	16	18	1	0	1	0	0	0		1	1	sk_dfly	1	0		5	0		2	0		1	1	sk_dfly	5	0		0		2		3		
+17	17	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_normal	1	0	sk_fork	5	0		0		2		3		
+17	18	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_normal	3	0		5	0		0		2		3		
+17	19	18	5	0	1	1	1	0	mob_bb_bomb|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	mob_pr_bomb_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+17	20	18	0	0	1	0	0	0		1	0	mob_fa_at	0	0		5	0		1	0	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	sundo|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+17	21	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_s	1	0	mob_gi_2|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	sac111_st	2		3		
+18	0	17	17	0	1	1	1	0		0	1		0	0		5	0		1	1	abb102_sk	0	0		5	0		2		2		3		
+18	1	17	17	0	1	1	1	0		0	0		0	0		5	0		1	1	abd102_sk	0	0		5	0		0	dog_ice	2		3		
+18	2	17	17	0.3	1	1	1	0	mob_pr_bomb|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	mob_pr_bomb_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+18	3	9	8	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock	1	0		5	0		0	fba107_st	2		3		
+18	4	17	17	0	1	1	1	0	abb102_a	0	0		0	0		5	0		2	0	abb102_sk	0	0		5	0		2		2		3		
+18	5	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		1	0	mob_pr_bomb_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+18	6	17	17	0	1	1	1	0		0	1	mob_bp	0	1		5	0		2	0	abe102_sk	0	0		5	0		2		2		3		
+18	7	17	17	0	0	1	1	0	mob_rose_leaf|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	abe102_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk	0	0		5	0		2		2		3		
+18	8	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		1	0	mob_pr_bomb_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+18	9	17	17	0.3	1	1	1	0	abd102_a|1:abb102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	abd102_sk|1:abb102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+19	0	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+19	1	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+19	2	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+19	3	9	5	0	1	0	0	0	fcc111_at	0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fcc111_st	2		3		
+19	4	17	10	0	1	1	1	0	aba108_a	0	0	aba108	1	0		5	0		2	1		3	0		5	0		0	aba108_st	2		3		
+19	5	18	28	0.2	1	1	0	0	scd101	0	0	|1:sba108_st,2:sba108_st,3:sba108_st,4:sba108_st	0	0	sba108	5	0		2	1	health_e|1:sba108_sk,2:sba108_sk,3:sba108_sk,4:sba108_sk	0	0		5	0		2		2		3		
+20	0	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+20	1	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+20	2	9	0	0	1	0	0	0		0	0		1	0		5	0		3	0	fire_burn	3	0		5	0		0		2		3		
+20	3	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+20	4	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+21	0	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+21	1	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+22	0	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+23	0	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	0	0		5	0		0	kba101_st	2		3		
+23	1	17	0	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	0	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0		0	0		5	0		1	1	mob_ep3_exflos|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	1	18	0	0	1	0	0	0		1	0	mob_fa_at	0	0		5	0		1	1	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+24	2	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_normal	3	0		5	0		0		2		3		
+24	3	18	28	0	1	1	0	0	ep03_2d_throw	0	0	|1:sba108_st,2:sba108_st,3:sba108_st,4:sba108_st	0	0	|1:sba108,2:sba108,3:sba108,4:sba108	5	0		2	0	mob_ep3_2d_att_01|1:sba108_sk,2:sba108_sk,3:sba108_sk,4:sba108_sk	0	0		5	0		2		2		3		
+24	4	18	5	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0		0	0		5	0		1	1	mob_ep3_exflos|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	5	9	6	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock	1	0		5	0		1	km_dol	2		3		
+24	6	18	0	0	1	0	0	0		1	0	ep3_3d_att02	0	0		5	0		1	0	mob_ep3_3d_att_01|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+24	7	18	0	0	1	0	0	0		1	0	ep3_ce_att01	0	0		5	0		1	0	mob_ep3_3d_att_01|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+24	8	17	17	0	1	1	1	0	ep3_ce_att02_1|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0		0	0		5	0		2	0	mob_ep3_2d_att_01|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	9	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_normal	3	0		5	0		0		2		3		
+24	10	17	2	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	11	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0		0	0		5	0		1	0	mob_ep3_2d_att_01|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	12	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0	dr_ground	1	0	dr_bomb	5	0		2	0	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	13	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0	dr_at03_aft	0	0		5	0		2	0	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	14	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0	dr_at03_aft	0	0		5	0		2	0	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	15	17	17	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0		0	0		5	0		1	0	mob_ep3_2d_att_01|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	16	9	0	0	1	0	0	0		0	0		1	0		5	0		1	0	sinsua_att02_bomb	3	0		5	0		0		2		3		
+24	17	9	0	0	1	0	0	0		0	0		1	0		5	0		1	1	sinsua_att04_bomb	3	0		5	0		0		2		3		
+24	18	9	0	0	1	0	0	0		0	0		1	0		5	0		3	1	sinsua_att02_bomb	3	0		5	0		0		2		3		
+24	19	9	0	0	1	0	0	0		0	0		1	0		5	0		1	0	mob_sboss_attack_target	3	0		5	0		0		2		3		
+24	20	9	0	0	1	0	0	0		0	0		1	0		5	0		1	1	mob_sboss_attack_target	3	0		5	0		0		2		3		
+24	21	9	0	0	1	0	0	0		0	0		1	0		5	0		1	0	mob_sboss_attack_target	3	0		5	0		0		2		3		
+24	22	18	0	0	1	0	0	0		1	0	mob_fa_at	0	0		5	0		1	0	mob_gi_2|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	sundo|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+24	23	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	faa110|1:shock_s,2:shock_s,3:shock_s,4:shock_s	1	0	mob_gi_2|1:kba107_at,2:kba107_at,3:kba107_at,4:kba107_at	5	0		0	|1:sac111_st,2:sac111_st,3:sac111_st,4:sac111_st	2		3		
+24	24	18	27	0	1	0	0	0		0	0		1	0		5	0		1	0	sundo	1	0	mob_gi_1	5	0		1		2		3		
+24	25	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_normal	3	0		5	0		0		2		3		
+24	26	18	1	0	1	0	0	0		1	0	|4:mob_gas	1	0		5	0		2	0		1	0	poisonmist_fire|4:sk_dfly	5	0		0		2		3		
+24	27	18	5	0	1	1	1	0	|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0		0	0		5	0		1	1	mob_ep3_cn02_2|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+24	28	18	15	0	4	0	0	0		0	0		0	0		5	0		1	0		1	1	abc102_sk	5	0		2		2		3		
+24	29	18	1	0	1	0	0	0		1	0	|4:mob_gas	1	0		5	0		1	0	slow_area_fire	1	0	poisonmist_fire|4:sk_dfly	5	0		0		2		3		
+24	30	18	15	0	4	0	0	0		0	0	icestorm_ready	0	0		5	0		1	0	mob_gi_2	2	1	sba114_t	5	0		2		2		3		
+24	31	9	0	0	1	0	0	0		0	0		1	0		5	0		0	0	bowstring_att_2	1	0		5	0		0		2		3		
+24	32	9	0	0	1	0	0	0		0	0		1	0		5	0		1	1	fcc112_at	1	0	deathcross_fire	5	0		0		2		3		
+25	0	18	32	0	1	1	1	0		0	0	mob_ep3_3d_att_01|1:szn,2:szn,3:szn,4:szn	1	0	fbb114	5	0		1	0	khw01|1:kcb111_st,2:kcb111_st,3:kcb111_st,4:kcb111_st	1	0	kdb107	5	0		0		2		3		
+25	1	17	2	0	1	1	1	0	ep4_nara02|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	1	0		0	0		5	0		3	0	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+25	2	9	38	0	1	0	0	0		0	0	fdf_01	0	0	ep4_nara	5	0		1	0	khw01|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0	kab113_t	5	0		0	fcc114	2		3		
+25	3	4	0	0.1	1	0	0	0		0	0	fsh01	0	0	fbb114	5	0		1	0	fsh	1	0	sbc106_t	5	0		0	fbb114	2		3		
+25	4	4	0	0	1	0	0	0	fpg_02|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0	fpg_01	1	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	fab114	2		3		
+25	5	4	6	0	1	0	0	0		0	0	khw01	1	0		5	0		1	0	khw	2	0		5	0		0	kcb111	2		3		
+25	6	16	6	0	1	0	0	0	kgp_02|1:kab114_at,2:kab114_at,3:kab114_at,4:kab114_at	0	0	kab114_bt	0	0	kgp_01	5	0		1	1	shock_p_s|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	1		5	0		0	kbd111_st|1:kab114,2:kab114,3:kab114,4:kab114	2		3		
+25	7	16	35	0	1	0	0	0		1	0	kcb111_t	0	0		5	0		1	0	fcb112_at|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0	kjk	5	0		0	kbd111_st|1:kcb114,2:kcb114,3:kcb114,4:kcb114	2		3		
+25	8	18	30	0	1	0	0	0	sgc_02	0	0		0	0		5	0		2	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	0	0		5	0		0	sgc_hand	2		3		
+25	9	16	33	0	1	0	0	0		0	0	kxc_01	0	0	kxc_02	5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	0	0		5	0		0	kba114_st	2		3		
+25	10	18	19	0	1	1	1	0	sba114_a	0	0	sba114_st	0	0		5	0		2	0	sba114_t	0	0		5	0		2		2		3		
+25	11	4	0	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	faa105_st	2		3		
+25	12	4	0	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fbd110	1	|1:fbd110,2:fbd110,3:fbd110,4:fbd110	3		
+25	13	4	13	0	1	0	0	0		0	0	kaa102_st	1	0	kaa102	5	0		1	0	shock_p_s	1	0		5	0		2		2		3		
+25	14	4	13	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p_s	1	1	kbc108_at	5	0		0	kbc108_st	2		3		
+25	15	4	6	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	1		0	0		5	0		2	0	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	3	0		5	0		2		2		3		
+25	16	4	6	0	1	1	1	0	ada108_a	0	0		0	0		5	0		2	1	health_e	0	0		5	0		2		2		3		
+25	17	18	28	0	0	0	0	0		0	0	sba108_st	0	0	sba108	5	0		1	0	sba108_sk	0	0		5	0		2		2		3		
+25	18	18	7	0	1	0	0	0		0	0		1	0		5	0		2	0		1	0	shock_s	5	0		0	sab108_st	2		3		
+25	19	4	0	0	1	0	0	0	fab114_at	0	0		1	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	fab114	2		3		
+25	20	4	0	0	1	0	0	0		0	0	fcc114_bt	1	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	fcc114	2		3		
+25	21	4	0	0	1	0	0	0		0	0	fba113	1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	fba113	2		3		
+25	22	4	13	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_p_s	1	0	kbc108_at	5	0		0	kbd111_st	2		3		
+25	23	4	13	0	4	0	0	0		0	0	acb110	0	0		5	0		1	0	kcb111_t	1	0	sbc104	5	0		2		2		3		
+25	24	4	13	0	1	0	0	0	kgp_02	0	0	kgp_01	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	1		5	0		0		2		3		
+25	25	4	6	0	1	1	1	0		1	0	agh|1:acb114_st,2:acb114_st,3:acb114_st,4:acb114_st	0	0		5	0		1	0	shock_p|1:acb114_t,2:acb114_t,3:acb114_t,4:acb114_t	1	1		5	0		0	acb114	2		3		
+25	26	4	6	0	1	1	0	0		0	0	scd108_st	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0	ays_02l	5	0		0		2		3		
+25	27	4	5	0	1	0	0	0	acb113_a	0	0		0	0		5	0		1	1	|1:shock_s,2:shock_s,3:shock_s,4:shock_s	2	1	kba107_at	5	0		0	sac111_st	2		3		
+25	28	4	5	0	1	0	0	0	sgc_02	0	0		0	0		5	0		2	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	0	0		5	0		0	sgc_hand	2		3		
+25	29	4	5	0	1	1	1	0		0	0	sba115_st	0	0		5	0		1	0	khw|1:sms_02,2:sms_02,3:sms_02,4:sms_02	0	0		5	0		2		2		3		
+25	30	26	16	2	1	0	0	1	flare_fire	1	1		0	1		5	0		2	0		1	0	|1:flare_fire,2:flare_fire,3:flare_fire,4:flare_fire,5:flare_fire	5	0		0		2		3		
+25	31	26	13	0	1	1	1	0		0	0		0	0		5	0		1	1	weakness_fire	2	0	weakness_att	5	0		0		2		3		
+25	32	26	10	0	1	0	0	0		0	0		1	0		5	0		1	0	choking_fire	1	1		5	0		0		2		3		
+25	33	26	8	0	1	1	1	0		0	0		1	0		5	0		1	0	poisonmist_fire	3	0	poisonmist_att	5	0		0		2		3		
+25	34	26	9	0	1	1	1	0		0	0		1	0		5	0		3	1	radiation_att|1:radiation_fire,2:radiation_fire,3:radiation_fire,4:radiation_fire,5:radiation_fire	3	0		5	0		0		2		3		
+26	0	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	2	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	3	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	4	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	5	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	6	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	7	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	8	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	9	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+26	10	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+27	0	18	5	0	1	0	0	0		1	0	mob_pr_bomb_t	1	0		5	0		1	0	mob_pr_bomb_t	3	0		5	0		0		2		3		
+27	1	16	0	0	4	0	0	0		0	0		0	0		5	0		1	0	shock_p_s	0	0		5	0		0	kaa112_st	2		3		
+27	3	9	6	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock	1	0	mob_hit_2	5	0		1		2		3		
+27	4	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_normal	3	0		5	0		0		2		3		
+27	5	4	0	0	1	0	0	0		0	0	|1:fcc114_bt,2:fcc114_bt,3:fcc114_bt,4:fcc114_bt	1	0		5	0		1	0	mob_hit|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0	mob_hit_2	5	0		0	fcc114	2		3		
+27	6	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_normal	1	0		5	0		0		2		3		
+27	7	9	5	0.2	1	1	0	0	|1:fcc111_at,2:fcc111_at,3:fcc111_at,4:fcc111_at	1	0	priest_att1_1	1	0	priest_att1_0	5	0		1	1	shock_p_s|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	|1:fcc111_st,2:fcc111_st,3:fcc111_st,4:fcc111_st	2		3		
+27	8	9	5	0	1	0	0	0	|1:fcc111_at,2:fcc111_at,3:fcc111_at,4:fcc111_at	0	1		1	0		5	0		1	1	sk_electric|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0		5	0		0	|1:fcc111_st,2:fcc111_st,3:fcc111_st,4:fcc111_st	2		3		
+27	9	17	12	0	3	0	0	0		0	1	priest_att03_0	0	0	priest_att03_1|1:abb105_a,2:abd105_a,3:abc105_a,4:abe105_a	5	0		1	0	kcb111_t|1:abb102_sk,2:aac01_sk,3:aac02_sk,4:abe102_sk	1	0	|1:abb105_t,2:abd105_t,3:abc105_t,4:abe105_t	5	0		0	|1:abb105_st,2:abd105_st,3:abc105_st,4:abe105_st	2		3		
+27	10	18	1	0	1	0	0	0		1	0	mob_gas	1	0		5	0		2	0		1	1	sk_dfly	5	0		0		2		3		
+27	11	16	19	0	4	0	0	0		0	0	|1:kba109,2:kba109,3:kba109,4:kba109	0	0		5	0		1	0	mob_root|1:shock_p_s,2:shock_p_s,3:shock_p_s,4:shock_p_s	1	0	sk_normal	5	0		0		2		3		
+27	12	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	shock_p_s	3	0		5	0		0		2		3		
+27	13	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_cyclo	3	0		5	0		0		2		3		
+27	14	18	1	0	1	0	0	0		1	0		1	0		5	0		1	1	sk_cyclo_2	3	0		5	0		0		2		3		
+27	15	18	1	0	1	0	0	0		0	1		0	1		5	0		1	1	sk_cyclo	3	0		5	0		0		2		3		
+27	16	9	0	0	1	0	0	0		0	0		1	0		5	0		1	1	ark_shock	3	0		5	0		0		2		3		
+27	17	9	5	0	1	0	0	0		0	1		1	0		5	0		1	1	sk_fire	1	0		5	0		0	|1:fcc111_st,2:fcc111_st,3:fcc111_st,4:fcc111_st	2		3		
+27	18	4	0	0	1	0	0	0	|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0		1	0		5	0		1	1	sk_fire|2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	|1:fab114,2:fab114,3:fab114,4:fab114	2		3		
+27	19	9	38	0	1	0	0	0		0	0	|1:fdf_01,2:fdf_01,3:fdf_01,4:fdf_01	0	0		5	0		1	0	rusian_att03_fire|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	|1:fcc114,2:fcc114,3:fcc114,4:fcc114	2		3		
+27	20	4	0	0	1	0	0	0	|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0		1	0		5	0		1	1	sk_fire|2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	|1:fab114,2:fab114,3:fab114,4:fab114	2		3		
+27	21	16	29	0	1	0	0	0	|1:kbd113_at,2:kbd113_at,3:kbd113_at,4:kbd113_at	1	0		0	0		5	0		1	1	shock_p_s	0	0		5	0		0	|1:kbd113_st,2:kbd113_st,3:kbd113_st,4:kbd113_st	2		3		
+27	22	9	9	0	1	0	0	0		0	0		1	0	|1:faa110,2:faa110,3:faa110,4:faa110,5:faa110,7:faa110	5	0		1	1	mob_gainun_att02_target|1:skill_shock,2:skill_shock,3:skill_shock,4:skill_shock,5:skill_shock,7:skill_shock	1	1	faa110|1:abb102_sk,2:abb102_sk,3:abb102_sk,4:abb102_sk,5:abb102_sk,7:abb102_sk	5	0		0	|1:faa110_st,2:faa110_st,3:faa110_st,4:faa110_st,5:faa110_st,7:faa110_st	2		3		
+27	23	9	38	0	1	0	0	0		0	0	|1:fdf_01,2:fdf_01,3:fdf_01,4:fdf_01	1	0		5	0		1	1	sk_stone|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	|1:fcc114,2:fcc114,3:fcc114,4:fcc114	2		3		
+27	24	4	0	0	1	0	0	0	|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0		1	0		5	0		1	1	sk_electric|1:sk_fire,2:sk_ice,4:sk_poison	1	0		5	0		0	|1:fab114,2:fab114,3:fab114,4:fab114	2		3		
+27	25	4	0	0	1	0	0	0	|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0		1	0		5	0		1	1	sk_electric|1:sk_fire,2:sk_ice,4:sk_poison	1	0		5	0		0	|1:fab114,2:fab114,3:fab114,4:fab114	2		3		
+27	26	4	0	0	1	0	0	0	|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0		1	0		5	0		1	1	sk_electric|1:sk_fire,2:sk_ice,4:sk_poison	1	0		5	0		0	|1:fab114,2:fab114,3:fab114,4:fab114	2		3		
+29	0	18	5	0	1	1	1	0	mob_bb_bomb|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	0	mob_pr_bomb_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	0	0		5	0		2		2		3		
+29	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	2	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		1		2		3		
+29	3	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	4	9	0	0	1	0	0	0		0	0		1	0		5	0		1	0	eunpye_fire	3	0		5	0		0		2		3		
+29	5	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	6	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	7	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	8	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	9	9	0	0	1	0	0	0		0	0		1	0		5	0		0	0	nackhyang_fire_2	3	0		5	0		0		2		3		
+29	10	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	11	9	0	0	1	0	0	0		0	0		1	0		5	0		3	1	stun_time01	3	0		5	0		0		2		3		
+29	12	9	0	0	1	0	0	0		0	0	gongmyul_ready	0	0	gongmyul_fire	5	0		1	0	gongmyul_fire	3	0	|1:stun_time01,2:stun_time01,3:stun_time01,4:stun_time01,5:stun_time01,6:stun_time01,7:stun_time01,8:stun_time01	5	0		0		2		3		
+29	13	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0	stun_time01	5	0		0		2		3		
+29	14	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	15	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	16	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	17	9	0	0	1	0	0	0		1	0	mangryul_fire_02	1	0		5	0		1	0	kpilsal_t_3	3	0		5	0		0		2		3		
+29	18	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	19	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	20	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	21	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	22	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	23	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	24	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	25	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	26	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	27	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	28	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	29	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	32	27	55	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	33	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	34	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	35	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+29	36	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+30	0	9	25	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kcb112_t_2|1:kcb112_t,2:kcb112_t,3:kcb112_t,4:kcb112_t,5:kcb112_t,7:kcb112_t	5	0		0	faa101_st	2		3		
+30	1	9	35	0	1	0	0	0		0	0		1	0		5	0		1	1	fba101_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	3punch_fire_3|1:3punch_fire,2:3punch_fire,3:3punch_fire,4:3punch_fire,5:3punch_fire,7:3punch_fire	5	0		0		2		3		
+30	2	9	32	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kpilsal_t_2	5	0		0	faa103_st	2		3		
+30	3	9	27	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kpilsal_t_2|1:kpilsal_t,2:kpilsal_t,3:kpilsal_t,4:kpilsal_t,5:kpilsal_t,7:kpilsal_t	5	0		0	fca105_st	2		3		
+30	4	9	33	0	1	0	0	0		0	0		1	0		5	0		1	1	fba101_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kcb112_t_2	5	0		0	fac109_st	2		3		
+30	5	9	7	0	1	0	0	0		0	0	fcc106_st	1	0	fcc106	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	sba108_sk	5	0		0		2		3		
+30	6	9	29	0	1	0	0	0		0	0	bowstring_att_2	1	0		5	0		1	1	fba105_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	kcb112_t_2	5	0		0	fba107_st	2		3		
+30	7	9	5	0	1	1	1	0		0	0	kpilsal_t_2	0	0	fcc109	5	0		1	1	shock	0	0	pungryonggak_fire	5	0		0		2		3		
+30	8	9	9	0	1	0	0	0		0	0		1	0	faa110	5	0		1	1	skill_shock	1	0	grounddestruction_fire|1:abb102_sk,2:abb102_sk,3:abb102_sk,4:abb102_sk,5:abb102_sk,7:abb102_sk	5	0		0	faa110_st	2		3		
+30	9	9	3	0	1	0	0	0		0	0		1	0		5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	meongryoung_ready	5	0		1	fbd110	1	fbd110	3		
+30	10	9	11	0	1	0	0	1	fcc111_at	0	0		1	0		5	0		2	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	2	0	kpilsal_t_2	5	0		0	fcc111_st	2		3		
+30	11	9	2	0	1	0	0	0		0	0	fac111_st	1	0		5	0		1	1	kpilsal_t_2|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	3punch_fire_3	5	0		0	fac111|1:faa101_st,2:faa101_st,3:faa101_st,4:faa101_st,5:faa101_st,7:faa101_st	2		3		
+30	12	9	14	0	1	0	0	0		0	0	fcc112_st	1	0	fcc112_at	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	1	kpilsal_t_2	5	0		0		2		3		
+30	13	9	19	0	1	0	0	0	fcc111_at	0	0	meongryoung_ready	0	0	fcb112_at	5	0		2	1	kwon_t	1	0		5	0		0	faa112	2		3		
+30	14	9	20	0	1	0	0	0		0	0		1	0		5	0		1	1	fba105_sk|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	fcb112_at	5	0		0	fba112	2		3		
+30	15	9	0	0	1	0	0	0	fab114_at	0	0		1	0		5	0		2	1	3punch_fire_3|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	2	0	kpilsal_t_2	5	0		0	fab114	2		3		
+30	16	9	1	0	1	0	0	0		0	0	bowstring_att_3|1:fcb112,2:fcb112,3:fcb112,4:fcb112	0	0	fcb112	5	0		1	0	fcb112_at	1	0		5	0		0		2		3		
+30	17	9	21	0	1	0	0	0		0	0	fba113	0	0	scd108_t	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	1	meongryoung_ready_2|1:meongryoung_ready,2:meongryoung_ready,3:meongryoung_ready,4:meongryoung_ready,5:meongryoung_ready,7:meongryoung_ready	5	0		0	fba113	2		3		
+30	18	9	36	0	1	0	0	0	fpg_02|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0	bowstring_att_2	1	0		5	0		2	1	kpilsal_t_2|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	fab114	2		3		
+30	19	19	0	0	1	0	0	0	gibung_fire|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0	gibung_moum	1	0		5	0		1	1	|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	fab114	2		3		
+30	20	19	1	0	1	0	0	0	pokbal_fire|1:fab114_at,2:fab114_at,3:fab114_at,4:fab114_at	0	0	pokbal_m	1	0		5	0		1	1	abb102_sk|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0		5	0		0	fab114	2		3		
+30	21	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+30	22	9	8	0	1	0	0	0		0	0	fgg001_st	1	0		5	0		1	1	|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	3	0	fgg001	5	0		0	|1:fac109_st,2:fac109_st,3:fac109_st,4:fac109_st	2		3		
+30	23	9	22	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+30	24	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+30	25	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+30	26	9	22	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fac106_st	3		3	fac106	
+30	27	19	10	0	1	0	0	0		0	0	myenglyung_ready|1:fcb112,2:fcb112,3:fcb112,4:fcb112	1	0	myenglyung_fire	5	0		1	0	myenglyung_att|1:fcb112_at,2:fcb112_at,3:fcb112_at,4:fcb112_at	1	0		5	0		0		2		3		
+30	28	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard_blue
+30	29	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+30	30	19	13	0	1	0	0	0		0	0	fungsingak_ready_s	0	1		5	0		1	1		1	1	fungsingak_fire_s	5	0		0		2		3		
+30	31	19	13	0	1	0	0	0		0	0	fungsingak_ready_s	0	1		5	0		1	1		1	1	fungsingak_fire_s	5	0		0		2		3		
+30	32	19	13	0	1	0	0	0		0	0	fungsingak_ready_n	0	1		5	0		1	1		1	1	fungsingak_fire_n	5	0		0		2		3		
+30	33	19	13	0	1	0	0	0		0	0	fungsingak_ready_n	0	1		5	0		1	1		1	1	fungsingak_fire_n	5	0		0		2		3		
+30	34	19	13	0	1	0	0	0		0	0	fungsingak_ready	0	1		5	0		1	1		1	1	fungsingak_fire	5	0		0		2		3		
+30	35	19	13	0	1	0	0	0		0	0	fungsingak_ready	0	1		5	0		1	1		1	1	fungsingak_fire	5	0		0		2		3		
+30	36	9	22	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0	fac106_st	2		3	fac106	
+30	37	9	22	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0	fbc105_st	2		3	fbc105	
+30	38	9	22	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0	fcd109_st	2		3	fcd109	
+30	39	9	2	0	1	0	0	1	heynmyungpaockwan_fire	0	0	heynmyungpaockwan_hand	1	0		5	0		1	0		3	0		5	0		0	hyenmyungpa_eff	2		1		
+30	40	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+30	41	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+30	42	19	21	0	1	0	0	0	megapoong_direct	0	0	megapoong_ready	1	0		5	0		2	0	megapoong_fire	3	0		5	0		0		2		1		
+30	43	19	25	0	1	1	0	0		0	0	gigongpa_ready	1	0		5	0		1	0	gigongpa_fire	3	0		5	0		0		2		1		
+30	44	16	19	0	1	0	0	0		0	0	pewangheypung_ready	1	0	pewangheypung_fire	5	0		1	0		3	0		5	0		0		2		3		
+31	0	16	1	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p_s	0	0		5	0		0	kba101_st	2		3		
+31	1	16	0	0	4	0	0	0		0	0		0	0		5	0		1	0	shock_p_s	0	0		5	0		0	kbb104_st	2		3		
+31	2	16	31	0	1	0	0	0		0	0	kaa102_st	1	0	kaa102	5	0		1	0	shock_p_s	1	0		5	0		2		2		3		
+31	3	16	8	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_s	0	0		5	0		0	kba101_st	2		3		
+31	4	16	16	0	1	0	0	0		0	0		1	0		5	0		2	0		1	1	skill_shock	5	0		0	kbb105_st	2		3		
+31	5	16	12	0	1	0	0	0	kcb105_s	0	0		0	0		5	0		2	1	shock_p_s	0	0		5	0		0	kcb105_st	2		3		
+31	6	16	27	0	1	0	0	0		0	0	kab105_st	1	0		5	0		1	0	shock_p_s	1	0		5	0		0		2		3		
+31	7	16	15	0	0	0	0	0		0	0	kdc106_st	1	0	kdc106	5	0		1	0	shock_p	1	0		5	0		2		2		3		
+31	8	16	22	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	1	1	kac109_t	5	0		0	kac107_st	2		3		
+31	9	16	19	0	4	0	0	0		0	0	kba109	0	0		5	0		1	0	shock_p_s	0	0		5	0		0		2		3		
+31	10	16	14	0	1	0	0	0		0	0	kcb111_st	1	0	kcb111_at	5	0		1	0	kcb111_t	2	0		5	0		0	kcb111	2		3		
+31	11	16	21	0	1	0	0	0		0	0		0	0		5	0		1	0	shock_p	1	1	kac111_t	5	0		0	kac111_st	2		3		
+31	12	16	9	0	1	1	0	0	kcb112_a	0	0		0	0		5	0		2	1	kcb112_t	1	1		5	0		0	kcb112_st	2		3		
+31	13	16	4	0.4	1	0	0	0		0	0		0	0		5	0		1	1	skill_shock	1	1		5	0		0	kaa112_st	2		3		
+31	14	16	5	0	1	0	0	0	kbb114_at	1	0		0	0		5	0		2	1	shock_p_s	0	0		5	0		0	kbb114_st	2		3		
+31	15	16	23	0	1	0	0	0		0	0	kab113_st	0	0		5	0		1	0	kab113_t	1	1		5	0		0		2		3		
+31	16	16	34	0	1	0	0	0		0	0	khw01	1	0		5	0		1	0	khw	2	0		5	0		0	kcb111	2		3		
+31	17	16	29	0	1	0	0	0	kbd113_at	1	0		0	0		5	0		2	1		0	0		5	0		0	kbd113_st	2		3		
+31	18	16	32	0	1	0	0	0	kgp_02	0	0	kgp_01	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	1		5	0		0		2		3		
+31	19	19	2	0	1	0	0	0		0	0	manchun_m	0	0		5	0		1	1	manchun_fire	1	1		5	0		0		2		3		
+31	20	19	3	0	0	0	0	0	salgum_fire	0	0	salgum_m	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	1		5	0		0		2		3		
+31	21	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+31	22	16	30	0	1	0	0	0		0	0	kcc103_st	0	0		5	0		2	0		3	0	kcc103	5	0		2		2		3		guard_s
+31	23	16	30	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+31	24	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+31	25	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+31	26	16	7	0	1	0	0	0		0	0	ex_singum	1	0		5	0		1	1		3	0	ex_singum_st	5	0		0		3		3		
+31	27	19	11	0	1	0	0	0	musang_att	0	0		1	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	1		5	0		0		2		3		
+31	28	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard_blue
+31	29	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+31	30	19	14	0	1	0	0	1	ilsum_fire_s	0	0	ilsum_ready_s	1	0		5	0		2	1	shock_p_s	1	1		5	0		0	sword_force_blue	2		3		
+31	31	19	14	0	1	0	0	1	ilsum_fire_s	0	0	ilsum_ready_s	1	0		5	0		2	1	shock_p_s	1	1		5	0		0	sword_force_blue	2		3		
+31	32	19	14	0	1	0	0	1	ilsum_fire_n	0	0	ilsum_ready_n	1	0		5	0		2	1	shock_p_s	1	1		5	0		0	sword_force_blue	2		3		
+31	33	19	14	0	1	0	0	1	ilsum_fire_n	0	0	ilsum_ready_n	1	0		5	0		2	1	shock_p_s	1	1		5	0		0	sword_force_blue	2		3		
+31	34	19	14	0	1	0	0	1	ilsum_fire	0	0	ilsum_ready	1	0		5	0		2	1	shock_p_s	1	1		5	0		0	sword_force_blue	2		3		
+31	35	19	14	0	1	0	0	1	ilsum_fire	0	0	ilsum_ready	1	0		5	0		2	1	shock_p_s	1	1		5	0		0	sword_force_blue	2		3		
+31	36	16	15	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0	kca106	5	0		0	kaa200	3		3		
+31	37	16	18	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0	kcb111	5	0		0		3		3		absorb_shcok01
+31	38	16	15	0	1	0	0	0		0	0		1	0	kdc106	5	0		1	1		3	0		5	0		0		3		3	fcd112	
+31	39	19	18	0	2	0	0	0		0	0	gongmyeong_ready	0	0		5	0		1	0		3	0		5	0		0	gongmyeng_eff	2		3		
+31	40	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+31	41	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+31	42	19	22	0	2	0	0	0		0	0	cutting5_ready	0	0		5	0		1	0	cutting5_fire	3	0		5	0		0		2		3		
+31	43	19	26	0	1	0	0	0	3dragonblade_fire	0	0	3dragonblade_ready	0	0		5	0		1	0		3	0		5	0		0		2		3		
+31	44	19	30	0	0	0	0	0		0	0	magumk_ready	1	0		5	0		1	0	magumk_fire	0	0	magumk_fire	5	0		0		2		3		
+32	0	17	18	0	0	0	0	0		0	1		1	0	kdc106	5	0		1	0	shock_p	1	0		5	0		2		2		3		
+32	1	17	17	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	0		0	0		5	0		2	0	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		2		2		3		
+32	2	4	6	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	0		0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		2		2		3		
+32	3	4	6	0	1	1	1	0	acb103_a	0	0		1	0		5	0		2	1	skill_shock	1	0		5	0		0	acb107_st	2		3		
+32	4	17	12	1	3	0	0	0		0	0		1	1	aaa105_a|1:abb105_a,2:abd105_a,3:abc105_a,4:abe105_a,5:abs105_a,7:abc105_a	5	0		2	0	abb102_sk|2:aac01_sk,3:aac02_sk,4:abe102_sk,5:sk_stone,7:aac02_sk	1	0	abb105_t|2:abd105_t,3:abc105_t,4:abe105_t,5:abs105_t,7:abc105_t	5	0		0	abb105_st|2:abd105_st,3:abc105_st,4:abe105_st,7:abc105_st	2		3		
+32	5	4	6	0	1	1	1	0	ada108_a	0	0	ada108	0	0		5	0		2	1	health_e	0	0		5	0		2		2		3		
+32	6	17	19	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	1		0	0		5	0		2	0	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	3	0		5	0		2		2		3		
+32	7	17	0	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	0		0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	0	0		5	0		2		2		3		
+32	8	17	16	0	1	1	1	1	abc111_a	0	0		0	0		5	0		2	1	skill_shock	3	0	abc111	5	0		0	abc111_st	2		3		
+32	9	17	12	1	3	0	0	0		0	0		1	1	aaa105_a|1:abb105_a,2:abd105_a,3:abc105_a,4:abe105_a,5:abs105_a,7:abc105_a	5	0		2	0	abb102_sk|2:aac01_sk,3:aac02_sk,4:abe102_sk,5:sk_stone,7:aac02_sk	1	0	abb105_t|2:abd105_t,3:abc105_t,4:abe105_t,5:abs105_t,7:abc105_t	5	0		0	abb105_st|2:abd105_st,3:abc105_st,4:abe105_st,7:abc105_st	2		3		
+32	10	17	7	0	1	1	1	0		0	0	acc111_st	0	0		5	0		2	0	shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	acc111_t	5	0		0	acc111_st	2		3		
+32	11	17	15	0	1	1	1	1	aad112_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a	0	0		0	0		5	0		2	1	aad112_t|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	3	0		5	0		0	aad112_st	2		3		
+32	12	17	16	0	1	1	1	1	acb112_a	0	0		0	0		5	0		2	0	acb112_t	1	1		5	0		0	acb112_st	2		3		
+32	13	17	6	0	1	1	1	0	aaa101_a|1:abb102_a,2:abd102_a,3:abc102_a,4:abe102_a,5:abs102_a,7:abc102_a	0	0	aac113_st	0	0		5	0		2	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	3	0		5	0		0	aac113_st	2		3		
+32	14	17	16	0	1	1	1	0	abp113_a	0	0	abp113_st	0	0		5	0		1	1		2	0		5	0		0	abp113_st	2		3		
+32	15	17	16	0	1	1	0	0	abc114_a	0	0	abc114_st	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	2	0		5	0		0		2		3		
+32	16	17	7	0	1	1	1	0		0	0	acb114_st	0	0		5	0		1	0	acb114_t	1	1		5	0		0	acb114	2		3		
+32	17	17	13	0	1	1	1	0		1	1	aac114_a	0	1		5	0		2	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk,5:sk_stone,7:abc102_sk	1	0	aac114_t	5	0		0	aac114	2		3		
+32	18	17	23	0	1	1	0	0		0	0	scd108_st	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison,5:sk_stone,7:sk_electric	1	0	ays_02l	5	0		0		2		3		
+32	19	19	5	0	1	0	0	0		0	0	pokpung_m	1	0		5	0		1	0	pokpung_fire	3	0		5	0		0		2		3		
+32	20	19	4	0	0	0	0	0		0	1	hwanwon_m	0	0	hwanwon_fire	5	0		2	0		3	0		5	0		0		2		3		
+32	21	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+32	22	17	5	0	0	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		0	ada103_st	2		3	ada103	
+32	23	17	11	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+32	24	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+32	25	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+32	26	17	4	0	1	0	0	0		0	0	ex_siman_st	1	0		5	0		1	1		3	0	ex_siman	5	0		0	faa200	3		3		
+32	27	19	9	0	1	0	1	1	hwangroeng_fire|1:acb112_a,2:acb112_a,3:acb112_a,4:acb112_a,5:acb112_a,7:acb112_a	0	0	hwangroeng	1	1		5	0		2	0	hwangroeng_att|1:acb112_t,2:acb112_t,3:acb112_t,4:acb112_t,5:acb112_t,7:acb112_t	1	1		5	0		0	|1:acb112_st,2:acb112_st,3:acb112_st,4:acb112_st,5:acb112_st,7:acb112_st	2		3		
+32	28	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard_blue
+32	29	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+32	30	19	15	0.8	1	1	0	1	aaa101_a	0	0	shingi_ready_s	1	0		5	0		2	1	shingi_fire_s	1	1		5	0		0		2		3		
+32	31	19	15	0.8	1	1	0	1	aaa101_a	0	0	shingi_ready_s	1	0		5	0		2	1	shingi_fire_s	3	0		5	0		0		2		3		
+32	32	19	15	0.8	1	1	0	1	aaa101_a	0	0	shingi_ready_n	1	0		5	0		2	1	shingi_fire_n	3	0		5	0		0		2		3		
+32	33	19	15	0.8	1	1	0	1	aaa101_a	0	0	shingi_ready_n	1	0		5	0		2	1	shingi_fire_n	3	0		5	0		0		2		3		
+32	34	19	15	0.8	1	1	0	1	aaa101_a	0	0	shingi_ready	1	0		5	0		2	1	shingi_fire	3	0		5	0		0		2		3		
+32	35	19	15	0.8	1	1	0	1	aaa101_a	0	0	shingi_ready	1	0		5	0		2	1	shingi_fire	3	0		5	0		0		2		3		
+32	36	17	4	0	0	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		0	fcd112_st	2		3	fcd112	
+32	37	17	11	0	0	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		0	aaa200	2		3		
+32	38	17	5	0	0	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		0	ada103_st	2		3	ada103	
+32	39	19	19	0.2	1	0	0	1	hwaryengsinjeon_fire	0	0	hwaryengsinjeon_ready	1	0		5	0		1	0		2	0		5	0		0		2		3		
+32	40	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+32	41	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+32	42	19	23	0.2	1	0	0	1	backdumbleshot_fire	0	0		1	0		5	0		1	0		2	0		5	0		0		2		3		
+32	43	17	22	0	1	0	0	1	bowstring_fire	0	0	bowstring_ready	1	0		5	0		2	0	bowstring_att	2	0		5	0		0		2		3		
+32	44	19	31	0	1	0	0	0		0	0	chunkykeock_ready	1	0		5	0		1	0	chunkykeock_fire	0	0		5	0		0		2		3		
+33	0	18	2	0.2	1	1	1	0	sbb103	0	0	sbb103_st	0	0		5	0		2	0	abb102_sk	0	0		5	0		2		2		3		
+33	1	18	26	0.2	1	1	1	0	scd101	0	0	scd101_st	0	0		5	0		2	1	health_e	0	0		5	0		0		2		3		
+33	2	18	15	0	4	0	0	0		0	0	sbc104_st	0	0		5	0		2	0	shock_p	1	0	sbc104	5	0		2		2		3		
+33	3	18	22	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_s	0	0		5	0		0	sab106_st	2		3		
+33	4	18	24	0.2	1	1	1	0	scd101	0	0	scd103_st	0	0		5	0		2	1	health_e	0	0		5	0		0		2		3		
+33	5	18	7	0	1	0	0	0		0	0		1	0		5	0		2	0		1	0	shock_s	5	0		0	sab108_st	2		3		
+33	6	18	26	0.2	1	1	1	0	sbc107	0	0	sbc107_st	1	0		5	0		2	1	sbc107_t	1	0		5	0		0		2		3		
+33	7	18	18	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_s	1	0	shock_s	5	0		0	sac109	2		3		
+33	8	18	29	0.2	1	1	1	0		0	0	scd108_st	0	0		5	0		2	1		1	0	scd108_t	5	0		0		2		3		
+33	9	18	21	0.2	1	1	1	0	sbb106	0	0	sbb106_st	0	0		5	0		2	0	abc102_sk	0	0		5	0		2		2		3		
+33	10	18	0	0	1	0	0	0		0	0		0	0		5	0		1	1	shock_s	1	0	kba107_at	5	0		0	sac111_st	2		3		
+33	11	18	28	0	0	0	0	0		0	0	sba108_st	0	0	sba108	5	0		1	0	sba108_sk	0	0		5	0		2		2		3		
+33	12	18	12	0	1	0	0	0	sab112_a	0	0		0	0		5	0		2	1	shock_s	0	0		5	0		0	sab112_st	2		3		
+33	13	18	17	0	1	1	1	0	scd113_a|1:scd113_af,2:scd113_ai,3:scd113_ae,4:scd113_ap,5:scd113_as,7:scd113_ae	0	0		0	0		5	0		2	0	scd113_t	1	0		5	0		0	scd113_st	2		3		
+33	14	18	29	0	1	1	1	0		0	0	sba113_st	0	0		5	0		1	0	sba113_t	0	0		5	0		2		2		3		
+33	15	18	19	0	1	1	1	0	sba114_a	0	0	sba114_st	0	0		5	0		2	0	sba114_t	0	0		5	0		2		2		3		
+33	16	18	16	0	1	0	0	0		0	0	sac113_st	0	0		5	0		2	1	shock_s	0	0		5	0		0	sac113	2		3		
+33	17	19	6	0	1	0	0	0		0	0	angel_m	1	0		5	0		1	0	angel_fire	3	0		5	0		0		2		3		
+33	18	18	32	0	1	1	1	0		0	0	szn	0	0		5	0		1	0	kcb111_st	1	0		5	0		0		2		3		
+33	19	19	7	0	1	0	0	0		0	0	changgun_m	0	0		5	0		1	1	sk_normal|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0	changgun_fire|1:kjk,2:kjk,3:kjk,4:kjk	5	0		0	kcb114	2		3		
+33	20	19	8	0	1	0	0	0		0	0	yunnok_m	1	0		5	0		1	0	yunnok_fire	1	0		5	0		0		2		3		
+33	21	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+33	22	18	5	0	1	0	0	0		0	0	sca103_st	0	0		5	0		2	0		3	0	sbb106_n	5	0		2		2		3		
+33	23	18	10	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+33	24	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+33	25	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+33	26	18	24	0	1	0	0	0		0	0	khw01	1	0	khw01	5	0		1	1		3	0	ex_gaebang	5	0		0	faa200	3		3		
+33	27	19	12	0.3	1	0	0	0		0	0	jiouk_ready	1	0	jiouk_fire	5	0		1	1	abb102_sk|1:sk_fire,2:sk_ice,3:sk_electric,4:sk_poison	1	0	|1:kjk,2:kjk,3:kjk,4:kjk	5	0		0	|1:kcb114,2:kcb114,3:kcb114,4:kcb114	2		3		
+33	28	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard_blue
+33	29	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+33	30	19	16	0	1	0	0	1		0	0	jigongta_ready_s	1	0		5	0		2	0		1	0	jigongta_fire_s	5	0		0	wand_force	2		3		
+33	31	19	16	0	1	0	0	1		0	0	jigongta_ready_s	1	0		5	0		2	0		1	0	jigongta_fire_s	5	0		0	wand_force	2		3		
+33	32	19	16	0	1	0	0	1		0	0	jigongta_ready_n	1	0		5	0		2	0		1	0	jigongta_fire_n	5	0		0	wand_force	2		3		
+33	33	19	16	0	1	0	0	1		0	0	jigongta_ready_n	1	0		5	0		2	0		1	0	jigongta_fire_n	5	0		0	wand_force	2		3		
+33	34	19	16	0	1	0	0	1		0	0	jigongta_ready	1	0		5	0		2	0		1	0	jigongta_fire	5	0		0	wand_force	2		3		
+33	35	19	16	0	1	0	0	1		0	0	jigongta_ready_s	1	0		5	0		2	0		1	0	jigongta_fire	5	0		0	wand_force	2		3		
+33	36	18	23	0	1	0	0	0		0	0	sdc105_st	1	0		5	0		1	0	sdc105	3	0	sca110_t	5	0		0		3		3		absorb_shcok01
+33	37	18	25	1	1	0	0	0		0	0	sca112_st	0	0		5	0		1	0		1	0	sca112_t	5	0		2		2		3		
+33	38	18	24	0	1	0	0	0		0	0		1	0		5	0		1	0	sca114_t	3	0		5	0		0	faa200	3		3		reflection_shcok04
+33	39	19	20	0	1	0	0	0		0	0	chunsangbreath_ready	1	0		5	0		1	0	chunsangbreath_fire	1	0		5	0		0		2		3		
+33	40	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+33	41	18	1	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+33	42	19	24	0	1	0	0	0	rockrising_fire	0	0	rockrising_ready	1	0		5	0		2	1	rockrising_att	1	0		5	0		0		2		3		
+33	43	19	28	0	1	0	0	1	firewhril_fire	0	0	firewhril_ready	1	0		5	0		1	0		1	0		5	0		0		2		3		
+33	44	19	32	0	1	0	0	0		0	0	tekenkbi_ready	1	0		5	0		1	0	tekenkbi_fire	0	0	tekenkbi_ready	5	0		0		2		3		
+34	0	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+34	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+34	2	4	4	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	fcb107_st	3	fcb107_st	3		
+34	3	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+34	4	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		1	0		5	0		2		2		3		
+34	5	4	0	0	1	1	0	0	msn0003	0	0		1	0		5	0		1	1		1	0		5	0		0		2	msn0003	3		
+34	6	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		1	0		5	0		2		2		3		
+34	7	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+34	8	9	0	0	1	0	0	0		0	0	adb03_st	1	0		5	0		2	0		3	0	adb03	5	0		0		2		3		
+34	9	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+34	10	9	4	0	1	0	0	0		0	0	sca103_st	0	0		5	0		2	0		3	0	sac107	5	0		2		2		3		guard_s
+34	11	9	13	0	1	0	0	0		0	0	fcc106_st	1	0	fcc106	5	0		1	1	skill_shock|1:abb102_sk,2:abd102_sk,3:abc102_sk,4:abe102_sk	1	0	fcc106	5	0		0		2		3		
+34	12	17	10	0	1	1	0	0	sba111_ap	0	0		1	0		5	0		2	0	abe102_sk	3	0		5	0		0		3		3		
+34	13	16	30	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	kaa200	3		3		
+34	14	9	35	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	faa200	3		3		
+34	15	9	31	0	1	0	0	0		0	0		1	0		5	0		1	1		3	0		5	0		0	kaa200	3		3		
+34	16	9	20	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0	aaa200	3		3		
+34	17	9	12	0	1	0	0	0		0	0	kcb111_st	1	0	kcb111_st	5	0		1	1		3	0		5	0		0		3		3		
+35	0	18	23	0	1	0	0	0		0	0	kcc103_st	0	0		5	0		2	0		0	0		5	0		2		2		3		
+35	1	18	23	0	1	0	0	0		0	0	kcc103_st	0	0		5	0		2	0		0	0		5	0		2		2		3		
+35	2	18	23	0	1	0	0	0		0	0	kcc103_st	0	0		5	0		2	0		0	0		5	0		2		2		3		
+36	0	26	4	0	1	0	1	0	acid_fire	0	0		0	0		5	0		1	0		0	0		5	0		2		2		3		
+36	1	26	5	0	1	0	0	0	slow_fire	0	0		0	0		5	0		1	0		0	0		5	0		2		2		3		
+36	2	26	6	1	1	0	0	0		0	0		1	1		5	0		1	0	tearbomb_fire	3	0	tearbomb_att	5	0		0		2		3		
+36	3	26	7	1	1	0	0	0	venom_fire	0	0		1	1		5	0		1	0		3	0	venom_att	5	0		0		2		3		
+36	4	26	8	0	1	1	1	0		0	0		1	0		5	0		1	0	poisonmist_fire	3	0	poisonmist_att	5	0		0		2		3		
+36	5	26	9	0	1	0	1	0	radiation_fire	0	0		1	0		5	0		3	1	radiation_att	1	1		5	0		0		2		3		
+36	6	26	10	0	1	0	0	0		0	0		1	0		5	0		1	0	choking_fire	1	1		5	0		0		2		3		
+36	7	26	11	0	1	0	1	0		0	0		0	0		5	0		1	0	bleeding_fire	3	0		5	0		0		2		3		
+36	8	26	12	0	1	0	1	0	wide_fire	0	0		0	0		5	0		1	0		0	0		5	0		2		2		3		
+36	9	26	13	0	1	1	1	0		0	0		0	0		5	0		1	0	weakness_fire	2	0	weakness_att	5	0		0		2		3		
+36	10	26	14	0	1	0	1	0	illusion_fire	0	0		0	0		5	0		1	0		2	0	illusion_att	5	0		0		2		3		
+36	11	26	15	0	1	1	1	1		0	1		0	0		5	0		1	0	slow_area_fire	3	0	slow_area_att	5	0		2		2		3		
+36	12	26	16	0	1	0	0	1	flare_fire	1	1		0	1		5	0		2	0		1	0		5	0		0		2		3		
+36	13	26	17	0	1	1	1	0		0	0		0	0		5	0		1	1	corrode_fire	3	0		5	0		0		2		3		
+36	14	26	48	0	1	0	1	1	chemical_direct	0	0	chemical_ready	0	0		5	0		1	1		2	0	chemical_fire	5	0		0		2		3		
+36	15	26	52	0	1	0	1	0	tonadocutter_direct	0	1		0	0		5	0		2	1	tonadocutter_fire	2	0		5	0		0		2		3		
+36	16	26	55	0	1	1	1	0	bombshot_direct	0	1	bombshot_ready	0	0		5	0		2	0	bombshot_fire	2	0		5	0		0		2		3		
+36	17	26	58	0	0	1	0	1	bmpshock_direct	0	0	bmpshock_ready	1	0		5	0		2	0	bmpshock_fire	3	0		5	0		0		2		3		
+36	18	26	61	0	1	1	1	1	destruction_direct	0	1	destruction_ready|1:destruction_direct,2:destruction_direct,3:destruction_direct,4:destruction_direct,5:destruction_direct,6:destruction_direct,7:destruction_direct,8:destruction_direct	0	0		5	0		2	1	destruction_fire	3	0		5	0		0		2		3		
+36	19	26	64	0	1	1	1	0	sonicblast_direct	0	0	sonicblast_direct	0	0		5	0		2	1	sonicblast_direct	3	0	nackin_fire_2	5	0		0		2		3		
+36	20	26	67	0	1	1	0	0	lightningbeul_direct	0	0	lightningbeul_ready|1:lightningbeul_direct,2:lightningbeul_direct,3:lightningbeul_direct,4:lightningbeul_direct,5:lightningbeul_direct,6:lightningbeul_direct,7:lightningbeul_direct,8:lightningbeul_direct	1	0		5	0		2	0	lightningbeul_fire	3	0		5	0		0		2		3		
+37	0	26	18	0	1	0	0	0	sniping_fire	0	0		0	0		5	0		1	0		0	0	sniping_mob	5	0		0		2		0		
+37	1	26	19	0	1	0	0	0	virus_fire	0	1		0	0		5	0		1	1		0	0		5	0		0		2		3		
+37	2	26	20	0	1	0	0	0		0	0		0	0		5	0		1	0	resistancepower_ready	0	0		5	0		1	|1:resistancepower_ready,2:resistancepower_ready,3:resistancepower_ready,4:resistancepower_ready,5:resistancepower_ready,6:resistancepower_ready,7:resistancepower_ready,8:resistancepower_ready	2		3		
+37	3	26	21	0	1	0	0	0	diseffect_fire	0	0		0	0		5	0		1	0		0	0		5	0		2		2		3		
+37	4	26	22	0	1	1	1	0	immunity_fire	0	0		0	0		5	0		1	0		0	0		5	0		0		2		3		
+37	5	26	23	0	1	0	0	1	shock_round_fire	0	1		1	0		5	0		1	1		1	1		5	0		0		2		3		
+37	6	26	24	0	1	0	0	0	cure_fire	0	0		1	0		5	0		1	1		1	1		5	0		0		2		3		
+37	7	26	21	0	1	0	1	0	fury_fire	0	0		0	0		5	0		1	1		3	0		5	0		0		2		3		
+37	8	26	26	0	1	1	1	0		0	0		0	0		5	0		1	1	fatal_fire	2	0	fatal_mob	5	0		0		2		3		
+37	9	26	27	0	1	0	1	1		0	0		0	0		5	0		1	0	tockcin	1	0		5	0		0		2		3		
+37	10	26	28	0	1	0	1	0	confusion_fire	0	0		0	0		5	0		1	0		3	0	confusion_att	5	0		0		2		3		
+37	11	26	29	0	1	0	1	1		0	0		0	0		5	0		1	0	bacteria_fire	1	0		5	0		0		2		3		
+37	12	26	30	0	1	1	0	0	cancellation_fire	0	0		0	0		5	0		2	0	skill_learn	2	0	level_up	5	0		0		2		3		
+37	13	26	31	0	1	0	0	0	electricfield_fire	0	0		0	0		5	0		1	1		2	0	electricfield_att	5	0		0		2		3		
+37	14	26	32	0	1	0	0	0	stun_fire	0	0		0	0		5	0		1	1		1	0		5	0		0		2		3		
+37	15	26	49	0	1	1	1	0		0	0	intangle_ready	0	0		5	0		1	0	intangle_fire	3	0	intangle_att	5	0		0		2		3		
+37	16	26	53	0	1	1	1	0	uvray_direct	0	1	uvray_ready	0	0		5	0		2	1	uvray_fire	3	0		5	0		0		2		3		
+37	17	26	56	0	1	1	1	0		0	0		0	0		5	0		1	1		3	0		5	0		0	|1:framegun_fire,2:framegun_fire,3:framegun_fire,4:framegun_fire,5:framegun_fire,6:framegun_fire,7:framegun_fire,8:framegun_fire	2		3		
+37	18	26	59	0	1	1	0	0	rapid_direct	0	0	rapid_ready	1	0		5	0		2	0	rapid_fire	3	0		5	0		0		2		3		
+37	19	26	62	0	1	1	1	1		0	1	whitehole_ready	0	0		5	0		1	1	miragekick_fire	1	0	whitehole_fire	5	0		0		2		3		
+37	20	26	65	0	1	1	1	0	chaosflame_direct	0	0	chaosflame_ready	0	0		5	0		5	1	chaosflame_fire	1	0	diseffect_fire	5	0		0		2		3		
+37	21	26	68	0	1	1	0	0		0	0	hellinspa_ready	1	0	hellinspa_direct	5	0		1	0	hellinspa_fire	3	0		5	0		0		2		3		
+38	0	26	33	0	1	0	0	0	prasma_fire	0	1		1	0		5	0		1	0		1	0		5	0		2		2		3		
+38	1	26	0	0	0	0	0	0		0	0		0	0		5	0		2	0		0	0		5	0		0		2		3		
+38	2	26	43	0	1	0	0	0	prasma_fire	0	0		0	0		5	0		1	0		2	0	kac109_t	5	0		2		2		3		
+38	3	26	33	0	1	1	1	0	aaa102_a	0	0		0	0		5	0		2	1	skill_shock	0	0		5	0		2		2		3		
+38	4	26	40	0	1	1	1	0		0	0		1	0		5	0		1	1		1	0		5	0		0		2		3		
+38	5	26	43	0	1	0	0	0	big_prasma_fire	0	1		1	0		5	0		1	0		2	0	big_prasma_att	5	0		2		2		3		
+38	6	26	0	0	1	1	1	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+38	7	26	33	0	1	1	1	0	prasma_fire	0	0		1	0		5	0		2	0	directlunge_att	2	0	kac109_t	5	0		0		2		3		
+38	8	26	33	0	1	1	1	0		0	0		0	0		5	0		1	0		1	0		5	0		0		2		3		
+38	9	26	41	0	1	1	1	0		0	0		0	0		5	0		1	0		1	1		5	0		0		2		3		
+38	10	26	33	0	1	1	1	0	prasma_fire	0	0		0	0		5	0		1	0	meongryoung_ready	1	1		5	0		0		2		3		
+38	11	26	33	0	1	1	1	0	prasma_fire	0	0		0	0		5	0		1	0	fcb112_at	1	1		5	0		0		2		3		
+38	12	26	42	0	1	1	1	0		1	0		0	0		5	0		1	0		1	1		5	0		0		2		3		
+38	13	26	44	0.2	1	1	1	1		0	0		0	0		5	0		1	0	saint_fire	3	1	saintcanon_mob	5	0		0		2		3		
+38	14	26	50	0	1	1	1	1		0	0	hydrofusion_ready	0	0		5	0		1	0	hydrofusion_fire	3	0		5	0		0		2		3		
+38	15	26	54	0	1	1	1	0		0	0		0	0		5	0		1	0	robotbullet_fire	3	0		5	0		0		2		3		
+38	16	26	57	0	1	0	1	0	spiralshot_direct	0	0	spiralshot_ready	0	0		5	0		2	0	spiralshot_fire	3	0		5	0		0		2		3		
+38	17	26	60	0	0	0	0	0	backdore_direct	0	0		1	0		5	0		2	0	backdore_fire	1	0	backdore_fire	5	0		0		2		3		
+38	18	26	63	0	1	1	1	1		0	0	deathshadow_ready	0	0		5	0		3	0	deathshadow_att	1	0	deathshadow_fire	5	0		0		2		3		
+38	19	26	66	0	1	0	1	0		0	0	psionicillusion_ready	0	0	psionicillusion_direct	5	0		1	0	psionicillusion_fire	3	0	elecrticity_nakin	5	0		0		2		3		
+38	20	26	69	0	1	1	0	0	darkexplo_direct	0	0	darkexplo_ready	1	0		5	0		2	0	darkexplo_fire	1	0		5	0		0		2		3		
+39	0	26	45	0	1	0	0	0		0	0		1	0		5	0		3	0	skill_medit	3	0		5	0		0		3		3		
+39	1	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+39	2	26	0	0	1	1	0	0		0	0		0	0		5	0		1	0	shock	0	0		5	0		0		2		3		
+39	3	26	1	0	1	1	0	0		0	0		0	0		5	0		1	0	shock	0	0		5	0		0		2		3		
+39	4	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+39	5	26	2	0	1	0	0	0	scatter_fire	0	0		0	0		5	0		2	1	shock_gun	0	0		5	0		0		2		3		
+39	6	26	3	0	1	0	0	0	scatter_fire	0	0		0	0		5	0		2	1	shock_gun	0	0		5	0		0		2		3		
+39	7	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+39	8	26	20	0	1	0	0	0		0	0		1	0		5	0		0	1		3	0		5	0		0	fcd112_st	3	fcd112	3		
+39	9	26	20	0	1	0	0	0		0	0		1	0		5	0		0	1		3	0		5	0		1	pointsight	3		3		
+39	10	9	49	0	1	0	0	0		0	0	transformer_ready	1	0		5	0		1	1	transformer_fire	3	0	transformer_nomal11	5	0		0		3	transform_nomal	3		transformer_guard
+39	11	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+39	12	26	51	1	1	0	0	0	airstrike_fire_s	0	0	airstrike_ready	1	0		5	0		0	0	airstrike_target	2	0	airstrike_att	5	0		0		2		3		
+39	13	26	51	1	1	0	0	0	airstrike_fire_s	0	0	airstrike_ready	1	0		5	0		0	0	airstrike_target	2	0	airstrike_att	5	0		0		2		3		
+39	14	26	51	1	1	0	0	0	airstrike_fire_n	0	0	airstrike_ready	1	0		5	0		0	0	airstrike_target	2	0	airstrike_att	5	0		0		2		3		
+39	15	26	51	1	1	0	0	0	airstrike_fire_n	0	0	airstrike_ready	1	0		5	0		1	0	airstrike_target	3	0	airstrike_att	5	0		0		2		3		
+39	16	26	51	1	1	0	0	0	airstrike_fire	0	0	airstrike_ready	1	0		5	0		0	0	airstrike_target	2	0	airstrike_att	5	0		0		2		3		
+39	17	26	51	1	1	0	0	0	airstrike_fire	0	0	airstrike_ready	1	0		5	0		0	0	airstrike_target	2	0	airstrike_att	5	0		0		2		3		
+39	18	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+39	19	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+39	20	26	20	0	1	0	0	0		0	0	immunity_fire	1	0		5	0		0	1		3	0		5	0		0	fcd112_st	3		3		
+40	0	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	2	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	3	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	4	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	5	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	6	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	7	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	8	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	9	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	10	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	11	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	12	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	13	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	14	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	15	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	16	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	17	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	18	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	19	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	20	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	21	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	22	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	23	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	24	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	25	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	26	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	27	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	28	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	29	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	30	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	34	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+40	35	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+41	0	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+41	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+41	2	9	0	0	0	0	0	0		0	0		0	0		5	0		0	0	heal_03	3	0		5	0		0		2		3		
+41	3	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+41	4	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+41	5	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+41	6	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+43	0	27	0	0	1	0	0	0		1	0	julgae_fire	5	0	julgae_fire02	5	0		1	1		3	0		5	0		0		2		3		
+43	1	27	7	0	1	0	0	0		0	0	byukcham_ready	1	0		5	0		1	0	byukcham_fire	1	0	daemyun_fire_2	5	0		0		2		3		
+43	2	27	10	0	1	0	0	0		0	0	gangrim_ready	1	0		5	0		1	0	bungyuk_fire_2	3	0		5	0		0	yojul_hand	2		3		
+43	3	27	4	0	1	0	0	0		1	0	daemyun_fire	5	0	julgae_fire02	5	0		1	0		1	0		5	0		0		2		3		
+43	4	27	2	0	1	0	0	0		0	0		1	0		5	0		1	0	sotang_fire_3	3	0		5	0		1	yojul_hand	2		3		
+43	5	27	5	0	1	0	0	0		0	0	chuhon_ready	1	0	chuhon_fire	5	0		1	0		3	0		5	0		0		2		3		
+43	6	27	3	0	1	0	0	0		0	0	gangrim_ready	2	0		5	0		1	0	gangrim_fire	5	0	gangrim_fire_2	5	0		0		2		3		
+43	7	27	6	0	1	0	0	0		0	0	chocbal_ready	1	0	hwansaeng_ready	5	0		1	0	chocbal_fire	3	0		5	0		0		2		3		
+43	8	27	5	0	1	0	0	0		0	0	hwansaeng_ready	1	0		5	0		1	0	chuhon_ready_3	3	0	chuhon_ready_4	5	0		0		2		3		
+43	9	27	10	0	1	0	0	0		0	0	sohon_ready	1	0		5	0		1	0	sohon_fire	3	0		5	0		0		2		3		
+43	10	27	5	0	1	0	0	0		0	0	chocbal_ready	1	0		5	0		1	0	sotang_fire	1	0	youin_fire_02	5	0		0		2		3	youin_fire_02	
+43	11	27	8	0	1	0	0	0		0	0	nackin_ready	1	0		5	0		1	0	nackin_fire	3	0	nackin_fire_2	5	0		0		2		3		
+43	12	27	11	0	1	0	0	0		0	0	kyuckry_ready	0	0		5	0		1	0	kyuckry_fire	3	0	nackin_fire_3	5	0		0		2		3		
+43	13	27	1	0	1	0	0	0		0	0	sotang_ready	1	0	sotang_fire	5	0		1	0		3	0		5	0		0		2		3		
+43	14	27	1	0	1	0	0	0		0	0	hwansaeng_ready	1	0		5	0		1	0	sotang_fire_3	5	0	kyuktal_fire	5	0		0	yojul_hand	2		3		
+43	15	27	12	0	1	0	0	0		0	0	gori_ready	1	0		5	0		1	0	gori_fire	3	0	gori_fire_add	5	0		0		2		3		
+43	16	27	15	0	1	0	0	0		0	0	gangrim_ready	0	0	pokwoo_ready	5	0		1	0	pokwoo_ready	1	0	gangrim_fire	5	0		0		2		3		
+43	17	27	14	0	1	0	0	0		0	0	buncham_ready	1	0	buncham_fire	5	0		1	0	jackryul_fire	1	0		5	0		0	yojul_hand	2		3		
+43	18	27	16	0	1	0	0	0		0	0	nackhyang_ready	1	0		5	0		1	0	nackhyang_fire	0	0	sohon_ready	5	0		0		2		3		
+43	19	27	13	0	1	0	0	0		0	0	hyulok_ready	1	0		5	0		1	0	hyulok_fire	3	0	hyulok_fire_3	5	0		0		2		3		
+44	0	27	17	0	1	0	0	0		0	0		1	0		5	0		1	0	pokwoo_fire_2	3	0		5	0		0		2		3		
+44	1	27	20	0	1	0	0	0		0	0		1	0		5	0		1	0	bungyuk_att	1	0	bungyuk_fire02	5	0		0	dus_hand	2		3		
+44	2	27	19	0	1	0	0	0		0	0	gyukmyul_ready	1	0		5	0		1	0	gyukmyul_fire	3	0		5	0		0	yojul_hand	2		3		
+44	3	27	28	0	1	0	0	0		0	0	hwansul_ready	1	0		5	0		5	0		3	0		5	0		1		2		3		hwansul_fire
+44	4	27	32	0	1	0	0	0		0	0	choworl_fire	1	0		5	0		1	0		3	0		5	0		0		2		3		
+44	5	27	18	0	1	0	0	1	jackryul_direct	0	0	jackryul_ready	1	0		5	0		2	0	jackryul_fire	3	0		5	0		0		2		3		
+44	6	27	21	0	1	0	0	0		0	0	gyukryu_ready	1	0		5	0		1	0	gyukryu_fire	3	0	nackin_fire_2	5	0		0		2		3		
+44	7	27	26	0	1	0	0	0		0	0	mangryul_ready	1	0		5	0		1	0	mangryul_fire	3	0		5	0		0		2		3		
+44	8	27	29	0	1	0	0	0		0	0	youin_ready	1	0		5	0		1	0	youin_fire	3	0	chuhon_ready_4	5	0		1	youin_hand	2		3		
+44	9	27	33	0	1	0	0	0		0	0	hyulroe_ready	1	0	hyulroe_att	5	0		1	0	hyulroe_fire	1	0	byukcham_fire_2	5	0		0		2		3		
+44	10	27	30	0	1	0	0	0		0	0		1	0		5	0		1	0	wejang_fire	3	0		5	0		0		2		3		
+44	11	27	25	0	1	0	0	0		0	0	amsup_ready	1	0		5	0		1	0	amsup_fire	3	0	stun_time01	5	0		0		2		3		
+44	12	27	22	0	1	0	0	0		1	0		1	0		5	0		1	0	amjang_fire	3	0		5	0		0		2		3		
+44	13	27	23	0	1	0	0	0		0	0	chamsal_ready_2|1:chamsal_ready,2:chamsal_ready,3:chamsal_ready,4:chamsal_ready,5:chamsal_ready,6:chamsal_ready,7:chamsal_ready,8:chamsal_ready	1	0		5	0		1	0	chamsal_fire_2|1:bungyuk_att,2:bungyuk_att,3:bungyuk_att,4:bungyuk_att,5:bungyuk_att,6:bungyuk_att,7:bungyuk_att,8:bungyuk_att	3	0		5	0		0	dus_hand	2		3		
+44	14	27	35	0	1	0	0	0		0	0	hwanyoung_ready	1	0		5	0		1	0	hwanyoung_fire	1	0	hwansaeng_ready	5	0		0		2		3		
+44	15	27	27	0	1	0	0	0		0	0	nackhyang_fire	1	0	amhang_ready	5	0		1	0	amhang_ready_2	0	0		5	0		0		2		3		
+44	16	27	31	0	1	0	0	0		0	0	sokgyrul_ready	1	0		5	0		1	0	sokgyrul_fire	3	0		5	0		0		2		3		
+44	17	27	34	0	1	0	0	0		0	0	chimtu_fire	1	0	jackryul_direct_2	5	0		1	0	chimtu_fire	3	0		5	0		0		2		3		
+44	18	27	24	0	1	0	0	0	kyukchim_direct	0	0		1	0		5	0		2	0	bungyuk_att	2	0	chamsal_fire_2	5	0		0	dus_hand	2		3		
+44	19	27	36	0	1	0	0	0		5	0	gongmyul_ready	1	0		5	0		1	0	|1:gongmyul_fire,2:gongmyul_fire,3:gongmyul_fire,4:gongmyul_fire,5:gongmyul_fire,6:gongmyul_fire,7:gongmyul_fire,8:gongmyul_fire	3	1	stun_time01	5	0		0		2		3		
+44	20	27	57	0	1	0	0	0		1	0	twister_fire	1	0		5	0		2	0		3	0		5	0		0		2		3		
+45	0	27	37	0	1	0	0	0		0	0	tucham_ready	1	0		5	0		1	0	tucham_fire	3	0		5	0		0	tucham_hand	2		3		
+45	1	27	38	0	1	0	0	0		0	0		1	0		5	0		1	0	hyuldok_fire	3	0		5	0		0	hyuldok_hand	2		3		
+45	2	27	47	0	1	0	0	0		0	0	sogak_ready	1	0	sogak_fire	5	0		1	0	sogak_att	3	0		5	0		0		2		3		
+45	3	27	53	0	0	0	0	0	yeolbyung_direct_2	0	0		1	0		5	0		2	0	yeolbyung_fire_2	3	0		5	0		0		2		3		
+45	4	27	46	0	1	0	0	0		1	0	eunpye_fire	1	0		5	0		1	0		3	0		5	0		0		2		3		
+45	5	27	49	0	0	0	0	0		1	0	hubdok_hand	1	0		5	0		1	0	hubdok_fire_2	3	0		5	0		0		2		3		
+45	6	27	43	0	0	0	0	0	yeolbyung_direct	0	0		1	0		5	0		2	0	yeolbyung_fire	3	0	stun_time03	5	0		0		2		3		
+45	7	27	44	0	0	0	0	0	pokyeom_direct	0	0	pokyeom_ready	1	0		5	0		2	0	pokyeom_fire	2	0	topok_ready	5	0		0		2		3		
+45	8	27	41	0	1	0	0	0		0	0		1	0		5	0		1	0	chedok_fire	3	0		5	0		0		2		3		
+45	9	27	40	0	0	0	0	0		0	0	gamyeom_ready	1	0		5	0		0	0	gamyeom_ready	3	0	gamyeom_bubble_jansang_2	5	0		0		2		3		
+45	10	27	42	0	1	0	0	0		0	0	mangryul_ready	1	0		5	0		0	0	mangryul_ready_2	3	0		5	0		0		2		3		
+45	11	27	48	0	0	0	0	0	yeonpok_direct	0	0		1	0		5	0		2	0	yeonpok_fire	3	0	stun_time01	5	0		0		2		3		
+45	12	27	51	0	1	0	0	0		1	0	chamsal_ready	1	0		5	0		1	0	yeonmak_fire	3	0		5	0		0		2		3		
+45	13	27	45	0	1	0	0	0		0	0	topok_ready	1	0		5	0		1	0	topok_fire	3	0		5	0		0		2		3		
+45	14	27	52	0	1	0	0	0		1	0	hwandok_fire	1	0		5	0		1	0		3	0	gongmyul_ready_3	5	0		0		2		3		
+45	15	27	50	0	0	0	0	0	yeokryu_direct	0	0	yeokryu_ready	1	0		5	0		2	0	yeokryu_fire	3	0	stun_time	5	0		0		2		3		
+45	16	27	39	0	1	0	0	0		0	0	gipok_ready	1	0		5	0		1	0	gipok_fire	1	0	yeonmak_fire	5	0		0		2		3		
+45	17	27	54	0	1	0	0	0		0	0	naepok_ready	1	0		5	0		1	0	naepok_fire	3	0	naepok_att	5	0		0		2		3		
+45	18	27	56	0	0	1	0	0		0	0	sudok_ready	0	0	sudok_direct	5	0		1	0	sudok_fire	3	0	gongmyul_ready_3	5	0		0		2		3		
+45	19	27	55	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	0	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	1	27	28	0	1	0	0	0		0	0	hekpyo_fire_2	1	0		5	0		1	0	hekpyo_fire_2	3	0		5	0		0		2		3		
+46	2	27	59	0	1	0	0	0		0	0	pokyeom_ready_2	1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	3	27	58	0	1	0	0	0		1	0	common_skill01	1	0		5	0		1	0		3	0		5	0		0		2		3		
+46	4	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	5	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	6	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	7	27	58	0	1	0	0	0		0	0	common_skill01	1	0		5	0		1	0	grounddestruction_fire	3	0		5	0		0		2		3		
+46	8	17	4	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	9	27	58	0	1	0	0	0		1	0	pungryonggak_fire	1	0		5	0		1	0		3	0		5	0		0		2		3		
+46	10	27	59	0	1	0	0	0		0	0	common_skill02_ready	1	0		5	0		1	0	common_skill02_fire	3	0		5	0		0		2		3		
+46	11	27	59	0	1	0	0	0		0	0	common_skill02_ready	1	0		5	0		1	0	common_skill02_fire	3	0		5	0		0		2		3		
+46	12	27	59	0	1	0	0	0		0	0	common_skill02_ready	1	0		5	0		1	0	common_skill02_fire	3	0		5	0		0		2		3		
+46	13	27	59	0	1	0	0	0		0	0	sotang_fire	1	0		5	0		1	0	youin_fire	3	0		5	0		0		2		3		
+46	14	27	60	0	1	0	0	1	jackryul_direct	1	0	hekpyo_fire_2	1	0		5	0		2	0	jackryul_fire_02	2	1	leopard_att03	5	0		0		2		3		
+46	15	27	60	0	1	0	0	0		0	0	hekpyo_fire_2	0	0	julgae_fire02	5	0		1	1	leopard_att04	1	0	jackryul_fire_02	5	0		0		2		3		
+46	16	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+46	17	16	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	0	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	2	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	3	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	4	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	5	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	6	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	7	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	8	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	9	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	10	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	11	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	12	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+51	13	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+52	0	18	5	0	1	0	0	0		1	0	mob_pr_bomb_t	1	0		5	0		2	0	mob_pr_bomb_t	3	0		5	0		0		2		3		
+52	1	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+52	2	9	0	0	1	0	0	0		0	1	mob_fa_at	1	1	mob_fa_at	5	0		2	1	mob_fa_at	1	0	mob_fa_at	5	0		0		2		3		
+52	3	9	0	0	1	0	0	0		0	1	mob_fa_at	1	1	mob_fa_at	5	0		2	1	mob_fa_at	1	0	mob_fa_at	5	0		0		2		3		
+52	4	9	0	0	1	0	0	0		0	1	mob_fa_at	1	1	mob_fa_at	5	0		2	1	mob_fa_at	1	0	mob_fa_at	5	0		0		2		3		
+52	5	9	0	0	1	0	0	0		0	0		1	0		5	0		3	0	nopotion	3	0		5	0		0		2		3		
+52	6	9	0	0	1	0	0	0		0	0		1	0		5	0		3	0	jokerpoison	3	0		5	0		0		2		3		
+52	7	9	0	0	1	0	0	0		0	0		1	0		5	0		3	0	jokerpoison	3	0		5	0		0		2		3		
+52	8	9	0	0	1	0	0	0		0	0		1	0		5	0		3	0	jokerpoison	3	0		5	0		0		2		3		
+52	9	9	0	0	1	0	0	0		0	0		1	0		1	0		2	0		3	0		3	0		0		2		3		
+52	10	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+52	11	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+52	18	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+52	19	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+52	20	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		
+52	21	9	0	0	1	0	0	0		0	0		1	0		5	0		2	0		3	0		5	0		0		2		3		

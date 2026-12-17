@@ -1,0 +1,2 @@
+SetID	SetName	PartsMask	PartsLabels	StagesSpec	GenSources
+1	The Black Dragons	0x003E	Top,Bottom,Gloves,Shoes,Weapon	2:1:Hit Rate:10:0;3:2:Avoid Rate:10:0;4:3:Attack:100:0;5:4:Defense:10:0	Black Dragon:100

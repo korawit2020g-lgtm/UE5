@@ -792,6 +792,9 @@ private:
 	void HandleBusFeedback(int32 FeedbackCode);
 
 	UFUNCTION()
+	void HandleTaxiFeedback(int32 FeedbackCode);
+
+	UFUNCTION()
 	void HandleInspectCharInfoReceived(int32 FeedbackCode, const FRanInspectCharInfo& CharInfo);
 
 	UFUNCTION()
@@ -1074,6 +1077,10 @@ private:
 	bool bPhaseCAuditCompleted = false;
 	float PhaseCAuditTimer = 0.0f;
 	void TickPhaseCAuditHooks(float DeltaTime);
+	bool bPhaseEAuditCompleted = false;
+	float PhaseEAuditTimer = 0.0f;
+	float LastExpBarPercent = 0.0f;
+	void TickPhaseEAuditHooks(float DeltaTime);
 	bool bGraphicsTestEnabled = false;
 	bool bGraphicsTestDone = false;
 	bool bGraphicsTestHasPreset = false;
@@ -1344,6 +1351,7 @@ private:
 	TSharedPtr<SProgressBar> HPBar;
 	TSharedPtr<SProgressBar> MPBar;
 	TSharedPtr<SProgressBar> SPBar;
+	TSharedPtr<SProgressBar> EXPBar;
 	TSharedPtr<STextBlock> HPTextBlock;
 	TSharedPtr<STextBlock> MPTextBlock;
 	TSharedPtr<STextBlock> SPTextBlock;

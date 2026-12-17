@@ -1,4 +1,5 @@
 #include "RanCharacterAppearance.h"
+#include "RanNetBridgeSubsystem.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "HAL/CriticalSection.h"
 #include "Misc/PackageName.h"
@@ -631,6 +632,120 @@ FRanWeaponAuraSpec FRanCharacterAppearance::GetWeaponAuraSpec(int32 Grade)
 		Spec.EmberGradeScale = 0.85f;
 		Spec.MaterialPath = TEXT("/Game/RanEffects/M_Aura_Plus7_Cyan.M_Aura_Plus7_Cyan");
 	}
+	return Spec;
+}
+
+FRanWeaponAuraSpec FRanCharacterAppearance::GetWeaponAuraSpec(int32 Grade, const URanNetBridgeSubsystem* Net)
+{
+	FRanWeaponAuraSpec Spec = GetWeaponAuraSpec(Grade);
+	if (!Spec.bActive || !Net)
+	{
+		return Spec;
+	}
+
+	const TCHAR* GradeStem = nullptr;
+	if (Grade >= 15) GradeStem = TEXT("grade_5");
+	else if (Grade >= 13) GradeStem = TEXT("grade_4");
+	else if (Grade >= 11) GradeStem = TEXT("grade_3");
+	else if (Grade >= 9) GradeStem = TEXT("grade_2");
+	else if (Grade >= 7) GradeStem = TEXT("grade_1");
+
+	if (!GradeStem)
+	{
+		return Spec;
+	}
+
+	const TArray<FRanEffectCharLayer> Layers = Net->GetEffectCharLayers(GradeStem);
+	if (Layers.Num() == 0)
+	{
+		return Spec;
+	}
+
+	FVector ColorSum = FVector::ZeroVector;
+	int32 ColorCount = 0;
+	float IntensitySum = 0.0f;
+	int32 IntensityCount = 0;
+	FString ResolvedTexPath;
+
+	for (const FRanEffectCharLayer& Layer : Layers)
+	{
+		const float Lum = Layer.ColorR + Layer.ColorG + Layer.ColorB;
+		const bool bIsDefaultWhite = FMath::IsNearlyEqual(Layer.ColorR, 1.0f, 0.01f)
+			&& FMath::IsNearlyEqual(Layer.ColorG, 1.0f, 0.01f)
+			&& FMath::IsNearlyEqual(Layer.ColorB, 1.0f, 0.01f);
+		if (Lum > 0.05f && !bIsDefaultWhite)
+		{
+			ColorSum += FVector(
+				FMath::Clamp(Layer.ColorR, 0.0f, 1.5f),
+				FMath::Clamp(Layer.ColorG, 0.0f, 1.5f),
+				FMath::Clamp(Layer.ColorB, 0.0f, 1.5f));
+			++ColorCount;
+		}
+		if (Layer.Intensity > 0.05f)
+		{
+			IntensitySum += FMath::Clamp(Layer.Intensity, 0.5f, 2.5f);
+			++IntensityCount;
+		}
+		if (ResolvedTexPath.IsEmpty() && !Layer.TextureStem.IsEmpty())
+		{
+			TArray<FString> TexParts;
+			Layer.TextureStem.ParseIntoArray(TexParts, TEXT(";"), true);
+			for (const FString& RawPart : TexParts)
+			{
+				FString CleanTex = NormalizeAssetTokenBase(RawPart);
+				FString Sanitized;
+				bool bPrevUnder = false;
+				for (int32 i = 0; i < CleanTex.Len(); ++i)
+				{
+					const TCHAR Ch = CleanTex[i];
+					const bool bOk = (Ch >= TEXT('A') && Ch <= TEXT('Z')) || (Ch >= TEXT('a') && Ch <= TEXT('z')) || (Ch >= TEXT('0') && Ch <= TEXT('9')) || Ch == TEXT('_') || Ch == TEXT('-');
+					if (bOk)
+					{
+						Sanitized.AppendChar(Ch);
+						bPrevUnder = false;
+					}
+					else if (!bPrevUnder)
+					{
+						Sanitized.AppendChar(TEXT('_'));
+						bPrevUnder = true;
+					}
+				}
+				Sanitized = Sanitized.ToLower();
+				if (Sanitized.IsEmpty()) continue;
+
+				const FString LevelEditPkg = FString::Printf(TEXT("/Game/RanEffects/LevelEditTex/T_Eff_%s"), *Sanitized);
+				const FString RootEffPkg = FString::Printf(TEXT("/Game/RanEffects/T_Eff_%s"), *Sanitized);
+				const FString Found = ResolveFirstExistingPackageCached(
+					FString::Printf(TEXT("EFFTEX:%s"), *Sanitized),
+					{ LevelEditPkg, RootEffPkg });
+				if (!Found.IsEmpty())
+				{
+					ResolvedTexPath = Found;
+					break;
+				}
+			}
+		}
+	}
+
+	if (ColorCount > 0)
+	{
+		const FLinearColor LayerAvgColor(
+			FMath::Clamp(static_cast<float>(ColorSum.X / ColorCount), 0.05f, 1.0f),
+			FMath::Clamp(static_cast<float>(ColorSum.Y / ColorCount), 0.05f, 1.0f),
+			FMath::Clamp(static_cast<float>(ColorSum.Z / ColorCount), 0.05f, 1.0f),
+			1.0f);
+		Spec.Color = FLinearColor::LerpUsingHSV(Spec.Color, LayerAvgColor, 0.38f);
+	}
+	if (IntensityCount > 0)
+	{
+		const float AvgInt = FMath::Clamp(IntensitySum / static_cast<float>(IntensityCount), 0.85f, 1.45f);
+		Spec.EmissiveBoost = FMath::Clamp(Spec.EmissiveBoost * AvgInt, 1.0f, 2.8f);
+	}
+	if (!ResolvedTexPath.IsEmpty())
+	{
+		Spec.EffectCharTexturePath = ResolvedTexPath;
+	}
+
 	return Spec;
 }
 

@@ -1,0 +1,148 @@
+Kind	SourceFile	LinkID	TaxiMapIdx	TaxiStopIdx	MapMain	MapSub	PosX	PosY	NpcMain	NpcSub	BasicCharge	Charge	Prob	MapName	StopName
+BUS	bus3rdevent.ini	36	-1	-1	75	0	0	0	0	0	0	0	10	이벤트이계존	제1문
+BUS	bus3rdevent.ini	37	-1	-1	75	0	0	0	0	0	0	0	10	이벤트이계존	제2문
+BUS	bus3rdevent.ini	38	-1	-1	75	0	0	0	0	0	0	0	10	이벤트이계존	제3문
+BUS	bus3rdevent.ini	39	-1	-1	75	0	0	0	0	0	0	0	10	이벤트이계존	제4문
+BUS	busdbs.ini	35	-1	-1	24	0	0	0	0	0	0	0	10	신입생수련원	중앙
+BUS	busextra.ini	35	-1	-1	24	0	0	0	0	0	0	0	10	N-PracticingYard	entrance
+BUS	busmain.ini	1	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	ทางเข้าโรงเรียน
+BUS	busmain.ini	2	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	หน้าครูฝ่ายเทคนิค
+BUS	busmain.ini	3	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	เขตก่อสร้างที่ 3
+BUS	busmain.ini	4	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	วงเวียน SG
+BUS	busmain.ini	5	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	ทางไปฟีนิคซ์
+BUS	busmain.ini	6	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	ทางไป MP
+BUS	busmain.ini	7	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	ทางไปศูนย์การค้า
+BUS	busmain.ini	8	-1	-1	3	0	0	0	0	0	0	0	10	นอกโรงเรียน SG	สามแยก SG
+BUS	busmain.ini	9	-1	-1	6	0	0	0	0	0	0	0	10	นอกโรงเรียน MP	ทางเข้าโรงเรียน
+BUS	busmain.ini	10	-1	-1	6	0	0	0	0	0	0	0	10	นอกโรงเรียน MP	เขตการค้า 1
+BUS	busmain.ini	11	-1	-1	6	0	0	0	0	0	0	0	10	นอกโรงเรียน MP	ตึกแฝดโครงการ 2
+BUS	busmain.ini	12	-1	-1	6	0	0	0	0	0	0	0	10	นอกโรงเรียน MP	ย่านขายของ
+BUS	busmain.ini	13	-1	-1	6	0	0	0	0	0	0	0	10	นอกโรงเรียน MP	ทางไปวงเวียน SG
+BUS	busmain.ini	14	-1	-1	9	0	0	0	0	0	0	0	10	นอกโรงเรียนฟีนิคซ์	ทางเข้าโรงเรียน
+BUS	busmain.ini	15	-1	-1	9	0	0	0	0	0	0	0	10	นอกโรงเรียนฟีนิคซ์	เขตอุตสาหกรรมที่1
+BUS	busmain.ini	16	-1	-1	9	0	0	0	0	0	0	0	10	นอกโรงเรียนฟีนิคซ์	เขตอุตสาหกรรมที่4
+BUS	busmain.ini	17	-1	-1	9	0	0	0	0	0	0	0	10	นอกโรงเรียนฟีนิคซ์	โรงเก็บไม้
+BUS	busmain.ini	18	-1	-1	9	0	0	0	0	0	0	0	10	นอกโรงเรียนฟีนิคซ์	ทางไปโรงเรียน SG
+BUS	busmain.ini	19	-1	-1	27	0	0	0	0	0	0	0	10	คุกเอกชน	หน้าทางเข้า
+BUS	busmain.ini	20	-1	-1	22	0	0	0	0	0	0	0	10	ตลาดปลอดภาษี	หน้าทางเข้า
+BUS	busmain.ini	21	-1	-1	23	0	0	0	0	0	0	0	10	ลานประลอง	ทางเข้า
+BUS	busmain.ini	22	-1	-1	16	0	0	0	0	0	0	0	10	ศูนย์การค้า	สนามบาส
+BUS	busmain.ini	23	-1	-1	16	0	0	0	0	0	0	0	10	ศูนย์การค้า	สถานีตำรวจ
+BUS	busmain.ini	24	-1	-1	16	0	0	0	0	0	0	0	10	ศูนย์การค้า	อุโมงค์ขนสินค้า 1
+BUS	busmain.ini	25	-1	-1	16	0	0	0	0	0	0	0	10	ศูนย์การค้า	สนามกีฬาในร่ม
+BUS	busmain.ini	26	-1	-1	16	0	0	0	0	0	0	0	10	ศูนย์การค้า	ทางไปคุกเอกชน
+BUS	busmain.ini	27	-1	-1	16	0	0	0	0	0	0	0	10	ศูนย์การค้า	อุโมงค์ขนสินค้า 2
+BUS	busmain.ini	28	-1	-1	18	0	0	0	0	0	0	0	10	ท่าเรือ	หน้าห้องเย็น
+BUS	busmain.ini	39	-1	-1	30	0	0	0	0	0	0	0	10	ชั้นใต้ดิน3TG	หน้าทางเข้า
+BUS	busmain.ini	33	-1	-1	28	0	0	0	0	0	0	0	10	เขตวินาศภัย	ทางเข้า
+BUS	busmain.ini	34	-1	-1	28	0	0	0	0	0	0	0	10	เขตวินาศภัย	ทางไปธรณีพิบัติ
+BUS	busmain.ini	32	-1	-1	204	0	0	0	0	0	0	0	10	หน้าห้องคอมTD	ทางเข้า
+BUS	busmain.ini	38	-1	-1	32	0	0	0	0	0	0	0	10	เขตทดสอบเรือนจำ	ทางเข้า
+BUS	busmain.ini	41	-1	-1	33	0	0	0	0	0	0	0	10	ห้องทดลอง	ทางเข้า
+BUS	busmain.ini	42	-1	-1	46	0	0	0	0	0	0	0	10	สำนักงานชั้น 1	ทางเข้า
+BUS	busmain.ini	43	-1	-1	41	0	0	0	0	0	0	0	10	ห้องประธาน2	ทางเข้า
+BUS	busmain.ini	44	-1	-1	66	0	0	0	0	0	0	0	10	ศูนย์วิจัย	ทางเข้า
+BUS	busmain.ini	45	-1	-1	67	0	0	0	0	0	0	0	10	พระราชวัง ชั้น1	ทางเข้า
+BUS	busmain.ini	46	-1	-1	70	0	0	0	0	0	0	0	10	โรงไฟฟ้า	ทางเข้า
+BUS	busmain.ini	47	-1	-1	71	0	0	0	0	0	0	0	10	เกาะหายนะ A	ทางเข้า
+BUS	busmain.ini	48	-1	-1	72	0	0	0	0	0	0	0	10	เมืองร้าง A	ทางเข้า
+BUS	busmain.ini	49	-1	-1	73	0	0	0	0	0	0	0	10	เมืองร้าง B	ทางเข้า
+BUS	busmain.ini	50	-1	-1	74	0	0	0	0	0	0	0	10	เมืองร้าง C	ทางเข้า
+BUS	busmain.ini	51	-1	-1	91	0	0	0	0	0	0	0	10	แดนแห่งเทพ	ทางเข้า
+BUS	busschoolwar.ini	36	-1	-1	47	0	0	0	0	0	0	0	10	Stadium	Center
+BUS	busssryun.ini	40	-1	-1	78	0	0	0	0	0	0	0	10	특수수련원	2번 입구
+BUS	busssryun.ini	41	-1	-1	78	0	0	0	0	0	0	0	10	특수수련원	4번 입구
+BUS	busstation.ini	1	-1	-1	3	0	5	0	0	0	0	0	0	นอกโรงเรียนSG	ทางเข้าโรงเรียน
+BUS	busstation.ini	2	-1	-1	3	0	6	0	0	0	0	0	0	นอกโรงเรียนSG	หน้าครูฝ่ายเทคนิค
+BUS	busstation.ini	3	-1	-1	3	0	7	0	0	0	0	0	0	นอกโรงเรียนSG	เขตก่อสร้างที่3
+BUS	busstation.ini	4	-1	-1	3	0	8	0	0	0	0	0	0	นอกโรงเรียนSG	วงเวียนSG
+BUS	busstation.ini	5	-1	-1	3	0	9	0	0	0	0	0	0	นอกโรงเรียนSG	ทางไปฟีนิคซ์
+BUS	busstation.ini	6	-1	-1	3	0	10	0	0	0	0	0	0	นอกโรงเรียนSG	ทางไปMP
+BUS	busstation.ini	7	-1	-1	3	0	11	0	0	0	0	0	0	นอกโรงเรียนSG	ทางไปศูนย์การค้า
+BUS	busstation.ini	8	-1	-1	3	0	14	0	0	0	0	0	0	นอกโรงเรียนSG	สามแยกSG
+BUS	busstation.ini	9	-1	-1	6	0	3	0	0	0	0	0	0	นอกโรงเรียนMP	ทางเข้าโรงเรียน
+BUS	busstation.ini	10	-1	-1	6	0	4	0	0	0	0	0	0	นอกโรงเรียนMP	เขตการค้า1
+BUS	busstation.ini	11	-1	-1	6	0	5	0	0	0	0	0	0	นอกโรงเรียนMP	ตึกแฝดโครงการ2
+BUS	busstation.ini	12	-1	-1	6	0	6	0	0	0	0	0	0	นอกโรงเรียนMP	ย่านขายของ
+BUS	busstation.ini	13	-1	-1	6	0	7	0	0	0	0	0	0	นอกโรงเรียนMP	ทางไปวงเวียนSG
+BUS	busstation.ini	14	-1	-1	9	0	3	0	0	0	0	0	0	นอกโรงเรียนฟีนิคซ์	ทางเข้าโรงเรียน
+BUS	busstation.ini	15	-1	-1	9	0	4	0	0	0	0	0	0	นอกโรงเรียนฟีนิคซ์	เขตอุตสาหกรรมที่1
+BUS	busstation.ini	16	-1	-1	9	0	5	0	0	0	0	0	0	นอกโรงเรียนฟีนิคซ์	เขตอุตสาหกรรมที่4
+BUS	busstation.ini	17	-1	-1	9	0	6	0	0	0	0	0	0	นอกโรงเรียนฟีนิคซ์	โรงเก็บไม้
+BUS	busstation.ini	18	-1	-1	9	0	7	0	0	0	0	0	0	นอกโรงเรียนฟีนิคซ์	ทางไปโรงเรียนSG
+BUS	busstation.ini	19	-1	-1	27	0	2	0	0	0	0	0	0	คุกเอกชน	หน้าทางเข้า
+BUS	busstation.ini	20	-1	-1	22	0	4	0	0	0	0	0	0	ตลาดปลอดภาษี	หน้าทางเข้า
+BUS	busstation.ini	21	-1	-1	23	0	4	0	0	0	0	0	0	ลานประลอง	หน้าทางเข้า
+BUS	busstation.ini	22	-1	-1	16	0	7	0	0	0	0	0	0	ศูนย์การค้า	สนามบาส
+BUS	busstation.ini	23	-1	-1	16	0	2	0	0	0	0	0	0	ศูนย์การค้า	สถานีตำรวจ
+BUS	busstation.ini	24	-1	-1	16	0	3	0	0	0	0	0	0	ศูนย์การค้า	อุโมงค์ขนสินค้า1
+BUS	busstation.ini	25	-1	-1	16	0	4	0	0	0	0	0	0	ศูนย์การค้า	สนามกีฬาในร่ม
+BUS	busstation.ini	26	-1	-1	16	0	5	0	0	0	0	0	0	ศูนย์การค้า	ทางไปคุกเอกชน
+BUS	busstation.ini	27	-1	-1	16	0	6	0	0	0	0	0	0	ศูนย์การค้า	อุโมงค์ขนสินค้า2
+BUS	busstation.ini	28	-1	-1	18	0	2	0	0	0	0	0	0	ท่าเรือ	หน้าห้องเย็น
+BUS	busstation.ini	29	-1	-1	201	0	4	0	0	0	0	0	0	หน้าห้องคอมSG	หน้าทางเข้า
+BUS	busstation.ini	30	-1	-1	202	0	4	0	0	0	0	0	0	หน้าห้องคอมMP	หน้าทางเข้า
+BUS	busstation.ini	31	-1	-1	203	0	4	0	0	0	0	0	0	หน้าห้องคอมฟีนิคซ์	หน้าทางเข้า
+BUS	busstation.ini	32	-1	-1	204	0	4	0	0	0	0	0	0	หน้าห้องคอมเทรดดิ้ง	หน้าทางเข้า
+BUS	busstation.ini	33	-1	-1	28	0	4	0	0	0	0	0	0	เขตวินาศภัย	หน้าทางเข้า
+BUS	busstation.ini	34	-1	-1	28	0	5	0	0	0	0	0	0	เขตวินาศภัย	หน้าทางออก
+BUS	busstation.ini	35	-1	-1	24	0	0	0	0	0	0	0	0	ฉากพิเศษ	หน้าทางเข้า
+BUS	busstation.ini	36	-1	-1	47	0	0	0	0	0	0	0	0	Stadium	Center
+BUS	busstation.ini	37	-1	-1	29	0	1	0	0	0	0	0	0	เขตธรนีพิบัติ	หน้าทางเข้า
+BUS	busstation.ini	38	-1	-1	32	0	7	0	0	0	0	0	0	เขตทดสอบเรือนจำ	หน้าทางเข้า
+BUS	busstation.ini	39	-1	-1	30	0	0	0	0	0	0	0	0	ชั้นใต้ดิน3TG	หน้าทางเข้า
+BUS	busstation.ini	40	-1	-1	32	0	0	0	0	0	0	0	0	เขตทดสอบเรือนจำ	หน้าทางเข้า
+BUS	busstation.ini	41	-1	-1	33	0	0	0	0	0	0	0	0	ห้องทดลอง	หน้าทางเข้า
+BUS	busstation.ini	42	-1	-1	46	0	1	0	0	0	0	0	0	สำนักงานชั้น 1	หน้าทางเข้า
+BUS	busstation.ini	43	-1	-1	41	0	0	0	0	0	0	0	0	ห้องประธาน2	หน้าทางเข้า
+BUS	busstation.ini	44	-1	-1	66	0	1	0	0	0	0	0	0	ศูนย์วิจัย	หน้าทางเข้า
+BUS	busstation.ini	45	-1	-1	67	0	0	0	0	0	0	0	0	พระราชวัง ชั้น1	หน้าทางเข้า
+BUS	busstation.ini	46	-1	-1	70	0	0	0	0	0	0	0	0	โรงไฟฟ้า	หน้าทางเข้า
+BUS	busstation.ini	47	-1	-1	71	0	1	0	0	0	0	0	0	เกาะหายนะ A	หน้าทางเข้า
+BUS	busstation.ini	48	-1	-1	72	0	0	0	0	0	0	0	0	เมืองร้าง A	หน้าทางเข้า
+BUS	busstation.ini	49	-1	-1	73	0	0	0	0	0	0	0	0	เมืองร้าง B	หน้าทางเข้า
+BUS	busstation.ini	50	-1	-1	74	0	0	0	0	0	0	0	0	เมืองร้าง C	หน้าทางเข้า
+BUS	busstation.ini	51	-1	-1	91	0	0	0	0	0	0	0	0	แดนแห่งเทพ	หน้าทางเข้า
+BUS	npc_bus_w_vacation.ini	42	-1	-1	77	0	0	0	0	0	0	0	10	학원대항전경기장	입구
+TAXI	taxistation.tsf	0	0	0	0	0	0	0	9	8	8000	500	0	SG_Campus1F	Student Director
+TAXI	taxistation.tsf	1	1	0	2	0	0	0	9	45	8000	700	0	SG_Campus	Back Door Keeper
+TAXI	taxistation.tsf	2	1	1	2	0	0	0	9	32	8000	1000	0	SG_Campus	Entrance Terminal
+TAXI	taxistation.tsf	3	2	0	4	0	0	0	32	8	8000	500	0	MP_Campus1F	Student Director
+TAXI	taxistation.tsf	4	3	0	5	0	0	0	32	33	8000	700	0	MP_Campus	Back Door Keeper
+TAXI	taxistation.tsf	5	3	1	5	0	0	0	32	29	8000	1000	0	MP_Campus	Entrance Terminal
+TAXI	taxistation.tsf	6	4	0	7	0	0	0	34	8	8000	500	0	PhoenixCampus1F	Student Director
+TAXI	taxistation.tsf	7	5	0	8	0	0	0	34	39	8000	700	0	PhoenixCampus	Back Door Keeper
+TAXI	taxistation.tsf	8	5	1	8	0	0	0	34	33	8000	1000	0	PhoenixCampus	Entrance Terminal
+TAXI	taxistation.tsf	9	6	0	3	0	0	0	8	2	8000	1200	0	SacredGateHole	Sacred Gate Security
+TAXI	taxistation.tsf	10	6	1	3	0	0	0	9	6	8000	1500	0	SacredGateHole	Technical Teacher(SG)
+TAXI	taxistation.tsf	11	6	2	3	0	0	0	8	8	8000	1500	0	SacredGateHole	Construction Supervisor
+TAXI	taxistation.tsf	12	6	3	3	0	0	0	9	7	8000	2000	0	SacredGateHole	Physics Teacher(SG)
+TAXI	taxistation.tsf	13	6	4	3	0	0	0	8	11	8000	3000	0	SacredGateHole	Special Agent
+TAXI	taxistation.tsf	14	7	0	6	0	0	0	33	3	8000	1200	0	MysticPeakHole	Security Guard
+TAXI	taxistation.tsf	15	7	1	6	0	0	0	32	6	8000	1500	0	MysticPeakHole	Technical Teacher(MP)
+TAXI	taxistation.tsf	16	7	2	6	0	0	0	33	10	8000	1500	0	MysticPeakHole	Construction Supervisor
+TAXI	taxistation.tsf	17	7	3	6	0	0	0	32	7	8000	2000	0	MysticPeakHole	Physics Teacher(MP)
+TAXI	taxistation.tsf	18	8	0	9	0	0	0	35	3	8000	1200	0	PhoenixHole	Security Guard
+TAXI	taxistation.tsf	19	8	1	9	0	0	0	35	10	8000	1500	0	PhoenixHole	Construction Supervisor
+TAXI	taxistation.tsf	20	8	2	9	0	0	0	34	6	8000	1500	0	PhoenixHole	Technical Teacher(Pheonix)
+TAXI	taxistation.tsf	21	8	3	9	0	0	0	34	7	8000	2000	0	PhoenixHole	Physics Teacher(Pheonix)
+TAXI	taxistation.tsf	21	9	0	10	0	0	0	14	4	8000	2000	0	LeonineCampus	Banshee
+TAXI	taxistation.tsf	22	10	0	16	0	0	0	37	1	8000	3500	0	TradingHole	Police
+TAXI	taxistation.tsf	23	10	1	16	0	0	0	37	6	8000	4000	0	TradingHole	AngBeeLan
+TAXI	taxistation.tsf	24	10	2	16	0	0	0	37	9	8000	4000	0	TradingHole	Nurse
+TAXI	taxistation.tsf	25	11	0	18	0	0	0	39	4	8000	5000	0	WharfPassage	Truck Driver
+TAXI	taxistation.tsf	26	11	1	18	0	0	0	39	2	8000	6000	0	WharfPassage	Suspicious Folk
+TAXI	taxistation.tsf	27	11	2	18	0	0	0	39	1	8000	7000	0	WharfPassage	Police
+TAXI	taxistation.tsf	28	12	0	27	0	0	0	41	4	8000	15000	0	Prison	Jail Warden
+TAXI	taxistation.tsf	29	12	1	27	0	0	0	47	5	8000	18000	0	Prison	Amanuoruoyin
+TAXI	taxistation.tsf	30	13	0	28	0	0	0	41	6	8000	18000	0	Middle Hole	Weapon Shop Owner
+TAXI	taxistation.tsf	31	14	0	29	0	0	0	41	11	8000	20000	0	Root Hole	Police(Prison)
+TAXI	taxistation.tsf	32	14	1	29	0	0	0	41	7	8000	24000	0	Root Hole	Old Man
+TAXI	taxistation.tsf	33	15	0	22	0	0	0	9	57	8000	300	0	MarketPlace	College Representative
+TAXI	taxistation.tsf	34	15	1	22	0	0	0	47	1	8000	300	0	MarketPlace	Chui Yin Xi
+TAXI	taxistation.tsf	35	15	2	22	0	0	0	47	3	8000	300	0	MarketPlace	Lee Da Xu
+TAXI	taxistation.tsf	36	16	0	252	0	0	0	49	4	8000	15000	0	Saint Research	Carl Sheldon
+TAXI	taxistation.tsf	38	16	1	252	0	0	0	49	15	8000	15000	0	Saint Research	Logistics Controller
+TAXI	taxistation.tsf	37	17	0	23	0	0	0	47	2	8000	500	0	PracticingYard	Lee Zhen
+TAXI	taxistation.tsf	39	18	0	221	0	0	0	51	11	8000	25000	0	St.Power Plant	Student Director (Dispatched)
+TAXI	taxistation.tsf	40	18	1	221	0	0	0	51	6	8000	25000	0	St.Power Plant	Dispatched Ex Activities Teacher

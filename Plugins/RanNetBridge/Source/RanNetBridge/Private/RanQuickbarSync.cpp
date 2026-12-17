@@ -812,6 +812,10 @@ void FRanQuickbarSync::HandleCellRightClick(
 			{
 				Controller->OnInventoryItemClicked(PosX, PosY);
 			}
+			else if (ItemType == 54) // ITEM_TAXI_CARD: open Taxi destination modal
+			{
+				Controller->OnInventoryCellRightClicked(PosX, PosY);
+			}
 			else
 			{
 				Controller->AppendChatLine(TEXT("[QuickBar] ไอเท็มชนิดนี้ไม่สามารถวางในช่อง Q W E A S D ได้"), 6);

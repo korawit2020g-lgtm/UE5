@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-17T06:05:04+07:00",
+  "syncedAt": "2026-12-17T09:40:56+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -32,6 +32,22 @@
     "Effect.rcc": {
       "sha256": "f7b2d66f8f73a245ce11c4db3375de7d5fd4fd57aad2dc9210782f305cd535e0",
       "bytes": 40586844
+    },
+    "EffectChar.rcc": {
+      "sha256": "05aefec863c9b1e745b11dbd77206808ac2ee85a68557569e379c0cd7210e55d",
+      "bytes": 342202
+    },
+    "Animation.rcc": {
+      "sha256": "46c2ddce329dab1c491d77db13681b9839b8d9fe86dcb904c8da121e73dfdff1",
+      "bytes": 10513411
+    },
+    "SkinObject.rcc": {
+      "sha256": "da48930d6bf2d2134f57b29c181e4c8810946cefcca10fd5bd6c0d1f97807b99",
+      "bytes": 37565167
+    },
+    "wavtable.sg": {
+      "sha256": "c38f0ddc5923375f100aa719721bd9af1060cb7f1941dda36288bebd92d424d7",
+      "bytes": 56942
     }
   },
   "tables": {
@@ -96,14 +112,14 @@
       "sha256": "e82a36babe66e94be8356ccb72ede556d40e931ccc92163406f7496e9f4ef4c8"
     },
     "AudioRegistry.tsv": {
-      "rows": 175,
-      "lines": 176,
-      "sha256": "9d366d0af1194b6d9ea8bc1c837af02d56e745976c65004c9ac582f4050f3962"
+      "rows": 1628,
+      "lines": 1629,
+      "sha256": "21755ca1dcf3ef48f200998a5e4c192fd657dece3b0611fb9276571dd583828d"
     },
     "CrowChfMap.tsv": {
       "rows": 1328,
       "lines": 1329,
-      "sha256": "22a1cc928c9d741b7ac9e69a184052ff5f71dc448ca93a903c2e26414c445897"
+      "sha256": "f1c708e664b93ce25621efd6e0de8ba3e340105ff8ad9f691ead28332a9ed4b7"
     },
     "GateRegistry.tsv": {
       "rows": 287,
@@ -149,6 +165,36 @@
       "rows": 10,
       "lines": 11,
       "sha256": "6b4357cdba52aff2f840eaa5bc193db514aee30e2a3bfda8186fe448ef929675"
+    },
+    "SkillEffectsRegistry.tsv": {
+      "rows": 991,
+      "lines": 992,
+      "sha256": "78fc400801e8f57b869d69e5bfe82c113bd46b96cf08672270207c7d8d10104c"
+    },
+    "EffectCharRegistry.tsv": {
+      "rows": 492,
+      "lines": 493,
+      "sha256": "d41da90ce56157bbff09767d52d92b19db04a321f500b4d57138198bdebb29dd"
+    },
+    "AnimCfgRegistry.tsv": {
+      "rows": 7392,
+      "lines": 7393,
+      "sha256": "9e7c769de3813645c2805530aad4ace4d3821e1ed78c636f7f7bca1f00d9f8c6"
+    },
+    "ExpTable.tsv": {
+      "rows": 300,
+      "lines": 301,
+      "sha256": "6c294d42f0f41711ae412db3f6a58cd9a1acdb2adda2c203751e4ba64d9c3cb8"
+    },
+    "SetOptionRegistry.tsv": {
+      "rows": 1,
+      "lines": 2,
+      "sha256": "4ff592518bc311bd7f3de4e0ad1091fc92d0836785ec55f11e0a6806aa9cc7b3"
+    },
+    "TransportRegistry.tsv": {
+      "rows": 147,
+      "lines": 148,
+      "sha256": "8da259ba92191c74aaa4c8e3dec40f8308182d48c20ca69c25453915cecabc57"
     }
   }
 }

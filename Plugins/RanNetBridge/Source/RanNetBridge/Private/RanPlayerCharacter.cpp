@@ -6,6 +6,7 @@
 #include "RanRemotePlayerManager.h"
 #include "RanProceduralTextures.h"
 #include "RanStyle3VisualsManager.h"
+#include "RanVfxAudioManager.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -383,6 +384,12 @@ void ARanPlayerCharacter::BeginPlay()
 	}
 }
 
+void ARanPlayerCharacter::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	FRanVfxAudioManager::StopLoopingAnimAudioForActor(this);
+	Super::EndPlay(EndPlayReason);
+}
+
 void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 {
 	if (bLobbyMode)
@@ -605,6 +612,22 @@ void ARanPlayerCharacter::TriggerAttackAnim()
 			SkelMesh->SetPlayRate(1.0f);
 			LastAppliedAnim = Chosen;
 			bIsPlayingWalk = false;
+
+			if (ARanPlayerController* PC = Cast<ARanPlayerController>(GetController()))
+			{
+				static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
+				const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(CurrentWeaponClassIdx, 0, 6)];
+				const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
+				FRanVfxAudioManager::ScheduleAnimCfgEvents(
+					PC,
+					this,
+					Chosen,
+					SkelStem,
+					4, // AN_ATTACK
+					AniSub,
+					GetActorLocation(),
+					1.0f);
+			}
 		}
 	}
 }
@@ -654,6 +677,24 @@ void ARanPlayerCharacter::TriggerSkillAnimVariant(int32 SkillMainID, int32 Skill
 			SkelMesh->SetPlayRate(1.0f);
 			LastAppliedAnim = Chosen;
 			bIsPlayingWalk = false;
+
+			if (ARanPlayerController* PC = Cast<ARanPlayerController>(GetController()))
+			{
+				static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
+				const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(CurrentWeaponClassIdx, 0, 6)];
+				const FString SkelStem = bIsFemaleCharacter ? TEXT("b_w") : TEXT("b_m");
+				FRanVfxAudioManager::ScheduleAnimCfgEvents(
+					PC,
+					this,
+					Chosen,
+					SkelStem,
+					5, // Skill (falls back to AN_SKILL_A=9 / AN_ATTACK=4)
+					AniSub,
+					GetActorLocation(),
+					1.0f,
+					SkillMainID,
+					SkillSubID);
+			}
 		}
 	}
 }
@@ -1714,7 +1755,8 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 	CurrentWeaponUpgradeGrade = FMath::Max(0, Grade);
 	if (!EquippedWeaponMesh) return;
 
-	const FRanWeaponAuraSpec AuraSpec = FRanCharacterAppearance::GetWeaponAuraSpec(CurrentWeaponUpgradeGrade);
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const FRanWeaponAuraSpec AuraSpec = FRanCharacterAppearance::GetWeaponAuraSpec(CurrentWeaponUpgradeGrade, Net);
 	if (!AuraSpec.bActive)
 	{
 		WeaponAuraBaseIntensity = 0.0f;
@@ -1831,6 +1873,14 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 			WeaponAuraDynMat->SetVectorParameterValue(TEXT("GlowColor"), EmissiveVal);
 			WeaponAuraDynMat->SetVectorParameterValue(TEXT("Tint"), FLinearColor::LerpUsingHSV(FLinearColor::White, AuraColor, 0.14f));
 			WeaponAuraDynMat->SetScalarParameterValue(TEXT("EmissiveStrength"), FMath::Min(EmissiveBoost * 0.45f, 1.15f));
+			if (!AuraSpec.EffectCharTexturePath.IsEmpty())
+			{
+				if (UTexture2D* AuraTex = LoadObject<UTexture2D>(nullptr, *AuraSpec.EffectCharTexturePath))
+				{
+					WeaponAuraDynMat->SetTextureParameterValue(TEXT("EffectTex"), AuraTex);
+					WeaponAuraDynMat->SetTextureParameterValue(TEXT("AuraTexture"), AuraTex);
+				}
+			}
 		}
 	}
 }

@@ -2,11 +2,14 @@
 #include "RanCharacterAppearance.h"
 #include "RanGameMode.h"
 #include "RanNetBridgeSubsystem.h"
+#include "RanVfxAudioManager.h"
 #include "Animation/AnimSequence.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/GameInstance.h"
 #include "Engine/SkeletalMesh.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "HAL/IConsoleManager.h"
 #include "Misc/PackageName.h"
@@ -549,6 +552,82 @@ bool FRanNpcAnimHelper::PlayEntityClip(
 	const FString ClipStr(Clip);
 	const bool bFixOrientation = !ClipStr.Equals(TEXT("Die"), ESearchCase::IgnoreCase);
 	NormalizeRiggedComponent(SkelMesh, MeshScale, bFixOrientation);
+
+	if (AActor* OwnerActor = SkelMesh->GetOwner())
+	{
+		if (bLoop)
+		{
+			FRanVfxAudioManager::StopLoopingAnimAudioForActor(OwnerActor);
+		}
+		else
+		{
+			int32 MainType = 0;
+			if (ClipStr.StartsWith(TEXT("Attack"), ESearchCase::IgnoreCase))
+			{
+				MainType = 4;
+			}
+			else if (ClipStr.StartsWith(TEXT("Skill"), ESearchCase::IgnoreCase))
+			{
+				MainType = 5;
+			}
+			else if (ClipStr.Equals(TEXT("Die"), ESearchCase::IgnoreCase))
+			{
+				MainType = 7;
+			}
+
+			if (MainType > 0)
+			{
+				if (UWorld* World = SkelMesh->GetWorld())
+				{
+					if (ARanPlayerController* PC = Cast<ARanPlayerController>(World->GetFirstPlayerController()))
+					{
+						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+						{
+							FString SkeletonStem;
+							for (const auto& Pair : PC->SpawnedCrows)
+							{
+								if (Pair.Value.Actor.Get() == OwnerActor)
+								{
+									SkeletonStem = Net->GetCrowSkeletonStem(Pair.Value.NativeMainID, Pair.Value.NativeSubID);
+									break;
+								}
+							}
+							if (SkeletonStem.IsEmpty())
+							{
+								FString ChfName = SM->GetName();
+								if (ChfName.StartsWith(TEXT("SKM_CrowMxf_"), ESearchCase::IgnoreCase))
+								{
+									ChfName = ChfName.Mid(12);
+								}
+								else if (ChfName.StartsWith(TEXT("SKM_"), ESearchCase::IgnoreCase))
+								{
+									ChfName = ChfName.Mid(4);
+								}
+								SkeletonStem = Net->GetCrowSkeletonStemByChf(ChfName);
+								if (SkeletonStem.IsEmpty())
+								{
+									SkeletonStem = ChfName;
+								}
+							}
+							if (!SkeletonStem.IsEmpty())
+							{
+								FRanVfxAudioManager::ScheduleAnimCfgEvents(
+									PC,
+									OwnerActor,
+									Seq,
+									SkeletonStem,
+									MainType,
+									0,
+									OwnerActor->GetActorLocation(),
+									PlayRate);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+
 	return true;
 }
 

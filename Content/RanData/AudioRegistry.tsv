@@ -1,176 +1,1629 @@
-LogicalKey	Category	AssetPath	SourceFile
-BGM_berr	BGM	/Game/Audio/BGM/BGM_berr.BGM_berr	sounds/bgm/berr.ogg
-BGM_c1	BGM	/Game/Audio/BGM/BGM_c1.BGM_c1	sounds/bgm/c1.ogg
-BGM_campus	BGM	/Game/Audio/BGM/BGM_campus.BGM_campus	sounds/bgm/campus.ogg
-BGM_centerarea	BGM	/Game/Audio/BGM/BGM_centerarea.BGM_centerarea	sounds/bgm/centerarea.ogg
-BGM_christmas	BGM	/Game/Audio/BGM/BGM_christmas.BGM_christmas	sounds/bgm/christmas.ogg
-BGM_intro	BGM	/Game/Audio/BGM/BGM_intro.BGM_intro	sounds/bgm/intro.ogg
-BGM_m1	BGM	/Game/Audio/BGM/BGM_m1.BGM_m1	sounds/bgm/m1.ogg
-BGM_m3c	BGM	/Game/Audio/BGM/BGM_m3c.BGM_m3c	sounds/bgm/m3c.ogg
-BGM_m6a	BGM	/Game/Audio/BGM/BGM_m6a.BGM_m6a	sounds/bgm/m6a.ogg
-BGM_m7a	BGM	/Game/Audio/BGM/BGM_m7a.BGM_m7a	sounds/bgm/m7a.ogg
-BGM_market	BGM	/Game/Audio/BGM/BGM_market.BGM_market	sounds/bgm/market.ogg
-BGM_qboxbgm01_exptime	BGM	/Game/Audio/BGM/BGM_qboxbgm01_exptime.BGM_qboxbgm01_exptime	sounds/bgm/qboxbgm01_exptime.ogg
-BGM_qboxbgm02_powerup	BGM	/Game/Audio/BGM/BGM_qboxbgm02_powerup.BGM_qboxbgm02_powerup	sounds/bgm/qboxbgm02_powerup.ogg
-BGM_qboxbgm03_speedup	BGM	/Game/Audio/BGM/BGM_qboxbgm03_speedup.BGM_qboxbgm03_speedup	sounds/bgm/qboxbgm03_speedup.ogg
-BGM_qboxbgm04_crazytime	BGM	/Game/Audio/BGM/BGM_qboxbgm04_crazytime.BGM_qboxbgm04_crazytime	sounds/bgm/qboxbgm04_crazytime.ogg
-BGM_qboxbgm05_powerdown	BGM	/Game/Audio/BGM/BGM_qboxbgm05_powerdown.BGM_qboxbgm05_powerdown	sounds/bgm/qboxbgm05_powerdown.ogg
-BGM_ran07	BGM	/Game/Audio/BGM/BGM_ran07.BGM_ran07	sounds/bgm/ran07.ogg
-BGM_ran09	BGM	/Game/Audio/BGM/BGM_ran09.BGM_ran09	sounds/bgm/ran09.ogg
-BGM_ran11	BGM	/Game/Audio/BGM/BGM_ran11.BGM_ran11	sounds/bgm/ran11.ogg
-BGM_ran12	BGM	/Game/Audio/BGM/BGM_ran12.BGM_ran12	sounds/bgm/ran12.ogg
-BGM_s1	BGM	/Game/Audio/BGM/BGM_s1.BGM_s1	sounds/bgm/s1.ogg
-BGM_safe_zone	BGM	/Game/Audio/BGM/BGM_safe_zone.BGM_safe_zone	sounds/bgm/safe_zone.ogg
-BGM_underground	BGM	/Game/Audio/BGM/BGM_underground.BGM_underground	sounds/bgm/underground.ogg
-SFX_Ran_Footstep_01	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_01.SFX_Ran_Footstep_01	sounds/sfx/02000216.wav
-SFX_Ran_Footstep_02	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_02.SFX_Ran_Footstep_02	sounds/sfx/02000217.wav
-SFX_Ran_Footstep_03	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_03.SFX_Ran_Footstep_03	sounds/sfx/02000218.wav
-SFX_Ran_Footstep_04	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_04.SFX_Ran_Footstep_04	sounds/sfx/02000624.wav
-SFX_Ran_Sword_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Cast.SFX_Ran_Sword_Cast	sounds/sfx/02000222.wav
-SFX_Ran_Sword_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Hit.SFX_Ran_Sword_Hit	sounds/sfx/02000245.wav
-SFX_Ran_Knuckle_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Knuckle_Cast.SFX_Ran_Knuckle_Cast	sounds/sfx/02000227.wav
-SFX_Ran_Knuckle_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Knuckle_Hit.SFX_Ran_Knuckle_Hit	sounds/sfx/06000391.wav
-SFX_Ran_Bow_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Cast.SFX_Ran_Bow_Cast	sounds/sfx/02000239.wav
-SFX_Ran_Bow_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Hit.SFX_Ran_Bow_Hit	sounds/sfx/02000313.wav
-SFX_Ran_Staff_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Staff_Cast.SFX_Ran_Staff_Cast	sounds/sfx/02000786.wav
-SFX_Ran_Gun_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Cast.SFX_Ran_Gun_Cast	sounds/sfx/00000558.wav
-SFX_Ran_Gun_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Hit.SFX_Ran_Gun_Hit	sounds/sfx/06000528.wav
-SFX_Ran_Elem_Fire	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Fire.SFX_Ran_Elem_Fire	sounds/sfx/06000212.wav
-SFX_Ran_Elem_Ice	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Ice.SFX_Ran_Elem_Ice	sounds/sfx/06000520.wav
-SFX_Ran_Elem_Lightning	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Lightning.SFX_Ran_Elem_Lightning	sounds/sfx/06000327.wav
-SFX_Ran_Elem_Poison	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Poison.SFX_Ran_Elem_Poison	sounds/sfx/06000522.wav
-SFX_Ran_Elem_Heal	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Heal.SFX_Ran_Elem_Heal	sounds/sfx/06000529.wav
-SFX_Ran_CritHit	SFX	/Game/Audio/SFX/SFX_Ran_CritHit.SFX_Ran_CritHit	sounds/sfx/06000211.wav
-SFX_Ran_Mob_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Hit.SFX_Ran_Mob_Hit	sounds/sfx/01000173.wav
-SFX_Ran_Mob_Die	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Die.SFX_Ran_Mob_Die	sounds/sfx/01000171.wav
-SFX_Ran_Boss_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Hit.SFX_Ran_Boss_Hit	sounds/sfx/01000190.wav
-SFX_Ran_Boss_Die	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Die.SFX_Ran_Boss_Die	sounds/sfx/01000189.wav
-SFX_Ran_PC_Hurt	SFX	/Game/Audio/SFX/SFX_Ran_PC_Hurt.SFX_Ran_PC_Hurt	sounds/sfx/02000578.wav
-SFX_Ran_PC_Die	SFX	/Game/Audio/SFX/SFX_Ran_PC_Die.SFX_Ran_PC_Die	sounds/sfx/02000590.wav
-SFX_Ran_Coin	SFX	/Game/Audio/SFX/SFX_Ran_Coin.SFX_Ran_Coin	sounds/sfx/05000208.wav
-SFX_Ran_Loot	SFX	/Game/Audio/SFX/SFX_Ran_Loot.SFX_Ran_Loot	sounds/sfx/00000610.wav
-SFX_Ran_Warp	SFX	/Game/Audio/SFX/SFX_Ran_Warp.SFX_Ran_Warp	sounds/sfx/06000527.wav
-SFX_Ran_Click	SFX	/Game/Audio/SFX/SFX_Ran_Click.SFX_Ran_Click	sounds/sfx/05000256.wav
-SFX_Ran_Inven	SFX	/Game/Audio/SFX/SFX_Ran_Inven.SFX_Ran_Inven	sounds/sfx/05000201.wav
-SFX_Ran_Potion	SFX	/Game/Audio/SFX/SFX_Ran_Potion.SFX_Ran_Potion	sounds/sfx/05000202.wav
-SFX_Ran_LevelUp	SFX	/Game/Audio/SFX/SFX_Ran_LevelUp.SFX_Ran_LevelUp	sounds/sfx/06000371.wav
-SFX_Ran_Rain_Ambient	SFX	/Game/Audio/SFX/SFX_Ran_Rain_Ambient.SFX_Ran_Rain_Ambient	procedural
-SFX_Ran_account	SFX	/Game/Audio/SFX/SFX_Ran_account.SFX_Ran_account	existing
-SFX_Ran_cd01	SFX	/Game/Audio/SFX/SFX_Ran_cd01.SFX_Ran_cd01	existing
-SFX_Ran_cd02	SFX	/Game/Audio/SFX/SFX_Ran_cd02.SFX_Ran_cd02	existing
-SFX_Ran_cd03	SFX	/Game/Audio/SFX/SFX_Ran_cd03.SFX_Ran_cd03	existing
-SFX_Ran_cd04	SFX	/Game/Audio/SFX/SFX_Ran_cd04.SFX_Ran_cd04	existing
-SFX_Ran_cd05	SFX	/Game/Audio/SFX/SFX_Ran_cd05.SFX_Ran_cd05	existing
-SFX_Ran_diceroll	SFX	/Game/Audio/SFX/SFX_Ran_diceroll.SFX_Ran_diceroll	existing
-SFX_Ran_draw	SFX	/Game/Audio/SFX/SFX_Ran_draw.SFX_Ran_draw	existing
-SFX_Ran_fight	SFX	/Game/Audio/SFX/SFX_Ran_fight.SFX_Ran_fight	existing
-SFX_Ran_gamblelose	SFX	/Game/Audio/SFX/SFX_Ran_gamblelose.SFX_Ran_gamblelose	existing
-SFX_Ran_gambleshuffle	SFX	/Game/Audio/SFX/SFX_Ran_gambleshuffle.SFX_Ran_gambleshuffle	existing
-SFX_Ran_gamblewin	SFX	/Game/Audio/SFX/SFX_Ran_gamblewin.SFX_Ran_gamblewin	existing
-SFX_Ran_lost	SFX	/Game/Audio/SFX/SFX_Ran_lost.SFX_Ran_lost	existing
-SFX_Ran_pk_combo_00_first_blood	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_00_first_blood.SFX_Ran_pk_combo_00_first_blood	existing
-SFX_Ran_pk_combo_01_double_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_01_double_kill.SFX_Ran_pk_combo_01_double_kill	existing
-SFX_Ran_pk_combo_02_triple_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_02_triple_kill.SFX_Ran_pk_combo_02_triple_kill	existing
-SFX_Ran_pk_combo_03_ultra_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_03_ultra_kill.SFX_Ran_pk_combo_03_ultra_kill	existing
-SFX_Ran_pk_combo_04_rampage	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_04_rampage.SFX_Ran_pk_combo_04_rampage	existing
-SFX_Ran_pk_combo_05_killing_spree	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_05_killing_spree.SFX_Ran_pk_combo_05_killing_spree	existing
-SFX_Ran_win	SFX	/Game/Audio/SFX/SFX_Ran_win.SFX_Ran_win	existing
-BGM_Ran_Campus	BGM	/Game/Audio/BGM_Ran_Campus.BGM_Ran_Campus	legacy
-BGM_Ran_Field	BGM	/Game/Audio/BGM_Ran_Field.BGM_Ran_Field	legacy
-BGM_Ran_Intro	BGM	/Game/Audio/BGM_Ran_Intro.BGM_Ran_Intro	legacy
-BGM_Ran_Market	BGM	/Game/Audio/BGM_Ran_Market.BGM_Ran_Market	legacy
-BGM_Ran_SafeZone	BGM	/Game/Audio/BGM_Ran_SafeZone.BGM_Ran_SafeZone	legacy
-BGM_Ran_School2	BGM	/Game/Audio/BGM_Ran_School2.BGM_Ran_School2	legacy
-BGM_Ran_School3	BGM	/Game/Audio/BGM_Ran_School3.BGM_Ran_School3	legacy
-BGM_Ran_Underground	BGM	/Game/Audio/BGM_Ran_Underground.BGM_Ran_Underground	legacy
-SFX_Ran_Gun	SFX	/Game/Audio/SFX_Ran_Gun.SFX_Ran_Gun	legacy
-SFX_Ran_Hit	SFX	/Game/Audio/SFX_Ran_Hit.SFX_Ran_Hit	legacy
-SFX_Ran_Skill	SFX	/Game/Audio/SFX_Ran_Skill.SFX_Ran_Skill	legacy
-SFX_Ran_Sword	SFX	/Game/Audio/SFX_Ran_Sword.SFX_Ran_Sword	legacy
-SFX_Ran_pk_combo_06_dominating	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_06_dominating.SFX_Ran_pk_combo_06_dominating	sounds/sfx/pk_combo_06_dominating.wav
-SFX_Ran_pk_combo_07_mega_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_07_mega_kill.SFX_Ran_pk_combo_07_mega_kill	sounds/sfx/pk_combo_07_mega_kill.wav
-SFX_Ran_pk_combo_08_unstoppable	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_08_unstoppable.SFX_Ran_pk_combo_08_unstoppable	sounds/sfx/pk_combo_08_unstoppable.wav
-SFX_Ran_pk_combo_09_wicked_sick	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_09_wicked_sick.SFX_Ran_pk_combo_09_wicked_sick	sounds/sfx/pk_combo_09_wicked_sick.wav
-SFX_Ran_pk_combo_10_monster_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_10_monster_kill.SFX_Ran_pk_combo_10_monster_kill	sounds/sfx/pk_combo_10_monster_kill.wav
-SFX_Ran_pk_combo_11_god_like	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_11_god_like.SFX_Ran_pk_combo_11_god_like	sounds/sfx/pk_combo_11_god_like.wav
-SFX_Ran_pk_combo_12_holy_shit	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_12_holy_shit.SFX_Ran_pk_combo_12_holy_shit	sounds/sfx/pk_combo_12_holy_shit.wav
-SFX_Ran_pk_combo_13_ownage	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_13_ownage.SFX_Ran_pk_combo_13_ownage	sounds/sfx/pk_combo_13_ownage.wav
-SFX_Ran_06000485	SFX	/Game/Audio/SFX/SFX_Ran_06000485.SFX_Ran_06000485	sounds/sfx/06000485.wav
-SFX_Ran_UI_Open	SFX	/Game/Audio/SFX/SFX_Ran_UI_Open.SFX_Ran_UI_Open	sounds/sfx/05000477.wav
-SFX_Ran_UI_Close	SFX	/Game/Audio/SFX/SFX_Ran_UI_Close.SFX_Ran_UI_Close	sounds/sfx/05000478.wav
-SFX_Ran_Box_Open	SFX	/Game/Audio/SFX/SFX_Ran_Box_Open.SFX_Ran_Box_Open	sounds/sfx/05000414.wav
-SFX_Ran_Grind_OK	SFX	/Game/Audio/SFX/SFX_Ran_Grind_OK.SFX_Ran_Grind_OK	sounds/sfx/05000806.wav
-SFX_Ran_Grind_Fail	SFX	/Game/Audio/SFX/SFX_Ran_Grind_Fail.SFX_Ran_Grind_Fail	sounds/sfx/05000551.wav
-SFX_Ran_Trade_OK	SFX	/Game/Audio/SFX/SFX_Ran_Trade_OK.SFX_Ran_Trade_OK	sounds/sfx/05000258.wav
-SFX_Ran_Quest_Accept	SFX	/Game/Audio/SFX/SFX_Ran_Quest_Accept.SFX_Ran_Quest_Accept	sounds/sfx/05000476.wav
-SFX_Ran_Quest_Done	SFX	/Game/Audio/SFX/SFX_Ran_Quest_Done.SFX_Ran_Quest_Done	sounds/sfx/05000595.wav
-SFX_Ran_Equip	SFX	/Game/Audio/SFX/SFX_Ran_Equip.SFX_Ran_Equip	sounds/sfx/05000409.wav
-SFX_Ran_Unequip	SFX	/Game/Audio/SFX/SFX_Ran_Unequip.SFX_Ran_Unequip	sounds/sfx/05000393.wav
-SFX_Ran_SkillLearn	SFX	/Game/Audio/SFX/SFX_Ran_SkillLearn.SFX_Ran_SkillLearn	sounds/sfx/05000259.wav
-SFX_Ran_UI_Tab	SFX	/Game/Audio/SFX/SFX_Ran_UI_Tab.SFX_Ran_UI_Tab	sounds/sfx/05000394.wav
-SFX_Ran_UI_Hover	SFX	/Game/Audio/SFX/SFX_Ran_UI_Hover.SFX_Ran_UI_Hover	sounds/sfx/05000596.wav
-SFX_Ran_UI_Error	SFX	/Game/Audio/SFX/SFX_Ran_UI_Error.SFX_Ran_UI_Error	sounds/sfx/05000552.wav
-SFX_Ran_Shop_Buy	SFX	/Game/Audio/SFX/SFX_Ran_Shop_Buy.SFX_Ran_Shop_Buy	sounds/sfx/05000549.wav
-SFX_Ran_Shop_Sell	SFX	/Game/Audio/SFX/SFX_Ran_Shop_Sell.SFX_Ran_Shop_Sell	sounds/sfx/05000200.wav
-SFX_Ran_Vehicle_Mount	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Mount.SFX_Ran_Vehicle_Mount	sounds/sfx/00000559.wav
-SFX_Ran_Vehicle_Dismount	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Dismount.SFX_Ran_Vehicle_Dismount	sounds/sfx/00000402.wav
-SFX_Ran_Vehicle_Boost	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Boost.SFX_Ran_Vehicle_Boost	sounds/sfx/00000296.wav
-SFX_Ran_Vehicle_Step	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Step.SFX_Ran_Vehicle_Step	sounds/sfx/00000270.wav
-SFX_Ran_Sword_Swing_02	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Swing_02.SFX_Ran_Sword_Swing_02	sounds/sfx/00000636.wav
-SFX_Ran_Bow_Release_02	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Release_02.SFX_Ran_Bow_Release_02	sounds/sfx/00000331.wav
-SFX_Ran_Gun_Reload	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Reload.SFX_Ran_Gun_Reload	sounds/sfx/00000623.wav
-SFX_Ran_Item_Drop	SFX	/Game/Audio/SFX/SFX_Ran_Item_Drop.SFX_Ran_Item_Drop	sounds/sfx/00000809.wav
-SFX_Ran_Shield_Block	SFX	/Game/Audio/SFX/SFX_Ran_Shield_Block.SFX_Ran_Shield_Block	sounds/sfx/00000612.wav
-SFX_Ran_Door_Open	SFX	/Game/Audio/SFX/SFX_Ran_Door_Open.SFX_Ran_Door_Open	sounds/sfx/00000609.wav
-SFX_Ran_Item_Repair	SFX	/Game/Audio/SFX/SFX_Ran_Item_Repair.SFX_Ran_Item_Repair	sounds/sfx/00000608.wav
-SFX_Ran_Storage_Open	SFX	/Game/Audio/SFX/SFX_Ran_Storage_Open.SFX_Ran_Storage_Open	sounds/sfx/00000621.wav
-SFX_Ran_Scythe_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Scythe_Cast.SFX_Ran_Scythe_Cast	sounds/sfx/02000633.wav
-SFX_Ran_Scythe_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Scythe_Hit.SFX_Ran_Scythe_Hit	sounds/sfx/02000630.wav
-SFX_Ran_Dagger_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Dagger_Cast.SFX_Ran_Dagger_Cast	sounds/sfx/02000629.wav
-SFX_Ran_Dagger_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Dagger_Hit.SFX_Ran_Dagger_Hit	sounds/sfx/02000632.wav
-SFX_Ran_Brawler_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Brawler_Skill_01.SFX_Ran_Brawler_Skill_01	sounds/sfx/02000625.wav
-SFX_Ran_Brawler_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Brawler_Skill_02.SFX_Ran_Brawler_Skill_02	sounds/sfx/02000634.wav
-SFX_Ran_Sword_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Skill_01.SFX_Ran_Sword_Skill_01	sounds/sfx/02000627.wav
-SFX_Ran_Sword_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Skill_02.SFX_Ran_Sword_Skill_02	sounds/sfx/02000631.wav
-SFX_Ran_Bow_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Skill_01.SFX_Ran_Bow_Skill_01	sounds/sfx/02000626.wav
-SFX_Ran_Bow_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Skill_02.SFX_Ran_Bow_Skill_02	sounds/sfx/02000885.wav
-SFX_Ran_Staff_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Staff_Skill_01.SFX_Ran_Staff_Skill_01	sounds/sfx/02000140.wav
-SFX_Ran_Staff_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Staff_Skill_02.SFX_Ran_Staff_Skill_02	sounds/sfx/02000628.wav
-SFX_Ran_Gun_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Skill_01.SFX_Ran_Gun_Skill_01	sounds/sfx/02000243.wav
-SFX_Ran_Gun_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Skill_02.SFX_Ran_Gun_Skill_02	sounds/sfx/02000865.wav
-SFX_Ran_Scythe_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Scythe_Skill_01.SFX_Ran_Scythe_Skill_01	sounds/sfx/02000249.wav
-SFX_Ran_Dagger_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Dagger_Skill_01.SFX_Ran_Dagger_Skill_01	sounds/sfx/02000867.wav
-SFX_Ran_Dash	SFX	/Game/Audio/SFX/SFX_Ran_Dash.SFX_Ran_Dash	sounds/sfx/02000250.wav
-SFX_Ran_Jump	SFX	/Game/Audio/SFX/SFX_Ran_Jump.SFX_Ran_Jump	sounds/sfx/02000247.wav
-SFX_Ran_Elem_Buff	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Buff.SFX_Ran_Elem_Buff	sounds/sfx/06000366.wav
-SFX_Ran_Elem_Laser	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Laser.SFX_Ran_Elem_Laser	sounds/sfx/06000388.wav
-SFX_Ran_Elem_SwordWave	SFX	/Game/Audio/SFX/SFX_Ran_Elem_SwordWave.SFX_Ran_Elem_SwordWave	sounds/sfx/06000410.wav
-SFX_Ran_Teleport	SFX	/Game/Audio/SFX/SFX_Ran_Teleport.SFX_Ran_Teleport	sounds/sfx/06000415.wav
-SFX_Ran_Elem_Dark	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Dark.SFX_Ran_Elem_Dark	sounds/sfx/06000396.wav
-SFX_Ran_Elem_Earth	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Earth.SFX_Ran_Elem_Earth	sounds/sfx/06000801.wav
-SFX_Ran_Elem_Wind	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Wind.SFX_Ran_Elem_Wind	sounds/sfx/06000830.wav
-SFX_Ran_Aura_On	SFX	/Game/Audio/SFX/SFX_Ran_Aura_On.SFX_Ran_Aura_On	sounds/sfx/06000437.wav
-SFX_Ran_Debuff	SFX	/Game/Audio/SFX/SFX_Ran_Debuff.SFX_Ran_Debuff	sounds/sfx/06000395.wav
-SFX_Ran_Stun	SFX	/Game/Audio/SFX/SFX_Ran_Stun.SFX_Ran_Stun	sounds/sfx/06000390.wav
-SFX_Ran_Resurrect	SFX	/Game/Audio/SFX/SFX_Ran_Resurrect.SFX_Ran_Resurrect	sounds/sfx/06000389.wav
-SFX_Ran_Recall	SFX	/Game/Audio/SFX/SFX_Ran_Recall.SFX_Ran_Recall	sounds/sfx/06000531.wav
-SFX_Ran_Magic_Cast_01	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Cast_01.SFX_Ran_Magic_Cast_01	sounds/sfx/06000837.wav
-SFX_Ran_Magic_Cast_02	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Cast_02.SFX_Ran_Magic_Cast_02	sounds/sfx/06000438.wav
-SFX_Ran_Magic_Hit_01	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Hit_01.SFX_Ran_Magic_Hit_01	sounds/sfx/06000550.wav
-SFX_Ran_Magic_Hit_02	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Hit_02.SFX_Ran_Magic_Hit_02	sounds/sfx/06000800.wav
-SFX_Ran_Mob_Attack_01	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_01.SFX_Ran_Mob_Attack_01	sounds/sfx/01000538.wav
-SFX_Ran_Mob_Attack_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_02.SFX_Ran_Mob_Attack_02	sounds/sfx/01000144.wav
-SFX_Ran_Mob_Attack_03	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_03.SFX_Ran_Mob_Attack_03	sounds/sfx/01000339.wav
-SFX_Ran_Mob_Attack_04	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_04.SFX_Ran_Mob_Attack_04	sounds/sfx/01000340.wav
-SFX_Ran_Mob_Step	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Step.SFX_Ran_Mob_Step	sounds/sfx/01000343.wav
-SFX_Ran_Mob_Aggro_01	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Aggro_01.SFX_Ran_Mob_Aggro_01	sounds/sfx/01000341.wav
-SFX_Ran_Mob_Aggro_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Aggro_02.SFX_Ran_Mob_Aggro_02	sounds/sfx/01000338.wav
-SFX_Ran_Mob_Hit_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Hit_02.SFX_Ran_Mob_Hit_02	sounds/sfx/01000386.wav
-SFX_Ran_Mob_Hit_03	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Hit_03.SFX_Ran_Mob_Hit_03	sounds/sfx/01000387.wav
-SFX_Ran_Mob_Die_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Die_02.SFX_Ran_Mob_Die_02	sounds/sfx/01000346.wav
-SFX_Ran_Mob_Die_03	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Die_03.SFX_Ran_Mob_Die_03	sounds/sfx/01000294.wav
-SFX_Ran_Mob_Cast_01	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Cast_01.SFX_Ran_Mob_Cast_01	sounds/sfx/01000332.wav
-SFX_Ran_Boss_Attack	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Attack.SFX_Ran_Boss_Attack	sounds/sfx/04000660.wav
-SFX_Ran_Boss_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Skill_01.SFX_Ran_Boss_Skill_01	sounds/sfx/04000656.wav
-SFX_Ran_Boss_Roar	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Roar.SFX_Ran_Boss_Roar	sounds/sfx/04000654.wav
-SFX_Ran_Boss_Step	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Step.SFX_Ran_Boss_Step	sounds/sfx/04000796.wav
+LogicalKey	Category	AssetPath	SourceFile	WavID	CategoryID
+BGM_berr	BGM	/Game/Audio/BGM/BGM_berr.BGM_berr	sounds/bgm/berr.ogg		
+BGM_c1	BGM	/Game/Audio/BGM/BGM_c1.BGM_c1	sounds/bgm/c1.ogg		
+BGM_campus	BGM	/Game/Audio/BGM/BGM_campus.BGM_campus	sounds/bgm/campus.ogg		
+BGM_centerarea	BGM	/Game/Audio/BGM/BGM_centerarea.BGM_centerarea	sounds/bgm/centerarea.ogg		
+BGM_christmas	BGM	/Game/Audio/BGM/BGM_christmas.BGM_christmas	sounds/bgm/christmas.ogg		
+BGM_intro	BGM	/Game/Audio/BGM/BGM_intro.BGM_intro	sounds/bgm/intro.ogg		
+BGM_m1	BGM	/Game/Audio/BGM/BGM_m1.BGM_m1	sounds/bgm/m1.ogg		
+BGM_m3c	BGM	/Game/Audio/BGM/BGM_m3c.BGM_m3c	sounds/bgm/m3c.ogg		
+BGM_m6a	BGM	/Game/Audio/BGM/BGM_m6a.BGM_m6a	sounds/bgm/m6a.ogg		
+BGM_m7a	BGM	/Game/Audio/BGM/BGM_m7a.BGM_m7a	sounds/bgm/m7a.ogg		
+BGM_market	BGM	/Game/Audio/BGM/BGM_market.BGM_market	sounds/bgm/market.ogg		
+BGM_qboxbgm01_exptime	BGM	/Game/Audio/BGM/BGM_qboxbgm01_exptime.BGM_qboxbgm01_exptime	sounds/bgm/qboxbgm01_exptime.ogg		
+BGM_qboxbgm02_powerup	BGM	/Game/Audio/BGM/BGM_qboxbgm02_powerup.BGM_qboxbgm02_powerup	sounds/bgm/qboxbgm02_powerup.ogg		
+BGM_qboxbgm03_speedup	BGM	/Game/Audio/BGM/BGM_qboxbgm03_speedup.BGM_qboxbgm03_speedup	sounds/bgm/qboxbgm03_speedup.ogg		
+BGM_qboxbgm04_crazytime	BGM	/Game/Audio/BGM/BGM_qboxbgm04_crazytime.BGM_qboxbgm04_crazytime	sounds/bgm/qboxbgm04_crazytime.ogg		
+BGM_qboxbgm05_powerdown	BGM	/Game/Audio/BGM/BGM_qboxbgm05_powerdown.BGM_qboxbgm05_powerdown	sounds/bgm/qboxbgm05_powerdown.ogg		
+BGM_ran07	BGM	/Game/Audio/BGM/BGM_ran07.BGM_ran07	sounds/bgm/ran07.ogg		
+BGM_ran09	BGM	/Game/Audio/BGM/BGM_ran09.BGM_ran09	sounds/bgm/ran09.ogg		
+BGM_ran11	BGM	/Game/Audio/BGM/BGM_ran11.BGM_ran11	sounds/bgm/ran11.ogg		
+BGM_ran12	BGM	/Game/Audio/BGM/BGM_ran12.BGM_ran12	sounds/bgm/ran12.ogg		
+BGM_s1	BGM	/Game/Audio/BGM/BGM_s1.BGM_s1	sounds/bgm/s1.ogg		
+BGM_safe_zone	BGM	/Game/Audio/BGM/BGM_safe_zone.BGM_safe_zone	sounds/bgm/safe_zone.ogg		
+BGM_underground	BGM	/Game/Audio/BGM/BGM_underground.BGM_underground	sounds/bgm/underground.ogg		
+SFX_Ran_Footstep_01	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_01.SFX_Ran_Footstep_01	sounds/sfx/02000216.wav	216	2
+SFX_Ran_Footstep_02	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_02.SFX_Ran_Footstep_02	sounds/sfx/02000217.wav	217	2
+SFX_Ran_Footstep_03	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_03.SFX_Ran_Footstep_03	sounds/sfx/02000218.wav	218	2
+SFX_Ran_Footstep_04	SFX	/Game/Audio/SFX/SFX_Ran_Footstep_04.SFX_Ran_Footstep_04	sounds/sfx/02000624.wav	624	2
+SFX_Ran_Sword_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Cast.SFX_Ran_Sword_Cast	sounds/sfx/02000222.wav	222	2
+SFX_Ran_Sword_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Hit.SFX_Ran_Sword_Hit	sounds/sfx/02000245.wav	245	2
+SFX_Ran_Knuckle_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Knuckle_Cast.SFX_Ran_Knuckle_Cast	sounds/sfx/02000227.wav	227	2
+SFX_Ran_Knuckle_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Knuckle_Hit.SFX_Ran_Knuckle_Hit	sounds/sfx/06000391.wav	391	6
+SFX_Ran_Bow_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Cast.SFX_Ran_Bow_Cast	sounds/sfx/02000239.wav	239	2
+SFX_Ran_Bow_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Hit.SFX_Ran_Bow_Hit	sounds/sfx/02000313.wav	313	2
+SFX_Ran_Staff_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Staff_Cast.SFX_Ran_Staff_Cast	sounds/sfx/02000786.wav	786	2
+SFX_Ran_Gun_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Cast.SFX_Ran_Gun_Cast	sounds/sfx/00000558.wav	558	0
+SFX_Ran_Gun_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Hit.SFX_Ran_Gun_Hit	sounds/sfx/06000528.wav	528	6
+SFX_Ran_Elem_Fire	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Fire.SFX_Ran_Elem_Fire	sounds/sfx/06000212.wav	212	6
+SFX_Ran_Elem_Ice	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Ice.SFX_Ran_Elem_Ice	sounds/sfx/06000520.wav	520	6
+SFX_Ran_Elem_Lightning	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Lightning.SFX_Ran_Elem_Lightning	sounds/sfx/06000327.wav	327	6
+SFX_Ran_Elem_Poison	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Poison.SFX_Ran_Elem_Poison	sounds/sfx/06000522.wav	522	6
+SFX_Ran_Elem_Heal	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Heal.SFX_Ran_Elem_Heal	sounds/sfx/06000529.wav	529	6
+SFX_Ran_CritHit	SFX	/Game/Audio/SFX/SFX_Ran_CritHit.SFX_Ran_CritHit	sounds/sfx/06000211.wav	211	6
+SFX_Ran_Mob_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Hit.SFX_Ran_Mob_Hit	sounds/sfx/01000173.wav	173	1
+SFX_Ran_Mob_Die	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Die.SFX_Ran_Mob_Die	sounds/sfx/01000171.wav	171	1
+SFX_Ran_Boss_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Hit.SFX_Ran_Boss_Hit	sounds/sfx/01000190.wav	190	1
+SFX_Ran_Boss_Die	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Die.SFX_Ran_Boss_Die	sounds/sfx/01000189.wav	189	1
+SFX_Ran_PC_Hurt	SFX	/Game/Audio/SFX/SFX_Ran_PC_Hurt.SFX_Ran_PC_Hurt	sounds/sfx/02000578.wav	578	2
+SFX_Ran_PC_Die	SFX	/Game/Audio/SFX/SFX_Ran_PC_Die.SFX_Ran_PC_Die	sounds/sfx/02000590.wav	590	2
+SFX_Ran_Coin	SFX	/Game/Audio/SFX/SFX_Ran_Coin.SFX_Ran_Coin	sounds/sfx/05000208.wav	208	5
+SFX_Ran_Loot	SFX	/Game/Audio/SFX/SFX_Ran_Loot.SFX_Ran_Loot	sounds/sfx/00000610.wav	610	0
+SFX_Ran_Warp	SFX	/Game/Audio/SFX/SFX_Ran_Warp.SFX_Ran_Warp	sounds/sfx/06000527.wav	527	6
+SFX_Ran_Click	SFX	/Game/Audio/SFX/SFX_Ran_Click.SFX_Ran_Click	sounds/sfx/05000256.wav	256	5
+SFX_Ran_Inven	SFX	/Game/Audio/SFX/SFX_Ran_Inven.SFX_Ran_Inven	sounds/sfx/05000201.wav	201	5
+SFX_Ran_Potion	SFX	/Game/Audio/SFX/SFX_Ran_Potion.SFX_Ran_Potion	sounds/sfx/05000202.wav	202	5
+SFX_Ran_LevelUp	SFX	/Game/Audio/SFX/SFX_Ran_LevelUp.SFX_Ran_LevelUp	sounds/sfx/06000371.wav	371	6
+SFX_Ran_Rain_Ambient	SFX	/Game/Audio/SFX/SFX_Ran_Rain_Ambient.SFX_Ran_Rain_Ambient	procedural		
+SFX_Ran_account	SFX	/Game/Audio/SFX/SFX_Ran_account.SFX_Ran_account	existing		
+SFX_Ran_cd01	SFX	/Game/Audio/SFX/SFX_Ran_cd01.SFX_Ran_cd01	existing		
+SFX_Ran_cd02	SFX	/Game/Audio/SFX/SFX_Ran_cd02.SFX_Ran_cd02	existing		
+SFX_Ran_cd03	SFX	/Game/Audio/SFX/SFX_Ran_cd03.SFX_Ran_cd03	existing		
+SFX_Ran_cd04	SFX	/Game/Audio/SFX/SFX_Ran_cd04.SFX_Ran_cd04	existing		
+SFX_Ran_cd05	SFX	/Game/Audio/SFX/SFX_Ran_cd05.SFX_Ran_cd05	existing		
+SFX_Ran_diceroll	SFX	/Game/Audio/SFX/SFX_Ran_diceroll.SFX_Ran_diceroll	existing		
+SFX_Ran_draw	SFX	/Game/Audio/SFX/SFX_Ran_draw.SFX_Ran_draw	existing		
+SFX_Ran_fight	SFX	/Game/Audio/SFX/SFX_Ran_fight.SFX_Ran_fight	existing		
+SFX_Ran_gamblelose	SFX	/Game/Audio/SFX/SFX_Ran_gamblelose.SFX_Ran_gamblelose	existing		
+SFX_Ran_gambleshuffle	SFX	/Game/Audio/SFX/SFX_Ran_gambleshuffle.SFX_Ran_gambleshuffle	existing		
+SFX_Ran_gamblewin	SFX	/Game/Audio/SFX/SFX_Ran_gamblewin.SFX_Ran_gamblewin	existing		
+SFX_Ran_lost	SFX	/Game/Audio/SFX/SFX_Ran_lost.SFX_Ran_lost	existing		
+SFX_Ran_pk_combo_00_first_blood	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_00_first_blood.SFX_Ran_pk_combo_00_first_blood	existing		
+SFX_Ran_pk_combo_01_double_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_01_double_kill.SFX_Ran_pk_combo_01_double_kill	existing		
+SFX_Ran_pk_combo_02_triple_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_02_triple_kill.SFX_Ran_pk_combo_02_triple_kill	existing		
+SFX_Ran_pk_combo_03_ultra_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_03_ultra_kill.SFX_Ran_pk_combo_03_ultra_kill	existing		
+SFX_Ran_pk_combo_04_rampage	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_04_rampage.SFX_Ran_pk_combo_04_rampage	existing		
+SFX_Ran_pk_combo_05_killing_spree	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_05_killing_spree.SFX_Ran_pk_combo_05_killing_spree	existing		
+SFX_Ran_win	SFX	/Game/Audio/SFX/SFX_Ran_win.SFX_Ran_win	existing		
+BGM_Ran_Campus	BGM	/Game/Audio/BGM_Ran_Campus.BGM_Ran_Campus	legacy		
+BGM_Ran_Field	BGM	/Game/Audio/BGM_Ran_Field.BGM_Ran_Field	legacy		
+BGM_Ran_Intro	BGM	/Game/Audio/BGM_Ran_Intro.BGM_Ran_Intro	legacy		
+BGM_Ran_Market	BGM	/Game/Audio/BGM_Ran_Market.BGM_Ran_Market	legacy		
+BGM_Ran_SafeZone	BGM	/Game/Audio/BGM_Ran_SafeZone.BGM_Ran_SafeZone	legacy		
+BGM_Ran_School2	BGM	/Game/Audio/BGM_Ran_School2.BGM_Ran_School2	legacy		
+BGM_Ran_School3	BGM	/Game/Audio/BGM_Ran_School3.BGM_Ran_School3	legacy		
+BGM_Ran_Underground	BGM	/Game/Audio/BGM_Ran_Underground.BGM_Ran_Underground	legacy		
+SFX_Ran_Gun	SFX	/Game/Audio/SFX_Ran_Gun.SFX_Ran_Gun	legacy		
+SFX_Ran_Hit	SFX	/Game/Audio/SFX_Ran_Hit.SFX_Ran_Hit	legacy		
+SFX_Ran_Skill	SFX	/Game/Audio/SFX_Ran_Skill.SFX_Ran_Skill	legacy		
+SFX_Ran_Sword	SFX	/Game/Audio/SFX_Ran_Sword.SFX_Ran_Sword	legacy		
+SFX_Ran_pk_combo_06_dominating	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_06_dominating.SFX_Ran_pk_combo_06_dominating	sounds/sfx/pk_combo_06_dominating.wav		
+SFX_Ran_pk_combo_07_mega_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_07_mega_kill.SFX_Ran_pk_combo_07_mega_kill	sounds/sfx/pk_combo_07_mega_kill.wav		
+SFX_Ran_pk_combo_08_unstoppable	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_08_unstoppable.SFX_Ran_pk_combo_08_unstoppable	sounds/sfx/pk_combo_08_unstoppable.wav		
+SFX_Ran_pk_combo_09_wicked_sick	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_09_wicked_sick.SFX_Ran_pk_combo_09_wicked_sick	sounds/sfx/pk_combo_09_wicked_sick.wav		
+SFX_Ran_pk_combo_10_monster_kill	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_10_monster_kill.SFX_Ran_pk_combo_10_monster_kill	sounds/sfx/pk_combo_10_monster_kill.wav		
+SFX_Ran_pk_combo_11_god_like	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_11_god_like.SFX_Ran_pk_combo_11_god_like	sounds/sfx/pk_combo_11_god_like.wav		
+SFX_Ran_pk_combo_12_holy_shit	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_12_holy_shit.SFX_Ran_pk_combo_12_holy_shit	sounds/sfx/pk_combo_12_holy_shit.wav		
+SFX_Ran_pk_combo_13_ownage	SFX	/Game/Audio/SFX/SFX_Ran_pk_combo_13_ownage.SFX_Ran_pk_combo_13_ownage	sounds/sfx/pk_combo_13_ownage.wav		
+SFX_Ran_06000485	SFX	/Game/Audio/SFX/SFX_Ran_06000485.SFX_Ran_06000485	sounds/sfx/06000485.wav	485	6
+SFX_Ran_UI_Open	SFX	/Game/Audio/SFX/SFX_Ran_UI_Open.SFX_Ran_UI_Open	sounds/sfx/05000477.wav	477	5
+SFX_Ran_UI_Close	SFX	/Game/Audio/SFX/SFX_Ran_UI_Close.SFX_Ran_UI_Close	sounds/sfx/05000478.wav	478	5
+SFX_Ran_Box_Open	SFX	/Game/Audio/SFX/SFX_Ran_Box_Open.SFX_Ran_Box_Open	sounds/sfx/05000414.wav	414	5
+SFX_Ran_Grind_OK	SFX	/Game/Audio/SFX/SFX_Ran_Grind_OK.SFX_Ran_Grind_OK	sounds/sfx/05000806.wav		
+SFX_Ran_Grind_Fail	SFX	/Game/Audio/SFX/SFX_Ran_Grind_Fail.SFX_Ran_Grind_Fail	sounds/sfx/05000551.wav	551	5
+SFX_Ran_Trade_OK	SFX	/Game/Audio/SFX/SFX_Ran_Trade_OK.SFX_Ran_Trade_OK	sounds/sfx/05000258.wav	258	5
+SFX_Ran_Quest_Accept	SFX	/Game/Audio/SFX/SFX_Ran_Quest_Accept.SFX_Ran_Quest_Accept	sounds/sfx/05000476.wav	476	5
+SFX_Ran_Quest_Done	SFX	/Game/Audio/SFX/SFX_Ran_Quest_Done.SFX_Ran_Quest_Done	sounds/sfx/05000595.wav	595	5
+SFX_Ran_Equip	SFX	/Game/Audio/SFX/SFX_Ran_Equip.SFX_Ran_Equip	sounds/sfx/05000409.wav	409	5
+SFX_Ran_Unequip	SFX	/Game/Audio/SFX/SFX_Ran_Unequip.SFX_Ran_Unequip	sounds/sfx/05000393.wav	393	5
+SFX_Ran_SkillLearn	SFX	/Game/Audio/SFX/SFX_Ran_SkillLearn.SFX_Ran_SkillLearn	sounds/sfx/05000259.wav	259	5
+SFX_Ran_UI_Tab	SFX	/Game/Audio/SFX/SFX_Ran_UI_Tab.SFX_Ran_UI_Tab	sounds/sfx/05000394.wav	394	5
+SFX_Ran_UI_Hover	SFX	/Game/Audio/SFX/SFX_Ran_UI_Hover.SFX_Ran_UI_Hover	sounds/sfx/05000596.wav	596	5
+SFX_Ran_UI_Error	SFX	/Game/Audio/SFX/SFX_Ran_UI_Error.SFX_Ran_UI_Error	sounds/sfx/05000552.wav	552	5
+SFX_Ran_Shop_Buy	SFX	/Game/Audio/SFX/SFX_Ran_Shop_Buy.SFX_Ran_Shop_Buy	sounds/sfx/05000549.wav	549	5
+SFX_Ran_Shop_Sell	SFX	/Game/Audio/SFX/SFX_Ran_Shop_Sell.SFX_Ran_Shop_Sell	sounds/sfx/05000200.wav	200	5
+SFX_Ran_Vehicle_Mount	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Mount.SFX_Ran_Vehicle_Mount	sounds/sfx/00000559.wav	559	0
+SFX_Ran_Vehicle_Dismount	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Dismount.SFX_Ran_Vehicle_Dismount	sounds/sfx/00000402.wav		
+SFX_Ran_Vehicle_Boost	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Boost.SFX_Ran_Vehicle_Boost	sounds/sfx/00000296.wav		
+SFX_Ran_Vehicle_Step	SFX	/Game/Audio/SFX/SFX_Ran_Vehicle_Step.SFX_Ran_Vehicle_Step	sounds/sfx/00000270.wav	270	0
+SFX_Ran_Sword_Swing_02	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Swing_02.SFX_Ran_Sword_Swing_02	sounds/sfx/00000636.wav	636	0
+SFX_Ran_Bow_Release_02	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Release_02.SFX_Ran_Bow_Release_02	sounds/sfx/00000331.wav	331	0
+SFX_Ran_Gun_Reload	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Reload.SFX_Ran_Gun_Reload	sounds/sfx/00000623.wav	623	0
+SFX_Ran_Item_Drop	SFX	/Game/Audio/SFX/SFX_Ran_Item_Drop.SFX_Ran_Item_Drop	sounds/sfx/00000809.wav		
+SFX_Ran_Shield_Block	SFX	/Game/Audio/SFX/SFX_Ran_Shield_Block.SFX_Ran_Shield_Block	sounds/sfx/00000612.wav	612	0
+SFX_Ran_Door_Open	SFX	/Game/Audio/SFX/SFX_Ran_Door_Open.SFX_Ran_Door_Open	sounds/sfx/00000609.wav	609	0
+SFX_Ran_Item_Repair	SFX	/Game/Audio/SFX/SFX_Ran_Item_Repair.SFX_Ran_Item_Repair	sounds/sfx/00000608.wav	608	0
+SFX_Ran_Storage_Open	SFX	/Game/Audio/SFX/SFX_Ran_Storage_Open.SFX_Ran_Storage_Open	sounds/sfx/00000621.wav	621	0
+SFX_Ran_Scythe_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Scythe_Cast.SFX_Ran_Scythe_Cast	sounds/sfx/02000633.wav	633	2
+SFX_Ran_Scythe_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Scythe_Hit.SFX_Ran_Scythe_Hit	sounds/sfx/02000630.wav	630	2
+SFX_Ran_Dagger_Cast	SFX	/Game/Audio/SFX/SFX_Ran_Dagger_Cast.SFX_Ran_Dagger_Cast	sounds/sfx/02000629.wav	629	2
+SFX_Ran_Dagger_Hit	SFX	/Game/Audio/SFX/SFX_Ran_Dagger_Hit.SFX_Ran_Dagger_Hit	sounds/sfx/02000632.wav	632	2
+SFX_Ran_Brawler_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Brawler_Skill_01.SFX_Ran_Brawler_Skill_01	sounds/sfx/02000625.wav	625	2
+SFX_Ran_Brawler_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Brawler_Skill_02.SFX_Ran_Brawler_Skill_02	sounds/sfx/02000634.wav	634	2
+SFX_Ran_Sword_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Skill_01.SFX_Ran_Sword_Skill_01	sounds/sfx/02000627.wav	627	2
+SFX_Ran_Sword_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Sword_Skill_02.SFX_Ran_Sword_Skill_02	sounds/sfx/02000631.wav	631	2
+SFX_Ran_Bow_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Skill_01.SFX_Ran_Bow_Skill_01	sounds/sfx/02000626.wav	626	2
+SFX_Ran_Bow_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Bow_Skill_02.SFX_Ran_Bow_Skill_02	sounds/sfx/02000885.wav		
+SFX_Ran_Staff_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Staff_Skill_01.SFX_Ran_Staff_Skill_01	sounds/sfx/02000140.wav	140	2
+SFX_Ran_Staff_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Staff_Skill_02.SFX_Ran_Staff_Skill_02	sounds/sfx/02000628.wav	628	2
+SFX_Ran_Gun_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Skill_01.SFX_Ran_Gun_Skill_01	sounds/sfx/02000243.wav	243	2
+SFX_Ran_Gun_Skill_02	SFX	/Game/Audio/SFX/SFX_Ran_Gun_Skill_02.SFX_Ran_Gun_Skill_02	sounds/sfx/02000865.wav		
+SFX_Ran_Scythe_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Scythe_Skill_01.SFX_Ran_Scythe_Skill_01	sounds/sfx/02000249.wav	249	2
+SFX_Ran_Dagger_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Dagger_Skill_01.SFX_Ran_Dagger_Skill_01	sounds/sfx/02000867.wav		
+SFX_Ran_Dash	SFX	/Game/Audio/SFX/SFX_Ran_Dash.SFX_Ran_Dash	sounds/sfx/02000250.wav	250	2
+SFX_Ran_Jump	SFX	/Game/Audio/SFX/SFX_Ran_Jump.SFX_Ran_Jump	sounds/sfx/02000247.wav	247	2
+SFX_Ran_Elem_Buff	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Buff.SFX_Ran_Elem_Buff	sounds/sfx/06000366.wav	366	6
+SFX_Ran_Elem_Laser	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Laser.SFX_Ran_Elem_Laser	sounds/sfx/06000388.wav	388	6
+SFX_Ran_Elem_SwordWave	SFX	/Game/Audio/SFX/SFX_Ran_Elem_SwordWave.SFX_Ran_Elem_SwordWave	sounds/sfx/06000410.wav	410	6
+SFX_Ran_Teleport	SFX	/Game/Audio/SFX/SFX_Ran_Teleport.SFX_Ran_Teleport	sounds/sfx/06000415.wav	415	6
+SFX_Ran_Elem_Dark	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Dark.SFX_Ran_Elem_Dark	sounds/sfx/06000396.wav	396	6
+SFX_Ran_Elem_Earth	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Earth.SFX_Ran_Elem_Earth	sounds/sfx/06000801.wav		
+SFX_Ran_Elem_Wind	SFX	/Game/Audio/SFX/SFX_Ran_Elem_Wind.SFX_Ran_Elem_Wind	sounds/sfx/06000830.wav		
+SFX_Ran_Aura_On	SFX	/Game/Audio/SFX/SFX_Ran_Aura_On.SFX_Ran_Aura_On	sounds/sfx/06000437.wav	437	6
+SFX_Ran_Debuff	SFX	/Game/Audio/SFX/SFX_Ran_Debuff.SFX_Ran_Debuff	sounds/sfx/06000395.wav	395	6
+SFX_Ran_Stun	SFX	/Game/Audio/SFX/SFX_Ran_Stun.SFX_Ran_Stun	sounds/sfx/06000390.wav	390	6
+SFX_Ran_Resurrect	SFX	/Game/Audio/SFX/SFX_Ran_Resurrect.SFX_Ran_Resurrect	sounds/sfx/06000389.wav	389	6
+SFX_Ran_Recall	SFX	/Game/Audio/SFX/SFX_Ran_Recall.SFX_Ran_Recall	sounds/sfx/06000531.wav	531	6
+SFX_Ran_Magic_Cast_01	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Cast_01.SFX_Ran_Magic_Cast_01	sounds/sfx/06000837.wav		
+SFX_Ran_Magic_Cast_02	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Cast_02.SFX_Ran_Magic_Cast_02	sounds/sfx/06000438.wav	438	6
+SFX_Ran_Magic_Hit_01	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Hit_01.SFX_Ran_Magic_Hit_01	sounds/sfx/06000550.wav	550	6
+SFX_Ran_Magic_Hit_02	SFX	/Game/Audio/SFX/SFX_Ran_Magic_Hit_02.SFX_Ran_Magic_Hit_02	sounds/sfx/06000800.wav		
+SFX_Ran_Mob_Attack_01	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_01.SFX_Ran_Mob_Attack_01	sounds/sfx/01000538.wav	538	1
+SFX_Ran_Mob_Attack_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_02.SFX_Ran_Mob_Attack_02	sounds/sfx/01000144.wav	144	1
+SFX_Ran_Mob_Attack_03	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_03.SFX_Ran_Mob_Attack_03	sounds/sfx/01000339.wav	339	1
+SFX_Ran_Mob_Attack_04	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Attack_04.SFX_Ran_Mob_Attack_04	sounds/sfx/01000340.wav	340	1
+SFX_Ran_Mob_Step	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Step.SFX_Ran_Mob_Step	sounds/sfx/01000343.wav	343	1
+SFX_Ran_Mob_Aggro_01	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Aggro_01.SFX_Ran_Mob_Aggro_01	sounds/sfx/01000341.wav	341	1
+SFX_Ran_Mob_Aggro_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Aggro_02.SFX_Ran_Mob_Aggro_02	sounds/sfx/01000338.wav	338	1
+SFX_Ran_Mob_Hit_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Hit_02.SFX_Ran_Mob_Hit_02	sounds/sfx/01000386.wav	386	1
+SFX_Ran_Mob_Hit_03	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Hit_03.SFX_Ran_Mob_Hit_03	sounds/sfx/01000387.wav	387	1
+SFX_Ran_Mob_Die_02	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Die_02.SFX_Ran_Mob_Die_02	sounds/sfx/01000346.wav	346	1
+SFX_Ran_Mob_Die_03	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Die_03.SFX_Ran_Mob_Die_03	sounds/sfx/01000294.wav	294	1
+SFX_Ran_Mob_Cast_01	SFX	/Game/Audio/SFX/SFX_Ran_Mob_Cast_01.SFX_Ran_Mob_Cast_01	sounds/sfx/01000332.wav	332	1
+SFX_Ran_Boss_Attack	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Attack.SFX_Ran_Boss_Attack	sounds/sfx/04000660.wav	660	4
+SFX_Ran_Boss_Skill_01	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Skill_01.SFX_Ran_Boss_Skill_01	sounds/sfx/04000656.wav	656	4
+SFX_Ran_Boss_Roar	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Roar.SFX_Ran_Boss_Roar	sounds/sfx/04000654.wav	654	4
+SFX_Ran_Boss_Step	SFX	/Game/Audio/SFX/SFX_Ran_Boss_Step.SFX_Ran_Boss_Step	sounds/sfx/04000796.wav		
+SFX_00000160	SFX	/Game/Audio/SFX/SFX_00000160.SFX_00000160	sounds/sfx/00000160.wav		
+SFX_00000161	SFX	/Game/Audio/SFX/SFX_00000161.SFX_00000161	sounds/sfx/00000161.wav		
+SFX_00000162	SFX	/Game/Audio/SFX/SFX_00000162.SFX_00000162	sounds/sfx/00000162.wav		
+SFX_00000261	SFX	/Game/Audio/SFX/SFX_00000261.SFX_00000261	sounds/sfx/00000261.wav	261	0
+SFX_00000262	SFX	/Game/Audio/SFX/SFX_00000262.SFX_00000262	sounds/sfx/00000262.wav	262	0
+SFX_00000263	SFX	/Game/Audio/SFX/SFX_00000263.SFX_00000263	sounds/sfx/00000263.wav	263	0
+SFX_00000264	SFX	/Game/Audio/SFX/SFX_00000264.SFX_00000264	sounds/sfx/00000264.wav	264	0
+SFX_00000265	SFX	/Game/Audio/SFX/SFX_00000265.SFX_00000265	sounds/sfx/00000265.wav	265	0
+SFX_00000266	SFX	/Game/Audio/SFX/SFX_00000266.SFX_00000266	sounds/sfx/00000266.wav	266	0
+SFX_00000267	SFX	/Game/Audio/SFX/SFX_00000267.SFX_00000267	sounds/sfx/00000267.wav	267	0
+SFX_00000268	SFX	/Game/Audio/SFX/SFX_00000268.SFX_00000268	sounds/sfx/00000268.wav	268	0
+SFX_00000269	SFX	/Game/Audio/SFX/SFX_00000269.SFX_00000269	sounds/sfx/00000269.wav	269	0
+SFX_00000270	SFX	/Game/Audio/SFX/SFX_00000270.SFX_00000270	sounds/sfx/00000270.wav	270	0
+SFX_00000271	SFX	/Game/Audio/SFX/SFX_00000271.SFX_00000271	sounds/sfx/00000271.wav	271	0
+SFX_00000272	SFX	/Game/Audio/SFX/SFX_00000272.SFX_00000272	sounds/sfx/00000272.wav	272	0
+SFX_00000273	SFX	/Game/Audio/SFX/SFX_00000273.SFX_00000273	sounds/sfx/00000273.wav	273	0
+SFX_00000274	SFX	/Game/Audio/SFX/SFX_00000274.SFX_00000274	sounds/sfx/00000274.wav	274	0
+SFX_00000281	SFX	/Game/Audio/SFX/SFX_00000281.SFX_00000281	sounds/sfx/00000281.wav	281	0
+SFX_00000282	SFX	/Game/Audio/SFX/SFX_00000282.SFX_00000282	sounds/sfx/00000282.wav	282	0
+SFX_00000296	SFX	/Game/Audio/SFX/SFX_00000296.SFX_00000296	sounds/sfx/00000296.wav		
+SFX_00000331	SFX	/Game/Audio/SFX/SFX_00000331.SFX_00000331	sounds/sfx/00000331.wav	331	0
+SFX_00000402	SFX	/Game/Audio/SFX/SFX_00000402.SFX_00000402	sounds/sfx/00000402.wav		
+SFX_00000558	SFX	/Game/Audio/SFX/SFX_00000558.SFX_00000558	sounds/sfx/00000558.wav	558	0
+SFX_00000559	SFX	/Game/Audio/SFX/SFX_00000559.SFX_00000559	sounds/sfx/00000559.wav	559	0
+SFX_00000602	SFX	/Game/Audio/SFX/SFX_00000602.SFX_00000602	sounds/sfx/00000602.wav	602	0
+SFX_00000604	SFX	/Game/Audio/SFX/SFX_00000604.SFX_00000604	sounds/sfx/00000604.wav	604	0
+SFX_00000605	SFX	/Game/Audio/SFX/SFX_00000605.SFX_00000605	sounds/sfx/00000605.wav	605	0
+SFX_00000606	SFX	/Game/Audio/SFX/SFX_00000606.SFX_00000606	sounds/sfx/00000606.wav	606	0
+SFX_00000607	SFX	/Game/Audio/SFX/SFX_00000607.SFX_00000607	sounds/sfx/00000607.wav	607	0
+SFX_00000608	SFX	/Game/Audio/SFX/SFX_00000608.SFX_00000608	sounds/sfx/00000608.wav	608	0
+SFX_00000609	SFX	/Game/Audio/SFX/SFX_00000609.SFX_00000609	sounds/sfx/00000609.wav	609	0
+SFX_00000610	SFX	/Game/Audio/SFX/SFX_00000610.SFX_00000610	sounds/sfx/00000610.wav	610	0
+SFX_00000611	SFX	/Game/Audio/SFX/SFX_00000611.SFX_00000611	sounds/sfx/00000611.wav	611	0
+SFX_00000612	SFX	/Game/Audio/SFX/SFX_00000612.SFX_00000612	sounds/sfx/00000612.wav	612	0
+SFX_00000613	SFX	/Game/Audio/SFX/SFX_00000613.SFX_00000613	sounds/sfx/00000613.wav	613	0
+SFX_00000614	SFX	/Game/Audio/SFX/SFX_00000614.SFX_00000614	sounds/sfx/00000614.wav	614	0
+SFX_00000615	SFX	/Game/Audio/SFX/SFX_00000615.SFX_00000615	sounds/sfx/00000615.wav	615	0
+SFX_00000616	SFX	/Game/Audio/SFX/SFX_00000616.SFX_00000616	sounds/sfx/00000616.wav	616	0
+SFX_00000617	SFX	/Game/Audio/SFX/SFX_00000617.SFX_00000617	sounds/sfx/00000617.wav	617	0
+SFX_00000618	SFX	/Game/Audio/SFX/SFX_00000618.SFX_00000618	sounds/sfx/00000618.wav	618	0
+SFX_00000619	SFX	/Game/Audio/SFX/SFX_00000619.SFX_00000619	sounds/sfx/00000619.wav	619	0
+SFX_00000620	SFX	/Game/Audio/SFX/SFX_00000620.SFX_00000620	sounds/sfx/00000620.wav	620	0
+SFX_00000621	SFX	/Game/Audio/SFX/SFX_00000621.SFX_00000621	sounds/sfx/00000621.wav	621	0
+SFX_00000622	SFX	/Game/Audio/SFX/SFX_00000622.SFX_00000622	sounds/sfx/00000622.wav	622	0
+SFX_00000623	SFX	/Game/Audio/SFX/SFX_00000623.SFX_00000623	sounds/sfx/00000623.wav	623	0
+SFX_00000635	SFX	/Game/Audio/SFX/SFX_00000635.SFX_00000635	sounds/sfx/00000635.wav	635	0
+SFX_00000636	SFX	/Game/Audio/SFX/SFX_00000636.SFX_00000636	sounds/sfx/00000636.wav	636	0
+SFX_00000637	SFX	/Game/Audio/SFX/SFX_00000637.SFX_00000637	sounds/sfx/00000637.wav	637	0
+SFX_00000638	SFX	/Game/Audio/SFX/SFX_00000638.SFX_00000638	sounds/sfx/00000638.wav	638	0
+SFX_00000639	SFX	/Game/Audio/SFX/SFX_00000639.SFX_00000639	sounds/sfx/00000639.wav	639	0
+SFX_00000641	SFX	/Game/Audio/SFX/SFX_00000641.SFX_00000641	sounds/sfx/00000641.wav	641	0
+SFX_00000642	SFX	/Game/Audio/SFX/SFX_00000642.SFX_00000642	sounds/sfx/00000642.wav	642	0
+SFX_00000643	SFX	/Game/Audio/SFX/SFX_00000643.SFX_00000643	sounds/sfx/00000643.wav	643	0
+SFX_00000644	SFX	/Game/Audio/SFX/SFX_00000644.SFX_00000644	sounds/sfx/00000644.wav	644	0
+SFX_00000645	SFX	/Game/Audio/SFX/SFX_00000645.SFX_00000645	sounds/sfx/00000645.wav	645	0
+SFX_00000646	SFX	/Game/Audio/SFX/SFX_00000646.SFX_00000646	sounds/sfx/00000646.wav	646	0
+SFX_00000647	SFX	/Game/Audio/SFX/SFX_00000647.SFX_00000647	sounds/sfx/00000647.wav	647	0
+SFX_00000648	SFX	/Game/Audio/SFX/SFX_00000648.SFX_00000648	sounds/sfx/00000648.wav	648	0
+SFX_00000649	SFX	/Game/Audio/SFX/SFX_00000649.SFX_00000649	sounds/sfx/00000649.wav	649	0
+SFX_00000650	SFX	/Game/Audio/SFX/SFX_00000650.SFX_00000650	sounds/sfx/00000650.wav	650	0
+SFX_00000651	SFX	/Game/Audio/SFX/SFX_00000651.SFX_00000651	sounds/sfx/00000651.wav	651	0
+SFX_00000652	SFX	/Game/Audio/SFX/SFX_00000652.SFX_00000652	sounds/sfx/00000652.wav	652	0
+SFX_00000653	SFX	/Game/Audio/SFX/SFX_00000653.SFX_00000653	sounds/sfx/00000653.wav	653	0
+SFX_00000661	SFX	/Game/Audio/SFX/SFX_00000661.SFX_00000661	sounds/sfx/00000661.wav	661	0
+SFX_00000664	SFX	/Game/Audio/SFX/SFX_00000664.SFX_00000664	sounds/sfx/00000664.wav	664	0
+SFX_00000665	SFX	/Game/Audio/SFX/SFX_00000665.SFX_00000665	sounds/sfx/00000665.wav	665	0
+SFX_00000666	SFX	/Game/Audio/SFX/SFX_00000666.SFX_00000666	sounds/sfx/00000666.wav	666	0
+SFX_00000667	SFX	/Game/Audio/SFX/SFX_00000667.SFX_00000667	sounds/sfx/00000667.wav	667	0
+SFX_00000668	SFX	/Game/Audio/SFX/SFX_00000668.SFX_00000668	sounds/sfx/00000668.wav	668	0
+SFX_00000669	SFX	/Game/Audio/SFX/SFX_00000669.SFX_00000669	sounds/sfx/00000669.wav	669	0
+SFX_00000670	SFX	/Game/Audio/SFX/SFX_00000670.SFX_00000670	sounds/sfx/00000670.wav	670	0
+SFX_00000671	SFX	/Game/Audio/SFX/SFX_00000671.SFX_00000671	sounds/sfx/00000671.wav	671	0
+SFX_00000672	SFX	/Game/Audio/SFX/SFX_00000672.SFX_00000672	sounds/sfx/00000672.wav	672	0
+SFX_00000673	SFX	/Game/Audio/SFX/SFX_00000673.SFX_00000673	sounds/sfx/00000673.wav	673	0
+SFX_00000674	SFX	/Game/Audio/SFX/SFX_00000674.SFX_00000674	sounds/sfx/00000674.wav	674	0
+SFX_00000675	SFX	/Game/Audio/SFX/SFX_00000675.SFX_00000675	sounds/sfx/00000675.wav	675	0
+SFX_00000676	SFX	/Game/Audio/SFX/SFX_00000676.SFX_00000676	sounds/sfx/00000676.wav	676	0
+SFX_00000677	SFX	/Game/Audio/SFX/SFX_00000677.SFX_00000677	sounds/sfx/00000677.wav	677	0
+SFX_00000684	SFX	/Game/Audio/SFX/SFX_00000684.SFX_00000684	sounds/sfx/00000684.wav	684	0
+SFX_00000685	SFX	/Game/Audio/SFX/SFX_00000685.SFX_00000685	sounds/sfx/00000685.wav	685	0
+SFX_00000706	SFX	/Game/Audio/SFX/SFX_00000706.SFX_00000706	sounds/sfx/00000706.wav	706	0
+SFX_00000707	SFX	/Game/Audio/SFX/SFX_00000707.SFX_00000707	sounds/sfx/00000707.wav	707	0
+SFX_00000708	SFX	/Game/Audio/SFX/SFX_00000708.SFX_00000708	sounds/sfx/00000708.wav	708	0
+SFX_00000709	SFX	/Game/Audio/SFX/SFX_00000709.SFX_00000709	sounds/sfx/00000709.wav	709	0
+SFX_00000710	SFX	/Game/Audio/SFX/SFX_00000710.SFX_00000710	sounds/sfx/00000710.wav	710	0
+SFX_00000712	SFX	/Game/Audio/SFX/SFX_00000712.SFX_00000712	sounds/sfx/00000712.wav	712	0
+SFX_00000713	SFX	/Game/Audio/SFX/SFX_00000713.SFX_00000713	sounds/sfx/00000713.wav	713	0
+SFX_00000716	SFX	/Game/Audio/SFX/SFX_00000716.SFX_00000716	sounds/sfx/00000716.wav	716	0
+SFX_00000717	SFX	/Game/Audio/SFX/SFX_00000717.SFX_00000717	sounds/sfx/00000717.wav	717	0
+SFX_00000718	SFX	/Game/Audio/SFX/SFX_00000718.SFX_00000718	sounds/sfx/00000718.wav	718	0
+SFX_00000719	SFX	/Game/Audio/SFX/SFX_00000719.SFX_00000719	sounds/sfx/00000719.wav	719	0
+SFX_00000720	SFX	/Game/Audio/SFX/SFX_00000720.SFX_00000720	sounds/sfx/00000720.wav	720	0
+SFX_00000721	SFX	/Game/Audio/SFX/SFX_00000721.SFX_00000721	sounds/sfx/00000721.wav	721	0
+SFX_00000722	SFX	/Game/Audio/SFX/SFX_00000722.SFX_00000722	sounds/sfx/00000722.wav	722	0
+SFX_00000723	SFX	/Game/Audio/SFX/SFX_00000723.SFX_00000723	sounds/sfx/00000723.wav	723	0
+SFX_00000724	SFX	/Game/Audio/SFX/SFX_00000724.SFX_00000724	sounds/sfx/00000724.wav	724	0
+SFX_00000725	SFX	/Game/Audio/SFX/SFX_00000725.SFX_00000725	sounds/sfx/00000725.wav	725	0
+SFX_00000726	SFX	/Game/Audio/SFX/SFX_00000726.SFX_00000726	sounds/sfx/00000726.wav	726	0
+SFX_00000727	SFX	/Game/Audio/SFX/SFX_00000727.SFX_00000727	sounds/sfx/00000727.wav	727	0
+SFX_00000728	SFX	/Game/Audio/SFX/SFX_00000728.SFX_00000728	sounds/sfx/00000728.wav	728	0
+SFX_00000729	SFX	/Game/Audio/SFX/SFX_00000729.SFX_00000729	sounds/sfx/00000729.wav	729	0
+SFX_00000730	SFX	/Game/Audio/SFX/SFX_00000730.SFX_00000730	sounds/sfx/00000730.wav	730	0
+SFX_00000731	SFX	/Game/Audio/SFX/SFX_00000731.SFX_00000731	sounds/sfx/00000731.wav	731	0
+SFX_00000732	SFX	/Game/Audio/SFX/SFX_00000732.SFX_00000732	sounds/sfx/00000732.wav	732	0
+SFX_00000799	SFX	/Game/Audio/SFX/SFX_00000799.SFX_00000799	sounds/sfx/00000799.wav		
+SFX_00000809	SFX	/Game/Audio/SFX/SFX_00000809.SFX_00000809	sounds/sfx/00000809.wav		
+SFX_01000142	SFX	/Game/Audio/SFX/SFX_01000142.SFX_01000142	sounds/sfx/01000142.wav	142	1
+SFX_01000143	SFX	/Game/Audio/SFX/SFX_01000143.SFX_01000143	sounds/sfx/01000143.wav	143	1
+SFX_01000144	SFX	/Game/Audio/SFX/SFX_01000144.SFX_01000144	sounds/sfx/01000144.wav	144	1
+SFX_01000145	SFX	/Game/Audio/SFX/SFX_01000145.SFX_01000145	sounds/sfx/01000145.wav	145	1
+SFX_01000146	SFX	/Game/Audio/SFX/SFX_01000146.SFX_01000146	sounds/sfx/01000146.wav	146	1
+SFX_01000147	SFX	/Game/Audio/SFX/SFX_01000147.SFX_01000147	sounds/sfx/01000147.wav	147	1
+SFX_01000166	SFX	/Game/Audio/SFX/SFX_01000166.SFX_01000166	sounds/sfx/01000166.wav	166	1
+SFX_01000167	SFX	/Game/Audio/SFX/SFX_01000167.SFX_01000167	sounds/sfx/01000167.wav	167	1
+SFX_01000168	SFX	/Game/Audio/SFX/SFX_01000168.SFX_01000168	sounds/sfx/01000168.wav	168	1
+SFX_01000169	SFX	/Game/Audio/SFX/SFX_01000169.SFX_01000169	sounds/sfx/01000169.wav	169	1
+SFX_01000170	SFX	/Game/Audio/SFX/SFX_01000170.SFX_01000170	sounds/sfx/01000170.wav	170	1
+SFX_01000171	SFX	/Game/Audio/SFX/SFX_01000171.SFX_01000171	sounds/sfx/01000171.wav	171	1
+SFX_01000172	SFX	/Game/Audio/SFX/SFX_01000172.SFX_01000172	sounds/sfx/01000172.wav	172	1
+SFX_01000173	SFX	/Game/Audio/SFX/SFX_01000173.SFX_01000173	sounds/sfx/01000173.wav	173	1
+SFX_01000174	SFX	/Game/Audio/SFX/SFX_01000174.SFX_01000174	sounds/sfx/01000174.wav	174	1
+SFX_01000175	SFX	/Game/Audio/SFX/SFX_01000175.SFX_01000175	sounds/sfx/01000175.wav	175	1
+SFX_01000176	SFX	/Game/Audio/SFX/SFX_01000176.SFX_01000176	sounds/sfx/01000176.wav	176	1
+SFX_01000177	SFX	/Game/Audio/SFX/SFX_01000177.SFX_01000177	sounds/sfx/01000177.wav	177	1
+SFX_01000178	SFX	/Game/Audio/SFX/SFX_01000178.SFX_01000178	sounds/sfx/01000178.wav	178	1
+SFX_01000179	SFX	/Game/Audio/SFX/SFX_01000179.SFX_01000179	sounds/sfx/01000179.wav	179	1
+SFX_01000180	SFX	/Game/Audio/SFX/SFX_01000180.SFX_01000180	sounds/sfx/01000180.wav	180	1
+SFX_01000181	SFX	/Game/Audio/SFX/SFX_01000181.SFX_01000181	sounds/sfx/01000181.wav	181	1
+SFX_01000182	SFX	/Game/Audio/SFX/SFX_01000182.SFX_01000182	sounds/sfx/01000182.wav	182	1
+SFX_01000184	SFX	/Game/Audio/SFX/SFX_01000184.SFX_01000184	sounds/sfx/01000184.wav	184	1
+SFX_01000185	SFX	/Game/Audio/SFX/SFX_01000185.SFX_01000185	sounds/sfx/01000185.wav	185	1
+SFX_01000186	SFX	/Game/Audio/SFX/SFX_01000186.SFX_01000186	sounds/sfx/01000186.wav	186	1
+SFX_01000187	SFX	/Game/Audio/SFX/SFX_01000187.SFX_01000187	sounds/sfx/01000187.wav	187	1
+SFX_01000189	SFX	/Game/Audio/SFX/SFX_01000189.SFX_01000189	sounds/sfx/01000189.wav	189	1
+SFX_01000190	SFX	/Game/Audio/SFX/SFX_01000190.SFX_01000190	sounds/sfx/01000190.wav	190	1
+SFX_01000191	SFX	/Game/Audio/SFX/SFX_01000191.SFX_01000191	sounds/sfx/01000191.wav	191	1
+SFX_01000192	SFX	/Game/Audio/SFX/SFX_01000192.SFX_01000192	sounds/sfx/01000192.wav	192	1
+SFX_01000193	SFX	/Game/Audio/SFX/SFX_01000193.SFX_01000193	sounds/sfx/01000193.wav	193	1
+SFX_01000283	SFX	/Game/Audio/SFX/SFX_01000283.SFX_01000283	sounds/sfx/01000283.wav	283	1
+SFX_01000284	SFX	/Game/Audio/SFX/SFX_01000284.SFX_01000284	sounds/sfx/01000284.wav	284	1
+SFX_01000285	SFX	/Game/Audio/SFX/SFX_01000285.SFX_01000285	sounds/sfx/01000285.wav	285	1
+SFX_01000286	SFX	/Game/Audio/SFX/SFX_01000286.SFX_01000286	sounds/sfx/01000286.wav	286	1
+SFX_01000287	SFX	/Game/Audio/SFX/SFX_01000287.SFX_01000287	sounds/sfx/01000287.wav	287	1
+SFX_01000288	SFX	/Game/Audio/SFX/SFX_01000288.SFX_01000288	sounds/sfx/01000288.wav	288	1
+SFX_01000289	SFX	/Game/Audio/SFX/SFX_01000289.SFX_01000289	sounds/sfx/01000289.wav	289	1
+SFX_01000290	SFX	/Game/Audio/SFX/SFX_01000290.SFX_01000290	sounds/sfx/01000290.wav	290	1
+SFX_01000291	SFX	/Game/Audio/SFX/SFX_01000291.SFX_01000291	sounds/sfx/01000291.wav	291	1
+SFX_01000292	SFX	/Game/Audio/SFX/SFX_01000292.SFX_01000292	sounds/sfx/01000292.wav	292	1
+SFX_01000293	SFX	/Game/Audio/SFX/SFX_01000293.SFX_01000293	sounds/sfx/01000293.wav	293	1
+SFX_01000294	SFX	/Game/Audio/SFX/SFX_01000294.SFX_01000294	sounds/sfx/01000294.wav	294	1
+SFX_01000295	SFX	/Game/Audio/SFX/SFX_01000295.SFX_01000295	sounds/sfx/01000295.wav	295	1
+SFX_01000296	SFX	/Game/Audio/SFX/SFX_01000296.SFX_01000296	sounds/sfx/01000296.wav	296	1
+SFX_01000297	SFX	/Game/Audio/SFX/SFX_01000297.SFX_01000297	sounds/sfx/01000297.wav	297	1
+SFX_01000298	SFX	/Game/Audio/SFX/SFX_01000298.SFX_01000298	sounds/sfx/01000298.wav	298	1
+SFX_01000299	SFX	/Game/Audio/SFX/SFX_01000299.SFX_01000299	sounds/sfx/01000299.wav	299	1
+SFX_01000330	SFX	/Game/Audio/SFX/SFX_01000330.SFX_01000330	sounds/sfx/01000330.wav	330	1
+SFX_01000332	SFX	/Game/Audio/SFX/SFX_01000332.SFX_01000332	sounds/sfx/01000332.wav	332	1
+SFX_01000333	SFX	/Game/Audio/SFX/SFX_01000333.SFX_01000333	sounds/sfx/01000333.wav	333	1
+SFX_01000335	SFX	/Game/Audio/SFX/SFX_01000335.SFX_01000335	sounds/sfx/01000335.wav	335	1
+SFX_01000336	SFX	/Game/Audio/SFX/SFX_01000336.SFX_01000336	sounds/sfx/01000336.wav	336	1
+SFX_01000337	SFX	/Game/Audio/SFX/SFX_01000337.SFX_01000337	sounds/sfx/01000337.wav	337	1
+SFX_01000338	SFX	/Game/Audio/SFX/SFX_01000338.SFX_01000338	sounds/sfx/01000338.wav	338	1
+SFX_01000339	SFX	/Game/Audio/SFX/SFX_01000339.SFX_01000339	sounds/sfx/01000339.wav	339	1
+SFX_01000340	SFX	/Game/Audio/SFX/SFX_01000340.SFX_01000340	sounds/sfx/01000340.wav	340	1
+SFX_01000341	SFX	/Game/Audio/SFX/SFX_01000341.SFX_01000341	sounds/sfx/01000341.wav	341	1
+SFX_01000342	SFX	/Game/Audio/SFX/SFX_01000342.SFX_01000342	sounds/sfx/01000342.wav	342	1
+SFX_01000343	SFX	/Game/Audio/SFX/SFX_01000343.SFX_01000343	sounds/sfx/01000343.wav	343	1
+SFX_01000344	SFX	/Game/Audio/SFX/SFX_01000344.SFX_01000344	sounds/sfx/01000344.wav	344	1
+SFX_01000345	SFX	/Game/Audio/SFX/SFX_01000345.SFX_01000345	sounds/sfx/01000345.wav	345	1
+SFX_01000346	SFX	/Game/Audio/SFX/SFX_01000346.SFX_01000346	sounds/sfx/01000346.wav	346	1
+SFX_01000347	SFX	/Game/Audio/SFX/SFX_01000347.SFX_01000347	sounds/sfx/01000347.wav	347	1
+SFX_01000348	SFX	/Game/Audio/SFX/SFX_01000348.SFX_01000348	sounds/sfx/01000348.wav	348	1
+SFX_01000374	SFX	/Game/Audio/SFX/SFX_01000374.SFX_01000374	sounds/sfx/01000374.wav	374	1
+SFX_01000375	SFX	/Game/Audio/SFX/SFX_01000375.SFX_01000375	sounds/sfx/01000375.wav	375	1
+SFX_01000376	SFX	/Game/Audio/SFX/SFX_01000376.SFX_01000376	sounds/sfx/01000376.wav	376	1
+SFX_01000377	SFX	/Game/Audio/SFX/SFX_01000377.SFX_01000377	sounds/sfx/01000377.wav	377	1
+SFX_01000378	SFX	/Game/Audio/SFX/SFX_01000378.SFX_01000378	sounds/sfx/01000378.wav	378	1
+SFX_01000379	SFX	/Game/Audio/SFX/SFX_01000379.SFX_01000379	sounds/sfx/01000379.wav	379	1
+SFX_01000380	SFX	/Game/Audio/SFX/SFX_01000380.SFX_01000380	sounds/sfx/01000380.wav	380	1
+SFX_01000381	SFX	/Game/Audio/SFX/SFX_01000381.SFX_01000381	sounds/sfx/01000381.wav	381	1
+SFX_01000382	SFX	/Game/Audio/SFX/SFX_01000382.SFX_01000382	sounds/sfx/01000382.wav	382	1
+SFX_01000383	SFX	/Game/Audio/SFX/SFX_01000383.SFX_01000383	sounds/sfx/01000383.wav	383	1
+SFX_01000384	SFX	/Game/Audio/SFX/SFX_01000384.SFX_01000384	sounds/sfx/01000384.wav	384	1
+SFX_01000385	SFX	/Game/Audio/SFX/SFX_01000385.SFX_01000385	sounds/sfx/01000385.wav	385	1
+SFX_01000386	SFX	/Game/Audio/SFX/SFX_01000386.SFX_01000386	sounds/sfx/01000386.wav	386	1
+SFX_01000387	SFX	/Game/Audio/SFX/SFX_01000387.SFX_01000387	sounds/sfx/01000387.wav	387	1
+SFX_01000538	SFX	/Game/Audio/SFX/SFX_01000538.SFX_01000538	sounds/sfx/01000538.wav	538	1
+SFX_01000662	SFX	/Game/Audio/SFX/SFX_01000662.SFX_01000662	sounds/sfx/01000662.wav	662	1
+SFX_01000680	SFX	/Game/Audio/SFX/SFX_01000680.SFX_01000680	sounds/sfx/01000680.wav	680	1
+SFX_01000681	SFX	/Game/Audio/SFX/SFX_01000681.SFX_01000681	sounds/sfx/01000681.wav	681	1
+SFX_01000682	SFX	/Game/Audio/SFX/SFX_01000682.SFX_01000682	sounds/sfx/01000682.wav	682	1
+SFX_01000683	SFX	/Game/Audio/SFX/SFX_01000683.SFX_01000683	sounds/sfx/01000683.wav	683	1
+SFX_01000688	SFX	/Game/Audio/SFX/SFX_01000688.SFX_01000688	sounds/sfx/01000688.wav	688	1
+SFX_01000689	SFX	/Game/Audio/SFX/SFX_01000689.SFX_01000689	sounds/sfx/01000689.wav	689	1
+SFX_01000696	SFX	/Game/Audio/SFX/SFX_01000696.SFX_01000696	sounds/sfx/01000696.wav	696	1
+SFX_01000697	SFX	/Game/Audio/SFX/SFX_01000697.SFX_01000697	sounds/sfx/01000697.wav	697	1
+SFX_01000698	SFX	/Game/Audio/SFX/SFX_01000698.SFX_01000698	sounds/sfx/01000698.wav	698	1
+SFX_01000699	SFX	/Game/Audio/SFX/SFX_01000699.SFX_01000699	sounds/sfx/01000699.wav	699	1
+SFX_01000700	SFX	/Game/Audio/SFX/SFX_01000700.SFX_01000700	sounds/sfx/01000700.wav	700	1
+SFX_01000701	SFX	/Game/Audio/SFX/SFX_01000701.SFX_01000701	sounds/sfx/01000701.wav	701	1
+SFX_01000702	SFX	/Game/Audio/SFX/SFX_01000702.SFX_01000702	sounds/sfx/01000702.wav	702	1
+SFX_01000703	SFX	/Game/Audio/SFX/SFX_01000703.SFX_01000703	sounds/sfx/01000703.wav	703	1
+SFX_01000704	SFX	/Game/Audio/SFX/SFX_01000704.SFX_01000704	sounds/sfx/01000704.wav	704	1
+SFX_01000705	SFX	/Game/Audio/SFX/SFX_01000705.SFX_01000705	sounds/sfx/01000705.wav	705	1
+SFX_01000711	SFX	/Game/Audio/SFX/SFX_01000711.SFX_01000711	sounds/sfx/01000711.wav	711	1
+SFX_01000715	SFX	/Game/Audio/SFX/SFX_01000715.SFX_01000715	sounds/sfx/01000715.wav	715	1
+SFX_01000733	SFX	/Game/Audio/SFX/SFX_01000733.SFX_01000733	sounds/sfx/01000733.wav	733	1
+SFX_01000734	SFX	/Game/Audio/SFX/SFX_01000734.SFX_01000734	sounds/sfx/01000734.wav	734	1
+SFX_01000735	SFX	/Game/Audio/SFX/SFX_01000735.SFX_01000735	sounds/sfx/01000735.wav	735	1
+SFX_01000736	SFX	/Game/Audio/SFX/SFX_01000736.SFX_01000736	sounds/sfx/01000736.wav	736	1
+SFX_01000737	SFX	/Game/Audio/SFX/SFX_01000737.SFX_01000737	sounds/sfx/01000737.wav	737	1
+SFX_01000738	SFX	/Game/Audio/SFX/SFX_01000738.SFX_01000738	sounds/sfx/01000738.wav	738	1
+SFX_01000739	SFX	/Game/Audio/SFX/SFX_01000739.SFX_01000739	sounds/sfx/01000739.wav	739	1
+SFX_01000740	SFX	/Game/Audio/SFX/SFX_01000740.SFX_01000740	sounds/sfx/01000740.wav	740	1
+SFX_01000741	SFX	/Game/Audio/SFX/SFX_01000741.SFX_01000741	sounds/sfx/01000741.wav	741	1
+SFX_01000746	SFX	/Game/Audio/SFX/SFX_01000746.SFX_01000746	sounds/sfx/01000746.wav	746	1
+SFX_01000747	SFX	/Game/Audio/SFX/SFX_01000747.SFX_01000747	sounds/sfx/01000747.wav	747	1
+SFX_01000748	SFX	/Game/Audio/SFX/SFX_01000748.SFX_01000748	sounds/sfx/01000748.wav	748	1
+SFX_01000749	SFX	/Game/Audio/SFX/SFX_01000749.SFX_01000749	sounds/sfx/01000749.wav	749	1
+SFX_01000750	SFX	/Game/Audio/SFX/SFX_01000750.SFX_01000750	sounds/sfx/01000750.wav	750	1
+SFX_01000751	SFX	/Game/Audio/SFX/SFX_01000751.SFX_01000751	sounds/sfx/01000751.wav	751	1
+SFX_01000752	SFX	/Game/Audio/SFX/SFX_01000752.SFX_01000752	sounds/sfx/01000752.wav	752	1
+SFX_01000753	SFX	/Game/Audio/SFX/SFX_01000753.SFX_01000753	sounds/sfx/01000753.wav	753	1
+SFX_01000796	SFX	/Game/Audio/SFX/SFX_01000796.SFX_01000796	sounds/sfx/01000796.wav		
+SFX_01000797	SFX	/Game/Audio/SFX/SFX_01000797.SFX_01000797	sounds/sfx/01000797.wav		
+SFX_01000852	SFX	/Game/Audio/SFX/SFX_01000852.SFX_01000852	sounds/sfx/01000852.wav		
+SFX_01000936	SFX	/Game/Audio/SFX/SFX_01000936.SFX_01000936	sounds/sfx/01000936.wav		
+SFX_01000937	SFX	/Game/Audio/SFX/SFX_01000937.SFX_01000937	sounds/sfx/01000937.wav		
+SFX_01000938	SFX	/Game/Audio/SFX/SFX_01000938.SFX_01000938	sounds/sfx/01000938.wav		
+SFX_01000939	SFX	/Game/Audio/SFX/SFX_01000939.SFX_01000939	sounds/sfx/01000939.wav		
+SFX_01000940	SFX	/Game/Audio/SFX/SFX_01000940.SFX_01000940	sounds/sfx/01000940.wav		
+SFX_01000941	SFX	/Game/Audio/SFX/SFX_01000941.SFX_01000941	sounds/sfx/01000941.wav		
+SFX_02000139	SFX	/Game/Audio/SFX/SFX_02000139.SFX_02000139	sounds/sfx/02000139.wav	139	2
+SFX_02000140	SFX	/Game/Audio/SFX/SFX_02000140.SFX_02000140	sounds/sfx/02000140.wav	140	2
+SFX_02000141	SFX	/Game/Audio/SFX/SFX_02000141.SFX_02000141	sounds/sfx/02000141.wav	141	2
+SFX_02000204	SFX	/Game/Audio/SFX/SFX_02000204.SFX_02000204	sounds/sfx/02000204.wav	204	2
+SFX_02000206	SFX	/Game/Audio/SFX/SFX_02000206.SFX_02000206	sounds/sfx/02000206.wav	206	2
+SFX_02000207	SFX	/Game/Audio/SFX/SFX_02000207.SFX_02000207	sounds/sfx/02000207.wav	207	2
+SFX_02000216	SFX	/Game/Audio/SFX/SFX_02000216.SFX_02000216	sounds/sfx/02000216.wav	216	2
+SFX_02000217	SFX	/Game/Audio/SFX/SFX_02000217.SFX_02000217	sounds/sfx/02000217.wav	217	2
+SFX_02000218	SFX	/Game/Audio/SFX/SFX_02000218.SFX_02000218	sounds/sfx/02000218.wav	218	2
+SFX_02000219	SFX	/Game/Audio/SFX/SFX_02000219.SFX_02000219	sounds/sfx/02000219.wav	219	2
+SFX_02000220	SFX	/Game/Audio/SFX/SFX_02000220.SFX_02000220	sounds/sfx/02000220.wav	220	2
+SFX_02000221	SFX	/Game/Audio/SFX/SFX_02000221.SFX_02000221	sounds/sfx/02000221.wav	221	2
+SFX_02000222	SFX	/Game/Audio/SFX/SFX_02000222.SFX_02000222	sounds/sfx/02000222.wav	222	2
+SFX_02000223	SFX	/Game/Audio/SFX/SFX_02000223.SFX_02000223	sounds/sfx/02000223.wav	223	2
+SFX_02000224	SFX	/Game/Audio/SFX/SFX_02000224.SFX_02000224	sounds/sfx/02000224.wav	224	2
+SFX_02000225	SFX	/Game/Audio/SFX/SFX_02000225.SFX_02000225	sounds/sfx/02000225.wav	225	2
+SFX_02000226	SFX	/Game/Audio/SFX/SFX_02000226.SFX_02000226	sounds/sfx/02000226.wav	226	2
+SFX_02000227	SFX	/Game/Audio/SFX/SFX_02000227.SFX_02000227	sounds/sfx/02000227.wav	227	2
+SFX_02000228	SFX	/Game/Audio/SFX/SFX_02000228.SFX_02000228	sounds/sfx/02000228.wav	228	2
+SFX_02000229	SFX	/Game/Audio/SFX/SFX_02000229.SFX_02000229	sounds/sfx/02000229.wav	229	2
+SFX_02000230	SFX	/Game/Audio/SFX/SFX_02000230.SFX_02000230	sounds/sfx/02000230.wav	230	2
+SFX_02000231	SFX	/Game/Audio/SFX/SFX_02000231.SFX_02000231	sounds/sfx/02000231.wav	231	2
+SFX_02000232	SFX	/Game/Audio/SFX/SFX_02000232.SFX_02000232	sounds/sfx/02000232.wav	232	2
+SFX_02000233	SFX	/Game/Audio/SFX/SFX_02000233.SFX_02000233	sounds/sfx/02000233.wav	233	2
+SFX_02000234	SFX	/Game/Audio/SFX/SFX_02000234.SFX_02000234	sounds/sfx/02000234.wav	234	2
+SFX_02000235	SFX	/Game/Audio/SFX/SFX_02000235.SFX_02000235	sounds/sfx/02000235.wav	235	2
+SFX_02000236	SFX	/Game/Audio/SFX/SFX_02000236.SFX_02000236	sounds/sfx/02000236.wav	236	2
+SFX_02000237	SFX	/Game/Audio/SFX/SFX_02000237.SFX_02000237	sounds/sfx/02000237.wav	237	2
+SFX_02000238	SFX	/Game/Audio/SFX/SFX_02000238.SFX_02000238	sounds/sfx/02000238.wav	238	2
+SFX_02000239	SFX	/Game/Audio/SFX/SFX_02000239.SFX_02000239	sounds/sfx/02000239.wav	239	2
+SFX_02000240	SFX	/Game/Audio/SFX/SFX_02000240.SFX_02000240	sounds/sfx/02000240.wav	240	2
+SFX_02000241	SFX	/Game/Audio/SFX/SFX_02000241.SFX_02000241	sounds/sfx/02000241.wav	241	2
+SFX_02000242	SFX	/Game/Audio/SFX/SFX_02000242.SFX_02000242	sounds/sfx/02000242.wav	242	2
+SFX_02000243	SFX	/Game/Audio/SFX/SFX_02000243.SFX_02000243	sounds/sfx/02000243.wav	243	2
+SFX_02000244	SFX	/Game/Audio/SFX/SFX_02000244.SFX_02000244	sounds/sfx/02000244.wav	244	2
+SFX_02000245	SFX	/Game/Audio/SFX/SFX_02000245.SFX_02000245	sounds/sfx/02000245.wav	245	2
+SFX_02000246	SFX	/Game/Audio/SFX/SFX_02000246.SFX_02000246	sounds/sfx/02000246.wav	246	2
+SFX_02000247	SFX	/Game/Audio/SFX/SFX_02000247.SFX_02000247	sounds/sfx/02000247.wav	247	2
+SFX_02000248	SFX	/Game/Audio/SFX/SFX_02000248.SFX_02000248	sounds/sfx/02000248.wav	248	2
+SFX_02000249	SFX	/Game/Audio/SFX/SFX_02000249.SFX_02000249	sounds/sfx/02000249.wav	249	2
+SFX_02000250	SFX	/Game/Audio/SFX/SFX_02000250.SFX_02000250	sounds/sfx/02000250.wav	250	2
+SFX_02000251	SFX	/Game/Audio/SFX/SFX_02000251.SFX_02000251	sounds/sfx/02000251.wav	251	2
+SFX_02000252	SFX	/Game/Audio/SFX/SFX_02000252.SFX_02000252	sounds/sfx/02000252.wav	252	2
+SFX_02000253	SFX	/Game/Audio/SFX/SFX_02000253.SFX_02000253	sounds/sfx/02000253.wav	253	2
+SFX_02000254	SFX	/Game/Audio/SFX/SFX_02000254.SFX_02000254	sounds/sfx/02000254.wav	254	2
+SFX_02000275	SFX	/Game/Audio/SFX/SFX_02000275.SFX_02000275	sounds/sfx/02000275.wav	275	2
+SFX_02000276	SFX	/Game/Audio/SFX/SFX_02000276.SFX_02000276	sounds/sfx/02000276.wav	276	2
+SFX_02000277	SFX	/Game/Audio/SFX/SFX_02000277.SFX_02000277	sounds/sfx/02000277.wav	277	2
+SFX_02000278	SFX	/Game/Audio/SFX/SFX_02000278.SFX_02000278	sounds/sfx/02000278.wav	278	2
+SFX_02000279	SFX	/Game/Audio/SFX/SFX_02000279.SFX_02000279	sounds/sfx/02000279.wav	279	2
+SFX_02000300	SFX	/Game/Audio/SFX/SFX_02000300.SFX_02000300	sounds/sfx/02000300.wav	300	2
+SFX_02000301	SFX	/Game/Audio/SFX/SFX_02000301.SFX_02000301	sounds/sfx/02000301.wav	301	2
+SFX_02000302	SFX	/Game/Audio/SFX/SFX_02000302.SFX_02000302	sounds/sfx/02000302.wav	302	2
+SFX_02000303	SFX	/Game/Audio/SFX/SFX_02000303.SFX_02000303	sounds/sfx/02000303.wav	303	2
+SFX_02000304	SFX	/Game/Audio/SFX/SFX_02000304.SFX_02000304	sounds/sfx/02000304.wav	304	2
+SFX_02000305	SFX	/Game/Audio/SFX/SFX_02000305.SFX_02000305	sounds/sfx/02000305.wav	305	2
+SFX_02000306	SFX	/Game/Audio/SFX/SFX_02000306.SFX_02000306	sounds/sfx/02000306.wav	306	2
+SFX_02000307	SFX	/Game/Audio/SFX/SFX_02000307.SFX_02000307	sounds/sfx/02000307.wav	307	2
+SFX_02000308	SFX	/Game/Audio/SFX/SFX_02000308.SFX_02000308	sounds/sfx/02000308.wav	308	2
+SFX_02000309	SFX	/Game/Audio/SFX/SFX_02000309.SFX_02000309	sounds/sfx/02000309.wav	309	2
+SFX_02000310	SFX	/Game/Audio/SFX/SFX_02000310.SFX_02000310	sounds/sfx/02000310.wav	310	2
+SFX_02000311	SFX	/Game/Audio/SFX/SFX_02000311.SFX_02000311	sounds/sfx/02000311.wav	311	2
+SFX_02000312	SFX	/Game/Audio/SFX/SFX_02000312.SFX_02000312	sounds/sfx/02000312.wav	312	2
+SFX_02000313	SFX	/Game/Audio/SFX/SFX_02000313.SFX_02000313	sounds/sfx/02000313.wav	313	2
+SFX_02000314	SFX	/Game/Audio/SFX/SFX_02000314.SFX_02000314	sounds/sfx/02000314.wav	314	2
+SFX_02000315	SFX	/Game/Audio/SFX/SFX_02000315.SFX_02000315	sounds/sfx/02000315.wav	315	2
+SFX_02000316	SFX	/Game/Audio/SFX/SFX_02000316.SFX_02000316	sounds/sfx/02000316.wav	316	2
+SFX_02000317	SFX	/Game/Audio/SFX/SFX_02000317.SFX_02000317	sounds/sfx/02000317.wav	317	2
+SFX_02000318	SFX	/Game/Audio/SFX/SFX_02000318.SFX_02000318	sounds/sfx/02000318.wav	318	2
+SFX_02000319	SFX	/Game/Audio/SFX/SFX_02000319.SFX_02000319	sounds/sfx/02000319.wav	319	2
+SFX_02000329	SFX	/Game/Audio/SFX/SFX_02000329.SFX_02000329	sounds/sfx/02000329.wav	329	2
+SFX_02000575	SFX	/Game/Audio/SFX/SFX_02000575.SFX_02000575	sounds/sfx/02000575.wav	575	2
+SFX_02000576	SFX	/Game/Audio/SFX/SFX_02000576.SFX_02000576	sounds/sfx/02000576.wav	576	2
+SFX_02000577	SFX	/Game/Audio/SFX/SFX_02000577.SFX_02000577	sounds/sfx/02000577.wav	577	2
+SFX_02000578	SFX	/Game/Audio/SFX/SFX_02000578.SFX_02000578	sounds/sfx/02000578.wav	578	2
+SFX_02000579	SFX	/Game/Audio/SFX/SFX_02000579.SFX_02000579	sounds/sfx/02000579.wav	579	2
+SFX_02000580	SFX	/Game/Audio/SFX/SFX_02000580.SFX_02000580	sounds/sfx/02000580.wav	580	2
+SFX_02000581	SFX	/Game/Audio/SFX/SFX_02000581.SFX_02000581	sounds/sfx/02000581.wav	581	2
+SFX_02000582	SFX	/Game/Audio/SFX/SFX_02000582.SFX_02000582	sounds/sfx/02000582.wav	582	2
+SFX_02000583	SFX	/Game/Audio/SFX/SFX_02000583.SFX_02000583	sounds/sfx/02000583.wav	583	2
+SFX_02000584	SFX	/Game/Audio/SFX/SFX_02000584.SFX_02000584	sounds/sfx/02000584.wav	584	2
+SFX_02000585	SFX	/Game/Audio/SFX/SFX_02000585.SFX_02000585	sounds/sfx/02000585.wav	585	2
+SFX_02000586	SFX	/Game/Audio/SFX/SFX_02000586.SFX_02000586	sounds/sfx/02000586.wav	586	2
+SFX_02000587	SFX	/Game/Audio/SFX/SFX_02000587.SFX_02000587	sounds/sfx/02000587.wav	587	2
+SFX_02000588	SFX	/Game/Audio/SFX/SFX_02000588.SFX_02000588	sounds/sfx/02000588.wav	588	2
+SFX_02000589	SFX	/Game/Audio/SFX/SFX_02000589.SFX_02000589	sounds/sfx/02000589.wav	589	2
+SFX_02000590	SFX	/Game/Audio/SFX/SFX_02000590.SFX_02000590	sounds/sfx/02000590.wav	590	2
+SFX_02000591	SFX	/Game/Audio/SFX/SFX_02000591.SFX_02000591	sounds/sfx/02000591.wav	591	2
+SFX_02000592	SFX	/Game/Audio/SFX/SFX_02000592.SFX_02000592	sounds/sfx/02000592.wav		
+SFX_02000593	SFX	/Game/Audio/SFX/SFX_02000593.SFX_02000593	sounds/sfx/02000593.wav	593	2
+SFX_02000601	SFX	/Game/Audio/SFX/SFX_02000601.SFX_02000601	sounds/sfx/02000601.wav	601	2
+SFX_02000624	SFX	/Game/Audio/SFX/SFX_02000624.SFX_02000624	sounds/sfx/02000624.wav	624	2
+SFX_02000625	SFX	/Game/Audio/SFX/SFX_02000625.SFX_02000625	sounds/sfx/02000625.wav	625	2
+SFX_02000626	SFX	/Game/Audio/SFX/SFX_02000626.SFX_02000626	sounds/sfx/02000626.wav	626	2
+SFX_02000627	SFX	/Game/Audio/SFX/SFX_02000627.SFX_02000627	sounds/sfx/02000627.wav	627	2
+SFX_02000628	SFX	/Game/Audio/SFX/SFX_02000628.SFX_02000628	sounds/sfx/02000628.wav	628	2
+SFX_02000629	SFX	/Game/Audio/SFX/SFX_02000629.SFX_02000629	sounds/sfx/02000629.wav	629	2
+SFX_02000630	SFX	/Game/Audio/SFX/SFX_02000630.SFX_02000630	sounds/sfx/02000630.wav	630	2
+SFX_02000631	SFX	/Game/Audio/SFX/SFX_02000631.SFX_02000631	sounds/sfx/02000631.wav	631	2
+SFX_02000632	SFX	/Game/Audio/SFX/SFX_02000632.SFX_02000632	sounds/sfx/02000632.wav	632	2
+SFX_02000633	SFX	/Game/Audio/SFX/SFX_02000633.SFX_02000633	sounds/sfx/02000633.wav	633	2
+SFX_02000634	SFX	/Game/Audio/SFX/SFX_02000634.SFX_02000634	sounds/sfx/02000634.wav	634	2
+SFX_02000657	SFX	/Game/Audio/SFX/SFX_02000657.SFX_02000657	sounds/sfx/02000657.wav	657	2
+SFX_02000658	SFX	/Game/Audio/SFX/SFX_02000658.SFX_02000658	sounds/sfx/02000658.wav	658	2
+SFX_02000659	SFX	/Game/Audio/SFX/SFX_02000659.SFX_02000659	sounds/sfx/02000659.wav	659	2
+SFX_02000686	SFX	/Game/Audio/SFX/SFX_02000686.SFX_02000686	sounds/sfx/02000686.wav	686	2
+SFX_02000690	SFX	/Game/Audio/SFX/SFX_02000690.SFX_02000690	sounds/sfx/02000690.wav	690	2
+SFX_02000691	SFX	/Game/Audio/SFX/SFX_02000691.SFX_02000691	sounds/sfx/02000691.wav	691	2
+SFX_02000692	SFX	/Game/Audio/SFX/SFX_02000692.SFX_02000692	sounds/sfx/02000692.wav	692	2
+SFX_02000693	SFX	/Game/Audio/SFX/SFX_02000693.SFX_02000693	sounds/sfx/02000693.wav	693	2
+SFX_02000694	SFX	/Game/Audio/SFX/SFX_02000694.SFX_02000694	sounds/sfx/02000694.wav	694	2
+SFX_02000695	SFX	/Game/Audio/SFX/SFX_02000695.SFX_02000695	sounds/sfx/02000695.wav	695	2
+SFX_02000714	SFX	/Game/Audio/SFX/SFX_02000714.SFX_02000714	sounds/sfx/02000714.wav	714	2
+SFX_02000754	SFX	/Game/Audio/SFX/SFX_02000754.SFX_02000754	sounds/sfx/02000754.wav	754	2
+SFX_02000755	SFX	/Game/Audio/SFX/SFX_02000755.SFX_02000755	sounds/sfx/02000755.wav	755	2
+SFX_02000756	SFX	/Game/Audio/SFX/SFX_02000756.SFX_02000756	sounds/sfx/02000756.wav	756	2
+SFX_02000757	SFX	/Game/Audio/SFX/SFX_02000757.SFX_02000757	sounds/sfx/02000757.wav	757	2
+SFX_02000758	SFX	/Game/Audio/SFX/SFX_02000758.SFX_02000758	sounds/sfx/02000758.wav	758	2
+SFX_02000759	SFX	/Game/Audio/SFX/SFX_02000759.SFX_02000759	sounds/sfx/02000759.wav	759	2
+SFX_02000760	SFX	/Game/Audio/SFX/SFX_02000760.SFX_02000760	sounds/sfx/02000760.wav	760	2
+SFX_02000761	SFX	/Game/Audio/SFX/SFX_02000761.SFX_02000761	sounds/sfx/02000761.wav	761	2
+SFX_02000762	SFX	/Game/Audio/SFX/SFX_02000762.SFX_02000762	sounds/sfx/02000762.wav	762	2
+SFX_02000763	SFX	/Game/Audio/SFX/SFX_02000763.SFX_02000763	sounds/sfx/02000763.wav	763	2
+SFX_02000764	SFX	/Game/Audio/SFX/SFX_02000764.SFX_02000764	sounds/sfx/02000764.wav	764	2
+SFX_02000765	SFX	/Game/Audio/SFX/SFX_02000765.SFX_02000765	sounds/sfx/02000765.wav	765	2
+SFX_02000766	SFX	/Game/Audio/SFX/SFX_02000766.SFX_02000766	sounds/sfx/02000766.wav	766	2
+SFX_02000767	SFX	/Game/Audio/SFX/SFX_02000767.SFX_02000767	sounds/sfx/02000767.wav	767	2
+SFX_02000768	SFX	/Game/Audio/SFX/SFX_02000768.SFX_02000768	sounds/sfx/02000768.wav	768	2
+SFX_02000769	SFX	/Game/Audio/SFX/SFX_02000769.SFX_02000769	sounds/sfx/02000769.wav	769	2
+SFX_02000770	SFX	/Game/Audio/SFX/SFX_02000770.SFX_02000770	sounds/sfx/02000770.wav	770	2
+SFX_02000771	SFX	/Game/Audio/SFX/SFX_02000771.SFX_02000771	sounds/sfx/02000771.wav	771	2
+SFX_02000772	SFX	/Game/Audio/SFX/SFX_02000772.SFX_02000772	sounds/sfx/02000772.wav	772	2
+SFX_02000773	SFX	/Game/Audio/SFX/SFX_02000773.SFX_02000773	sounds/sfx/02000773.wav	773	2
+SFX_02000774	SFX	/Game/Audio/SFX/SFX_02000774.SFX_02000774	sounds/sfx/02000774.wav	774	2
+SFX_02000775	SFX	/Game/Audio/SFX/SFX_02000775.SFX_02000775	sounds/sfx/02000775.wav	775	2
+SFX_02000776	SFX	/Game/Audio/SFX/SFX_02000776.SFX_02000776	sounds/sfx/02000776.wav	776	2
+SFX_02000777	SFX	/Game/Audio/SFX/SFX_02000777.SFX_02000777	sounds/sfx/02000777.wav	777	2
+SFX_02000778	SFX	/Game/Audio/SFX/SFX_02000778.SFX_02000778	sounds/sfx/02000778.wav	778	2
+SFX_02000779	SFX	/Game/Audio/SFX/SFX_02000779.SFX_02000779	sounds/sfx/02000779.wav	779	2
+SFX_02000780	SFX	/Game/Audio/SFX/SFX_02000780.SFX_02000780	sounds/sfx/02000780.wav	780	2
+SFX_02000781	SFX	/Game/Audio/SFX/SFX_02000781.SFX_02000781	sounds/sfx/02000781.wav	781	2
+SFX_02000782	SFX	/Game/Audio/SFX/SFX_02000782.SFX_02000782	sounds/sfx/02000782.wav	782	2
+SFX_02000783	SFX	/Game/Audio/SFX/SFX_02000783.SFX_02000783	sounds/sfx/02000783.wav	783	2
+SFX_02000784	SFX	/Game/Audio/SFX/SFX_02000784.SFX_02000784	sounds/sfx/02000784.wav	784	2
+SFX_02000785	SFX	/Game/Audio/SFX/SFX_02000785.SFX_02000785	sounds/sfx/02000785.wav	785	2
+SFX_02000786	SFX	/Game/Audio/SFX/SFX_02000786.SFX_02000786	sounds/sfx/02000786.wav	786	2
+SFX_02000787	SFX	/Game/Audio/SFX/SFX_02000787.SFX_02000787	sounds/sfx/02000787.wav	787	2
+SFX_02000788	SFX	/Game/Audio/SFX/SFX_02000788.SFX_02000788	sounds/sfx/02000788.wav	788	2
+SFX_02000789	SFX	/Game/Audio/SFX/SFX_02000789.SFX_02000789	sounds/sfx/02000789.wav	789	2
+SFX_02000790	SFX	/Game/Audio/SFX/SFX_02000790.SFX_02000790	sounds/sfx/02000790.wav	790	2
+SFX_02000791	SFX	/Game/Audio/SFX/SFX_02000791.SFX_02000791	sounds/sfx/02000791.wav	791	2
+SFX_02000792	SFX	/Game/Audio/SFX/SFX_02000792.SFX_02000792	sounds/sfx/02000792.wav	792	2
+SFX_02000793	SFX	/Game/Audio/SFX/SFX_02000793.SFX_02000793	sounds/sfx/02000793.wav	793	2
+SFX_02000794	SFX	/Game/Audio/SFX/SFX_02000794.SFX_02000794	sounds/sfx/02000794.wav	794	2
+SFX_02000853	SFX	/Game/Audio/SFX/SFX_02000853.SFX_02000853	sounds/sfx/02000853.wav		
+SFX_02000854	SFX	/Game/Audio/SFX/SFX_02000854.SFX_02000854	sounds/sfx/02000854.wav		
+SFX_02000855	SFX	/Game/Audio/SFX/SFX_02000855.SFX_02000855	sounds/sfx/02000855.wav		
+SFX_02000856	SFX	/Game/Audio/SFX/SFX_02000856.SFX_02000856	sounds/sfx/02000856.wav		
+SFX_02000857	SFX	/Game/Audio/SFX/SFX_02000857.SFX_02000857	sounds/sfx/02000857.wav		
+SFX_02000858	SFX	/Game/Audio/SFX/SFX_02000858.SFX_02000858	sounds/sfx/02000858.wav		
+SFX_02000859	SFX	/Game/Audio/SFX/SFX_02000859.SFX_02000859	sounds/sfx/02000859.wav		
+SFX_02000860	SFX	/Game/Audio/SFX/SFX_02000860.SFX_02000860	sounds/sfx/02000860.wav		
+SFX_02000861	SFX	/Game/Audio/SFX/SFX_02000861.SFX_02000861	sounds/sfx/02000861.wav		
+SFX_02000862	SFX	/Game/Audio/SFX/SFX_02000862.SFX_02000862	sounds/sfx/02000862.wav		
+SFX_02000863	SFX	/Game/Audio/SFX/SFX_02000863.SFX_02000863	sounds/sfx/02000863.wav		
+SFX_02000864	SFX	/Game/Audio/SFX/SFX_02000864.SFX_02000864	sounds/sfx/02000864.wav		
+SFX_02000865	SFX	/Game/Audio/SFX/SFX_02000865.SFX_02000865	sounds/sfx/02000865.wav		
+SFX_02000866	SFX	/Game/Audio/SFX/SFX_02000866.SFX_02000866	sounds/sfx/02000866.wav		
+SFX_02000867	SFX	/Game/Audio/SFX/SFX_02000867.SFX_02000867	sounds/sfx/02000867.wav		
+SFX_02000868	SFX	/Game/Audio/SFX/SFX_02000868.SFX_02000868	sounds/sfx/02000868.wav		
+SFX_02000869	SFX	/Game/Audio/SFX/SFX_02000869.SFX_02000869	sounds/sfx/02000869.wav		
+SFX_02000870	SFX	/Game/Audio/SFX/SFX_02000870.SFX_02000870	sounds/sfx/02000870.wav		
+SFX_02000871	SFX	/Game/Audio/SFX/SFX_02000871.SFX_02000871	sounds/sfx/02000871.wav		
+SFX_02000872	SFX	/Game/Audio/SFX/SFX_02000872.SFX_02000872	sounds/sfx/02000872.wav		
+SFX_02000873	SFX	/Game/Audio/SFX/SFX_02000873.SFX_02000873	sounds/sfx/02000873.wav		
+SFX_02000874	SFX	/Game/Audio/SFX/SFX_02000874.SFX_02000874	sounds/sfx/02000874.wav		
+SFX_02000875	SFX	/Game/Audio/SFX/SFX_02000875.SFX_02000875	sounds/sfx/02000875.wav		
+SFX_02000876	SFX	/Game/Audio/SFX/SFX_02000876.SFX_02000876	sounds/sfx/02000876.wav		
+SFX_02000877	SFX	/Game/Audio/SFX/SFX_02000877.SFX_02000877	sounds/sfx/02000877.wav		
+SFX_02000878	SFX	/Game/Audio/SFX/SFX_02000878.SFX_02000878	sounds/sfx/02000878.wav		
+SFX_02000879	SFX	/Game/Audio/SFX/SFX_02000879.SFX_02000879	sounds/sfx/02000879.wav		
+SFX_02000880	SFX	/Game/Audio/SFX/SFX_02000880.SFX_02000880	sounds/sfx/02000880.wav		
+SFX_02000881	SFX	/Game/Audio/SFX/SFX_02000881.SFX_02000881	sounds/sfx/02000881.wav		
+SFX_02000882	SFX	/Game/Audio/SFX/SFX_02000882.SFX_02000882	sounds/sfx/02000882.wav		
+SFX_02000883	SFX	/Game/Audio/SFX/SFX_02000883.SFX_02000883	sounds/sfx/02000883.wav		
+SFX_02000884	SFX	/Game/Audio/SFX/SFX_02000884.SFX_02000884	sounds/sfx/02000884.wav		
+SFX_02000885	SFX	/Game/Audio/SFX/SFX_02000885.SFX_02000885	sounds/sfx/02000885.wav		
+SFX_02000886	SFX	/Game/Audio/SFX/SFX_02000886.SFX_02000886	sounds/sfx/02000886.wav		
+SFX_02000887	SFX	/Game/Audio/SFX/SFX_02000887.SFX_02000887	sounds/sfx/02000887.wav		
+SFX_02000888	SFX	/Game/Audio/SFX/SFX_02000888.SFX_02000888	sounds/sfx/02000888.wav		
+SFX_02000889	SFX	/Game/Audio/SFX/SFX_02000889.SFX_02000889	sounds/sfx/02000889.wav		
+SFX_02000890	SFX	/Game/Audio/SFX/SFX_02000890.SFX_02000890	sounds/sfx/02000890.wav		
+SFX_02000891	SFX	/Game/Audio/SFX/SFX_02000891.SFX_02000891	sounds/sfx/02000891.wav		
+SFX_02000892	SFX	/Game/Audio/SFX/SFX_02000892.SFX_02000892	sounds/sfx/02000892.wav		
+SFX_02000893	SFX	/Game/Audio/SFX/SFX_02000893.SFX_02000893	sounds/sfx/02000893.wav		
+SFX_02000894	SFX	/Game/Audio/SFX/SFX_02000894.SFX_02000894	sounds/sfx/02000894.wav		
+SFX_02000895	SFX	/Game/Audio/SFX/SFX_02000895.SFX_02000895	sounds/sfx/02000895.wav		
+SFX_02000896	SFX	/Game/Audio/SFX/SFX_02000896.SFX_02000896	sounds/sfx/02000896.wav		
+SFX_02000897	SFX	/Game/Audio/SFX/SFX_02000897.SFX_02000897	sounds/sfx/02000897.wav		
+SFX_02000898	SFX	/Game/Audio/SFX/SFX_02000898.SFX_02000898	sounds/sfx/02000898.wav		
+SFX_02000899	SFX	/Game/Audio/SFX/SFX_02000899.SFX_02000899	sounds/sfx/02000899.wav		
+SFX_02000900	SFX	/Game/Audio/SFX/SFX_02000900.SFX_02000900	sounds/sfx/02000900.wav		
+SFX_02000901	SFX	/Game/Audio/SFX/SFX_02000901.SFX_02000901	sounds/sfx/02000901.wav		
+SFX_02000902	SFX	/Game/Audio/SFX/SFX_02000902.SFX_02000902	sounds/sfx/02000902.wav		
+SFX_02000903	SFX	/Game/Audio/SFX/SFX_02000903.SFX_02000903	sounds/sfx/02000903.wav		
+SFX_02000904	SFX	/Game/Audio/SFX/SFX_02000904.SFX_02000904	sounds/sfx/02000904.wav		
+SFX_02000905	SFX	/Game/Audio/SFX/SFX_02000905.SFX_02000905	sounds/sfx/02000905.wav		
+SFX_02000906	SFX	/Game/Audio/SFX/SFX_02000906.SFX_02000906	sounds/sfx/02000906.wav		
+SFX_02000907	SFX	/Game/Audio/SFX/SFX_02000907.SFX_02000907	sounds/sfx/02000907.wav		
+SFX_02000908	SFX	/Game/Audio/SFX/SFX_02000908.SFX_02000908	sounds/sfx/02000908.wav		
+SFX_02000909	SFX	/Game/Audio/SFX/SFX_02000909.SFX_02000909	sounds/sfx/02000909.wav		
+SFX_02000910	SFX	/Game/Audio/SFX/SFX_02000910.SFX_02000910	sounds/sfx/02000910.wav		
+SFX_02000911	SFX	/Game/Audio/SFX/SFX_02000911.SFX_02000911	sounds/sfx/02000911.wav		
+SFX_02000912	SFX	/Game/Audio/SFX/SFX_02000912.SFX_02000912	sounds/sfx/02000912.wav		
+SFX_02000913	SFX	/Game/Audio/SFX/SFX_02000913.SFX_02000913	sounds/sfx/02000913.wav		
+SFX_02000914	SFX	/Game/Audio/SFX/SFX_02000914.SFX_02000914	sounds/sfx/02000914.wav		
+SFX_02000915	SFX	/Game/Audio/SFX/SFX_02000915.SFX_02000915	sounds/sfx/02000915.wav		
+SFX_02000916	SFX	/Game/Audio/SFX/SFX_02000916.SFX_02000916	sounds/sfx/02000916.wav		
+SFX_02000917	SFX	/Game/Audio/SFX/SFX_02000917.SFX_02000917	sounds/sfx/02000917.wav		
+SFX_04000280	SFX	/Game/Audio/SFX/SFX_04000280.SFX_04000280	sounds/sfx/04000280.wav	280	4
+SFX_04000328	SFX	/Game/Audio/SFX/SFX_04000328.SFX_04000328	sounds/sfx/04000328.wav	328	4
+SFX_04000349	SFX	/Game/Audio/SFX/SFX_04000349.SFX_04000349	sounds/sfx/04000349.wav	349	4
+SFX_04000654	SFX	/Game/Audio/SFX/SFX_04000654.SFX_04000654	sounds/sfx/04000654.wav	654	4
+SFX_04000655	SFX	/Game/Audio/SFX/SFX_04000655.SFX_04000655	sounds/sfx/04000655.wav	655	4
+SFX_04000656	SFX	/Game/Audio/SFX/SFX_04000656.SFX_04000656	sounds/sfx/04000656.wav	656	4
+SFX_04000660	SFX	/Game/Audio/SFX/SFX_04000660.SFX_04000660	sounds/sfx/04000660.wav	660	4
+SFX_04000796	SFX	/Game/Audio/SFX/SFX_04000796.SFX_04000796	sounds/sfx/04000796.wav		
+SFX_04000797	SFX	/Game/Audio/SFX/SFX_04000797.SFX_04000797	sounds/sfx/04000797.wav		
+SFX_05000200	SFX	/Game/Audio/SFX/SFX_05000200.SFX_05000200	sounds/sfx/05000200.wav	200	5
+SFX_05000201	SFX	/Game/Audio/SFX/SFX_05000201.SFX_05000201	sounds/sfx/05000201.wav	201	5
+SFX_05000202	SFX	/Game/Audio/SFX/SFX_05000202.SFX_05000202	sounds/sfx/05000202.wav	202	5
+SFX_05000203	SFX	/Game/Audio/SFX/SFX_05000203.SFX_05000203	sounds/sfx/05000203.wav	203	5
+SFX_05000205	SFX	/Game/Audio/SFX/SFX_05000205.SFX_05000205	sounds/sfx/05000205.wav	205	5
+SFX_05000208	SFX	/Game/Audio/SFX/SFX_05000208.SFX_05000208	sounds/sfx/05000208.wav	208	5
+SFX_05000209	SFX	/Game/Audio/SFX/SFX_05000209.SFX_05000209	sounds/sfx/05000209.wav	209	5
+SFX_05000210	SFX	/Game/Audio/SFX/SFX_05000210.SFX_05000210	sounds/sfx/05000210.wav	210	5
+SFX_05000255	SFX	/Game/Audio/SFX/SFX_05000255.SFX_05000255	sounds/sfx/05000255.wav	255	5
+SFX_05000256	SFX	/Game/Audio/SFX/SFX_05000256.SFX_05000256	sounds/sfx/05000256.wav	256	5
+SFX_05000257	SFX	/Game/Audio/SFX/SFX_05000257.SFX_05000257	sounds/sfx/05000257.wav	257	5
+SFX_05000258	SFX	/Game/Audio/SFX/SFX_05000258.SFX_05000258	sounds/sfx/05000258.wav	258	5
+SFX_05000259	SFX	/Game/Audio/SFX/SFX_05000259.SFX_05000259	sounds/sfx/05000259.wav	259	5
+SFX_05000364	SFX	/Game/Audio/SFX/SFX_05000364.SFX_05000364	sounds/sfx/05000364.wav	364	5
+SFX_05000370	SFX	/Game/Audio/SFX/SFX_05000370.SFX_05000370	sounds/sfx/05000370.wav		
+SFX_05000392	SFX	/Game/Audio/SFX/SFX_05000392.SFX_05000392	sounds/sfx/05000392.wav	392	5
+SFX_05000393	SFX	/Game/Audio/SFX/SFX_05000393.SFX_05000393	sounds/sfx/05000393.wav	393	5
+SFX_05000394	SFX	/Game/Audio/SFX/SFX_05000394.SFX_05000394	sounds/sfx/05000394.wav	394	5
+SFX_05000403	SFX	/Game/Audio/SFX/SFX_05000403.SFX_05000403	sounds/sfx/05000403.wav	403	5
+SFX_05000406	SFX	/Game/Audio/SFX/SFX_05000406.SFX_05000406	sounds/sfx/05000406.wav	406	5
+SFX_05000407	SFX	/Game/Audio/SFX/SFX_05000407.SFX_05000407	sounds/sfx/05000407.wav	407	5
+SFX_05000408	SFX	/Game/Audio/SFX/SFX_05000408.SFX_05000408	sounds/sfx/05000408.wav	408	5
+SFX_05000409	SFX	/Game/Audio/SFX/SFX_05000409.SFX_05000409	sounds/sfx/05000409.wav	409	5
+SFX_05000412	SFX	/Game/Audio/SFX/SFX_05000412.SFX_05000412	sounds/sfx/05000412.wav	412	5
+SFX_05000413	SFX	/Game/Audio/SFX/SFX_05000413.SFX_05000413	sounds/sfx/05000413.wav	413	5
+SFX_05000414	SFX	/Game/Audio/SFX/SFX_05000414.SFX_05000414	sounds/sfx/05000414.wav	414	5
+SFX_05000427	SFX	/Game/Audio/SFX/SFX_05000427.SFX_05000427	sounds/sfx/05000427.wav	427	5
+SFX_05000428	SFX	/Game/Audio/SFX/SFX_05000428.SFX_05000428	sounds/sfx/05000428.wav	428	5
+SFX_05000429	SFX	/Game/Audio/SFX/SFX_05000429.SFX_05000429	sounds/sfx/05000429.wav	429	5
+SFX_05000430	SFX	/Game/Audio/SFX/SFX_05000430.SFX_05000430	sounds/sfx/05000430.wav	430	5
+SFX_05000431	SFX	/Game/Audio/SFX/SFX_05000431.SFX_05000431	sounds/sfx/05000431.wav	431	5
+SFX_05000432	SFX	/Game/Audio/SFX/SFX_05000432.SFX_05000432	sounds/sfx/05000432.wav	432	5
+SFX_05000433	SFX	/Game/Audio/SFX/SFX_05000433.SFX_05000433	sounds/sfx/05000433.wav	433	5
+SFX_05000434	SFX	/Game/Audio/SFX/SFX_05000434.SFX_05000434	sounds/sfx/05000434.wav	434	5
+SFX_05000435	SFX	/Game/Audio/SFX/SFX_05000435.SFX_05000435	sounds/sfx/05000435.wav	435	5
+SFX_05000436	SFX	/Game/Audio/SFX/SFX_05000436.SFX_05000436	sounds/sfx/05000436.wav	436	5
+SFX_05000454	SFX	/Game/Audio/SFX/SFX_05000454.SFX_05000454	sounds/sfx/05000454.wav	454	5
+SFX_05000476	SFX	/Game/Audio/SFX/SFX_05000476.SFX_05000476	sounds/sfx/05000476.wav	476	5
+SFX_05000477	SFX	/Game/Audio/SFX/SFX_05000477.SFX_05000477	sounds/sfx/05000477.wav	477	5
+SFX_05000478	SFX	/Game/Audio/SFX/SFX_05000478.SFX_05000478	sounds/sfx/05000478.wav	478	5
+SFX_05000515	SFX	/Game/Audio/SFX/SFX_05000515.SFX_05000515	sounds/sfx/05000515.wav	515	5
+SFX_05000516	SFX	/Game/Audio/SFX/SFX_05000516.SFX_05000516	sounds/sfx/05000516.wav	516	5
+SFX_05000549	SFX	/Game/Audio/SFX/SFX_05000549.SFX_05000549	sounds/sfx/05000549.wav	549	5
+SFX_05000551	SFX	/Game/Audio/SFX/SFX_05000551.SFX_05000551	sounds/sfx/05000551.wav	551	5
+SFX_05000552	SFX	/Game/Audio/SFX/SFX_05000552.SFX_05000552	sounds/sfx/05000552.wav	552	5
+SFX_05000553	SFX	/Game/Audio/SFX/SFX_05000553.SFX_05000553	sounds/sfx/05000553.wav	553	5
+SFX_05000594	SFX	/Game/Audio/SFX/SFX_05000594.SFX_05000594	sounds/sfx/05000594.wav	594	5
+SFX_05000595	SFX	/Game/Audio/SFX/SFX_05000595.SFX_05000595	sounds/sfx/05000595.wav	595	5
+SFX_05000596	SFX	/Game/Audio/SFX/SFX_05000596.SFX_05000596	sounds/sfx/05000596.wav	596	5
+SFX_05000597	SFX	/Game/Audio/SFX/SFX_05000597.SFX_05000597	sounds/sfx/05000597.wav	597	5
+SFX_05000598	SFX	/Game/Audio/SFX/SFX_05000598.SFX_05000598	sounds/sfx/05000598.wav	598	5
+SFX_05000599	SFX	/Game/Audio/SFX/SFX_05000599.SFX_05000599	sounds/sfx/05000599.wav	599	5
+SFX_05000640	SFX	/Game/Audio/SFX/SFX_05000640.SFX_05000640	sounds/sfx/05000640.wav	640	5
+SFX_05000795	SFX	/Game/Audio/SFX/SFX_05000795.SFX_05000795	sounds/sfx/05000795.wav		
+SFX_05000805	SFX	/Game/Audio/SFX/SFX_05000805.SFX_05000805	sounds/sfx/05000805.wav		
+SFX_05000806	SFX	/Game/Audio/SFX/SFX_05000806.SFX_05000806	sounds/sfx/05000806.wav		
+SFX_05000807	SFX	/Game/Audio/SFX/SFX_05000807.SFX_05000807	sounds/sfx/05000807.wav		
+SFX_05000808	SFX	/Game/Audio/SFX/SFX_05000808.SFX_05000808	sounds/sfx/05000808.wav		
+SFX_05000810	SFX	/Game/Audio/SFX/SFX_05000810.SFX_05000810	sounds/sfx/05000810.wav		
+SFX_05000811	SFX	/Game/Audio/SFX/SFX_05000811.SFX_05000811	sounds/sfx/05000811.wav		
+SFX_05000812	SFX	/Game/Audio/SFX/SFX_05000812.SFX_05000812	sounds/sfx/05000812.wav		
+SFX_05000813	SFX	/Game/Audio/SFX/SFX_05000813.SFX_05000813	sounds/sfx/05000813.wav		
+SFX_05000814	SFX	/Game/Audio/SFX/SFX_05000814.SFX_05000814	sounds/sfx/05000814.wav		
+SFX_05000817	SFX	/Game/Audio/SFX/SFX_05000817.SFX_05000817	sounds/sfx/05000817.wav		
+SFX_05000818	SFX	/Game/Audio/SFX/SFX_05000818.SFX_05000818	sounds/sfx/05000818.wav		
+SFX_05000819	SFX	/Game/Audio/SFX/SFX_05000819.SFX_05000819	sounds/sfx/05000819.wav		
+SFX_05000820	SFX	/Game/Audio/SFX/SFX_05000820.SFX_05000820	sounds/sfx/05000820.wav		
+SFX_05000821	SFX	/Game/Audio/SFX/SFX_05000821.SFX_05000821	sounds/sfx/05000821.wav		
+SFX_05000822	SFX	/Game/Audio/SFX/SFX_05000822.SFX_05000822	sounds/sfx/05000822.wav		
+SFX_05000823	SFX	/Game/Audio/SFX/SFX_05000823.SFX_05000823	sounds/sfx/05000823.wav		
+SFX_05000824	SFX	/Game/Audio/SFX/SFX_05000824.SFX_05000824	sounds/sfx/05000824.wav		
+SFX_05000825	SFX	/Game/Audio/SFX/SFX_05000825.SFX_05000825	sounds/sfx/05000825.wav		
+SFX_05000827	SFX	/Game/Audio/SFX/SFX_05000827.SFX_05000827	sounds/sfx/05000827.wav		
+SFX_05000828	SFX	/Game/Audio/SFX/SFX_05000828.SFX_05000828	sounds/sfx/05000828.wav		
+SFX_05000829	SFX	/Game/Audio/SFX/SFX_05000829.SFX_05000829	sounds/sfx/05000829.wav		
+SFX_05000830	SFX	/Game/Audio/SFX/SFX_05000830.SFX_05000830	sounds/sfx/05000830.wav		
+SFX_05000831	SFX	/Game/Audio/SFX/SFX_05000831.SFX_05000831	sounds/sfx/05000831.wav		
+SFX_05000838	SFX	/Game/Audio/SFX/SFX_05000838.SFX_05000838	sounds/sfx/05000838.wav		
+SFX_05000839	SFX	/Game/Audio/SFX/SFX_05000839.SFX_05000839	sounds/sfx/05000839.wav		
+SFX_05000840	SFX	/Game/Audio/SFX/SFX_05000840.SFX_05000840	sounds/sfx/05000840.wav		
+SFX_05000843	SFX	/Game/Audio/SFX/SFX_05000843.SFX_05000843	sounds/sfx/05000843.wav		
+SFX_05000918	SFX	/Game/Audio/SFX/SFX_05000918.SFX_05000918	sounds/sfx/05000918.wav		
+SFX_05000919	SFX	/Game/Audio/SFX/SFX_05000919.SFX_05000919	sounds/sfx/05000919.wav		
+SFX_05000920	SFX	/Game/Audio/SFX/SFX_05000920.SFX_05000920	sounds/sfx/05000920.wav		
+SFX_06000194	SFX	/Game/Audio/SFX/SFX_06000194.SFX_06000194	sounds/sfx/06000194.wav	194	6
+SFX_06000195	SFX	/Game/Audio/SFX/SFX_06000195.SFX_06000195	sounds/sfx/06000195.wav	195	6
+SFX_06000196	SFX	/Game/Audio/SFX/SFX_06000196.SFX_06000196	sounds/sfx/06000196.wav	196	6
+SFX_06000197	SFX	/Game/Audio/SFX/SFX_06000197.SFX_06000197	sounds/sfx/06000197.wav	197	6
+SFX_06000198	SFX	/Game/Audio/SFX/SFX_06000198.SFX_06000198	sounds/sfx/06000198.wav	198	6
+SFX_06000199	SFX	/Game/Audio/SFX/SFX_06000199.SFX_06000199	sounds/sfx/06000199.wav	199	6
+SFX_06000211	SFX	/Game/Audio/SFX/SFX_06000211.SFX_06000211	sounds/sfx/06000211.wav	211	6
+SFX_06000212	SFX	/Game/Audio/SFX/SFX_06000212.SFX_06000212	sounds/sfx/06000212.wav	212	6
+SFX_06000213	SFX	/Game/Audio/SFX/SFX_06000213.SFX_06000213	sounds/sfx/06000213.wav	213	6
+SFX_06000215	SFX	/Game/Audio/SFX/SFX_06000215.SFX_06000215	sounds/sfx/06000215.wav	215	6
+SFX_06000320	SFX	/Game/Audio/SFX/SFX_06000320.SFX_06000320	sounds/sfx/06000320.wav	320	6
+SFX_06000321	SFX	/Game/Audio/SFX/SFX_06000321.SFX_06000321	sounds/sfx/06000321.wav	321	6
+SFX_06000322	SFX	/Game/Audio/SFX/SFX_06000322.SFX_06000322	sounds/sfx/06000322.wav	322	6
+SFX_06000323	SFX	/Game/Audio/SFX/SFX_06000323.SFX_06000323	sounds/sfx/06000323.wav	323	6
+SFX_06000324	SFX	/Game/Audio/SFX/SFX_06000324.SFX_06000324	sounds/sfx/06000324.wav	324	6
+SFX_06000325	SFX	/Game/Audio/SFX/SFX_06000325.SFX_06000325	sounds/sfx/06000325.wav	325	6
+SFX_06000326	SFX	/Game/Audio/SFX/SFX_06000326.SFX_06000326	sounds/sfx/06000326.wav	326	6
+SFX_06000327	SFX	/Game/Audio/SFX/SFX_06000327.SFX_06000327	sounds/sfx/06000327.wav	327	6
+SFX_06000351	SFX	/Game/Audio/SFX/SFX_06000351.SFX_06000351	sounds/sfx/06000351.wav	351	6
+SFX_06000352	SFX	/Game/Audio/SFX/SFX_06000352.SFX_06000352	sounds/sfx/06000352.wav	352	6
+SFX_06000353	SFX	/Game/Audio/SFX/SFX_06000353.SFX_06000353	sounds/sfx/06000353.wav	353	6
+SFX_06000354	SFX	/Game/Audio/SFX/SFX_06000354.SFX_06000354	sounds/sfx/06000354.wav	354	6
+SFX_06000355	SFX	/Game/Audio/SFX/SFX_06000355.SFX_06000355	sounds/sfx/06000355.wav	355	6
+SFX_06000356	SFX	/Game/Audio/SFX/SFX_06000356.SFX_06000356	sounds/sfx/06000356.wav	356	6
+SFX_06000357	SFX	/Game/Audio/SFX/SFX_06000357.SFX_06000357	sounds/sfx/06000357.wav	357	6
+SFX_06000358	SFX	/Game/Audio/SFX/SFX_06000358.SFX_06000358	sounds/sfx/06000358.wav	358	6
+SFX_06000359	SFX	/Game/Audio/SFX/SFX_06000359.SFX_06000359	sounds/sfx/06000359.wav	359	6
+SFX_06000360	SFX	/Game/Audio/SFX/SFX_06000360.SFX_06000360	sounds/sfx/06000360.wav	360	6
+SFX_06000361	SFX	/Game/Audio/SFX/SFX_06000361.SFX_06000361	sounds/sfx/06000361.wav	361	6
+SFX_06000362	SFX	/Game/Audio/SFX/SFX_06000362.SFX_06000362	sounds/sfx/06000362.wav	362	6
+SFX_06000363	SFX	/Game/Audio/SFX/SFX_06000363.SFX_06000363	sounds/sfx/06000363.wav	363	6
+SFX_06000365	SFX	/Game/Audio/SFX/SFX_06000365.SFX_06000365	sounds/sfx/06000365.wav	365	6
+SFX_06000366	SFX	/Game/Audio/SFX/SFX_06000366.SFX_06000366	sounds/sfx/06000366.wav	366	6
+SFX_06000367	SFX	/Game/Audio/SFX/SFX_06000367.SFX_06000367	sounds/sfx/06000367.wav	367	6
+SFX_06000368	SFX	/Game/Audio/SFX/SFX_06000368.SFX_06000368	sounds/sfx/06000368.wav	368	6
+SFX_06000369	SFX	/Game/Audio/SFX/SFX_06000369.SFX_06000369	sounds/sfx/06000369.wav	369	6
+SFX_06000370	SFX	/Game/Audio/SFX/SFX_06000370.SFX_06000370	sounds/sfx/06000370.wav	370	6
+SFX_06000371	SFX	/Game/Audio/SFX/SFX_06000371.SFX_06000371	sounds/sfx/06000371.wav	371	6
+SFX_06000372	SFX	/Game/Audio/SFX/SFX_06000372.SFX_06000372	sounds/sfx/06000372.wav	372	6
+SFX_06000373	SFX	/Game/Audio/SFX/SFX_06000373.SFX_06000373	sounds/sfx/06000373.wav	373	6
+SFX_06000388	SFX	/Game/Audio/SFX/SFX_06000388.SFX_06000388	sounds/sfx/06000388.wav	388	6
+SFX_06000389	SFX	/Game/Audio/SFX/SFX_06000389.SFX_06000389	sounds/sfx/06000389.wav	389	6
+SFX_06000390	SFX	/Game/Audio/SFX/SFX_06000390.SFX_06000390	sounds/sfx/06000390.wav	390	6
+SFX_06000391	SFX	/Game/Audio/SFX/SFX_06000391.SFX_06000391	sounds/sfx/06000391.wav	391	6
+SFX_06000395	SFX	/Game/Audio/SFX/SFX_06000395.SFX_06000395	sounds/sfx/06000395.wav	395	6
+SFX_06000396	SFX	/Game/Audio/SFX/SFX_06000396.SFX_06000396	sounds/sfx/06000396.wav	396	6
+SFX_06000410	SFX	/Game/Audio/SFX/SFX_06000410.SFX_06000410	sounds/sfx/06000410.wav	410	6
+SFX_06000415	SFX	/Game/Audio/SFX/SFX_06000415.SFX_06000415	sounds/sfx/06000415.wav	415	6
+SFX_06000437	SFX	/Game/Audio/SFX/SFX_06000437.SFX_06000437	sounds/sfx/06000437.wav	437	6
+SFX_06000438	SFX	/Game/Audio/SFX/SFX_06000438.SFX_06000438	sounds/sfx/06000438.wav	438	6
+SFX_06000439	SFX	/Game/Audio/SFX/SFX_06000439.SFX_06000439	sounds/sfx/06000439.wav	439	6
+SFX_06000440	SFX	/Game/Audio/SFX/SFX_06000440.SFX_06000440	sounds/sfx/06000440.wav	440	6
+SFX_06000441	SFX	/Game/Audio/SFX/SFX_06000441.SFX_06000441	sounds/sfx/06000441.wav	441	6
+SFX_06000464	SFX	/Game/Audio/SFX/SFX_06000464.SFX_06000464	sounds/sfx/06000464.wav	464	6
+SFX_06000465	SFX	/Game/Audio/SFX/SFX_06000465.SFX_06000465	sounds/sfx/06000465.wav	465	6
+SFX_06000466	SFX	/Game/Audio/SFX/SFX_06000466.SFX_06000466	sounds/sfx/06000466.wav	466	6
+SFX_06000467	SFX	/Game/Audio/SFX/SFX_06000467.SFX_06000467	sounds/sfx/06000467.wav	467	6
+SFX_06000468	SFX	/Game/Audio/SFX/SFX_06000468.SFX_06000468	sounds/sfx/06000468.wav	468	6
+SFX_06000469	SFX	/Game/Audio/SFX/SFX_06000469.SFX_06000469	sounds/sfx/06000469.wav	469	6
+SFX_06000470	SFX	/Game/Audio/SFX/SFX_06000470.SFX_06000470	sounds/sfx/06000470.wav	470	6
+SFX_06000471	SFX	/Game/Audio/SFX/SFX_06000471.SFX_06000471	sounds/sfx/06000471.wav	471	6
+SFX_06000472	SFX	/Game/Audio/SFX/SFX_06000472.SFX_06000472	sounds/sfx/06000472.wav	472	6
+SFX_06000473	SFX	/Game/Audio/SFX/SFX_06000473.SFX_06000473	sounds/sfx/06000473.wav	473	6
+SFX_06000474	SFX	/Game/Audio/SFX/SFX_06000474.SFX_06000474	sounds/sfx/06000474.wav	474	6
+SFX_06000475	SFX	/Game/Audio/SFX/SFX_06000475.SFX_06000475	sounds/sfx/06000475.wav	475	6
+SFX_06000479	SFX	/Game/Audio/SFX/SFX_06000479.SFX_06000479	sounds/sfx/06000479.wav	479	6
+SFX_06000480	SFX	/Game/Audio/SFX/SFX_06000480.SFX_06000480	sounds/sfx/06000480.wav	480	6
+SFX_06000481	SFX	/Game/Audio/SFX/SFX_06000481.SFX_06000481	sounds/sfx/06000481.wav	481	6
+SFX_06000482	SFX	/Game/Audio/SFX/SFX_06000482.SFX_06000482	sounds/sfx/06000482.wav	482	6
+SFX_06000483	SFX	/Game/Audio/SFX/SFX_06000483.SFX_06000483	sounds/sfx/06000483.wav	483	6
+SFX_06000484	SFX	/Game/Audio/SFX/SFX_06000484.SFX_06000484	sounds/sfx/06000484.wav	484	6
+SFX_06000485	SFX	/Game/Audio/SFX/SFX_06000485.SFX_06000485	sounds/sfx/06000485.wav	485	6
+SFX_06000486	SFX	/Game/Audio/SFX/SFX_06000486.SFX_06000486	sounds/sfx/06000486.wav	486	6
+SFX_06000487	SFX	/Game/Audio/SFX/SFX_06000487.SFX_06000487	sounds/sfx/06000487.wav	487	6
+SFX_06000488	SFX	/Game/Audio/SFX/SFX_06000488.SFX_06000488	sounds/sfx/06000488.wav	488	6
+SFX_06000489	SFX	/Game/Audio/SFX/SFX_06000489.SFX_06000489	sounds/sfx/06000489.wav	489	6
+SFX_06000490	SFX	/Game/Audio/SFX/SFX_06000490.SFX_06000490	sounds/sfx/06000490.wav	490	6
+SFX_06000491	SFX	/Game/Audio/SFX/SFX_06000491.SFX_06000491	sounds/sfx/06000491.wav	491	6
+SFX_06000492	SFX	/Game/Audio/SFX/SFX_06000492.SFX_06000492	sounds/sfx/06000492.wav	492	6
+SFX_06000493	SFX	/Game/Audio/SFX/SFX_06000493.SFX_06000493	sounds/sfx/06000493.wav	493	6
+SFX_06000494	SFX	/Game/Audio/SFX/SFX_06000494.SFX_06000494	sounds/sfx/06000494.wav	494	6
+SFX_06000495	SFX	/Game/Audio/SFX/SFX_06000495.SFX_06000495	sounds/sfx/06000495.wav	495	6
+SFX_06000496	SFX	/Game/Audio/SFX/SFX_06000496.SFX_06000496	sounds/sfx/06000496.wav	496	6
+SFX_06000497	SFX	/Game/Audio/SFX/SFX_06000497.SFX_06000497	sounds/sfx/06000497.wav	497	6
+SFX_06000498	SFX	/Game/Audio/SFX/SFX_06000498.SFX_06000498	sounds/sfx/06000498.wav	498	6
+SFX_06000499	SFX	/Game/Audio/SFX/SFX_06000499.SFX_06000499	sounds/sfx/06000499.wav	499	6
+SFX_06000500	SFX	/Game/Audio/SFX/SFX_06000500.SFX_06000500	sounds/sfx/06000500.wav	500	6
+SFX_06000501	SFX	/Game/Audio/SFX/SFX_06000501.SFX_06000501	sounds/sfx/06000501.wav	501	6
+SFX_06000502	SFX	/Game/Audio/SFX/SFX_06000502.SFX_06000502	sounds/sfx/06000502.wav	502	6
+SFX_06000503	SFX	/Game/Audio/SFX/SFX_06000503.SFX_06000503	sounds/sfx/06000503.wav	503	6
+SFX_06000504	SFX	/Game/Audio/SFX/SFX_06000504.SFX_06000504	sounds/sfx/06000504.wav	504	6
+SFX_06000505	SFX	/Game/Audio/SFX/SFX_06000505.SFX_06000505	sounds/sfx/06000505.wav	505	6
+SFX_06000506	SFX	/Game/Audio/SFX/SFX_06000506.SFX_06000506	sounds/sfx/06000506.wav	506	6
+SFX_06000507	SFX	/Game/Audio/SFX/SFX_06000507.SFX_06000507	sounds/sfx/06000507.wav	507	6
+SFX_06000508	SFX	/Game/Audio/SFX/SFX_06000508.SFX_06000508	sounds/sfx/06000508.wav	508	6
+SFX_06000509	SFX	/Game/Audio/SFX/SFX_06000509.SFX_06000509	sounds/sfx/06000509.wav	509	6
+SFX_06000510	SFX	/Game/Audio/SFX/SFX_06000510.SFX_06000510	sounds/sfx/06000510.wav	510	6
+SFX_06000511	SFX	/Game/Audio/SFX/SFX_06000511.SFX_06000511	sounds/sfx/06000511.wav	511	6
+SFX_06000512	SFX	/Game/Audio/SFX/SFX_06000512.SFX_06000512	sounds/sfx/06000512.wav	512	6
+SFX_06000513	SFX	/Game/Audio/SFX/SFX_06000513.SFX_06000513	sounds/sfx/06000513.wav	513	6
+SFX_06000514	SFX	/Game/Audio/SFX/SFX_06000514.SFX_06000514	sounds/sfx/06000514.wav	514	6
+SFX_06000517	SFX	/Game/Audio/SFX/SFX_06000517.SFX_06000517	sounds/sfx/06000517.wav	517	6
+SFX_06000518	SFX	/Game/Audio/SFX/SFX_06000518.SFX_06000518	sounds/sfx/06000518.wav	518	6
+SFX_06000519	SFX	/Game/Audio/SFX/SFX_06000519.SFX_06000519	sounds/sfx/06000519.wav	519	6
+SFX_06000520	SFX	/Game/Audio/SFX/SFX_06000520.SFX_06000520	sounds/sfx/06000520.wav	520	6
+SFX_06000521	SFX	/Game/Audio/SFX/SFX_06000521.SFX_06000521	sounds/sfx/06000521.wav	521	6
+SFX_06000522	SFX	/Game/Audio/SFX/SFX_06000522.SFX_06000522	sounds/sfx/06000522.wav	522	6
+SFX_06000523	SFX	/Game/Audio/SFX/SFX_06000523.SFX_06000523	sounds/sfx/06000523.wav	523	6
+SFX_06000524	SFX	/Game/Audio/SFX/SFX_06000524.SFX_06000524	sounds/sfx/06000524.wav	524	6
+SFX_06000525	SFX	/Game/Audio/SFX/SFX_06000525.SFX_06000525	sounds/sfx/06000525.wav	525	6
+SFX_06000526	SFX	/Game/Audio/SFX/SFX_06000526.SFX_06000526	sounds/sfx/06000526.wav	526	6
+SFX_06000527	SFX	/Game/Audio/SFX/SFX_06000527.SFX_06000527	sounds/sfx/06000527.wav	527	6
+SFX_06000528	SFX	/Game/Audio/SFX/SFX_06000528.SFX_06000528	sounds/sfx/06000528.wav	528	6
+SFX_06000529	SFX	/Game/Audio/SFX/SFX_06000529.SFX_06000529	sounds/sfx/06000529.wav	529	6
+SFX_06000530	SFX	/Game/Audio/SFX/SFX_06000530.SFX_06000530	sounds/sfx/06000530.wav	530	6
+SFX_06000531	SFX	/Game/Audio/SFX/SFX_06000531.SFX_06000531	sounds/sfx/06000531.wav	531	6
+SFX_06000532	SFX	/Game/Audio/SFX/SFX_06000532.SFX_06000532	sounds/sfx/06000532.wav	532	6
+SFX_06000533	SFX	/Game/Audio/SFX/SFX_06000533.SFX_06000533	sounds/sfx/06000533.wav	533	6
+SFX_06000534	SFX	/Game/Audio/SFX/SFX_06000534.SFX_06000534	sounds/sfx/06000534.wav	534	6
+SFX_06000535	SFX	/Game/Audio/SFX/SFX_06000535.SFX_06000535	sounds/sfx/06000535.wav	535	6
+SFX_06000537	SFX	/Game/Audio/SFX/SFX_06000537.SFX_06000537	sounds/sfx/06000537.wav	537	6
+SFX_06000539	SFX	/Game/Audio/SFX/SFX_06000539.SFX_06000539	sounds/sfx/06000539.wav	539	6
+SFX_06000541	SFX	/Game/Audio/SFX/SFX_06000541.SFX_06000541	sounds/sfx/06000541.wav	541	6
+SFX_06000542	SFX	/Game/Audio/SFX/SFX_06000542.SFX_06000542	sounds/sfx/06000542.wav	542	6
+SFX_06000543	SFX	/Game/Audio/SFX/SFX_06000543.SFX_06000543	sounds/sfx/06000543.wav	543	6
+SFX_06000544	SFX	/Game/Audio/SFX/SFX_06000544.SFX_06000544	sounds/sfx/06000544.wav	544	6
+SFX_06000545	SFX	/Game/Audio/SFX/SFX_06000545.SFX_06000545	sounds/sfx/06000545.wav	545	6
+SFX_06000546	SFX	/Game/Audio/SFX/SFX_06000546.SFX_06000546	sounds/sfx/06000546.wav	546	6
+SFX_06000547	SFX	/Game/Audio/SFX/SFX_06000547.SFX_06000547	sounds/sfx/06000547.wav	547	6
+SFX_06000548	SFX	/Game/Audio/SFX/SFX_06000548.SFX_06000548	sounds/sfx/06000548.wav	548	6
+SFX_06000550	SFX	/Game/Audio/SFX/SFX_06000550.SFX_06000550	sounds/sfx/06000550.wav	550	6
+SFX_06000678	SFX	/Game/Audio/SFX/SFX_06000678.SFX_06000678	sounds/sfx/06000678.wav	678	6
+SFX_06000679	SFX	/Game/Audio/SFX/SFX_06000679.SFX_06000679	sounds/sfx/06000679.wav	679	6
+SFX_06000687	SFX	/Game/Audio/SFX/SFX_06000687.SFX_06000687	sounds/sfx/06000687.wav	687	6
+SFX_06000795	SFX	/Game/Audio/SFX/SFX_06000795.SFX_06000795	sounds/sfx/06000795.wav	795	6
+SFX_06000796	SFX	/Game/Audio/SFX/SFX_06000796.SFX_06000796	sounds/sfx/06000796.wav	796	6
+SFX_06000797	SFX	/Game/Audio/SFX/SFX_06000797.SFX_06000797	sounds/sfx/06000797.wav		
+SFX_06000798	SFX	/Game/Audio/SFX/SFX_06000798.SFX_06000798	sounds/sfx/06000798.wav		
+SFX_06000799	SFX	/Game/Audio/SFX/SFX_06000799.SFX_06000799	sounds/sfx/06000799.wav		
+SFX_06000800	SFX	/Game/Audio/SFX/SFX_06000800.SFX_06000800	sounds/sfx/06000800.wav		
+SFX_06000801	SFX	/Game/Audio/SFX/SFX_06000801.SFX_06000801	sounds/sfx/06000801.wav		
+SFX_06000802	SFX	/Game/Audio/SFX/SFX_06000802.SFX_06000802	sounds/sfx/06000802.wav		
+SFX_06000803	SFX	/Game/Audio/SFX/SFX_06000803.SFX_06000803	sounds/sfx/06000803.wav		
+SFX_06000815	SFX	/Game/Audio/SFX/SFX_06000815.SFX_06000815	sounds/sfx/06000815.wav		
+SFX_06000830	SFX	/Game/Audio/SFX/SFX_06000830.SFX_06000830	sounds/sfx/06000830.wav		
+SFX_06000832	SFX	/Game/Audio/SFX/SFX_06000832.SFX_06000832	sounds/sfx/06000832.wav		
+SFX_06000833	SFX	/Game/Audio/SFX/SFX_06000833.SFX_06000833	sounds/sfx/06000833.wav		
+SFX_06000834	SFX	/Game/Audio/SFX/SFX_06000834.SFX_06000834	sounds/sfx/06000834.wav		
+SFX_06000835	SFX	/Game/Audio/SFX/SFX_06000835.SFX_06000835	sounds/sfx/06000835.wav		
+SFX_06000836	SFX	/Game/Audio/SFX/SFX_06000836.SFX_06000836	sounds/sfx/06000836.wav		
+SFX_06000837	SFX	/Game/Audio/SFX/SFX_06000837.SFX_06000837	sounds/sfx/06000837.wav		
+SFX_06000841	SFX	/Game/Audio/SFX/SFX_06000841.SFX_06000841	sounds/sfx/06000841.wav		
+SFX_06000844	SFX	/Game/Audio/SFX/SFX_06000844.SFX_06000844	sounds/sfx/06000844.wav		
+SFX_06000845	SFX	/Game/Audio/SFX/SFX_06000845.SFX_06000845	sounds/sfx/06000845.wav		
+SFX_06000846	SFX	/Game/Audio/SFX/SFX_06000846.SFX_06000846	sounds/sfx/06000846.wav		
+SFX_06000847	SFX	/Game/Audio/SFX/SFX_06000847.SFX_06000847	sounds/sfx/06000847.wav		
+SFX_06000848	SFX	/Game/Audio/SFX/SFX_06000848.SFX_06000848	sounds/sfx/06000848.wav		
+SFX_06000849	SFX	/Game/Audio/SFX/SFX_06000849.SFX_06000849	sounds/sfx/06000849.wav		
+SFX_06000850	SFX	/Game/Audio/SFX/SFX_06000850.SFX_06000850	sounds/sfx/06000850.wav		
+SFX_06000851	SFX	/Game/Audio/SFX/SFX_06000851.SFX_06000851	sounds/sfx/06000851.wav		
+SFX_06000920	SFX	/Game/Audio/SFX/SFX_06000920.SFX_06000920	sounds/sfx/06000920.wav		
+SFX_06000921	SFX	/Game/Audio/SFX/SFX_06000921.SFX_06000921	sounds/sfx/06000921.wav		
+SFX_06000922	SFX	/Game/Audio/SFX/SFX_06000922.SFX_06000922	sounds/sfx/06000922.wav		
+SFX_07000350	SFX	/Game/Audio/SFX/SFX_07000350.SFX_07000350	sounds/sfx/07000350.wav		
+SFX_07000397	SFX	/Game/Audio/SFX/SFX_07000397.SFX_07000397	sounds/sfx/07000397.wav	397	7
+SFX_07000398	SFX	/Game/Audio/SFX/SFX_07000398.SFX_07000398	sounds/sfx/07000398.wav	398	7
+SFX_07000399	SFX	/Game/Audio/SFX/SFX_07000399.SFX_07000399	sounds/sfx/07000399.wav	399	7
+SFX_07000400	SFX	/Game/Audio/SFX/SFX_07000400.SFX_07000400	sounds/sfx/07000400.wav	400	7
+SFX_07000401	SFX	/Game/Audio/SFX/SFX_07000401.SFX_07000401	sounds/sfx/07000401.wav	401	7
+SFX_07000402	SFX	/Game/Audio/SFX/SFX_07000402.SFX_07000402	sounds/sfx/07000402.wav	402	7
+SFX_07000404	SFX	/Game/Audio/SFX/SFX_07000404.SFX_07000404	sounds/sfx/07000404.wav	404	7
+SFX_07000405	SFX	/Game/Audio/SFX/SFX_07000405.SFX_07000405	sounds/sfx/07000405.wav	405	7
+SFX_07000411	SFX	/Game/Audio/SFX/SFX_07000411.SFX_07000411	sounds/sfx/07000411.wav	411	7
+SFX_07000412	SFX	/Game/Audio/SFX/SFX_07000412.SFX_07000412	sounds/sfx/07000412.wav		
+SFX_07000416	SFX	/Game/Audio/SFX/SFX_07000416.SFX_07000416	sounds/sfx/07000416.wav	416	7
+SFX_07000417	SFX	/Game/Audio/SFX/SFX_07000417.SFX_07000417	sounds/sfx/07000417.wav	417	7
+SFX_07000418	SFX	/Game/Audio/SFX/SFX_07000418.SFX_07000418	sounds/sfx/07000418.wav	418	7
+SFX_07000419	SFX	/Game/Audio/SFX/SFX_07000419.SFX_07000419	sounds/sfx/07000419.wav	419	7
+SFX_07000420	SFX	/Game/Audio/SFX/SFX_07000420.SFX_07000420	sounds/sfx/07000420.wav	420	7
+SFX_07000421	SFX	/Game/Audio/SFX/SFX_07000421.SFX_07000421	sounds/sfx/07000421.wav	421	7
+SFX_07000422	SFX	/Game/Audio/SFX/SFX_07000422.SFX_07000422	sounds/sfx/07000422.wav	422	7
+SFX_07000423	SFX	/Game/Audio/SFX/SFX_07000423.SFX_07000423	sounds/sfx/07000423.wav	423	7
+SFX_07000424	SFX	/Game/Audio/SFX/SFX_07000424.SFX_07000424	sounds/sfx/07000424.wav	424	7
+SFX_07000425	SFX	/Game/Audio/SFX/SFX_07000425.SFX_07000425	sounds/sfx/07000425.wav	425	7
+SFX_07000426	SFX	/Game/Audio/SFX/SFX_07000426.SFX_07000426	sounds/sfx/07000426.wav	426	7
+SFX_07000442	SFX	/Game/Audio/SFX/SFX_07000442.SFX_07000442	sounds/sfx/07000442.wav	442	7
+SFX_07000443	SFX	/Game/Audio/SFX/SFX_07000443.SFX_07000443	sounds/sfx/07000443.wav	443	7
+SFX_07000444	SFX	/Game/Audio/SFX/SFX_07000444.SFX_07000444	sounds/sfx/07000444.wav	444	7
+SFX_07000445	SFX	/Game/Audio/SFX/SFX_07000445.SFX_07000445	sounds/sfx/07000445.wav	445	7
+SFX_07000446	SFX	/Game/Audio/SFX/SFX_07000446.SFX_07000446	sounds/sfx/07000446.wav	446	7
+SFX_07000447	SFX	/Game/Audio/SFX/SFX_07000447.SFX_07000447	sounds/sfx/07000447.wav	447	7
+SFX_07000448	SFX	/Game/Audio/SFX/SFX_07000448.SFX_07000448	sounds/sfx/07000448.wav	448	7
+SFX_07000449	SFX	/Game/Audio/SFX/SFX_07000449.SFX_07000449	sounds/sfx/07000449.wav	449	7
+SFX_07000450	SFX	/Game/Audio/SFX/SFX_07000450.SFX_07000450	sounds/sfx/07000450.wav	450	7
+SFX_07000451	SFX	/Game/Audio/SFX/SFX_07000451.SFX_07000451	sounds/sfx/07000451.wav	451	7
+SFX_07000452	SFX	/Game/Audio/SFX/SFX_07000452.SFX_07000452	sounds/sfx/07000452.wav	452	7
+SFX_07000453	SFX	/Game/Audio/SFX/SFX_07000453.SFX_07000453	sounds/sfx/07000453.wav	453	7
+SFX_07000455	SFX	/Game/Audio/SFX/SFX_07000455.SFX_07000455	sounds/sfx/07000455.wav	455	7
+SFX_07000456	SFX	/Game/Audio/SFX/SFX_07000456.SFX_07000456	sounds/sfx/07000456.wav	456	7
+SFX_07000457	SFX	/Game/Audio/SFX/SFX_07000457.SFX_07000457	sounds/sfx/07000457.wav	457	7
+SFX_07000458	SFX	/Game/Audio/SFX/SFX_07000458.SFX_07000458	sounds/sfx/07000458.wav	458	7
+SFX_07000459	SFX	/Game/Audio/SFX/SFX_07000459.SFX_07000459	sounds/sfx/07000459.wav	459	7
+SFX_07000460	SFX	/Game/Audio/SFX/SFX_07000460.SFX_07000460	sounds/sfx/07000460.wav	460	7
+SFX_07000461	SFX	/Game/Audio/SFX/SFX_07000461.SFX_07000461	sounds/sfx/07000461.wav	461	7
+SFX_07000462	SFX	/Game/Audio/SFX/SFX_07000462.SFX_07000462	sounds/sfx/07000462.wav	462	7
+SFX_07000463	SFX	/Game/Audio/SFX/SFX_07000463.SFX_07000463	sounds/sfx/07000463.wav	463	7
+SFX_07000536	SFX	/Game/Audio/SFX/SFX_07000536.SFX_07000536	sounds/sfx/07000536.wav	536	7
+SFX_07000540	SFX	/Game/Audio/SFX/SFX_07000540.SFX_07000540	sounds/sfx/07000540.wav	540	7
+SFX_07000554	SFX	/Game/Audio/SFX/SFX_07000554.SFX_07000554	sounds/sfx/07000554.wav	554	7
+SFX_07000555	SFX	/Game/Audio/SFX/SFX_07000555.SFX_07000555	sounds/sfx/07000555.wav	555	7
+SFX_07000556	SFX	/Game/Audio/SFX/SFX_07000556.SFX_07000556	sounds/sfx/07000556.wav	556	7
+SFX_07000557	SFX	/Game/Audio/SFX/SFX_07000557.SFX_07000557	sounds/sfx/07000557.wav	557	7
+SFX_07000560	SFX	/Game/Audio/SFX/SFX_07000560.SFX_07000560	sounds/sfx/07000560.wav	560	7
+SFX_07000561	SFX	/Game/Audio/SFX/SFX_07000561.SFX_07000561	sounds/sfx/07000561.wav	561	7
+SFX_07000562	SFX	/Game/Audio/SFX/SFX_07000562.SFX_07000562	sounds/sfx/07000562.wav	562	7
+SFX_07000563	SFX	/Game/Audio/SFX/SFX_07000563.SFX_07000563	sounds/sfx/07000563.wav	563	7
+SFX_07000564	SFX	/Game/Audio/SFX/SFX_07000564.SFX_07000564	sounds/sfx/07000564.wav	564	7
+SFX_07000565	SFX	/Game/Audio/SFX/SFX_07000565.SFX_07000565	sounds/sfx/07000565.wav	565	7
+SFX_07000566	SFX	/Game/Audio/SFX/SFX_07000566.SFX_07000566	sounds/sfx/07000566.wav	566	7
+SFX_07000567	SFX	/Game/Audio/SFX/SFX_07000567.SFX_07000567	sounds/sfx/07000567.wav	567	7
+SFX_07000568	SFX	/Game/Audio/SFX/SFX_07000568.SFX_07000568	sounds/sfx/07000568.wav	568	7
+SFX_07000569	SFX	/Game/Audio/SFX/SFX_07000569.SFX_07000569	sounds/sfx/07000569.wav	569	7
+SFX_07000570	SFX	/Game/Audio/SFX/SFX_07000570.SFX_07000570	sounds/sfx/07000570.wav	570	7
+SFX_07000571	SFX	/Game/Audio/SFX/SFX_07000571.SFX_07000571	sounds/sfx/07000571.wav	571	7
+SFX_07000572	SFX	/Game/Audio/SFX/SFX_07000572.SFX_07000572	sounds/sfx/07000572.wav	572	7
+SFX_07000573	SFX	/Game/Audio/SFX/SFX_07000573.SFX_07000573	sounds/sfx/07000573.wav	573	7
+SFX_07000574	SFX	/Game/Audio/SFX/SFX_07000574.SFX_07000574	sounds/sfx/07000574.wav	574	7
+SFX_07000600	SFX	/Game/Audio/SFX/SFX_07000600.SFX_07000600	sounds/sfx/07000600.wav	600	7
+SFX_07000923	SFX	/Game/Audio/SFX/SFX_07000923.SFX_07000923	sounds/sfx/07000923.wav		
+SFX_08000001	SFX	/Game/Audio/SFX/SFX_08000001.SFX_08000001	sounds/sfx/08000001.wav		
+SFX_08000002	SFX	/Game/Audio/SFX/SFX_08000002.SFX_08000002	sounds/sfx/08000002.wav		
+SFX_08000011	SFX	/Game/Audio/SFX/SFX_08000011.SFX_08000011	sounds/sfx/08000011.wav		
+SFX_08000012	SFX	/Game/Audio/SFX/SFX_08000012.SFX_08000012	sounds/sfx/08000012.wav		
+SFX_08000013	SFX	/Game/Audio/SFX/SFX_08000013.SFX_08000013	sounds/sfx/08000013.wav		
+SFX_08000014	SFX	/Game/Audio/SFX/SFX_08000014.SFX_08000014	sounds/sfx/08000014.wav		
+SFX_08000015	SFX	/Game/Audio/SFX/SFX_08000015.SFX_08000015	sounds/sfx/08000015.wav		
+SFX_08000016	SFX	/Game/Audio/SFX/SFX_08000016.SFX_08000016	sounds/sfx/08000016.wav		
+SFX_08000017	SFX	/Game/Audio/SFX/SFX_08000017.SFX_08000017	sounds/sfx/08000017.wav		
+SFX_08000018	SFX	/Game/Audio/SFX/SFX_08000018.SFX_08000018	sounds/sfx/08000018.wav		
+SFX_08000019	SFX	/Game/Audio/SFX/SFX_08000019.SFX_08000019	sounds/sfx/08000019.wav		
+SFX_08000020	SFX	/Game/Audio/SFX/SFX_08000020.SFX_08000020	sounds/sfx/08000020.wav		
+SFX_08000021	SFX	/Game/Audio/SFX/SFX_08000021.SFX_08000021	sounds/sfx/08000021.wav		
+SFX_08000022	SFX	/Game/Audio/SFX/SFX_08000022.SFX_08000022	sounds/sfx/08000022.wav		
+SFX_08000023	SFX	/Game/Audio/SFX/SFX_08000023.SFX_08000023	sounds/sfx/08000023.wav		
+SFX_08000024	SFX	/Game/Audio/SFX/SFX_08000024.SFX_08000024	sounds/sfx/08000024.wav		
+SFX_0800006	SFX	/Game/Audio/SFX/SFX_0800006.SFX_0800006	sounds/sfx/0800006.wav		
+SFX_account	SFX	/Game/Audio/SFX/SFX_account.SFX_account	sounds/sfx/account.wav		
+SFX_budots	SFX	/Game/Audio/SFX/SFX_budots.SFX_budots	sounds/sfx/budots.wav		
+SFX_cd01	SFX	/Game/Audio/SFX/SFX_cd01.SFX_cd01	sounds/sfx/cd01.wav		
+SFX_cd02	SFX	/Game/Audio/SFX/SFX_cd02.SFX_cd02	sounds/sfx/cd02.wav		
+SFX_cd03	SFX	/Game/Audio/SFX/SFX_cd03.SFX_cd03	sounds/sfx/cd03.wav		
+SFX_cd04	SFX	/Game/Audio/SFX/SFX_cd04.SFX_cd04	sounds/sfx/cd04.wav		
+SFX_cd05	SFX	/Game/Audio/SFX/SFX_cd05.SFX_cd05	sounds/sfx/cd05.wav		
+SFX_diceroll	SFX	/Game/Audio/SFX/SFX_diceroll.SFX_diceroll	sounds/sfx/diceroll.wav		
+SFX_draw	SFX	/Game/Audio/SFX/SFX_draw.SFX_draw	sounds/sfx/draw.wav		
+SFX_fight	SFX	/Game/Audio/SFX/SFX_fight.SFX_fight	sounds/sfx/fight.wav		
+SFX_fornite	SFX	/Game/Audio/SFX/SFX_fornite.SFX_fornite	sounds/sfx/fornite.wav		
+SFX_gamblelose	SFX	/Game/Audio/SFX/SFX_gamblelose.SFX_gamblelose	sounds/sfx/gamblelose.wav		
+SFX_gambleshuffle	SFX	/Game/Audio/SFX/SFX_gambleshuffle.SFX_gambleshuffle	sounds/sfx/gambleshuffle.wav		
+SFX_gamblewin	SFX	/Game/Audio/SFX/SFX_gamblewin.SFX_gamblewin	sounds/sfx/gamblewin.wav		
+SFX_lost	SFX	/Game/Audio/SFX/SFX_lost.SFX_lost	sounds/sfx/lost.wav		
+SFX_pk_combo_00_first_blood	SFX	/Game/Audio/SFX/SFX_pk_combo_00_first_blood.SFX_pk_combo_00_first_blood	sounds/sfx/pk_combo_00_first_blood.wav		
+SFX_pk_combo_01_double_kill	SFX	/Game/Audio/SFX/SFX_pk_combo_01_double_kill.SFX_pk_combo_01_double_kill	sounds/sfx/pk_combo_01_double_kill.wav		
+SFX_pk_combo_02_triple_kill	SFX	/Game/Audio/SFX/SFX_pk_combo_02_triple_kill.SFX_pk_combo_02_triple_kill	sounds/sfx/pk_combo_02_triple_kill.wav		
+SFX_pk_combo_03_ultra_kill	SFX	/Game/Audio/SFX/SFX_pk_combo_03_ultra_kill.SFX_pk_combo_03_ultra_kill	sounds/sfx/pk_combo_03_ultra_kill.wav		
+SFX_pk_combo_04_rampage	SFX	/Game/Audio/SFX/SFX_pk_combo_04_rampage.SFX_pk_combo_04_rampage	sounds/sfx/pk_combo_04_rampage.wav		
+SFX_pk_combo_05_killing_spree	SFX	/Game/Audio/SFX/SFX_pk_combo_05_killing_spree.SFX_pk_combo_05_killing_spree	sounds/sfx/pk_combo_05_killing_spree.wav		
+SFX_pk_combo_06_dominating	SFX	/Game/Audio/SFX/SFX_pk_combo_06_dominating.SFX_pk_combo_06_dominating	sounds/sfx/pk_combo_06_dominating.wav		
+SFX_pk_combo_07_mega_kill	SFX	/Game/Audio/SFX/SFX_pk_combo_07_mega_kill.SFX_pk_combo_07_mega_kill	sounds/sfx/pk_combo_07_mega_kill.wav		
+SFX_pk_combo_08_unstoppable	SFX	/Game/Audio/SFX/SFX_pk_combo_08_unstoppable.SFX_pk_combo_08_unstoppable	sounds/sfx/pk_combo_08_unstoppable.wav		
+SFX_pk_combo_09_wicked_sick	SFX	/Game/Audio/SFX/SFX_pk_combo_09_wicked_sick.SFX_pk_combo_09_wicked_sick	sounds/sfx/pk_combo_09_wicked_sick.wav		
+SFX_pk_combo_10_monster_kill	SFX	/Game/Audio/SFX/SFX_pk_combo_10_monster_kill.SFX_pk_combo_10_monster_kill	sounds/sfx/pk_combo_10_monster_kill.wav		
+SFX_pk_combo_11_god_like	SFX	/Game/Audio/SFX/SFX_pk_combo_11_god_like.SFX_pk_combo_11_god_like	sounds/sfx/pk_combo_11_god_like.wav		
+SFX_pk_combo_12_holy_shit	SFX	/Game/Audio/SFX/SFX_pk_combo_12_holy_shit.SFX_pk_combo_12_holy_shit	sounds/sfx/pk_combo_12_holy_shit.wav		
+SFX_pk_combo_13_ownage	SFX	/Game/Audio/SFX/SFX_pk_combo_13_ownage.SFX_pk_combo_13_ownage	sounds/sfx/pk_combo_13_ownage.wav		
+SFX_pk_combo_14_combo_whore	SFX	/Game/Audio/SFX/SFX_pk_combo_14_combo_whore.SFX_pk_combo_14_combo_whore	sounds/sfx/pk_combo_14_combo_whore.wav		
+SFX_pk_combo_15_combo_whore	SFX	/Game/Audio/SFX/SFX_pk_combo_15_combo_whore.SFX_pk_combo_15_combo_whore	sounds/sfx/pk_combo_15_combo_whore.wav		
+SFX_pk_combo_16_combo_whore	SFX	/Game/Audio/SFX/SFX_pk_combo_16_combo_whore.SFX_pk_combo_16_combo_whore	sounds/sfx/pk_combo_16_combo_whore.wav		
+SFX_pk_combo_17_combo_whore	SFX	/Game/Audio/SFX/SFX_pk_combo_17_combo_whore.SFX_pk_combo_17_combo_whore	sounds/sfx/pk_combo_17_combo_whore.wav		
+SFX_pk_combo_18_combo_whore	SFX	/Game/Audio/SFX/SFX_pk_combo_18_combo_whore.SFX_pk_combo_18_combo_whore	sounds/sfx/pk_combo_18_combo_whore.wav		
+SFX_pk_combo_19_combo_whore	SFX	/Game/Audio/SFX/SFX_pk_combo_19_combo_whore.SFX_pk_combo_19_combo_whore	sounds/sfx/pk_combo_19_combo_whore.wav		
+SFX_win	SFX	/Game/Audio/SFX/SFX_win.SFX_win	sounds/sfx/win.wav		
+SFX_WT_139	SFX	/Game/Audio/SFX/SFX_02000139.SFX_02000139	sounds/sfx/02000139.wav	139	2
+SFX_WT_140	SFX	/Game/Audio/SFX/SFX_02000140.SFX_02000140	sounds/sfx/02000140.wav	140	2
+SFX_WT_141	SFX	/Game/Audio/SFX/SFX_02000141.SFX_02000141	sounds/sfx/02000141.wav	141	2
+SFX_WT_142	SFX	/Game/Audio/SFX/SFX_01000142.SFX_01000142	sounds/sfx/01000142.wav	142	1
+SFX_WT_143	SFX	/Game/Audio/SFX/SFX_01000143.SFX_01000143	sounds/sfx/01000143.wav	143	1
+SFX_WT_144	SFX	/Game/Audio/SFX/SFX_01000144.SFX_01000144	sounds/sfx/01000144.wav	144	1
+SFX_WT_145	SFX	/Game/Audio/SFX/SFX_01000145.SFX_01000145	sounds/sfx/01000145.wav	145	1
+SFX_WT_146	SFX	/Game/Audio/SFX/SFX_01000146.SFX_01000146	sounds/sfx/01000146.wav	146	1
+SFX_WT_147	SFX	/Game/Audio/SFX/SFX_01000147.SFX_01000147	sounds/sfx/01000147.wav	147	1
+SFX_WT_166	SFX	/Game/Audio/SFX/SFX_01000166.SFX_01000166	sounds/sfx/01000166.wav	166	1
+SFX_WT_167	SFX	/Game/Audio/SFX/SFX_01000167.SFX_01000167	sounds/sfx/01000167.wav	167	1
+SFX_WT_168	SFX	/Game/Audio/SFX/SFX_01000168.SFX_01000168	sounds/sfx/01000168.wav	168	1
+SFX_WT_169	SFX	/Game/Audio/SFX/SFX_01000169.SFX_01000169	sounds/sfx/01000169.wav	169	1
+SFX_WT_170	SFX	/Game/Audio/SFX/SFX_01000170.SFX_01000170	sounds/sfx/01000170.wav	170	1
+SFX_WT_171	SFX	/Game/Audio/SFX/SFX_01000171.SFX_01000171	sounds/sfx/01000171.wav	171	1
+SFX_WT_172	SFX	/Game/Audio/SFX/SFX_01000172.SFX_01000172	sounds/sfx/01000172.wav	172	1
+SFX_WT_173	SFX	/Game/Audio/SFX/SFX_01000173.SFX_01000173	sounds/sfx/01000173.wav	173	1
+SFX_WT_174	SFX	/Game/Audio/SFX/SFX_01000174.SFX_01000174	sounds/sfx/01000174.wav	174	1
+SFX_WT_175	SFX	/Game/Audio/SFX/SFX_01000175.SFX_01000175	sounds/sfx/01000175.wav	175	1
+SFX_WT_176	SFX	/Game/Audio/SFX/SFX_01000176.SFX_01000176	sounds/sfx/01000176.wav	176	1
+SFX_WT_177	SFX	/Game/Audio/SFX/SFX_01000177.SFX_01000177	sounds/sfx/01000177.wav	177	1
+SFX_WT_178	SFX	/Game/Audio/SFX/SFX_01000178.SFX_01000178	sounds/sfx/01000178.wav	178	1
+SFX_WT_179	SFX	/Game/Audio/SFX/SFX_01000179.SFX_01000179	sounds/sfx/01000179.wav	179	1
+SFX_WT_180	SFX	/Game/Audio/SFX/SFX_01000180.SFX_01000180	sounds/sfx/01000180.wav	180	1
+SFX_WT_181	SFX	/Game/Audio/SFX/SFX_01000181.SFX_01000181	sounds/sfx/01000181.wav	181	1
+SFX_WT_182	SFX	/Game/Audio/SFX/SFX_01000182.SFX_01000182	sounds/sfx/01000182.wav	182	1
+SFX_WT_184	SFX	/Game/Audio/SFX/SFX_01000184.SFX_01000184	sounds/sfx/01000184.wav	184	1
+SFX_WT_185	SFX	/Game/Audio/SFX/SFX_01000185.SFX_01000185	sounds/sfx/01000185.wav	185	1
+SFX_WT_186	SFX	/Game/Audio/SFX/SFX_01000186.SFX_01000186	sounds/sfx/01000186.wav	186	1
+SFX_WT_187	SFX	/Game/Audio/SFX/SFX_01000187.SFX_01000187	sounds/sfx/01000187.wav	187	1
+SFX_WT_189	SFX	/Game/Audio/SFX/SFX_01000189.SFX_01000189	sounds/sfx/01000189.wav	189	1
+SFX_WT_190	SFX	/Game/Audio/SFX/SFX_01000190.SFX_01000190	sounds/sfx/01000190.wav	190	1
+SFX_WT_191	SFX	/Game/Audio/SFX/SFX_01000191.SFX_01000191	sounds/sfx/01000191.wav	191	1
+SFX_WT_192	SFX	/Game/Audio/SFX/SFX_01000192.SFX_01000192	sounds/sfx/01000192.wav	192	1
+SFX_WT_193	SFX	/Game/Audio/SFX/SFX_01000193.SFX_01000193	sounds/sfx/01000193.wav	193	1
+SFX_WT_194	SFX	/Game/Audio/SFX/SFX_06000194.SFX_06000194	sounds/sfx/06000194.wav	194	6
+SFX_WT_195	SFX	/Game/Audio/SFX/SFX_06000195.SFX_06000195	sounds/sfx/06000195.wav	195	6
+SFX_WT_196	SFX	/Game/Audio/SFX/SFX_06000196.SFX_06000196	sounds/sfx/06000196.wav	196	6
+SFX_WT_197	SFX	/Game/Audio/SFX/SFX_06000197.SFX_06000197	sounds/sfx/06000197.wav	197	6
+SFX_WT_198	SFX	/Game/Audio/SFX/SFX_06000198.SFX_06000198	sounds/sfx/06000198.wav	198	6
+SFX_WT_199	SFX	/Game/Audio/SFX/SFX_06000199.SFX_06000199	sounds/sfx/06000199.wav	199	6
+SFX_WT_200	SFX	/Game/Audio/SFX/SFX_05000200.SFX_05000200	sounds/sfx/05000200.wav	200	5
+SFX_WT_201	SFX	/Game/Audio/SFX/SFX_05000201.SFX_05000201	sounds/sfx/05000201.wav	201	5
+SFX_WT_202	SFX	/Game/Audio/SFX/SFX_05000202.SFX_05000202	sounds/sfx/05000202.wav	202	5
+SFX_WT_203	SFX	/Game/Audio/SFX/SFX_05000203.SFX_05000203	sounds/sfx/05000203.wav	203	5
+SFX_WT_204	SFX	/Game/Audio/SFX/SFX_02000204.SFX_02000204	sounds/sfx/02000204.wav	204	2
+SFX_WT_205	SFX	/Game/Audio/SFX/SFX_05000205.SFX_05000205	sounds/sfx/05000205.wav	205	5
+SFX_WT_206	SFX	/Game/Audio/SFX/SFX_02000206.SFX_02000206	sounds/sfx/02000206.wav	206	2
+SFX_WT_207	SFX	/Game/Audio/SFX/SFX_02000207.SFX_02000207	sounds/sfx/02000207.wav	207	2
+SFX_WT_208	SFX	/Game/Audio/SFX/SFX_05000208.SFX_05000208	sounds/sfx/05000208.wav	208	5
+SFX_WT_209	SFX	/Game/Audio/SFX/SFX_05000209.SFX_05000209	sounds/sfx/05000209.wav	209	5
+SFX_WT_210	SFX	/Game/Audio/SFX/SFX_05000210.SFX_05000210	sounds/sfx/05000210.wav	210	5
+SFX_WT_211	SFX	/Game/Audio/SFX/SFX_06000211.SFX_06000211	sounds/sfx/06000211.wav	211	6
+SFX_WT_212	SFX	/Game/Audio/SFX/SFX_06000212.SFX_06000212	sounds/sfx/06000212.wav	212	6
+SFX_WT_213	SFX	/Game/Audio/SFX/SFX_06000213.SFX_06000213	sounds/sfx/06000213.wav	213	6
+SFX_WT_215	SFX	/Game/Audio/SFX/SFX_06000215.SFX_06000215	sounds/sfx/06000215.wav	215	6
+SFX_WT_216	SFX	/Game/Audio/SFX/SFX_02000216.SFX_02000216	sounds/sfx/02000216.wav	216	2
+SFX_WT_217	SFX	/Game/Audio/SFX/SFX_02000217.SFX_02000217	sounds/sfx/02000217.wav	217	2
+SFX_WT_218	SFX	/Game/Audio/SFX/SFX_02000218.SFX_02000218	sounds/sfx/02000218.wav	218	2
+SFX_WT_219	SFX	/Game/Audio/SFX/SFX_02000219.SFX_02000219	sounds/sfx/02000219.wav	219	2
+SFX_WT_220	SFX	/Game/Audio/SFX/SFX_02000220.SFX_02000220	sounds/sfx/02000220.wav	220	2
+SFX_WT_221	SFX	/Game/Audio/SFX/SFX_02000221.SFX_02000221	sounds/sfx/02000221.wav	221	2
+SFX_WT_222	SFX	/Game/Audio/SFX/SFX_02000222.SFX_02000222	sounds/sfx/02000222.wav	222	2
+SFX_WT_223	SFX	/Game/Audio/SFX/SFX_02000223.SFX_02000223	sounds/sfx/02000223.wav	223	2
+SFX_WT_224	SFX	/Game/Audio/SFX/SFX_02000224.SFX_02000224	sounds/sfx/02000224.wav	224	2
+SFX_WT_225	SFX	/Game/Audio/SFX/SFX_02000225.SFX_02000225	sounds/sfx/02000225.wav	225	2
+SFX_WT_226	SFX	/Game/Audio/SFX/SFX_02000226.SFX_02000226	sounds/sfx/02000226.wav	226	2
+SFX_WT_227	SFX	/Game/Audio/SFX/SFX_02000227.SFX_02000227	sounds/sfx/02000227.wav	227	2
+SFX_WT_228	SFX	/Game/Audio/SFX/SFX_02000228.SFX_02000228	sounds/sfx/02000228.wav	228	2
+SFX_WT_229	SFX	/Game/Audio/SFX/SFX_02000229.SFX_02000229	sounds/sfx/02000229.wav	229	2
+SFX_WT_230	SFX	/Game/Audio/SFX/SFX_02000230.SFX_02000230	sounds/sfx/02000230.wav	230	2
+SFX_WT_231	SFX	/Game/Audio/SFX/SFX_02000231.SFX_02000231	sounds/sfx/02000231.wav	231	2
+SFX_WT_232	SFX	/Game/Audio/SFX/SFX_02000232.SFX_02000232	sounds/sfx/02000232.wav	232	2
+SFX_WT_233	SFX	/Game/Audio/SFX/SFX_02000233.SFX_02000233	sounds/sfx/02000233.wav	233	2
+SFX_WT_234	SFX	/Game/Audio/SFX/SFX_02000234.SFX_02000234	sounds/sfx/02000234.wav	234	2
+SFX_WT_235	SFX	/Game/Audio/SFX/SFX_02000235.SFX_02000235	sounds/sfx/02000235.wav	235	2
+SFX_WT_236	SFX	/Game/Audio/SFX/SFX_02000236.SFX_02000236	sounds/sfx/02000236.wav	236	2
+SFX_WT_237	SFX	/Game/Audio/SFX/SFX_02000237.SFX_02000237	sounds/sfx/02000237.wav	237	2
+SFX_WT_238	SFX	/Game/Audio/SFX/SFX_02000238.SFX_02000238	sounds/sfx/02000238.wav	238	2
+SFX_WT_239	SFX	/Game/Audio/SFX/SFX_02000239.SFX_02000239	sounds/sfx/02000239.wav	239	2
+SFX_WT_240	SFX	/Game/Audio/SFX/SFX_02000240.SFX_02000240	sounds/sfx/02000240.wav	240	2
+SFX_WT_241	SFX	/Game/Audio/SFX/SFX_02000241.SFX_02000241	sounds/sfx/02000241.wav	241	2
+SFX_WT_242	SFX	/Game/Audio/SFX/SFX_02000242.SFX_02000242	sounds/sfx/02000242.wav	242	2
+SFX_WT_243	SFX	/Game/Audio/SFX/SFX_02000243.SFX_02000243	sounds/sfx/02000243.wav	243	2
+SFX_WT_244	SFX	/Game/Audio/SFX/SFX_02000244.SFX_02000244	sounds/sfx/02000244.wav	244	2
+SFX_WT_245	SFX	/Game/Audio/SFX/SFX_02000245.SFX_02000245	sounds/sfx/02000245.wav	245	2
+SFX_WT_246	SFX	/Game/Audio/SFX/SFX_02000246.SFX_02000246	sounds/sfx/02000246.wav	246	2
+SFX_WT_247	SFX	/Game/Audio/SFX/SFX_02000247.SFX_02000247	sounds/sfx/02000247.wav	247	2
+SFX_WT_248	SFX	/Game/Audio/SFX/SFX_02000248.SFX_02000248	sounds/sfx/02000248.wav	248	2
+SFX_WT_249	SFX	/Game/Audio/SFX/SFX_02000249.SFX_02000249	sounds/sfx/02000249.wav	249	2
+SFX_WT_250	SFX	/Game/Audio/SFX/SFX_02000250.SFX_02000250	sounds/sfx/02000250.wav	250	2
+SFX_WT_251	SFX	/Game/Audio/SFX/SFX_02000251.SFX_02000251	sounds/sfx/02000251.wav	251	2
+SFX_WT_252	SFX	/Game/Audio/SFX/SFX_02000252.SFX_02000252	sounds/sfx/02000252.wav	252	2
+SFX_WT_253	SFX	/Game/Audio/SFX/SFX_02000253.SFX_02000253	sounds/sfx/02000253.wav	253	2
+SFX_WT_254	SFX	/Game/Audio/SFX/SFX_02000254.SFX_02000254	sounds/sfx/02000254.wav	254	2
+SFX_WT_255	SFX	/Game/Audio/SFX/SFX_05000255.SFX_05000255	sounds/sfx/05000255.wav	255	5
+SFX_WT_256	SFX	/Game/Audio/SFX/SFX_05000256.SFX_05000256	sounds/sfx/05000256.wav	256	5
+SFX_WT_257	SFX	/Game/Audio/SFX/SFX_05000257.SFX_05000257	sounds/sfx/05000257.wav	257	5
+SFX_WT_258	SFX	/Game/Audio/SFX/SFX_05000258.SFX_05000258	sounds/sfx/05000258.wav	258	5
+SFX_WT_259	SFX	/Game/Audio/SFX/SFX_05000259.SFX_05000259	sounds/sfx/05000259.wav	259	5
+SFX_WT_261	SFX	/Game/Audio/SFX/SFX_00000261.SFX_00000261	sounds/sfx/00000261.wav	261	0
+SFX_WT_262	SFX	/Game/Audio/SFX/SFX_00000262.SFX_00000262	sounds/sfx/00000262.wav	262	0
+SFX_WT_263	SFX	/Game/Audio/SFX/SFX_00000263.SFX_00000263	sounds/sfx/00000263.wav	263	0
+SFX_WT_264	SFX	/Game/Audio/SFX/SFX_00000264.SFX_00000264	sounds/sfx/00000264.wav	264	0
+SFX_WT_265	SFX	/Game/Audio/SFX/SFX_00000265.SFX_00000265	sounds/sfx/00000265.wav	265	0
+SFX_WT_266	SFX	/Game/Audio/SFX/SFX_00000266.SFX_00000266	sounds/sfx/00000266.wav	266	0
+SFX_WT_267	SFX	/Game/Audio/SFX/SFX_00000267.SFX_00000267	sounds/sfx/00000267.wav	267	0
+SFX_WT_268	SFX	/Game/Audio/SFX/SFX_00000268.SFX_00000268	sounds/sfx/00000268.wav	268	0
+SFX_WT_269	SFX	/Game/Audio/SFX/SFX_00000269.SFX_00000269	sounds/sfx/00000269.wav	269	0
+SFX_WT_270	SFX	/Game/Audio/SFX/SFX_00000270.SFX_00000270	sounds/sfx/00000270.wav	270	0
+SFX_WT_271	SFX	/Game/Audio/SFX/SFX_00000271.SFX_00000271	sounds/sfx/00000271.wav	271	0
+SFX_WT_272	SFX	/Game/Audio/SFX/SFX_00000272.SFX_00000272	sounds/sfx/00000272.wav	272	0
+SFX_WT_273	SFX	/Game/Audio/SFX/SFX_00000273.SFX_00000273	sounds/sfx/00000273.wav	273	0
+SFX_WT_274	SFX	/Game/Audio/SFX/SFX_00000274.SFX_00000274	sounds/sfx/00000274.wav	274	0
+SFX_WT_275	SFX	/Game/Audio/SFX/SFX_02000275.SFX_02000275	sounds/sfx/02000275.wav	275	2
+SFX_WT_276	SFX	/Game/Audio/SFX/SFX_02000276.SFX_02000276	sounds/sfx/02000276.wav	276	2
+SFX_WT_277	SFX	/Game/Audio/SFX/SFX_02000277.SFX_02000277	sounds/sfx/02000277.wav	277	2
+SFX_WT_278	SFX	/Game/Audio/SFX/SFX_02000278.SFX_02000278	sounds/sfx/02000278.wav	278	2
+SFX_WT_279	SFX	/Game/Audio/SFX/SFX_02000279.SFX_02000279	sounds/sfx/02000279.wav	279	2
+SFX_WT_280	SFX	/Game/Audio/SFX/SFX_04000280.SFX_04000280	sounds/sfx/04000280.wav	280	4
+SFX_WT_281	SFX	/Game/Audio/SFX/SFX_00000281.SFX_00000281	sounds/sfx/00000281.wav	281	0
+SFX_WT_282	SFX	/Game/Audio/SFX/SFX_00000282.SFX_00000282	sounds/sfx/00000282.wav	282	0
+SFX_WT_283	SFX	/Game/Audio/SFX/SFX_01000283.SFX_01000283	sounds/sfx/01000283.wav	283	1
+SFX_WT_284	SFX	/Game/Audio/SFX/SFX_01000284.SFX_01000284	sounds/sfx/01000284.wav	284	1
+SFX_WT_285	SFX	/Game/Audio/SFX/SFX_01000285.SFX_01000285	sounds/sfx/01000285.wav	285	1
+SFX_WT_286	SFX	/Game/Audio/SFX/SFX_01000286.SFX_01000286	sounds/sfx/01000286.wav	286	1
+SFX_WT_287	SFX	/Game/Audio/SFX/SFX_01000287.SFX_01000287	sounds/sfx/01000287.wav	287	1
+SFX_WT_288	SFX	/Game/Audio/SFX/SFX_01000288.SFX_01000288	sounds/sfx/01000288.wav	288	1
+SFX_WT_289	SFX	/Game/Audio/SFX/SFX_01000289.SFX_01000289	sounds/sfx/01000289.wav	289	1
+SFX_WT_290	SFX	/Game/Audio/SFX/SFX_01000290.SFX_01000290	sounds/sfx/01000290.wav	290	1
+SFX_WT_291	SFX	/Game/Audio/SFX/SFX_01000291.SFX_01000291	sounds/sfx/01000291.wav	291	1
+SFX_WT_292	SFX	/Game/Audio/SFX/SFX_01000292.SFX_01000292	sounds/sfx/01000292.wav	292	1
+SFX_WT_293	SFX	/Game/Audio/SFX/SFX_01000293.SFX_01000293	sounds/sfx/01000293.wav	293	1
+SFX_WT_294	SFX	/Game/Audio/SFX/SFX_01000294.SFX_01000294	sounds/sfx/01000294.wav	294	1
+SFX_WT_295	SFX	/Game/Audio/SFX/SFX_01000295.SFX_01000295	sounds/sfx/01000295.wav	295	1
+SFX_WT_296	SFX	/Game/Audio/SFX/SFX_01000296.SFX_01000296	sounds/sfx/01000296.wav	296	1
+SFX_WT_297	SFX	/Game/Audio/SFX/SFX_01000297.SFX_01000297	sounds/sfx/01000297.wav	297	1
+SFX_WT_298	SFX	/Game/Audio/SFX/SFX_01000298.SFX_01000298	sounds/sfx/01000298.wav	298	1
+SFX_WT_299	SFX	/Game/Audio/SFX/SFX_01000299.SFX_01000299	sounds/sfx/01000299.wav	299	1
+SFX_WT_300	SFX	/Game/Audio/SFX/SFX_02000300.SFX_02000300	sounds/sfx/02000300.wav	300	2
+SFX_WT_301	SFX	/Game/Audio/SFX/SFX_02000301.SFX_02000301	sounds/sfx/02000301.wav	301	2
+SFX_WT_302	SFX	/Game/Audio/SFX/SFX_02000302.SFX_02000302	sounds/sfx/02000302.wav	302	2
+SFX_WT_303	SFX	/Game/Audio/SFX/SFX_02000303.SFX_02000303	sounds/sfx/02000303.wav	303	2
+SFX_WT_304	SFX	/Game/Audio/SFX/SFX_02000304.SFX_02000304	sounds/sfx/02000304.wav	304	2
+SFX_WT_305	SFX	/Game/Audio/SFX/SFX_02000305.SFX_02000305	sounds/sfx/02000305.wav	305	2
+SFX_WT_306	SFX	/Game/Audio/SFX/SFX_02000306.SFX_02000306	sounds/sfx/02000306.wav	306	2
+SFX_WT_307	SFX	/Game/Audio/SFX/SFX_02000307.SFX_02000307	sounds/sfx/02000307.wav	307	2
+SFX_WT_308	SFX	/Game/Audio/SFX/SFX_02000308.SFX_02000308	sounds/sfx/02000308.wav	308	2
+SFX_WT_309	SFX	/Game/Audio/SFX/SFX_02000309.SFX_02000309	sounds/sfx/02000309.wav	309	2
+SFX_WT_310	SFX	/Game/Audio/SFX/SFX_02000310.SFX_02000310	sounds/sfx/02000310.wav	310	2
+SFX_WT_311	SFX	/Game/Audio/SFX/SFX_02000311.SFX_02000311	sounds/sfx/02000311.wav	311	2
+SFX_WT_312	SFX	/Game/Audio/SFX/SFX_02000312.SFX_02000312	sounds/sfx/02000312.wav	312	2
+SFX_WT_313	SFX	/Game/Audio/SFX/SFX_02000313.SFX_02000313	sounds/sfx/02000313.wav	313	2
+SFX_WT_314	SFX	/Game/Audio/SFX/SFX_02000314.SFX_02000314	sounds/sfx/02000314.wav	314	2
+SFX_WT_315	SFX	/Game/Audio/SFX/SFX_02000315.SFX_02000315	sounds/sfx/02000315.wav	315	2
+SFX_WT_316	SFX	/Game/Audio/SFX/SFX_02000316.SFX_02000316	sounds/sfx/02000316.wav	316	2
+SFX_WT_317	SFX	/Game/Audio/SFX/SFX_02000317.SFX_02000317	sounds/sfx/02000317.wav	317	2
+SFX_WT_318	SFX	/Game/Audio/SFX/SFX_02000318.SFX_02000318	sounds/sfx/02000318.wav	318	2
+SFX_WT_319	SFX	/Game/Audio/SFX/SFX_02000319.SFX_02000319	sounds/sfx/02000319.wav	319	2
+SFX_WT_320	SFX	/Game/Audio/SFX/SFX_06000320.SFX_06000320	sounds/sfx/06000320.wav	320	6
+SFX_WT_321	SFX	/Game/Audio/SFX/SFX_06000321.SFX_06000321	sounds/sfx/06000321.wav	321	6
+SFX_WT_322	SFX	/Game/Audio/SFX/SFX_06000322.SFX_06000322	sounds/sfx/06000322.wav	322	6
+SFX_WT_323	SFX	/Game/Audio/SFX/SFX_06000323.SFX_06000323	sounds/sfx/06000323.wav	323	6
+SFX_WT_324	SFX	/Game/Audio/SFX/SFX_06000324.SFX_06000324	sounds/sfx/06000324.wav	324	6
+SFX_WT_325	SFX	/Game/Audio/SFX/SFX_06000325.SFX_06000325	sounds/sfx/06000325.wav	325	6
+SFX_WT_326	SFX	/Game/Audio/SFX/SFX_06000326.SFX_06000326	sounds/sfx/06000326.wav	326	6
+SFX_WT_327	SFX	/Game/Audio/SFX/SFX_06000327.SFX_06000327	sounds/sfx/06000327.wav	327	6
+SFX_WT_328	SFX	/Game/Audio/SFX/SFX_04000328.SFX_04000328	sounds/sfx/04000328.wav	328	4
+SFX_WT_329	SFX	/Game/Audio/SFX/SFX_02000329.SFX_02000329	sounds/sfx/02000329.wav	329	2
+SFX_WT_330	SFX	/Game/Audio/SFX/SFX_01000330.SFX_01000330	sounds/sfx/01000330.wav	330	1
+SFX_WT_331	SFX	/Game/Audio/SFX/SFX_00000331.SFX_00000331	sounds/sfx/00000331.wav	331	0
+SFX_WT_332	SFX	/Game/Audio/SFX/SFX_01000332.SFX_01000332	sounds/sfx/01000332.wav	332	1
+SFX_WT_333	SFX	/Game/Audio/SFX/SFX_01000333.SFX_01000333	sounds/sfx/01000333.wav	333	1
+SFX_WT_335	SFX	/Game/Audio/SFX/SFX_01000335.SFX_01000335	sounds/sfx/01000335.wav	335	1
+SFX_WT_336	SFX	/Game/Audio/SFX/SFX_01000336.SFX_01000336	sounds/sfx/01000336.wav	336	1
+SFX_WT_337	SFX	/Game/Audio/SFX/SFX_01000337.SFX_01000337	sounds/sfx/01000337.wav	337	1
+SFX_WT_338	SFX	/Game/Audio/SFX/SFX_01000338.SFX_01000338	sounds/sfx/01000338.wav	338	1
+SFX_WT_339	SFX	/Game/Audio/SFX/SFX_01000339.SFX_01000339	sounds/sfx/01000339.wav	339	1
+SFX_WT_340	SFX	/Game/Audio/SFX/SFX_01000340.SFX_01000340	sounds/sfx/01000340.wav	340	1
+SFX_WT_341	SFX	/Game/Audio/SFX/SFX_01000341.SFX_01000341	sounds/sfx/01000341.wav	341	1
+SFX_WT_342	SFX	/Game/Audio/SFX/SFX_01000342.SFX_01000342	sounds/sfx/01000342.wav	342	1
+SFX_WT_343	SFX	/Game/Audio/SFX/SFX_01000343.SFX_01000343	sounds/sfx/01000343.wav	343	1
+SFX_WT_344	SFX	/Game/Audio/SFX/SFX_01000344.SFX_01000344	sounds/sfx/01000344.wav	344	1
+SFX_WT_345	SFX	/Game/Audio/SFX/SFX_01000345.SFX_01000345	sounds/sfx/01000345.wav	345	1
+SFX_WT_346	SFX	/Game/Audio/SFX/SFX_01000346.SFX_01000346	sounds/sfx/01000346.wav	346	1
+SFX_WT_347	SFX	/Game/Audio/SFX/SFX_01000347.SFX_01000347	sounds/sfx/01000347.wav	347	1
+SFX_WT_348	SFX	/Game/Audio/SFX/SFX_01000348.SFX_01000348	sounds/sfx/01000348.wav	348	1
+SFX_WT_349	SFX	/Game/Audio/SFX/SFX_04000349.SFX_04000349	sounds/sfx/04000349.wav	349	4
+SFX_WT_351	SFX	/Game/Audio/SFX/SFX_06000351.SFX_06000351	sounds/sfx/06000351.wav	351	6
+SFX_WT_352	SFX	/Game/Audio/SFX/SFX_06000352.SFX_06000352	sounds/sfx/06000352.wav	352	6
+SFX_WT_353	SFX	/Game/Audio/SFX/SFX_06000353.SFX_06000353	sounds/sfx/06000353.wav	353	6
+SFX_WT_354	SFX	/Game/Audio/SFX/SFX_06000354.SFX_06000354	sounds/sfx/06000354.wav	354	6
+SFX_WT_355	SFX	/Game/Audio/SFX/SFX_06000355.SFX_06000355	sounds/sfx/06000355.wav	355	6
+SFX_WT_356	SFX	/Game/Audio/SFX/SFX_06000356.SFX_06000356	sounds/sfx/06000356.wav	356	6
+SFX_WT_357	SFX	/Game/Audio/SFX/SFX_06000357.SFX_06000357	sounds/sfx/06000357.wav	357	6
+SFX_WT_358	SFX	/Game/Audio/SFX/SFX_06000358.SFX_06000358	sounds/sfx/06000358.wav	358	6
+SFX_WT_359	SFX	/Game/Audio/SFX/SFX_06000359.SFX_06000359	sounds/sfx/06000359.wav	359	6
+SFX_WT_360	SFX	/Game/Audio/SFX/SFX_06000360.SFX_06000360	sounds/sfx/06000360.wav	360	6
+SFX_WT_361	SFX	/Game/Audio/SFX/SFX_06000361.SFX_06000361	sounds/sfx/06000361.wav	361	6
+SFX_WT_362	SFX	/Game/Audio/SFX/SFX_06000362.SFX_06000362	sounds/sfx/06000362.wav	362	6
+SFX_WT_363	SFX	/Game/Audio/SFX/SFX_06000363.SFX_06000363	sounds/sfx/06000363.wav	363	6
+SFX_WT_364	SFX	/Game/Audio/SFX/SFX_05000364.SFX_05000364	sounds/sfx/05000364.wav	364	5
+SFX_WT_365	SFX	/Game/Audio/SFX/SFX_06000365.SFX_06000365	sounds/sfx/06000365.wav	365	6
+SFX_WT_366	SFX	/Game/Audio/SFX/SFX_06000366.SFX_06000366	sounds/sfx/06000366.wav	366	6
+SFX_WT_367	SFX	/Game/Audio/SFX/SFX_06000367.SFX_06000367	sounds/sfx/06000367.wav	367	6
+SFX_WT_368	SFX	/Game/Audio/SFX/SFX_06000368.SFX_06000368	sounds/sfx/06000368.wav	368	6
+SFX_WT_369	SFX	/Game/Audio/SFX/SFX_06000369.SFX_06000369	sounds/sfx/06000369.wav	369	6
+SFX_WT_370	SFX	/Game/Audio/SFX/SFX_06000370.SFX_06000370	sounds/sfx/06000370.wav	370	6
+SFX_WT_371	SFX	/Game/Audio/SFX/SFX_06000371.SFX_06000371	sounds/sfx/06000371.wav	371	6
+SFX_WT_372	SFX	/Game/Audio/SFX/SFX_06000372.SFX_06000372	sounds/sfx/06000372.wav	372	6
+SFX_WT_373	SFX	/Game/Audio/SFX/SFX_06000373.SFX_06000373	sounds/sfx/06000373.wav	373	6
+SFX_WT_374	SFX	/Game/Audio/SFX/SFX_01000374.SFX_01000374	sounds/sfx/01000374.wav	374	1
+SFX_WT_375	SFX	/Game/Audio/SFX/SFX_01000375.SFX_01000375	sounds/sfx/01000375.wav	375	1
+SFX_WT_376	SFX	/Game/Audio/SFX/SFX_01000376.SFX_01000376	sounds/sfx/01000376.wav	376	1
+SFX_WT_377	SFX	/Game/Audio/SFX/SFX_01000377.SFX_01000377	sounds/sfx/01000377.wav	377	1
+SFX_WT_378	SFX	/Game/Audio/SFX/SFX_01000378.SFX_01000378	sounds/sfx/01000378.wav	378	1
+SFX_WT_379	SFX	/Game/Audio/SFX/SFX_01000379.SFX_01000379	sounds/sfx/01000379.wav	379	1
+SFX_WT_380	SFX	/Game/Audio/SFX/SFX_01000380.SFX_01000380	sounds/sfx/01000380.wav	380	1
+SFX_WT_381	SFX	/Game/Audio/SFX/SFX_01000381.SFX_01000381	sounds/sfx/01000381.wav	381	1
+SFX_WT_382	SFX	/Game/Audio/SFX/SFX_01000382.SFX_01000382	sounds/sfx/01000382.wav	382	1
+SFX_WT_383	SFX	/Game/Audio/SFX/SFX_01000383.SFX_01000383	sounds/sfx/01000383.wav	383	1
+SFX_WT_384	SFX	/Game/Audio/SFX/SFX_01000384.SFX_01000384	sounds/sfx/01000384.wav	384	1
+SFX_WT_385	SFX	/Game/Audio/SFX/SFX_01000385.SFX_01000385	sounds/sfx/01000385.wav	385	1
+SFX_WT_386	SFX	/Game/Audio/SFX/SFX_01000386.SFX_01000386	sounds/sfx/01000386.wav	386	1
+SFX_WT_387	SFX	/Game/Audio/SFX/SFX_01000387.SFX_01000387	sounds/sfx/01000387.wav	387	1
+SFX_WT_388	SFX	/Game/Audio/SFX/SFX_06000388.SFX_06000388	sounds/sfx/06000388.wav	388	6
+SFX_WT_389	SFX	/Game/Audio/SFX/SFX_06000389.SFX_06000389	sounds/sfx/06000389.wav	389	6
+SFX_WT_390	SFX	/Game/Audio/SFX/SFX_06000390.SFX_06000390	sounds/sfx/06000390.wav	390	6
+SFX_WT_391	SFX	/Game/Audio/SFX/SFX_06000391.SFX_06000391	sounds/sfx/06000391.wav	391	6
+SFX_WT_392	SFX	/Game/Audio/SFX/SFX_05000392.SFX_05000392	sounds/sfx/05000392.wav	392	5
+SFX_WT_393	SFX	/Game/Audio/SFX/SFX_05000393.SFX_05000393	sounds/sfx/05000393.wav	393	5
+SFX_WT_394	SFX	/Game/Audio/SFX/SFX_05000394.SFX_05000394	sounds/sfx/05000394.wav	394	5
+SFX_WT_395	SFX	/Game/Audio/SFX/SFX_06000395.SFX_06000395	sounds/sfx/06000395.wav	395	6
+SFX_WT_396	SFX	/Game/Audio/SFX/SFX_06000396.SFX_06000396	sounds/sfx/06000396.wav	396	6
+SFX_WT_397	SFX	/Game/Audio/SFX/SFX_07000397.SFX_07000397	sounds/sfx/07000397.wav	397	7
+SFX_WT_398	SFX	/Game/Audio/SFX/SFX_07000398.SFX_07000398	sounds/sfx/07000398.wav	398	7
+SFX_WT_399	SFX	/Game/Audio/SFX/SFX_07000399.SFX_07000399	sounds/sfx/07000399.wav	399	7
+SFX_WT_400	SFX	/Game/Audio/SFX/SFX_07000400.SFX_07000400	sounds/sfx/07000400.wav	400	7
+SFX_WT_401	SFX	/Game/Audio/SFX/SFX_07000401.SFX_07000401	sounds/sfx/07000401.wav	401	7
+SFX_WT_402	SFX	/Game/Audio/SFX/SFX_07000402.SFX_07000402	sounds/sfx/07000402.wav	402	7
+SFX_WT_403	SFX	/Game/Audio/SFX/SFX_05000403.SFX_05000403	sounds/sfx/05000403.wav	403	5
+SFX_WT_404	SFX	/Game/Audio/SFX/SFX_07000404.SFX_07000404	sounds/sfx/07000404.wav	404	7
+SFX_WT_405	SFX	/Game/Audio/SFX/SFX_07000405.SFX_07000405	sounds/sfx/07000405.wav	405	7
+SFX_WT_406	SFX	/Game/Audio/SFX/SFX_05000406.SFX_05000406	sounds/sfx/05000406.wav	406	5
+SFX_WT_407	SFX	/Game/Audio/SFX/SFX_05000407.SFX_05000407	sounds/sfx/05000407.wav	407	5
+SFX_WT_408	SFX	/Game/Audio/SFX/SFX_05000408.SFX_05000408	sounds/sfx/05000408.wav	408	5
+SFX_WT_409	SFX	/Game/Audio/SFX/SFX_05000409.SFX_05000409	sounds/sfx/05000409.wav	409	5
+SFX_WT_410	SFX	/Game/Audio/SFX/SFX_06000410.SFX_06000410	sounds/sfx/06000410.wav	410	6
+SFX_WT_411	SFX	/Game/Audio/SFX/SFX_07000411.SFX_07000411	sounds/sfx/07000411.wav	411	7
+SFX_WT_412	SFX	/Game/Audio/SFX/SFX_05000412.SFX_05000412	sounds/sfx/05000412.wav	412	5
+SFX_WT_413	SFX	/Game/Audio/SFX/SFX_05000413.SFX_05000413	sounds/sfx/05000413.wav	413	5
+SFX_WT_414	SFX	/Game/Audio/SFX/SFX_05000414.SFX_05000414	sounds/sfx/05000414.wav	414	5
+SFX_WT_415	SFX	/Game/Audio/SFX/SFX_06000415.SFX_06000415	sounds/sfx/06000415.wav	415	6
+SFX_WT_416	SFX	/Game/Audio/SFX/SFX_07000416.SFX_07000416	sounds/sfx/07000416.wav	416	7
+SFX_WT_417	SFX	/Game/Audio/SFX/SFX_07000417.SFX_07000417	sounds/sfx/07000417.wav	417	7
+SFX_WT_418	SFX	/Game/Audio/SFX/SFX_07000418.SFX_07000418	sounds/sfx/07000418.wav	418	7
+SFX_WT_419	SFX	/Game/Audio/SFX/SFX_07000419.SFX_07000419	sounds/sfx/07000419.wav	419	7
+SFX_WT_420	SFX	/Game/Audio/SFX/SFX_07000420.SFX_07000420	sounds/sfx/07000420.wav	420	7
+SFX_WT_421	SFX	/Game/Audio/SFX/SFX_07000421.SFX_07000421	sounds/sfx/07000421.wav	421	7
+SFX_WT_422	SFX	/Game/Audio/SFX/SFX_07000422.SFX_07000422	sounds/sfx/07000422.wav	422	7
+SFX_WT_423	SFX	/Game/Audio/SFX/SFX_07000423.SFX_07000423	sounds/sfx/07000423.wav	423	7
+SFX_WT_424	SFX	/Game/Audio/SFX/SFX_07000424.SFX_07000424	sounds/sfx/07000424.wav	424	7
+SFX_WT_425	SFX	/Game/Audio/SFX/SFX_07000425.SFX_07000425	sounds/sfx/07000425.wav	425	7
+SFX_WT_426	SFX	/Game/Audio/SFX/SFX_07000426.SFX_07000426	sounds/sfx/07000426.wav	426	7
+SFX_WT_427	SFX	/Game/Audio/SFX/SFX_05000427.SFX_05000427	sounds/sfx/05000427.wav	427	5
+SFX_WT_428	SFX	/Game/Audio/SFX/SFX_05000428.SFX_05000428	sounds/sfx/05000428.wav	428	5
+SFX_WT_429	SFX	/Game/Audio/SFX/SFX_05000429.SFX_05000429	sounds/sfx/05000429.wav	429	5
+SFX_WT_430	SFX	/Game/Audio/SFX/SFX_05000430.SFX_05000430	sounds/sfx/05000430.wav	430	5
+SFX_WT_431	SFX	/Game/Audio/SFX/SFX_05000431.SFX_05000431	sounds/sfx/05000431.wav	431	5
+SFX_WT_432	SFX	/Game/Audio/SFX/SFX_05000432.SFX_05000432	sounds/sfx/05000432.wav	432	5
+SFX_WT_433	SFX	/Game/Audio/SFX/SFX_05000433.SFX_05000433	sounds/sfx/05000433.wav	433	5
+SFX_WT_434	SFX	/Game/Audio/SFX/SFX_05000434.SFX_05000434	sounds/sfx/05000434.wav	434	5
+SFX_WT_435	SFX	/Game/Audio/SFX/SFX_05000435.SFX_05000435	sounds/sfx/05000435.wav	435	5
+SFX_WT_436	SFX	/Game/Audio/SFX/SFX_05000436.SFX_05000436	sounds/sfx/05000436.wav	436	5
+SFX_WT_437	SFX	/Game/Audio/SFX/SFX_06000437.SFX_06000437	sounds/sfx/06000437.wav	437	6
+SFX_WT_438	SFX	/Game/Audio/SFX/SFX_06000438.SFX_06000438	sounds/sfx/06000438.wav	438	6
+SFX_WT_439	SFX	/Game/Audio/SFX/SFX_06000439.SFX_06000439	sounds/sfx/06000439.wav	439	6
+SFX_WT_440	SFX	/Game/Audio/SFX/SFX_06000440.SFX_06000440	sounds/sfx/06000440.wav	440	6
+SFX_WT_441	SFX	/Game/Audio/SFX/SFX_06000441.SFX_06000441	sounds/sfx/06000441.wav	441	6
+SFX_WT_442	SFX	/Game/Audio/SFX/SFX_07000442.SFX_07000442	sounds/sfx/07000442.wav	442	7
+SFX_WT_443	SFX	/Game/Audio/SFX/SFX_07000443.SFX_07000443	sounds/sfx/07000443.wav	443	7
+SFX_WT_444	SFX	/Game/Audio/SFX/SFX_07000444.SFX_07000444	sounds/sfx/07000444.wav	444	7
+SFX_WT_445	SFX	/Game/Audio/SFX/SFX_07000445.SFX_07000445	sounds/sfx/07000445.wav	445	7
+SFX_WT_446	SFX	/Game/Audio/SFX/SFX_07000446.SFX_07000446	sounds/sfx/07000446.wav	446	7
+SFX_WT_447	SFX	/Game/Audio/SFX/SFX_07000447.SFX_07000447	sounds/sfx/07000447.wav	447	7
+SFX_WT_448	SFX	/Game/Audio/SFX/SFX_07000448.SFX_07000448	sounds/sfx/07000448.wav	448	7
+SFX_WT_449	SFX	/Game/Audio/SFX/SFX_07000449.SFX_07000449	sounds/sfx/07000449.wav	449	7
+SFX_WT_450	SFX	/Game/Audio/SFX/SFX_07000450.SFX_07000450	sounds/sfx/07000450.wav	450	7
+SFX_WT_451	SFX	/Game/Audio/SFX/SFX_07000451.SFX_07000451	sounds/sfx/07000451.wav	451	7
+SFX_WT_452	SFX	/Game/Audio/SFX/SFX_07000452.SFX_07000452	sounds/sfx/07000452.wav	452	7
+SFX_WT_453	SFX	/Game/Audio/SFX/SFX_07000453.SFX_07000453	sounds/sfx/07000453.wav	453	7
+SFX_WT_454	SFX	/Game/Audio/SFX/SFX_05000454.SFX_05000454	sounds/sfx/05000454.wav	454	5
+SFX_WT_455	SFX	/Game/Audio/SFX/SFX_07000455.SFX_07000455	sounds/sfx/07000455.wav	455	7
+SFX_WT_456	SFX	/Game/Audio/SFX/SFX_07000456.SFX_07000456	sounds/sfx/07000456.wav	456	7
+SFX_WT_457	SFX	/Game/Audio/SFX/SFX_07000457.SFX_07000457	sounds/sfx/07000457.wav	457	7
+SFX_WT_458	SFX	/Game/Audio/SFX/SFX_07000458.SFX_07000458	sounds/sfx/07000458.wav	458	7
+SFX_WT_459	SFX	/Game/Audio/SFX/SFX_07000459.SFX_07000459	sounds/sfx/07000459.wav	459	7
+SFX_WT_460	SFX	/Game/Audio/SFX/SFX_07000460.SFX_07000460	sounds/sfx/07000460.wav	460	7
+SFX_WT_461	SFX	/Game/Audio/SFX/SFX_07000461.SFX_07000461	sounds/sfx/07000461.wav	461	7
+SFX_WT_462	SFX	/Game/Audio/SFX/SFX_07000462.SFX_07000462	sounds/sfx/07000462.wav	462	7
+SFX_WT_463	SFX	/Game/Audio/SFX/SFX_07000463.SFX_07000463	sounds/sfx/07000463.wav	463	7
+SFX_WT_464	SFX	/Game/Audio/SFX/SFX_06000464.SFX_06000464	sounds/sfx/06000464.wav	464	6
+SFX_WT_465	SFX	/Game/Audio/SFX/SFX_06000465.SFX_06000465	sounds/sfx/06000465.wav	465	6
+SFX_WT_466	SFX	/Game/Audio/SFX/SFX_06000466.SFX_06000466	sounds/sfx/06000466.wav	466	6
+SFX_WT_467	SFX	/Game/Audio/SFX/SFX_06000467.SFX_06000467	sounds/sfx/06000467.wav	467	6
+SFX_WT_468	SFX	/Game/Audio/SFX/SFX_06000468.SFX_06000468	sounds/sfx/06000468.wav	468	6
+SFX_WT_469	SFX	/Game/Audio/SFX/SFX_06000469.SFX_06000469	sounds/sfx/06000469.wav	469	6
+SFX_WT_470	SFX	/Game/Audio/SFX/SFX_06000470.SFX_06000470	sounds/sfx/06000470.wav	470	6
+SFX_WT_471	SFX	/Game/Audio/SFX/SFX_06000471.SFX_06000471	sounds/sfx/06000471.wav	471	6
+SFX_WT_472	SFX	/Game/Audio/SFX/SFX_06000472.SFX_06000472	sounds/sfx/06000472.wav	472	6
+SFX_WT_473	SFX	/Game/Audio/SFX/SFX_06000473.SFX_06000473	sounds/sfx/06000473.wav	473	6
+SFX_WT_474	SFX	/Game/Audio/SFX/SFX_06000474.SFX_06000474	sounds/sfx/06000474.wav	474	6
+SFX_WT_475	SFX	/Game/Audio/SFX/SFX_06000475.SFX_06000475	sounds/sfx/06000475.wav	475	6
+SFX_WT_476	SFX	/Game/Audio/SFX/SFX_05000476.SFX_05000476	sounds/sfx/05000476.wav	476	5
+SFX_WT_477	SFX	/Game/Audio/SFX/SFX_05000477.SFX_05000477	sounds/sfx/05000477.wav	477	5
+SFX_WT_478	SFX	/Game/Audio/SFX/SFX_05000478.SFX_05000478	sounds/sfx/05000478.wav	478	5
+SFX_WT_479	SFX	/Game/Audio/SFX/SFX_06000479.SFX_06000479	sounds/sfx/06000479.wav	479	6
+SFX_WT_480	SFX	/Game/Audio/SFX/SFX_06000480.SFX_06000480	sounds/sfx/06000480.wav	480	6
+SFX_WT_481	SFX	/Game/Audio/SFX/SFX_06000481.SFX_06000481	sounds/sfx/06000481.wav	481	6
+SFX_WT_482	SFX	/Game/Audio/SFX/SFX_06000482.SFX_06000482	sounds/sfx/06000482.wav	482	6
+SFX_WT_483	SFX	/Game/Audio/SFX/SFX_06000483.SFX_06000483	sounds/sfx/06000483.wav	483	6
+SFX_WT_484	SFX	/Game/Audio/SFX/SFX_06000484.SFX_06000484	sounds/sfx/06000484.wav	484	6
+SFX_WT_485	SFX	/Game/Audio/SFX/SFX_06000485.SFX_06000485	sounds/sfx/06000485.wav	485	6
+SFX_WT_486	SFX	/Game/Audio/SFX/SFX_06000486.SFX_06000486	sounds/sfx/06000486.wav	486	6
+SFX_WT_487	SFX	/Game/Audio/SFX/SFX_06000487.SFX_06000487	sounds/sfx/06000487.wav	487	6
+SFX_WT_488	SFX	/Game/Audio/SFX/SFX_06000488.SFX_06000488	sounds/sfx/06000488.wav	488	6
+SFX_WT_489	SFX	/Game/Audio/SFX/SFX_06000489.SFX_06000489	sounds/sfx/06000489.wav	489	6
+SFX_WT_490	SFX	/Game/Audio/SFX/SFX_06000490.SFX_06000490	sounds/sfx/06000490.wav	490	6
+SFX_WT_491	SFX	/Game/Audio/SFX/SFX_06000491.SFX_06000491	sounds/sfx/06000491.wav	491	6
+SFX_WT_492	SFX	/Game/Audio/SFX/SFX_06000492.SFX_06000492	sounds/sfx/06000492.wav	492	6
+SFX_WT_493	SFX	/Game/Audio/SFX/SFX_06000493.SFX_06000493	sounds/sfx/06000493.wav	493	6
+SFX_WT_494	SFX	/Game/Audio/SFX/SFX_06000494.SFX_06000494	sounds/sfx/06000494.wav	494	6
+SFX_WT_495	SFX	/Game/Audio/SFX/SFX_06000495.SFX_06000495	sounds/sfx/06000495.wav	495	6
+SFX_WT_496	SFX	/Game/Audio/SFX/SFX_06000496.SFX_06000496	sounds/sfx/06000496.wav	496	6
+SFX_WT_497	SFX	/Game/Audio/SFX/SFX_06000497.SFX_06000497	sounds/sfx/06000497.wav	497	6
+SFX_WT_498	SFX	/Game/Audio/SFX/SFX_06000498.SFX_06000498	sounds/sfx/06000498.wav	498	6
+SFX_WT_499	SFX	/Game/Audio/SFX/SFX_06000499.SFX_06000499	sounds/sfx/06000499.wav	499	6
+SFX_WT_500	SFX	/Game/Audio/SFX/SFX_06000500.SFX_06000500	sounds/sfx/06000500.wav	500	6
+SFX_WT_501	SFX	/Game/Audio/SFX/SFX_06000501.SFX_06000501	sounds/sfx/06000501.wav	501	6
+SFX_WT_502	SFX	/Game/Audio/SFX/SFX_06000502.SFX_06000502	sounds/sfx/06000502.wav	502	6
+SFX_WT_503	SFX	/Game/Audio/SFX/SFX_06000503.SFX_06000503	sounds/sfx/06000503.wav	503	6
+SFX_WT_504	SFX	/Game/Audio/SFX/SFX_06000504.SFX_06000504	sounds/sfx/06000504.wav	504	6
+SFX_WT_505	SFX	/Game/Audio/SFX/SFX_06000505.SFX_06000505	sounds/sfx/06000505.wav	505	6
+SFX_WT_506	SFX	/Game/Audio/SFX/SFX_06000506.SFX_06000506	sounds/sfx/06000506.wav	506	6
+SFX_WT_507	SFX	/Game/Audio/SFX/SFX_06000507.SFX_06000507	sounds/sfx/06000507.wav	507	6
+SFX_WT_508	SFX	/Game/Audio/SFX/SFX_06000508.SFX_06000508	sounds/sfx/06000508.wav	508	6
+SFX_WT_509	SFX	/Game/Audio/SFX/SFX_06000509.SFX_06000509	sounds/sfx/06000509.wav	509	6
+SFX_WT_510	SFX	/Game/Audio/SFX/SFX_06000510.SFX_06000510	sounds/sfx/06000510.wav	510	6
+SFX_WT_511	SFX	/Game/Audio/SFX/SFX_06000511.SFX_06000511	sounds/sfx/06000511.wav	511	6
+SFX_WT_512	SFX	/Game/Audio/SFX/SFX_06000512.SFX_06000512	sounds/sfx/06000512.wav	512	6
+SFX_WT_513	SFX	/Game/Audio/SFX/SFX_06000513.SFX_06000513	sounds/sfx/06000513.wav	513	6
+SFX_WT_514	SFX	/Game/Audio/SFX/SFX_06000514.SFX_06000514	sounds/sfx/06000514.wav	514	6
+SFX_WT_515	SFX	/Game/Audio/SFX/SFX_05000515.SFX_05000515	sounds/sfx/05000515.wav	515	5
+SFX_WT_516	SFX	/Game/Audio/SFX/SFX_05000516.SFX_05000516	sounds/sfx/05000516.wav	516	5
+SFX_WT_517	SFX	/Game/Audio/SFX/SFX_06000517.SFX_06000517	sounds/sfx/06000517.wav	517	6
+SFX_WT_518	SFX	/Game/Audio/SFX/SFX_06000518.SFX_06000518	sounds/sfx/06000518.wav	518	6
+SFX_WT_519	SFX	/Game/Audio/SFX/SFX_06000519.SFX_06000519	sounds/sfx/06000519.wav	519	6
+SFX_WT_520	SFX	/Game/Audio/SFX/SFX_06000520.SFX_06000520	sounds/sfx/06000520.wav	520	6
+SFX_WT_521	SFX	/Game/Audio/SFX/SFX_06000521.SFX_06000521	sounds/sfx/06000521.wav	521	6
+SFX_WT_522	SFX	/Game/Audio/SFX/SFX_06000522.SFX_06000522	sounds/sfx/06000522.wav	522	6
+SFX_WT_523	SFX	/Game/Audio/SFX/SFX_06000523.SFX_06000523	sounds/sfx/06000523.wav	523	6
+SFX_WT_524	SFX	/Game/Audio/SFX/SFX_06000524.SFX_06000524	sounds/sfx/06000524.wav	524	6
+SFX_WT_525	SFX	/Game/Audio/SFX/SFX_06000525.SFX_06000525	sounds/sfx/06000525.wav	525	6
+SFX_WT_526	SFX	/Game/Audio/SFX/SFX_06000526.SFX_06000526	sounds/sfx/06000526.wav	526	6
+SFX_WT_527	SFX	/Game/Audio/SFX/SFX_06000527.SFX_06000527	sounds/sfx/06000527.wav	527	6
+SFX_WT_528	SFX	/Game/Audio/SFX/SFX_06000528.SFX_06000528	sounds/sfx/06000528.wav	528	6
+SFX_WT_529	SFX	/Game/Audio/SFX/SFX_06000529.SFX_06000529	sounds/sfx/06000529.wav	529	6
+SFX_WT_530	SFX	/Game/Audio/SFX/SFX_06000530.SFX_06000530	sounds/sfx/06000530.wav	530	6
+SFX_WT_531	SFX	/Game/Audio/SFX/SFX_06000531.SFX_06000531	sounds/sfx/06000531.wav	531	6
+SFX_WT_532	SFX	/Game/Audio/SFX/SFX_06000532.SFX_06000532	sounds/sfx/06000532.wav	532	6
+SFX_WT_533	SFX	/Game/Audio/SFX/SFX_06000533.SFX_06000533	sounds/sfx/06000533.wav	533	6
+SFX_WT_534	SFX	/Game/Audio/SFX/SFX_06000534.SFX_06000534	sounds/sfx/06000534.wav	534	6
+SFX_WT_535	SFX	/Game/Audio/SFX/SFX_06000535.SFX_06000535	sounds/sfx/06000535.wav	535	6
+SFX_WT_536	SFX	/Game/Audio/SFX/SFX_07000536.SFX_07000536	sounds/sfx/07000536.wav	536	7
+SFX_WT_537	SFX	/Game/Audio/SFX/SFX_06000537.SFX_06000537	sounds/sfx/06000537.wav	537	6
+SFX_WT_538	SFX	/Game/Audio/SFX/SFX_01000538.SFX_01000538	sounds/sfx/01000538.wav	538	1
+SFX_WT_539	SFX	/Game/Audio/SFX/SFX_06000539.SFX_06000539	sounds/sfx/06000539.wav	539	6
+SFX_WT_540	SFX	/Game/Audio/SFX/SFX_07000540.SFX_07000540	sounds/sfx/07000540.wav	540	7
+SFX_WT_541	SFX	/Game/Audio/SFX/SFX_06000541.SFX_06000541	sounds/sfx/06000541.wav	541	6
+SFX_WT_542	SFX	/Game/Audio/SFX/SFX_06000542.SFX_06000542	sounds/sfx/06000542.wav	542	6
+SFX_WT_543	SFX	/Game/Audio/SFX/SFX_06000543.SFX_06000543	sounds/sfx/06000543.wav	543	6
+SFX_WT_544	SFX	/Game/Audio/SFX/SFX_06000544.SFX_06000544	sounds/sfx/06000544.wav	544	6
+SFX_WT_545	SFX	/Game/Audio/SFX/SFX_06000545.SFX_06000545	sounds/sfx/06000545.wav	545	6
+SFX_WT_546	SFX	/Game/Audio/SFX/SFX_06000546.SFX_06000546	sounds/sfx/06000546.wav	546	6
+SFX_WT_547	SFX	/Game/Audio/SFX/SFX_06000547.SFX_06000547	sounds/sfx/06000547.wav	547	6
+SFX_WT_548	SFX	/Game/Audio/SFX/SFX_06000548.SFX_06000548	sounds/sfx/06000548.wav	548	6
+SFX_WT_549	SFX	/Game/Audio/SFX/SFX_05000549.SFX_05000549	sounds/sfx/05000549.wav	549	5
+SFX_WT_550	SFX	/Game/Audio/SFX/SFX_06000550.SFX_06000550	sounds/sfx/06000550.wav	550	6
+SFX_WT_551	SFX	/Game/Audio/SFX/SFX_05000551.SFX_05000551	sounds/sfx/05000551.wav	551	5
+SFX_WT_552	SFX	/Game/Audio/SFX/SFX_05000552.SFX_05000552	sounds/sfx/05000552.wav	552	5
+SFX_WT_553	SFX	/Game/Audio/SFX/SFX_05000553.SFX_05000553	sounds/sfx/05000553.wav	553	5
+SFX_WT_554	SFX	/Game/Audio/SFX/SFX_07000554.SFX_07000554	sounds/sfx/07000554.wav	554	7
+SFX_WT_555	SFX	/Game/Audio/SFX/SFX_07000555.SFX_07000555	sounds/sfx/07000555.wav	555	7
+SFX_WT_556	SFX	/Game/Audio/SFX/SFX_07000556.SFX_07000556	sounds/sfx/07000556.wav	556	7
+SFX_WT_557	SFX	/Game/Audio/SFX/SFX_07000557.SFX_07000557	sounds/sfx/07000557.wav	557	7
+SFX_WT_558	SFX	/Game/Audio/SFX/SFX_00000558.SFX_00000558	sounds/sfx/00000558.wav	558	0
+SFX_WT_559	SFX	/Game/Audio/SFX/SFX_00000559.SFX_00000559	sounds/sfx/00000559.wav	559	0
+SFX_WT_560	SFX	/Game/Audio/SFX/SFX_07000560.SFX_07000560	sounds/sfx/07000560.wav	560	7
+SFX_WT_561	SFX	/Game/Audio/SFX/SFX_07000561.SFX_07000561	sounds/sfx/07000561.wav	561	7
+SFX_WT_562	SFX	/Game/Audio/SFX/SFX_07000562.SFX_07000562	sounds/sfx/07000562.wav	562	7
+SFX_WT_563	SFX	/Game/Audio/SFX/SFX_07000563.SFX_07000563	sounds/sfx/07000563.wav	563	7
+SFX_WT_564	SFX	/Game/Audio/SFX/SFX_07000564.SFX_07000564	sounds/sfx/07000564.wav	564	7
+SFX_WT_565	SFX	/Game/Audio/SFX/SFX_07000565.SFX_07000565	sounds/sfx/07000565.wav	565	7
+SFX_WT_566	SFX	/Game/Audio/SFX/SFX_07000566.SFX_07000566	sounds/sfx/07000566.wav	566	7
+SFX_WT_567	SFX	/Game/Audio/SFX/SFX_07000567.SFX_07000567	sounds/sfx/07000567.wav	567	7
+SFX_WT_568	SFX	/Game/Audio/SFX/SFX_07000568.SFX_07000568	sounds/sfx/07000568.wav	568	7
+SFX_WT_569	SFX	/Game/Audio/SFX/SFX_07000569.SFX_07000569	sounds/sfx/07000569.wav	569	7
+SFX_WT_570	SFX	/Game/Audio/SFX/SFX_07000570.SFX_07000570	sounds/sfx/07000570.wav	570	7
+SFX_WT_571	SFX	/Game/Audio/SFX/SFX_07000571.SFX_07000571	sounds/sfx/07000571.wav	571	7
+SFX_WT_572	SFX	/Game/Audio/SFX/SFX_07000572.SFX_07000572	sounds/sfx/07000572.wav	572	7
+SFX_WT_573	SFX	/Game/Audio/SFX/SFX_07000573.SFX_07000573	sounds/sfx/07000573.wav	573	7
+SFX_WT_574	SFX	/Game/Audio/SFX/SFX_07000574.SFX_07000574	sounds/sfx/07000574.wav	574	7
+SFX_WT_575	SFX	/Game/Audio/SFX/SFX_02000575.SFX_02000575	sounds/sfx/02000575.wav	575	2
+SFX_WT_576	SFX	/Game/Audio/SFX/SFX_02000576.SFX_02000576	sounds/sfx/02000576.wav	576	2
+SFX_WT_577	SFX	/Game/Audio/SFX/SFX_02000577.SFX_02000577	sounds/sfx/02000577.wav	577	2
+SFX_WT_578	SFX	/Game/Audio/SFX/SFX_02000578.SFX_02000578	sounds/sfx/02000578.wav	578	2
+SFX_WT_579	SFX	/Game/Audio/SFX/SFX_02000579.SFX_02000579	sounds/sfx/02000579.wav	579	2
+SFX_WT_580	SFX	/Game/Audio/SFX/SFX_02000580.SFX_02000580	sounds/sfx/02000580.wav	580	2
+SFX_WT_581	SFX	/Game/Audio/SFX/SFX_02000581.SFX_02000581	sounds/sfx/02000581.wav	581	2
+SFX_WT_582	SFX	/Game/Audio/SFX/SFX_02000582.SFX_02000582	sounds/sfx/02000582.wav	582	2
+SFX_WT_583	SFX	/Game/Audio/SFX/SFX_02000583.SFX_02000583	sounds/sfx/02000583.wav	583	2
+SFX_WT_584	SFX	/Game/Audio/SFX/SFX_02000584.SFX_02000584	sounds/sfx/02000584.wav	584	2
+SFX_WT_585	SFX	/Game/Audio/SFX/SFX_02000585.SFX_02000585	sounds/sfx/02000585.wav	585	2
+SFX_WT_586	SFX	/Game/Audio/SFX/SFX_02000586.SFX_02000586	sounds/sfx/02000586.wav	586	2
+SFX_WT_587	SFX	/Game/Audio/SFX/SFX_02000587.SFX_02000587	sounds/sfx/02000587.wav	587	2
+SFX_WT_588	SFX	/Game/Audio/SFX/SFX_02000588.SFX_02000588	sounds/sfx/02000588.wav	588	2
+SFX_WT_589	SFX	/Game/Audio/SFX/SFX_02000589.SFX_02000589	sounds/sfx/02000589.wav	589	2
+SFX_WT_590	SFX	/Game/Audio/SFX/SFX_02000590.SFX_02000590	sounds/sfx/02000590.wav	590	2
+SFX_WT_591	SFX	/Game/Audio/SFX/SFX_02000591.SFX_02000591	sounds/sfx/02000591.wav	591	2
+SFX_WT_593	SFX	/Game/Audio/SFX/SFX_02000593.SFX_02000593	sounds/sfx/02000593.wav	593	2
+SFX_WT_594	SFX	/Game/Audio/SFX/SFX_05000594.SFX_05000594	sounds/sfx/05000594.wav	594	5
+SFX_WT_595	SFX	/Game/Audio/SFX/SFX_05000595.SFX_05000595	sounds/sfx/05000595.wav	595	5
+SFX_WT_596	SFX	/Game/Audio/SFX/SFX_05000596.SFX_05000596	sounds/sfx/05000596.wav	596	5
+SFX_WT_597	SFX	/Game/Audio/SFX/SFX_05000597.SFX_05000597	sounds/sfx/05000597.wav	597	5
+SFX_WT_598	SFX	/Game/Audio/SFX/SFX_05000598.SFX_05000598	sounds/sfx/05000598.wav	598	5
+SFX_WT_599	SFX	/Game/Audio/SFX/SFX_05000599.SFX_05000599	sounds/sfx/05000599.wav	599	5
+SFX_WT_600	SFX	/Game/Audio/SFX/SFX_07000600.SFX_07000600	sounds/sfx/07000600.wav	600	7
+SFX_WT_601	SFX	/Game/Audio/SFX/SFX_02000601.SFX_02000601	sounds/sfx/02000601.wav	601	2
+SFX_WT_602	SFX	/Game/Audio/SFX/SFX_00000602.SFX_00000602	sounds/sfx/00000602.wav	602	0
+SFX_WT_604	SFX	/Game/Audio/SFX/SFX_00000604.SFX_00000604	sounds/sfx/00000604.wav	604	0
+SFX_WT_605	SFX	/Game/Audio/SFX/SFX_00000605.SFX_00000605	sounds/sfx/00000605.wav	605	0
+SFX_WT_606	SFX	/Game/Audio/SFX/SFX_00000606.SFX_00000606	sounds/sfx/00000606.wav	606	0
+SFX_WT_607	SFX	/Game/Audio/SFX/SFX_00000607.SFX_00000607	sounds/sfx/00000607.wav	607	0
+SFX_WT_608	SFX	/Game/Audio/SFX/SFX_00000608.SFX_00000608	sounds/sfx/00000608.wav	608	0
+SFX_WT_609	SFX	/Game/Audio/SFX/SFX_00000609.SFX_00000609	sounds/sfx/00000609.wav	609	0
+SFX_WT_610	SFX	/Game/Audio/SFX/SFX_00000610.SFX_00000610	sounds/sfx/00000610.wav	610	0
+SFX_WT_611	SFX	/Game/Audio/SFX/SFX_00000611.SFX_00000611	sounds/sfx/00000611.wav	611	0
+SFX_WT_612	SFX	/Game/Audio/SFX/SFX_00000612.SFX_00000612	sounds/sfx/00000612.wav	612	0
+SFX_WT_613	SFX	/Game/Audio/SFX/SFX_00000613.SFX_00000613	sounds/sfx/00000613.wav	613	0
+SFX_WT_614	SFX	/Game/Audio/SFX/SFX_00000614.SFX_00000614	sounds/sfx/00000614.wav	614	0
+SFX_WT_615	SFX	/Game/Audio/SFX/SFX_00000615.SFX_00000615	sounds/sfx/00000615.wav	615	0
+SFX_WT_616	SFX	/Game/Audio/SFX/SFX_00000616.SFX_00000616	sounds/sfx/00000616.wav	616	0
+SFX_WT_617	SFX	/Game/Audio/SFX/SFX_00000617.SFX_00000617	sounds/sfx/00000617.wav	617	0
+SFX_WT_618	SFX	/Game/Audio/SFX/SFX_00000618.SFX_00000618	sounds/sfx/00000618.wav	618	0
+SFX_WT_619	SFX	/Game/Audio/SFX/SFX_00000619.SFX_00000619	sounds/sfx/00000619.wav	619	0
+SFX_WT_620	SFX	/Game/Audio/SFX/SFX_00000620.SFX_00000620	sounds/sfx/00000620.wav	620	0
+SFX_WT_621	SFX	/Game/Audio/SFX/SFX_00000621.SFX_00000621	sounds/sfx/00000621.wav	621	0
+SFX_WT_622	SFX	/Game/Audio/SFX/SFX_00000622.SFX_00000622	sounds/sfx/00000622.wav	622	0
+SFX_WT_623	SFX	/Game/Audio/SFX/SFX_00000623.SFX_00000623	sounds/sfx/00000623.wav	623	0
+SFX_WT_624	SFX	/Game/Audio/SFX/SFX_02000624.SFX_02000624	sounds/sfx/02000624.wav	624	2
+SFX_WT_625	SFX	/Game/Audio/SFX/SFX_02000625.SFX_02000625	sounds/sfx/02000625.wav	625	2
+SFX_WT_626	SFX	/Game/Audio/SFX/SFX_02000626.SFX_02000626	sounds/sfx/02000626.wav	626	2
+SFX_WT_627	SFX	/Game/Audio/SFX/SFX_02000627.SFX_02000627	sounds/sfx/02000627.wav	627	2
+SFX_WT_628	SFX	/Game/Audio/SFX/SFX_02000628.SFX_02000628	sounds/sfx/02000628.wav	628	2
+SFX_WT_629	SFX	/Game/Audio/SFX/SFX_02000629.SFX_02000629	sounds/sfx/02000629.wav	629	2
+SFX_WT_630	SFX	/Game/Audio/SFX/SFX_02000630.SFX_02000630	sounds/sfx/02000630.wav	630	2
+SFX_WT_631	SFX	/Game/Audio/SFX/SFX_02000631.SFX_02000631	sounds/sfx/02000631.wav	631	2
+SFX_WT_632	SFX	/Game/Audio/SFX/SFX_02000632.SFX_02000632	sounds/sfx/02000632.wav	632	2
+SFX_WT_633	SFX	/Game/Audio/SFX/SFX_02000633.SFX_02000633	sounds/sfx/02000633.wav	633	2
+SFX_WT_634	SFX	/Game/Audio/SFX/SFX_02000634.SFX_02000634	sounds/sfx/02000634.wav	634	2
+SFX_WT_635	SFX	/Game/Audio/SFX/SFX_00000635.SFX_00000635	sounds/sfx/00000635.wav	635	0
+SFX_WT_636	SFX	/Game/Audio/SFX/SFX_00000636.SFX_00000636	sounds/sfx/00000636.wav	636	0
+SFX_WT_637	SFX	/Game/Audio/SFX/SFX_00000637.SFX_00000637	sounds/sfx/00000637.wav	637	0
+SFX_WT_638	SFX	/Game/Audio/SFX/SFX_00000638.SFX_00000638	sounds/sfx/00000638.wav	638	0
+SFX_WT_639	SFX	/Game/Audio/SFX/SFX_00000639.SFX_00000639	sounds/sfx/00000639.wav	639	0
+SFX_WT_640	SFX	/Game/Audio/SFX/SFX_05000640.SFX_05000640	sounds/sfx/05000640.wav	640	5
+SFX_WT_641	SFX	/Game/Audio/SFX/SFX_00000641.SFX_00000641	sounds/sfx/00000641.wav	641	0
+SFX_WT_642	SFX	/Game/Audio/SFX/SFX_00000642.SFX_00000642	sounds/sfx/00000642.wav	642	0
+SFX_WT_643	SFX	/Game/Audio/SFX/SFX_00000643.SFX_00000643	sounds/sfx/00000643.wav	643	0
+SFX_WT_644	SFX	/Game/Audio/SFX/SFX_00000644.SFX_00000644	sounds/sfx/00000644.wav	644	0
+SFX_WT_645	SFX	/Game/Audio/SFX/SFX_00000645.SFX_00000645	sounds/sfx/00000645.wav	645	0
+SFX_WT_646	SFX	/Game/Audio/SFX/SFX_00000646.SFX_00000646	sounds/sfx/00000646.wav	646	0
+SFX_WT_647	SFX	/Game/Audio/SFX/SFX_00000647.SFX_00000647	sounds/sfx/00000647.wav	647	0
+SFX_WT_648	SFX	/Game/Audio/SFX/SFX_00000648.SFX_00000648	sounds/sfx/00000648.wav	648	0
+SFX_WT_649	SFX	/Game/Audio/SFX/SFX_00000649.SFX_00000649	sounds/sfx/00000649.wav	649	0
+SFX_WT_650	SFX	/Game/Audio/SFX/SFX_00000650.SFX_00000650	sounds/sfx/00000650.wav	650	0
+SFX_WT_651	SFX	/Game/Audio/SFX/SFX_00000651.SFX_00000651	sounds/sfx/00000651.wav	651	0
+SFX_WT_652	SFX	/Game/Audio/SFX/SFX_00000652.SFX_00000652	sounds/sfx/00000652.wav	652	0
+SFX_WT_653	SFX	/Game/Audio/SFX/SFX_00000653.SFX_00000653	sounds/sfx/00000653.wav	653	0
+SFX_WT_654	SFX	/Game/Audio/SFX/SFX_04000654.SFX_04000654	sounds/sfx/04000654.wav	654	4
+SFX_WT_655	SFX	/Game/Audio/SFX/SFX_04000655.SFX_04000655	sounds/sfx/04000655.wav	655	4
+SFX_WT_656	SFX	/Game/Audio/SFX/SFX_04000656.SFX_04000656	sounds/sfx/04000656.wav	656	4
+SFX_WT_657	SFX	/Game/Audio/SFX/SFX_02000657.SFX_02000657	sounds/sfx/02000657.wav	657	2
+SFX_WT_658	SFX	/Game/Audio/SFX/SFX_02000658.SFX_02000658	sounds/sfx/02000658.wav	658	2
+SFX_WT_659	SFX	/Game/Audio/SFX/SFX_02000659.SFX_02000659	sounds/sfx/02000659.wav	659	2
+SFX_WT_660	SFX	/Game/Audio/SFX/SFX_04000660.SFX_04000660	sounds/sfx/04000660.wav	660	4
+SFX_WT_661	SFX	/Game/Audio/SFX/SFX_00000661.SFX_00000661	sounds/sfx/00000661.wav	661	0
+SFX_WT_662	SFX	/Game/Audio/SFX/SFX_01000662.SFX_01000662	sounds/sfx/01000662.wav	662	1
+SFX_WT_664	SFX	/Game/Audio/SFX/SFX_00000664.SFX_00000664	sounds/sfx/00000664.wav	664	0
+SFX_WT_665	SFX	/Game/Audio/SFX/SFX_00000665.SFX_00000665	sounds/sfx/00000665.wav	665	0
+SFX_WT_666	SFX	/Game/Audio/SFX/SFX_00000666.SFX_00000666	sounds/sfx/00000666.wav	666	0
+SFX_WT_667	SFX	/Game/Audio/SFX/SFX_00000667.SFX_00000667	sounds/sfx/00000667.wav	667	0
+SFX_WT_668	SFX	/Game/Audio/SFX/SFX_00000668.SFX_00000668	sounds/sfx/00000668.wav	668	0
+SFX_WT_669	SFX	/Game/Audio/SFX/SFX_00000669.SFX_00000669	sounds/sfx/00000669.wav	669	0
+SFX_WT_670	SFX	/Game/Audio/SFX/SFX_00000670.SFX_00000670	sounds/sfx/00000670.wav	670	0
+SFX_WT_671	SFX	/Game/Audio/SFX/SFX_00000671.SFX_00000671	sounds/sfx/00000671.wav	671	0
+SFX_WT_672	SFX	/Game/Audio/SFX/SFX_00000672.SFX_00000672	sounds/sfx/00000672.wav	672	0
+SFX_WT_673	SFX	/Game/Audio/SFX/SFX_00000673.SFX_00000673	sounds/sfx/00000673.wav	673	0
+SFX_WT_674	SFX	/Game/Audio/SFX/SFX_00000674.SFX_00000674	sounds/sfx/00000674.wav	674	0
+SFX_WT_675	SFX	/Game/Audio/SFX/SFX_00000675.SFX_00000675	sounds/sfx/00000675.wav	675	0
+SFX_WT_676	SFX	/Game/Audio/SFX/SFX_00000676.SFX_00000676	sounds/sfx/00000676.wav	676	0
+SFX_WT_677	SFX	/Game/Audio/SFX/SFX_00000677.SFX_00000677	sounds/sfx/00000677.wav	677	0
+SFX_WT_678	SFX	/Game/Audio/SFX/SFX_06000678.SFX_06000678	sounds/sfx/06000678.wav	678	6
+SFX_WT_679	SFX	/Game/Audio/SFX/SFX_06000679.SFX_06000679	sounds/sfx/06000679.wav	679	6
+SFX_WT_680	SFX	/Game/Audio/SFX/SFX_01000680.SFX_01000680	sounds/sfx/01000680.wav	680	1
+SFX_WT_681	SFX	/Game/Audio/SFX/SFX_01000681.SFX_01000681	sounds/sfx/01000681.wav	681	1
+SFX_WT_682	SFX	/Game/Audio/SFX/SFX_01000682.SFX_01000682	sounds/sfx/01000682.wav	682	1
+SFX_WT_683	SFX	/Game/Audio/SFX/SFX_01000683.SFX_01000683	sounds/sfx/01000683.wav	683	1
+SFX_WT_684	SFX	/Game/Audio/SFX/SFX_00000684.SFX_00000684	sounds/sfx/00000684.wav	684	0
+SFX_WT_685	SFX	/Game/Audio/SFX/SFX_00000685.SFX_00000685	sounds/sfx/00000685.wav	685	0
+SFX_WT_686	SFX	/Game/Audio/SFX/SFX_02000686.SFX_02000686	sounds/sfx/02000686.wav	686	2
+SFX_WT_687	SFX	/Game/Audio/SFX/SFX_06000687.SFX_06000687	sounds/sfx/06000687.wav	687	6
+SFX_WT_688	SFX	/Game/Audio/SFX/SFX_01000688.SFX_01000688	sounds/sfx/01000688.wav	688	1
+SFX_WT_689	SFX	/Game/Audio/SFX/SFX_01000689.SFX_01000689	sounds/sfx/01000689.wav	689	1
+SFX_WT_690	SFX	/Game/Audio/SFX/SFX_02000690.SFX_02000690	sounds/sfx/02000690.wav	690	2
+SFX_WT_691	SFX	/Game/Audio/SFX/SFX_02000691.SFX_02000691	sounds/sfx/02000691.wav	691	2
+SFX_WT_692	SFX	/Game/Audio/SFX/SFX_02000692.SFX_02000692	sounds/sfx/02000692.wav	692	2
+SFX_WT_693	SFX	/Game/Audio/SFX/SFX_02000693.SFX_02000693	sounds/sfx/02000693.wav	693	2
+SFX_WT_694	SFX	/Game/Audio/SFX/SFX_02000694.SFX_02000694	sounds/sfx/02000694.wav	694	2
+SFX_WT_695	SFX	/Game/Audio/SFX/SFX_02000695.SFX_02000695	sounds/sfx/02000695.wav	695	2
+SFX_WT_696	SFX	/Game/Audio/SFX/SFX_01000696.SFX_01000696	sounds/sfx/01000696.wav	696	1
+SFX_WT_697	SFX	/Game/Audio/SFX/SFX_01000697.SFX_01000697	sounds/sfx/01000697.wav	697	1
+SFX_WT_698	SFX	/Game/Audio/SFX/SFX_01000698.SFX_01000698	sounds/sfx/01000698.wav	698	1
+SFX_WT_699	SFX	/Game/Audio/SFX/SFX_01000699.SFX_01000699	sounds/sfx/01000699.wav	699	1
+SFX_WT_700	SFX	/Game/Audio/SFX/SFX_01000700.SFX_01000700	sounds/sfx/01000700.wav	700	1
+SFX_WT_701	SFX	/Game/Audio/SFX/SFX_01000701.SFX_01000701	sounds/sfx/01000701.wav	701	1
+SFX_WT_702	SFX	/Game/Audio/SFX/SFX_01000702.SFX_01000702	sounds/sfx/01000702.wav	702	1
+SFX_WT_703	SFX	/Game/Audio/SFX/SFX_01000703.SFX_01000703	sounds/sfx/01000703.wav	703	1
+SFX_WT_704	SFX	/Game/Audio/SFX/SFX_01000704.SFX_01000704	sounds/sfx/01000704.wav	704	1
+SFX_WT_705	SFX	/Game/Audio/SFX/SFX_01000705.SFX_01000705	sounds/sfx/01000705.wav	705	1
+SFX_WT_706	SFX	/Game/Audio/SFX/SFX_00000706.SFX_00000706	sounds/sfx/00000706.wav	706	0
+SFX_WT_707	SFX	/Game/Audio/SFX/SFX_00000707.SFX_00000707	sounds/sfx/00000707.wav	707	0
+SFX_WT_708	SFX	/Game/Audio/SFX/SFX_00000708.SFX_00000708	sounds/sfx/00000708.wav	708	0
+SFX_WT_709	SFX	/Game/Audio/SFX/SFX_00000709.SFX_00000709	sounds/sfx/00000709.wav	709	0
+SFX_WT_710	SFX	/Game/Audio/SFX/SFX_00000710.SFX_00000710	sounds/sfx/00000710.wav	710	0
+SFX_WT_711	SFX	/Game/Audio/SFX/SFX_01000711.SFX_01000711	sounds/sfx/01000711.wav	711	1
+SFX_WT_712	SFX	/Game/Audio/SFX/SFX_00000712.SFX_00000712	sounds/sfx/00000712.wav	712	0
+SFX_WT_713	SFX	/Game/Audio/SFX/SFX_00000713.SFX_00000713	sounds/sfx/00000713.wav	713	0
+SFX_WT_714	SFX	/Game/Audio/SFX/SFX_02000714.SFX_02000714	sounds/sfx/02000714.wav	714	2
+SFX_WT_715	SFX	/Game/Audio/SFX/SFX_01000715.SFX_01000715	sounds/sfx/01000715.wav	715	1
+SFX_WT_716	SFX	/Game/Audio/SFX/SFX_00000716.SFX_00000716	sounds/sfx/00000716.wav	716	0
+SFX_WT_717	SFX	/Game/Audio/SFX/SFX_00000717.SFX_00000717	sounds/sfx/00000717.wav	717	0
+SFX_WT_718	SFX	/Game/Audio/SFX/SFX_00000718.SFX_00000718	sounds/sfx/00000718.wav	718	0
+SFX_WT_719	SFX	/Game/Audio/SFX/SFX_00000719.SFX_00000719	sounds/sfx/00000719.wav	719	0
+SFX_WT_720	SFX	/Game/Audio/SFX/SFX_00000720.SFX_00000720	sounds/sfx/00000720.wav	720	0
+SFX_WT_721	SFX	/Game/Audio/SFX/SFX_00000721.SFX_00000721	sounds/sfx/00000721.wav	721	0
+SFX_WT_722	SFX	/Game/Audio/SFX/SFX_00000722.SFX_00000722	sounds/sfx/00000722.wav	722	0
+SFX_WT_723	SFX	/Game/Audio/SFX/SFX_00000723.SFX_00000723	sounds/sfx/00000723.wav	723	0
+SFX_WT_724	SFX	/Game/Audio/SFX/SFX_00000724.SFX_00000724	sounds/sfx/00000724.wav	724	0
+SFX_WT_725	SFX	/Game/Audio/SFX/SFX_00000725.SFX_00000725	sounds/sfx/00000725.wav	725	0
+SFX_WT_726	SFX	/Game/Audio/SFX/SFX_00000726.SFX_00000726	sounds/sfx/00000726.wav	726	0
+SFX_WT_727	SFX	/Game/Audio/SFX/SFX_00000727.SFX_00000727	sounds/sfx/00000727.wav	727	0
+SFX_WT_728	SFX	/Game/Audio/SFX/SFX_00000728.SFX_00000728	sounds/sfx/00000728.wav	728	0
+SFX_WT_729	SFX	/Game/Audio/SFX/SFX_00000729.SFX_00000729	sounds/sfx/00000729.wav	729	0
+SFX_WT_730	SFX	/Game/Audio/SFX/SFX_00000730.SFX_00000730	sounds/sfx/00000730.wav	730	0
+SFX_WT_731	SFX	/Game/Audio/SFX/SFX_00000731.SFX_00000731	sounds/sfx/00000731.wav	731	0
+SFX_WT_732	SFX	/Game/Audio/SFX/SFX_00000732.SFX_00000732	sounds/sfx/00000732.wav	732	0
+SFX_WT_733	SFX	/Game/Audio/SFX/SFX_01000733.SFX_01000733	sounds/sfx/01000733.wav	733	1
+SFX_WT_734	SFX	/Game/Audio/SFX/SFX_01000734.SFX_01000734	sounds/sfx/01000734.wav	734	1
+SFX_WT_735	SFX	/Game/Audio/SFX/SFX_01000735.SFX_01000735	sounds/sfx/01000735.wav	735	1
+SFX_WT_736	SFX	/Game/Audio/SFX/SFX_01000736.SFX_01000736	sounds/sfx/01000736.wav	736	1
+SFX_WT_737	SFX	/Game/Audio/SFX/SFX_01000737.SFX_01000737	sounds/sfx/01000737.wav	737	1
+SFX_WT_738	SFX	/Game/Audio/SFX/SFX_01000738.SFX_01000738	sounds/sfx/01000738.wav	738	1
+SFX_WT_739	SFX	/Game/Audio/SFX/SFX_01000739.SFX_01000739	sounds/sfx/01000739.wav	739	1
+SFX_WT_740	SFX	/Game/Audio/SFX/SFX_01000740.SFX_01000740	sounds/sfx/01000740.wav	740	1
+SFX_WT_741	SFX	/Game/Audio/SFX/SFX_01000741.SFX_01000741	sounds/sfx/01000741.wav	741	1
+SFX_WT_746	SFX	/Game/Audio/SFX/SFX_01000746.SFX_01000746	sounds/sfx/01000746.wav	746	1
+SFX_WT_747	SFX	/Game/Audio/SFX/SFX_01000747.SFX_01000747	sounds/sfx/01000747.wav	747	1
+SFX_WT_748	SFX	/Game/Audio/SFX/SFX_01000748.SFX_01000748	sounds/sfx/01000748.wav	748	1
+SFX_WT_749	SFX	/Game/Audio/SFX/SFX_01000749.SFX_01000749	sounds/sfx/01000749.wav	749	1
+SFX_WT_750	SFX	/Game/Audio/SFX/SFX_01000750.SFX_01000750	sounds/sfx/01000750.wav	750	1
+SFX_WT_751	SFX	/Game/Audio/SFX/SFX_01000751.SFX_01000751	sounds/sfx/01000751.wav	751	1
+SFX_WT_752	SFX	/Game/Audio/SFX/SFX_01000752.SFX_01000752	sounds/sfx/01000752.wav	752	1
+SFX_WT_753	SFX	/Game/Audio/SFX/SFX_01000753.SFX_01000753	sounds/sfx/01000753.wav	753	1
+SFX_WT_754	SFX	/Game/Audio/SFX/SFX_02000754.SFX_02000754	sounds/sfx/02000754.wav	754	2
+SFX_WT_755	SFX	/Game/Audio/SFX/SFX_02000755.SFX_02000755	sounds/sfx/02000755.wav	755	2
+SFX_WT_756	SFX	/Game/Audio/SFX/SFX_02000756.SFX_02000756	sounds/sfx/02000756.wav	756	2
+SFX_WT_757	SFX	/Game/Audio/SFX/SFX_02000757.SFX_02000757	sounds/sfx/02000757.wav	757	2
+SFX_WT_758	SFX	/Game/Audio/SFX/SFX_02000758.SFX_02000758	sounds/sfx/02000758.wav	758	2
+SFX_WT_759	SFX	/Game/Audio/SFX/SFX_02000759.SFX_02000759	sounds/sfx/02000759.wav	759	2
+SFX_WT_760	SFX	/Game/Audio/SFX/SFX_02000760.SFX_02000760	sounds/sfx/02000760.wav	760	2
+SFX_WT_761	SFX	/Game/Audio/SFX/SFX_02000761.SFX_02000761	sounds/sfx/02000761.wav	761	2
+SFX_WT_762	SFX	/Game/Audio/SFX/SFX_02000762.SFX_02000762	sounds/sfx/02000762.wav	762	2
+SFX_WT_763	SFX	/Game/Audio/SFX/SFX_02000763.SFX_02000763	sounds/sfx/02000763.wav	763	2
+SFX_WT_764	SFX	/Game/Audio/SFX/SFX_02000764.SFX_02000764	sounds/sfx/02000764.wav	764	2
+SFX_WT_765	SFX	/Game/Audio/SFX/SFX_02000765.SFX_02000765	sounds/sfx/02000765.wav	765	2
+SFX_WT_766	SFX	/Game/Audio/SFX/SFX_02000766.SFX_02000766	sounds/sfx/02000766.wav	766	2
+SFX_WT_767	SFX	/Game/Audio/SFX/SFX_02000767.SFX_02000767	sounds/sfx/02000767.wav	767	2
+SFX_WT_768	SFX	/Game/Audio/SFX/SFX_02000768.SFX_02000768	sounds/sfx/02000768.wav	768	2
+SFX_WT_769	SFX	/Game/Audio/SFX/SFX_02000769.SFX_02000769	sounds/sfx/02000769.wav	769	2
+SFX_WT_770	SFX	/Game/Audio/SFX/SFX_02000770.SFX_02000770	sounds/sfx/02000770.wav	770	2
+SFX_WT_771	SFX	/Game/Audio/SFX/SFX_02000771.SFX_02000771	sounds/sfx/02000771.wav	771	2
+SFX_WT_772	SFX	/Game/Audio/SFX/SFX_02000772.SFX_02000772	sounds/sfx/02000772.wav	772	2
+SFX_WT_773	SFX	/Game/Audio/SFX/SFX_02000773.SFX_02000773	sounds/sfx/02000773.wav	773	2
+SFX_WT_774	SFX	/Game/Audio/SFX/SFX_02000774.SFX_02000774	sounds/sfx/02000774.wav	774	2
+SFX_WT_775	SFX	/Game/Audio/SFX/SFX_02000775.SFX_02000775	sounds/sfx/02000775.wav	775	2
+SFX_WT_776	SFX	/Game/Audio/SFX/SFX_02000776.SFX_02000776	sounds/sfx/02000776.wav	776	2
+SFX_WT_777	SFX	/Game/Audio/SFX/SFX_02000777.SFX_02000777	sounds/sfx/02000777.wav	777	2
+SFX_WT_778	SFX	/Game/Audio/SFX/SFX_02000778.SFX_02000778	sounds/sfx/02000778.wav	778	2
+SFX_WT_779	SFX	/Game/Audio/SFX/SFX_02000779.SFX_02000779	sounds/sfx/02000779.wav	779	2
+SFX_WT_780	SFX	/Game/Audio/SFX/SFX_02000780.SFX_02000780	sounds/sfx/02000780.wav	780	2
+SFX_WT_781	SFX	/Game/Audio/SFX/SFX_02000781.SFX_02000781	sounds/sfx/02000781.wav	781	2
+SFX_WT_782	SFX	/Game/Audio/SFX/SFX_02000782.SFX_02000782	sounds/sfx/02000782.wav	782	2
+SFX_WT_783	SFX	/Game/Audio/SFX/SFX_02000783.SFX_02000783	sounds/sfx/02000783.wav	783	2
+SFX_WT_784	SFX	/Game/Audio/SFX/SFX_02000784.SFX_02000784	sounds/sfx/02000784.wav	784	2
+SFX_WT_785	SFX	/Game/Audio/SFX/SFX_02000785.SFX_02000785	sounds/sfx/02000785.wav	785	2
+SFX_WT_786	SFX	/Game/Audio/SFX/SFX_02000786.SFX_02000786	sounds/sfx/02000786.wav	786	2
+SFX_WT_787	SFX	/Game/Audio/SFX/SFX_02000787.SFX_02000787	sounds/sfx/02000787.wav	787	2
+SFX_WT_788	SFX	/Game/Audio/SFX/SFX_02000788.SFX_02000788	sounds/sfx/02000788.wav	788	2
+SFX_WT_789	SFX	/Game/Audio/SFX/SFX_02000789.SFX_02000789	sounds/sfx/02000789.wav	789	2
+SFX_WT_790	SFX	/Game/Audio/SFX/SFX_02000790.SFX_02000790	sounds/sfx/02000790.wav	790	2
+SFX_WT_791	SFX	/Game/Audio/SFX/SFX_02000791.SFX_02000791	sounds/sfx/02000791.wav	791	2
+SFX_WT_792	SFX	/Game/Audio/SFX/SFX_02000792.SFX_02000792	sounds/sfx/02000792.wav	792	2
+SFX_WT_793	SFX	/Game/Audio/SFX/SFX_02000793.SFX_02000793	sounds/sfx/02000793.wav	793	2
+SFX_WT_794	SFX	/Game/Audio/SFX/SFX_02000794.SFX_02000794	sounds/sfx/02000794.wav	794	2
+SFX_WT_795	SFX	/Game/Audio/SFX/SFX_06000795.SFX_06000795	sounds/sfx/06000795.wav	795	6
+SFX_WT_796	SFX	/Game/Audio/SFX/SFX_06000796.SFX_06000796	sounds/sfx/06000796.wav	796	6

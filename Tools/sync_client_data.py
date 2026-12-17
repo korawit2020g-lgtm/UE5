@@ -46,7 +46,7 @@ BASELINE_LINE_FLOORS: dict[str, int] = {
     "CrowNames.tsv": 1223,
     "ItemIcons.tsv": 17419,
     "SkillIcons.tsv": 991,
-    "AudioRegistry.tsv": 176,
+    "AudioRegistry.tsv": 827,
     "CrowChfMap.tsv": 1329,
     "GateRegistry.tsv": 15,
     "GuiXmlRegistry.tsv": 9129,
@@ -57,6 +57,13 @@ BASELINE_LINE_FLOORS: dict[str, int] = {
     "MapEffectsRegistry.tsv": 690,
     "EffectEgpRegistry.tsv": 39466,
     "RankRegistry.tsv": 11,
+    # Phase E (v4.7.0) 6 new tables
+    "SkillEffectsRegistry.tsv": 800,
+    "EffectCharRegistry.tsv": 493,
+    "AnimCfgRegistry.tsv": 7393,
+    "ExpTable.tsv": 301,
+    "SetOptionRegistry.tsv": 2,
+    "TransportRegistry.tsv": 120,
 }
 
 CURATED_PRESERVED_TABLES: dict[str, bool] = {
@@ -888,6 +895,96 @@ RCRYPT_TABLES: dict[str, tuple[int, ...]] = {
         0x81, 0x0B, 0x73, 0xA5, 0x12, 0xC9, 0xAE, 0x08, 0xBB, 0x77, 0xF3, 0x80, 0x5D, 0x93, 0x99, 0x50,
         0xD8, 0x87, 0xA8, 0x9E, 0x78, 0xC4, 0xEF, 0x2C, 0xED, 0x88, 0xE3, 0x98, 0xC0, 0x9B, 0x38, 0x27,
     ),
+    "TAXI_STATION_VER_1": (
+        0x00, 0xF0, 0xA2, 0xE2, 0xED, 0x88, 0xE3, 0x98, 0xBC, 0x66, 0xC1, 0x7C, 0xF4, 0xDB, 0x47, 0x96,
+        0x06, 0xBB, 0x77, 0xF3, 0x80, 0x5A, 0x7F, 0xFF, 0xCA, 0x55, 0x37, 0xB2, 0xDD, 0xE5, 0x0A, 0x0D,
+        0x6A, 0x3E, 0x7B, 0xCC, 0xF7, 0xB7, 0xAD, 0x62, 0xB9, 0xD0, 0xF8, 0xF1, 0x0E, 0x1B, 0xCB, 0xDA,
+        0x9E, 0xF9, 0x5C, 0x23, 0xB6, 0x6B, 0xEB, 0x7E, 0x1F, 0x02, 0xFE, 0x85, 0xE9, 0x12, 0xC9, 0xFC,
+        0x1E, 0xA9, 0x9A, 0xDF, 0x70, 0x8C, 0x4E, 0x4B, 0xDC, 0xEE, 0x36, 0x8F, 0xC3, 0xAE, 0x08, 0x9F,
+        0xE6, 0x2B, 0x60, 0xE8, 0xA6, 0x05, 0xEC, 0x89, 0x49, 0xFD, 0xD9, 0xD6, 0xD4, 0x45, 0x6F, 0x4F,
+        0x69, 0xB1, 0x3A, 0xCD, 0x3C, 0xEA, 0xD7, 0xF5, 0xCF, 0x90, 0x92, 0x2D, 0xB5, 0x5D, 0x93, 0x99,
+        0xBD, 0x64, 0x2A, 0xBF, 0x34, 0x48, 0x35, 0x43, 0x21, 0x15, 0xE0, 0xC5, 0x0F, 0x78, 0xC4, 0xEF,
+        0x6D, 0x0C, 0xA1, 0x7D, 0x39, 0x4A, 0xBE, 0xFA, 0xAB, 0xD1, 0xC7, 0x28, 0x8E, 0x56, 0xA4, 0x1D,
+        0x42, 0x41, 0x07, 0xDE, 0x4C, 0x8A, 0x63, 0x4D, 0x51, 0xC0, 0x9B, 0x83, 0x82, 0xE4, 0x8B, 0x79,
+        0x44, 0xAC, 0xA7, 0x18, 0xA0, 0x61, 0x13, 0xB3, 0xB4, 0xC6, 0x6C, 0x5E, 0x11, 0xAF, 0x2F, 0x40,
+        0x52, 0x25, 0x71, 0x09, 0x3F, 0x29, 0x68, 0x3B, 0x1A, 0xE7, 0x91, 0x59, 0x7A, 0x6E, 0x87, 0xA8,
+        0x50, 0x74, 0x72, 0x31, 0x04, 0x58, 0x10, 0xAA, 0x17, 0x46, 0x95, 0xA3, 0x94, 0xFB, 0xBA, 0xD3,
+        0xB8, 0x33, 0x57, 0xD8, 0x22, 0x32, 0x8D, 0xF2, 0x9C, 0x86, 0x1C, 0xB0, 0x76, 0x30, 0x01, 0xD2,
+        0xF6, 0x16, 0xC2, 0x81, 0x0B, 0x73, 0xA5, 0x20, 0x84, 0x5B, 0x24, 0x9D, 0x75, 0xE1, 0xCE, 0x14,
+        0x2C, 0x53, 0x26, 0x2E, 0x67, 0x54, 0x5F, 0xD5, 0xC8, 0x38, 0x27, 0x19, 0x03, 0x97, 0x65, 0x3D,
+    ),
+    "2021_TAXI_STATION_V1": (
+        0x00, 0xF0, 0xA2, 0xE2, 0x03, 0x97, 0x65, 0x3D, 0x0F, 0x78, 0xC4, 0xEF, 0x39, 0x4A, 0xBE, 0xFA,
+        0xE9, 0x12, 0xC9, 0xFC, 0xA0, 0x61, 0x13, 0xB3, 0x70, 0x8C, 0x4E, 0x4B, 0xB4, 0xC6, 0x6C, 0x5E,
+        0xED, 0x88, 0xE3, 0x98, 0x04, 0x58, 0x10, 0xAA, 0x1E, 0xA9, 0x9A, 0xDF, 0x76, 0x30, 0x01, 0xD2,
+        0x0E, 0x1B, 0xCB, 0xDA, 0x6D, 0x0C, 0xA1, 0x7D, 0xA6, 0x05, 0xEC, 0x89, 0x52, 0x25, 0x71, 0x09,
+        0xBC, 0x66, 0xC1, 0x7C, 0xC8, 0x38, 0x27, 0x19, 0x21, 0x15, 0xE0, 0xC5, 0x51, 0xC0, 0x9B, 0x83,
+        0x1F, 0x02, 0xFE, 0x85, 0xF6, 0x16, 0xC2, 0x81, 0x69, 0xB1, 0x3A, 0xCD, 0x94, 0xFB, 0xBA, 0xD3,
+        0xF4, 0xDB, 0x47, 0x96, 0x1A, 0xE7, 0x91, 0x59, 0xDC, 0xEE, 0x36, 0x8F, 0x9C, 0x86, 0x1C, 0xB0,
+        0x6A, 0x3E, 0x7B, 0xCC, 0x75, 0xE1, 0xCE, 0x14, 0xB5, 0x5D, 0x93, 0x99, 0x8E, 0x56, 0xA4, 0x1D,
+        0x06, 0xBB, 0x77, 0xF3, 0x67, 0x54, 0x5F, 0xD5, 0x34, 0x48, 0x35, 0x43, 0xAB, 0xD1, 0xC7, 0x28,
+        0xB6, 0x6B, 0xEB, 0x7E, 0x44, 0xAC, 0xA7, 0x18, 0xD4, 0x45, 0x6F, 0x4F, 0x7A, 0x6E, 0x87, 0xA8,
+        0x80, 0x5A, 0x7F, 0xFF, 0x3F, 0x29, 0x68, 0x3B, 0xC3, 0xAE, 0x08, 0x9F, 0x11, 0xAF, 0x2F, 0x40,
+        0xB9, 0xD0, 0xF8, 0xF1, 0x84, 0x5B, 0x24, 0x9D, 0xCF, 0x90, 0x92, 0x2D, 0x17, 0x46, 0x95, 0xA3,
+        0xCA, 0x55, 0x37, 0xB2, 0x2C, 0x53, 0x26, 0x2E, 0xBD, 0x64, 0x2A, 0xBF, 0x4C, 0x8A, 0x63, 0x4D,
+        0x9E, 0xF9, 0x5C, 0x23, 0x0B, 0x73, 0xA5, 0x20, 0x3C, 0xEA, 0xD7, 0xF5, 0x50, 0x74, 0x72, 0x31,
+        0xDD, 0xE5, 0x0A, 0x0D, 0x82, 0xE4, 0x8B, 0x79, 0xE6, 0x2B, 0x60, 0xE8, 0x22, 0x32, 0x8D, 0xF2,
+        0xF7, 0xB7, 0xAD, 0x62, 0x42, 0x41, 0x07, 0xDE, 0x49, 0xFD, 0xD9, 0xD6, 0xB8, 0x33, 0x57, 0xD8,
+    ),
+    "ANI_CFG_VER_1": (
+        0x00, 0xF0, 0xA2, 0xE2, 0xED, 0x88, 0xE3, 0x98, 0xBC, 0x66, 0xC1, 0x7C, 0xF4, 0xDB, 0x47, 0x96,
+        0xF6, 0x6C, 0x5E, 0x11, 0xAF, 0x2F, 0x40, 0x42, 0x41, 0x07, 0xDE, 0x4C, 0x8A, 0x63, 0x4D, 0x51,
+        0xEB, 0x7E, 0x1F, 0x02, 0xFE, 0x85, 0xE9, 0x12, 0xC9, 0x8E, 0x56, 0xA4, 0x1D, 0x1E, 0xA9, 0x9A,
+        0x0A, 0x0D, 0x69, 0xB1, 0x3A, 0xCD, 0x3C, 0xEA, 0x87, 0xA8, 0x9E, 0xF9, 0x5C, 0x23, 0xB6, 0x6B,
+        0x79, 0x6D, 0x0C, 0xA1, 0x7D, 0x39, 0x4A, 0xBE, 0xFA, 0xAB, 0xD1, 0xC7, 0x28, 0xAA, 0x17, 0x46,
+        0x71, 0x09, 0x3F, 0x29, 0x68, 0x3B, 0x1A, 0xE7, 0x91, 0x59, 0x7A, 0x6E, 0x83, 0x82, 0xE4, 0x8B,
+        0xE1, 0xCE, 0x14, 0x6A, 0x3E, 0xE8, 0xA6, 0x05, 0xEC, 0x89, 0x49, 0xFD, 0xD9, 0xD6, 0xD4, 0x45,
+        0xDA, 0xE6, 0x2B, 0x60, 0x16, 0xC2, 0x81, 0x0B, 0x73, 0xA5, 0x20, 0x84, 0x5B, 0x24, 0x9D, 0x75,
+        0xC4, 0xEF, 0x2C, 0x53, 0x26, 0x2E, 0x67, 0x54, 0x5F, 0xD5, 0xC8, 0xAE, 0x08, 0x9F, 0x52, 0x25,
+        0xDF, 0x70, 0x8C, 0x4E, 0x4B, 0xDC, 0xEE, 0x36, 0x8F, 0xC3, 0x21, 0x15, 0xE0, 0xC5, 0x0F, 0x78,
+        0x77, 0xF3, 0x80, 0x7B, 0xCC, 0xF7, 0xB7, 0xAD, 0x62, 0xB9, 0xD0, 0xF8, 0xF1, 0x0E, 0x1B, 0xCB,
+        0xC0, 0x9B, 0x22, 0x32, 0x8D, 0xF2, 0x9C, 0x86, 0x1C, 0xB0, 0x76, 0x30, 0x01, 0xD2, 0x06, 0xBB,
+        0x50, 0x74, 0x72, 0x31, 0x04, 0x58, 0x10, 0x5A, 0x7F, 0xFF, 0xCA, 0x55, 0x37, 0xB2, 0xDD, 0xE5,
+        0x6F, 0x4F, 0xB8, 0x33, 0x57, 0xD8, 0xD7, 0xF5, 0xCF, 0x90, 0x92, 0x2D, 0xB5, 0x5D, 0x93, 0x99,
+        0x19, 0x03, 0x97, 0x65, 0x3D, 0x44, 0xAC, 0xA7, 0x18, 0xA0, 0x61, 0x13, 0xB3, 0xB4, 0xC6, 0xFC,
+        0x95, 0xA3, 0x94, 0xFB, 0xBA, 0xD3, 0xBD, 0x64, 0x2A, 0xBF, 0x34, 0x48, 0x35, 0x43, 0x38, 0x27,
+    ),
+    "2021_ANI_CFG_V1": (
+        0x00, 0xF0, 0xA2, 0xE2, 0x35, 0x43, 0x38, 0x27, 0x26, 0x2E, 0x67, 0x54, 0xE0, 0xC5, 0x0F, 0x78,
+        0xED, 0x88, 0xE3, 0x98, 0x2A, 0xBF, 0x34, 0x48, 0x91, 0x59, 0x7A, 0x6E, 0x62, 0xB9, 0xD0, 0xF8,
+        0xBC, 0x66, 0xC1, 0x7C, 0x01, 0xD2, 0x06, 0xBB, 0x83, 0x82, 0xE4, 0x8B, 0x08, 0x9F, 0x52, 0x25,
+        0xF4, 0xDB, 0x47, 0x96, 0x5C, 0x23, 0xB6, 0x6B, 0xC4, 0xEF, 0x2C, 0x53, 0x4B, 0xDC, 0xEE, 0x36,
+        0xF6, 0x6C, 0x5E, 0x11, 0xBA, 0xD3, 0xBD, 0x64, 0x71, 0x09, 0x3F, 0x29, 0x57, 0xD8, 0xD7, 0xF5,
+        0xAF, 0x2F, 0x40, 0x42, 0x95, 0xA3, 0x94, 0xFB, 0xE1, 0xCE, 0x14, 0x6A, 0x37, 0xB2, 0xDD, 0xE5,
+        0x41, 0x07, 0xDE, 0x4C, 0x1C, 0xB0, 0x76, 0x30, 0x5B, 0x24, 0x9D, 0x75, 0x8F, 0xC3, 0x21, 0x15,
+        0x8A, 0x63, 0x4D, 0x51, 0x1D, 0x1E, 0xA9, 0x9A, 0x68, 0x3B, 0x1A, 0xE7, 0x6F, 0x4F, 0xB8, 0x33,
+        0xEB, 0x7E, 0x1F, 0x02, 0xB3, 0xB4, 0xC6, 0xFC, 0x3E, 0xE8, 0xA6, 0x05, 0x7F, 0xFF, 0xCA, 0x55,
+        0xFE, 0x85, 0xE9, 0x12, 0x18, 0xA0, 0x61, 0x13, 0x73, 0xA5, 0x20, 0x84, 0x77, 0xF3, 0x80, 0x7B,
+        0xC9, 0x8E, 0x56, 0xA4, 0x8D, 0xF2, 0x9C, 0x86, 0x28, 0xAA, 0x17, 0x46, 0x5F, 0xD5, 0xC8, 0xAE,
+        0x0A, 0x0D, 0x69, 0xB1, 0x3D, 0x44, 0xAC, 0xA7, 0xEC, 0x89, 0x49, 0xFD, 0xCC, 0xF7, 0xB7, 0xAD,
+        0x3A, 0xCD, 0x3C, 0xEA, 0x19, 0x03, 0x97, 0x65, 0x16, 0xC2, 0x81, 0x0B, 0x50, 0x74, 0x72, 0x31,
+        0x87, 0xA8, 0x9E, 0xF9, 0xC0, 0x9B, 0x22, 0x32, 0xFA, 0xAB, 0xD1, 0xC7, 0xF1, 0x0E, 0x1B, 0xCB,
+        0x79, 0x6D, 0x0C, 0xA1, 0xB5, 0x5D, 0x93, 0x99, 0xD9, 0xD6, 0xD4, 0x45, 0xDF, 0x70, 0x8C, 0x4E,
+        0x7D, 0x39, 0x4A, 0xBE, 0xCF, 0x90, 0x92, 0x2D, 0xDA, 0xE6, 0x2B, 0x60, 0x04, 0x58, 0x10, 0x5A,
+    ),
+    "2021_SET_OPTION_V1": (
+        0x00, 0xF0, 0x93, 0x99, 0x65, 0x3D, 0x9E, 0xF9, 0x17, 0x46, 0xD7, 0xF5, 0x27, 0x19, 0xB6, 0x6B,
+        0xBE, 0xFA, 0xAB, 0xD1, 0xC2, 0x81, 0x11, 0xAF, 0x1F, 0x02, 0x68, 0x3B, 0x6F, 0x4F, 0x44, 0xAC,
+        0xA2, 0xE2, 0xB5, 0x5D, 0xAD, 0x62, 0x2C, 0x53, 0xCB, 0xDA, 0x42, 0x41, 0x1E, 0xA9, 0x8D, 0xF2,
+        0xA1, 0x7D, 0x8E, 0x56, 0x70, 0x8C, 0x57, 0xD8, 0x80, 0x5A, 0x72, 0x31, 0xC8, 0x38, 0xEB, 0x7E,
+        0xC3, 0xAE, 0x9B, 0x83, 0x03, 0x97, 0x5C, 0x23, 0x94, 0xFB, 0x3A, 0xCD, 0x0B, 0x73, 0x6C, 0x5E,
+        0x39, 0x4A, 0xC7, 0x28, 0x4E, 0x4B, 0xB8, 0x33, 0x36, 0x8F, 0x82, 0xE4, 0x34, 0x48, 0x60, 0xE8,
+        0x08, 0x9F, 0x51, 0xC0, 0xF7, 0xB7, 0x26, 0x2E, 0x0E, 0x1B, 0x07, 0xDE, 0xD4, 0x45, 0xA7, 0x18,
+        0x6D, 0x0C, 0xA4, 0x1D, 0x0F, 0x78, 0x1C, 0xB0, 0x06, 0xBB, 0x10, 0xAA, 0x2A, 0xBF, 0xA6, 0x05,
+        0xE9, 0x12, 0x71, 0x09, 0xE0, 0xC5, 0x76, 0x30, 0x95, 0xA3, 0x3C, 0xEA, 0x24, 0x9D, 0xF4, 0xDB,
+        0x37, 0xB2, 0x7A, 0x6E, 0xF6, 0x16, 0x2F, 0x40, 0xDC, 0xEE, 0x8B, 0x79, 0x6A, 0x3E, 0x5F, 0xD5,
+        0xC9, 0xFC, 0x52, 0x25, 0xD9, 0xD6, 0xA0, 0x61, 0xFE, 0x85, 0x3F, 0x29, 0x9A, 0xDF, 0x22, 0x32,
+        0x0A, 0x0D, 0x1A, 0xE7, 0xA5, 0x20, 0xB4, 0xC6, 0x7F, 0xFF, 0x50, 0x74, 0x84, 0x5B, 0x47, 0x96,
+        0xB9, 0xD0, 0x63, 0x4D, 0x21, 0x15, 0x01, 0xD2, 0xBA, 0xD3, 0x69, 0xB1, 0xCE, 0x14, 0xBC, 0x66,
+        0xCA, 0x55, 0x87, 0xA8, 0xBD, 0x64, 0xEC, 0x89, 0xE3, 0x98, 0xCF, 0x90, 0x35, 0x43, 0xE6, 0x2B,
+        0xF8, 0xF1, 0x4C, 0x8A, 0x49, 0xFD, 0x13, 0xB3, 0x77, 0xF3, 0x04, 0x58, 0x75, 0xE1, 0xC1, 0x7C,
+        0xDD, 0xE5, 0x91, 0x59, 0xC4, 0xEF, 0x9C, 0x86, 0xED, 0x88, 0x92, 0x2D, 0x7B, 0xCC, 0x67, 0x54,
+    ),
 }
 
 
@@ -1712,6 +1809,21 @@ def extract_and_decrypt_archives(
         "crowstrtable.txt",
         "mapslist.ini",
         "rank.ini",
+        "exptable_pc.bin",
+        "exptable_max.bin",
+        "exptable_max_2nd.bin",
+        "setoptiondata.sdsf",
+        "setoptiongen.sgsf",
+        "taxistation.tsf",
+        "taxistation.ini",
+        "busstation.ini",
+        "busmain.ini",
+        "bus3rdevent.ini",
+        "busdbs.ini",
+        "busextra.ini",
+        "busschoolwar.ini",
+        "busssryun.ini",
+        "npc_bus_w_vacation.ini",
     }
 
     def glogic_filter(bn: str) -> bool:
@@ -1731,6 +1843,8 @@ def extract_and_decrypt_archives(
             return "crow"
         if bn == "mapslist.mst":
             return "mst"
+        if bn in ("setoptiondata.sdsf", "setoptiongen.sgsf", "taxistation.tsf"):
+            return "raw"
         return "strmem"
 
     process_zip(rcc_specs["glogic"], "glogic", glogic_filter, glogic_mode)
@@ -1931,6 +2045,18 @@ def parse_skill_ssf(path: str):
     num, off = r_u32(d, off)
     rows: list[list[str]] = []
     icon_rows_map: dict[tuple[int, int], tuple[str, int, int]] = {}
+    effect_rows: list[list[str]] = []
+
+    def _norm_egp_array(vals: list[str]) -> str:
+        stems = [
+            os.path.splitext(os.path.basename(v.strip()))[0].lower()
+            for v in vals
+        ]
+        s0 = stems[0] if stems else ""
+        diffs = [f"{i}:{st}" for i, st in enumerate(stems[1:], 1) if st and st != s0]
+        if diffs:
+            return f"{s0}|" + ",".join(diffs)
+        return s0
 
     for _ in range(num):
         _sver, off = r_u32(d, off)
@@ -1950,6 +2076,7 @@ def parse_skill_ssf(path: str):
         icon_main = icon_sub = 0
         icon_file = ""
         desc = ""
+        ext_data: dict | None = None
 
         while True:
             bid, off = r_u32(d, off)
@@ -2003,31 +2130,68 @@ def parse_skill_ssf(path: str):
                 learn_skp, learn_req_sklv = struct.unpack_from("<II", d, p + 28)
                 off += bsz
             elif bid == 4:
-                p = off + 8
-                icon_nid = struct.unpack_from("<I", d, p)[0]
+                anim_main, anim_sub, icon_nid = struct.unpack_from("<III", d, off)
                 icon_main, icon_sub = icon_nid & 0xFFFF, (icon_nid >> 16) & 0xFFFF
-                p += 4
+                p = off + 12
                 icon_file, p = r_str(d, p)
                 desc, p = r_str(d, p)
+                targ_time, targ_pos_a, targ_pos_b, delay4dmg = struct.unpack_from("<IIIf", d, p)
                 p += 16
-                _, p = r_str(d, p)
+                holdout_raw, p = r_str(d, p)
+                self_zones = []
                 for _z in range(3):
+                    zt, zp = struct.unpack_from("<II", d, p)
                     p += 8
+                    z_strs = []
                     for _e in range(9):
-                        _, p = r_str(d, p)
+                        zs, p = r_str(d, p)
+                        z_strs.append(zs)
+                    self_zones.append((zt, zp, _norm_egp_array(z_strs)))
+                targ_one = d[p]
                 p += 1
+                targ_strs = []
                 for _e in range(9):
-                    _, p = r_str(d, p)
+                    ts, p = r_str(d, p)
+                    targ_strs.append(ts)
+                targ_egp = _norm_egp_array(targ_strs)
+                targ_zones = []
                 for _z in range(3):
+                    zt, zp = struct.unpack_from("<II", d, p)
                     p += 8
+                    z_strs = []
                     for _e in range(9):
-                        _, p = r_str(d, p)
+                        zs, p = r_str(d, p)
+                        z_strs.append(zs)
+                    targ_zones.append((zt, zp, _norm_egp_array(z_strs)))
+                body_entries = []
                 for _z in range(3):
+                    bt = struct.unpack_from("<I", d, p)[0]
                     p += 4
+                    b_strs = []
                     for _e in range(9):
-                        _, p = r_str(d, p)
+                        bs, p = r_str(d, p)
+                        b_strs.append(bs)
+                    body_entries.append((bt, _norm_egp_array(b_strs)))
+                # GLSkillExData order: TARGBODY01 (0), TARGBODY02 (1), SELFBODY (2)
                 p += 16
                 off = p
+                holdout_egp = os.path.splitext(os.path.basename(holdout_raw.strip()))[0].lower()
+                ext_data = {
+                    "anim_main": anim_main,
+                    "anim_sub": anim_sub,
+                    "delay": delay4dmg,
+                    "targ_time": targ_time,
+                    "targ_pos_a": targ_pos_a,
+                    "targ_pos_b": targ_pos_b,
+                    "targ_one": targ_one,
+                    "targ_egp": targ_egp,
+                    "self_zones": self_zones,
+                    "targ_zones": targ_zones,
+                    "self_body": body_entries[2],
+                    "targ_body1": body_entries[0],
+                    "targ_body2": body_entries[1],
+                    "holdout_egp": holdout_egp,
+                }
             elif bid == 5:
                 p = off + 4
                 _, p = r_str(d, p)
@@ -2078,9 +2242,39 @@ def parse_skill_ssf(path: str):
             str(icon_sub),
             clean_tsv_field(desc),
         ])
+        if ext_data is not None:
+            delay_f = ext_data["delay"] if math.isfinite(ext_data["delay"]) else 0.0
+            delay_s = f"{delay_f:.3f}".rstrip("0").rstrip(".") if delay_f else "0"
+            sz1, sz2, sz3 = ext_data["self_zones"]
+            tz1, tz2, tz3 = ext_data["targ_zones"]
+            sb_t, sb_e = ext_data["self_body"]
+            tb1_t, tb1_e = ext_data["targ_body1"]
+            tb2_t, tb2_e = ext_data["targ_body2"]
+            effect_rows.append([
+                str(mid),
+                str(sid),
+                str(ext_data["anim_main"]),
+                str(ext_data["anim_sub"]),
+                delay_s,
+                str(ext_data["targ_time"]),
+                str(ext_data["targ_pos_a"]),
+                str(ext_data["targ_pos_b"]),
+                str(ext_data["targ_one"]),
+                clean_tsv_field(ext_data["targ_egp"]),
+                str(sz1[0]), str(sz1[1]), clean_tsv_field(sz1[2]),
+                str(sz2[0]), str(sz2[1]), clean_tsv_field(sz2[2]),
+                str(sz3[0]), str(sz3[1]), clean_tsv_field(sz3[2]),
+                str(tz1[0]), str(tz1[1]), clean_tsv_field(tz1[2]),
+                str(tz2[0]), str(tz2[1]), clean_tsv_field(tz2[2]),
+                str(tz3[0]), str(tz3[1]), clean_tsv_field(tz3[2]),
+                str(sb_t), clean_tsv_field(sb_e),
+                str(tb1_t), clean_tsv_field(tb1_e),
+                str(tb2_t), clean_tsv_field(tb2_e),
+                clean_tsv_field(ext_data["holdout_egp"]),
+            ])
     if off != len(d):
         raise RuntimeError(f"skill.ssf parse did not reach EOF: {off} != {len(d)}")
-    return rows, icon_rows_map
+    return rows, icon_rows_map, effect_rows
 
 
 def parse_crow_mnsf(path: str, crow_names_merged: dict[tuple[int, int], str]):
@@ -3910,6 +4104,830 @@ def build_rank_registry(rank_ini_path: str) -> list[list[str]]:
 
 
 # ---------------------------------------------------------------------------
+# Phase E (v4.7.0) Builders
+# ---------------------------------------------------------------------------
+
+_EFFCHAR_TYPE_NAMES: dict[int, str] = {
+    0: "SINGLE",
+    1: "BLUR",
+    2: "CLONEBLUR",
+    3: "DUST",
+    4: "SHOCK",
+    5: "ATTRIBUTE",
+    6: "ARROW",
+    7: "SPECULAR",
+    8: "LEVEL",
+    9: "EMIT",
+    10: "ALPHA",
+    11: "NEON",
+    12: "MARK",
+    13: "NOALPHA",
+    14: "REFLECTION2",
+    15: "AMBIENT",
+    16: "DOT3",
+    17: "MULTITEX",
+    18: "GHOSTING",
+    19: "SPECULAR2",
+    20: "TOON",
+    21: "TEXDIFF",
+    22: "PARTICLE",
+    23: "BONEPOSEFF",
+    24: "BONELISTEFF",
+    25: "USERCOLOR",
+    26: "NORMALMAP",
+    27: "LINE2BONE",
+    28: "AROUNDEFFECT",
+}
+
+
+def _d3dcolor_to_rgba_str(val: int) -> str:
+    a = ((val >> 24) & 0xFF) / 255.0
+    r = ((val >> 16) & 0xFF) / 255.0
+    g = ((val >> 8) & 0xFF) / 255.0
+    b = (val & 0xFF) / 255.0
+    return f"{_fmt_f(r, 3)},{_fmt_f(g, 3)},{_fmt_f(b, 3)},{_fmt_f(a, 3)}"
+
+
+def _d3dxcolor_to_rgba_str(buf: bytes, off: int) -> str:
+    if off + 16 > len(buf):
+        return "1,1,1,1"
+    r, g, b, a = struct.unpack_from("<4f", buf, off)
+    if not all(math.isfinite(x) for x in (r, g, b, a)):
+        return "1,1,1,1"
+    r = max(0.0, min(4.0, r))
+    g = max(0.0, min(4.0, g))
+    b = max(0.0, min(4.0, b))
+    a = max(0.0, min(4.0, a))
+    return f"{_fmt_f(r, 3)},{_fmt_f(g, 3)},{_fmt_f(b, 3)},{_fmt_f(a, 3)}"
+
+
+def _extract_effchar_layer(buf: bytes) -> tuple[int, str, str, str, str, str, str]:
+    tid, ver, psz = struct.unpack_from("<III", buf, 0)
+    prop = buf[12:]
+    type_name = _EFFCHAR_TYPE_NAMES.get(tid, f"UNKNOWN_{tid}")
+    egp_refs: list[str] = []
+    tex_stems: list[str] = []
+    seen_egp: set[str] = set()
+    seen_tex: set[str] = set()
+
+    for m in re.finditer(rb"([A-Za-z0-9_\-\.]+)\.(egp|dds|tga|bmp|png)\x00", prop, re.IGNORECASE):
+        raw_name = m.group(0)[:-1].decode("ascii", errors="ignore").strip()
+        stem = os.path.splitext(os.path.basename(raw_name))[0].lower()
+        ext = m.group(2).decode("ascii", errors="ignore").lower()
+        if not stem:
+            continue
+        if ext == "egp":
+            if stem not in seen_egp:
+                seen_egp.add(stem)
+                egp_refs.append(stem)
+        else:
+            if stem not in seen_tex:
+                seen_tex.add(stem)
+                tex_stems.append(stem)
+
+    dw_flag = 0
+    color_rgba = "1,1,1,1"
+    intensity = "1"
+
+    if tid == 0:  # SINGLE
+        if ver in (0x101, 0x102, 0x103):
+            dw_flag = 0
+        elif ver == 0x104 and len(prop) >= 8:
+            dw_flag = struct.unpack_from("<I", prop, 4)[0]
+        elif len(prop) >= 4:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+        if ver in (0x102, 0x103) and len(prop) >= 264 + 64 + 16:
+            sc = struct.unpack_from("<f", prop, 340)[0]
+            if math.isfinite(sc) and 0.0 < sc < 100.0:
+                intensity = _fmt_f(sc, 3)
+        elif ver >= 0x106 and len(prop) >= 24:
+            sc = struct.unpack_from("<f", prop, 20)[0]
+            if math.isfinite(sc) and 0.0 < sc < 100.0:
+                intensity = _fmt_f(sc, 3)
+    elif tid == 1:  # BLUR
+        if len(prop) >= 4:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+        if ver == 0x104 and len(prop) >= 72:
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 64)[0])
+        elif ver >= 0x105 and len(prop) >= 16:
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 12)[0])
+    elif tid == 4:  # SHOCK
+        if len(prop) >= 24:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            full_t = struct.unpack_from("<f", prop, 4)[0]
+            color_rgba = _d3dxcolor_to_rgba_str(prop, 8)
+            if math.isfinite(full_t) and 0.0 < full_t < 100.0:
+                intensity = _fmt_f(full_t, 3)
+    elif tid == 6:  # ARROW
+        if len(prop) >= 4:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+        if ver == 0x100 and len(prop) >= 40:
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 36)[0])
+        elif ver >= 0x101 and len(prop) >= 64:
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 60)[0])
+    elif tid == 8:  # LEVEL
+        if len(prop) >= 24:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            if ver == 0x101:
+                color_rgba = _d3dxcolor_to_rgba_str(prop, 8)
+            elif ver in (0x102, 0x103):
+                color_rgba = _d3dxcolor_to_rgba_str(prop, 12)
+            elif ver in (0x104, 0x105) and len(prop) >= 32:
+                pwr = struct.unpack_from("<f", prop, 12)[0]
+                if math.isfinite(pwr) and 0.0 <= pwr <= 1000.0:
+                    intensity = _fmt_f(pwr, 3)
+                color_rgba = _d3dxcolor_to_rgba_str(prop, 16)
+            elif ver >= 0x106 and len(prop) >= 292:
+                pwr = struct.unpack_from("<f", prop, 12)[0]
+                if math.isfinite(pwr) and 0.0 <= pwr <= 1000.0:
+                    intensity = _fmt_f(pwr, 3)
+                color_rgba = _d3dxcolor_to_rgba_str(prop, 16 + 260)
+    elif tid == 10:  # ALPHA
+        if len(prop) >= 4:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+        if ver >= 0x102 and len(prop) >= 20:
+            f_alpha = struct.unpack_from("<f", prop, 16)[0]
+            if math.isfinite(f_alpha) and 0.0 <= f_alpha <= 10.0:
+                intensity = _fmt_f(f_alpha, 3)
+    elif tid == 11:  # NEON
+        if len(prop) >= 4:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+        if ver in (0x102, 0x103, 0x104, 0x105) and len(prop) >= 12:
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 8)[0])
+        elif ver >= 0x106 and len(prop) >= 272:
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 268)[0])
+    elif tid == 13:  # NOALPHA
+        if len(prop) >= 4:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+    elif tid == 14:  # REFLECTION2
+        if len(prop) >= 24:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            if ver == 0x101:
+                color_rgba = _d3dxcolor_to_rgba_str(prop, 8)
+            elif ver in (0x102, 0x103, 0x104) and len(prop) >= 28:
+                color_rgba = _d3dxcolor_to_rgba_str(prop, 12)
+            else:
+                color_rgba = _d3dxcolor_to_rgba_str(prop, 4)
+    elif tid == 15:  # AMBIENT
+        if len(prop) >= 32:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            f_src = struct.unpack_from("<f", prop, 12)[0]
+            if math.isfinite(f_src) and 0.0 <= f_src <= 10.0:
+                intensity = _fmt_f(f_src, 3)
+            color_rgba = _d3dxcolor_to_rgba_str(prop, 16)
+    elif tid == 17:  # MULTITEX
+        if len(prop) >= 4:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+        if ver in (0x100, 0x101, 0x102) and len(prop) >= 28:
+            color_rgba = _d3dxcolor_to_rgba_str(prop, 12)
+        elif ver in (0x103, 0x104, 0x105) and len(prop) >= 32:
+            color_rgba = _d3dxcolor_to_rgba_str(prop, 16)
+        elif ver >= 0x106 and len(prop) >= 812:
+            color_rgba = _d3dxcolor_to_rgba_str(prop, 796)
+    elif tid == 18:  # GHOSTING
+        if len(prop) >= 28:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 24)[0])
+            alpha_max = struct.unpack_from("<I", prop, 8)[0]
+            if alpha_max <= 255:
+                intensity = _fmt_f(alpha_max / 255.0, 3)
+    elif tid == 21:  # TEXDIFF
+        if len(prop) >= 44:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            n_int = struct.unpack_from("<I", prop, 40)[0]
+            if n_int <= 10:
+                intensity = str(max(1, n_int + 1))
+    elif tid == 24:  # BONELISTEFF
+        if len(prop) >= 12:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 8)[0])
+    elif tid == 25:  # USERCOLOR
+        if len(prop) >= 20:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            color_rgba = _d3dxcolor_to_rgba_str(prop, 4)
+    elif tid == 27:  # LINE2BONE
+        if len(prop) >= 16:
+            dw_flag = struct.unpack_from("<I", prop, 0)[0]
+            color_rgba = _d3dcolor_to_rgba_str(struct.unpack_from("<I", prop, 12)[0])
+
+    return (
+        tid,
+        type_name,
+        ";".join(egp_refs),
+        ";".join(tex_stems),
+        color_rgba,
+        intensity,
+        f"0x{dw_flag:X}" if dw_flag else "0",
+    )
+
+
+def _parse_effchar_file_layers(cur: bytes, try_array_first: bool) -> list[tuple[int, bytes]] | None:
+    def _run(is_arr: bool) -> list[tuple[int, bytes]] | None:
+        p = 132
+        out: list[tuple[int, bytes]] = []
+        if is_arr:
+            if p + 4 > len(cur):
+                return None
+            cnt_pieces = struct.unpack_from("<I", cur, p)[0]
+            p += 4
+            if cnt_pieces > 64:
+                return None
+            for _ in range(cnt_pieces):
+                if p + 4 > len(cur):
+                    return None
+                has_p = struct.unpack_from("<i", cur, p)[0]
+                p += 4
+                if has_p not in (0, 1):
+                    return None
+                if has_p:
+                    if p + 8 > len(cur):
+                        return None
+                    piece_type, n_eff = struct.unpack_from("<II", cur, p)
+                    p += 8
+                    if piece_type > 64 or n_eff > 64:
+                        return None
+                    for _ in range(n_eff):
+                        if p + 4 > len(cur):
+                            return None
+                        bsz = struct.unpack_from("<I", cur, p)[0]
+                        p += 4
+                        if bsz < 12 or p + bsz > len(cur):
+                            return None
+                        out.append((piece_type, cur[p : p + bsz]))
+                        p += bsz
+        else:
+            if p + 8 > len(cur):
+                return None
+            piece_type, n_eff = struct.unpack_from("<II", cur, p)
+            p += 8
+            if piece_type > 26 or n_eff < 1 or n_eff > 16:
+                return None
+            for _ in range(n_eff):
+                if p + 4 > len(cur):
+                    return None
+                bsz = struct.unpack_from("<I", cur, p)[0]
+                p += 4
+                if bsz < 12 or p + bsz > len(cur):
+                    return None
+                out.append((piece_type, cur[p : p + bsz]))
+                p += bsz
+        return out if p == len(cur) else None
+
+    if try_array_first:
+        res = _run(True)
+        return res if res is not None else _run(False)
+    res = _run(False)
+    return res if res is not None else _run(True)
+
+
+def build_effect_char_registry(
+    effect_char_rcc_path: str,
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+) -> list[list[str]]:
+    rows: list[list[str]] = []
+    with zipfile.ZipFile(effect_char_rcc_path, "r") as zf:
+        members = sorted(
+            zf.namelist(),
+            key=lambda n: os.path.basename(n).lower(),
+        )
+        for nm in members:
+            bn = os.path.basename(nm).lower()
+            if not (bn.endswith(".effskin_a") or bn.endswith(".effskin")):
+                continue
+            cur = unwrap_envelope_loop(zf.read(nm), keys, aes)
+            if len(cur) < 140:
+                continue
+            is_arr_pref = bn.endswith(".effskin_a")
+            layers = _parse_effchar_file_layers(cur, is_arr_pref)
+            if layers is None:
+                raise RuntimeError(f"Failed exact EOF parse for EffectChar entry '{nm}'")
+            # Determine if parsed as array by checking header rule
+            d0, d1 = struct.unpack_from("<II", cur, 132)
+            is_array = 0 if (d0 <= 26 and 1 <= d1 <= 16 and _parse_effchar_file_layers(cur, False) is not None) else 1
+            for layer_idx, (piece_type, buf) in enumerate(layers):
+                tid, tname, egp_ref, tex_stem, col_rgba, intensity, flags = _extract_effchar_layer(buf)
+                rows.append([
+                    clean_tsv_field(bn),
+                    str(is_array),
+                    str(piece_type),
+                    str(layer_idx),
+                    str(tid),
+                    tname,
+                    clean_tsv_field(egp_ref),
+                    clean_tsv_field(tex_stem),
+                    col_rgba,
+                    intensity,
+                    flags,
+                ])
+    return rows
+
+
+def build_anim_cfg_registry(
+    animation_rcc_path: str,
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+) -> list[list[str]]:
+    inv_1 = RCRYPT_DECRYPT_TABLES["ANI_CFG_VER_1"]
+    inv_2021 = RCRYPT_DECRYPT_TABLES["2021_ANI_CFG_V1"]
+
+    def _snd_102(b: bytes, o: int) -> list[str]:
+        cnt = struct.unpack_from("<i", b, o)[0]
+        out: list[str] = []
+        for i in range(max(0, min(cnt, 6))):
+            fn = decode_ran_bytes(b[o + 4 + i * 32 : o + 4 + (i + 1) * 32]).strip()
+            lp = struct.unpack_from("<i", b, o + 208 + i * 4)[0]
+            fr = struct.unpack_from("<H", b, o + 244 + i * 2)[0]
+            if fn:
+                ws = os.path.splitext(os.path.basename(fn))[0].lower()
+                out.append(f"{ws}:{fr}:{1 if lp else 0}")
+        return out
+
+    def _snd_103(b: bytes, o: int) -> list[str]:
+        cnt = struct.unpack_from("<i", b, o)[0]
+        out: list[str] = []
+        for i in range(max(0, min(cnt, 10))):
+            fn = decode_ran_bytes(b[o + 4 + i * 32 : o + 4 + (i + 1) * 32]).strip()
+            lp = struct.unpack_from("<i", b, o + 344 + i * 4)[0]
+            fr = struct.unpack_from("<H", b, o + 404 + i * 2)[0]
+            if fn:
+                ws = os.path.splitext(os.path.basename(fn))[0].lower()
+                out.append(f"{ws}:{fr}:{1 if lp else 0}")
+        return out
+
+    def _snd_cur(b: bytes, o: int) -> list[str]:
+        cnt = struct.unpack_from("<i", b, o)[0]
+        out: list[str] = []
+        for i in range(max(0, min(cnt, 10))):
+            fn = decode_ran_bytes(b[o + 4 + i * 32 : o + 4 + (i + 1) * 32]).strip()
+            lp = struct.unpack_from("<i", b, o + 324 + i * 4)[0]
+            fr = struct.unpack_from("<H", b, o + 364 + i * 2)[0]
+            if fn:
+                ws = os.path.splitext(os.path.basename(fn))[0].lower()
+                out.append(f"{ws}:{fr}:{1 if lp else 0}")
+        return out
+
+    rows: list[list[str]] = []
+    with zipfile.ZipFile(animation_rcc_path, "r") as zf:
+        members = sorted(
+            (n for n in zf.namelist() if n.lower().endswith(".cfg")),
+            key=lambda n: os.path.splitext(os.path.basename(n))[0].lower(),
+        )
+        for nm in members:
+            cfg_stem = os.path.splitext(os.path.basename(nm))[0].lower()
+            cur = unwrap_envelope_loop(zf.read(nm), keys, aes)
+            if len(cur) < 136:
+                continue
+            ver = struct.unpack_from("<I", cur, 128)[0]
+            b = cur[132:]
+            if ver == 0x200:
+                b = b.translate(inv_1)
+            elif ver >= 0x201:
+                b = b.translate(inv_2021)
+
+            skel_raw = ""
+            dw_flag = stime = etime = unit_time = main_t = sub_t = 0
+            strikes: list[str] = []
+            sounds: list[str] = []
+
+            if ver in (0x101, 0x102, 0x103, 0x104, 0x105, 0x106, 0x107):
+                skel_raw = decode_ran_bytes(b[128:256]).strip()
+                dw_flag, stime, etime, _etime_orig, unit_time, main_t, sub_t = struct.unpack_from("<7I", b, 256)
+                if ver in (0x104, 0x105, 0x106, 0x107):
+                    w_sc = struct.unpack_from("<H", b, 302)[0]
+                    for i in range(min(w_sc, 9)):
+                        pc, ef, fr = struct.unpack_from("<IiI", b, 304 + i * 12)
+                        strikes.append(f"{pc}:{ef}:{fr}")
+                if ver == 0x102:
+                    sounds = _snd_102(b, 304)
+                elif ver == 0x103:
+                    sounds = _snd_103(b, 304)
+                elif ver in (0x104, 0x105):
+                    sounds = _snd_103(b, 412)
+                elif ver in (0x106, 0x107):
+                    sounds = _snd_cur(b, 412)
+            elif ver in (0x108, 0x109, 0x110, 0x200, 0x201):
+                skel_raw = decode_ran_bytes(b[128:256]).strip()
+                dw_flag, unit_time, stime, etime, _etime_orig, main_t, sub_t = struct.unpack_from("<7I", b, 256)
+                w_sc = struct.unpack_from("<H", b, 284)[0]
+                for i in range(min(w_sc, 9)):
+                    pc, ef, fr = struct.unpack_from("<IiI", b, 286 + i * 12)
+                    strikes.append(f"{pc}:{ef}:{fr}")
+                if len(b) >= 388:
+                    sounds = _snd_cur(b, len(b) - 388)
+            elif ver in (0x111, 0x112, 0x114, 0x115):
+                q = 0
+                _, q = r_str(b, q)
+                _, q = r_str(b, q)
+                _, q = r_str(b, q)
+                skel_raw, q = r_str(b, q)
+                dw_flag, stime, etime, _etime_orig, unit_time, main_t, sub_t = struct.unpack_from("<7I", b, q)
+                q += 28
+                q += 18  # wDivCount + wDivFrame[8]
+                w_sc = struct.unpack_from("<H", b, q)[0]
+                q += 2
+                for i in range(min(w_sc, 9)):
+                    pc, ef, fr = struct.unpack_from("<IiI", b, q + i * 12)
+                    strikes.append(f"{pc}:{ef}:{fr}")
+                q += 108
+                sounds = _snd_cur(b, q)
+
+            skel_stem = os.path.splitext(os.path.basename(skel_raw))[0].lower()
+            rows.append([
+                clean_tsv_field(cfg_stem),
+                clean_tsv_field(skel_stem),
+                str(main_t),
+                str(sub_t),
+                str(dw_flag),
+                str(unit_time),
+                str(stime),
+                str(etime),
+                ";".join(strikes),
+                ";".join(sounds),
+            ])
+    return rows
+
+
+def build_crow_chf_map_with_skeleton(
+    existing_chf_map_path: str,
+    skin_object_rcc_path: str,
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+) -> tuple[list[str], list[list[str]]]:
+    chf_skel: dict[str, str] = {}
+    with zipfile.ZipFile(skin_object_rcc_path, "r") as zf:
+        for nm in zf.namelist():
+            if not nm.lower().endswith(".chf"):
+                continue
+            cur = unwrap_envelope_loop(zf.read(nm), keys, aes)
+            if len(cur) < 140:
+                continue
+            ver = struct.unpack_from("<I", cur, 132)[0]
+            body = cur[136:]
+            if ver == 0x200:
+                body = body.translate(RCRYPT_DECRYPT_TABLES["SKIN_CONTAINER_VER_1"])
+            elif ver == 0x201:
+                body = body.translate(RCRYPT_DECRYPT_TABLES["SKIN_CONTAINER_VER_2"])
+            elif ver >= 0x202:
+                body = body.translate(RCRYPT_DECRYPT_TABLES["2021_SKIN_CHAR_V1"])
+            skel_raw = ""
+            if ver >= 0x200:
+                skel_raw, _ = r_str(body, 0)
+            else:
+                q = 4 if ver in (0x101, 0x102) else 0
+                npieces, q = r_u32(body, q)
+                for _ in range(npieces):
+                    has_p, q = r_u32(body, q)
+                    if has_p:
+                        _, q = r_str(body, q)
+                if ver == 0x100:
+                    skel_raw = decode_ran_bytes(body[q : q + 260])
+                else:
+                    skel_raw, _ = r_str(body, q)
+            stem = os.path.splitext(os.path.basename(nm))[0].lower()
+            chf_skel[stem] = clean_tsv_field(os.path.splitext(os.path.basename(skel_raw.strip()))[0].lower())
+
+    lines = open(existing_chf_map_path, "r", encoding="utf-8", errors="replace").read().splitlines()
+    if not lines:
+        raise RuntimeError(f"Missing or empty {existing_chf_map_path}")
+    in_header = lines[0].split("\t")[:4]
+    header = in_header + ["SkeletonStem"]
+    rows: list[list[str]] = []
+    for ln in lines[1:]:
+        if not ln.strip():
+            continue
+        cols = ln.split("\t")
+        if len(cols) < 4:
+            continue
+        base4 = cols[:4]
+        chf_stem = base4[1].strip().lower()
+        skel_stem = chf_skel.get(chf_stem, "")
+        rows.append(base4 + [skel_stem])
+    return header, rows
+
+
+def build_exp_table(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    def _read_ints(key: str) -> list[int]:
+        if key not in glogic_map:
+            raise FileNotFoundError(f"Missing {key} in GLogic.rcc")
+        raw = open(glogic_map[key][1], "rb").read()
+        txt = raw.decode("utf-8", errors="replace")
+        vals: list[int] = []
+        for ln in txt.splitlines():
+            s = ln.strip()
+            if not s or s.startswith(";"):
+                continue
+            vals.append(int(s))
+        return vals
+
+    exp_max = _read_ints("exptable_max.bin")
+    exp_max_2nd = _read_ints("exptable_max_2nd.bin")
+    exp_pc = _read_ints("exptable_pc.bin")
+    if len(exp_max) < 260 or len(exp_max_2nd) < 260 or len(exp_pc) < 300:
+        raise RuntimeError(
+            f"Unexpected EXP table lengths: max={len(exp_max)}, max2nd={len(exp_max_2nd)}, pc={len(exp_pc)}"
+        )
+
+    rows: list[list[str]] = []
+    for lvl in range(300):
+        idx = min(lvl, 259)
+        rows.append([
+            str(lvl),
+            str(exp_max[idx]),
+            str(exp_max_2nd[idx]),
+            str(exp_pc[lvl]),
+        ])
+    return rows
+
+
+_SET_OPTION_SLOT_LABELS = [
+    "Hats", "Top", "Bottom", "Gloves", "Shoes", "Weapon",
+    "Necklace", "Bracelet", "Ring", "Belt", "Earring", "Accessory", "Decoration",
+]
+_SET_OPTION_VAR_NAMES = [
+    "None", "Hit Rate", "Avoid Rate", "Attack", "Defense",
+    "Maximum HP", "Maximum MP", "Maximum SP",
+    "Stats POW", "Stats STR", "Stats SPI", "Stats DEX", "Stats INT", "Stats STM",
+    "Melee", "Missile", "Energy", "Max CP",
+    "HP Recover", "MP Recover", "SP Recover", "HP+MP+SP Recover",
+    "Movement Speed", "Attack Speed", "Critical Rate", "CrushingBlow Rate",
+]
+_SET_OPTION_PERCENT = {18, 19, 20, 21, 22, 23, 24, 25}
+
+
+def build_set_option_registry(
+    glogic_map: dict[str, tuple[str, str]],
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+) -> list[list[str]]:
+    def _decrypt_set_file(key: str) -> bytes:
+        raw = open(glogic_map[key][1], "rb").read()
+        cur = unwrap_envelope_loop(raw, keys, aes)
+        ver = struct.unpack_from("<I", cur, 128)[0]
+        if ver >= 0x100:
+            return cur[132:].translate(RCRYPT_DECRYPT_TABLES["2021_SET_OPTION_V1"])
+        return cur[132:].translate(RCRYPT_DECRYPT_TABLES["OLD"])
+
+    gen_map: dict[int, list[str]] = {}
+    if "setoptiongen.sgsf" in glogic_map:
+        gb = _decrypt_set_file("setoptiongen.sgsf")
+        q = 0
+        gnum, q = r_u32(gb, q)
+        for _ in range(gnum):
+            _ver, q = r_u32(gb, q)
+            _sz, q = r_u32(gb, q)
+            gname, q = r_str(gb, q)
+            _fchance, q = r_f32(gb, q)
+            n2, q = r_u32(gb, q)
+            for _ in range(n2):
+                gid, q = r_u16(gb, q)
+                gch, q = r_f32(gb, q)
+                gen_map.setdefault(gid, []).append(f"{clean_tsv_field(gname)}:{_fmt_f(gch, 2)}")
+
+    db = _decrypt_set_file("setoptiondata.sdsf")
+    q = 0
+    num, q = r_u32(db, q)
+    rows: list[list[str]] = []
+    for _ in range(num):
+        _ver, q = r_u32(db, q)
+        _sz, q = r_u32(db, q)
+        set_id, q = r_u16(db, q)
+        set_name, q = r_str(db, q)
+        parts = list(db[q : q + 13])
+        q += 13
+        parts_mask = 0
+        parts_labels: list[str] = []
+        for idx, used in enumerate(parts):
+            if used:
+                parts_mask |= (1 << idx)
+                parts_labels.append(_SET_OPTION_SLOT_LABELS[idx])
+        stages_spec: list[str] = []
+        for n in range(12):
+            vtype, fval = struct.unpack_from("<If", db, q + n * 8)
+            if vtype > 0:
+                is_pct = 1 if vtype in _SET_OPTION_PERCENT else 0
+                disp_val = fval * 100.0 if is_pct else fval
+                vname = _SET_OPTION_VAR_NAMES[vtype] if vtype < len(_SET_OPTION_VAR_NAMES) else f"Var{vtype}"
+                stages_spec.append(f"{n + 2}:{vtype}:{vname}:{_fmt_f(disp_val, 3)}:{is_pct}")
+        q += 96
+        rows.append([
+            str(set_id),
+            clean_tsv_field(set_name),
+            f"0x{parts_mask:04X}",
+            ",".join(parts_labels),
+            ";".join(stages_spec),
+            ";".join(gen_map.get(set_id, [])),
+        ])
+    rows.sort(key=lambda r: int(r[0]))
+    return rows
+
+
+def build_transport_registry(
+    glogic_map: dict[str, tuple[str, str]],
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+) -> list[list[str]]:
+    rows: list[list[str]] = []
+
+    bus_cp874 = {"busstation.ini", "busmain.ini"}
+    bus_files = sorted(k for k in glogic_map if k.endswith(".ini") and "bus" in k)
+    for bkey in bus_files:
+        orig_name, path = glogic_map[bkey]
+        enc = "cp874" if bkey in bus_cp874 else "cp949"
+        txt = open(path, "rb").read().decode(enc, errors="replace")
+        src_lc = orig_name.lower()
+        for raw_ln in txt.splitlines():
+            s = raw_ln.strip()
+            if not s or s.startswith(";") or s.startswith("["):
+                continue
+            if bkey == "busstation.ini":
+                if not s.upper().startswith("STATION"):
+                    continue
+                rhs = s.split("=", 1)[1].strip()
+                fields = re.findall(r"\[([^\]]*)\]", rhs)
+                if len(fields) < 6:
+                    continue
+                used = int(fields[0].strip() or "0")
+                if not used:
+                    continue
+                link_id = int(fields[1].strip() or "0")
+                mp = [x.strip() for x in fields[2].split(",")]
+                map_m = int(mp[0]) if len(mp) >= 1 and mp[0] else 0
+                map_s = int(mp[1]) if len(mp) >= 2 and mp[1] else 0
+                gate_id = int(fields[3].strip() or "0")
+                map_name = clean_tsv_field(fields[4])
+                stop_name = clean_tsv_field(fields[5])
+                rows.append([
+                    "BUS", src_lc, str(link_id), "-1", "-1",
+                    str(map_m), str(map_s), str(gate_id), "0",
+                    "0", "0", "0", "0", "0", map_name, stop_name,
+                ])
+            else:
+                if not s.lower().startswith("statin_info"):
+                    continue
+                rhs = s.split("=", 1)[1].strip()
+                parts = [p.strip() for p in rhs.split(",", 5)]
+                if len(parts) < 6:
+                    continue
+                map_m = int(parts[0])
+                map_s = int(parts[1])
+                prob = int(parts[2])
+                link_id = int(parts[3])
+                map_name = clean_tsv_field(parts[4])
+                stop_name = clean_tsv_field(parts[5])
+                rows.append([
+                    "BUS", src_lc, str(link_id), "-1", "-1",
+                    str(map_m), str(map_s), "0", "0",
+                    "0", "0", "0", "0", str(prob), map_name, stop_name,
+                ])
+
+    if "taxistation.tsf" in glogic_map:
+        raw = open(glogic_map["taxistation.tsf"][1], "rb").read()
+        cur = unwrap_envelope_loop(raw, keys, aes)
+        ver = struct.unpack_from("<I", cur, 128)[0]
+        tbl = RCRYPT_DECRYPT_TABLES["TAXI_STATION_VER_1"] if ver <= 0x200 else RCRYPT_DECRYPT_TABLES["2021_TAXI_STATION_V1"]
+        b = cur[132:].translate(tbl)
+        q = 0
+        basic_charge, q = r_u32(b, q)
+        cnt, q = r_u32(b, q)
+        taxi_map_order: list[int] = []
+        taxi_stops_by_map: dict[int, list[tuple]] = {}
+        for _ in range(cnt):
+            _sver, q = r_u32(b, q)
+            link_id, q = r_u32(b, q)
+            bused = b[q]
+            q += 1
+            dw_map, q = r_u32(b, q)
+            px, q = r_u16(b, q)
+            py, q = r_u16(b, q)
+            dw_npc, q = r_u32(b, q)
+            charge, q = r_u32(b, q)
+            map_name, q = r_str(b, q)
+            stop_name, q = r_str(b, q)
+            if bused:
+                if dw_map not in taxi_stops_by_map:
+                    taxi_map_order.append(dw_map)
+                    taxi_stops_by_map[dw_map] = []
+                taxi_stops_by_map[dw_map].append((
+                    link_id,
+                    dw_map & 0xFFFF,
+                    (dw_map >> 16) & 0xFFFF,
+                    px,
+                    py,
+                    dw_npc & 0xFFFF,
+                    (dw_npc >> 16) & 0xFFFF,
+                    charge,
+                    clean_tsv_field(map_name),
+                    clean_tsv_field(stop_name),
+                ))
+        for map_idx, dw_map in enumerate(taxi_map_order):
+            for stop_idx, st in enumerate(taxi_stops_by_map[dw_map]):
+                link_id, mm, ms, px, py, nm, ns, chg, mname, sname = st
+                rows.append([
+                    "TAXI", "taxistation.tsf", str(link_id), str(map_idx), str(stop_idx),
+                    str(mm), str(ms), str(px), str(py),
+                    str(nm), str(ns), str(basic_charge), str(chg), "0", mname, sname,
+                ])
+    return rows
+
+
+def build_audio_registry(
+    existing_audio_tsv_path: str,
+    wavtable_sg_path: str,
+    sfx_dir: str,
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+) -> tuple[list[str], list[list[str]]]:
+    disk_wavs: dict[str, str] = {}
+    if os.path.isdir(sfx_dir):
+        for fn in os.listdir(sfx_dir):
+            if fn.lower().endswith(".wav"):
+                stem = os.path.splitext(fn)[0].lower()
+                disk_wavs[stem] = fn
+
+    wt_by_stem: dict[str, tuple[int, int]] = {}
+    wt_by_id: dict[int, tuple[int, str]] = {}
+    if os.path.isfile(wavtable_sg_path):
+        wt_cur = unwrap_envelope_loop(open(wavtable_sg_path, "rb").read(), keys, aes)
+        if len(wt_cur) >= 144:
+            wt_count = struct.unpack_from("<I", wt_cur, 136)[0]
+            p = 144
+            for i in range(wt_count):
+                wid, p = r_u16(wt_cur, p)
+                cat_id, p = r_u32(wt_cur, p)
+                wav_fn, p = r_str(wt_cur, p)
+                _dt, p = r_str(wt_cur, p)
+                _desc, p = r_str(wt_cur, p)
+                _orig, p = r_str(wt_cur, p)
+                if i < wt_count - 1:
+                    p += 6
+                wstem = os.path.splitext(os.path.basename(wav_fn.strip()))[0].lower()
+                if wstem:
+                    wt_by_stem.setdefault(wstem, (wid, cat_id))
+                    wt_by_id[wid] = (cat_id, wstem)
+
+    curated_rows: list[list[str]] = []
+    seen_keys: set[str] = set()
+    if os.path.isfile(existing_audio_tsv_path):
+        lines = open(existing_audio_tsv_path, "r", encoding="utf-8", errors="replace").read().splitlines()
+        for ln in lines[1:]:
+            if not ln.strip():
+                continue
+            cols = ln.split("\t")
+            if len(cols) < 4:
+                continue
+            lkey, cat, apath, src_f = cols[0].strip(), cols[1].strip(), cols[2].strip(), cols[3].strip()
+            # Filter out auto-generated canonical/wavtable keys for deterministic idempotency
+            if lkey.startswith("SFX_") and lkey[4:].lower() in disk_wavs:
+                continue
+            if lkey.startswith("SFX_WT_") and lkey[7:].isdigit():
+                continue
+            if lkey in seen_keys:
+                continue
+            seen_keys.add(lkey)
+            src_stem = os.path.splitext(os.path.basename(src_f))[0].lower() if src_f.lower().endswith(".wav") else ""
+            wt_info = wt_by_stem.get(src_stem)
+            wid_s = str(wt_info[0]) if wt_info else ""
+            cid_s = str(wt_info[1]) if wt_info else ""
+            curated_rows.append([lkey, cat, apath, src_f, wid_s, cid_s])
+
+    canon_rows: list[list[str]] = []
+    for stem in sorted(disk_wavs):
+        fn = disk_wavs[stem]
+        lkey = f"SFX_{stem}"
+        if lkey in seen_keys:
+            continue
+        seen_keys.add(lkey)
+        apath = f"/Game/Audio/SFX/{lkey}.{lkey}"
+        wt_info = wt_by_stem.get(stem)
+        wid_s = str(wt_info[0]) if wt_info else ""
+        cid_s = str(wt_info[1]) if wt_info else ""
+        canon_rows.append([lkey, "SFX", apath, f"sounds/sfx/{fn}", wid_s, cid_s])
+
+    wt_rows: list[list[str]] = []
+    for wid in sorted(wt_by_id):
+        cat_id, wstem = wt_by_id[wid]
+        if wstem not in disk_wavs:
+            continue
+        lkey = f"SFX_WT_{wid}"
+        if lkey in seen_keys:
+            continue
+        seen_keys.add(lkey)
+        sfx_asset = f"SFX_{wstem}"
+        wt_rows.append([
+            lkey,
+            "SFX",
+            f"/Game/Audio/SFX/{sfx_asset}.{sfx_asset}",
+            f"sounds/sfx/{disk_wavs[wstem]}",
+            str(wid),
+            str(cat_id),
+        ])
+
+    header = ["LogicalKey", "Category", "AssetPath", "SourceFile", "WavID", "CategoryID"]
+    return header, curated_rows + canon_rows + wt_rows
+
+
+# ---------------------------------------------------------------------------
 # Main Orchestration (--check / --sync)
 # ---------------------------------------------------------------------------
 
@@ -3932,6 +4950,10 @@ def build_all_tables(
         "Map.rcc": os.path.join("data", "map", "Map.rcc"),
         "Level.rcc": os.path.join("data", "glogic", "level", "Level.rcc"),
         "Effect.rcc": os.path.join("data", "effect", "Effect.rcc"),
+        "EffectChar.rcc": os.path.join("data", "effect", "char", "EffectChar.rcc"),
+        "Animation.rcc": os.path.join("data", "animation", "Animation.rcc"),
+        "SkinObject.rcc": os.path.join("data", "skinobject", "SkinObject.rcc"),
+        "wavtable.sg": os.path.join("sounds", "sfx", "wavtable.sg"),
     }
     for name, rel in archive_rel_paths.items():
         full_p = os.path.join(client_dir, rel)
@@ -3947,7 +4969,9 @@ def build_all_tables(
         items_by_id, item_rows, item_icons_extracted, item_isf_names = parse_item_isf(
             emap["glogic"]["item.isf"][1]
         )
-        skill_rows, skill_icons_extracted = parse_skill_ssf(emap["glogic"]["skill.ssf"][1])
+        skill_rows, skill_icons_extracted, skill_effect_rows = parse_skill_ssf(
+            emap["glogic"]["skill.ssf"][1]
+        )
 
         item_strtable = parse_strtable(emap["glogic"]["itemstrtable.txt"][1], "IN")
         skill_strtable = parse_strtable(emap["glogic"]["skillstrtable.txt"][1], "SN")
@@ -4003,6 +5027,28 @@ def build_all_tables(
             os.path.join(client_dir, "data", "effect", "Effect.rcc"), keys, aes
         )
         rank_rows = build_rank_registry(emap["glogic"]["rank.ini"][1])
+        effect_char_rows = build_effect_char_registry(
+            os.path.join(client_dir, "data", "effect", "char", "EffectChar.rcc"), keys, aes
+        )
+        anim_cfg_rows = build_anim_cfg_registry(
+            os.path.join(client_dir, "data", "animation", "Animation.rcc"), keys, aes
+        )
+        chf_header, chf_rows = build_crow_chf_map_with_skeleton(
+            os.path.join(ran_data_dir, "CrowChfMap.tsv"),
+            os.path.join(client_dir, "data", "skinobject", "SkinObject.rcc"),
+            keys,
+            aes,
+        )
+        exp_rows = build_exp_table(emap["glogic"])
+        set_option_rows = build_set_option_registry(emap["glogic"], keys, aes)
+        transport_rows = build_transport_registry(emap["glogic"], keys, aes)
+        audio_header, audio_rows = build_audio_registry(
+            os.path.join(ran_data_dir, "AudioRegistry.tsv"),
+            os.path.join(client_dir, "sounds", "sfx", "wavtable.sg"),
+            os.path.join(client_dir, "sounds", "sfx"),
+            keys,
+            aes,
+        )
 
         generated: dict[str, bytes] = {
             "ItemStats.tsv": serialize_tsv(
@@ -4106,6 +5152,63 @@ def build_all_tables(
                 rank_rows,
                 "RankRegistry.tsv",
             ),
+            "SkillEffectsRegistry.tsv": serialize_tsv(
+                [
+                    "MainID", "SubID", "AnimMain", "AnimSub", "Delay4Damage",
+                    "TargTime", "TargPosA", "TargPosB", "TargOne", "TargEgp",
+                    "SelfZone1Time", "SelfZone1Pos", "SelfZone1Egp",
+                    "SelfZone2Time", "SelfZone2Pos", "SelfZone2Egp",
+                    "SelfZone3Time", "SelfZone3Pos", "SelfZone3Egp",
+                    "TargZone1Time", "TargZone1Pos", "TargZone1Egp",
+                    "TargZone2Time", "TargZone2Pos", "TargZone2Egp",
+                    "TargZone3Time", "TargZone3Pos", "TargZone3Egp",
+                    "SelfBodyTime", "SelfBodyEgp",
+                    "TargBody1Time", "TargBody1Egp",
+                    "TargBody2Time", "TargBody2Egp",
+                    "HoldoutEgp",
+                ],
+                skill_effect_rows,
+                "SkillEffectsRegistry.tsv",
+            ),
+            "EffectCharRegistry.tsv": serialize_tsv(
+                [
+                    "FileName", "IsArray", "PieceType", "LayerIdx",
+                    "EffTypeID", "EffTypeName", "EgpRef", "TextureStem",
+                    "ColorRGBA", "Intensity", "Flags",
+                ],
+                effect_char_rows,
+                "EffectCharRegistry.tsv",
+            ),
+            "AnimCfgRegistry.tsv": serialize_tsv(
+                [
+                    "CfgStem", "SkeletonStem", "MainType", "SubType",
+                    "Flag", "UnitTime", "STime", "ETime",
+                    "StrikeEvents", "SoundEvents",
+                ],
+                anim_cfg_rows,
+                "AnimCfgRegistry.tsv",
+            ),
+            "CrowChfMap.tsv": serialize_tsv(chf_header, chf_rows, "CrowChfMap.tsv"),
+            "ExpTable.tsv": serialize_tsv(
+                ["Level", "ExpMax", "ExpMax2nd", "ExpPcBase"],
+                exp_rows,
+                "ExpTable.tsv",
+            ),
+            "SetOptionRegistry.tsv": serialize_tsv(
+                ["SetID", "SetName", "PartsMask", "PartsLabels", "StagesSpec", "GenSources"],
+                set_option_rows,
+                "SetOptionRegistry.tsv",
+            ),
+            "TransportRegistry.tsv": serialize_tsv(
+                [
+                    "Kind", "SourceFile", "LinkID", "TaxiMapIdx", "TaxiStopIdx",
+                    "MapMain", "MapSub", "PosX", "PosY", "NpcMain", "NpcSub",
+                    "BasicCharge", "Charge", "Prob", "MapName", "StopName",
+                ],
+                transport_rows,
+                "TransportRegistry.tsv",
+            ),
+            "AudioRegistry.tsv": serialize_tsv(audio_header, audio_rows, "AudioRegistry.tsv"),
         }
         return patch_ver, game_ver, generated, archives_meta
     finally:

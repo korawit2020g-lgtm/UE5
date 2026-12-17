@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 
 class USkeletalMeshComponent;
+class URanNetBridgeSubsystem;
 
 struct RANNETBRIDGE_API FRanWeaponGripSpec
 {
@@ -29,6 +30,7 @@ struct RANNETBRIDGE_API FRanWeaponAuraSpec
 	float EmberSpawnRateScale = 0.0f;
 	float EmberGradeScale = 1.0f;
 	const TCHAR* MaterialPath = nullptr;
+	FString EffectCharTexturePath;
 };
 
 /**
@@ -75,6 +77,9 @@ public:
 
 	/** Returns +7/+9/+11/+15 upgrade aura specification (M_Aura_Plus15_Solar for >= 15). */
 	static FRanWeaponAuraSpec GetWeaponAuraSpec(int32 Grade);
+
+	/** Phase E (v4.7.0): Enriches +7..+15 weapon aura spec with EffectCharRegistry grade_1..5 data when available. */
+	static FRanWeaponAuraSpec GetWeaponAuraSpec(int32 Grade, const URanNetBridgeSubsystem* Net);
 
 	/** Milestone 2: Resolves Blender-remastered Hero Weapon static mesh under /Game/RanChars/Weapons/Hero/ if baked. */
 	static FString ResolveHeroWeaponMeshPath(int32 WeaponArchetype);

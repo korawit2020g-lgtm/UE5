@@ -1,0 +1,493 @@
+FileName	IsArray	PieceType	LayerIdx	EffTypeID	EffTypeName	EgpRef	TextureStem	ColorRGBA	Intensity	Flags
+2halfalpha.effskin_a	0	0	0	10	ALPHA			1,1,1,1	0.4	0
+2halfalpha.effskin_a	0	1	1	10	ALPHA			1,1,1,1	0.4	0
+2halfalpha.effskin_a	0	2	2	10	ALPHA			1,1,1,1	0.4	0
+2halfalpha.effskin_a	0	3	3	10	ALPHA			1,1,1,1	0.4	0
+2halfalpha.effskin_a	0	6	4	10	ALPHA			1,1,1,1	0.4	0
+2halfalpha.effskin_a	0	7	5	10	ALPHA			1,1,1,1	0.4	0
+aaa102_st.effskin_a	0	3	0	0	SINGLE	aaa102_st		1,1,1,1	1	0
+aaa102_st.effskin_a	0	7	1	13	NOALPHA			1,1,1,1	1	0
+aaa200.effskin_a	0	3	0	0	SINGLE	aspeed		1,1,1,1	1	0x10
+aab01.effskin_a	0	1	0	6	ARROW	fire_up;fire_center		0.8,0.8,0.8,1	1	0x143
+aac113_st.effskin_a	0	3	0	0	SINGLE	aaac113		1,1,1,1	1	0
+aac114.effskin_a	0	3	0	0	SINGLE	aaac114_st01		1,1,1,1	1	0x10
+aad112_st.effskin_a	0	3	0	0	SINGLE	aaad112_st		1,1,1,1	1	0
+aad112_st.effskin_a	0	7	1	13	NOALPHA			1,1,1,1	1	0
+aba108_st.effskin_a	0	3	0	0	SINGLE	aba108_st		1,1,1,1	1	0
+aba108_st.effskin_a	0	3	1	0	SINGLE	aba108_st_01		1,1,1,1	1	0
+aba112_st.effskin_a	0	3	0	0	SINGLE	aaba112_st02		1,1,1,1	1	0
+aba112_st.effskin_a	0	7	1	13	NOALPHA			1,1,1,1	1	0
+abb105_st.effskin_a	0	3	0	0	SINGLE	abb105_st		1,1,1,1	1	0
+abb106_st.effskin_a	0	3	0	0	SINGLE	abb106_st_a		1,1,1,1	1	0
+abb106_st.effskin_a	0	6	1	0	SINGLE	abb106_st_b		1,1,1,1	1	0
+abb113_st.effskin_a	0	3	0	0	SINGLE	aabb113_st		1,1,1,1	1	0
+abb113_st.effskin_a	0	7	1	13	NOALPHA			1,1,1,1	1	0
+abc105_st.effskin_a	0	3	0	0	SINGLE	abc105_st		1,1,1,1	1	0
+abc111_st.effskin_a	0	3	0	0	SINGLE	abc111_st		1,1,1,1	1	0
+abd105_st.effskin_a	0	3	0	0	SINGLE	abd105_st		1,1,1,1	1	0
+abe105_st.effskin_a	0	3	0	0	SINGLE	abe105_st		1,1,1,1	1	0
+abp113_st.effskin_a	0	3	0	0	SINGLE	aabp113_st01		1,1,1,1	1	0
+aca103_st.effskin_a	0	3	0	0	SINGLE	aca103_st		1,1,1,1	1	0
+aca107.effskin_a	0	3	0	0	SINGLE	aca107		1,1,1,1	1	0
+aca107_st.effskin_a	0	3	0	0	SINGLE	aca107_st		1,1,1,1	1	0
+aca108_st.effskin_a	0	3	0	0	SINGLE	aca108_st		1,1,1,1	1	0
+acb107_st.effskin_a	0	3	0	0	SINGLE	acb107_st		1,1,1,1	1	0
+acb112_st.effskin_a	0	3	0	0	SINGLE	aacb112_st		1,1,1,1	1	0
+acb112_st.effskin_a	0	7	1	13	NOALPHA			1,1,1,1	1	0
+acb113_st.effskin_a	0	3	0	0	SINGLE	aacb113_st01		1,1,1,1	1	0
+acb114.effskin_a	0	3	0	0	SINGLE	aacb114_st01		1,1,1,1	1	0x10
+acc107_st.effskin_a	0	3	0	0	SINGLE	acc107_st		1,1,1,1	1	0
+acc111_st.effskin_a	0	3	0	0	SINGLE	aacc111_st01		1,1,1,1	1	0
+acc111_st.effskin_a	0	7	1	13	NOALPHA			1,1,1,1	1	0
+acd107_st.effskin_a	0	3	0	0	SINGLE	acd107_st		1,1,1,1	1	0
+ace107_st.effskin_a	0	3	0	0	SINGLE	ace107_st		1,1,1,1	1	0
+ada103.effskin_a	0	3	0	0	SINGLE	ada103		1,1,1,1	1	0
+ada103.effskin_a	0	4	1	8	LEVEL		sword_04;sword_04_s;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+ada103_st.effskin_a	0	3	0	0	SINGLE	ada103_st		1,1,1,1	1	0
+ada105.effskin_a	0	3	0	0	SINGLE	ada105		1,1,1,1	1	0
+ada105.effskin_a	0	4	1	8	LEVEL		sword_04;sword_04_s;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+ada105_st.effskin_a	0	3	0	0	SINGLE	ada105_st		1,1,1,1	1	0
+alpha.effskin_a	0	0	0	10	ALPHA			1,1,1,1	1	0
+alpha.effskin_a	0	1	1	10	ALPHA			1,1,1,1	1	0
+alpha.effskin_a	0	2	2	10	ALPHA			1,1,1,1	1	0
+alpha.effskin_a	0	3	3	10	ALPHA			1,1,1,1	1	0
+alpha.effskin_a	0	4	4	10	ALPHA			1,1,1,1	1	0
+alpha.effskin_a	0	5	5	10	ALPHA			1,1,1,1	1	0
+alpha.effskin_a	0	6	6	10	ALPHA			1,1,1,1	1	0
+alpha_sum.effskin_a	0	0	0	10	ALPHA			1,1,1,1	1	0
+alpha_sum.effskin_a	0	1	1	10	ALPHA			1,1,1,1	1	0
+alpha_sum.effskin_a	0	2	2	10	ALPHA			1,1,1,1	1	0
+alpha_sum.effskin_a	0	3	3	10	ALPHA			1,1,1,1	1	0
+alpha_sum.effskin_a	0	4	4	10	ALPHA			1,1,1,1	1	0
+alpha_sum.effskin_a	0	6	5	10	ALPHA			1,1,1,1	1	0
+alpha_sum.effskin_a	0	7	6	10	ALPHA			1,1,1,1	1	0
+ambient.effskin_a	0	0	0	4	SHOCK			0.6,0.6,0.6,1	0.06	0
+ambient.effskin_a	0	1	1	4	SHOCK			0.6,0.6,0.6,1	0.06	0
+ambient.effskin_a	0	2	2	4	SHOCK			0.6,0.6,0.6,1	0.06	0
+ambient.effskin_a	0	3	3	4	SHOCK			0.6,0.6,0.6,1	0.06	0
+ambient.effskin_a	0	6	4	4	SHOCK			0.6,0.6,0.6,1	0.06	0
+asn0001.effskin_a	0	1	0	6	ARROW			0.8,0.8,0.8,1	1	0x43
+asn0002.effskin_a	0	1	0	6	ARROW			0.8,0.8,0.8,1	1	0x43
+asn0003.effskin_a	0	1	0	6	ARROW			0.8,0.8,0.8,1	1	0x43
+asn0004.effskin_a	0	1	0	6	ARROW			0.8,0.8,0.8,1	1	0x43
+bgt_solo_leveling.effskin	0	1	0	24	BONELISTEFF		lgej_skill_eff05	0.337,0.106,0.396,1	1	0x8
+bgt_solo_leveling.effskin	0	1	1	24	BONELISTEFF		lgej_skill_eff05	0.333,0.106,0.396,1	1	0x8
+bgt_solo_leveling.effskin	0	1	2	24	BONELISTEFF		lgej_skill_eff05	0.337,0.106,0.396,1	1	0x8
+bgt_solo_leveling.effskin	0	1	3	24	BONELISTEFF		lgej_skill_eff05	0.337,0.106,0.396,1	1	0x8
+bgt_solo_leveling.effskin	0	1	4	24	BONELISTEFF		lgej_skill_eff05	0.337,0.106,0.396,1	1	0x8
+bimachang_eff.effskin_a	1	3	0	0	SINGLE	bimachang_ready		1,1,1,1	1	0x10
+bodyeffect_distract.effskin_a	0	0	0	17	MULTITEX		kdc108_tx;rain;m1_hair_o;m1_bs_head;m1_hair;1d_lighting	0.867,0.867,0.867,1	1	0xF7
+bodyeffect_distract.effskin_a	0	1	1	17	MULTITEX		kdc108_tx;rain;m1_bs_body;1d_lighting	0.867,0.867,0.867,1	1	0xF1
+bodyeffect_distract.effskin_a	0	2	2	17	MULTITEX		kdc108_tx;rain;m1_bs_leg;1d_lighting	0.867,0.867,0.867,1	1	0xF1
+bodyeffect_distract.effskin_a	0	3	3	17	MULTITEX		kdc108_tx;rain;m1_bs_arm;1d_lighting	0.867,0.867,0.867,1	1	0xF1
+bodyeffect_distract.effskin_a	0	6	4	17	MULTITEX		kdc108_tx;rain;m1_bs_foot;1d_lighting	0.867,0.867,0.867,1	1	0xF1
+bodyeffect_faint.effskin_a	0	0	0	15	AMBIENT			0.039,0.047,0.208,0	0.4	0x1
+bodyeffect_faint.effskin_a	0	1	1	15	AMBIENT			0.039,0.047,0.208,0	0.4	0x1
+bodyeffect_faint.effskin_a	0	2	2	15	AMBIENT			0.039,0.047,0.208,0	0.4	0x1
+bodyeffect_faint.effskin_a	0	3	3	15	AMBIENT			0.039,0.047,0.208,0	0.4	0x1
+bodyeffect_faint.effskin_a	0	6	4	15	AMBIENT			0.039,0.047,0.208,0	0.4	0x1
+bodyeffect_fire.effskin_a	0	0	0	15	AMBIENT			0.494,0.251,0.145,0	0.4	0x1
+bodyeffect_fire.effskin_a	0	1	1	15	AMBIENT			0.494,0.251,0.145,0	0.4	0x1
+bodyeffect_fire.effskin_a	0	2	2	15	AMBIENT			0.494,0.251,0.145,0	0.4	0x1
+bodyeffect_fire.effskin_a	0	3	3	15	AMBIENT			0.494,0.251,0.145,0	0.4	0x1
+bodyeffect_fire.effskin_a	0	6	4	15	AMBIENT			0.494,0.251,0.145,0	0.4	0x1
+bodyeffect_ice.effskin_a	0	0	0	15	AMBIENT			0.247,0.51,0.71,0	0.4	0x1
+bodyeffect_ice.effskin_a	0	1	1	15	AMBIENT			0.247,0.51,0.71,0	0.4	0x1
+bodyeffect_ice.effskin_a	0	2	2	15	AMBIENT			0.247,0.51,0.71,0	0.4	0x1
+bodyeffect_ice.effskin_a	0	3	3	15	AMBIENT			0.247,0.51,0.71,0	0.4	0x1
+bodyeffect_ice.effskin_a	0	6	4	15	AMBIENT			0.247,0.51,0.71,0	0.4	0x1
+bodyeffect_palsy.effskin_a	0	0	0	15	AMBIENT			0.067,0.173,0.212,0	0.4	0x1
+bodyeffect_palsy.effskin_a	0	1	1	15	AMBIENT			0.067,0.173,0.212,0	0.4	0x1
+bodyeffect_palsy.effskin_a	0	2	2	15	AMBIENT			0.067,0.173,0.212,0	0.4	0x1
+bodyeffect_palsy.effskin_a	0	3	3	15	AMBIENT			0.067,0.173,0.212,0	0.4	0x1
+bodyeffect_palsy.effskin_a	0	6	4	15	AMBIENT			0.067,0.173,0.212,0	0.4	0x1
+bodyeffect_poison.effskin_a	0	0	0	15	AMBIENT			0.157,0.392,0.157,0	0.4	0x1
+bodyeffect_poison.effskin_a	0	1	1	15	AMBIENT			0.157,0.392,0.157,0	0.4	0x1
+bodyeffect_poison.effskin_a	0	2	2	15	AMBIENT			0.157,0.392,0.157,0	0.4	0x1
+bodyeffect_poison.effskin_a	0	3	3	15	AMBIENT			0.157,0.392,0.157,0	0.4	0x1
+bodyeffect_poison.effskin_a	0	6	4	15	AMBIENT			0.157,0.392,0.157,0	0.4	0x1
+bodyeffect_stone.effskin_a	0	0	0	17	MULTITEX		stone3;rain;m1_bs_head;m1_hair;m1_bs_body;1d_lighting	0.8,0.8,0.8,1	1	0xF7
+bodyeffect_stone.effskin_a	0	1	1	17	MULTITEX		stone3;rain;m1_bs_body;m1_bs_arm;1d_lighting	0.8,0.8,0.8,1	1	0xF7
+bodyeffect_stone.effskin_a	0	2	2	17	MULTITEX		stone3;rain;m1_bs_leg;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+bodyeffect_stone.effskin_a	0	3	3	17	MULTITEX		stone3;rain;m1_bs_arm;m1_hair;m1_bs_body;1d_lighting	0.8,0.8,0.8,1	1	0xF7
+bodyeffect_stone.effskin_a	0	6	4	17	MULTITEX		stone3;rain;m1_bs_foot;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+changryoung_eff.effskin_a	1	4	0	1	BLUR		gt_sword_eff03	1,0.38,0,1	1	0x10
+changryoung_eff.effskin_a	1	4	1	1	BLUR		gt_sword_eff03	1,0.38,0,1	1	0x10
+combine_eff.effskin_a	1	3	0	0	SINGLE	eff_combine		1,1,1,1	1.5	0x10
+dog_fire.effskin_a	1	1	0	11	NEON		crazydog256;razydog256	0.678,0.075,0.02,1	1	0x222111
+dog_fire.effskin_a	1	1	1	0	SINGLE	adog_fire		1,1,1,1	1	0
+dog_fire.effskin_a	1	1	2	1	BLUR		1d_lighting	0,0,0,0	1	0x5
+dog_fire.effskin_a	1	1	3	1	BLUR		1d_lighting	0,0,0,0	1	0x5
+dog_ice.effskin_a	1	1	0	0	SINGLE	dog_ice		1,1,1,1	1	0
+dus_hand.effskin_a	1	4	0	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+dus_hand.effskin_a	1	4	1	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+dus_hand.effskin_a	1	4	2	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+dus_hand.effskin_a	1	5	3	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+dus_hand.effskin_a	1	5	4	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+dus_hand.effskin_a	1	5	5	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+elec.effskin	0	4	0	17	MULTITEX		kdc108_tx;rain;1d_lighting;sword_04;d_lighting	0.867,0.867,0.867,1	1	0
+elec_mc_weapon_01.effskin	0	0	0	17	MULTITEX		kdc108_tx;rain;1d_lighting;ks_weapon_01;black_a	0.957,0.957,0.957,1	1	0x2000
+elect.effskin	0	0	0	17	MULTITEX		flow;1d_lighting;gun_s0016	0.824,0.941,1,1	1	0x1000
+faa101_st.effskin_a	0	3	0	0	SINGLE	faa101_st		1,1,1,1	1	0
+faa101_st.effskin_a	0	6	1	0	SINGLE	faa101_f		1,1,1,1	1	0
+faa103_st.effskin_a	0	0	0	18	GHOSTING			1,1,1,0	0.51	0
+faa103_st.effskin_a	0	1	1	18	GHOSTING			1,1,1,0	0.51	0
+faa103_st.effskin_a	0	2	2	18	GHOSTING			1,1,1,0	0.51	0
+faa103_st.effskin_a	0	3	3	18	GHOSTING			1,1,1,0	0.51	0
+faa103_st.effskin_a	0	6	4	18	GHOSTING			1,1,1,0	0.51	0
+faa103_st.effskin_a	0	7	5	18	GHOSTING			1,1,1,0	0.51	0
+faa105_st.effskin_a	0	1	0	0	SINGLE	faa105_st1		1,1,1,1	1.2	0
+faa105_st.effskin_a	0	1	1	0	SINGLE	faa105_st2		1,1,1,1	1	0
+faa110_st.effskin_a	0	1	0	1	BLUR		f_sd_010	0,0,0,0	1	0x17
+faa110_st.effskin_a	0	1	1	1	BLUR		f_sd_010	0,0,0,0	1	0x17
+faa110_st.effskin_a	0	6	2	0	SINGLE	faa110_d		1,1,1,1	1	0
+faa110_st.effskin_a	0	6	3	0	SINGLE	faa110_d		1,1,1,1	1	0
+faa112.effskin_a	0	3	0	0	SINGLE	afaa112		1,1,1,1	1	0
+faa200.effskin_a	0	3	0	0	SINGLE	aspeed		1,1,1,1	1	0x10
+fab114.effskin_a	0	3	0	0	SINGLE	afab114_st		1,1,1,1	1	0x10
+fab114.effskin_a	0	3	1	0	SINGLE	afab114_st		1,1,1,1	1	0x10
+fac106.effskin_a	0	3	0	0	SINGLE	afac106		1,1,1,1	1	0
+fac106_st.effskin_a	0	3	0	0	SINGLE	afac106_st		1,1,1,1	1	0
+fac109_st.effskin_a	0	0	0	18	GHOSTING			1,1,1,0	0.51	0
+fac109_st.effskin_a	0	1	1	18	GHOSTING			1,1,1,0	0.51	0
+fac109_st.effskin_a	0	1	2	0	SINGLE	afac109_st2		1,1,1,1	1	0
+fac109_st.effskin_a	0	1	3	0	SINGLE	afac109_st1		1,1,1,1	1	0
+fac109_st.effskin_a	0	2	4	18	GHOSTING			1,1,1,0	0.51	0
+fac109_st.effskin_a	0	2	5	0	SINGLE	afac109_st3		1,1,1,1	1	0
+fac109_st.effskin_a	0	3	6	18	GHOSTING			1,1,1,0	0.51	0
+fac109_st.effskin_a	0	6	7	18	GHOSTING			1,1,1,0	0.51	0
+fac109_st.effskin_a	0	7	8	18	GHOSTING			1,1,1,0	0.51	0
+fac111.effskin_a	0	0	0	18	GHOSTING			1,1,1,0	0.51	0
+fac111.effskin_a	0	1	1	18	GHOSTING			1,1,1,0	0.51	0
+fac111.effskin_a	0	2	2	18	GHOSTING			1,1,1,0	0.51	0
+fac111.effskin_a	0	3	3	18	GHOSTING			1,1,1,0	0.51	0
+fac111.effskin_a	0	6	4	18	GHOSTING			1,1,1,0	0.51	0
+fac111.effskin_a	0	7	5	18	GHOSTING			1,1,1,0	0.51	0
+fac113.effskin_a	0	3	0	0	SINGLE	afac113_st		1,1,1,1	1	0
+fac113.effskin_a	0	3	1	0	SINGLE	afac113_st01		1,1,1,1	1	0
+fac113.effskin_a	0	6	2	0	SINGLE	afac113_st		1,1,1,1	1	0
+fba101_st.effskin_a	0	1	0	0	SINGLE	fac109_st2		1,1,1,1	1	0
+fba101_st.effskin_a	0	1	1	0	SINGLE	fac109_st1		1,1,1,1	1	0
+fba101_st.effskin_a	0	1	2	0	SINGLE	fac109_st2		1,1,1,1	1	0
+fba101_st.effskin_a	0	1	3	0	SINGLE	fac109_st1		1,1,1,1	1	0
+fba101_st.effskin_a	0	1	4	0	SINGLE	fac109_st2		1,1,1,1	1	0
+fba101_st.effskin_a	0	1	5	0	SINGLE	fac109_st1		1,1,1,1	1	0
+fba101_st.effskin_a	0	2	6	0	SINGLE	fba101_st		1,1,1,1	1	0
+fba103.effskin_a	0	2	0	1	BLUR		f_sd_008	0.086,0.008,0.627,0	1	0x15
+fba103.effskin_a	0	2	1	1	BLUR		f_sd_007	0.122,0.008,0.565,0	1	0x15
+fba105_st.effskin_a	0	6	0	0	SINGLE	fba105_st1		1,1,1,1	1	0
+fba105_st.effskin_a	0	6	1	0	SINGLE	fba105_st2		1,1,1,1	1	0
+fba107_st.effskin_a	0	6	0	0	SINGLE	fba107_st		1,1,1,1	1	0
+fba112.effskin_a	0	2	0	0	SINGLE	afba112		1,1,1,1	1	0
+fba112.effskin_a	0	2	1	0	SINGLE	afba112		1,1,1,1	1	0
+fba113.effskin_a	0	6	0	0	SINGLE	afba113_st3		1,1,1,1	1	0
+fba113.effskin_a	0	6	1	0	SINGLE	afba113_st2		1,1,1,1	1	0
+fba113.effskin_a	0	6	2	0	SINGLE	afba113_st		1,1,1,1	1	0
+fbb108.effskin_a	0	0	0	18	GHOSTING			1,1,1,0	0.51	0
+fbb108.effskin_a	0	1	1	18	GHOSTING			1,1,1,0	0.51	0
+fbb108.effskin_a	0	2	2	18	GHOSTING			1,1,1,0	0.51	0
+fbb108.effskin_a	0	3	3	18	GHOSTING			1,1,1,0	0.51	0
+fbb108.effskin_a	0	6	4	18	GHOSTING			1,1,1,0	0.51	0
+fbb108.effskin_a	0	7	5	18	GHOSTING			1,1,1,0	0.51	0
+fbb109.effskin_a	0	2	0	0	SINGLE	afbb109		1,1,1,1	1	0
+fbb109.effskin_a	0	2	1	0	SINGLE	afbb109		1,1,1,1	1	0
+fbb114.effskin_a	0	6	0	0	SINGLE	afbb114_01		1,1,1,1	1	0x10
+fbb114.effskin_a	0	6	1	0	SINGLE	afbb114_01		1,1,1,1	1	0x10
+fbc105.effskin_a	0	3	0	0	SINGLE	afbc105		1,1,1,1	1	0
+fbc105_st.effskin_a	0	3	0	0	SINGLE	afbc105_st		1,1,1,1	1	0
+fbc109.effskin_a	0	2	0	0	SINGLE	afba112	1d_lighting	1,1,1,1	1	0x24
+fbc109.effskin_a	0	2	1	0	SINGLE	afba112		1,1,1,1	1	0x24
+fbc109.effskin_a	0	6	2	0	SINGLE	afba112		1,1,1,1	1	0x10
+fbc109.effskin_a	0	6	3	0	SINGLE	afba112		1,1,1,1	1	0x10
+fbd110.effskin_a	0	2	0	0	SINGLE	afbb109		1,1,1,1	1	0
+fbd110.effskin_a	0	2	1	0	SINGLE	afbd110_01		1,1,1,1	1	0
+fbd110.effskin_a	0	2	2	0	SINGLE	afbd110_02		1,1,1,1	1	0
+fbd110.effskin_a	0	2	3	1	BLUR		f_sd_005	0,0,0,0	1	0x15
+fbd110.effskin_a	0	2	4	1	BLUR		f_sd_005	0,0,0,0	1	0x15
+fbd110.effskin_a	0	2	5	0	SINGLE	afbb109		1,1,1,1	1	0
+fca101_st.effskin_a	0	1	0	0	SINGLE	fca101_st		1,1,1,1	1.2	0
+fca101_st.effskin_a	0	3	1	0	SINGLE	fca101_st_1		1,1,1,1	1	0
+fca103_st.effskin_a	0	1	0	0	SINGLE	fca103_st		1,1,1,1	1	0
+fca103_st.effskin_a	0	6	1	0	SINGLE	fca103_f		1,1,1,1	1	0
+fca105_st.effskin_a	0	3	0	0	SINGLE	fca105_st1		1,1,1,1	1	0
+fca105_st.effskin_a	0	3	1	0	SINGLE	fca105_st		1,1,1,1	1	0
+fcb105.effskin_a	0	3	0	0	SINGLE	afcb105		1,1,1,1	1	0
+fcb105.effskin_a	0	3	1	0	SINGLE	afcb105		1,1,1,1	1	0
+fcb105_st.effskin_a	0	3	0	0	SINGLE	afcb105_st		1,1,1,1	1	0
+fcb107_st.effskin_a	0	0	0	18	GHOSTING			1,1,1,0	0.51	0
+fcb107_st.effskin_a	0	1	1	18	GHOSTING			1,1,1,0	0.51	0
+fcb107_st.effskin_a	0	1	2	0	SINGLE	fcb107		1,1,1,1	1	0
+fcb107_st.effskin_a	0	2	3	18	GHOSTING			1,1,1,0	0.51	0
+fcb107_st.effskin_a	0	3	4	18	GHOSTING			1,1,1,0	0.51	0
+fcb107_st.effskin_a	0	6	5	18	GHOSTING			1,1,1,0	0.51	0
+fcb107_st.effskin_a	0	6	6	0	SINGLE	fcb107_f		1,1,1,1	1	0
+fcb107_st.effskin_a	0	7	7	18	GHOSTING			1,1,1,0	0.51	0
+fcb110.effskin_a	0	0	0	18	GHOSTING			1,1,1,0	0.51	0
+fcb110.effskin_a	0	1	1	18	GHOSTING			1,1,1,0	0.51	0
+fcb110.effskin_a	0	1	2	0	SINGLE	fcb110		1,1,1,1	2	0
+fcb110.effskin_a	0	2	3	18	GHOSTING			1,1,1,0	0.51	0
+fcb110.effskin_a	0	3	4	18	GHOSTING			1,1,1,0	0.51	0
+fcb110.effskin_a	0	6	5	18	GHOSTING			1,1,1,0	0.51	0
+fcb110.effskin_a	0	7	6	18	GHOSTING			1,1,1,0	0.51	0
+fcb110_01.effskin_a	0	1	0	0	SINGLE	fcb110		1,1,1,1	2	0
+fcb110_02.effskin_a	0	0	0	18	GHOSTING			1,1,1,0	0.51	0
+fcb110_02.effskin_a	0	1	1	18	GHOSTING			1,1,1,0	0.51	0
+fcb110_02.effskin_a	0	2	2	18	GHOSTING			1,1,1,0	0.51	0
+fcb110_02.effskin_a	0	3	3	18	GHOSTING			1,1,1,0	0.51	0
+fcb110_02.effskin_a	0	6	4	18	GHOSTING			1,1,1,0	0.51	0
+fcb110_02.effskin_a	0	7	5	18	GHOSTING			1,1,1,0	0.51	0
+fcc111_st.effskin_a	0	3	0	0	SINGLE	afcc111_st01		1,1,1,1	1	0
+fcc111_st.effskin_a	0	3	1	0	SINGLE	afcc111_st02		1,1,1,1	1	0
+fcc114.effskin_a	0	3	0	0	SINGLE	afcc114_01		1,1,1,1	1	0x10
+fcc114.effskin_a	0	6	1	0	SINGLE	afcc114_02		1,1,1,1	1	0x10
+fcc114.effskin_a	0	6	2	0	SINGLE	afcc114_02		1,1,1,1	1	0x10
+fcd105_st.effskin_a	0	3	0	0	SINGLE	afcd105_st		1,1,1,1	1	0
+fcd109.effskin_a	0	0	0	15	AMBIENT			0.655,0.6,0.333,0	0.4	0x1
+fcd109.effskin_a	0	1	1	15	AMBIENT			0.655,0.6,0.333,0	0.4	0x1
+fcd109.effskin_a	0	2	2	15	AMBIENT			0.655,0.6,0.333,0	0.4	0x1
+fcd109.effskin_a	0	3	3	15	AMBIENT			0.655,0.6,0.333,0	0.4	0x1
+fcd109.effskin_a	0	6	4	15	AMBIENT			0.655,0.6,0.333,0	0.4	0x1
+fcd109_st.effskin_a	0	3	0	0	SINGLE	afcd109_st_i		1,1,1,1	1	0
+fcd112.effskin_a	0	0	0	15	AMBIENT			0.58,0.306,0.259,0	0.4	0x1
+fcd112.effskin_a	0	1	1	15	AMBIENT			0.58,0.306,0.259,0	0.4	0x1
+fcd112.effskin_a	0	2	2	15	AMBIENT			0.58,0.306,0.259,0	0.4	0x1
+fcd112.effskin_a	0	3	3	15	AMBIENT			0.58,0.306,0.259,0	0.4	0x1
+fcd112.effskin_a	0	6	4	15	AMBIENT			0.58,0.306,0.259,0	0.4	0x1
+fcd112.effskin_a	0	6	5	0	SINGLE	afcd112		1,1,1,1	1	0
+fcd112.effskin_a	0	6	6	0	SINGLE	afcd112		1,1,1,1	1	0
+fcd112_st.effskin_a	0	3	0	0	SINGLE	afcd112_st_i		1,1,1,1	1	0
+fire.effskin	0	0	0	17	MULTITEX		kdb108_tx;cloud;1d_lighting;gun_s0016	0.824,0.941,1,1	1	0x1000
+gongmyeng_eff.effskin_a	1	4	0	1	BLUR		gt_sword_eff03	0.082,0.494,1,1	1	0x10
+grade_1.effskin_a	0	4	0	17	MULTITEX		star;ient;_wa_water1;e;1d_lighting;tc_redset_all;tc_transparency_glass	0.09,0.784,1,1	1	0x1000
+grade_2.effskin_a	0	4	0	17	MULTITEX		star;ient;_wa_water1;e;1d_lighting;tc_redset_all;tc_transparency_glass	1,0.961,0.463,1	1	0x1000
+grade_3.effskin_a	0	4	0	17	MULTITEX		star;ient;_wa_water1;e;1d_lighting;tc_redset_all;tc_transparency_glass	1,0.78,0.988,1	1	0x1000
+grade_4.effskin_a	0	4	0	17	MULTITEX		star;ient;_wa_water1;e;1d_lighting;tc_redset_all;tc_transparency_glass	1,0.796,0.663,1	1	0x1000
+grade_5.effskin_a	0	4	0	17	MULTITEX		star;ient;_wa_water1;e;1d_lighting;tc_redset_all;tc_transparency_glass	1,0.392,0.392,1	1	0x1000
+halfalpha.effskin_a	0	0	0	10	ALPHA			1,1,1,1	0.4	0
+halfalpha.effskin_a	0	1	1	10	ALPHA			1,1,1,1	0.4	0
+halfalpha.effskin_a	0	2	2	10	ALPHA			1,1,1,1	0.4	0
+halfalpha.effskin_a	0	3	3	10	ALPHA			1,1,1,1	0.4	0
+halfalpha.effskin_a	0	6	4	10	ALPHA			1,1,1,1	0.4	0
+halfalpha.effskin_a	0	7	5	10	ALPHA			1,1,1,1	0.4	0
+hwanwon_m.effskin_a	0	1	0	0	SINGLE	ahwanwon_m		1,1,1,1	1	0x10
+hwanwon_m.effskin_a	0	7	1	25	USERCOLOR		m_hair00;_hair00_m	1,1,1,0	1	0
+hyenmyungpa_eff.effskin_a	1	3	0	0	SINGLE	heynmyungpaockwan_hand		1,1,1,1	1	0x10
+ice.effskin	0	0	0	17	MULTITEX		kdd108_tx;cloud;1d_lighting;gun_s0016	0.824,0.941,1,1	1	0x1000
+ihyengpok_eff.effskin_a	1	6	0	0	SINGLE	ihyungpockyoulgak_foot		1,1,1,1	1	0x10
+kaa109_st.effskin_a	0	3	0	0	SINGLE	kaa109_st		1,1,1,1	1	0
+kaa112_st.effskin_a	0	4	0	0	SINGLE	akaa112		1,1,1,1	1	0x22
+kaa112_st.effskin_a	0	4	1	0	SINGLE	akaa112		1,1,1,1	1	0x22
+kaa112_st.effskin_a	0	4	2	18	GHOSTING			1,1,1,0	0.51	0
+kaa112_st.effskin_a	0	4	3	1	BLUR		tail_03	0,0,0,0	1	0x17
+kaa200.effskin_a	0	3	0	0	SINGLE	aspeed		1,1,1,1	1	0x10
+kab114.effskin_a	0	4	0	0	SINGLE	akab114_03		1,1,1,1	1	0x22
+kab114.effskin_a	0	4	1	0	SINGLE	akab114_04		1,1,1,1	1	0x20
+kab114.effskin_a	0	4	2	0	SINGLE	akab114_02		1,1,1,1	1	0x24
+kab114.effskin_a	0	4	3	0	SINGLE	akab114_01		1,1,1,1	1	0x20
+kac107_st.effskin_a	0	4	0	0	SINGLE	kac107_s		1,1,1,1	1	0
+kac107_st.effskin_a	0	4	1	0	SINGLE	kac107_st_s		1,1,1,1	1	0
+kac107_st.effskin_a	0	4	2	0	SINGLE	kac107_s2		1,1,1,1	1	0
+kac107_st.effskin_a	0	4	3	0	SINGLE	kac107_st		1,1,1,1	1	0
+kac107_st.effskin_a	0	4	4	0	SINGLE	kac107		1,1,1,1	1	0
+kac111_st.effskin_a	0	4	0	0	SINGLE	akac111_st03		1,1,1,1	1	0
+kac111_st.effskin_a	0	4	1	0	SINGLE	akac111_st02		1,1,1,1	1	0
+kac111_st.effskin_a	0	4	2	0	SINGLE	akac111_st01		1,1,1,1	1	0
+kba101_st.effskin_a	0	3	0	0	SINGLE	kba101_st		1,1,1,1	1	0
+kba107_st.effskin_a	0	3	0	0	SINGLE	kba107_st		1,1,1,1	1	0
+kba107_st.effskin_a	0	4	1	1	BLUR		1d_lighting	1,1,1,1	1	0x5
+kba107_st.effskin_a	0	4	2	0	SINGLE	kbb105_st2		1,1,1,1	1	0
+kba107_st.effskin_a	0	4	3	1	BLUR		1d_lighting	0.114,0.039,0.353,0	1	0x15
+kba107_st.effskin_a	0	4	4	0	SINGLE	kbb105_st3		1,1,1,1	1	0
+kba107_st.effskin_a	0	4	5	0	SINGLE	kbb105_st4		1,1,1,1	1	0
+kba107_st.effskin_a	0	4	6	0	SINGLE	kbb105_st5		1,1,1,1	1	0
+kba107_st.effskin_a	0	4	7	0	SINGLE	kbb105_st1		1,1,1,1	1	0
+kba107_st.effskin_a	0	4	8	1	BLUR		tail_02	0,0,0.682,0	1	0x15
+kba107_st.effskin_a	0	4	9	8	LEVEL		sword_03;sword_03_s	0.8,0.8,0.8,1	1	0xF1
+kba114_st.effskin_a	0	4	0	0	SINGLE	akba114_st		1,1,1,1	1	0x22
+kba114_st.effskin_a	0	4	1	18	GHOSTING			1,1,1,0	0.51	0
+kbb104_st.effskin_a	0	3	0	0	SINGLE	kbb104_st		1,1,1,1	1	0
+kbb105_st.effskin_a	0	4	0	0	SINGLE	kbb105_st2		1,1,1,1	1	0
+kbb105_st.effskin_a	0	4	1	1	BLUR		1d_lighting	0.114,0.039,0.353,0	1	0x15
+kbb105_st.effskin_a	0	4	2	0	SINGLE	kbb105_st3		1,1,1,1	1	0
+kbb105_st.effskin_a	0	4	3	0	SINGLE	kbb105_st4		1,1,1,1	1	0
+kbb105_st.effskin_a	0	4	4	0	SINGLE	kbb105_st5		1,1,1,1	1	0
+kbb105_st.effskin_a	0	4	5	0	SINGLE	kbb105_st1		1,1,1,1	1	0
+kbb105_st.effskin_a	0	4	6	1	BLUR		tail_02	0,0,0.682,0	1	0x15
+kbb114_st.effskin_a	0	4	0	0	SINGLE	akbb114_st02		1,1,1,1	1	0
+kbb114_st.effskin_a	0	4	1	0	SINGLE	akbb114_st01		1,1,1,1	1	0
+kbc108_st.effskin_a	0	3	0	0	SINGLE	kbc108_st		1,1,1,1	1	0
+kbd111_st.effskin_a	0	4	0	18	GHOSTING			0.824,0.851,1,0	0.51	0
+kbd111_st.effskin_a	0	4	1	1	BLUR		tail_01	0,0,0,0	1	0x15
+kbd111_st.effskin_a	0	4	2	0	SINGLE	akbd111_st		1,1,1,1	1	0
+kbd113_st.effskin_a	0	4	0	0	SINGLE	akbd113_st01		1,1,1,1	1	0
+kbd113_st.effskin_a	0	4	1	0	SINGLE	akbd113_st02		1,1,1,1	1	0
+kcb105_st.effskin_a	0	4	0	0	SINGLE	akcb105_st01		1,1,1,1	1	0
+kcb105_st.effskin_a	0	4	1	0	SINGLE	akcb105_st02		1,1,1,1	1	0
+kcb111.effskin_a	0	4	0	0	SINGLE	akcb111_i		1,1,1,1	1	0
+kcb111_st.effskin_a	0	4	0	0	SINGLE	kcb111_st_lt		1,1,1,1	1	0
+kcb112_st.effskin_a	0	4	0	0	SINGLE	akcb112_st		1,1,1,1	1	0
+kcb114.effskin_a	0	4	0	0	SINGLE	akcb114_01		1,1,1,1	1	0x24
+kda104.effskin_a	1	4	0	17	MULTITEX		kda104_tx;rain;sword_03;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+kda104_st.effskin_a	0	3	0	0	SINGLE	kda104_st		1,1,1,1	1	0
+kdb108.effskin_a	1	4	0	17	MULTITEX		kdb108_tx;rain;sword_03;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+kdb108_st.effskin_a	0	3	0	0	SINGLE	kdb108_st		1,1,1,1	1	0
+kdc108.effskin_a	1	4	0	17	MULTITEX		kdc108_tx;rain;sword_03;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+kdc108_st.effskin_a	0	3	0	0	SINGLE	kdc108_st		1,1,1,1	1	0
+kdd108.effskin_a	1	4	0	17	MULTITEX		kdd108_tx;rain;sword_03;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+kdd108_st.effskin_a	0	3	0	0	SINGLE	kdd108_st		1,1,1,1	1	0
+kde108.effskin_a	1	4	0	17	MULTITEX		kde108_tx;rain;sword_03;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+kde108_st.effskin_a	0	3	0	0	SINGLE	kde108_st		1,1,1,1	1	0
+km_dol.effskin_a	0	1	0	0	SINGLE	akm_fcb110		1,1,1,1	1	0
+m_sho1.effskin	0	12	0	0	SINGLE	shoaura_1		1,1,1,1	1	0x10
+m_sho10.effskin	0	12	0	0	SINGLE	shoaura_10		1,1,1,1	1	0x10
+m_sho11.effskin	0	12	0	0	SINGLE	shoaura_11		1,1,1,1	1	0x10
+m_sho14.effskin	0	12	0	0	SINGLE	shoaura_14		1,1,1,1	1	0x10
+m_sho16.effskin	0	12	0	0	SINGLE	shoaura_16		1,1,1,1	1	0x10
+m_sho19.effskin	0	12	0	0	SINGLE	shoaura_19		1,1,1,1	1	0x10
+m_sho2.effskin	0	12	0	0	SINGLE	shoaura_2		1,1,1,1	1	0x10
+m_sho20.effskin	0	12	0	0	SINGLE	shoaura_20		1,1,1,1	1	0x10
+m_sho21.effskin	0	12	0	0	SINGLE	shoaura_21		1,1,1,1	1	0x10
+m_sho22.effskin	0	12	0	0	SINGLE	shoaura_22		1,1,1,1	1	0x10
+m_sho23.effskin	0	12	0	0	SINGLE	shoaura_23		1,1,1,1	1	0x10
+m_sho24.effskin	0	12	0	0	SINGLE	shoaura_24		1,1,1,1	1	0x10
+m_sho25.effskin	0	12	0	0	SINGLE	shoaura_25		1,1,1,1	1	0x10
+m_sho26.effskin	0	12	0	0	SINGLE	shoaura_26		1,1,1,1	1	0x10
+m_sho27.effskin	0	12	0	0	SINGLE	shoaura_27		1,1,1,1	1	0x10
+m_sho3.effskin	0	12	0	0	SINGLE	shoaura_3		1,1,1,1	1	0x10
+m_sho4.effskin	0	12	0	0	SINGLE	shoaura_4		1,1,1,1	1	0x10
+m_sho6.effskin	0	12	0	0	SINGLE	shoaura_6		1,1,1,1	1	0x10
+m_sho7.effskin	0	12	0	0	SINGLE	shoaura_7		1,1,1,1	1	0x10
+m_sho8.effskin	0	12	0	0	SINGLE	shoaura_8		1,1,1,1	1	0x10
+make_armor_eff1.effskin	0	1	0	17	MULTITEX		make_gang_effect;rain;1d_lighting;m3_newbsk_body;m2_bs_body	0.667,0.667,0.667,1	1	0x1000
+make_weapon_eff1.effskin	0	4	0	17	MULTITEX		make_gang_effect;rain;1d_lighting;sword_06	1,1,1,1	1	0x1000
+mob_bg_kf01.effskin_a	0	1	0	6	ARROW			1,1,1,1	1	0x63
+mob_gg_dv01.effskin_a	0	1	0	6	ARROW	fire_up;fire_center		0.8,0.8,0.8,1	1	0x63
+mob_mm_mk01.effskin_a	0	1	0	6	ARROW	fire_up;fire_center		0.8,0.8,0.8,1	1	0x63
+msn0001.effskin_a	0	1	0	6	ARROW	ire_up;ire_center		0.8,0.8,0.8,1	1	0x63
+msn0002.effskin_a	0	1	0	6	ARROW	ire_up;ire_center		0.8,0.8,0.8,1	1	0x63
+msn0003.effskin_a	0	1	0	6	ARROW	fire_up;fire_center		0.8,0.8,0.8,1	1	0x63
+pointsight.effskin_a	1	3	0	0	SINGLE	sight_eff		1,1,1,1	2	0x10
+poison.effskin	0	0	0	17	MULTITEX		kde108_tx;_wa_water1;1d_lighting;gun_s0016	0.824,0.941,1,1	1	0x1000
+saa101_st.effskin_a	0	3	0	0	SINGLE	saa101_st		1,1,1,1	1	0
+saa104_st.effskin_a	0	3	0	0	SINGLE	saa104_st		1,1,1,1	1	0
+saa108_st.effskin_a	0	3	0	0	SINGLE	saa108_st		1,1,1,1	1	0
+sab106_st.effskin_a	0	3	0	0	SINGLE	sab106_st		1,1,1,1	1	0
+sab108_st.effskin_a	0	4	0	18	GHOSTING			1,1,1,0	0.51	0
+sab108_st.effskin_a	0	4	1	0	SINGLE	sab108_st		1,1,1,1	1	0
+sab108_st.effskin_a	0	4	2	0	SINGLE	sab108_st		1,1,1,1	1	0
+sab112_st.effskin_a	0	4	0	0	SINGLE	asab112_st		1,1,1,1	1	0
+sab112_st.effskin_a	0	4	1	0	SINGLE	asab112_st		1,1,1,1	1	0
+sab114.effskin_a	0	4	0	0	SINGLE	asab114_st		1,1,1,1	1	0x24
+sab114.effskin_a	0	4	1	0	SINGLE	asab114_st		1,1,1,1	1	0x24
+sac109.effskin_a	0	4	0	0	SINGLE	asac109		1,1,1,1	1	0
+sac111_st.effskin_a	0	4	0	0	SINGLE	asac111_st		1,1,1,1	1	0
+sac111_st.effskin_a	0	4	1	0	SINGLE	asac111_st		1,1,1,1	1	0
+sac113.effskin_a	0	4	0	0	SINGLE	asac113		1,1,1,1	1	0
+sac113.effskin_a	0	4	1	0	SINGLE	asac113		1,1,1,1	1	0
+sanen.effskin_a	1	3	0	0	SINGLE	ayumsa01		1,1,1,1	1	0x10
+sba102_st.effskin_a	0	3	0	0	SINGLE	sba102_st		1,1,1,1	1	0
+sba108_st.effskin_a	0	3	0	0	SINGLE	sba108_st		1,1,1,1	1	0
+sbb103_st.effskin_a	0	3	0	0	SINGLE	sbb103_st		1,1,1,1	1	0
+sbb106_st.effskin_a	0	3	0	0	SINGLE	sbb106_st		1,1,1,1	1	0
+sbc104_st.effskin_a	0	3	0	0	SINGLE	sbc104_st		1,1,1,1	1	0
+sbc107_st.effskin_a	0	3	0	0	SINGLE	sbc107_st		1,1,1,1	1	0
+sbd105_st.effskin_a	0	3	0	0	SINGLE	sbd105_st		1,1,1,1	1	0
+sbd108.effskin_a	0	3	0	0	SINGLE	sbd108		1,1,1,1	1	0
+sbd108_st.effskin_a	0	3	0	0	SINGLE	sbd108_st		1,1,1,1	1	0
+sbe106_st.effskin_a	0	3	0	0	SINGLE	sbe106_st		1,1,1,1	1	0
+sca103_st.effskin_a	0	3	0	0	SINGLE	sca103_st		1,1,1,1	1	0
+sca105_st.effskin_a	0	3	0	0	SINGLE	sca105_st		1,1,1,1	1	0
+sca108_st.effskin_a	0	3	0	0	SINGLE	scb108_st		1,1,1,1	1	0
+sca110_st.effskin_a	0	4	0	0	SINGLE	sca110_i		1,1,1,1	1	0
+scc107_st.effskin_a	0	3	0	0	SINGLE	scc107_st		1,1,1,1	1	0
+scd111_t.effskin_a	0	0	0	15	AMBIENT			0.729,0.62,0.325,0	0.4	0x1
+scd111_t.effskin_a	0	0	1	11	NEON		1d_lighting;m_face01	0.31,0.31,0.31,1	1	0x211000
+scd111_t.effskin_a	0	1	2	15	AMBIENT			0.729,0.62,0.325,0	0.4	0x1
+scd111_t.effskin_a	0	1	3	11	NEON		1d_lighting;m2_bs_body	0.31,0.31,0.31,1	1	0x211000
+scd111_t.effskin_a	0	2	4	15	AMBIENT			0.729,0.62,0.325,0	0.4	0x1
+scd111_t.effskin_a	0	2	5	11	NEON		1d_lighting;m2_bs_leg	0.31,0.31,0.31,1	1	0x211000
+scd111_t.effskin_a	0	3	6	15	AMBIENT			0.729,0.62,0.325,0	0.4	0x1
+scd111_t.effskin_a	0	6	7	15	AMBIENT			0.729,0.62,0.325,0	0.4	0x1
+scd111_t.effskin_a	0	6	8	11	NEON		1d_lighting;m2_bs_foot	0.31,0.31,0.31,1	1	0x211000
+scd111_t.effskin_a	0	7	9	15	AMBIENT			0.729,0.62,0.325,0	0.4	0x1
+scd111_t.effskin_a	0	7	10	11	NEON		1d_lighting;m_face01	0.31,0.31,0.31,1	1	0x211000
+scd113_st.effskin_a	0	4	0	0	SINGLE	ascd113_st		1,1,1,1	1	0
+scd113_st.effskin_a	0	4	1	0	SINGLE	ascd113_st		1,1,1,1	1	0
+scd113_st_e.effskin_a	0	4	0	0	SINGLE	ascd113_st_e		1,1,1,1	1	0
+scd113_st_e.effskin_a	0	4	1	0	SINGLE	ascd113_st_e		1,1,1,1	1	0
+scd113_st_f.effskin_a	0	4	0	0	SINGLE	ascd113_st_f		1,1,1,1	1	0
+scd113_st_f.effskin_a	0	4	1	0	SINGLE	ascd113_st_f		1,1,1,1	1	0
+scd113_st_i.effskin_a	0	4	0	0	SINGLE	ascd113_st_i		1,1,1,1	1	0
+scd113_st_i.effskin_a	0	4	1	0	SINGLE	ascd113_st_i		1,1,1,1	1	0
+scd113_st_p.effskin_a	0	4	0	0	SINGLE	ascd113_st_p		1,1,1,1	1	0
+scd113_st_p.effskin_a	0	4	1	0	SINGLE	ascd113_st_p		1,1,1,1	1	0
+science_rank.effskin	0	0	0	11	NEON		_wa_water1;gun_l0003	1,0.031,0,1	1	0x221000
+science_rank.effskin	0	0	1	17	MULTITEX		rain;1d_lighting;gun_l0003	1,0,0,1	1	0x1000
+science_rank_reil.effskin	0	4	0	21	TEXDIFF		gun_l0014;gun_l0014_p	1,1,1,1	1	0x1F0
+science_rank_reil.effskin	0	4	1	11	NEON		_wa_water1;gun_l0003	1,0.031,0,1	1	0x221000
+science_rank_reil.effskin	0	4	2	17	MULTITEX		rain;1d_lighting;gun_l0003	1,0,0,1	1	0x2000
+sda107_st.effskin_a	0	3	0	0	SINGLE	sda107_st		1,1,1,1	1	0
+sdb105_st.effskin_a	0	3	0	0	SINGLE	sdb105_st		1,1,1,1	1	0
+sdc105_st.effskin_a	0	3	0	0	SINGLE	sdc105_st		1,1,1,1	1	0
+sdd105_st.effskin_a	0	3	0	0	SINGLE	sdd105_st		1,1,1,1	1	0
+sde105_st.effskin_a	0	3	0	0	SINGLE	sde105_st		1,1,1,1	1	0
+sgc_hand.effskin_a	0	3	0	0	SINGLE	asgc_01		1,1,1,1	1	0x10
+sgc_hand.effskin_a	0	7	1	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+sinkwantan_eff.effskin_a	1	3	0	0	SINGLE	sinkweontanyoun_hand		1,1,1,1	1	0x10
+special.effskin	0	0	0	17	MULTITEX		stone4;_wa_water1;1d_lighting;gun_s0016	0.992,0.933,0.784,1	1	0x1000
+sword_01_sp.effskin	0	0	0	8	LEVEL		sword_03;sword_03_spc;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+sword_01_sp.effskin	0	0	1	14	REFLECTION2		rain;sword_03;sword_03_spc;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+sword_01_sp.effskin_a	0	0	0	8	LEVEL		sword_03;sword_03_spc;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+sword_01_sp.effskin_a	0	0	1	14	REFLECTION2		rain;sword_03;sword_03_spc;1d_lighting	0.8,0.8,0.8,1	1	0xF1
+sword_force.effskin_a	1	4	0	1	BLUR		sword_force	1,0.098,0,1	1	0x10
+sword_force.effskin_a	1	4	1	1	BLUR		sword_force	1,0.067,0,1	1	0x10
+sword_force_blue.effskin_a	1	4	0	1	BLUR		sword_force	0,0.667,1,1	1	0x10
+sword_force_blue.effskin_a	1	4	1	1	BLUR		sword_force	0,0.431,1,1	1	0x10
+transform_nomal.effskin_a	1	1	0	27	LINE2BONE		force_fire;force_fire03	1,0.4,0.878,1	1	0
+transform_nomal.effskin_a	1	1	1	27	LINE2BONE		force_fire02;force_fire01	1,0.4,0.878,1	1	0
+very_strong.effskin_a	1	1	0	27	LINE2BONE		_eff_flare	0.443,0.749,1,0.314	1	0
+very_strong.effskin_a	1	1	1	27	LINE2BONE		fire;e	0.431,0.788,1,0.118	1	0x8
+very_strong03_red.effskin_a	0	1	0	27	LINE2BONE		fire;e	1,0.216,0.192,0.196	1	0x8
+very_strong03_red.effskin_a	0	1	1	27	LINE2BONE		_eff_flare	1,0.204,0.192,0.196	1	0
+very_strong03_red.effskin_a	0	3	2	15	AMBIENT			0.725,0.725,0.725,0	0.4	0x1
+very_strong03_red.effskin_a	0	3	3	15	AMBIENT			0.725,0.725,0.725,0	0.4	0x1
+very_strong03_red.effskin_a	0	3	4	15	AMBIENT			0.725,0.725,0.725,0	0.4	0x1
+very_strong03_red.effskin_a	0	3	5	15	AMBIENT			0.725,0.725,0.725,0	0.4	0x1
+very_strong03_red.effskin_a	0	3	6	15	AMBIENT			0.725,0.725,0.725,0	0.4	0x1
+very_strong03_red.effskin_a	0	3	7	15	AMBIENT			0.725,0.725,0.725,0	0.4	0x1
+very_strong03_red.effskin_a	0	3	8	15	AMBIENT			0.725,0.725,0.725,0	0.4	0x1
+very_strong03_red.effskin_a	0	7	9	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+very_strong03_red.effskin_a	0	7	10	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+very_strong03_red.effskin_a	0	7	11	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+very_strong03_red.effskin_a	0	7	12	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+very_strong03_red.effskin_a	0	7	13	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+very_strong03_red.effskin_a	0	7	14	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+very_strong03_red.effskin_a	0	7	15	25	USERCOLOR		w1_hair00;w1_hair00_m	1,1,1,0	1	0
+w_sho1.effskin	0	12	0	0	SINGLE	shoaura_1		1,1,1,1	1	0x10
+w_sho10.effskin	0	12	0	0	SINGLE	shoaura_10		1,1,1,1	1	0x10
+w_sho11.effskin	0	12	0	0	SINGLE	shoaura_11		1,1,1,1	1	0x10
+w_sho14.effskin	0	12	0	0	SINGLE	shoaura_14		1,1,1,1	1	0x10
+w_sho16.effskin	0	12	0	0	SINGLE	shoaura_16		1,1,1,1	1	0x10
+w_sho19.effskin	0	12	0	0	SINGLE	shoaura_19		1,1,1,1	1	0x10
+w_sho2.effskin	0	23	0	0	SINGLE	shoaura_2		1,1,1,1	1	0x10
+w_sho20.effskin	0	12	0	0	SINGLE	shoaura_20		1,1,1,1	1	0x10
+w_sho21.effskin	0	12	0	0	SINGLE	shoaura_21		1,1,1,1	1	0x10
+w_sho22.effskin	0	12	0	0	SINGLE	shoaura_22		1,1,1,1	1	0x10
+w_sho23.effskin	0	12	0	0	SINGLE	shoaura_23		1,1,1,1	1	0x10
+w_sho24.effskin	0	12	0	0	SINGLE	shoaura_24		1,1,1,1	1	0x10
+w_sho25.effskin	0	12	0	0	SINGLE	shoaura_25		1,1,1,1	1	0x10
+w_sho26.effskin	0	12	0	0	SINGLE	shoaura_26		1,1,1,1	1	0x10
+w_sho27.effskin	0	12	0	0	SINGLE	shoaura_27		1,1,1,1	1	0x10
+w_sho3.effskin	0	12	0	0	SINGLE	shoaura_3		1,1,1,1	1	0x10
+w_sho4.effskin	0	12	0	0	SINGLE	shoaura_4		1,1,1,1	1	0x10
+w_sho6.effskin	0	12	0	0	SINGLE	shoaura_6		1,1,1,1	1	0x10
+w_sho7.effskin	0	12	0	0	SINGLE	shoaura_7		1,1,1,1	1	0x10
+w_sho8.effskin	0	12	0	0	SINGLE	shoaura_8		1,1,1,1	1	0x10
+wand_force.effskin_a	1	4	0	1	BLUR		sword_force	1,0.38,0,1	1	0x10
+yojul_hand.effskin_a	1	4	0	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+yojul_hand.effskin_a	1	4	1	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+yojul_hand.effskin_a	1	4	2	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+youin_hand.effskin_a	1	4	0	0	SINGLE	youin_hand		1,1,1,1	1	0xA
+youin_hand.effskin_a	1	4	1	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+youin_hand.effskin_a	1	4	2	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10
+youin_hand.effskin_a	1	4	3	1	BLUR		gt_sword_eff03	0.125,0.008,0,1	1	0x10

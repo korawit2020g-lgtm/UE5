@@ -1,9 +1,9 @@
 {
-  "version": "4.6.0",
+  "version": "4.7.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-16 21:05:00",
+  "buildDate": "2026-12-17 09:50:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.6.0 (Phase D Full CPS Costumes/Weapons/Vehicles, Missing PIE/PIS World Props & Dual-RHI Production Ready): Batch-converted .cps costumes/weapons/vehicles + .mtf textures, missing .pie/.pis world props in /Game/RanMaps, and full DX11/DX12 dual-RHI & 2-account live QA."
+  "notes": "v4.7.0 (Phase E — Real Skill .egp VFX, EffectChar.rcc, Animation.rcc Frame Triggers, Full 826-WAV wavtable.sg SFX, exptable_pc/max EXP%, SetOption Tooltips & Full Bus/Taxi): Real per-skill .egp layer playback + 886 textures, EffectChar.rcc skin/weapon grade FX, Animation.rcc StrikeFrame & Sound triggers, 826 SFX WAVs, exact EXP% bar, Set Option tooltips, and all 8 Bus*.ini + 42 taxistation.tsf stops."
 }

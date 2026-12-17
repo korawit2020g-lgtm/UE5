@@ -2,7 +2,10 @@
 
 #include "CoreMinimal.h"
 
+class AActor;
 class ARanPlayerController;
+class UAnimSequence;
+class UAudioComponent;
 class UNiagaraComponent;
 class UNiagaraSystem;
 class USceneComponent;
@@ -114,6 +117,29 @@ public:
 	static void PlayRanSfx(ARanPlayerController* PC, const FString& LogicalKey, float Volume = 0.70f);
 	static void PlayRanSfxAtLocation(ARanPlayerController* PC, const FString& LogicalKey, const FVector& WorldLoc, float Volume = 0.75f);
 
+	// Phase E (v4.7.0): Real .egp skill VFX, EffectChar body FX, Animation.rcc timelines, & full 826 .wav audio
+	static int32 AuditSkillEgpDispatch(ARanPlayerController* PC, int32 SkillMainID, int32 SkillSubID, int32 QualityTier);
+	static int32 TriggerBodyEffectChar(ARanPlayerController* PC, AActor* TargetActor, const FString& EffectCharStem, float Duration = 1.6f);
+	static void ScheduleAnimCfgEvents(
+		ARanPlayerController* PC,
+		AActor* OwnerActor,
+		const UAnimSequence* PlayedSeq,
+		const FString& CfgHintOrSkeleton,
+		int32 ClipRoleMainType,
+		int32 ClipSubType,
+		const FVector& WorldPos,
+		float PlayRate = 1.0f,
+		int32 SkillMainID = -1,
+		int32 SkillSubID = -1);
+	static void StopLoopingAnimAudioForActor(AActor* OwnerActor);
+	static UAudioComponent* PlaySoundAtLocationByStem(
+		ARanPlayerController* PC,
+		const FString& WavStem,
+		const FVector& WorldPos,
+		bool bLoop = false,
+		AActor* OwnerActor = nullptr,
+		float Volume = 0.78f);
+
 	static FString NormalizeBgmStem(const FString& RawBgmName);
 	static FString PlayMapBgm(ARanPlayerController* PC, int32 MapMainID, int32 MapSubID = 0);
 	static void PlayFootstepSfx(ARanPlayerController* PC, const FVector& WorldLoc, int32 StepIndex);
@@ -131,4 +157,7 @@ public:
 	static void SetBGMVolume(ARanPlayerController* PC, float Volume);
 	static void SetSFXVolume(float Volume);
 	static void SetAudioMuted(ARanPlayerController* PC, bool bMuted);
+
+private:
+	static AActor* FindNearestActorNear(ARanPlayerController* PC, const FVector& WorldPos, float MaxDistCm, bool bPreferPawn);
 };

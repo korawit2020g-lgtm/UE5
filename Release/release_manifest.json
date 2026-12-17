@@ -1,15 +1,15 @@
 {
-  "version": "4.6.0",
-  "zipFile": "UEZEST_v4.6.0_Win64_Shipping.zip",
-  "sizeBytes": 2260308813,
-  "sizeMB": 2155.6,
-  "sha256": "7aeb1d708e97969fc921c4fdde7bd4101a38a39899b5fff9db7e689c6adeca69",
-  "fileCount": 1000,
+  "version": "4.7.0",
+  "zipFile": "UEZEST_v4.7.0_Win64_Shipping.zip",
+  "sizeBytes": 2350893209,
+  "sizeMB": 2241.99,
+  "sha256": "362916a6334f78ddf7f51ea598054be37d1d39c54868411d594f964b7f0e7709",
+  "fileCount": 1006,
   "patchVer": 83,
   "gameVer": 1051,
-  "releaseDate": "2026-12-17T07:31:19+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.6.0",
+  "releaseDate": "2026-12-17T10:22:11+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.7.0",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.6.0",
-  "changelog": "v4.6.0 (Phase D — Expanded Skin/Costume/Weapon/Wing/Vehicle & Map Props, Stage 1 PC Client Complete): (1) Expanded ItemCpsMap.tsv (10,906 rows: HEAD=502/524, BODY=2,236/7,986 incl. 172 Scene_Root-calibrated Male+Female rigs, WEAPON=1,571/2,118, WING=111/111, VEHICLE=167/167) with .mtf textures & Female uprightness; (2) 140 missing .pie/.pis Map Props (13,597 placements across 35 maps, 239 MI_Prop_* HISM ISM=True) via FRanMapPropManager; (3) SCHARINFO_LOBBY 20 slots, Slot 14 Belt + Disguise + Slot 19 Wing + Slot 13 Vehicle + PUTON_RELEASE fixes, duplicate symbol cleanup, -RanTestFemale; (4) Gate 1 (29/29 PASS, 74/74 Dual-RHI sweep 0 fallbacks, 179.5 FPS DX11 High 1080p, offline HTTP delta-patch & Live QA PASS) & Gate 2 Shards 1-3 + Challenger PASS (1,000 files, 2,474,396,657 bytes staged)."
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.7.0",
+  "changelog": "v4.7.0 (Phase E — Real Skill .egp VFX, EffectChar.rcc, Animation.rcc Frame Triggers, Full 826-WAV wavtable.sg SFX, exptable_pc/max EXP%, SetOption Tooltips & Full Bus/Taxi): (1) SkillEffectsRegistry.tsv (991 skills) + 886 newly baked T_Eff_* textures (1,707 cooked) driving real per-skill .egp layer playback & Delay4Damage in RanVfxAudioManager; (2) EffectCharRegistry.tsv (492 layers across 243/243 files) binding grade_1..5 weapon auras & body effects; (3) AnimCfgRegistry.tsv (7,392 .cfgs, 2,501 strike cfgs / 3,978 strikes, 2,153 sound cfgs / 4,357 triggers) driving StrikeFrame & Sound Trigger timeline callbacks; (4) AudioRegistry.tsv (1,628 rows covering 826/826 sounds/sfx/*.wav + 627 wavtable.sg IDs + 175 curated keys); (5) ExpTable.tsv (300 levels) + EXPBar + Extreme 2nd table sync; (6) SetOptionRegistry.tsv tooltips & TransportRegistry.tsv (105 BUS stops across 8 Bus*.ini + 42 TAXI stops across 19 TaxiMapIdx, BasicCharge=8000, REQ_TAXI 4549/4550); (7) Gate 1 (16/16 PASS, 6/6 preflight, 4/4 cross-run, 309.5 FPS DX11 1080p High, 74/74 maps, Dual-RHI DX11/DX12 & Live 2-Account QA PASS) & Gate 2 (Reviewers Shards 1-2 + Challenger PASS)."
 }

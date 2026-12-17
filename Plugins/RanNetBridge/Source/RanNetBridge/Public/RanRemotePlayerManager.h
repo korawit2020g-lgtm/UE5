@@ -56,6 +56,7 @@ private:
 		FString VehicleMeshPath;
 		bool bPrivateMarketOpen = false;
 		FString MarketTitle;
+		TWeakObjectPtr<AActor> OwnerActor;
 
 		TWeakObjectPtr<USkeletalMeshComponent> FaceComp;
 		TWeakObjectPtr<USkeletalMeshComponent> HairComp;
@@ -86,7 +87,7 @@ private:
 	};
 
 	void ApplyAppearanceAndEquipment(ARanPlayerController* Controller, int32 GaeaID, FRemotePcVisualState& State);
-	void ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisualState& State, int32 Grade);
+	void ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisualState& State, int32 Grade, const URanNetBridgeSubsystem* Net = nullptr);
 	void UpdateVehicleVisual(AActor* OwnerActor, USkeletalMeshComponent* SkelMesh, FRemotePcVisualState& State);
 	void UpdateMarketSignVisual(ARanPlayerController* Controller, AActor* OwnerActor, FRemotePcVisualState& State);
 	void UpdateRemoteEmblem(ARanPlayerController* Controller, FRemotePcVisualState& State);

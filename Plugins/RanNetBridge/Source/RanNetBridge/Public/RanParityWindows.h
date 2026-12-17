@@ -96,6 +96,17 @@ public:
 	void FocusWhisperChat(ARanPlayerController* PC, const FString& TargetName);
 	static TFunction<void(ARanPlayerController*)> PhaseBTestMockCallback;
 
+	// Phase E (v4.7.0) M4: Bus Station UI, Taxi Card UI & Set Option Tooltip Audit
+	void OpenBusWindowForNpc(ARanPlayerController* PC, const FString& TalkFile, int32 NpcGlobID, const FString& ExplicitBusFile = FString());
+	void CloseBusWindow(ARanPlayerController* PC);
+	bool IsBusWindowOpen() const { return bBusWindowOpen; }
+	void OpenTaxiWindow(ARanPlayerController* PC, int32 InvenPosX, int32 InvenPosY);
+	void CloseTaxiWindow(ARanPlayerController* PC);
+	bool IsTaxiWindowOpen() const { return bTaxiWindowOpen; }
+	void OnBusFeedbackReceived(ARanPlayerController* PC, int32 FeedbackCode);
+	void OnTaxiFeedbackReceived(ARanPlayerController* PC, int32 FeedbackCode);
+	FString BuildSetOptionTooltipAuditText(ARanPlayerController* PC, int32 SetID, int32& OutWidgetTextLen);
+
 	// Server feedback callbacks
 	void OnGrindingResult(ARanPlayerController* PC, bool bSucceeded, bool bReset, bool bTerminate, int32 AntiDisappear, int32 GrindFB);
 	void OnNpcSellResult(ARanPlayerController* PC, bool bSuccess, const FString& Message);
@@ -122,6 +133,9 @@ private:
 	void RefreshNpcExchangeUI(ARanPlayerController* PC);
 	void RefreshSplitModalUI(ARanPlayerController* PC);
 	void RefreshFriendListUI(ARanPlayerController* PC);
+	void RefreshBusWindow(ARanPlayerController* PC);
+	void RefreshTaxiWindow(ARanPlayerController* PC);
+	int32 CountBusTicketsInInventory(ARanPlayerController* PC) const;
 
 	void ResolveClassSkillRange(const ARanPlayerController* PC, int32& OutMinIdx, int32& OutMaxIdx, FString& OutClassLabel, const TCHAR* (&OutTabNames)[4]) const;
 	bool FindSkillBookInInventory(const ARanPlayerController* PC, int32 SkillMainID, int32 SkillSubID, int32& OutPosX, int32& OutPosY) const;
@@ -303,6 +317,30 @@ private:
 	// ---- GAME_MENU [Esc] ----
 	TSharedPtr<SWidget> GameMenuWindowBox;
 	TSharedPtr<STextBlock> GameMenuStatusText;
+
+	// ---- BUSSTATION_WINDOW (EM_BUSSTATION) ----
+	TSharedPtr<SWidget> BusWindowBox;
+	TSharedPtr<STextBlock> BusHeaderText;
+	TSharedPtr<STextBlock> BusTicketText;
+	TSharedPtr<SVerticalBox> BusStopListBox;
+	TSharedPtr<STextBlock> BusStatusText;
+	bool bBusWindowOpen = false;
+	int32 BusNpcGlobID = 0;
+	FString BusSourceFile;
+	TArray<FRanTransportStop> CachedBusStops;
+	int32 SelectedBusStopIdx = -1;
+
+	// ---- TAXI_WINDOW (ITEM_TAXI_CARD == 54) ----
+	TSharedPtr<SWidget> TaxiWindowBox;
+	TSharedPtr<STextBlock> TaxiHeaderText;
+	TSharedPtr<STextBlock> TaxiFareSummaryText;
+	TSharedPtr<SVerticalBox> TaxiStopListBox;
+	TSharedPtr<STextBlock> TaxiStatusText;
+	bool bTaxiWindowOpen = false;
+	int32 TaxiInvenPosX = -1;
+	int32 TaxiInvenPosY = -1;
+	TArray<FRanTransportStop> CachedTaxiStops;
+	int32 SelectedTaxiStopIdx = -1;
 
 	// Test / Audit tracking
 	bool bTestPanelsExecuted = false;

@@ -45,6 +45,69 @@ namespace
 		OutTokens.RemoveAll([](const FString& S) { return S.IsEmpty(); });
 	}
 
+	const TCHAR* GetSetOptionSlotDefaultLabel(int32 SetSlot)
+	{
+		switch (SetSlot)
+		{
+		case 0:  return TEXT("ศีรษะ (Headgear)");
+		case 1:  return TEXT("เสื้อ (Upper)");
+		case 2:  return TEXT("กางเกง (Lower)");
+		case 3:  return TEXT("ถุงมือ (Hand)");
+		case 4:  return TEXT("รองเท้า (Foot)");
+		case 5:  return TEXT("อาวุธ (Weapon)");
+		case 6:  return TEXT("สร้อยคอ (Neck)");
+		case 7:  return TEXT("กำไล (Wrist)");
+		case 8:  return TEXT("แหวน (Finger)");
+		case 9:  return TEXT("เข็มขัด (Belt)");
+		case 10: return TEXT("ต่างหู (Earring)");
+		case 11: return TEXT("ประดับ (Accessory)");
+		case 12: return TEXT("ตกแต่ง (Decoration)");
+		default: return TEXT("ชิ้นส่วน");
+		}
+	}
+
+	bool IsSetOptionSlotEquipped(const TArray<FRanPutOnItemInfo>& PutOnItems, int32 SetSlot, int32 TargetSetID)
+	{
+		if (TargetSetID <= 0) return false;
+		auto CheckPutOnIdx = [&](int32 PutOnIdx) -> bool
+		{
+			if (!PutOnItems.IsValidIndex(PutOnIdx)) return false;
+			const FRanPutOnItemInfo& Eq = PutOnItems[PutOnIdx];
+			return Eq.IsValid() && (Eq.SetItemID == TargetSetID);
+		};
+
+		switch (SetSlot)
+		{
+		case 0:  return CheckPutOnIdx(0);
+		case 1:  return CheckPutOnIdx(1);
+		case 2:  return CheckPutOnIdx(2);
+		case 3:  return CheckPutOnIdx(3);
+		case 4:  return CheckPutOnIdx(4);
+		case 5:  return CheckPutOnIdx(5) || CheckPutOnIdx(11) || CheckPutOnIdx(6) || CheckPutOnIdx(12);
+		case 6:  return CheckPutOnIdx(7);
+		case 7:  return CheckPutOnIdx(8);
+		case 8:  return CheckPutOnIdx(9) || CheckPutOnIdx(10);
+		case 9:  return CheckPutOnIdx(14);
+		case 10: return CheckPutOnIdx(15);
+		case 11: return CheckPutOnIdx(16) || CheckPutOnIdx(17);
+		case 12: return CheckPutOnIdx(18);
+		default: return false;
+		}
+	}
+
+	FString FormatSetStageValue(float Value, bool bIsPercent)
+	{
+		const float Rounded = FMath::RoundToFloat(Value);
+		FString NumStr = FMath::IsNearlyEqual(Value, Rounded, 0.05f)
+			? FString::Printf(TEXT("%d"), FMath::RoundToInt(Rounded))
+			: FString::Printf(TEXT("%.1f"), Value);
+		if (bIsPercent)
+		{
+			NumStr += TEXT("%");
+		}
+		return NumStr;
+	}
+
 	const TCHAR* GetRanOptionLabel(int32 OptType)
 	{
 		switch (OptType)
@@ -493,6 +556,107 @@ TSharedRef<IToolTip> FRanParityWindows::BuildItemToolTip(
 	if (InvenOpt)
 	{
 		Col->AddSlot().AutoHeight()[ SNew(STextBlock).Font(BodyFont).Text(FText::FromString(FString::Printf(TEXT("Bag (%d,%d) | Qty: %d"), InvenOpt->PosX, InvenOpt->PosY, InvenOpt->TurnNum))).ColorAndOpacity(FSlateColor(PwSRGB(180, 195, 210))) ];
+	}
+
+	// Phase E M4: Set Option Tooltip Block (GLCharLogic::SetItemOption)
+	const int32 SetItemID = (InvenOpt && InvenOpt->SetItemID > 0)
+		? InvenOpt->SetItemID
+		: ((PutOnOpt && PutOnOpt->SetItemID > 0) ? PutOnOpt->SetItemID : 0);
+	if (Net && SetItemID > 0)
+	{
+		FRanSetOptionEntry SetOpt;
+		if (Net->GetSetOption(SetItemID, SetOpt))
+		{
+			const TArray<FRanPutOnItemInfo> PutOnItems = Net->GetEquippedPutOnItems();
+			int32 EquippedCount = 0;
+			int32 TotalParts = SetOpt.GetTotalPartsCount();
+			for (int32 s = 0; s < 13; ++s)
+			{
+				if ((SetOpt.PartsMask & (1 << s)) != 0 && IsSetOptionSlotEquipped(PutOnItems, s, SetItemID))
+				{
+					++EquippedCount;
+				}
+			}
+			if (TotalParts <= 0)
+			{
+				TotalParts = FMath::Max(1, SetOpt.Stages.Num() > 0 ? SetOpt.Stages.Last().PieceCount : 1);
+				EquippedCount = 0;
+				for (int32 p = 0; p < PutOnItems.Num(); ++p)
+				{
+					const FRanPutOnItemInfo& Eq = PutOnItems[p];
+					if (Eq.IsValid() && Eq.SetItemID == SetItemID)
+					{
+						++EquippedCount;
+					}
+				}
+			}
+
+			const FString SetTitle = SetOpt.SetName.IsEmpty()
+				? FString::Printf(TEXT("Set #%d"), SetItemID)
+				: SetOpt.SetName;
+			const bool bFullSet = (TotalParts > 0 && EquippedCount >= TotalParts);
+
+			TSharedRef<SVerticalBox> SetBox = SNew(SVerticalBox);
+			SetBox->AddSlot().AutoHeight().Padding(0, 0, 0, 2)
+			[
+				SNew(STextBlock).Font(BodyFont)
+				.Text(FText::FromString(FString::Printf(TEXT("[%s] (%d/%d)"), *SetTitle, EquippedCount, TotalParts)))
+				.ColorAndOpacity(FSlateColor(bFullSet ? PwSRGB(255, 214, 96) : PwSRGB(255, 132, 206)))
+			];
+
+			int32 LabelIdx = 0;
+			for (int32 s = 0; s < 13; ++s)
+			{
+				if ((SetOpt.PartsMask & (1 << s)) == 0) continue;
+				const bool bHasPart = IsSetOptionSlotEquipped(PutOnItems, s, SetItemID);
+				FString PartName;
+				if (SetOpt.PartsLabels.Num() == 13)
+				{
+					PartName = SetOpt.PartsLabels[s];
+				}
+				else if (SetOpt.PartsLabels.IsValidIndex(LabelIdx))
+				{
+					PartName = SetOpt.PartsLabels[LabelIdx];
+				}
+				if (PartName.IsEmpty())
+				{
+					PartName = FString(GetSetOptionSlotDefaultLabel(s));
+				}
+				++LabelIdx;
+				SetBox->AddSlot().AutoHeight()
+				[
+					SNew(STextBlock).Font(BodyFont)
+					.Text(FText::FromString(FString::Printf(TEXT("%s %s"), bHasPart ? TEXT("•") : TEXT("◦"), *PartName)))
+					.ColorAndOpacity(FSlateColor(bHasPart ? PwSRGB(145, 255, 165) : PwSRGB(132, 138, 150)))
+				];
+			}
+
+			if (SetOpt.Stages.Num() > 0)
+			{
+				for (const FRanSetOptionStage& Stage : SetOpt.Stages)
+				{
+					const bool bActive = (EquippedCount >= Stage.PieceCount);
+					const FString ValStr = FormatSetStageValue(Stage.DisplayValue, Stage.bIsPercent);
+					const FString VarLabel = Stage.VarName.IsEmpty()
+						? FString::Printf(TEXT("Option#%d"), Stage.VarType)
+						: Stage.VarName;
+					SetBox->AddSlot().AutoHeight()
+					[
+						SNew(STextBlock).Font(BodyFont)
+						.Text(FText::FromString(FString::Printf(TEXT("%d Set : %s +%s"), Stage.PieceCount, *VarLabel, *ValStr)))
+						.ColorAndOpacity(FSlateColor(bActive ? PwSRGB(115, 238, 255) : PwSRGB(120, 126, 136)))
+					];
+				}
+			}
+
+			Col->AddSlot().AutoHeight().Padding(0, 4, 0, 0)
+			[
+				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(34, 24, 42, 230)).Padding(FMargin(5.0f, 3.0f))
+				[
+					SetBox
+				]
+			];
+		}
 	}
 
 	// Side-by-side comparison vs EquippedPutOnItems when hovering non-equipped equipment
@@ -1471,12 +1635,12 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 	SAssignNew(GameMenuWindowBox, SBox)
 	.WidthOverride(280.0f)
 	[
-		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.6.0"),
+		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.7.0"),
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 8.0f, 10.0f, 4.0f)
 			[
 				SAssignNew(GameMenuStatusText, STextBlock).Font(TinyFont)
-				.Text(FText::FromString(TEXT("UEZEST v4.6.0")))
+				.Text(FText::FromString(TEXT("UEZEST v4.7.0")))
 				.ColorAndOpacity(FSlateColor(PwSRGB(255, 226, 130)))
 				.Justification(ETextJustify::Center)
 			]
@@ -1963,6 +2127,175 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 			FOnClicked::CreateLambda([this, PC]() { ClosePartyWindow(PC); return FReply::Handled(); }))
 	];
 
+	// 15. BUSSTATION_WINDOW (EM_BUSSTATION)
+	SAssignNew(BusWindowBox, SBox)
+	.WidthOverride(340.0f)
+	.HeightOverride(430.0f)
+	[
+		PC->MakeRanWindowFrame(TEXT("สถานีรถบัส (Bus Station)"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 2.0f)
+			[
+				SAssignNew(BusHeaderText, STextBlock)
+				.Font(BodyFont)
+				.Text(FText::FromString(TEXT("เลือกสถานีปลายทาง")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(255, 228, 128)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 0.0f, 8.0f, 4.0f)
+			[
+				SAssignNew(BusTicketText, STextBlock)
+				.Font(TinyFont)
+				.Text(FText::FromString(TEXT("ตั๋วรถบัส (Bus Ticket): 0 ใบ")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(145, 245, 175)))
+			]
+			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(6.0f, 2.0f)
+			[
+				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(68, 72, 80, 230)).Padding(FMargin(1.0f))
+				[
+					SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(14, 17, 22, 235)).Padding(FMargin(5.0f))
+					[
+						SNew(SScrollBox)
+						+ SScrollBox::Slot()
+						[
+							SAssignNew(BusStopListBox, SVerticalBox)
+						]
+					]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f, 8.0f, 2.0f)
+			[
+				SAssignNew(BusStatusText, STextBlock)
+				.Font(TinyFont)
+				.Text(FText::FromString(TEXT("เลือกสถานีปลายทางแล้วกด เดินทาง (Take Bus)")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(190, 205, 225)))
+				.AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f, 8.0f, 8.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.62f).Padding(0, 0, 4, 0)
+				[
+					MakeCompactButton(PC, TEXT("เดินทาง (Take Bus)"), FOnClicked::CreateLambda([this, PC]() {
+						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+						{
+							if (CachedBusStops.IsValidIndex(SelectedBusStopIdx))
+							{
+								const FRanTransportStop& Stop = CachedBusStops[SelectedBusStopIdx];
+								const int32 Tickets = CountBusTicketsInInventory(PC);
+								const bool bSent = Net->SendBusRequest(BusNpcGlobID, Stop.LinkID);
+								if (BusStatusText.IsValid())
+								{
+									BusStatusText->SetText(FText::FromString(bSent
+										? FString::Printf(TEXT("กำลังออกเดินทางไป %s - %s (ตั๋ว %d ใบ)..."), *Stop.MapName, *Stop.StopName, Tickets)
+										: TEXT("ไม่สามารถส่งคำขอขึ้นรถบัสได้ (ตรวจสอบการเชื่อมต่อ/NPC)")));
+								}
+							}
+							else if (BusStatusText.IsValid())
+							{
+								BusStatusText->SetText(FText::FromString(TEXT("กรุณาเลือกสถานีปลายทางก่อนเดินทาง")));
+							}
+						}
+						return FReply::Handled();
+					}), 26.0f, true)
+				]
+				+ SHorizontalBox::Slot().FillWidth(0.38f)
+				[
+					MakeCompactButton(PC, TEXT("ปิด"), FOnClicked::CreateLambda([this, PC]() {
+						CloseBusWindow(PC);
+						return FReply::Handled();
+					}), 26.0f, false)
+				]
+			],
+			true,
+			FOnClicked::CreateLambda([this, PC]() { CloseBusWindow(PC); return FReply::Handled(); }))
+	];
+
+	// 16. TAXI_WINDOW (ITEM_TAXI_CARD == 54)
+	SAssignNew(TaxiWindowBox, SBox)
+	.WidthOverride(360.0f)
+	.HeightOverride(450.0f)
+	[
+		PC->MakeRanWindowFrame(TEXT("การ์ดเรียกแท็กซี่ (Taxi Service)"),
+			SNew(SVerticalBox)
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 6.0f, 8.0f, 2.0f)
+			[
+				SAssignNew(TaxiHeaderText, STextBlock)
+				.Font(BodyFont)
+				.Text(FText::FromString(TEXT("เลือกจุดหมายปลายทาง")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(255, 228, 128)))
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 0.0f, 8.0f, 4.0f)
+			[
+				SAssignNew(TaxiFareSummaryText, STextBlock)
+				.Font(TinyFont)
+				.Text(FText::FromString(TEXT("ค่าบริการพื้นฐาน: 8,000 Gold")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(145, 235, 255)))
+				.AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().FillHeight(1.0f).Padding(6.0f, 2.0f)
+			[
+				SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(68, 72, 80, 230)).Padding(FMargin(1.0f))
+				[
+					SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(PwSRGB(14, 17, 22, 235)).Padding(FMargin(5.0f))
+					[
+						SNew(SScrollBox)
+						+ SScrollBox::Slot()
+						[
+							SAssignNew(TaxiStopListBox, SVerticalBox)
+						]
+					]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f, 8.0f, 2.0f)
+			[
+				SAssignNew(TaxiStatusText, STextBlock)
+				.Font(TinyFont)
+				.Text(FText::FromString(TEXT("เลือกจุดหมายแล้วกด เรียกแท็กซี่ (Go)")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(190, 205, 225)))
+				.AutoWrapText(true)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(8.0f, 4.0f, 8.0f, 8.0f)
+			[
+				SNew(SHorizontalBox)
+				+ SHorizontalBox::Slot().FillWidth(0.62f).Padding(0, 0, 4, 0)
+				[
+					MakeCompactButton(PC, TEXT("เรียกแท็กซี่ (Go)"), FOnClicked::CreateLambda([this, PC]() {
+						if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+						{
+							if (CachedTaxiStops.IsValidIndex(SelectedTaxiStopIdx))
+							{
+								const FRanTransportStop& Stop = CachedTaxiStops[SelectedTaxiStopIdx];
+								const FVector PlayerRanPos = PC->GetPawn()
+									? URanNetBridgeSubsystem::UnrealPosToRanPos(PC->GetPawn()->GetActorLocation())
+									: Net->GetLastRanWorldPos();
+								const bool bSent = Net->SendTaxiRequest(TaxiInvenPosX, TaxiInvenPosY, Stop.TaxiMapIdx, Stop.TaxiStopIdx, PlayerRanPos);
+								if (TaxiStatusText.IsValid())
+								{
+									TaxiStatusText->SetText(FText::FromString(bSent
+										? FString::Printf(TEXT("กำลังเรียกแท็กซี่ไปยัง %s - %s..."), *Stop.MapName, *Stop.StopName)
+										: TEXT("ไม่สามารถเรียกแท็กซี่ได้ (ตรวจสอบการเชื่อมต่อหรือการ์ดแท็กซี่)")));
+								}
+							}
+							else if (TaxiStatusText.IsValid())
+							{
+								TaxiStatusText->SetText(FText::FromString(TEXT("กรุณาเลือกจุดหมายปลายทางก่อน")));
+							}
+						}
+						return FReply::Handled();
+					}), 26.0f, true)
+				]
+				+ SHorizontalBox::Slot().FillWidth(0.38f)
+				[
+					MakeCompactButton(PC, TEXT("ปิด"), FOnClicked::CreateLambda([this, PC]() {
+						CloseTaxiWindow(PC);
+						return FReply::Handled();
+					}), 26.0f, false)
+				]
+			],
+			true,
+			FOnClicked::CreateLambda([this, PC]() { CloseTaxiWindow(PC); return FReply::Handled(); }))
+	];
+
 	// Attach all parity windows at non-overlapping slots for 1280x720 & 1920x1080
 	RootOverlayRef->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(68.0f, 0.0f, 0.0f, 22.0f)[ DialogueWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Left).VAlign(VAlign_Center).Padding(430.0f, 36.0f, 0.0f, 0.0f)[ MarketWindowBox.ToSharedRef() ];
@@ -1980,6 +2313,8 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ GameMenuWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ InspectWindowBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ FriendInviteBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ BusWindowBox.ToSharedRef() ];
+	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ TaxiWindowBox.ToSharedRef() ];
 
 	if (PC->UIPhase == 2)
 	{
@@ -1991,6 +2326,8 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 		if (bInspectWindowOpen) ShowInspectWindow(PC, CachedInspectInfo);
 		if (bFriendWindowOpen) RefreshFriendWindow(PC);
 		if (bPartyWindowOpen) RefreshPartyWindow(PC);
+		if (bBusWindowOpen) RefreshBusWindow(PC);
+		if (bTaxiWindowOpen) RefreshTaxiWindow(PC);
 		if (PC->bItemBankOpen) RefreshItemBankWindow(PC);
 		if (bFriendInviteOpen && FriendInviteText.IsValid())
 		{
@@ -1998,7 +2335,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 		}
 		if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 		{
-			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.6.0  |  %s"),
+			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.7.0  |  %s"),
 				*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 		}
 	}
@@ -2028,6 +2365,8 @@ void FRanParityWindows::RefreshVisibility(ARanPlayerController* PC)
 	if (FriendInviteBox.IsValid()) FriendInviteBox->SetVisibility((bInWorld && bFriendInviteOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (FriendWindowBox.IsValid()) FriendWindowBox->SetVisibility((bInWorld && bFriendWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (PartyWindowBox.IsValid()) PartyWindowBox->SetVisibility((bInWorld && bPartyWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (BusWindowBox.IsValid()) BusWindowBox->SetVisibility((bInWorld && bBusWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (TaxiWindowBox.IsValid()) TaxiWindowBox->SetVisibility((bInWorld && bTaxiWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 }
 
 void FRanParityWindows::Tick(ARanPlayerController* PC, float DeltaTime)
@@ -2348,7 +2687,7 @@ void FRanParityWindows::OnDialogueAnswerClicked(ARanPlayerController* PC, int32 
 		case 6: // EM_BUSSTATION
 			PC->bNpcDialogOpen = false;
 			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
-			PC->OnSettingsWarpMapClicked(22);
+			OpenBusWindowForNpc(PC, ActiveTalkFile, ActiveNpcGlobID, Ans.BusFile);
 			return;
 		case 15: // EM_RANDOM_PAGE
 		{
@@ -3490,6 +3829,18 @@ void FRanParityWindows::RefreshCharacterWindow(ARanPlayerController* PC)
 
 	if (PC->ActiveCharTab == 0)
 	{
+		int64 CharExpMax = Net ? Net->GetLocalExpMax() : P.ExpMax;
+		if (Net)
+		{
+			const int64 TableExpMax = Net->GetExpMaxForLevel(FMath::Max(1, P.Level), (P.ClassFlags & 0x0030) != 0);
+			if (!Net->IsConnected() || CharExpMax <= 0 || (CharExpMax == 100 && TableExpMax > 100))
+			{
+				if (TableExpMax > 0)
+				{
+					CharExpMax = TableExpMax;
+				}
+			}
+		}
 		PC->CharInfoBodyTextBlock->SetText(FText::FromString(FString::Printf(
 			TEXT("แต้มคงเหลือ : %d   (สกิล: %d)\n")
 			TEXT("POW: %d  |  DEX: %d  |  SPI: %d\n")
@@ -3507,7 +3858,7 @@ void FRanParityWindows::RefreshCharacterWindow(ARanPlayerController* PC)
 			PC->LocalVitals.MP, PC->LocalVitals.MaxMP,
 			PC->LocalVitals.SP, PC->LocalVitals.MaxSP,
 			ResF, ResI, ResE, ResP, ResS,
-			PC->LocalExp, P.ExpMax, PC->LocalMoney)));
+			PC->LocalExp, CharExpMax, PC->LocalMoney)));
 	}
 	else
 	{
@@ -3924,7 +4275,7 @@ void FRanParityWindows::ToggleGameMenu(ARanPlayerController* PC)
 	PC->PlayRanSfx(PC->bGameMenuOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 	{
-		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.6.0  |  %s"),
+		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.7.0  |  %s"),
 			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 	}
 	PC->RefreshUIState();
@@ -4648,4 +4999,406 @@ void FRanParityWindows::EmitStep7Audit(ARanPlayerController* PC, const FString& 
 	const FString AuditLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanStep7Audit.txt"));
 	IFileManager::Get().MakeDirectory(*FPaths::GetPath(AuditLogPath), true);
 	FFileHelper::SaveStringToFile(AuditLine + LINE_TERMINATOR, *AuditLogPath, FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM, &IFileManager::Get(), FILEWRITE_Append);
+}
+
+// ============================================================================
+// Phase E (v4.7.0) M4: Bus Station UI, Taxi Card UI & Set Option Audit
+// ============================================================================
+
+int32 FRanParityWindows::CountBusTicketsInInventory(ARanPlayerController* PC) const
+{
+	if (!PC) return 0;
+	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	int32 TotalTickets = 0;
+	for (const FRanInvenItemInfo& Item : PC->LocalInventory)
+	{
+		if (Item.MainID < 0 || Item.SubID < 0 || Item.TurnNum <= 0) continue;
+		int32 IType = -1;
+		if (Net)
+		{
+			FString Stem;
+			int32 IX = 0, IY = 0;
+			Net->GetItemIconInfo(Item.MainID, Item.SubID, Stem, IX, IY, IType);
+			if (IType != 8)
+			{
+				FRanItemStatMeta Meta;
+				if (Net->GetItemStatMeta(Item.MainID, Item.SubID, Meta))
+				{
+					IType = Meta.ItemType;
+				}
+			}
+		}
+		if (IType == 8) // ITEM_TICKET
+		{
+			TotalTickets += Item.TurnNum;
+		}
+	}
+	return TotalTickets;
+}
+
+void FRanParityWindows::OpenBusWindowForNpc(ARanPlayerController* PC, const FString& TalkFile, int32 NpcGlobID, const FString& ExplicitBusFile)
+{
+	if (!PC) return;
+	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	BusNpcGlobID = (NpcGlobID > 0) ? NpcGlobID : ActiveNpcGlobID;
+
+	FString ResolvedBusFile = ExplicitBusFile.TrimStartAndEnd();
+	if (ResolvedBusFile.IsEmpty())
+	{
+		for (const FRanNpcTalkAnswer& Ans : CurrentDialoguePage.Answers)
+		{
+			if (!Ans.BusFile.TrimStartAndEnd().IsEmpty())
+			{
+				ResolvedBusFile = Ans.BusFile.TrimStartAndEnd();
+				break;
+			}
+		}
+	}
+	if (ResolvedBusFile.IsEmpty() && Net && !TalkFile.IsEmpty())
+	{
+		// Scan all dialogue pages of TalkFile for any BusFile entry
+		for (int32 PageID = 1; PageID <= 12; ++PageID)
+		{
+			FRanNpcDialoguePage Page;
+			if (Net->GetNpcDialoguePage(TalkFile, PageID, Page))
+			{
+				for (const FRanNpcTalkAnswer& Ans : Page.Answers)
+				{
+					if (!Ans.BusFile.TrimStartAndEnd().IsEmpty())
+					{
+						ResolvedBusFile = Ans.BusFile.TrimStartAndEnd();
+						break;
+					}
+				}
+			}
+			if (!ResolvedBusFile.IsEmpty()) break;
+		}
+	}
+	if (ResolvedBusFile.IsEmpty())
+	{
+		ResolvedBusFile = TEXT("busstation.ini");
+	}
+
+	BusSourceFile = ResolvedBusFile;
+	CachedBusStops = Net ? Net->GetBusStopsForSource(BusSourceFile) : TArray<FRanTransportStop>();
+	if (CachedBusStops.Num() == 0 && Net && !BusSourceFile.Equals(TEXT("busstation.ini"), ESearchCase::IgnoreCase))
+	{
+		CachedBusStops = Net->GetBusStopsForSource(TEXT("busstation.ini"));
+	}
+	SelectedBusStopIdx = (CachedBusStops.Num() > 0) ? 0 : -1;
+	bTaxiWindowOpen = false;
+	bBusWindowOpen = true;
+	RefreshBusWindow(PC);
+	PC->RefreshUIState();
+}
+
+void FRanParityWindows::CloseBusWindow(ARanPlayerController* PC)
+{
+	bBusWindowOpen = false;
+	if (PC)
+	{
+		PC->RefreshUIState();
+	}
+}
+
+void FRanParityWindows::RefreshBusWindow(ARanPlayerController* PC)
+{
+	if (!PC) return;
+	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
+	const FSlateFontInfo TinyFont = PC->GetThaiFont(8);
+	const int32 TicketCount = CountBusTicketsInInventory(PC);
+
+	if (BusHeaderText.IsValid())
+	{
+		BusHeaderText->SetText(FText::FromString(FString::Printf(
+			TEXT("สายรถบัส: %s (%d สถานี)"),
+			BusSourceFile.IsEmpty() ? TEXT("busstation.ini") : *BusSourceFile,
+			CachedBusStops.Num())));
+	}
+	if (BusTicketText.IsValid())
+	{
+		BusTicketText->SetText(FText::FromString(TicketCount > 0
+			? FString::Printf(TEXT("ตั๋วรถบัส (Bus Ticket): %d ใบ (พร้อมใช้งาน)"), TicketCount)
+			: TEXT("ตั๋วรถบัส (Bus Ticket): 0 ใบ (กรุณาพกตั๋วรถบัสในกระเป๋า)")));
+		BusTicketText->SetColorAndOpacity(FSlateColor(TicketCount > 0 ? PwSRGB(145, 255, 165) : PwSRGB(255, 165, 120)));
+	}
+
+	if (BusStopListBox.IsValid())
+	{
+		BusStopListBox->ClearChildren();
+		if (CachedBusStops.Num() == 0)
+		{
+			BusStopListBox->AddSlot().AutoHeight().Padding(6.0f)
+			[
+				SNew(STextBlock).Font(TinyFont)
+				.Text(FText::FromString(TEXT("ไม่พบรายการสถานีรถบัสในข้อมูล")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(175, 185, 200)))
+			];
+		}
+		else
+		{
+			for (int32 i = 0; i < CachedBusStops.Num(); ++i)
+			{
+				const FRanTransportStop& Stop = CachedBusStops[i];
+				const bool bSelected = (i == SelectedBusStopIdx);
+				const FString MapTitle = Stop.MapName.IsEmpty()
+					? URanNetBridgeSubsystem::GetRanMapName(Stop.MapMain, Stop.MapSub)
+					: Stop.MapName;
+				const FString StopTitle = Stop.StopName.IsEmpty()
+					? FString::Printf(TEXT("Stop #%d"), Stop.LinkID)
+					: Stop.StopName;
+
+				BusStopListBox->AddSlot().AutoHeight().Padding(0.0f, 1.5f)
+				[
+					SNew(SBorder)
+					.BorderImage(WhiteBrush)
+					.BorderBackgroundColor(bSelected ? PwSRGB(205, 165, 72, 235) : PwSRGB(44, 50, 62, 225))
+					.Padding(FMargin(1.0f))
+					[
+						SNew(SButton)
+						.ButtonStyle(&PC->SlotButtonStyle)
+						.ButtonColorAndOpacity(FLinearColor(1, 1, 1, 0))
+						.ContentPadding(FMargin(6.0f, 4.0f))
+						.OnClicked(FOnClicked::CreateLambda([this, PC, i]() {
+							SelectedBusStopIdx = i;
+							RefreshBusWindow(PC);
+							return FReply::Handled();
+						}))
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+							[
+								SNew(STextBlock).Font(TinyFont)
+								.Text(FText::FromString(FString::Printf(TEXT("%s - %s"), *MapTitle, *StopTitle)))
+								.ColorAndOpacity(FSlateColor(bSelected ? PwSRGB(255, 238, 165) : FLinearColor::White))
+							]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+							[
+								SNew(STextBlock).Font(TinyFont)
+								.Text(FText::FromString(FString::Printf(TEXT("(%d, %d)"), Stop.MapMain, Stop.MapSub)))
+								.ColorAndOpacity(FSlateColor(PwSRGB(160, 195, 230)))
+							]
+						]
+					]
+				];
+			}
+		}
+	}
+
+	if (BusStatusText.IsValid())
+	{
+		if (CachedBusStops.IsValidIndex(SelectedBusStopIdx))
+		{
+			const FRanTransportStop& Sel = CachedBusStops[SelectedBusStopIdx];
+			BusStatusText->SetText(FText::FromString(FString::Printf(
+				TEXT("ปลายทางที่เลือก: %s - %s [LinkID:%d]"),
+				*Sel.MapName, *Sel.StopName, Sel.LinkID)));
+		}
+	}
+}
+
+void FRanParityWindows::OpenTaxiWindow(ARanPlayerController* PC, int32 InvenPosX, int32 InvenPosY)
+{
+	if (!PC) return;
+	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	TaxiInvenPosX = InvenPosX;
+	TaxiInvenPosY = InvenPosY;
+	CachedTaxiStops = Net ? Net->GetTaxiStops() : TArray<FRanTransportStop>();
+	SelectedTaxiStopIdx = (CachedTaxiStops.Num() > 0) ? 0 : -1;
+	bBusWindowOpen = false;
+	bTaxiWindowOpen = true;
+	RefreshTaxiWindow(PC);
+	PC->RefreshUIState();
+}
+
+void FRanParityWindows::CloseTaxiWindow(ARanPlayerController* PC)
+{
+	bTaxiWindowOpen = false;
+	if (PC)
+	{
+		PC->RefreshUIState();
+	}
+}
+
+void FRanParityWindows::RefreshTaxiWindow(ARanPlayerController* PC)
+{
+	if (!PC) return;
+	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const FSlateBrush* WhiteBrush = FCoreStyle::Get().GetBrush("WhiteBrush");
+	const FSlateFontInfo TinyFont = PC->GetThaiFont(8);
+	const int64 BasicCharge = Net ? Net->GetTaxiBasicCharge() : 8000;
+
+	if (TaxiHeaderText.IsValid())
+	{
+		TaxiHeaderText->SetText(FText::FromString(FString::Printf(
+			TEXT("บริการแท็กซี่จาก %s (%d จุดหมาย)"),
+			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub),
+			CachedTaxiStops.Num())));
+	}
+
+	int64 SelectedCharge = BasicCharge;
+	if (Net && CachedTaxiStops.IsValidIndex(SelectedTaxiStopIdx))
+	{
+		const FRanTransportStop& Sel = CachedTaxiStops[SelectedTaxiStopIdx];
+		SelectedCharge = Net->GetCalcTaxiCharge(Sel.TaxiMapIdx, Sel.TaxiStopIdx, PC->CurrentMapMain, PC->CurrentMapSub);
+	}
+	if (TaxiFareSummaryText.IsValid())
+	{
+		const bool bCanAfford = (PC->LocalMoney >= SelectedCharge);
+		TaxiFareSummaryText->SetText(FText::FromString(FString::Printf(
+			TEXT("ค่าบริการรวม: %lld Gold (พื้นฐาน %lld G) | เงินของคุณ: %lld Gold"),
+			SelectedCharge, BasicCharge, PC->LocalMoney)));
+		TaxiFareSummaryText->SetColorAndOpacity(FSlateColor(bCanAfford ? PwSRGB(145, 235, 255) : PwSRGB(255, 130, 130)));
+	}
+
+	if (TaxiStopListBox.IsValid())
+	{
+		TaxiStopListBox->ClearChildren();
+		if (CachedTaxiStops.Num() == 0)
+		{
+			TaxiStopListBox->AddSlot().AutoHeight().Padding(6.0f)
+			[
+				SNew(STextBlock).Font(TinyFont)
+				.Text(FText::FromString(TEXT("ไม่พบรายการจุดหมายแท็กซี่ในข้อมูล")))
+				.ColorAndOpacity(FSlateColor(PwSRGB(175, 185, 200)))
+			];
+		}
+		else
+		{
+			for (int32 i = 0; i < CachedTaxiStops.Num(); ++i)
+			{
+				const FRanTransportStop& Stop = CachedTaxiStops[i];
+				const bool bSelected = (i == SelectedTaxiStopIdx);
+				const int64 StopCharge = Net
+					? Net->GetCalcTaxiCharge(Stop.TaxiMapIdx, Stop.TaxiStopIdx, PC->CurrentMapMain, PC->CurrentMapSub)
+					: (BasicCharge + Stop.Charge);
+				const FString MapTitle = Stop.MapName.IsEmpty()
+					? URanNetBridgeSubsystem::GetRanMapName(Stop.MapMain, Stop.MapSub)
+					: Stop.MapName;
+				const FString StopTitle = Stop.StopName.IsEmpty()
+					? FString::Printf(TEXT("Zone #%d"), Stop.TaxiStopIdx)
+					: Stop.StopName;
+
+				TaxiStopListBox->AddSlot().AutoHeight().Padding(0.0f, 1.5f)
+				[
+					SNew(SBorder)
+					.BorderImage(WhiteBrush)
+					.BorderBackgroundColor(bSelected ? PwSRGB(205, 165, 72, 235) : PwSRGB(44, 50, 62, 225))
+					.Padding(FMargin(1.0f))
+					[
+						SNew(SButton)
+						.ButtonStyle(&PC->SlotButtonStyle)
+						.ButtonColorAndOpacity(FLinearColor(1, 1, 1, 0))
+						.ContentPadding(FMargin(6.0f, 4.0f))
+						.OnClicked(FOnClicked::CreateLambda([this, PC, i]() {
+							SelectedTaxiStopIdx = i;
+							RefreshTaxiWindow(PC);
+							return FReply::Handled();
+						}))
+						[
+							SNew(SHorizontalBox)
+							+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+							[
+								SNew(STextBlock).Font(TinyFont)
+								.Text(FText::FromString(FString::Printf(TEXT("%s - %s"), *MapTitle, *StopTitle)))
+								.ColorAndOpacity(FSlateColor(bSelected ? PwSRGB(255, 238, 165) : FLinearColor::White))
+							]
+							+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+							[
+								SNew(STextBlock).Font(TinyFont)
+								.Text(FText::FromString(FString::Printf(TEXT("%lld G"), StopCharge)))
+								.ColorAndOpacity(FSlateColor(PwSRGB(255, 224, 110)))
+							]
+						]
+					]
+				];
+			}
+		}
+	}
+
+	if (TaxiStatusText.IsValid() && CachedTaxiStops.IsValidIndex(SelectedTaxiStopIdx))
+	{
+		const FRanTransportStop& Sel = CachedTaxiStops[SelectedTaxiStopIdx];
+		TaxiStatusText->SetText(FText::FromString(FString::Printf(
+			TEXT("ปลายทาง: %s - %s (%d,%d) | ค่าโดยสาร %lld G"),
+			*Sel.MapName, *Sel.StopName, Sel.MapMain, Sel.MapSub, SelectedCharge)));
+	}
+}
+
+void FRanParityWindows::OnBusFeedbackReceived(ARanPlayerController* PC, int32 FeedbackCode)
+{
+	if (BusStatusText.IsValid())
+	{
+		const FString Msg = (FeedbackCode == 1)
+			? TEXT("ขึ้นรถบัสสำเร็จ! กำลังเดินทาง...")
+			: ((FeedbackCode == 2) ? TEXT("ไม่พบตั๋วรถบัส (Bus Ticket) ในกระเป๋า") : TEXT("ไม่สามารถใช้บริการรถบัสได้"));
+		BusStatusText->SetText(FText::FromString(Msg));
+	}
+	if (FeedbackCode == 1 && bBusWindowOpen)
+	{
+		CloseBusWindow(PC);
+	}
+}
+
+void FRanParityWindows::OnTaxiFeedbackReceived(ARanPlayerController* PC, int32 FeedbackCode)
+{
+	const FString Msg = URanNetBridgeSubsystem::GetTaxiFeedbackMessage(FeedbackCode);
+	if (TaxiStatusText.IsValid())
+	{
+		TaxiStatusText->SetText(FText::FromString(Msg));
+	}
+	if (FeedbackCode == 1 && bTaxiWindowOpen)
+	{
+		CloseTaxiWindow(PC);
+	}
+}
+
+FString FRanParityWindows::BuildSetOptionTooltipAuditText(ARanPlayerController* PC, int32 SetID, int32& OutWidgetTextLen)
+{
+	OutWidgetTextLen = 0;
+	if (!PC || SetID <= 0) return FString();
+	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return FString();
+
+	FRanInvenItemInfo SyntheticItem;
+	SyntheticItem.MainID = 0;
+	SyntheticItem.SubID = 0;
+	SyntheticItem.TurnNum = 1;
+	SyntheticItem.SetItemID = SetID;
+
+	// Find any real item referencing SetID for realistic icon/name if available
+	for (const FRanInvenItemInfo& Inv : PC->LocalInventory)
+	{
+		if (Inv.SetItemID == SetID && Inv.MainID >= 0)
+		{
+			SyntheticItem = Inv;
+			break;
+		}
+	}
+
+	TSharedRef<IToolTip> Tip = BuildItemToolTip(PC, SyntheticItem.MainID, SyntheticItem.SubID, &SyntheticItem, nullptr, nullptr);
+	FString CollectedText;
+	TFunction<void(const TSharedPtr<SWidget>&)> GatherText = [&](const TSharedPtr<SWidget>& W)
+	{
+		if (!W.IsValid()) return;
+		if (W->GetTypeAsString() == TEXT("STextBlock"))
+		{
+			const FString T = StaticCastSharedPtr<STextBlock>(W)->GetText().ToString();
+			if (!T.IsEmpty())
+			{
+				if (!CollectedText.IsEmpty()) CollectedText += TEXT(" | ");
+				CollectedText += T;
+			}
+		}
+		if (FChildren* Kids = W->GetChildren())
+		{
+			for (int32 i = 0; i < Kids->Num(); ++i)
+			{
+				GatherText(Kids->GetChildAt(i));
+			}
+		}
+	};
+	GatherText(Tip->AsWidget());
+	OutWidgetTextLen = CollectedText.Len();
+	return CollectedText;
 }

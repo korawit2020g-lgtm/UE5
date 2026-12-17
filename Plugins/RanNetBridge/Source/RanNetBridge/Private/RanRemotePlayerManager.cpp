@@ -440,6 +440,7 @@ void FRanRemotePlayerManager::SpawnOrUpdateRemotePlayer(ARanPlayerController* Co
 
 	FRemotePcVisualState& State = VisualStates.FindOrAdd(PlayerInfo.GaeaID);
 	State.Info = PlayerInfo;
+	State.OwnerActor = E.Actor;
 	State.RankBadgeBox = PcRankBadgeBox;
 	State.RankBadgeImage = PcRankBadgeImage;
 	State.RankNameText = PcRankNameText;
@@ -470,6 +471,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	AActor* Actor = Entity->Actor.Get();
 	USkeletalMeshComponent* SkelMesh = Entity->SkelMesh.Get();
 	if (!Actor || !SkelMesh) return;
+	State.OwnerActor = Actor;
 
 	URanNetBridgeSubsystem* Net = Controller->GetGameInstance()
 		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
@@ -723,7 +725,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			WeaponR->SetWorldScale3D(FVector(WScale));
 			WeaponR->SetVisibility(true, true);
 		}
-		ApplyWeaponAura(Actor, State, FMath::Max(RGrade, LGrade));
+		ApplyWeaponAura(Actor, State, FMath::Max(RGrade, LGrade), Net);
 	}
 	else
 	{
@@ -731,7 +733,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		{
 			WeaponR->SetVisibility(false, true);
 		}
-		ApplyWeaponAura(Actor, State, 0);
+		ApplyWeaponAura(Actor, State, 0, Net);
 	}
 
 	const bool bShouldShowLeft = bHasLWeapon || (bHasRWeapon && Grip.bDefaultDualWield);
@@ -880,12 +882,12 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	UpdateMarketSignVisual(Controller, Actor, State);
 }
 
-void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisualState& State, int32 Grade)
+void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisualState& State, int32 Grade, const URanNetBridgeSubsystem* Net)
 {
 	UStaticMeshComponent* WeaponR = State.WeaponCompR.Get();
 	if (!OwnerActor || !WeaponR) return;
 
-	const FRanWeaponAuraSpec AuraSpec = FRanCharacterAppearance::GetWeaponAuraSpec(Grade);
+	const FRanWeaponAuraSpec AuraSpec = FRanCharacterAppearance::GetWeaponAuraSpec(Grade, Net);
 	if (!AuraSpec.bActive || !WeaponR->IsVisible())
 	{
 		if (UStaticMeshComponent* Shell = State.WeaponAuraShellComp.Get())
@@ -1002,6 +1004,14 @@ void FRanRemotePlayerManager::ApplyWeaponAura(AActor* OwnerActor, FRemotePcVisua
 			DynMat->SetVectorParameterValue(TEXT("EmissiveColor"), EmissiveVal);
 			DynMat->SetVectorParameterValue(TEXT("GlowColor"), EmissiveVal);
 			DynMat->SetScalarParameterValue(TEXT("EmissiveStrength"), FMath::Min(EmissiveBoost * 0.45f, 1.15f));
+			if (!AuraSpec.EffectCharTexturePath.IsEmpty())
+			{
+				if (UTexture2D* AuraTex = LoadObject<UTexture2D>(nullptr, *AuraSpec.EffectCharTexturePath))
+				{
+					DynMat->SetTextureParameterValue(TEXT("EffectTex"), AuraTex);
+					DynMat->SetTextureParameterValue(TEXT("AuraTexture"), AuraTex);
+				}
+			}
 		}
 	}
 }
@@ -1225,7 +1235,8 @@ void FRanRemotePlayerManager::HandleRemoteAttacked(ARanPlayerController* Control
 
 	static const TCHAR* AttackVariants[3] = { TEXT("Attack"), TEXT("Attack2"), TEXT("Attack3") };
 	const TCHAR* ChosenAttackSuffix = AttackVariants[FMath::Abs(AniSel) % 3];
-	if (UAnimSequence* AttackSeq = ResolveRemoteAnim(AttackerGaeaID, ChosenAttackSuffix))
+	UAnimSequence* AttackSeq = ResolveRemoteAnim(AttackerGaeaID, ChosenAttackSuffix);
+	if (AttackSeq)
 	{
 		Skel->PlayAnimation(AttackSeq, false);
 		Skel->SetPlayRate(1.1f);
@@ -1234,19 +1245,35 @@ void FRanRemotePlayerManager::HandleRemoteAttacked(ARanPlayerController* Control
 	}
 
 	int32 WeaponClassIdx = 1;
+	bool bIsFemaleCaster = false;
 	if (const FRemotePcVisualState* State = VisualStates.Find(AttackerGaeaID))
 	{
 		WeaponClassIdx = State->WeaponClassIdx;
+		bIsFemaleCaster = State->bIsFemale;
 	}
 	const FVector CasterLoc = AttackerActor->GetActorLocation();
 	const FVector TargetLoc = bHasTargetPos ? TargetUEPos : (CasterLoc + AttackerActor->GetActorForwardVector() * 140.0);
 	FRanVfxAudioManager::TriggerClassCombatVfx(Controller, WeaponClassIdx, CasterLoc, TargetLoc);
+
+	if (AttackSeq)
+	{
+		static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
+		const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(WeaponClassIdx, 0, 6)];
+		const FString SkelStem = bIsFemaleCaster ? TEXT("b_w") : TEXT("b_m");
+		FRanVfxAudioManager::ScheduleAnimCfgEvents(
+			Controller,
+			AttackerActor,
+			AttackSeq,
+			SkelStem,
+			4, // AN_ATTACK
+			AniSub,
+			CasterLoc,
+			1.1f);
+	}
 }
 
 void FRanRemotePlayerManager::HandleRemoteSkill(ARanPlayerController* Controller, int32 CasterGaeaID, int32 SkillMainID, int32 SkillSubID, const FVector& TargetRanPos)
 {
-	(void)SkillMainID;
-	(void)SkillSubID;
 	if (!Controller) return;
 	ARanPlayerController::FSyncedEntity* Caster = Controller->SpawnedPlayers.Find(CasterGaeaID);
 	if (!Caster || Caster->bIsDead) return;
@@ -1276,6 +1303,28 @@ void FRanRemotePlayerManager::HandleRemoteSkill(ARanPlayerController* Controller
 		Skel->SetPlayRate(1.05f);
 		Caster->ActionAnimTimer = 0.70f;
 		Caster->bIsWalking = false;
+
+		int32 WeaponClassIdx = 1;
+		bool bIsFemaleCaster = false;
+		if (const FRemotePcVisualState* State = VisualStates.Find(CasterGaeaID))
+		{
+			WeaponClassIdx = State->WeaponClassIdx;
+			bIsFemaleCaster = State->bIsFemale;
+		}
+		static const int32 WeaponClassToAniSub[7] = { 15, 1, 6, 10, 19, 20, 4 };
+		const int32 AniSub = WeaponClassToAniSub[FMath::Clamp(WeaponClassIdx, 0, 6)];
+		const FString SkelStem = bIsFemaleCaster ? TEXT("b_w") : TEXT("b_m");
+		FRanVfxAudioManager::ScheduleAnimCfgEvents(
+			Controller,
+			CasterActor,
+			SkillSeq,
+			SkelStem,
+			5, // Skill
+			AniSub,
+			CasterActor->GetActorLocation(),
+			1.05f,
+			SkillMainID,
+			SkillSubID);
 	}
 }
 
@@ -1462,11 +1511,25 @@ void FRanRemotePlayerManager::HandlePMarketStateChanged(ARanPlayerController* Co
 
 void FRanRemotePlayerManager::RemoveRemotePlayer(int32 GaeaID)
 {
+	if (const FRemotePcVisualState* State = VisualStates.Find(GaeaID))
+	{
+		if (AActor* Owner = State->OwnerActor.Get())
+		{
+			FRanVfxAudioManager::StopLoopingAnimAudioForActor(Owner);
+		}
+	}
 	VisualStates.Remove(GaeaID);
 }
 
 void FRanRemotePlayerManager::ClearAll()
 {
+	for (const auto& Pair : VisualStates)
+	{
+		if (AActor* Owner = Pair.Value.OwnerActor.Get())
+		{
+			FRanVfxAudioManager::StopLoopingAnimAudioForActor(Owner);
+		}
+	}
 	VisualStates.Empty();
 }
 

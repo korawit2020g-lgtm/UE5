@@ -454,6 +454,7 @@ void ARanPlayerController::BeginPlay()
 			Net->OnConfrontInviteReceived.AddDynamic(this, &ARanPlayerController::HandleConfrontInviteReceived);
 			Net->OnConfrontStateChanged.AddDynamic(this, &ARanPlayerController::HandleConfrontStateChanged);
 			Net->OnBusFeedback.AddDynamic(this, &ARanPlayerController::HandleBusFeedback);
+			Net->OnTaxiFeedback.AddDynamic(this, &ARanPlayerController::HandleTaxiFeedback);
 			Net->OnInspectCharInfoReceived.AddDynamic(this, &ARanPlayerController::HandleInspectCharInfoReceived);
 			Net->OnFriendAddLure.AddDynamic(this, &ARanPlayerController::HandleFriendAddLure);
 			Net->OnFriendAddResult.AddDynamic(this, &ARanPlayerController::HandleFriendAddResult);
@@ -595,6 +596,7 @@ void ARanPlayerController::BeginPlay()
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestFemale"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPerfBench"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseE"))
 			|| FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), DummyThemeVal)
 			|| bHasM2WorldTest
 			|| !CliMapStem.IsEmpty();
@@ -2161,7 +2163,6 @@ void ARanPlayerController::BuildSlateUI()
 		]
 	];
 
-	TSharedPtr<SProgressBar> DummyExpBar;
 	auto MakeSoftHudBar = [&](const FProgressBarStyle* BarStyle, TSharedPtr<SProgressBar>& OutBar, TSharedPtr<STextBlock>& OutText, const FString& InitLabel, float BarWidth, float BarHeight) -> TSharedRef<SWidget>
 	{
 		return SNew(SBox).WidthOverride(BarWidth).HeightOverride(BarHeight)
@@ -2230,11 +2231,27 @@ void ARanPlayerController::BuildSlateUI()
 					]
 				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 2.0f, 0.0f, 0.0f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 2.0f, 0.0f, 1.0f)
+			[
+				SNew(SBox).WidthOverride(268.0f).HeightOverride(9.0f)
+				[
+					SNew(SBorder)
+					.BorderImage(WhiteBrush)
+					.BorderBackgroundColor(RanSRGB(28, 34, 46, 185))
+					.Padding(FMargin(1.0f))
+					[
+						SAssignNew(EXPBar, SProgressBar)
+						.Style(&EXPBarStyle)
+						.Percent(0.0f)
+						.FillColorAndOpacity(FSlateColor(RanSRGB(240, 200, 72, 255)))
+					]
+				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 1.0f, 0.0f, 0.0f)
 			[
 				SAssignNew(GoldExpTextBlock, STextBlock)
 				.Font(TinyFont)
-				.Text(FText::FromString(TEXT("Gold: 0 | EXP: 0")))
+				.Text(FText::FromString(TEXT("Gold: 0 | EXP: 0 / 0 (0.00%)")))
 				.ColorAndOpacity(FSlateColor(RanSRGB(255, 232, 130, 255)))
 				.ShadowOffset(FVector2D(1.0f, 1.0f))
 				.ShadowColorAndOpacity(FLinearColor::Black)
@@ -4418,7 +4435,7 @@ void ARanPlayerController::BuildSlateUI()
 	+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ CharCreatePanelBox.ToSharedRef() ]
 	// Phase 2: Soft-Tone In-Game HUD Placement
 	+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(6.0f, 6.0f, 0.0f, 0.0f)[ InWorldHudBox.ToSharedRef() ]
-	+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(6.0f, 134.0f, 0.0f, 0.0f)[ HotbarPanelBox.ToSharedRef() ]
+	+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top).Padding(6.0f, 154.0f, 0.0f, 0.0f)[ HotbarPanelBox.ToSharedRef() ]
 	+ SOverlay::Slot().HAlign(HAlign_Center).VAlign(VAlign_Top).Padding(0.0f, 38.0f, 0.0f, 0.0f)[ TargetFrameBox.ToSharedRef() ]
 	+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.0f, 6.0f, 10.0f, 0.0f)[ MinimapPanelBox.ToSharedRef() ]
 	+ SOverlay::Slot().HAlign(HAlign_Right).VAlign(VAlign_Top).Padding(0.0f, 24.0f, 150.0f, 0.0f)[ LargeMapPanelBox.ToSharedRef() ]
@@ -4899,9 +4916,41 @@ void ARanPlayerController::RefreshVitalsHUD()
 	if (HPTextBlock.IsValid()) HPTextBlock->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"), LocalVitals.HP, LocalVitals.MaxHP)));
 	if (MPTextBlock.IsValid()) MPTextBlock->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"), LocalVitals.MP, LocalVitals.MaxMP)));
 	if (SPTextBlock.IsValid()) SPTextBlock->SetText(FText::FromString(FString::Printf(TEXT("%d/%d"), LocalVitals.SP, LocalVitals.MaxSP)));
+
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const int64 ExpNow = (LocalExp > 0 || LocalCharProfile.ExpNow <= 0) ? LocalExp : LocalCharProfile.ExpNow;
+	int64 ExpMax = Net ? Net->GetLocalExpMax() : LocalCharProfile.ExpMax;
+	if (Net)
+	{
+		const int64 TableExpMax = Net->GetExpMaxForLevel(FMath::Max(1, LocalCharProfile.Level), (LocalCharProfile.ClassFlags & 0x0030) != 0);
+		if (!Net->IsConnected() || ExpMax <= 0 || (ExpMax == 100 && TableExpMax > 100))
+		{
+			if (TableExpMax > 0)
+			{
+				ExpMax = TableExpMax;
+			}
+		}
+	}
+	const double ExpPct = (ExpMax > 0) ? FMath::Clamp(static_cast<double>(ExpNow) / static_cast<double>(ExpMax), 0.0, 1.0) : 0.0;
+	LastExpBarPercent = static_cast<float>(ExpPct);
+	if (EXPBar.IsValid())
+	{
+		EXPBar->SetPercent(LastExpBarPercent);
+	}
 	if (GoldExpTextBlock.IsValid())
 	{
-		GoldExpTextBlock->SetText(FText::FromString(FString::Printf(TEXT("EXP: %lld"), LocalExp)));
+		if (ExpMax > 0)
+		{
+			GoldExpTextBlock->SetText(FText::FromString(FString::Printf(
+				TEXT("Gold: %lld | EXP: %lld / %lld (%.2f%%)"),
+				LocalMoney, ExpNow, ExpMax, ExpPct * 100.0)));
+		}
+		else
+		{
+			GoldExpTextBlock->SetText(FText::FromString(FString::Printf(
+				TEXT("Gold: %lld | EXP: %lld"),
+				LocalMoney, ExpNow)));
+		}
 	}
 	if (InventoryGoldTextBlock.IsValid())
 	{
@@ -6967,7 +7016,11 @@ void ARanPlayerController::HandleEntityRemoved(int32 CrowType, int32 EntityID)
 	{
 		if (FSyncedEntity* Crow = SpawnedCrows.Find(EntityID))
 		{
-			if (AActor* A = Crow->Actor.Get()) A->Destroy();
+			if (AActor* A = Crow->Actor.Get())
+			{
+				FRanVfxAudioManager::StopLoopingAnimAudioForActor(A);
+				A->Destroy();
+			}
 			SpawnedCrows.Remove(EntityID);
 			if (NpcAnimHelper.IsValid()) NpcAnimHelper->HandleEntityRemoved(EntityID);
 		}
@@ -8329,6 +8382,13 @@ FReply ARanPlayerController::OnInventoryCellRightClicked(int32 PosX, int32 PosY)
 		if (Net->IsPetActive()) Net->SendPetUnuseCard();
 		else Net->SendPetUseCard(UseX, UseY, false);
 	}
+	else if (ItemType == 54) // ITEM_TAXI_CARD
+	{
+		if (ParityWindows.IsValid())
+		{
+			ParityWindows->OpenTaxiWindow(this, UseX, UseY);
+		}
+	}
 	else if (ItemType == 6 || Net->IsDisguiseItem(TargetItem.MainID, TargetItem.SubID) || ItemType == 13 || ItemType == 36 || ItemType == 46)
 	{
 		if (Net->IsFieldConnected())
@@ -8678,6 +8738,19 @@ void ARanPlayerController::RefreshCharacterUI()
 	if (!CharInfoBodyTextBlock.IsValid()) return;
 	if (ActiveCharTab == 0)
 	{
+		URanNetBridgeSubsystem* CharNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		int64 CharExpMax = CharNet ? CharNet->GetLocalExpMax() : LocalCharProfile.ExpMax;
+		if (CharNet)
+		{
+			const int64 TableExpMax = CharNet->GetExpMaxForLevel(FMath::Max(1, LocalCharProfile.Level), (LocalCharProfile.ClassFlags & 0x0030) != 0);
+			if (!CharNet->IsConnected() || CharExpMax <= 0 || (CharExpMax == 100 && TableExpMax > 100))
+			{
+				if (TableExpMax > 0)
+				{
+					CharExpMax = TableExpMax;
+				}
+			}
+		}
 		CharInfoBodyTextBlock->SetText(FText::FromString(FString::Printf(
 			TEXT("แต้มคงเหลือ : %d   (สกิล: %d)\n")
 			TEXT("POW      : %d\n")
@@ -8698,7 +8771,7 @@ void ARanPlayerController::RefreshCharacterUI()
 			LocalVitals.HP, LocalVitals.MaxHP,
 			LocalVitals.MP, LocalVitals.MaxMP,
 			LocalVitals.SP, LocalVitals.MaxSP,
-			LocalExp, LocalCharProfile.ExpMax, LocalMoney)));
+			LocalExp, CharExpMax, LocalMoney)));
 	}
 	else
 	{
@@ -10595,6 +10668,26 @@ void ARanPlayerController::HandleBusFeedback(int32 FeedbackCode)
 		AppendChatLine(TEXT("[Bus] ไม่สามารถใช้บริการรถบัสได้"), 6);
 		ShowSoftBanner(3, TEXT("รถบัสไม่พร้อมให้บริการ"), TEXT("กรุณาลองใหม่อีกครั้ง"), 2.5f);
 	}
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnBusFeedbackReceived(this, FeedbackCode);
+	}
+}
+
+void ARanPlayerController::HandleTaxiFeedback(int32 FeedbackCode)
+{
+	LogStep10QaEvent(FString::Printf(TEXT("[Step10QA] EVENT TAXI_FB Code=%d"), FeedbackCode));
+	const FString Msg = URanNetBridgeSubsystem::GetTaxiFeedbackMessage(FeedbackCode);
+	AppendChatLine(FString::Printf(TEXT("[Taxi] %s"), *Msg), 6);
+	ShowSoftBanner(
+		FeedbackCode == 1 ? 0 : 3,
+		FeedbackCode == 1 ? TEXT("เรียกแท็กซี่สำเร็จ") : TEXT("เรียกแท็กซี่ไม่สำเร็จ"),
+		Msg,
+		2.5f);
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->OnTaxiFeedbackReceived(this, FeedbackCode);
+	}
 }
 
 FReply ARanPlayerController::OnClubCreateClicked()
@@ -12141,6 +12234,226 @@ void ARanPlayerController::TickPhaseCAuditHooks(float DeltaTime)
 	}
 }
 
+void ARanPlayerController::TickPhaseEAuditHooks(float DeltaTime)
+{
+	if (UIPhase != 2 || bPhaseEAuditCompleted)
+	{
+		return;
+	}
+	if (!FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseE")))
+	{
+		return;
+	}
+
+	PhaseEAuditTimer += DeltaTime;
+	if (PhaseEAuditTimer < 1.8f)
+	{
+		return;
+	}
+	bPhaseEAuditCompleted = true;
+
+	UGameInstance* GI = GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	TArray<FString> PhaseELines;
+
+	// 1. Registries audit
+	const int32 SkillEffectsCnt = Net ? Net->GetSkillEffectsCount() : 0;
+	const int32 EffectCharCnt = Net ? Net->GetEffectCharCount() : 0;
+	const int32 AnimCfgCnt = Net ? Net->GetAnimCfgCount() : 0;
+	const int32 StrikesCnt = Net ? Net->GetAnimCfgStrikeCount() : 0;
+	const int32 SoundTrigsCnt = Net ? Net->GetAnimCfgSoundCount() : 0;
+	const int32 ExpRowsCnt = Net ? Net->GetExpTableCount() : 0;
+	const int32 SetOptionsCnt = Net ? Net->GetSetOptionCount() : 0;
+	const int32 TransportCnt = Net ? Net->GetTransportStopCount() : 0;
+	const int32 AudioCnt = Net ? Net->GetAudioRegistryCount() : 0;
+	const FString RegLine = FString::Printf(
+		TEXT("[PhaseE] Registries SkillEffects=%d EffectChar=%d AnimCfg=%d Strikes=%d SoundTrigs=%d ExpRows=%d SetOptions=%d Transport=%d Audio=%d"),
+		SkillEffectsCnt, EffectCharCnt, AnimCfgCnt, StrikesCnt, SoundTrigsCnt, ExpRowsCnt, SetOptionsCnt, TransportCnt, AudioCnt);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *RegLine);
+	PhaseELines.Add(RegLine);
+
+	// 2. SfxBank audit
+	const int32 DirectLoaded = FRanVfxAudioManager::AuditAndLogSfxBank(this);
+	int32 MissingCritical = 0;
+	static const TCHAR* CriticalSfxKeys[] = {
+		TEXT("SFX_Ran_Click"),
+		TEXT("SFX_Ran_Sword_Cast"),
+		TEXT("SFX_Ran_Magic_Cast_01"),
+		TEXT("SFX_Ran_LevelUp"),
+		TEXT("SFX_Ran_Warp"),
+		TEXT("SFX_Ran_Coin"),
+		TEXT("SFX_Ran_Loot"),
+		TEXT("SFX_Ran_Bow_Cast"),
+		TEXT("SFX_Ran_Gun"),
+		TEXT("SFX_Ran_Quest_Accept")
+	};
+	for (const TCHAR* Key : CriticalSfxKeys)
+	{
+		if (FRanVfxAudioManager::ResolveSoundWave(this, Key) == nullptr)
+		{
+			++MissingCritical;
+		}
+	}
+	if (Net)
+	{
+		int32 WavSampled = 0;
+		for (const auto& Pair : Net->GetAudioRegistryMap())
+		{
+			if (Pair.Key.StartsWith(TEXT("bgm_"))) continue;
+			if (FRanVfxAudioManager::ResolveSoundWave(this, Pair.Key) == nullptr)
+			{
+				++MissingCritical;
+			}
+			if (++WavSampled >= 16) break;
+		}
+	}
+	const FString SfxLine = FString::Printf(TEXT("[PhaseE] SfxBank Loaded=%d MissingCritical=%d"), DirectLoaded, MissingCritical);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *SfxLine);
+	PhaseELines.Add(SfxLine);
+
+	// 3. SkillVfx audit (representative skill (0,0) in Low & Epic tiers)
+	int32 EgpLayerCount = 0;
+	if (Net)
+	{
+		FRanSkillEffectsEntry SkFx;
+		if (Net->GetSkillEffectsEntry(0, 0, SkFx))
+		{
+			auto AccumSlotLayers = [&Net, &EgpLayerCount](const FRanSkillEffectSlot& Slot, const FString& FallbackRaw = FString())
+			{
+				FString Stem = Slot.GetStemForElement(0);
+				if (Stem.IsEmpty() && !FallbackRaw.IsEmpty())
+				{
+					Stem = FPaths::GetBaseFilename(FallbackRaw);
+				}
+				if (!Stem.IsEmpty())
+				{
+					EgpLayerCount += Net->GetEffectEgpLayers(Stem).Num();
+				}
+			};
+			AccumSlotLayers(SkFx.TargSlot, SkFx.TargEgp);
+			AccumSlotLayers(SkFx.SelfBodySlot, SkFx.SelfBodyEgp);
+			AccumSlotLayers(SkFx.HoldoutSlot, SkFx.HoldoutEgp);
+			for (const FRanSkillEffectSlot& Z : SkFx.SelfZones) AccumSlotLayers(Z);
+			for (const FRanSkillEffectSlot& Z : SkFx.TargZones) AccumSlotLayers(Z);
+			for (const FRanSkillEffectSlot& B : SkFx.TargBodies) AccumSlotLayers(B);
+		}
+	}
+	const FVector Origin = GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector;
+	const FVector TargetLoc = Origin + (GetPawn() ? GetPawn()->GetActorForwardVector() * 240.0 : FVector(240.0, 0.0, 0.0));
+	const int32 SavedQuality = ActiveGraphicsQuality;
+	ActiveGraphicsQuality = 0;
+	FRanVfxAudioManager::TriggerSkillVfxForSkill(this, 0, 0, Origin, TargetLoc);
+	ActiveGraphicsQuality = 2;
+	FRanVfxAudioManager::TriggerSkillVfxForSkill(this, 0, 0, Origin, TargetLoc);
+	ActiveGraphicsQuality = SavedQuality;
+	const FString VfxLine = FString::Printf(TEXT("[PhaseE] SkillVfx Skill=(0,0) EgpLayers=%d"), EgpLayerCount);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *VfxLine);
+	PhaseELines.Add(VfxLine);
+
+	// 4. ExpSync audit
+	if (LocalCharProfile.Level <= 0)
+	{
+		LocalCharProfile.Level = 1;
+	}
+	const bool bIs2nd = (LocalCharProfile.ClassFlags & 0x0030) != 0;
+	int64 AuditExpMax = Net ? Net->GetLocalExpMax() : LocalCharProfile.ExpMax;
+	if (Net)
+	{
+		const int64 TableExpMax = Net->GetExpMaxForLevel(FMath::Max(1, LocalCharProfile.Level), bIs2nd);
+		if (!Net->IsConnected() || AuditExpMax <= 0 || (AuditExpMax == 100 && TableExpMax > 100))
+		{
+			if (TableExpMax > 0)
+			{
+				AuditExpMax = TableExpMax;
+			}
+		}
+	}
+	if (LocalExp <= 0 && AuditExpMax > 0)
+	{
+		LocalExp = AuditExpMax / 4;
+	}
+	RefreshVitalsHUD();
+	const double AuditPct = (AuditExpMax > 0)
+		? FMath::Clamp(static_cast<double>(LocalExp) / static_cast<double>(AuditExpMax), 0.0, 1.0) * 100.0
+		: 0.0;
+	const FString ExpLine = FString::Printf(
+		TEXT("[PhaseE] ExpSync Level=%d Is2nd=%d ExpNow=%lld ExpMax=%lld Pct=%.2f BarPct=%.4f"),
+		LocalCharProfile.Level, bIs2nd ? 1 : 0, LocalExp, AuditExpMax, AuditPct, LastExpBarPercent);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *ExpLine);
+	PhaseELines.Add(ExpLine);
+
+	// 5. SetOption audit
+	FRanSetOptionEntry Set1;
+	const bool bHasSet1 = Net && Net->GetSetOption(1, Set1);
+	int32 TooltipLen = 0;
+	if (ParityWindows.IsValid())
+	{
+		ParityWindows->BuildSetOptionTooltipAuditText(this, 1, TooltipLen);
+	}
+	const FString SetLine = FString::Printf(
+		TEXT("[PhaseE] SetOption ID=1 Name=%s Stages=%d TooltipLen=%d"),
+		bHasSet1 && !Set1.SetName.IsEmpty() ? *Set1.SetName : TEXT("(missing)"),
+		bHasSet1 ? Set1.Stages.Num() : 0,
+		TooltipLen);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *SetLine);
+	PhaseELines.Add(SetLine);
+
+	// 6. Transport audit (+ optional UI window open for screenshot QA)
+	const TArray<FRanTransportStop> BusStops = Net ? Net->GetBusStopsForSource(TEXT("busstation.ini")) : TArray<FRanTransportStop>();
+	const TArray<FRanTransportStop> TaxiStops = Net ? Net->GetTaxiStops() : TArray<FRanTransportStop>();
+	const int64 BasicCharge = Net ? Net->GetTaxiBasicCharge() : 8000;
+	const FString TransportLine = FString::Printf(
+		TEXT("[PhaseE] Transport BusStops=%d TaxiStops=%d BasicCharge=%lld"),
+		BusStops.Num(), TaxiStops.Num(), BasicCharge);
+	UE_LOG(LogTemp, Display, TEXT("%s"), *TransportLine);
+	PhaseELines.Add(TransportLine);
+
+	FString PhaseEWin;
+	if (FParse::Value(FCommandLine::Get(), TEXT("RanTestPhaseEWindow="), PhaseEWin))
+	{
+		PhaseEWin = PhaseEWin.TrimStartAndEnd().ToLower();
+		if (ParityWindows.IsValid())
+		{
+			if (PhaseEWin == TEXT("bus"))
+			{
+				ParityWindows->OpenBusWindowForNpc(this, TEXT(""), 1, TEXT("busstation.ini"));
+			}
+			else if (PhaseEWin == TEXT("taxi"))
+			{
+				ParityWindows->OpenTaxiWindow(this, 0, 0);
+			}
+			else if (PhaseEWin == TEXT("tooltip"))
+			{
+				bInventoryOpen = true;
+				if (LocalInventory.Num() == 0)
+				{
+					FRanInvenItemInfo DemoSetItem;
+					DemoSetItem.MainID = 0;
+					DemoSetItem.SubID = 0;
+					DemoSetItem.PosX = 0;
+					DemoSetItem.PosY = 0;
+					DemoSetItem.TurnNum = 1;
+					DemoSetItem.SetItemID = 1;
+					LocalInventory.Add(DemoSetItem);
+				}
+				RefreshInventoryUI();
+				RefreshUIState();
+			}
+		}
+	}
+
+	const FString PhaseELogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanPhaseEAudit.txt"));
+	IFileManager::Get().MakeDirectory(*FPaths::GetPath(PhaseELogPath), true);
+	FFileHelper::SaveStringArrayToFile(PhaseELines, *PhaseELogPath);
+
+	FString ShotArg;
+	const bool bHasShot = FParse::Value(FCommandLine::Get(), TEXT("RanTestShot="), ShotArg) && !ShotArg.TrimStartAndEnd().IsEmpty();
+	if (!bHasShot && !bAutoTestMode && !FParse::Param(FCommandLine::Get(), TEXT("RanTestStep10")))
+	{
+		FGenericPlatformMisc::RequestExit(false);
+	}
+}
+
 void ARanPlayerController::UpdateBillboardsAndLoot(float DeltaTime)
 {
 	if (!PlayerCameraManager) return;
@@ -12361,6 +12674,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 	FRanVfxAudioManager::TickCombatPools(GetWorld(), DeltaTime);
 	TickM3VfxAuditHook(DeltaTime);
 	TickPhaseCAuditHooks(DeltaTime);
+	TickPhaseEAuditHooks(DeltaTime);
 	UpdateHotbarCooldowns(DeltaTime);
 	UpdateMinimap();
 	if (AutoTestTargetTimer > 0.0f)
@@ -12730,7 +13044,9 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 				const bool bInspectOpen = ParityWindows.IsValid() && ParityWindows->IsInspectWindowOpen();
 				const bool bFriendWinOpen = ParityWindows.IsValid() && ParityWindows->IsFriendWindowOpen();
 				const bool bPartyWinOpen = ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen();
-				if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || bHelpWindowOpen || bChatMacroWindowOpen || bVehicleWindowOpen || bWarOpen || bInspectOpen || bFriendWinOpen || bPartyWinOpen || ActiveSocialMode != 0)
+				const bool bBusWinOpen = ParityWindows.IsValid() && ParityWindows->IsBusWindowOpen();
+				const bool bTaxiWinOpen = ParityWindows.IsValid() && ParityWindows->IsTaxiWindowOpen();
+				if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || bHelpWindowOpen || bChatMacroWindowOpen || bVehicleWindowOpen || bWarOpen || bInspectOpen || bFriendWinOpen || bPartyWinOpen || bBusWinOpen || bTaxiWinOpen || ActiveSocialMode != 0)
 				{
 					const bool bWasNpcInteractionOpen = (bNpcDialogOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen);
 					const bool bWasTradeOpen = bTradeWindowOpen;
@@ -12751,6 +13067,8 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 						if (bInspectOpen) ParityWindows->CloseInspectWindow(this);
 						if (bFriendWinOpen) ParityWindows->CloseFriendWindow(this);
 						if (bPartyWinOpen) ParityWindows->ClosePartyWindow(this);
+						if (bBusWinOpen) ParityWindows->CloseBusWindow(this);
+						if (bTaxiWinOpen) ParityWindows->CloseTaxiWindow(this);
 					}
 					if (bWasNpcInteractionOpen && NpcAnimHelper.IsValid())
 					{

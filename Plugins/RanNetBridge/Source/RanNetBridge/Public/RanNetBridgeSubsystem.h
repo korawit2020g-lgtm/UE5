@@ -522,7 +522,7 @@ struct RANNETBRIDGE_API FRanCharProfile
 	int64 ExpNow = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
-	int64 ExpMax = 100;
+	int64 ExpMax = 0;
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	int32 CharID = 0;
@@ -2081,6 +2081,371 @@ struct RANNETBRIDGE_API FRanGateRegistryEntry
 	FString Label;
 };
 
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanSkillEffectSlot
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 EffectTime = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 EffectPos = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString DefaultStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString RawSpec;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FString> ElementStems;
+
+	FString GetStemForElement(int32 ElemIdx = 0) const
+	{
+		if (ElementStems.IsValidIndex(ElemIdx) && !ElementStems[ElemIdx].IsEmpty())
+		{
+			return ElementStems[ElemIdx];
+		}
+		return DefaultStem;
+	}
+
+	bool HasAnyStem() const
+	{
+		if (!DefaultStem.IsEmpty()) return true;
+		for (const FString& Stem : ElementStems)
+		{
+			if (!Stem.IsEmpty()) return true;
+		}
+		return false;
+	}
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanSkillEffectsEntry
+{
+	GENERATED_BODY()
+
+	FRanSkillEffectsEntry()
+	{
+		SelfZones.SetNum(3);
+		TargZones.SetNum(3);
+		TargBodies.SetNum(2);
+	}
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AnimMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AnimSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Delay4Damage = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TargTime = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TargPosA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TargPosB = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bTargOne = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TargEgp;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FRanSkillEffectSlot TargSlot;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanSkillEffectSlot> SelfZones;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanSkillEffectSlot> TargZones;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FRanSkillEffectSlot SelfBodySlot;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SelfBodyEgp;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanSkillEffectSlot> TargBodies;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FRanSkillEffectSlot HoldoutSlot;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString HoldoutEgp;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanEffectCharLayer
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString FileName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bIsArray = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PieceType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LayerIdx = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 EffTypeID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString EffTypeName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString EgpRef;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString TextureStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FLinearColor Color = FLinearColor::White;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorR = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorG = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorB = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float ColorA = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float Intensity = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Flags = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanAnimStrikeEvent
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Piece = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Effect = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Frame = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanAnimSoundEvent
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString WavStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Frame = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bLoop = false;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanAnimCfgEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString CfgStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SkeletonStem;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MainType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SubType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Flag = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 UnitTime = 160;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 STime = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ETime = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanAnimStrikeEvent> StrikeEvents;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanAnimSoundEvent> SoundEvents;
+
+	float FrameToSeconds(int32 FrameTick, float ActualSeqLength = 0.0f, float PlayRate = 1.0f) const
+	{
+		const float SafeRate = FMath::Max(0.1f, PlayRate);
+		if (ETime > STime && ActualSeqLength > 0.0f)
+		{
+			const float NormT = FMath::Clamp(static_cast<float>(FrameTick - STime) / static_cast<float>(ETime - STime), 0.0f, 1.0f);
+			return NormT * (ActualSeqLength / SafeRate);
+		}
+		return FMath::Max(0.0f, static_cast<float>(FrameTick - STime) / FMath::Max(1.0f, static_cast<float>(UnitTime) * 30.0f)) / SafeRate;
+	}
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanExpTableRow
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Level = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 ExpMax = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 ExpMax2nd = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 ExpPcBase = 0;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanSetOptionStage
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PieceCount = 2;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 VarType = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString VarName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float DisplayValue = 0.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bIsPercent = false;
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanSetOptionEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SetID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SetName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PartsMask = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FString> PartsLabels;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<FRanSetOptionStage> Stages;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString GenSources;
+
+	int32 GetTotalPartsCount() const
+	{
+		int32 Count = 0;
+		for (int32 i = 0; i < 13; ++i)
+		{
+			if ((PartsMask & (1 << i)) != 0)
+			{
+				++Count;
+			}
+		}
+		return (Count > 0) ? Count : PartsLabels.Num();
+	}
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanTransportStop
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Kind;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString SourceFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 LinkID = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TaxiMapIdx = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 TaxiStopIdx = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MapMain = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MapSub = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PosX = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PosY = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 NpcMain = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 NpcSub = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 BasicCharge = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int64 Charge = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Prob = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString MapName;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString StopName;
+};
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanStatusChanged, const FString&, StatusMessage);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanVersionVerified, int32, ServerPatchVer, int32, ServerGameVer);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanServerListReceived, const TArray<FRanGameServerInfo>&, Servers);
@@ -2183,6 +2548,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanClubWarRankingUpdated);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanConfrontInviteReceived, int32, EmType, int32, RequesterGaeaID);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanConfrontStateChanged, int32, State, int32, PartnerOrEndCode);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanBusFeedback, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanTaxiFeedback, int32, FeedbackCode);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanInspectCharInfoReceived, int32, FeedbackCode, const FRanInspectCharInfo&, CharInfo);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanFriendAddLure, const FString&, RequesterName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanFriendAddResult, int32, FeedbackCode, const FString&, TargetName);
@@ -2330,6 +2696,13 @@ public:
 	/** Step 10B: Take Bus Station via NPC (NET_MSG_GCTRL_REQ_BUS = 3409 -> FieldServer, requires ItemType == 8 ticket). */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendBusRequest(int32 NpcGlobID, int32 StationID);
+
+	/** Phase E (v4.7.0): Take Taxi Station via Taxi Card (NET_MSG_GCTRL_REQ_TAXI = 4549 -> AgentServer, requires ItemType == 54 card). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendTaxiRequest(int32 PosX, int32 PosY, int32 SelectMapIdx, int32 SelectStopIdx, FVector RanPos = FVector::ZeroVector);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	static FString GetTaxiFeedbackMessage(int32 FeedbackCode);
 
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	void CheckActionBindTimeout();
@@ -3003,6 +3376,81 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetCrowRigAssetPath(int32 MainID, int32 SubID) const;
 
+	/** Phase E (v4.7.0): CrowChfMap.tsv 5th column SkeletonStem lookup. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetCrowSkeletonStem(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetCrowSkeletonStemByChf(const FString& ChfStem) const;
+
+	/** Phase E (v4.7.0): SkillEffectsRegistry.tsv, EffectCharRegistry.tsv, AnimCfgRegistry.tsv, ExpTable.tsv, SetOptionRegistry.tsv & TransportRegistry.tsv lookups. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetSkillEffectsEntry(int32 MainID, int32 SubID, FRanSkillEffectsEntry& OutEntry) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSkillEffectsCount() const { return SkillEffectsMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanEffectCharLayer> GetEffectCharLayers(const FString& FileName) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetEffectCharCount() const { return EffectCharMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetAnimCfgEntry(const FString& CfgStem, FRanAnimCfgEntry& OutEntry) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool FindAnimCfgByAction(const FString& SkeletonStem, int32 MainType, int32 SubType, FRanAnimCfgEntry& OutEntry) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetAnimCfgCount() const { return AnimCfgMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetAnimCfgStrikeCount() const { return TotalAnimCfgStrikeCount; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetAnimCfgSoundCount() const { return TotalAnimCfgSoundCount; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int64 GetExpMaxForLevel(int32 Level, bool bIs2nd = false) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetExpPcBaseForLevel(int32 Level) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetExpTableCount() const { return ExpTableRows.Num(); }
+
+	const FRanCharProfile& GetLocalCharProfile() const { return LocalCharProfile; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int64 GetLocalExpMax() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool GetSetOption(int32 SetID, FRanSetOptionEntry& OutEntry) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSetOptionCount() const { return SetOptionMap.Num(); }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanTransportStop> GetTransportStops() const { return TransportStops; }
+
+	const TArray<FRanTransportStop>& GetAllTransportStops() const { return TransportStops; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanTransportStop> GetBusStopsForSource(const FString& SourceFile) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanTransportStop> GetTaxiStops() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int64 GetTaxiBasicCharge() const { return CachedTaxiBasicCharge; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int64 GetCalcTaxiCharge(int32 SelectMapIdx, int32 SelectStopIdx, int32 CurrentMapMain, int32 CurrentMapSub) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetTransportStopCount() const { return TransportStops.Num(); }
+
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemCpsAsset(int32 MainID, int32 SubID) const;
 
@@ -3379,6 +3827,9 @@ public:
 	FOnRanBusFeedback OnBusFeedback;
 
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanTaxiFeedback OnTaxiFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanInspectCharInfoReceived OnInspectCharInfoReceived;
 
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
@@ -3638,6 +4089,8 @@ private:
 	TMap<uint32, FString> CrowNameMap;
 	TMap<uint32, FString> CrowChfAssetMap;
 	TMap<uint32, FString> CrowRigAssetMap;
+	TMap<uint32, FString> CrowSkeletonMap;
+	TMap<FString, FString> CrowChfStemToSkeletonMap;
 	TMap<uint32, FString> ItemCpsAssetMap;
 	TMap<uint32, FString> ItemCpsFileMap;
 	TMap<uint32, FString> ItemCpsCategoryMap;
@@ -3648,6 +4101,8 @@ private:
 	TMap<uint32, FRanIconAtlasRef> ItemIconMap;
 	TMap<uint32, FRanMapRegistryEntry> MapRegistry;
 	TMap<FString, FString> AudioRegistryMap;
+	TMap<FString, FString> AudioStemAliasMap;
+	TMap<int32, FString> AudioWavIdMap;
 	TMap<FString, bool> MapIndoorFlags;
 	TMap<FString, TArray<FRanMapLightFixtureEntry>> MapLightFixtures;
 	TMap<uint32, TArray<FRanGateRegistryEntry>> GateRegistry;
@@ -3661,6 +4116,20 @@ private:
 	// Phase D (v4.6.0): Curated missing map props registry (MapPropsRegistry.tsv)
 	TMap<FString, TArray<FRanMapPropPlacement>> MapPropsRegistry;
 	int32 TotalMapPropPlacementCount = 0;
+
+	// Phase E (v4.7.0): Skill/EffectChar/AnimCfg/ExpTable/SetOption/Transport registries & LocalCharProfile EXP sync
+	FRanCharProfile LocalCharProfile;
+	int32 LastSyncedExpLevel = 0;
+	TMap<uint32, FRanSkillEffectsEntry> SkillEffectsMap;
+	TMap<FString, TArray<FRanEffectCharLayer>> EffectCharMap;
+	TMap<FString, FRanAnimCfgEntry> AnimCfgMap;
+	TMap<FString, FString> AnimCfgActionIndex;
+	int32 TotalAnimCfgStrikeCount = 0;
+	int32 TotalAnimCfgSoundCount = 0;
+	TArray<FRanExpTableRow> ExpTableRows;
+	TMap<int32, FRanSetOptionEntry> SetOptionMap;
+	TArray<FRanTransportStop> TransportStops;
+	int64 CachedTaxiBasicCharge = 8000;
 
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UTexture2D>> CachedRankTextures;
@@ -4047,4 +4516,9 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_AUTHORITY_REQ_ANS = RAN_NET_MSG_GCTRL + 1579;       // 4580
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_AUTHORITY_REQ_FB = RAN_NET_MSG_GCTRL + 1580;        // 4581
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_AUTHORITY_CLT = RAN_NET_MSG_GCTRL + 1581;           // 4582
+
+	// Phase E (v4.7.0) Protocol Opcodes (verified against Juver2010 s_NetMsgDefine.h)
+	static constexpr int32 RAN_MSG_GCTRL_REQ_LEVELUP_FB = RAN_NET_MSG_GCTRL + 383;                // 3384
+	static constexpr int32 RAN_MSG_GCTRL_REQ_TAXI = RAN_NET_MSG_GCTRL + 1548;                     // 4549
+	static constexpr int32 RAN_MSG_GCTRL_REQ_TAXI_FB = RAN_NET_MSG_GCTRL + 1549;                  // 4550
 };

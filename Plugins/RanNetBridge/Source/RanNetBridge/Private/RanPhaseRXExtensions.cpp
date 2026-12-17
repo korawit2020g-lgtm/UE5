@@ -4153,6 +4153,8 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 		{
 			ParityWindows->CloseAllNpcShopWindows(this);
 			ParityWindows->CloseSplitModal();
+			ParityWindows->CloseBusWindow(this);
+			ParityWindows->CloseTaxiWindow(this);
 		}
 		if (UIPhase != 2 && CurrentGaeaID > 0)
 		{
@@ -4919,6 +4921,14 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 					RC->SetLobbyCameraMode(true, 148.0f);
 				}
 			}
+			else if (Panel == TEXT("bus") || Panel == TEXT("busstation"))
+			{
+				if (ParityWindows.IsValid()) ParityWindows->OpenBusWindowForNpc(this, TEXT(""), 1, TEXT("busstation.ini"));
+			}
+			else if (Panel == TEXT("taxi"))
+			{
+				if (ParityWindows.IsValid()) ParityWindows->OpenTaxiWindow(this, 0, 0);
+			}
 			else if (Panel == TEXT("world") || Panel == TEXT("hud"))
 			{
 				UIPhase = 2;
@@ -4934,6 +4944,137 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 			}
 			RefreshUIState();
 			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK UI_SHOW Role=%s Panel=%s UIPhase=%d"), *QaRole, *Panel, UIPhase));
+		}
+		else if (Cmd == TEXT("BUS_OPEN"))
+		{
+			const FString BusSrc = Args.TrimStartAndEnd().IsEmpty() ? TEXT("busstation.ini") : Args.TrimStartAndEnd();
+			int32 NpcID = (SelectedTargetCrowType == 1 && SelectedTargetID > 0) ? SelectedTargetID : ResolveNearestNpc(-1, -1, TEXT("dialogue"));
+			if (ParityWindows.IsValid())
+			{
+				ParityWindows->OpenBusWindowForNpc(this, TEXT(""), NpcID, BusSrc);
+				const int32 StopCount = Net ? Net->GetBusStopsForSource(BusSrc).Num() : 0;
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK BUS_OPEN Role=%s Source=%s NpcGlob=%d Stops=%d"), *QaRole, *BusSrc, NpcID, StopCount));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR BUS_OPEN Role=%s Reason=NoParityWindows"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("TAXI_OPEN"))
+		{
+			int32 CardX = -1, CardY = -1;
+			if (Net)
+			{
+				for (const FRanInvenItemInfo& It : LocalInventory)
+				{
+					if (It.MainID < 0 || It.SubID < 0 || It.TurnNum <= 0) continue;
+					FString Stem; int32 IX = 0, IY = 0, IType = -1;
+					Net->GetItemIconInfo(It.MainID, It.SubID, Stem, IX, IY, IType);
+					if (IType != 54)
+					{
+						FRanItemStatMeta Stat;
+						if (Net->GetItemStatMeta(It.MainID, It.SubID, Stat)) IType = Stat.ItemType;
+					}
+					if (IType == 54)
+					{
+						CardX = It.PosX;
+						CardY = It.PosY;
+						break;
+					}
+				}
+			}
+			if (ParityWindows.IsValid())
+			{
+				ParityWindows->OpenTaxiWindow(this, CardX, CardY);
+				const int32 StopCount = Net ? Net->GetTaxiStops().Num() : 0;
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TAXI_OPEN Role=%s BagPos=(%d,%d) Stops=%d"), *QaRole, CardX, CardY, StopCount));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TAXI_OPEN Role=%s Reason=NoParityWindows"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("TAXI_TAKE"))
+		{
+			TArray<FString> Toks;
+			Args.ParseIntoArrayWS(Toks);
+			const int32 StopListIdx = (Toks.Num() >= 1) ? FMath::Max(0, FCString::Atoi(*Toks[0])) : 0;
+			int32 CardX = -1, CardY = -1;
+			if (Net)
+			{
+				for (const FRanInvenItemInfo& It : LocalInventory)
+				{
+					if (It.MainID < 0 || It.SubID < 0 || It.TurnNum <= 0) continue;
+					FString Stem; int32 IX = 0, IY = 0, IType = -1;
+					Net->GetItemIconInfo(It.MainID, It.SubID, Stem, IX, IY, IType);
+					if (IType != 54)
+					{
+						FRanItemStatMeta Stat;
+						if (Net->GetItemStatMeta(It.MainID, It.SubID, Stat)) IType = Stat.ItemType;
+					}
+					if (IType == 54)
+					{
+						CardX = It.PosX;
+						CardY = It.PosY;
+						break;
+					}
+				}
+			}
+			const TArray<FRanTransportStop> TaxiStops = Net ? Net->GetTaxiStops() : TArray<FRanTransportStop>();
+			int32 SelMapIdx = (Toks.Num() >= 2) ? FCString::Atoi(*Toks[1]) : -1;
+			int32 SelStopIdx = (Toks.Num() >= 3) ? FCString::Atoi(*Toks[2]) : -1;
+			if ((SelMapIdx < 0 || SelStopIdx < 0) && TaxiStops.IsValidIndex(StopListIdx))
+			{
+				SelMapIdx = TaxiStops[StopListIdx].TaxiMapIdx;
+				SelStopIdx = TaxiStops[StopListIdx].TaxiStopIdx;
+			}
+			if (Net && CardX >= 0 && CardY >= 0 && SelMapIdx >= 0 && SelStopIdx >= 0)
+			{
+				const FVector RanPos = GetPawn()
+					? URanNetBridgeSubsystem::UnrealPosToRanPos(GetPawn()->GetActorLocation())
+					: Net->GetLastRanWorldPos();
+				const bool bSent = Net->SendTaxiRequest(CardX, CardY, SelMapIdx, SelStopIdx, RanPos);
+				Audit(FString::Printf(TEXT("[Step10QA] %s TAXI_TAKE Role=%s BagPos=(%d,%d) MapIdx=%d StopIdx=%d"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, CardX, CardY, SelMapIdx, SelStopIdx));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR TAXI_TAKE Role=%s Reason=%s"),
+					*QaRole, (CardX < 0 || CardY < 0) ? TEXT("NoTaxiCard") : TEXT("NoStop")));
+			}
+		}
+		else if (Cmd == TEXT("SET_OPTION_AUDIT"))
+		{
+			const int32 SetID = Args.TrimStartAndEnd().IsEmpty() ? 1 : FMath::Max(1, FCString::Atoi(*Args.TrimStartAndEnd()));
+			FRanSetOptionEntry SetOpt;
+			const bool bFound = Net && Net->GetSetOption(SetID, SetOpt);
+			int32 TooltipLen = 0;
+			if (ParityWindows.IsValid())
+			{
+				ParityWindows->BuildSetOptionTooltipAuditText(this, SetID, TooltipLen);
+			}
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK SET_OPTION_AUDIT Role=%s SetID=%d Found=%d Name=%s Stages=%d TooltipLen=%d"),
+				*QaRole, SetID, bFound ? 1 : 0, bFound ? *SetOpt.SetName : TEXT("none"), bFound ? SetOpt.Stages.Num() : 0, TooltipLen));
+		}
+		else if (Cmd == TEXT("PHASEE_AUDIT"))
+		{
+			bPhaseEAuditCompleted = false;
+			PhaseEAuditTimer = 10.0f;
+			const int32 SkFx = Net ? Net->GetSkillEffectsCount() : 0;
+			const int32 EffCh = Net ? Net->GetEffectCharCount() : 0;
+			const int32 AnimC = Net ? Net->GetAnimCfgCount() : 0;
+			const int32 ExpRows = Net ? Net->GetExpTableCount() : 0;
+			const int32 SetOpts = Net ? Net->GetSetOptionCount() : 0;
+			const int32 Trans = Net ? Net->GetTransportStopCount() : 0;
+			const int32 Aud = Net ? Net->GetAudioRegistryCount() : 0;
+			const int64 ExpMax = Net ? Net->GetLocalExpMax() : LocalCharProfile.ExpMax;
+			int32 TooltipLen = 0;
+			if (ParityWindows.IsValid())
+			{
+				ParityWindows->BuildSetOptionTooltipAuditText(this, 1, TooltipLen);
+			}
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PHASEE_AUDIT Role=%s SkillFx=%d EffChar=%d AnimCfg=%d ExpRows=%d SetOpts=%d Trans=%d Audio=%d ExpNow=%lld ExpMax=%lld BarPct=%.4f TooltipLen=%d"),
+				*QaRole, SkFx, EffCh, AnimC, ExpRows, SetOpts, Trans, Aud, LocalExp, ExpMax, LastExpBarPercent, TooltipLen));
 		}
 		else
 		{

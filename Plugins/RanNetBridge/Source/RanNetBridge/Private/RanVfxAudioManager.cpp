@@ -2,13 +2,17 @@
 #include "RanGameMode.h"
 #include "RanNetBridgeSubsystem.h"
 #include "RanPlayerCharacter.h"
+#include "Animation/AnimSequence.h"
 #include "Components/AudioComponent.h"
 #include "Components/DecalComponent.h"
+#include "Components/MaterialBillboardComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/GameInstance.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -20,6 +24,11 @@
 #include "AudioDevice.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
+#include "Misc/Paths.h"
+#include "TimerManager.h"
+#include "UObject/ObjectKey.h"
+#include "UObject/Package.h"
+#include "UObject/StrongObjectPtr.h"
 
 float FRanVfxAudioManager::BGMVolume = 0.7f;
 float FRanVfxAudioManager::SFXVolume = 0.85f;
@@ -136,6 +145,53 @@ namespace
 		bool bDeactivated = false;
 	};
 
+	const TCHAR* GEgpAdditiveMatPath = TEXT("/Game/RanEffects/M_RanLevelEff_Additive.M_RanLevelEff_Additive");
+	const TCHAR* GEgpAlphaMatPath    = TEXT("/Game/RanEffects/M_RanLevelEff_Alpha.M_RanLevelEff_Alpha");
+	const TCHAR* GEgpFallbackMatPath = TEXT("/Game/RanEffects/M_RanNiagara_Sprite.M_RanNiagara_Sprite");
+	const TCHAR* GEgpPlaneMeshPath   = TEXT("/Engine/BasicShapes/Plane.Plane");
+	constexpr int32 MaxTransientEgpLayers = 64;
+	constexpr int32 MaxPendingSkillImpacts = 16;
+
+	struct FTransientEgpLayerVisual
+	{
+		TWeakObjectPtr<USceneComponent> Comp;
+		TWeakObjectPtr<UMaterialInstanceDynamic> MID;
+		FLinearColor BaseTint = FLinearColor::White;
+		float Age = 0.0f;
+		float LifeTime = 1.0f;
+		float SizeStart = 60.0f;
+		float SizeEnd = 100.0f;
+		bool bIsGround = false;
+	};
+
+	struct FBodyEffectFlashEntry
+	{
+		TWeakObjectPtr<AActor> Actor;
+		TWeakObjectPtr<UMaterialInterface> PrevOverlay;
+		TWeakObjectPtr<UMaterialInstanceDynamic> PulseMID;
+		TArray<TWeakObjectPtr<USkeletalMeshComponent>> SkelComps;
+		FLinearColor Tint = FLinearColor(1.0f, 0.72f, 0.25f, 1.0f);
+		float Remaining = 0.0f;
+		float Duration = 1.6f;
+		float Intensity = 1.2f;
+	};
+
+	struct FPendingSkillImpact
+	{
+		TWeakObjectPtr<ARanPlayerController> PC;
+		TWeakObjectPtr<AActor> CasterActor;
+		TWeakObjectPtr<AActor> TargetActor;
+		FRanSkillEffectsEntry SkillFx;
+		FVector CasterPos = FVector::ZeroVector;
+		FVector TargetPos = FVector::ZeroVector;
+		float YawDeg = 0.0f;
+		int32 QualityTier = 2;
+		int32 RemainingBudget = 8;
+		TSet<FString> PlayedSfx;
+		FTimerHandle TimerHandle;
+		bool bDispatched = false;
+	};
+
 	struct FRanCombatPoolState
 	{
 		TWeakObjectPtr<UWorld> World;
@@ -145,23 +201,385 @@ namespace
 		FImpactDecalSlot DecalSlots[FRanVfxAudioManager::MaxPooledImpactDecals];
 		int32 DecalRingWriteIdx = 0;
 		TArray<FWeaponTrailEntry> ActiveTrails;
+
+		// Phase E pools & caches
+		TWeakObjectPtr<AActor> EgpPoolActor;
+		TArray<FTransientEgpLayerVisual> ActiveEgpLayers;
+		TArray<FBodyEffectFlashEntry> ActiveBodyEffectFlashes;
+		TMap<FObjectKey, TArray<TWeakObjectPtr<UAudioComponent>>> ActiveLoopingAnimAudio;
+		TMap<FObjectKey, TArray<FTimerHandle>> ActiveAnimTimers;
+		TArray<TSharedPtr<FPendingSkillImpact>> PendingSkillImpacts;
+		TMap<FString, TStrongObjectPtr<USoundWave>> CachedSfxMap;
+		TMap<FString, TStrongObjectPtr<USoundWave>> CachedLoopingSfxMap;
+		TMap<FString, TStrongObjectPtr<UTexture2D>> CachedEffTextures;
+		TStrongObjectPtr<UMaterialInterface> CachedEgpAdditiveMat;
+		TStrongObjectPtr<UMaterialInterface> CachedEgpAlphaMat;
+		TStrongObjectPtr<UMaterialInterface> CachedEgpSpriteMat;
+		TStrongObjectPtr<UStaticMesh> CachedPlaneMesh;
+		TStrongObjectPtr<UMaterialInterface> CachedHitFlashMat;
 	};
+
+	void ResetPoolState(FRanCombatPoolState& Pool, UWorld* WorldForTimers)
+	{
+		if (WorldForTimers && IsValid(WorldForTimers))
+		{
+			FTimerManager& TM = WorldForTimers->GetTimerManager();
+			for (auto& Pair : Pool.ActiveAnimTimers)
+			{
+				for (FTimerHandle& H : Pair.Value)
+				{
+					TM.ClearTimer(H);
+				}
+			}
+			for (const TSharedPtr<FPendingSkillImpact>& Pending : Pool.PendingSkillImpacts)
+			{
+				if (Pending.IsValid())
+				{
+					TM.ClearTimer(Pending->TimerHandle);
+					Pending->bDispatched = true;
+				}
+			}
+		}
+		Pool.ActiveAnimTimers.Reset();
+		Pool.PendingSkillImpacts.Reset();
+
+		for (auto& Pair : Pool.ActiveLoopingAnimAudio)
+		{
+			for (const TWeakObjectPtr<UAudioComponent>& WeakAC : Pair.Value)
+			{
+				if (UAudioComponent* AC = WeakAC.Get())
+				{
+					if (IsValid(AC))
+					{
+						AC->Stop();
+						AC->DestroyComponent();
+					}
+				}
+			}
+		}
+		Pool.ActiveLoopingAnimAudio.Reset();
+
+		for (FBodyEffectFlashEntry& Flash : Pool.ActiveBodyEffectFlashes)
+		{
+			UMaterialInstanceDynamic* PulseMID = Flash.PulseMID.Get();
+			UMaterialInterface* PrevMat = Flash.PrevOverlay.Get();
+			for (const TWeakObjectPtr<USkeletalMeshComponent>& WeakSkel : Flash.SkelComps)
+			{
+				if (USkeletalMeshComponent* Skel = WeakSkel.Get())
+				{
+					if (IsValid(Skel) && (!PulseMID || Skel->GetOverlayMaterial() == PulseMID))
+					{
+						Skel->SetOverlayMaterial(PrevMat);
+					}
+				}
+			}
+		}
+		Pool.ActiveBodyEffectFlashes.Reset();
+
+		for (FTransientEgpLayerVisual& EgpVis : Pool.ActiveEgpLayers)
+		{
+			if (USceneComponent* Comp = EgpVis.Comp.Get())
+			{
+				if (IsValid(Comp))
+				{
+					Comp->DestroyComponent();
+				}
+			}
+		}
+		Pool.ActiveEgpLayers.Reset();
+
+		if (AActor* EA = Pool.EgpPoolActor.Get())
+		{
+			if (IsValid(EA)) EA->Destroy();
+		}
+		Pool.EgpPoolActor.Reset();
+
+		if (AActor* LA = Pool.LightPoolActor.Get())
+		{
+			if (IsValid(LA)) LA->Destroy();
+		}
+		Pool.LightPoolActor.Reset();
+		for (FSkillLightSlot& S : Pool.LightSlots) S = FSkillLightSlot();
+
+		if (AActor* DA = Pool.DecalPoolActor.Get())
+		{
+			if (IsValid(DA)) DA->Destroy();
+		}
+		Pool.DecalPoolActor.Reset();
+		for (FImpactDecalSlot& D : Pool.DecalSlots) D = FImpactDecalSlot();
+		Pool.DecalRingWriteIdx = 0;
+
+		for (FWeaponTrailEntry& Entry : Pool.ActiveTrails)
+		{
+			if (UNiagaraComponent* Comp = Entry.Comp.Get())
+			{
+				if (IsValid(Comp))
+				{
+					Comp->DeactivateImmediate();
+					Comp->DestroyComponent();
+				}
+			}
+		}
+		Pool.ActiveTrails.Reset();
+
+		Pool.CachedSfxMap.Reset();
+		Pool.CachedLoopingSfxMap.Reset();
+		Pool.CachedEffTextures.Reset();
+		Pool.CachedEgpAdditiveMat.Reset();
+		Pool.CachedEgpAlphaMat.Reset();
+		Pool.CachedEgpSpriteMat.Reset();
+		Pool.CachedPlaneMesh.Reset();
+		Pool.CachedHitFlashMat.Reset();
+	}
 
 	FRanCombatPoolState& GetPoolState(UWorld* World)
 	{
 		static FRanCombatPoolState GState;
 		if (World && GState.World.Get() != World)
 		{
-			// Map/world changed: discard stale weak references cleanly
+			UWorld* OldWorld = GState.World.Get();
+			ResetPoolState(GState, OldWorld);
 			GState.World = World;
-			GState.LightPoolActor.Reset();
-			for (FSkillLightSlot& S : GState.LightSlots) S = FSkillLightSlot();
-			GState.DecalPoolActor.Reset();
-			for (FImpactDecalSlot& D : GState.DecalSlots) D = FImpactDecalSlot();
-			GState.DecalRingWriteIdx = 0;
-			GState.ActiveTrails.Reset();
 		}
 		return GState;
+	}
+
+	int32 GetQualityTierEgpLayerCap(int32 QualityTier)
+	{
+		switch (FMath::Clamp(QualityTier, 0, 3))
+		{
+		case 0: return 4;
+		case 1: return 8;
+		case 2: return 14;
+		default: return INT32_MAX;
+		}
+	}
+
+	FString SanitizeRanEffTexStem(const FString& RawStem)
+	{
+		FString S = RawStem.TrimStartAndEnd();
+		int32 SlashIdx = INDEX_NONE;
+		if (S.FindLastChar(TEXT('/'), SlashIdx))
+		{
+			S = S.Mid(SlashIdx + 1);
+		}
+		if (S.FindLastChar(TEXT('\\'), SlashIdx))
+		{
+			S = S.Mid(SlashIdx + 1);
+		}
+		for (const TCHAR* Ext : { TEXT(".dds"), TEXT(".tga"), TEXT(".bmp"), TEXT(".png"), TEXT(".jpg") })
+		{
+			if (S.EndsWith(Ext, ESearchCase::IgnoreCase))
+			{
+				S.LeftChopInline(FCString::Strlen(Ext));
+				break;
+			}
+		}
+
+		// Mirror Python: re.sub(r"[^A-Za-z0-9_\-]+", "_", stem).strip(".")
+		FString Out;
+		Out.Reserve(S.Len());
+		bool bPrevUnderscore = false;
+		for (int32 i = 0; i < S.Len(); ++i)
+		{
+			const TCHAR Ch = S[i];
+			const bool bAllowed =
+				(Ch >= TEXT('A') && Ch <= TEXT('Z')) ||
+				(Ch >= TEXT('a') && Ch <= TEXT('z')) ||
+				(Ch >= TEXT('0') && Ch <= TEXT('9')) ||
+				Ch == TEXT('_') ||
+				Ch == TEXT('-');
+			if (bAllowed)
+			{
+				Out.AppendChar(Ch);
+				bPrevUnderscore = false;
+			}
+			else if (!bPrevUnderscore)
+			{
+				Out.AppendChar(TEXT('_'));
+				bPrevUnderscore = true;
+			}
+		}
+		return Out.ToLower();
+	}
+
+	UMaterialInterface* LoadEgpBaseMaterial(int32 BlendMode, FRanCombatPoolState& Pool)
+	{
+		if (BlendMode == 0)
+		{
+			if (!Pool.CachedEgpAdditiveMat.IsValid())
+			{
+				if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, GEgpAdditiveMatPath))
+				{
+					Pool.CachedEgpAdditiveMat = TStrongObjectPtr<UMaterialInterface>(M);
+				}
+			}
+			if (Pool.CachedEgpAdditiveMat.IsValid()) return Pool.CachedEgpAdditiveMat.Get();
+		}
+		else
+		{
+			if (!Pool.CachedEgpAlphaMat.IsValid())
+			{
+				if (UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, GEgpAlphaMatPath))
+				{
+					Pool.CachedEgpAlphaMat = TStrongObjectPtr<UMaterialInterface>(M);
+				}
+			}
+			if (Pool.CachedEgpAlphaMat.IsValid()) return Pool.CachedEgpAlphaMat.Get();
+		}
+
+		if (!Pool.CachedEgpSpriteMat.IsValid())
+		{
+			UMaterialInterface* M = LoadObject<UMaterialInterface>(nullptr, GEgpFallbackMatPath);
+			if (!M)
+			{
+				M = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+			}
+			if (M)
+			{
+				Pool.CachedEgpSpriteMat = TStrongObjectPtr<UMaterialInterface>(M);
+			}
+		}
+		return Pool.CachedEgpSpriteMat.Get();
+	}
+
+	UTexture2D* LoadEgpTexture(const FString& TextureStem, FRanCombatPoolState& Pool)
+	{
+		TArray<FString> Parts;
+		TextureStem.ParseIntoArray(Parts, TEXT(";"), true);
+		if (Parts.Num() == 0)
+		{
+			Parts.Add(TextureStem);
+		}
+		for (const FString& Part : Parts)
+		{
+			const FString Clean = SanitizeRanEffTexStem(Part);
+			if (Clean.IsEmpty()) continue;
+			if (const TStrongObjectPtr<UTexture2D>* Found = Pool.CachedEffTextures.Find(Clean))
+			{
+				if (Found->IsValid())
+				{
+					return Found->Get();
+				}
+				continue;
+			}
+
+			const FString StemNoPrefix = Clean.StartsWith(TEXT("t_eff_")) ? Clean.Mid(6) : Clean;
+			const FString PrimaryPath = FString::Printf(TEXT("/Game/RanEffects/LevelEditTex/T_Eff_%s.T_Eff_%s"), *StemNoPrefix, *StemNoPrefix);
+			UTexture2D* Tex = LoadObject<UTexture2D>(nullptr, *PrimaryPath);
+			if (!Tex)
+			{
+				const FString AltPath = FString::Printf(TEXT("/Game/RanEffects/T_Eff_%s.T_Eff_%s"), *StemNoPrefix, *StemNoPrefix);
+				Tex = LoadObject<UTexture2D>(nullptr, *AltPath);
+			}
+			Pool.CachedEffTextures.Add(Clean, TStrongObjectPtr<UTexture2D>(Tex));
+			if (Tex)
+			{
+				return Tex;
+			}
+		}
+		return nullptr;
+	}
+
+	AActor* EnsureEgpPoolActor(UWorld* World, FRanCombatPoolState& Pool)
+	{
+		if (!World) return nullptr;
+		if (AActor* Existing = Pool.EgpPoolActor.Get())
+		{
+			if (IsValid(Existing)) return Existing;
+		}
+		FActorSpawnParameters SP;
+		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		SP.ObjectFlags |= RF_Transient;
+		AActor* Host = World->SpawnActor<AActor>(AActor::StaticClass(), FVector::ZeroVector, FRotator::ZeroRotator, SP);
+		if (Host)
+		{
+			Host->Tags.AddUnique(TEXT("RanPhaseEEgpPool"));
+			USceneComponent* Root = NewObject<USceneComponent>(Host, TEXT("EgpPoolRoot"));
+			Host->SetRootComponent(Root);
+			Root->RegisterComponent();
+			Pool.EgpPoolActor = Host;
+		}
+		return Host;
+	}
+
+	bool TryMatchNiagaraArchetypeFromEgp(const FString& EgpStem, const FString& TextureStem, ERanVfxArchetype& OutArch)
+	{
+		const FString Combined = (EgpStem + TEXT(" ") + TextureStem).ToLower();
+		if (Combined.Contains(TEXT("fire")) || Combined.Contains(TEXT("flame")) || Combined.Contains(TEXT("burn")) || Combined.Contains(TEXT("lava")))
+		{
+			OutArch = ERanVfxArchetype::Fire;
+			return true;
+		}
+		if (Combined.Contains(TEXT("ice")) || Combined.Contains(TEXT("frost")) || Combined.Contains(TEXT("cold")))
+		{
+			OutArch = ERanVfxArchetype::Ice;
+			return true;
+		}
+		if (Combined.Contains(TEXT("light")) || Combined.Contains(TEXT("elec")) || Combined.Contains(TEXT("thunder")))
+		{
+			OutArch = ERanVfxArchetype::Lightning;
+			return true;
+		}
+		if (Combined.Contains(TEXT("poison")) || Combined.Contains(TEXT("venom")))
+		{
+			OutArch = ERanVfxArchetype::Poison;
+			return true;
+		}
+		if (Combined.Contains(TEXT("heal")) || Combined.Contains(TEXT("cure")))
+		{
+			OutArch = ERanVfxArchetype::Heal;
+			return true;
+		}
+		if (Combined.Contains(TEXT("slash")) || Combined.Contains(TEXT("sword")) || Combined.Contains(TEXT("cut")))
+		{
+			OutArch = ERanVfxArchetype::SwordWave;
+			return true;
+		}
+		if (Combined.Contains(TEXT("laser")) || Combined.Contains(TEXT("beam")) || Combined.Contains(TEXT("plasma")))
+		{
+			OutArch = ERanVfxArchetype::Laser;
+			return true;
+		}
+		if (Combined.Contains(TEXT("bullet")) || Combined.Contains(TEXT("shot")))
+		{
+			OutArch = ERanVfxArchetype::Bullet;
+			return true;
+		}
+		if (Combined.Contains(TEXT("buff")) || Combined.Contains(TEXT("aura")) || Combined.Contains(TEXT("magic")) || Combined.Contains(TEXT("ring")))
+		{
+			OutArch = ERanVfxArchetype::Buff;
+			return true;
+		}
+		return false;
+	}
+
+	FVector FindActorStrikePos(AActor* OwnerActor, const FVector& FallbackPos)
+	{
+		if (!OwnerActor || !IsValid(OwnerActor))
+		{
+			return FallbackPos + FVector(0.0, 0.0, 85.0);
+		}
+		TArray<USkeletalMeshComponent*> Skels;
+		OwnerActor->GetComponents<USkeletalMeshComponent>(Skels);
+		static const FName HandSockets[] = {
+			FName(TEXT("Bip01_R_Hand")),
+			FName(TEXT("Bip01 R Hand")),
+			FName(TEXT("Bip01_L_Hand")),
+			FName(TEXT("Bip01 L Hand"))
+		};
+		for (USkeletalMeshComponent* Skel : Skels)
+		{
+			if (!Skel || !IsValid(Skel)) continue;
+			for (const FName& Sock : HandSockets)
+			{
+				if (Skel->DoesSocketExist(Sock))
+				{
+					return Skel->GetSocketLocation(Sock);
+				}
+			}
+		}
+		return OwnerActor->GetActorLocation() + OwnerActor->GetActorForwardVector() * 65.0 + FVector(0.0, 0.0, 85.0);
 	}
 
 	int32 ResolveQualityTier(UWorld* World)
@@ -858,36 +1276,152 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 			}
 		}
 	}
+
+	// 4. Update transient Phase E .egp skill/effectchar layers
+	for (int32 i = Pool.ActiveEgpLayers.Num() - 1; i >= 0; --i)
+	{
+		FTransientEgpLayerVisual& Vis = Pool.ActiveEgpLayers[i];
+		USceneComponent* Comp = Vis.Comp.Get();
+		if (!Comp || !IsValid(Comp))
+		{
+			Pool.ActiveEgpLayers.RemoveAtSwap(i);
+			continue;
+		}
+		Vis.Age += DeltaTime;
+		if (Vis.Age >= Vis.LifeTime)
+		{
+			Comp->DestroyComponent();
+			Pool.ActiveEgpLayers.RemoveAtSwap(i);
+			continue;
+		}
+
+		const float Alpha = FMath::Clamp(Vis.Age / FMath::Max(Vis.LifeTime, 0.01f), 0.0f, 1.0f);
+		const float Fade = (Alpha < 0.15f)
+			? FMath::Clamp(Alpha / 0.15f, 0.0f, 1.0f)
+			: FMath::Clamp(1.0f - (Alpha - 0.15f) / 0.85f, 0.0f, 1.0f);
+		const float CurSize = FMath::Lerp(Vis.SizeStart, Vis.SizeEnd, Alpha);
+
+		if (UMaterialInstanceDynamic* MID = Vis.MID.Get())
+		{
+			FLinearColor AnimTint = Vis.BaseTint;
+			AnimTint.A = FMath::Clamp(Vis.BaseTint.A * Fade, 0.0f, 1.0f);
+			MID->SetVectorParameterValue(TEXT("TintColor"), AnimTint);
+			MID->SetScalarParameterValue(TEXT("Opacity"), AnimTint.A);
+		}
+
+		if (Vis.bIsGround)
+		{
+			const float PlaneScale = FMath::Clamp(CurSize / 100.0f, 0.2f, 14.0f);
+			Comp->SetWorldScale3D(FVector(PlaneScale, PlaneScale, 1.0f));
+		}
+		else if (UMaterialBillboardComponent* Bill = Cast<UMaterialBillboardComponent>(Comp))
+		{
+			if (Bill->Elements.Num() > 0)
+			{
+				Bill->Elements[0].BaseSizeX = CurSize;
+				Bill->Elements[0].BaseSizeY = CurSize;
+				Bill->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	// 5. Update transient EffectChar body overlay tint pulses (without clobbering hit flash)
+	for (int32 i = Pool.ActiveBodyEffectFlashes.Num() - 1; i >= 0; --i)
+	{
+		FBodyEffectFlashEntry& Flash = Pool.ActiveBodyEffectFlashes[i];
+		AActor* Actor = Flash.Actor.Get();
+		if (!Actor || !IsValid(Actor))
+		{
+			Pool.ActiveBodyEffectFlashes.RemoveAtSwap(i);
+			continue;
+		}
+		Flash.Remaining -= DeltaTime;
+		if (Flash.Remaining <= 0.0f)
+		{
+			UMaterialInstanceDynamic* PulseMID = Flash.PulseMID.Get();
+			UMaterialInterface* PrevMat = Flash.PrevOverlay.Get();
+			for (const TWeakObjectPtr<USkeletalMeshComponent>& WeakSkel : Flash.SkelComps)
+			{
+				if (USkeletalMeshComponent* Skel = WeakSkel.Get())
+				{
+					if (IsValid(Skel) && (!PulseMID || Skel->GetOverlayMaterial() == PulseMID))
+					{
+						Skel->SetOverlayMaterial(PrevMat);
+					}
+				}
+			}
+			Pool.ActiveBodyEffectFlashes.RemoveAtSwap(i);
+		}
+		else if (UMaterialInstanceDynamic* PulseMID = Flash.PulseMID.Get())
+		{
+			const float Norm = FMath::Clamp(Flash.Remaining / FMath::Max(Flash.Duration, 0.05f), 0.0f, 1.0f);
+			const float Pulse = 0.65f + 0.35f * FMath::Sin(Norm * PI * 4.0f);
+			const float Strength = FMath::Clamp(Flash.Intensity * Norm * Pulse, 0.0f, 2.0f);
+			PulseMID->SetScalarParameterValue(TEXT("FlashStrength"), Strength);
+			PulseMID->SetScalarParameterValue(TEXT("Opacity"), Strength);
+		}
+	}
+
+	// 6. Prune stale looping anim audio, completed anim timers & pending impact slots
+	FTimerManager& TM = World->GetTimerManager();
+	for (auto It = Pool.ActiveAnimTimers.CreateIterator(); It; ++It)
+	{
+		UObject* KeyObj = It.Key().ResolveObjectPtr();
+		if (!KeyObj || !IsValid(KeyObj))
+		{
+			for (FTimerHandle& H : It.Value())
+			{
+				TM.ClearTimer(H);
+			}
+			It.RemoveCurrent();
+			continue;
+		}
+		It.Value().RemoveAll([&TM](const FTimerHandle& H)
+		{
+			return !H.IsValid() || !TM.IsTimerActive(H);
+		});
+		if (It.Value().Num() == 0)
+		{
+			It.RemoveCurrent();
+		}
+	}
+
+	for (auto It = Pool.ActiveLoopingAnimAudio.CreateIterator(); It; ++It)
+	{
+		UObject* KeyObj = It.Key().ResolveObjectPtr();
+		const bool bOwnerDead = (!KeyObj || !IsValid(KeyObj));
+		It.Value().RemoveAll([bOwnerDead](const TWeakObjectPtr<UAudioComponent>& WeakAC)
+		{
+			UAudioComponent* AC = WeakAC.Get();
+			if (!AC || !IsValid(AC))
+			{
+				return true;
+			}
+			if (bOwnerDead)
+			{
+				AC->Stop();
+				AC->DestroyComponent();
+				return true;
+			}
+			return !AC->IsPlaying();
+		});
+		if (bOwnerDead || It.Value().Num() == 0)
+		{
+			It.RemoveCurrent();
+		}
+	}
+
+	Pool.PendingSkillImpacts.RemoveAll([](const TSharedPtr<FPendingSkillImpact>& Item)
+	{
+		return !Item.IsValid() || Item->bDispatched || !Item->PC.IsValid();
+	});
 }
 
 void FRanVfxAudioManager::ClearPoolsForWorld(UWorld* World)
 {
 	if (!World) return;
 	FRanCombatPoolState& Pool = GetPoolState(World);
-	if (AActor* LA = Pool.LightPoolActor.Get())
-	{
-		LA->Destroy();
-	}
-	Pool.LightPoolActor.Reset();
-	for (FSkillLightSlot& S : Pool.LightSlots) S = FSkillLightSlot();
-
-	if (AActor* DA = Pool.DecalPoolActor.Get())
-	{
-		DA->Destroy();
-	}
-	Pool.DecalPoolActor.Reset();
-	for (FImpactDecalSlot& D : Pool.DecalSlots) D = FImpactDecalSlot();
-	Pool.DecalRingWriteIdx = 0;
-
-	for (FWeaponTrailEntry& Entry : Pool.ActiveTrails)
-	{
-		if (UNiagaraComponent* Comp = Entry.Comp.Get())
-		{
-			Comp->DeactivateImmediate();
-			Comp->DestroyComponent();
-		}
-	}
-	Pool.ActiveTrails.Reset();
+	ResetPoolState(Pool, World);
 }
 
 int32 FRanVfxAudioManager::GetActiveSkillLightCount(UWorld* World)
@@ -926,6 +1460,362 @@ int32 FRanVfxAudioManager::GetActiveWeaponTrailCount(UWorld* World)
 	return Count;
 }
 
+namespace
+{
+	int32 SpawnTransientEgpLayerVisual(
+		ARanPlayerController* PC,
+		const FRanEffectEgpLayer& Layer,
+		const FVector& BasePos,
+		float YawDeg,
+		bool bStrikeHeight,
+		float ScaleMul,
+		TSet<FString>& InOutPlayedSfx)
+	{
+		if (!PC) return 0;
+		UWorld* World = PC->GetWorld();
+		if (!World) return 0;
+		FRanCombatPoolState& Pool = GetPoolState(World);
+
+		const FVector LocalDelta = URanNetBridgeSubsystem::RanPosToUnrealPos(
+			FVector(Layer.LocalX, Layer.LocalY, Layer.LocalZ) * ScaleMul,
+			FVector::ZeroVector,
+			500.0f);
+		FVector LayerWorldPos = BasePos + FRotator(0.0, static_cast<double>(YawDeg), 0.0).RotateVector(LocalDelta);
+		const bool bIsGround = (Layer.TypeID == 0x0003 || Layer.TypeID == 0x0006);
+		if (!bIsGround && bStrikeHeight)
+		{
+			LayerWorldPos.Z += 78.0;
+		}
+		else if (bIsGround)
+		{
+			LayerWorldPos.Z += 3.5;
+		}
+
+		const FLinearColor Tint(
+			FMath::Clamp(Layer.ColorR, 0.0f, 2.0f),
+			FMath::Clamp(Layer.ColorG, 0.0f, 2.0f),
+			FMath::Clamp(Layer.ColorB, 0.0f, 2.0f),
+			FMath::Clamp(Layer.ColorA > 0.01f ? Layer.ColorA : 0.90f, 0.08f, 1.0f));
+
+		if (!Layer.SfxStem.IsEmpty())
+		{
+			const FString SfxKey = Layer.SfxStem.ToLower();
+			if (!InOutPlayedSfx.Contains(SfxKey))
+			{
+				InOutPlayedSfx.Add(SfxKey);
+				FRanVfxAudioManager::PlaySoundAtLocationByStem(PC, Layer.SfxStem, LayerWorldPos, false, nullptr, 0.76f);
+			}
+		}
+
+		const float LifeTime = FMath::Clamp(Layer.LifeTime > 0.05f ? Layer.LifeTime : 1.05f, 0.25f, 4.0f);
+		const float RawStart = FMath::Max(Layer.SizeStart, 10.0f);
+		const float RawEnd = (Layer.SizeEnd > 1.0f) ? Layer.SizeEnd : RawStart * 1.35f;
+		const float SizeStartCm = FMath::Clamp(RawStart * 3.5f * ScaleMul, 20.0f, 520.0f);
+		const float SizeEndCm = FMath::Clamp(RawEnd * 3.5f * ScaleMul, 20.0f, 680.0f);
+
+		// PointLight layer (0x0013)
+		if (Layer.TypeID == 0x0013)
+		{
+			const float LightRadius = FMath::Clamp(SizeStartCm * 3.0f, 220.0f, 900.0f);
+			const float LightIntensity = FMath::Clamp(FMath::Max(Layer.Rate, 20.0f) * 280.0f, 3500.0f, 18000.0f);
+			FRanVfxAudioManager::SpawnDynamicSkillLight(World, LayerWorldPos + FVector(0.0, 0.0, 60.0), Tint, LightIntensity, LightRadius, LifeTime);
+			return 1;
+		}
+
+		AActor* HostActor = EnsureEgpPoolActor(World, Pool);
+		if (!HostActor) return 0;
+
+		if (Pool.ActiveEgpLayers.Num() >= MaxTransientEgpLayers)
+		{
+			FTransientEgpLayerVisual Oldest = Pool.ActiveEgpLayers[0];
+			Pool.ActiveEgpLayers.RemoveAt(0);
+			if (USceneComponent* OldComp = Oldest.Comp.Get())
+			{
+				if (IsValid(OldComp))
+				{
+					OldComp->DestroyComponent();
+				}
+			}
+		}
+
+		UMaterialInterface* BaseMat = LoadEgpBaseMaterial(Layer.BlendMode, Pool);
+		UTexture2D* LayerTex = LoadEgpTexture(Layer.TextureStem, Pool);
+		UMaterialInstanceDynamic* MID = BaseMat ? UMaterialInstanceDynamic::Create(BaseMat, HostActor) : nullptr;
+		if (!MID) return 0;
+
+		if (LayerTex)
+		{
+			MID->SetTextureParameterValue(TEXT("EffectTex"), LayerTex);
+			MID->SetTextureParameterValue(TEXT("Texture"), LayerTex);
+			MID->SetTextureParameterValue(TEXT("BaseTexture"), LayerTex);
+			MID->SetTextureParameterValue(TEXT("EffectTexture"), LayerTex);
+		}
+		MID->SetVectorParameterValue(TEXT("TintColor"), Tint);
+		MID->SetScalarParameterValue(TEXT("Opacity"), Tint.A);
+
+		if (bIsGround)
+		{
+			if (!Pool.CachedPlaneMesh.IsValid())
+			{
+				if (UStaticMesh* PM = LoadObject<UStaticMesh>(nullptr, GEgpPlaneMeshPath))
+				{
+					Pool.CachedPlaneMesh = TStrongObjectPtr<UStaticMesh>(PM);
+				}
+			}
+			UStaticMesh* PlaneMesh = Pool.CachedPlaneMesh.Get();
+			if (PlaneMesh)
+			{
+				UStaticMeshComponent* QuadComp = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+				if (QuadComp)
+				{
+					QuadComp->SetupAttachment(HostActor->GetRootComponent());
+					QuadComp->SetStaticMesh(PlaneMesh);
+					QuadComp->SetMaterial(0, MID);
+					QuadComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					QuadComp->SetCastShadow(false);
+					QuadComp->SetWorldLocationAndRotation(LayerWorldPos, FRotator(0.0, static_cast<double>(YawDeg), 0.0));
+					const float PlaneScale = FMath::Clamp(SizeStartCm / 100.0f, 0.2f, 12.0f);
+					QuadComp->SetWorldScale3D(FVector(PlaneScale, PlaneScale, 1.0f));
+					QuadComp->RegisterComponent();
+
+					FTransientEgpLayerVisual Vis;
+					Vis.Comp = QuadComp;
+					Vis.MID = MID;
+					Vis.BaseTint = Tint;
+					Vis.LifeTime = LifeTime;
+					Vis.SizeStart = SizeStartCm;
+					Vis.SizeEnd = SizeEndCm;
+					Vis.bIsGround = true;
+					Pool.ActiveEgpLayers.Add(Vis);
+
+					if (Layer.TypeID == 0x0006)
+					{
+						ERanImpactDecalType DType = ERanImpactDecalType::Slash;
+						ERanVfxArchetype MatchedArch = ERanVfxArchetype::SwordWave;
+						if (TryMatchNiagaraArchetypeFromEgp(Layer.EgpStem, Layer.TextureStem, MatchedArch))
+						{
+							DType = ArchetypeToImpactDecalType(MatchedArch);
+						}
+						FRanVfxAudioManager::SpawnPooledImpactDecal(World, LayerWorldPos, DType, FVector(52.0f, SizeStartCm * 0.65f, SizeStartCm * 0.65f), FMath::Max(LifeTime * 2.5f, 3.0f));
+					}
+					return 1;
+				}
+			}
+		}
+
+		// Sprite billboard for PARTICLESYS (0x0002), SEQUENCE (0x0005), MESH/SKINMESH (0x0004/0x0011), BLURSYS (0x0008), LIGHTING (0x0009)
+		UMaterialBillboardComponent* BillComp = NewObject<UMaterialBillboardComponent>(HostActor, NAME_None, RF_Transient);
+		if (BillComp)
+		{
+			BillComp->SetupAttachment(HostActor->GetRootComponent());
+			BillComp->SetWorldLocation(LayerWorldPos);
+			BillComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			BillComp->SetCastShadow(false);
+			BillComp->AddElement(MID, nullptr, false, SizeStartCm, SizeStartCm, nullptr);
+			BillComp->RegisterComponent();
+
+			FTransientEgpLayerVisual Vis;
+			Vis.Comp = BillComp;
+			Vis.MID = MID;
+			Vis.BaseTint = Tint;
+			Vis.LifeTime = LifeTime;
+			Vis.SizeStart = SizeStartCm;
+			Vis.SizeEnd = SizeEndCm;
+			Vis.bIsGround = false;
+			Pool.ActiveEgpLayers.Add(Vis);
+			return 1;
+		}
+		return 0;
+	}
+
+	int32 DispatchEgpStemLayers(
+		ARanPlayerController* PC,
+		URanNetBridgeSubsystem* Net,
+		const FString& EgpStem,
+		const FVector& BasePos,
+		float YawDeg,
+		bool bStrikeHeight,
+		int32& InOutRemainingBudget,
+		TSet<FString>& InOutPlayedSfx,
+		int32 QualityTier)
+	{
+		if (!PC || !Net || EgpStem.IsEmpty() || InOutRemainingBudget <= 0) return 0;
+
+		const TArray<FRanEffectEgpLayer> Layers = Net->GetEffectEgpLayers(EgpStem);
+		int32 Spawned = 0;
+		bool bSpawnedNiagaraEnhance = false;
+		for (const FRanEffectEgpLayer& Layer : Layers)
+		{
+			if (InOutRemainingBudget <= 0) break;
+			const int32 Added = SpawnTransientEgpLayerVisual(PC, Layer, BasePos, YawDeg, bStrikeHeight, 1.0f, InOutPlayedSfx);
+			if (Added > 0)
+			{
+				Spawned += Added;
+				--InOutRemainingBudget;
+				if (!bSpawnedNiagaraEnhance && QualityTier >= 1 && Layer.TypeID == 0x0002)
+				{
+					ERanVfxArchetype Arch = ERanVfxArchetype::Buff;
+					if (TryMatchNiagaraArchetypeFromEgp(EgpStem, Layer.TextureStem, Arch))
+					{
+						const FLinearColor Tint(
+							FMath::Clamp(Layer.ColorR, 0.08f, 1.5f),
+							FMath::Clamp(Layer.ColorG, 0.08f, 1.5f),
+							FMath::Clamp(Layer.ColorB, 0.08f, 1.5f),
+							1.0f);
+						FRanVfxAudioManager::SpawnSkillNiagara(
+							PC,
+							Arch,
+							BasePos + FVector(0.0, 0.0, bStrikeHeight ? 65.0 : 12.0),
+							FRotator(0.0, static_cast<double>(YawDeg), 0.0),
+							Tint,
+							0.95f);
+						bSpawnedNiagaraEnhance = true;
+					}
+				}
+			}
+		}
+		return Spawned;
+	}
+
+	bool SlotHasStem(const FRanSkillEffectSlot& Slot, const FString& FallbackStem)
+	{
+		return Slot.HasAnyStem() || !FallbackStem.TrimStartAndEnd().IsEmpty();
+	}
+
+	FString ResolveSlotStem(const FRanSkillEffectSlot& Slot, const FString& FallbackStem)
+	{
+		const FString Primary = Slot.GetStemForElement(0).TrimStartAndEnd();
+		return !Primary.IsEmpty() ? Primary : FallbackStem.TrimStartAndEnd();
+	}
+
+	bool SkillEffectsHasAnyEgpStem(const FRanSkillEffectsEntry& SkillFx)
+	{
+		if (SlotHasStem(SkillFx.TargSlot, SkillFx.TargEgp)) return true;
+		if (SlotHasStem(SkillFx.SelfBodySlot, SkillFx.SelfBodyEgp)) return true;
+		if (SlotHasStem(SkillFx.HoldoutSlot, SkillFx.HoldoutEgp)) return true;
+		for (const FRanSkillEffectSlot& S : SkillFx.SelfZones)
+		{
+			if (S.HasAnyStem()) return true;
+		}
+		for (const FRanSkillEffectSlot& S : SkillFx.TargZones)
+		{
+			if (S.HasAnyStem()) return true;
+		}
+		for (const FRanSkillEffectSlot& S : SkillFx.TargBodies)
+		{
+			if (S.HasAnyStem()) return true;
+		}
+		return false;
+	}
+
+	bool IsImmediateEffectTime(int32 EffectTime)
+	{
+		// EMTIME_FIRST(0), EMTIME_PASSIVE(3), EMTIME_EFFECT_ACTIVATED(5) -> immediate
+		// EMTIME_IMPACT(1), EMTIME_TARG_OVR(2) -> delayed via Delay4Damage / StrikeFrame
+		return (EffectTime == 0 || EffectTime == 3 || EffectTime == 5);
+	}
+
+	int32 DispatchDelayedImpactSlots(
+		ARanPlayerController* PC,
+		URanNetBridgeSubsystem* Net,
+		const FRanSkillEffectsEntry& SkillFx,
+		const FVector& CasterPos,
+		const FVector& TargetPos,
+		float YawDeg,
+		int32& InOutRemainingBudget,
+		TSet<FString>& InOutPlayedSfx,
+		int32 QualityTier,
+		AActor* CasterActor,
+		AActor* TargetActor,
+		bool bIncludeImmediateToo)
+	{
+		if (!PC || !Net || InOutRemainingBudget <= 0) return 0;
+		int32 TotalSpawned = 0;
+
+		auto ProcessZoneOrPointSlot = [&](const FRanSkillEffectSlot& Slot, const FString& FallbackStem, const FVector& Pos, bool bIsBody, AActor* BodyActor)
+		{
+			if (InOutRemainingBudget <= 0) return;
+			const FString Stem = ResolveSlotStem(Slot, FallbackStem);
+			if (Stem.IsEmpty()) return;
+			const bool bImmediate = IsImmediateEffectTime(Slot.EffectTime);
+			if (!bIncludeImmediateToo && bImmediate) return;
+			if (bIsBody)
+			{
+				if (BodyActor && IsValid(BodyActor))
+				{
+					const int32 BodyCnt = FRanVfxAudioManager::TriggerBodyEffectChar(PC, BodyActor, Stem, 1.8f);
+					TotalSpawned += BodyCnt;
+					InOutRemainingBudget = FMath::Max(0, InOutRemainingBudget - FMath::Max(BodyCnt, 1));
+				}
+				else
+				{
+					TotalSpawned += DispatchEgpStemLayers(PC, Net, Stem, Pos, YawDeg, true, InOutRemainingBudget, InOutPlayedSfx, QualityTier);
+				}
+				return;
+			}
+			const bool bStrikeHeight = (Slot.EffectPos != 0);
+			TotalSpawned += DispatchEgpStemLayers(PC, Net, Stem, Pos, YawDeg, bStrikeHeight, InOutRemainingBudget, InOutPlayedSfx, QualityTier);
+		};
+
+		for (const FRanSkillEffectSlot& Slot : SkillFx.SelfZones)
+		{
+			ProcessZoneOrPointSlot(Slot, FString(), CasterPos, false, CasterActor);
+		}
+		ProcessZoneOrPointSlot(SkillFx.HoldoutSlot, SkillFx.HoldoutEgp, CasterPos, false, CasterActor);
+		ProcessZoneOrPointSlot(SkillFx.SelfBodySlot, SkillFx.SelfBodyEgp, CasterPos, true, CasterActor);
+		ProcessZoneOrPointSlot(SkillFx.TargSlot, SkillFx.TargEgp, TargetPos, false, TargetActor);
+		for (const FRanSkillEffectSlot& Slot : SkillFx.TargZones)
+		{
+			ProcessZoneOrPointSlot(Slot, FString(), TargetPos, false, TargetActor);
+		}
+		for (const FRanSkillEffectSlot& Slot : SkillFx.TargBodies)
+		{
+			ProcessZoneOrPointSlot(Slot, FString(), TargetPos, true, TargetActor);
+		}
+
+		return TotalSpawned;
+	}
+
+	void FlushPendingSkillImpactForActor(UWorld* World, AActor* CasterActor)
+	{
+		if (!World || !CasterActor) return;
+		FRanCombatPoolState& Pool = GetPoolState(World);
+		FTimerManager& TM = World->GetTimerManager();
+
+		for (const TSharedPtr<FPendingSkillImpact>& Pending : Pool.PendingSkillImpacts)
+		{
+			if (!Pending.IsValid() || Pending->bDispatched) continue;
+			if (Pending->CasterActor.Get() != CasterActor) continue;
+
+			TM.ClearTimer(Pending->TimerHandle);
+			Pending->bDispatched = true;
+
+			ARanPlayerController* PC = Pending->PC.Get();
+			if (!PC || !IsValid(PC)) continue;
+			UGameInstance* GI = PC->GetGameInstance();
+			URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+			if (!Net) continue;
+
+			const FVector TgtPos = Pending->TargetActor.IsValid()
+				? Pending->TargetActor->GetActorLocation()
+				: Pending->TargetPos;
+			DispatchDelayedImpactSlots(
+				PC,
+				Net,
+				Pending->SkillFx,
+				Pending->CasterPos,
+				TgtPos,
+				Pending->YawDeg,
+				Pending->RemainingBudget,
+				Pending->PlayedSfx,
+				Pending->QualityTier,
+				Pending->CasterActor.Get(),
+				Pending->TargetActor.Get(),
+				false);
+		}
+	}
+}
+
 void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 	ARanPlayerController* PC,
 	int32 SkillMainID,
@@ -936,13 +1826,161 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 	if (!PC) return;
 
 	FString SkillName;
+	URanNetBridgeSubsystem* Net = nullptr;
 	if (UGameInstance* GI = PC->GetGameInstance())
 	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		Net = GI->GetSubsystem<URanNetBridgeSubsystem>();
+		if (Net)
 		{
 			SkillName = Net->GetSkillName(SkillMainID, SkillSubID);
 		}
 	}
+
+	const FVector Delta = TargetPos - CasterPos;
+	const FRotator CastRot = (Delta.SizeSquared2D() > 25.0) ? Delta.Rotation() : FRotator::ZeroRotator;
+	const float CastYawDeg = static_cast<float>(CastRot.Yaw);
+	const int32 QualityTier = ResolveQualityTier(PC->GetWorld());
+
+	// Phase E: Real SkillEffectsRegistry .egp VFX dispatch
+	if (Net)
+	{
+		FRanSkillEffectsEntry SkillFx;
+		if (Net->GetSkillEffectsEntry(SkillMainID, SkillSubID, SkillFx) && SkillEffectsHasAnyEgpStem(SkillFx))
+		{
+			AActor* CasterActor = FindNearestActorNear(PC, CasterPos, 180.0f, true);
+			AActor* TargetActor = FindNearestActorNear(PC, TargetPos, 240.0f, false);
+			int32 RemainingBudget = GetQualityTierEgpLayerCap(QualityTier);
+			TSet<FString> PlayedSfx;
+			int32 ImmediateSpawned = 0;
+			bool bHasDelayedImpact = false;
+
+			auto DispatchImmediateOrCheckDelayed = [&](const FRanSkillEffectSlot& Slot, const FString& FallbackStem, const FVector& Pos, bool bIsBody, AActor* BodyActor)
+			{
+				const FString Stem = ResolveSlotStem(Slot, FallbackStem);
+				if (Stem.IsEmpty()) return;
+				if (!IsImmediateEffectTime(Slot.EffectTime))
+				{
+					bHasDelayedImpact = true;
+					return;
+				}
+				if (RemainingBudget <= 0) return;
+				if (bIsBody)
+				{
+					if (BodyActor && IsValid(BodyActor))
+					{
+						const int32 BodyCnt = TriggerBodyEffectChar(PC, BodyActor, Stem, 1.8f);
+						ImmediateSpawned += BodyCnt;
+						RemainingBudget = FMath::Max(0, RemainingBudget - FMath::Max(BodyCnt, 1));
+					}
+					else
+					{
+						ImmediateSpawned += DispatchEgpStemLayers(PC, Net, Stem, Pos, CastYawDeg, true, RemainingBudget, PlayedSfx, QualityTier);
+					}
+					return;
+				}
+				const bool bStrikeHeight = (Slot.EffectPos != 0);
+				ImmediateSpawned += DispatchEgpStemLayers(PC, Net, Stem, Pos, CastYawDeg, bStrikeHeight, RemainingBudget, PlayedSfx, QualityTier);
+			};
+
+			for (const FRanSkillEffectSlot& Slot : SkillFx.SelfZones)
+			{
+				DispatchImmediateOrCheckDelayed(Slot, FString(), CasterPos, false, CasterActor);
+			}
+			DispatchImmediateOrCheckDelayed(SkillFx.HoldoutSlot, SkillFx.HoldoutEgp, CasterPos, false, CasterActor);
+			DispatchImmediateOrCheckDelayed(SkillFx.SelfBodySlot, SkillFx.SelfBodyEgp, CasterPos, true, CasterActor);
+			DispatchImmediateOrCheckDelayed(SkillFx.TargSlot, SkillFx.TargEgp, TargetPos, false, TargetActor);
+			for (const FRanSkillEffectSlot& Slot : SkillFx.TargZones)
+			{
+				DispatchImmediateOrCheckDelayed(Slot, FString(), TargetPos, false, TargetActor);
+			}
+			for (const FRanSkillEffectSlot& Slot : SkillFx.TargBodies)
+			{
+				DispatchImmediateOrCheckDelayed(Slot, FString(), TargetPos, true, TargetActor);
+			}
+
+			// Also count whether any delayed slot actually resolves EGP layers
+			if (bHasDelayedImpact && PC->GetWorld() && RemainingBudget > 0)
+			{
+				UWorld* World = PC->GetWorld();
+				FRanCombatPoolState& Pool = GetPoolState(World);
+				if (Pool.PendingSkillImpacts.Num() >= MaxPendingSkillImpacts)
+				{
+					if (Pool.PendingSkillImpacts[0].IsValid())
+					{
+						World->GetTimerManager().ClearTimer(Pool.PendingSkillImpacts[0]->TimerHandle);
+						Pool.PendingSkillImpacts[0]->bDispatched = true;
+					}
+					Pool.PendingSkillImpacts.RemoveAt(0);
+				}
+
+				TSharedPtr<FPendingSkillImpact> Pending = MakeShared<FPendingSkillImpact>();
+				Pending->PC = PC;
+				Pending->CasterActor = CasterActor;
+				Pending->TargetActor = TargetActor;
+				Pending->SkillFx = SkillFx;
+				Pending->CasterPos = CasterPos;
+				Pending->TargetPos = TargetPos;
+				Pending->YawDeg = CastYawDeg;
+				Pending->QualityTier = QualityTier;
+				Pending->RemainingBudget = RemainingBudget;
+				Pending->PlayedSfx = PlayedSfx;
+				Pending->bDispatched = false;
+
+				const float DelaySec = FMath::Clamp(SkillFx.Delay4Damage, 0.05f, 1.5f);
+				TWeakPtr<FPendingSkillImpact> WeakPending = Pending;
+				World->GetTimerManager().SetTimer(
+					Pending->TimerHandle,
+					FTimerDelegate::CreateLambda([WeakPending]()
+					{
+						TSharedPtr<FPendingSkillImpact> P = WeakPending.Pin();
+						if (!P.IsValid() || P->bDispatched) return;
+						P->bDispatched = true;
+
+						ARanPlayerController* LclPC = P->PC.Get();
+						if (!LclPC || !IsValid(LclPC)) return;
+						UGameInstance* LclGI = LclPC->GetGameInstance();
+						URanNetBridgeSubsystem* LclNet = LclGI ? LclGI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+						if (!LclNet) return;
+
+						const FVector LiveTargetPos = P->TargetActor.IsValid()
+							? P->TargetActor->GetActorLocation()
+							: P->TargetPos;
+						DispatchDelayedImpactSlots(
+							LclPC,
+							LclNet,
+							P->SkillFx,
+							P->CasterPos,
+							LiveTargetPos,
+							P->YawDeg,
+							P->RemainingBudget,
+							P->PlayedSfx,
+							P->QualityTier,
+							P->CasterActor.Get(),
+							P->TargetActor.Get(),
+							false);
+					}),
+					DelaySec,
+					false);
+				Pool.PendingSkillImpacts.Add(Pending);
+			}
+
+			if (ImmediateSpawned > 0 || bHasDelayedImpact)
+			{
+				if (APawn* LocalPawn = PC->GetPawn())
+				{
+					if (FVector::DistSquared2D(CasterPos, LocalPawn->GetActorLocation()) < 10000.0)
+					{
+						if (USceneComponent* AttachComp = FindLocalWeaponAttachComp(PC))
+						{
+							AttachOrTriggerWeaponTrail(AttachComp, FLinearColor(0.88f, 0.92f, 1.0f), 0.50f);
+						}
+					}
+				}
+				return;
+			}
+		}
+	}
+
 	const FString Low = SkillName.ToLower();
 
 	int32 WeaponClassIdx = 1;
@@ -1107,13 +2145,13 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 		}
 	}
 
-	const FVector Delta = TargetPos - CasterPos;
-	const FRotator CastRot = (Delta.SizeSquared2D() > 25.0) ? Delta.Rotation() : FRotator::ZeroRotator;
+	const FVector FallbackDelta = TargetPos - CasterPos;
+	const FRotator FallbackCastRot = (FallbackDelta.SizeSquared2D() > 25.0) ? FallbackDelta.Rotation() : FRotator::ZeroRotator;
 	const bool bBeamOrProjectile = (Primary == ERanVfxArchetype::Laser || Primary == ERanVfxArchetype::Bullet);
 	const FVector PrimarySpawnPos = bBeamOrProjectile ? (CasterPos + FVector(0.0, 0.0, 55.0)) : TargetPos;
 
-	SpawnSkillNiagara(PC, Primary, PrimarySpawnPos, CastRot, PrimaryColor, 1.20f);
-	SpawnSkillNiagara(PC, Secondary, TargetPos + FVector(0.0, 0.0, 32.0), CastRot, SecondaryColor, 0.90f);
+	SpawnSkillNiagara(PC, Primary, PrimarySpawnPos, FallbackCastRot, PrimaryColor, 1.20f);
+	SpawnSkillNiagara(PC, Secondary, TargetPos + FVector(0.0, 0.0, 32.0), FallbackCastRot, SecondaryColor, 0.90f);
 	PlayRanSfxAtLocation(PC, SfxKey, TargetPos, 0.74f);
 
 	// M3: Capped dynamic skill light bounce (max 4 concurrent, 0 on Low) + pooled ground impact decal (max 16)
@@ -1129,6 +2167,420 @@ void FRanVfxAudioManager::TriggerSkillVfxForSkill(
 			}
 		}
 	}
+}
+
+int32 FRanVfxAudioManager::AuditSkillEgpDispatch(ARanPlayerController* PC, int32 SkillMainID, int32 SkillSubID, int32 QualityTier)
+{
+	if (!PC) return 0;
+	UGameInstance* GI = PC->GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return 0;
+
+	FRanSkillEffectsEntry SkillFx;
+	if (!Net->GetSkillEffectsEntry(SkillMainID, SkillSubID, SkillFx) || !SkillEffectsHasAnyEgpStem(SkillFx))
+	{
+		return 0;
+	}
+
+	const FVector Origin = PC->GetPawn() ? PC->GetPawn()->GetActorLocation() : FVector::ZeroVector;
+	const FVector Target = Origin + FVector(220.0, 0.0, 0.0);
+	int32 RemainingBudget = GetQualityTierEgpLayerCap(FMath::Clamp(QualityTier, 0, 3));
+	TSet<FString> PlayedSfx;
+	return DispatchDelayedImpactSlots(
+		PC,
+		Net,
+		SkillFx,
+		Origin,
+		Target,
+		0.0f,
+		RemainingBudget,
+		PlayedSfx,
+		FMath::Clamp(QualityTier, 0, 3),
+		PC->GetPawn(),
+		nullptr,
+		true);
+}
+
+int32 FRanVfxAudioManager::TriggerBodyEffectChar(ARanPlayerController* PC, AActor* TargetActor, const FString& EffectCharStem, float Duration)
+{
+	if (!PC || !TargetActor || !IsValid(TargetActor) || EffectCharStem.TrimStartAndEnd().IsEmpty())
+	{
+		return 0;
+	}
+	UWorld* World = PC->GetWorld();
+	if (!World) return 0;
+	UGameInstance* GI = PC->GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return 0;
+
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	const int32 QualityTier = ResolveQualityTier(World);
+	const FVector ActorPos = TargetActor->GetActorLocation();
+	const float YawDeg = static_cast<float>(TargetActor->GetActorRotation().Yaw);
+	TSet<FString> PlayedSfx;
+	int32 TotalSpawned = 0;
+
+	const TArray<FRanEffectCharLayer> CharLayers = Net->GetEffectCharLayers(EffectCharStem);
+	FLinearColor DominantTint(1.0f, 0.72f, 0.28f, 1.0f);
+	float DominantIntensity = 1.25f;
+	bool bHasTint = false;
+
+	int32 Budget = GetQualityTierEgpLayerCap(QualityTier);
+	for (const FRanEffectCharLayer& CL : CharLayers)
+	{
+		if (!bHasTint && (CL.ColorR > 0.01f || CL.ColorG > 0.01f || CL.ColorB > 0.01f))
+		{
+			DominantTint = FLinearColor(
+				FMath::Clamp(CL.ColorR, 0.05f, 2.0f),
+				FMath::Clamp(CL.ColorG, 0.05f, 2.0f),
+				FMath::Clamp(CL.ColorB, 0.05f, 2.0f),
+				1.0f);
+			DominantIntensity = FMath::Clamp(CL.Intensity, 0.4f, 2.5f);
+			bHasTint = true;
+		}
+		if (!CL.EgpRef.IsEmpty() && Budget > 0)
+		{
+			TArray<FString> EgpParts;
+			CL.EgpRef.ParseIntoArray(EgpParts, TEXT(";"), true);
+			for (const FString& EgpPart : EgpParts)
+			{
+				if (Budget <= 0) break;
+				TotalSpawned += DispatchEgpStemLayers(PC, Net, EgpPart.TrimStartAndEnd(), ActorPos, YawDeg, true, Budget, PlayedSfx, QualityTier);
+			}
+		}
+		if (!CL.TextureStem.IsEmpty())
+		{
+			LoadEgpTexture(CL.TextureStem, Pool);
+		}
+	}
+
+	// If stem is directly an .egp body effect (e.g. SelfBodySlot/TargBodies)
+	if (CharLayers.Num() == 0 && Budget > 0)
+	{
+		TotalSpawned += DispatchEgpStemLayers(PC, Net, EffectCharStem, ActorPos, YawDeg, true, Budget, PlayedSfx, QualityTier);
+	}
+
+	// Transient emissive/overlay tint pulse on TargetActor's skeletal meshes
+	TArray<USkeletalMeshComponent*> SkelComps;
+	TargetActor->GetComponents<USkeletalMeshComponent>(SkelComps);
+	if (SkelComps.Num() > 0 && (CharLayers.Num() > 0 || TotalSpawned > 0))
+	{
+		if (!Pool.CachedHitFlashMat.IsValid())
+		{
+			if (UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, GHitFlashOverlayMatPath))
+			{
+				Pool.CachedHitFlashMat = TStrongObjectPtr<UMaterialInterface>(BaseMat);
+			}
+		}
+		UMaterialInterface* OverlayBase = Pool.CachedHitFlashMat.Get();
+		if (OverlayBase)
+		{
+			// Restore any prior EffectChar pulse on this actor first
+			for (int32 i = Pool.ActiveBodyEffectFlashes.Num() - 1; i >= 0; --i)
+			{
+				if (Pool.ActiveBodyEffectFlashes[i].Actor.Get() == TargetActor)
+				{
+					FBodyEffectFlashEntry& Old = Pool.ActiveBodyEffectFlashes[i];
+					for (const TWeakObjectPtr<USkeletalMeshComponent>& WS : Old.SkelComps)
+					{
+						if (USkeletalMeshComponent* S = WS.Get())
+						{
+							if (IsValid(S) && S->GetOverlayMaterial() == Old.PulseMID.Get())
+							{
+								S->SetOverlayMaterial(Old.PrevOverlay.Get());
+							}
+						}
+					}
+					Pool.ActiveBodyEffectFlashes.RemoveAtSwap(i);
+				}
+			}
+
+			UMaterialInstanceDynamic* PulseMID = UMaterialInstanceDynamic::Create(OverlayBase, TargetActor);
+			if (PulseMID)
+			{
+				PulseMID->SetVectorParameterValue(TEXT("FlashColor"), DominantTint);
+				PulseMID->SetVectorParameterValue(TEXT("TintColor"), DominantTint);
+				PulseMID->SetScalarParameterValue(TEXT("FlashStrength"), FMath::Clamp(DominantIntensity * 0.65f, 0.25f, 1.5f));
+
+				FBodyEffectFlashEntry Flash;
+				Flash.Actor = TargetActor;
+				Flash.PulseMID = PulseMID;
+				Flash.Tint = DominantTint;
+				Flash.Duration = FMath::Clamp(Duration, 0.25f, 6.0f);
+				Flash.Remaining = Flash.Duration;
+				Flash.Intensity = FMath::Clamp(DominantIntensity * 0.75f, 0.3f, 1.6f);
+				Flash.PrevOverlay = SkelComps[0]->GetOverlayMaterial();
+
+				for (USkeletalMeshComponent* Skel : SkelComps)
+				{
+					if (Skel && IsValid(Skel))
+					{
+						Skel->SetOverlayMaterial(PulseMID);
+						Flash.SkelComps.Add(Skel);
+					}
+				}
+				Pool.ActiveBodyEffectFlashes.Add(Flash);
+				++TotalSpawned;
+			}
+		}
+	}
+
+	return TotalSpawned;
+}
+
+void FRanVfxAudioManager::StopLoopingAnimAudioForActor(AActor* OwnerActor)
+{
+	if (!OwnerActor) return;
+	UWorld* World = OwnerActor->GetWorld();
+	if (!World) return;
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	const FObjectKey ActorKey(OwnerActor);
+
+	if (TArray<FTimerHandle>* Timers = Pool.ActiveAnimTimers.Find(ActorKey))
+	{
+		FTimerManager& TM = World->GetTimerManager();
+		for (FTimerHandle& H : *Timers)
+		{
+			TM.ClearTimer(H);
+		}
+		Pool.ActiveAnimTimers.Remove(ActorKey);
+	}
+
+	if (TArray<TWeakObjectPtr<UAudioComponent>>* Comps = Pool.ActiveLoopingAnimAudio.Find(ActorKey))
+	{
+		for (const TWeakObjectPtr<UAudioComponent>& WeakAC : *Comps)
+		{
+			if (UAudioComponent* AC = WeakAC.Get())
+			{
+				if (IsValid(AC))
+				{
+					AC->Stop();
+					AC->DestroyComponent();
+				}
+			}
+		}
+		Pool.ActiveLoopingAnimAudio.Remove(ActorKey);
+	}
+}
+
+void FRanVfxAudioManager::ScheduleAnimCfgEvents(
+	ARanPlayerController* PC,
+	AActor* OwnerActor,
+	const UAnimSequence* PlayedSeq,
+	const FString& CfgHintOrSkeleton,
+	int32 ClipRoleMainType,
+	int32 ClipSubType,
+	const FVector& WorldPos,
+	float PlayRate,
+	int32 SkillMainID,
+	int32 SkillSubID)
+{
+	if (!PC) return;
+	UWorld* World = PC->GetWorld();
+	if (!World) return;
+
+	if (OwnerActor)
+	{
+		StopLoopingAnimAudioForActor(OwnerActor);
+	}
+
+	UGameInstance* GI = PC->GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return;
+
+	int32 EffectiveMain = ClipRoleMainType;
+	int32 EffectiveSub = ClipSubType;
+	if (SkillMainID >= 0)
+	{
+		FRanSkillEffectsEntry SkillFx;
+		if (Net->GetSkillEffectsEntry(SkillMainID, SkillSubID, SkillFx))
+		{
+			if (SkillFx.AnimMain > 0) EffectiveMain = SkillFx.AnimMain;
+			if (SkillFx.AnimSub > 0) EffectiveSub = SkillFx.AnimSub;
+		}
+	}
+
+	FRanAnimCfgEntry Entry;
+	bool bFound = false;
+	const FString HintTrim = CfgHintOrSkeleton.TrimStartAndEnd();
+	if (!HintTrim.IsEmpty())
+	{
+		bFound = Net->GetAnimCfgEntry(HintTrim, Entry);
+		if (!bFound)
+		{
+			bFound = Net->FindAnimCfgByAction(HintTrim, EffectiveMain, EffectiveSub, Entry);
+			if (!bFound && EffectiveSub != 0)
+			{
+				bFound = Net->FindAnimCfgByAction(HintTrim, EffectiveMain, 0, Entry);
+			}
+			// Fallback mapping between Ran spec enum (Skill=5, Die=7) and DxAniKeys (AN_SKILL_A=9, AN_DIE=6)
+			if (!bFound && EffectiveMain == 5)
+			{
+				bFound = Net->FindAnimCfgByAction(HintTrim, 9, EffectiveSub, Entry)
+					|| Net->FindAnimCfgByAction(HintTrim, 9, 0, Entry)
+					|| Net->FindAnimCfgByAction(HintTrim, 4, 0, Entry);
+			}
+			else if (!bFound && EffectiveMain == 9)
+			{
+				bFound = Net->FindAnimCfgByAction(HintTrim, 5, EffectiveSub, Entry)
+					|| Net->FindAnimCfgByAction(HintTrim, 5, 0, Entry);
+			}
+			else if (!bFound && EffectiveMain == 7)
+			{
+				bFound = Net->FindAnimCfgByAction(HintTrim, 6, 0, Entry);
+			}
+		}
+	}
+
+	if (!bFound || (Entry.SoundEvents.Num() == 0 && Entry.StrikeEvents.Num() == 0))
+	{
+		return;
+	}
+
+	const float SeqLen = PlayedSeq ? PlayedSeq->GetPlayLength() : 0.0f;
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	FTimerManager& TM = World->GetTimerManager();
+	const FObjectKey ActorKey(OwnerActor);
+	const TWeakObjectPtr<ARanPlayerController> WeakPC(PC);
+	const TWeakObjectPtr<AActor> WeakOwner(OwnerActor);
+	const bool bHasActor = (OwnerActor != nullptr);
+
+	for (const FRanAnimSoundEvent& Ev : Entry.SoundEvents)
+	{
+		if (Ev.WavStem.IsEmpty()) continue;
+		const float DelaySec = Entry.FrameToSeconds(Ev.Frame, SeqLen, PlayRate);
+		if (DelaySec <= 0.015f)
+		{
+			PlaySoundAtLocationByStem(PC, Ev.WavStem, WorldPos, Ev.bLoop, OwnerActor, 0.78f);
+		}
+		else
+		{
+			FTimerHandle H;
+			const FString WavStemCopy = Ev.WavStem;
+			const bool bLoopCopy = Ev.bLoop;
+			TM.SetTimer(
+				H,
+				FTimerDelegate::CreateLambda([WeakPC, WeakOwner, bHasActor, WavStemCopy, bLoopCopy, WorldPos]()
+				{
+					ARanPlayerController* LclPC = WeakPC.Get();
+					if (!LclPC || !IsValid(LclPC)) return;
+					if (bHasActor && !WeakOwner.IsValid()) return;
+					AActor* LclOwner = WeakOwner.Get();
+					const FVector Pos = LclOwner ? LclOwner->GetActorLocation() : WorldPos;
+					PlaySoundAtLocationByStem(LclPC, WavStemCopy, Pos, bLoopCopy, LclOwner, 0.78f);
+				}),
+				DelaySec,
+				false);
+			if (OwnerActor)
+			{
+				Pool.ActiveAnimTimers.FindOrAdd(ActorKey).Add(H);
+			}
+		}
+	}
+
+	for (const FRanAnimStrikeEvent& St : Entry.StrikeEvents)
+	{
+		const float DelaySec = Entry.FrameToSeconds(St.Frame, SeqLen, PlayRate);
+		auto DispatchStrike = [WeakPC, WeakOwner, bHasActor, WorldPos]()
+		{
+			ARanPlayerController* LclPC = WeakPC.Get();
+			if (!LclPC || !IsValid(LclPC)) return;
+			if (bHasActor && !WeakOwner.IsValid()) return;
+			AActor* LclOwner = WeakOwner.Get();
+			const FVector StrikePos = FindActorStrikePos(LclOwner, WorldPos);
+			SpawnHitSpark(LclPC, StrikePos, false);
+			if (LclOwner)
+			{
+				FlushPendingSkillImpactForActor(LclPC->GetWorld(), LclOwner);
+			}
+		};
+
+		if (DelaySec <= 0.015f)
+		{
+			DispatchStrike();
+		}
+		else
+		{
+			FTimerHandle H;
+			TM.SetTimer(H, FTimerDelegate::CreateLambda(DispatchStrike), DelaySec, false);
+			if (OwnerActor)
+			{
+				Pool.ActiveAnimTimers.FindOrAdd(ActorKey).Add(H);
+			}
+		}
+	}
+}
+
+UAudioComponent* FRanVfxAudioManager::PlaySoundAtLocationByStem(
+	ARanPlayerController* PC,
+	const FString& WavStem,
+	const FVector& WorldPos,
+	bool bLoop,
+	AActor* OwnerActor,
+	float Volume)
+{
+	if (!PC || WavStem.TrimStartAndEnd().IsEmpty()) return nullptr;
+	EnsureAudioSettingsLoaded();
+	if (IsAudioMuted() || PC->IsAudioMuted()) return nullptr;
+
+	const float EffectiveVol = FMath::Clamp(Volume * GetSFXVolume(), 0.0f, 1.0f);
+	if (EffectiveVol <= KINDA_SMALL_NUMBER) return nullptr;
+
+	USoundWave* SW = ResolveSoundWave(PC, WavStem);
+	if (!SW) return nullptr;
+
+	USoundWave* PlaySW = SW;
+	if (bLoop)
+	{
+		if (UWorld* World = PC->GetWorld())
+		{
+			FRanCombatPoolState& Pool = GetPoolState(World);
+			const FString LoopKey = FPaths::GetBaseFilename(WavStem.TrimStartAndEnd()).ToLower();
+			if (const TStrongObjectPtr<USoundWave>* CachedLoop = Pool.CachedLoopingSfxMap.Find(LoopKey))
+			{
+				if (CachedLoop->IsValid())
+				{
+					PlaySW = CachedLoop->Get();
+				}
+			}
+			if (PlaySW == SW)
+			{
+				if (USoundWave* Dup = DuplicateObject<USoundWave>(SW, GetTransientPackage()))
+				{
+					Dup->bLooping = true;
+					Pool.CachedLoopingSfxMap.Add(LoopKey, TStrongObjectPtr<USoundWave>(Dup));
+					PlaySW = Dup;
+				}
+			}
+		}
+	}
+
+	UAudioComponent* Comp = nullptr;
+	if (OwnerActor && IsValid(OwnerActor) && OwnerActor->GetRootComponent())
+	{
+		Comp = UGameplayStatics::SpawnSoundAttached(
+			PlaySW,
+			OwnerActor->GetRootComponent(),
+			NAME_None,
+			FVector::ZeroVector,
+			EAttachLocation::SnapToTarget,
+			true,
+			EffectiveVol);
+	}
+	else
+	{
+		Comp = UGameplayStatics::SpawnSoundAtLocation(PC, PlaySW, WorldPos, FRotator::ZeroRotator, EffectiveVol);
+	}
+
+	if (bLoop && Comp && OwnerActor && IsValid(OwnerActor))
+	{
+		if (UWorld* World = PC->GetWorld())
+		{
+			FRanCombatPoolState& Pool = GetPoolState(World);
+			Pool.ActiveLoopingAnimAudio.FindOrAdd(FObjectKey(OwnerActor)).Add(Comp);
+		}
+	}
+	return Comp;
 }
 
 void FRanVfxAudioManager::TriggerClassCombatVfx(
@@ -1230,6 +2682,7 @@ USoundWave* FRanVfxAudioManager::ResolveSoundWave(ARanPlayerController* PC, cons
 	const FString KeyTrim = LogicalKey.TrimStartAndEnd();
 	if (KeyTrim.IsEmpty()) return nullptr;
 
+	const FString BaseStem = FPaths::GetBaseFilename(KeyTrim).ToLower();
 	const FString CacheKey = KeyTrim.ToLower();
 	if (PC)
 	{
@@ -1238,6 +2691,17 @@ USoundWave* FRanVfxAudioManager::ResolveSoundWave(ARanPlayerController* PC, cons
 			if (Cached->Get())
 			{
 				return Cached->Get();
+			}
+		}
+		if (UWorld* World = PC->GetWorld())
+		{
+			FRanCombatPoolState& Pool = GetPoolState(World);
+			if (const TStrongObjectPtr<USoundWave>* SfxCached = Pool.CachedSfxMap.Find(BaseStem))
+			{
+				if (SfxCached->IsValid())
+				{
+					return SfxCached->Get();
+				}
 			}
 		}
 	}
@@ -1254,10 +2718,24 @@ USoundWave* FRanVfxAudioManager::ResolveSoundWave(ARanPlayerController* PC, cons
 				{
 					SW = LoadObject<USoundWave>(nullptr, *RegPath);
 				}
+				if (!SW && !BaseStem.IsEmpty() && BaseStem != CacheKey)
+				{
+					const FString StemRegPath = Net->ResolveAudioAssetPath(BaseStem);
+					if (!StemRegPath.IsEmpty())
+					{
+						SW = LoadObject<USoundWave>(nullptr, *StemRegPath);
+					}
+				}
 			}
 		}
 	}
 
+	if (!SW && !BaseStem.IsEmpty())
+	{
+		const FString SfxStem = BaseStem.StartsWith(TEXT("sfx_")) ? BaseStem : (TEXT("SFX_") + BaseStem);
+		const FString SfxPhaseEPath = FString::Printf(TEXT("/Game/Audio/SFX/%s.%s"), *SfxStem, *SfxStem);
+		SW = LoadObject<USoundWave>(nullptr, *SfxPhaseEPath);
+	}
 	if (!SW)
 	{
 		const FString SfxSubPath = FString::Printf(TEXT("/Game/Audio/SFX/%s.%s"), *KeyTrim, *KeyTrim);
@@ -1292,6 +2770,14 @@ USoundWave* FRanVfxAudioManager::ResolveSoundWave(ARanPlayerController* PC, cons
 	if (PC && SW)
 	{
 		PC->CachedSoundWaves.Add(CacheKey, SW);
+		if (UWorld* World = PC->GetWorld())
+		{
+			FRanCombatPoolState& Pool = GetPoolState(World);
+			if (!BaseStem.IsEmpty())
+			{
+				Pool.CachedSfxMap.Add(BaseStem, TStrongObjectPtr<USoundWave>(SW));
+			}
+		}
 	}
 	return SW;
 }
@@ -1549,4 +3035,71 @@ void FRanVfxAudioManager::PlayFootstepSfx(ARanPlayerController* PC, const FVecto
 	};
 	const int32 Idx = ((StepIndex % 4) + 4) % 4;
 	PlayRanSfxAtLocation(PC, FootKeys[Idx], WorldLoc, 0.42f);
+}
+
+AActor* FRanVfxAudioManager::FindNearestActorNear(ARanPlayerController* PC, const FVector& WorldPos, float MaxDistCm, bool bPreferPawn)
+{
+	if (!PC) return nullptr;
+	const double MaxSq = static_cast<double>(MaxDistCm) * static_cast<double>(MaxDistCm);
+	AActor* BestActor = nullptr;
+	double BestSq = MaxSq;
+
+	if (bPreferPawn)
+	{
+		if (APawn* P = PC->GetPawn())
+		{
+			const double Sq = FVector::DistSquared2D(P->GetActorLocation(), WorldPos);
+			if (Sq <= BestSq)
+			{
+				BestSq = Sq;
+				BestActor = P;
+			}
+		}
+	}
+
+	if (AActor* Sel = PC->SelectedTargetActor.Get())
+	{
+		if (IsValid(Sel))
+		{
+			const double Sq = FVector::DistSquared2D(Sel->GetActorLocation(), WorldPos);
+			if (Sq <= BestSq)
+			{
+				BestSq = Sq;
+				BestActor = Sel;
+			}
+		}
+	}
+
+	for (const auto& Pair : PC->SpawnedCrows)
+	{
+		if (AActor* A = Pair.Value.Actor.Get())
+		{
+			if (IsValid(A))
+			{
+				const double Sq = FVector::DistSquared2D(A->GetActorLocation(), WorldPos);
+				if (Sq < BestSq)
+				{
+					BestSq = Sq;
+					BestActor = A;
+				}
+			}
+		}
+	}
+
+	for (const auto& Pair : PC->SpawnedPlayers)
+	{
+		if (AActor* A = Pair.Value.Actor.Get())
+		{
+			if (IsValid(A))
+			{
+				const double Sq = FVector::DistSquared2D(A->GetActorLocation(), WorldPos);
+				if (Sq < BestSq)
+				{
+					BestSq = Sq;
+					BestActor = A;
+				}
+			}
+		}
+	}
+	return BestActor;
 }
