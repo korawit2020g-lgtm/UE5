@@ -1,9 +1,9 @@
 {
-  "version": "4.9.0",
+  "version": "4.9.1",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-17 19:00:30",
+  "buildDate": "2026-12-17 22:35:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.9.0 (Phase G — Complete GLogic.rcc Tables & Live-Enabled Juver2010 Subsystems: ItemMix, PandoraBox, Contri/Currency Shops, SkillPurchase, Codex, Activity, BattlePass, DailyLogin, PartyFinder, ShopItemSearch, Gacha, BossViewer, PlatBuff, GameItemShop, PersonalLock, PBG, WoE, AutoPilot/AutoPotion, TransformSkinSet & PKCombo)"
+  "notes": "v4.9.1 (Full Equipment, Weapon, Headgear, Wing, Vehicle & Female Dual-Gender Overhaul — 4,493 Re-baked Assets, 8-Column Gender-Aware ItemCpsMap 12,404/12,501, Exact Decrypted AttBoneRegistry 3,438 Rows, Unified Modular Skeletal Equipment & CharSelect Lv.250 Fix)"
 }

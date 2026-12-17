@@ -1682,9 +1682,19 @@ void FRanPhaseGWindows::RefreshBuffBar(ARanPlayerController* PC)
 		return;
 	}
 
-	const TArray<FRanActiveSkillFactSlot> Slots = Net->GetLocalActiveBuffSlots();
+	const TArray<FRanActiveSkillFactSlot> RawSlots = Net->GetLocalActiveBuffSlots();
+	TArray<FRanActiveSkillFactSlot> Slots;
+	Slots.Reserve(RawSlots.Num());
+	for (const FRanActiveSkillFactSlot& S : RawSlots)
+	{
+		if (S.bActive && S.SkillMain >= 0 && S.SkillMain < 65535 && S.SkillSub >= 0 && S.SkillSub < 65535)
+		{
+			Slots.Add(S);
+		}
+	}
 	if (Slots.Num() == 0)
 	{
+		BuffBarRowBox->ClearChildren();
 		BuffBarContainerBox->SetVisibility(EVisibility::Collapsed);
 		return;
 	}

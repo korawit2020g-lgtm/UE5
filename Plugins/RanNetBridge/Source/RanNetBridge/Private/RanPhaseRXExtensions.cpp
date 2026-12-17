@@ -838,6 +838,46 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 					}
 				}
 			}
+			for (int32 SlotIdx = 1; SlotIdx <= 4; ++SlotIdx)
+			{
+				FString CliSlotAsset;
+				const FString FlagName = FString::Printf(TEXT("RanTestBodySlot%d="), SlotIdx);
+				if (FParse::Value(FCommandLine::Get(), *FlagName, CliSlotAsset))
+				{
+					CliSlotAsset = CliSlotAsset.TrimStartAndEnd();
+					if (!CliSlotAsset.IsEmpty())
+					{
+						if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+						{
+							RC->SetBodyArmorMeshByPath(SlotIdx, CliSlotAsset);
+						}
+					}
+				}
+			}
+			FString CliWings;
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestWings="), CliWings))
+			{
+				CliWings = CliWings.TrimStartAndEnd();
+				if (!CliWings.IsEmpty())
+				{
+					if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+					{
+						RC->SetWingsFromPutOn(true, CliWings);
+					}
+				}
+			}
+			FString CliVehicle;
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestVehicle="), CliVehicle))
+			{
+				CliVehicle = CliVehicle.TrimStartAndEnd();
+				if (!CliVehicle.IsEmpty())
+				{
+					if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+					{
+						RC->SetVehicleStateFromServer(true, 1, CliVehicle);
+					}
+				}
+			}
 			int32 TestVal = 0;
 			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestFace="), TestVal))
 			{
@@ -859,6 +899,19 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 				{
 					RC->SetWeaponType(TestVal);
 					RC->SetWeaponVisible(true);
+				}
+			}
+			FString CliCustomWeapon;
+			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestCustomWeapon="), CliCustomWeapon))
+			{
+				CliCustomWeapon = CliCustomWeapon.TrimStartAndEnd();
+				if (!CliCustomWeapon.IsEmpty())
+				{
+					if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+					{
+						RC->SetCustomWeaponMesh(CliCustomWeapon, -1);
+						RC->SetWeaponVisible(true);
+					}
 				}
 			}
 			if (FParse::Value(FCommandLine::Get(), TEXT("RanTestGrade="), TestVal))
@@ -1596,30 +1649,66 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
 		URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		const bool bIsFemale = Info && ((Info->ClassFlags & (0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)) != 0);
+
+		// Helper: read effective slot from LobbyCharInfo (disguise already resolved into PutOnMainIDs/SubIDs by SCHARINFO_LOBBY parser)
+		auto GetEffectiveLobbySlot = [Info](int32 SlotIdx, int32& OutM, int32& OutS) -> bool
+		{
+			OutM = -1; OutS = -1;
+			if (!Info) return false;
+			if (Info->PutOnMainIDs.IsValidIndex(SlotIdx) && Info->PutOnSubIDs.IsValidIndex(SlotIdx)
+				&& Info->PutOnMainIDs[SlotIdx] >= 0 && Info->PutOnSubIDs[SlotIdx] >= 0)
+			{
+				OutM = Info->PutOnMainIDs[SlotIdx];
+				OutS = Info->PutOnSubIDs[SlotIdx];
+				return true;
+			}
+			return false;
+		};
+
 		int32 ClassIdx = 1;
 		FString WeaponCps, WeaponGear;
 		bool bHasLobbyWeapon = false;
-		if (Info && Info->PutOnMainIDs.Num() >= 13 && Info->PutOnSubIDs.Num() >= 13)
+		int32 RWeaponM = -1, RWeaponS = -1;
+		int32 LWeaponM = -1, LWeaponS = -1;
+		for (int32 WSlot : { 5, 11 })
 		{
-			for (int32 WSlot : { 5, 6, 11, 12 })
+			int32 WM = -1, WS = -1;
+			if (GetEffectiveLobbySlot(WSlot, WM, WS))
 			{
-				if (Info->PutOnMainIDs[WSlot] >= 0)
+				bHasLobbyWeapon = true;
+				RWeaponM = WM; RWeaponS = WS;
+				if (Net)
 				{
-					bHasLobbyWeapon = true;
-					if (Net && WeaponCps.IsEmpty())
-					{
-						WeaponCps = Net->GetItemCpsFileName(Info->PutOnMainIDs[WSlot], Info->PutOnSubIDs[WSlot]);
-						WeaponGear = Net->GetItemCpsAsset(Info->PutOnMainIDs[WSlot], Info->PutOnSubIDs[WSlot]);
-					}
+					WeaponCps = Net->GetItemCpsFileNameForGender(WM, WS, bIsFemale);
+					WeaponGear = Net->GetItemCpsAssetForGender(WM, WS, bIsFemale);
 				}
+				break;
+			}
+		}
+		for (int32 WSlot : { 6, 12 })
+		{
+			int32 WM = -1, WS = -1;
+			if (GetEffectiveLobbySlot(WSlot, WM, WS))
+			{
+				bHasLobbyWeapon = true;
+				LWeaponM = WM; LWeaponS = WS;
+				if (Net && WeaponCps.IsEmpty())
+				{
+					WeaponCps = Net->GetItemCpsFileNameForGender(WM, WS, bIsFemale);
+					WeaponGear = Net->GetItemCpsAssetForGender(WM, WS, bIsFemale);
+				}
+				break;
 			}
 		}
 		if (Info)
 		{
 			ClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(Info->ClassFlags, WeaponCps, WeaponGear);
 		}
-		const bool bIsFemale = Info && ((Info->ClassFlags & (0x0004 | 0x0008 | 0x0020 | 0x0040 | 0x0080 | 0x0800 | 0x2000 | 0x8000)) != 0);
+
+		// v4.9.1: ALWAYS clear all previous character slots before applying new preview!
 		RanChar->SetGenderFemale(bIsFemale);
+		RanChar->ClearAllEquipmentSlots();
 		RanChar->SetFaceStyle(Info ? Info->FaceIdx : 0);
 		RanChar->SetHairStyle(Info ? Info->HairIdx : 0, Info ? Info->HairColor : 0);
 		RanChar->SetWeaponType(ClassIdx);
@@ -1628,43 +1717,53 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 		bool bAppliedAnyArmor = false;
 		if (Info && Info->PutOnMainIDs.Num() >= 13 && Info->PutOnSubIDs.Num() >= 13)
 		{
-			if (Info->PutOnMainIDs[0] >= 0 && Net)
+			int32 HeadM = -1, HeadS = -1;
+			if (GetEffectiveLobbySlot(0, HeadM, HeadS) && Net)
 			{
-				const FString HeadGear = Net->GetItemCpsAsset(Info->PutOnMainIDs[0], Info->PutOnSubIDs[0]);
-				if (!HeadGear.IsEmpty()) RanChar->SetHeadGearMesh(HeadGear);
+				const FString HeadGear = Net->GetItemCpsAssetForGender(HeadM, HeadS, bIsFemale);
+				const FString HeadCps = Net->GetItemCpsFileNameForGender(HeadM, HeadS, bIsFemale);
+				RanChar->SetHeadGearMesh(!HeadGear.IsEmpty() ? HeadGear : HeadCps);
 			}
 			for (int32 Slot : { 1, 2, 3, 4 })
 			{
-				if (Info->PutOnMainIDs[Slot] >= 0)
+				int32 AM = -1, AS = -1;
+				if (GetEffectiveLobbySlot(Slot, AM, AS))
 				{
-					RanChar->SetBodyArmorVariant(Slot, Info->PutOnMainIDs[Slot], Info->PutOnSubIDs[Slot]);
+					RanChar->SetBodyArmorVariant(Slot, AM, AS);
 					bAppliedAnyArmor = true;
 				}
 			}
-			for (int32 WSlot : { 5, 6, 11, 12 })
+			if (RWeaponM >= 0 && Net)
 			{
-				if (Info->PutOnMainIDs[WSlot] >= 0 && Net)
+				const FString WAsset = Net->GetItemCpsAssetForGender(RWeaponM, RWeaponS, bIsFemale);
+				const FString WCps = Net->GetItemCpsFileNameForGender(RWeaponM, RWeaponS, bIsFemale);
+				const FString WToken = !WAsset.IsEmpty() ? WAsset : WCps;
+				if (!WToken.IsEmpty())
 				{
-					const FString WAsset = Net->GetItemCpsAsset(Info->PutOnMainIDs[WSlot], Info->PutOnSubIDs[WSlot]);
-					if (!WAsset.IsEmpty())
-					{
-						RanChar->SetCustomWeaponMesh(WAsset, ClassIdx);
-						break;
-					}
+					RanChar->SetCustomWeaponMesh(WToken, ClassIdx);
 				}
 			}
-			if (Info->PutOnMainIDs.IsValidIndex(19) && Info->PutOnSubIDs.IsValidIndex(19) && Info->PutOnMainIDs[19] >= 0)
+			if (LWeaponM >= 0 && Net)
 			{
-				const FString WingAsset = Net ? Net->GetItemCpsAsset(Info->PutOnMainIDs[19], Info->PutOnSubIDs[19]) : FString();
-				RanChar->SetWingsFromPutOn(true, WingAsset);
+				const FString LAsset = Net->GetItemCpsAssetForGender(LWeaponM, LWeaponS, bIsFemale);
+				const FString LCps = Net->GetItemCpsFileNameForGender(LWeaponM, LWeaponS, bIsFemale);
+				RanChar->SetLeftWeaponVisible(true, !LAsset.IsEmpty() ? LAsset : LCps);
+			}
+			int32 WingM = -1, WingS = -1;
+			if (GetEffectiveLobbySlot(19, WingM, WingS) && Net)
+			{
+				const FString WingAsset = Net->GetItemCpsAssetForGender(WingM, WingS, bIsFemale);
+				const FString WingCps = Net->GetItemCpsFileNameForGender(WingM, WingS, bIsFemale);
+				RanChar->SetWingsFromPutOn(true, !WingAsset.IsEmpty() ? WingAsset : WingCps);
 			}
 			else
 			{
 				RanChar->SetWingsFromPutOn(false);
 			}
-			if (RanChar->IsVehicleMounted() && Info->PutOnMainIDs.IsValidIndex(13) && Info->PutOnSubIDs.IsValidIndex(13) && Info->PutOnMainIDs[13] >= 0 && Net)
+			int32 VehM = -1, VehS = -1;
+			if (RanChar->IsVehicleMounted() && GetEffectiveLobbySlot(13, VehM, VehS) && Net)
 			{
-				const FString VehAsset = Net->GetItemCpsAsset(Info->PutOnMainIDs[13], Info->PutOnSubIDs[13]);
+				const FString VehAsset = Net->GetItemCpsAssetForGender(VehM, VehS, bIsFemale);
 				RanChar->SetVehicleStateFromServer(true, RanChar->GetVehicleType(), VehAsset);
 			}
 		}

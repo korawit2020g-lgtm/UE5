@@ -6360,7 +6360,7 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 						SNew(SHorizontalBox)
 						+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 8, 0)
 						[
-							SNew(SBox).WidthOverride(34.0f).HeightOverride(34.0f)
+							SNew(SBox).WidthOverride(52.0f).HeightOverride(34.0f)
 							[
 								SNew(SBorder)
 								.BorderImage(WhiteBrush)
@@ -8725,41 +8725,55 @@ void ARanPlayerController::HandlePutOnItemReceived(int32 SlotIndex, int32 MainID
 	// Update 3D modular headgear (Slot 0), body armor (1..4), active weapon mesh (RHAND=5, LHAND=6, RHAND_S=11, LHAND_S=12), vehicle (13), or wings (19)
 	if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 	{
-		const FString GearAsset = Net ? Net->GetItemCpsAsset(MainID, SubID) : FString();
-		const bool bUseSub = (Net && Net->IsUseArmSub());
-		if (SlotIndex == 0 && !GearAsset.IsEmpty())
+		// v4.9.1: Honor Costume DisguiseMainID/SubID when present on EquippedPutOnItems!
+		int32 VisMainID = MainID;
+		int32 VisSubID = SubID;
+		if (Net)
 		{
-			RanChar->SetHeadGearMesh(GearAsset);
+			FRanPutOnItemInfo EqInfo;
+			if (Net->GetEquippedPutOnItem(SlotIndex, EqInfo) && EqInfo.DisguiseMainID >= 0 && EqInfo.DisguiseSubID >= 0)
+			{
+				VisMainID = EqInfo.DisguiseMainID;
+				VisSubID = EqInfo.DisguiseSubID;
+			}
+		}
+		const bool bFemaleChar = RanChar->IsFemaleCharacter();
+		const FString GearAsset = Net ? Net->GetItemCpsAssetForGender(VisMainID, VisSubID, bFemaleChar) : FString();
+		const FString GearCps = Net ? Net->GetItemCpsFileNameForGender(VisMainID, VisSubID, bFemaleChar) : FString();
+		const FString GearToken = !GearAsset.IsEmpty() ? GearAsset : GearCps;
+		const bool bUseSub = (Net && Net->IsUseArmSub());
+		if (SlotIndex == 0 && !GearToken.IsEmpty())
+		{
+			RanChar->SetHeadGearMesh(GearToken);
 		}
 		else if (SlotIndex == 1 || SlotIndex == 2 || SlotIndex == 3 || SlotIndex == 4)
 		{
-			RanChar->SetBodyArmorVariant(SlotIndex, MainID, SubID);
+			RanChar->SetBodyArmorVariant(SlotIndex, VisMainID, VisSubID);
 		}
 		else if (SlotIndex == 19)
 		{
-			RanChar->SetWingsFromPutOn(true, GearAsset);
+			RanChar->SetWingsFromPutOn(true, GearToken);
 		}
 		else if (SlotIndex == 13)
 		{
 			if (RanChar->IsVehicleMounted())
 			{
-				RanChar->SetVehicleStateFromServer(true, RanChar->GetVehicleType(), GearAsset);
+				RanChar->SetVehicleStateFromServer(true, RanChar->GetVehicleType(), GearToken);
 			}
 		}
 		else if (((SlotIndex == 5 || SlotIndex == 6) && !bUseSub) || ((SlotIndex == 11 || SlotIndex == 12) && bUseSub))
 		{
-			const FString WeaponCps = Net ? Net->GetItemCpsFileName(MainID, SubID) : FString();
-			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, WeaponCps, GearAsset);
+			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, GearCps, GearAsset);
 			if (SlotIndex == 6 || SlotIndex == 12)
 			{
-				RanChar->SetLeftWeaponVisible(true, GearAsset);
+				RanChar->SetLeftWeaponVisible(true, GearToken);
 			}
 			else
 			{
 				RanChar->SetWeaponType(Archetype);
-				if (!GearAsset.IsEmpty())
+				if (!GearToken.IsEmpty())
 				{
-					RanChar->SetCustomWeaponMesh(GearAsset, Archetype);
+					RanChar->SetCustomWeaponMesh(GearToken, Archetype);
 				}
 				RanChar->SetWeaponVisible(true);
 				int32 EffectiveGrade = RanChar->GetWeaponUpgradeGrade();
@@ -11191,7 +11205,7 @@ void ARanPlayerController::RefreshSkillWindowUI()
 								SNew(SHorizontalBox)
 								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)
 								[
-									SNew(SBox).WidthOverride(34.0f).HeightOverride(34.0f)
+									SNew(SBox).WidthOverride(52.0f).HeightOverride(34.0f)
 									[
 										Brush.IsValid()
 										? StaticCastSharedRef<SWidget>(SNew(SImage).Image(Brush.Get()))
@@ -13967,20 +13981,32 @@ void ARanPlayerController::HandleArmSubChanged(bool bUseArmSub)
 		FRanPutOnItemInfo MainEq, SubEq;
 		const bool bHasMain = Net && Net->GetEquippedPutOnItem(MainSlot, MainEq) && MainEq.IsValid();
 		const bool bHasSub = Net && Net->GetEquippedPutOnItem(SubSlot, SubEq) && SubEq.IsValid();
+		const bool bFemaleChar = RanChar->IsFemaleCharacter();
 		if (bHasMain)
 		{
-			const FString GearAsset = Net->GetItemCpsAsset(MainEq.MainID, MainEq.SubID);
-			const FString WeaponCps = Net->GetItemCpsFileName(MainEq.MainID, MainEq.SubID);
+			const int32 EffM = (MainEq.DisguiseMainID >= 0 && MainEq.DisguiseSubID >= 0) ? MainEq.DisguiseMainID : MainEq.MainID;
+			const int32 EffS = (MainEq.DisguiseMainID >= 0 && MainEq.DisguiseSubID >= 0) ? MainEq.DisguiseSubID : MainEq.SubID;
+			const FString GearAsset = Net->GetItemCpsAssetForGender(EffM, EffS, bFemaleChar);
+			const FString WeaponCps = Net->GetItemCpsFileNameForGender(EffM, EffS, bFemaleChar);
+			const FString GearTok = !GearAsset.IsEmpty() ? GearAsset : WeaponCps;
 			const int32 Archetype = FRanCharacterAppearance::DetectWeaponArchetype(LocalCharProfile.ClassFlags, WeaponCps, GearAsset);
 			RanChar->SetWeaponType(Archetype);
-			if (!GearAsset.IsEmpty()) RanChar->SetCustomWeaponMesh(GearAsset, Archetype);
+			if (!GearTok.IsEmpty()) RanChar->SetCustomWeaponMesh(GearTok, Archetype);
 			RanChar->SetWeaponVisible(true);
 		}
 		else
 		{
 			RanChar->SetWeaponVisible(false);
 		}
-		RanChar->SetLeftWeaponVisible(bHasSub, bHasSub ? Net->GetItemCpsAsset(SubEq.MainID, SubEq.SubID) : FString());
+		FString SubTok;
+		if (bHasSub)
+		{
+			const int32 EffLM = (SubEq.DisguiseMainID >= 0 && SubEq.DisguiseSubID >= 0) ? SubEq.DisguiseMainID : SubEq.MainID;
+			const int32 EffLS = (SubEq.DisguiseMainID >= 0 && SubEq.DisguiseSubID >= 0) ? SubEq.DisguiseSubID : SubEq.SubID;
+			SubTok = Net->GetItemCpsAssetForGender(EffLM, EffLS, bFemaleChar);
+			if (SubTok.IsEmpty()) SubTok = Net->GetItemCpsFileNameForGender(EffLM, EffLS, bFemaleChar);
+		}
+		RanChar->SetLeftWeaponVisible(bHasSub, SubTok);
 	}
 	if (bCharacterOpen) RefreshCharacterUI();
 }

@@ -3498,7 +3498,15 @@ int32 URanNetBridgeSubsystem::GetPKComboCountByTier(int32 TierIndex) const
 
 TArray<FRanActiveSkillFactSlot> URanNetBridgeSubsystem::GetLocalActiveBuffSlots() const
 {
-	return LocalActiveBuffSlots;
+	TArray<FRanActiveSkillFactSlot> ActiveOnly;
+	for (const FRanActiveSkillFactSlot& S : LocalActiveBuffSlots)
+	{
+		if (S.bActive && S.SkillMain >= 0 && S.SkillMain < 65535 && S.SkillSub >= 0 && S.SkillSub < 65535)
+		{
+			ActiveOnly.Add(S);
+		}
+	}
+	return ActiveOnly;
 }
 
 TArray<FRanActiveSkillFactSlot> URanNetBridgeSubsystem::GetRemoteActiveBuffSlots(int32 RemoteGaeaID) const

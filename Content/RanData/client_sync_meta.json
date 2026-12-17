@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-17T19:17:36+07:00",
+  "syncedAt": "2026-12-17T22:33:25+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -134,7 +134,7 @@
     "ItemCpsMap.tsv": {
       "rows": 12501,
       "lines": 12502,
-      "sha256": "d703eeca3a2de7c76d9f44b8c20c9d18cc28343f3fea96fa27f74d1d0420d2ed"
+      "sha256": "d2d7f2f6d4743a8fab9a95c88d5915e8c808bbcc5f24e4e7a5c1673131568fbf"
     },
     "MapLightsRegistry.tsv": {
       "rows": 7129,
@@ -204,7 +204,7 @@
     "AttBoneRegistry.tsv": {
       "rows": 3438,
       "lines": 3439,
-      "sha256": "3e43ca8f4fdce4c928ac231c98b72ed5d1acdbf7fc928651d179a8f54c72a141"
+      "sha256": "b0dcc8b6304db7bdd3b73b6f70bb4be9af0394f972bd586c020a48589e6eb0a2"
     },
     "AnimClipRegistry.tsv": {
       "rows": 5276,

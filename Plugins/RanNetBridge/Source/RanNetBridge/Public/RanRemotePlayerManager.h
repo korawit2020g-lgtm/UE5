@@ -73,6 +73,10 @@ private:
 		TWeakObjectPtr<USkeletalMeshComponent> ArmorHandComp;
 		TWeakObjectPtr<USkeletalMeshComponent> ArmorFootComp;
 		TWeakObjectPtr<USkeletalMeshComponent> ArmorCostumeComp;
+		TWeakObjectPtr<USkeletalMeshComponent> HeadSkelComp;
+		TWeakObjectPtr<USkeletalMeshComponent> WeaponSkelCompR;
+		TWeakObjectPtr<USkeletalMeshComponent> WeaponSkelCompL;
+		TWeakObjectPtr<USkeletalMeshComponent> WingsSkelComp;
 		TWeakObjectPtr<UStaticMeshComponent> HeadComp;
 		TWeakObjectPtr<UStaticMeshComponent> WeaponCompR;
 		TWeakObjectPtr<UStaticMeshComponent> WeaponCompL;

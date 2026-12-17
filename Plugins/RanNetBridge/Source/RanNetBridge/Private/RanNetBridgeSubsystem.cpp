@@ -774,10 +774,14 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 			}
 		}
 	}
-	// Load 1:1 Item (MainID,SubID) -> Modular CPS filename, 3D Asset Name & Category (ItemCpsMap.tsv)
+	// Load 1:1 Item (MainID,SubID) -> Modular CPS filename, 3D Asset Name, Category & Female/Left variants (ItemCpsMap.tsv)
 	ItemCpsAssetMap.Reset();
 	ItemCpsFileMap.Reset();
 	ItemCpsCategoryMap.Reset();
+	ItemCpsFemaleFileMap.Reset();
+	ItemCpsFemaleAssetMap.Reset();
+	ItemCpsLeftFileMap.Reset();
+	ItemCpsLeftAssetMap.Reset();
 	TotalItemCpsRowCount = 0;
 	{
 		TArray<FString> ItemCpsLines;
@@ -815,6 +819,38 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 						if (!Category.IsEmpty())
 						{
 							ItemCpsCategoryMap.Add(Key, Category);
+						}
+					}
+					if (Cols.Num() >= 5)
+					{
+						const FString FemFile = Cols[4].TrimStartAndEnd();
+						if (!FemFile.IsEmpty())
+						{
+							ItemCpsFemaleFileMap.Add(Key, FemFile);
+						}
+					}
+					if (Cols.Num() >= 6)
+					{
+						const FString FemAsset = NormalizeRegistryAssetPathOrStem(Cols[5]);
+						if (!FemAsset.IsEmpty())
+						{
+							ItemCpsFemaleAssetMap.Add(Key, FemAsset);
+						}
+					}
+					if (Cols.Num() >= 7)
+					{
+						const FString LeftFile = Cols[6].TrimStartAndEnd();
+						if (!LeftFile.IsEmpty())
+						{
+							ItemCpsLeftFileMap.Add(Key, LeftFile);
+						}
+					}
+					if (Cols.Num() >= 8)
+					{
+						const FString LeftAsset = NormalizeRegistryAssetPathOrStem(Cols[7]);
+						if (!LeftAsset.IsEmpty())
+						{
+							ItemCpsLeftAssetMap.Add(Key, LeftAsset);
 						}
 					}
 				}
@@ -3002,6 +3038,85 @@ FString URanNetBridgeSubsystem::GetItemCpsFileName(int32 MainID, int32 SubID) co
 	return FString();
 }
 
+FString URanNetBridgeSubsystem::GetItemCpsAssetForGender(int32 MainID, int32 SubID, bool bFemale) const
+{
+	const uint32 Key = MakeNativeKey(MainID, SubID);
+	auto IsMaleSkelAsset = [](const FString& P) -> bool
+	{
+		return P.Contains(TEXT("/Armor/"), ESearchCase::IgnoreCase) || P.Contains(TEXT("SKM_Armor_"), ESearchCase::IgnoreCase);
+	};
+	auto IsFemaleSkelAsset = [](const FString& P) -> bool
+	{
+		return P.Contains(TEXT("/ArmorFemale/"), ESearchCase::IgnoreCase) || P.Contains(TEXT("SKM_FArmor_"), ESearchCase::IgnoreCase);
+	};
+
+	if (bFemale)
+	{
+		if (const FString* Fem = ItemCpsFemaleAssetMap.Find(Key))
+		{
+			if (!Fem->IsEmpty() && !IsMaleSkelAsset(*Fem))
+			{
+				return *Fem;
+			}
+		}
+		if (const FString* Prim = ItemCpsAssetMap.Find(Key))
+		{
+			if (!Prim->IsEmpty() && !IsMaleSkelAsset(*Prim))
+			{
+				return *Prim;
+			}
+		}
+		return FString();
+	}
+
+	if (const FString* Prim = ItemCpsAssetMap.Find(Key))
+	{
+		if (!Prim->IsEmpty() && !IsFemaleSkelAsset(*Prim))
+		{
+			return *Prim;
+		}
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetItemCpsFileNameForGender(int32 MainID, int32 SubID, bool bFemale) const
+{
+	const uint32 Key = MakeNativeKey(MainID, SubID);
+	if (bFemale)
+	{
+		if (const FString* Fem = ItemCpsFemaleFileMap.Find(Key))
+		{
+			if (!Fem->IsEmpty())
+			{
+				return *Fem;
+			}
+		}
+	}
+	if (const FString* Prim = ItemCpsFileMap.Find(Key))
+	{
+		return *Prim;
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetItemCpsLeftAsset(int32 MainID, int32 SubID) const
+{
+	if (const FString* Found = ItemCpsLeftAssetMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return *Found;
+	}
+	return FString();
+}
+
+FString URanNetBridgeSubsystem::GetItemCpsLeftFileName(int32 MainID, int32 SubID) const
+{
+	if (const FString* Found = ItemCpsLeftFileMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return *Found;
+	}
+	return FString();
+}
+
 FString URanNetBridgeSubsystem::GetItemCpsCategory(int32 MainID, int32 SubID) const
 {
 	if (const FString* Found = ItemCpsCategoryMap.Find(MakeNativeKey(MainID, SubID)))
@@ -3021,6 +3136,8 @@ void URanNetBridgeSubsystem::AuditItemCpsCoverage(FString& OutSummary, int32& Ou
 	AllKeys.Reserve(FMath::Max(ItemCpsFileMap.Num(), ItemCpsCategoryMap.Num()));
 	for (const auto& P : ItemCpsFileMap) AllKeys.Add(P.Key);
 	for (const auto& P : ItemCpsAssetMap) AllKeys.Add(P.Key);
+	for (const auto& P : ItemCpsFemaleFileMap) AllKeys.Add(P.Key);
+	for (const auto& P : ItemCpsFemaleAssetMap) AllKeys.Add(P.Key);
 	for (const auto& P : ItemCpsCategoryMap) AllKeys.Add(P.Key);
 
 	struct FCatStats
@@ -3104,15 +3221,19 @@ void URanNetBridgeSubsystem::AuditItemCpsCoverage(FString& OutSummary, int32& Ou
 		const FString Cat = CatRaw.IsEmpty() ? TEXT("OTHER") : CatRaw;
 		const FString Asset = ItemCpsAssetMap.FindRef(Key);
 		const FString CpsFile = ItemCpsFileMap.FindRef(Key);
+		const FString FemAsset = ItemCpsFemaleAssetMap.FindRef(Key);
+		const FString FemCpsFile = ItemCpsFemaleFileMap.FindRef(Key);
+		const FString EffAsset = !Asset.IsEmpty() ? Asset : FemAsset;
+		const FString EffCps = !CpsFile.IsEmpty() ? CpsFile : FemCpsFile;
 
 		FCatStats& CS = Stats.FindOrAdd(Cat);
 		++CS.Total;
-		if (!Asset.IsEmpty())
+		if (!EffAsset.IsEmpty())
 		{
 			++CS.TsvMapped;
 		}
 
-		const FString ResolvedPath = ResolveForCat(Cat, Asset, CpsFile);
+		const FString ResolvedPath = ResolveForCat(Cat, EffAsset, EffCps);
 		if (!ResolvedPath.IsEmpty())
 		{
 			++CS.Resolved;
@@ -3331,10 +3452,17 @@ void URanNetBridgeSubsystem::AuditPhaseFCoverage(
 	AllItemKeys.Reserve(FMath::Max(ItemCpsFileMap.Num(), ItemCpsCategoryMap.Num()));
 	for (const auto& P : ItemCpsFileMap) AllItemKeys.Add(P.Key);
 	for (const auto& P : ItemCpsAssetMap) AllItemKeys.Add(P.Key);
+	for (const auto& P : ItemCpsFemaleFileMap) AllItemKeys.Add(P.Key);
+	for (const auto& P : ItemCpsFemaleAssetMap) AllItemKeys.Add(P.Key);
 	for (const auto& P : ItemCpsCategoryMap) AllItemKeys.Add(P.Key);
 
+	TSet<uint32> MappedItemKeys;
+	MappedItemKeys.Reserve(ItemCpsAssetMap.Num());
+	for (const auto& P : ItemCpsAssetMap) MappedItemKeys.Add(P.Key);
+	for (const auto& P : ItemCpsFemaleAssetMap) MappedItemKeys.Add(P.Key);
+
 	OutItemCpsTotal = FMath::Max(TotalItemCpsRowCount, AllItemKeys.Num());
-	OutItemCpsMapped = ItemCpsAssetMap.Num();
+	OutItemCpsMapped = MappedItemKeys.Num();
 	OutAttBones = AttBoneRegistryMap.Num();
 	OutAnimClips = TotalAnimClipCount;
 	OutMapSounds = TotalMapAmbientSoundCount;

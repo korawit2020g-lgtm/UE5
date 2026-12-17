@@ -231,6 +231,34 @@ FString FRanCharacterAppearance::ResolveHairMeshPath(bool bFemale, int32 HairIdx
 	return FString::Printf(TEXT("/Game/RanChars/Hair/%s/%s/SkeletalMeshes/%s.%s"), *Stem, *Stem, *Stem, *Stem);
 }
 
+bool FRanCharacterAppearance::IsGenderIncompatibleSkelPath(const FString& AssetPath, bool bFemale)
+{
+	if (AssetPath.IsEmpty())
+	{
+		return false;
+	}
+	const bool bIsMaleSkel = AssetPath.Contains(TEXT("/Armor/"), ESearchCase::IgnoreCase)
+		|| AssetPath.Contains(TEXT("SKM_Armor_"), ESearchCase::IgnoreCase);
+	const bool bIsFemaleSkel = AssetPath.Contains(TEXT("/ArmorFemale/"), ESearchCase::IgnoreCase)
+		|| AssetPath.Contains(TEXT("SKM_FArmor_"), ESearchCase::IgnoreCase);
+	return (bFemale && bIsMaleSkel) || (!bFemale && bIsFemaleSkel);
+}
+
+float FRanCharacterAppearance::GetCustomStaticEquipmentScale(bool bFemale)
+{
+	// Player mesh is baked at 9.313 cm/DX * 0.54 = 5.03 cm/DX (Male) or 9.686 * 0.52 = 5.04 cm/DX (Female).
+	// StaticMesh equipment baked at 18.5..20.0 cm/DX needs 5.03 / 19.0 ~= 0.265 under SetUsingAbsoluteScale(true).
+	return bFemale ? 0.26f : 0.27f;
+}
+
+FRotator FRanCharacterAppearance::GetBipedSpineUprightRotation()
+{
+	// On SKM_RanPlayer_Master / Female, Bip01_Spine2 & Bip01_Head have local +X=Up, +Y=Back, +Z=Left.
+	// Verified via UE FRotationMatrix: FRotator(90, 180, 0) maps Mesh +X (Left/Right wingspan) -> Bone +Z (Left/Right),
+	// Mesh +Y (Front/Back) -> Bone -Y (Forward/Back), Mesh +Z (Up) -> Bone +X (Up).
+	return FRotator(90.0f, 180.0f, 0.0f);
+}
+
 FString FRanCharacterAppearance::ResolveCpsArmorMeshPath(const FString& CpsFileName, bool bFemale)
 {
 	const FString Trimmed = CpsFileName.TrimStartAndEnd();
@@ -241,8 +269,17 @@ FString FRanCharacterAppearance::ResolveCpsArmorMeshPath(const FString& CpsFileN
 
 	if (Trimmed.StartsWith(TEXT("/Game/"), ESearchCase::IgnoreCase))
 	{
-		const FString CacheKey = FString::Printf(TEXT("RAW:%s"), *Trimmed.ToLower());
-		return ResolveFirstExistingPackageCached(CacheKey, { Trimmed });
+		// NEVER return a Male SKM_Armor_* for a Female character or vice-versa (causes SetLeaderPoseComponent collapse)!
+		if (!IsGenderIncompatibleSkelPath(Trimmed, bFemale))
+		{
+			const FString CacheKey = FString::Printf(TEXT("RAW:%s:%s"), bFemale ? TEXT("F") : TEXT("M"), *Trimmed.ToLower());
+			const FString Direct = ResolveFirstExistingPackageCached(CacheKey, { Trimmed });
+			if (!Direct.IsEmpty())
+			{
+				return Direct;
+			}
+		}
+		// Fall through to cross-gender stem remapping below (e.g. SKM_Armor_Cps_foo_m -> SKM_FArmor_Cps_foo_w)!
 	}
 
 	const FString RawBase = NormalizeAssetTokenBase(Trimmed);
@@ -269,41 +306,66 @@ FString FRanCharacterAppearance::ResolveCpsArmorMeshPath(const FString& CpsFileN
 		}
 	}
 
-	const bool bExplicitMalePrefix = RawBase.StartsWith(TEXT("SKM_Armor_"), ESearchCase::IgnoreCase);
-	const bool bExplicitFemalePrefix = RawBase.StartsWith(TEXT("SKM_FArmor_"), ESearchCase::IgnoreCase);
-	const bool bTargetFemale = bExplicitFemalePrefix ? true : (bExplicitMalePrefix ? false : bFemale);
-
+	// ALWAYS enforce character's actual gender skeleton (bFemale)!
+	const bool bTargetFemale = bFemale;
 	const TCHAR* Folder = bTargetFemale ? TEXT("ArmorFemale") : TEXT("Armor");
-	const TCHAR* AltFolder = bTargetFemale ? TEXT("Armor") : TEXT("ArmorFemale");
 	const TCHAR* Prefix = bTargetFemale ? TEXT("SKM_FArmor_Cps_") : TEXT("SKM_Armor_Cps_");
-	const FString AssetStem = FString::Printf(TEXT("%s%s"), Prefix, *Stem);
 
-	// Fast-path: preserve existing curated 78 Male + 64 Female stems without disk check
-	const bool bFastPathHit = bTargetFemale ? GetFemaleCpsStemSet().Contains(Stem) : GetMaleCpsStemSet().Contains(Stem);
-	if (bFastPathHit)
+	// Build stem variants (exact stem + gender-swapped _m/_w and m_/w_ twin if input came from opposite gender)
+	TArray<FString> StemVariants;
+	StemVariants.Add(Stem);
+	if (bTargetFemale)
 	{
-		const FString FastPath = FString::Printf(
-			TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s.%s"),
-			Folder, *AssetStem, *AssetStem, *AssetStem, *AssetStem);
-		FScopeLock Lock(&GetAppearanceCacheMutex());
-		GetCpsArmorPathCache().Add(CacheKey, FastPath);
-		return FastPath;
+		if (Stem.EndsWith(TEXT("_m")))
+		{
+			StemVariants.AddUnique(Stem.LeftChop(2) + TEXT("_w"));
+		}
+		if (Stem.StartsWith(TEXT("m_")))
+		{
+			StemVariants.AddUnique(TEXT("w_") + Stem.RightChop(2));
+		}
+	}
+	else
+	{
+		if (Stem.EndsWith(TEXT("_w")))
+		{
+			StemVariants.AddUnique(Stem.LeftChop(2) + TEXT("_m"));
+		}
+		if (Stem.StartsWith(TEXT("w_")))
+		{
+			StemVariants.AddUnique(TEXT("m_") + Stem.RightChop(2));
+		}
 	}
 
-	// Dynamic lookup (lifts 78/64 cap for all newly baked Phase D & Phase F BODY costumes/armors)
+	// Fast-path: curated 78 Male + 64 Female stems (verify package exists in case re-baked to flat path!)
+	for (const FString& VarStem : StemVariants)
+	{
+		const bool bFastPathHit = bTargetFemale ? GetFemaleCpsStemSet().Contains(VarStem) : GetMaleCpsStemSet().Contains(VarStem);
+		if (bFastPathHit)
+		{
+			const FString AssetStem = FString::Printf(TEXT("%s%s"), Prefix, *VarStem);
+			const FString FastPkg = FString::Printf(
+				TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s"),
+				Folder, *AssetStem, *AssetStem, *AssetStem);
+			if (FPackageName::DoesPackageExist(FastPkg))
+			{
+				const FString FastPath = FString::Printf(TEXT("%s.%s"), *FastPkg, *AssetStem);
+				FScopeLock Lock(&GetAppearanceCacheMutex());
+				GetCpsArmorPathCache().Add(CacheKey, FastPath);
+				return FastPath;
+			}
+		}
+	}
+
+	// Dynamic lookup strictly within matching-gender folder (ArmorFemale for Female, Armor for Male!)
 	TArray<FString> Candidates;
-	if (bExplicitMalePrefix || bExplicitFemalePrefix)
+	for (const FString& VarStem : StemVariants)
 	{
-		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s"), Folder, *RawBase, *RawBase, *RawBase));
-		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s"), Folder, *RawBase, *RawBase));
-		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s"), Folder, *RawBase));
-		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s"), AltFolder, *RawBase));
+		const FString AssetStem = FString::Printf(TEXT("%s%s"), Prefix, *VarStem);
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s"), Folder, *AssetStem, *AssetStem, *AssetStem));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s"), Folder, *AssetStem, *AssetStem));
+		Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s"), Folder, *AssetStem));
 	}
-	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s/SkeletalMeshes/%s"), Folder, *AssetStem, *AssetStem, *AssetStem));
-	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s/%s"), Folder, *AssetStem, *AssetStem));
-	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s"), Folder, *AssetStem));
-	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/%s/%s"), Folder, *RawBase));
-	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/Gear/%s"), *RawBase));
 
 	FString ResolvedPath;
 	for (const FString& Pkg : Candidates)
@@ -433,7 +495,7 @@ void FRanCharacterAppearance::SetBaseBodyRegionVisible(USkeletalMeshComponent* B
 
 		bool bMatch = false;
 		if (SlotIndex == 1) bMatch = bIsUpper && !bIsLower && !bIsHand && !bIsFoot;
-		else if (SlotIndex == 2) bMatch = bIsLower || (bIsFoot && Low.Contains(TEXT("w1_bs_foot")));
+		else if (SlotIndex == 2) bMatch = bIsLower;
 		else if (SlotIndex == 3) bMatch = bIsHand;
 		else if (SlotIndex == 4) bMatch = bIsFoot;
 		else if (SlotIndex == 14) bMatch = bIsUpper || bIsLower || bIsFoot;
@@ -473,67 +535,67 @@ int32 FRanCharacterAppearance::DetectWeaponArchetype(int32 ClassFlags, const FSt
 const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 WeaponArchetype, bool bIsFemale)
 {
 	static const FRanWeaponGripSpec MaleSpecs[7] = {
-		// 0: Brawler / Glove (+X oriented)
+		// 0: Brawler / Glove (+X oriented, dual-wield)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Glove.SM_RanWeapon_Glove"),
 			TEXT("Brawler"), 0,
 			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 0.0f, 0.0f),
 			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 180.0f, 0.0f),
-			0.42f, true,
+			0.36f, 0.34f, true, false,
 			FVector::ZeroVector, FVector::ZeroVector
 		},
-		// 1: Swordsman / Sword (-Z blade tip; handle Z~45.5, scale 0.95 -> ~50cm longsword; forward-outward-down below fingers)
+		// 1: Swordsman / Sword (-Z blade tip; handle Z~45.5, Hero/Legacy sword ~59.5cm * 0.78 = ~46cm realistic blade)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Sword.SM_RanWeapon_Sword"),
 			TEXT("Sword"), 1,
 			FVector(3.0f, 0.0f, 45.5f), FRotator(20.0f, 120.0f, -135.0f),
 			FVector(3.0f, 0.0f, 45.5f), FRotator(20.0f, -60.0f, 135.0f),
-			0.95f, false,
+			0.78f, 0.76f, false, false,
 			FVector(7.73f, -1.53f, 2.82f), FVector(7.73f, 1.53f, -2.82f)
 		},
-		// 2: Archer / Bow (+Y oriented)
+		// 2: Archer / Bow (+Y limbs; held vertically in LEFT HAND Bip01_L_Hand matching RAN Bow Idle; 270cm Hero Bow * 0.30 = 81cm!)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
 			TEXT("Bow"), 2,
-			FVector(0.0f, 0.0f, 0.0f), FRotator(15.0f, 90.0f, 0.0f),
-			FVector(0.0f, 0.0f, 0.0f), FRotator(15.0f, -90.0f, 0.0f),
-			0.46f, false,
+			FVector(0.0f, 0.0f, 0.0f), FRotator(10.0f, 0.0f, 90.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(10.0f, 0.0f, 90.0f),
+			0.31f, 0.30f, false, true,
 			FVector::ZeroVector, FVector::ZeroVector
 		},
-		// 3: Shaman / Staff (+Y oriented)
+		// 3: Shaman / Staff (+Y shaft; 259cm Hero Staff * 0.34 = 88cm!)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Staff.SM_RanWeapon_Staff"),
 			TEXT("Staff"), 3,
 			FVector(0.0f, 0.0f, 0.0f), FRotator(80.0f, 0.0f, -10.0f),
 			FVector(0.0f, 0.0f, 0.0f), FRotator(80.0f, 180.0f, 10.0f),
-			0.48f, false,
+			0.34f, 0.33f, false, false,
 			FVector::ZeroVector, FVector::ZeroVector
 		},
-		// 4: Gunner / Gun (+Y oriented)
+		// 4: Gunner / Gun (+Y barrel)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Gun.SM_RanWeapon_Gun"),
 			TEXT("Gun"), 4,
 			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 90.0f, 0.0f),
 			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, -90.0f, 0.0f),
-			0.46f, false,
+			0.34f, 0.32f, false, false,
 			FVector::ZeroVector, FVector::ZeroVector
 		},
-		// 5: Scythe (+Z oriented, straight shaft at X=16.40 Z=48 inside Male curled fingers, level forward-outward with downward blade hook)
+		// 5: Scythe (+Z shaft at X=16.40 Z=48; 292cm Hero Scythe * 0.34 = 99cm!)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Scythe.SM_RanWeapon_Scythe"),
 			TEXT("Scythe"), 5,
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, 135.0f, 45.0f),
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, -45.0f, -45.0f),
-			0.46f, false,
+			0.36f, 0.34f, false, false,
 			FVector(7.73f, -1.53f, 2.82f), FVector(7.73f, 1.53f, -2.82f)
 		},
-		// 6: Dagger (+Z oriented, Z=0..58, handle Z=8..14, dual-wield)
+		// 6: Dagger (+Z blade, Z=0..58, handle Z=8..14, dual-wield)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Dagger.SM_RanWeapon_Dagger"),
 			TEXT("Dagger"), 6,
 			FVector(0.0f, 0.0f, 8.0f), FRotator(78.0f, 0.0f, -15.0f),
 			FVector(0.0f, 0.0f, 8.0f), FRotator(78.0f, 180.0f, 15.0f),
-			0.44f, true,
+			0.34f, 0.34f, true, false,
 			FVector::ZeroVector, FVector::ZeroVector
 		}
 	};
@@ -546,7 +608,7 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 			TEXT("Sword"), 1,
 			FVector(3.0f, 0.0f, 45.5f), FRotator(5.0f, 30.0f, -180.0f),
 			FVector(3.0f, 0.0f, 45.5f), FRotator(5.0f, -150.0f, 180.0f),
-			0.95f, false,
+			0.74f, 0.72f, false, false,
 			FVector(5.0f, -0.8f, 4.2f), FVector(5.0f, 0.8f, -4.2f)
 		},
 		MaleSpecs[2],
@@ -558,7 +620,7 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 			TEXT("Scythe"), 5,
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, -90.0f, -75.0f),
 			FVector(16.40f, 0.0f, 48.0f), FRotator(-25.0f, 90.0f, 75.0f),
-			0.46f, false,
+			0.34f, 0.32f, false, false,
 			FVector(5.2f, -0.6f, 4.2f), FVector(5.2f, 0.6f, -4.2f)
 		},
 		MaleSpecs[6]

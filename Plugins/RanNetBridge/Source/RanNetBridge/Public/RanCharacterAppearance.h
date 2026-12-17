@@ -16,7 +16,9 @@ struct RANNETBRIDGE_API FRanWeaponGripSpec
 	FVector LeftGripPointCm = FVector::ZeroVector;
 	FRotator LeftRelRotation = FRotator::ZeroRotator;
 	float WorldScale = 0.46f;
+	float HeroWorldScale = 0.34f;
 	bool bDefaultDualWield = false;
+	bool bPrimaryLeftHand = false;
 	FVector RightPalmOffsetCm = FVector::ZeroVector;
 	FVector LeftPalmOffsetCm = FVector::ZeroVector;
 };
@@ -52,8 +54,17 @@ public:
 	static FString ResolveFaceMeshPath(bool bFemale, int32 FaceIdx);
 	static FString ResolveHairMeshPath(bool bFemale, int32 HairIdx);
 
-	/** Resolves a RAN .cps filename (e.g. "cou0030_m.cps") to an imported SKM_Armor_Cps_* / SKM_FArmor_Cps_* asset path if present. */
+	/** Resolves a RAN .cps filename (e.g. "cou0030_m.cps") to an imported SKM_Armor_Cps_* / SKM_FArmor_Cps_* asset path matching bFemale strictly. */
 	static FString ResolveCpsArmorMeshPath(const FString& CpsFileName, bool bFemale);
+
+	/** v4.9.1: Returns true if the given asset path targets a Male-only or Female-only player skeletal mesh incompatible with bFemale. */
+	static bool IsGenderIncompatibleSkelPath(const FString& AssetPath, bool bFemale);
+
+	/** v4.9.1: Authentic 1:1 RAN world scale (~5.03cm/DX) for 18.5-20.0cm-baked StaticMesh weapons/headgear/wings under SetUsingAbsoluteScale(true). */
+	static float GetCustomStaticEquipmentScale(bool bFemale);
+
+	/** v4.9.1: Exact UE5 FRotator aligning upright +Z-Up/+Y-Span meshes onto 3ds Max Biped Bip01_Spine2 / Bip01_Head (+X=Up, +Y=Back, +Z=Left). */
+	static FRotator GetBipedSpineUprightRotation();
 
 	/** Resolves Slot (1/2/3/4/14) + ItemID + optional .cps filename to modular 3D skeletal armor path, falling back cleanly for unmapped items. */
 	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale, const FString& CpsFileName = FString());

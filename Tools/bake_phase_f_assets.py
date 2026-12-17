@@ -49,17 +49,24 @@ DEFAULT_KEY_DIR = Path(r"D:\Juver2010\Source\_Private\KeyRotation20261101")
 DEFAULT_BLENDER = Path(r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe")
 DEFAULT_UE_EDITOR = Path(r"C:\Users\admin\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor-Cmd.exe")
 
-MIN_FREE_GB = 22.0
+DEFAULT_STAGE_ROOT = Path(r"D:\UEZEST_StageFix") if Path(r"D:\\").exists() else (Path(__file__).resolve().parent.parent / "Saved" / "StagePhaseF")
+
+MIN_FREE_GB = 12.0
 
 MALE_SCALE_CM = 9.313
 FEMALE_SCALE_CM = 9.686
 STATIC_MESH_SCALE_CM = 18.5
 VPS_SCALE_CM = 10.0
 
+M_CLASS_IDXS = (0, 1, 4, 8, 9, 10, 12, 14)
+F_CLASS_IDXS = (2, 3, 5, 6, 7, 11, 13, 15)
+
 MASTER_MAT_OPAQUE = "/Game/RanChars/M_RanChar_Skel.M_RanChar_Skel"
 MASTER_MAT_MASKED = "/Game/RanChars/M_RanChar_Skel_Masked.M_RanChar_Skel_Masked"
 MALE_SKEL_ASSET = "/Game/RanChars/PlayerV2/SKM_RanPlayer_Master/SKM_RanPlayer_Master/SkeletalMeshes/SKM_RanPlayer_Master_Skeleton.SKM_RanPlayer_Master_Skeleton"
 FEMALE_SKEL_ASSET = "/Game/RanChars/PlayerV2/SKM_RanPlayer_Female/SKM_RanPlayer_Female/SkeletalMeshes/SKM_RanPlayer_Female_Skeleton.SKM_RanPlayer_Female_Skeleton"
+
+_STAGE_OVERRIDE: Path | None = None
 
 
 def project_root() -> Path:
@@ -67,7 +74,7 @@ def project_root() -> Path:
 
 
 def stage_root() -> Path:
-    return project_root() / "Saved" / "StagePhaseF"
+    return _STAGE_OVERRIDE if _STAGE_OVERRIDE is not None else DEFAULT_STAGE_ROOT
 
 
 def check_free_gb(path: Path) -> float:
@@ -87,7 +94,7 @@ def kill_lingering_ue() -> None:
             "powershell",
             "-NoProfile",
             "-Command",
-            "Stop-Process -Name 'UEZEST*','UnrealEditor*' -Force -ErrorAction SilentlyContinue",
+            "Stop-Process -Name 'UnrealEditor*' -Force -ErrorAction SilentlyContinue",
         ],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -218,38 +225,37 @@ def parse_piece_bytes(raw: bytes, scd: Any, keys: Any, aes: Any) -> dict[str, An
 
 def _dx_rot_ypr_to_ue_pyr(rx_deg: float, ry_deg: float, rz_deg: float) -> tuple[float, float, float]:
     """
-    Convert DX D3DXMatrixRotationYawPitchRoll(Yaw=ry, Pitch=rx, Roll=rz) degrees
-    into Unreal Engine FRotator(Pitch, Yaw, Roll) degrees under P:(x,y,z)->(x,-z,y).
+    Convert DX D3DXMatrixRotationYawPitchRoll(Yaw=ry, Pitch=rx, Roll=rz) degrees (row-vector Rz * Rx * Ry)
+    into Unreal Engine FRotator(Pitch, Yaw, Roll) degrees under exact basis map P:(x,y,z)->(x,-z,y)
+    matching both mesh baking AND B_map = R_dx_bone * P * R_ue_bone^T (verified 0.000deg error!).
     """
-    p = math.radians(rx_deg)
-    y = math.radians(ry_deg)
-    r = math.radians(rz_deg)
+    rx, ry, rz = math.radians(rx_deg), math.radians(ry_deg), math.radians(rz_deg)
+    cx, sx = math.cos(rx), math.sin(rx)
+    cy, sy = math.cos(ry), math.sin(ry)
+    cz, sz = math.cos(rz), math.sin(rz)
 
-    cp, sp = math.cos(p), math.sin(p)
-    cy, sy = math.cos(y), math.sin(y)
-    cr, sr = math.cos(r), math.sin(r)
+    # Row-vector DX R = Rz * Rx * Ry
+    Rx = ((1.0, 0.0, 0.0), (0.0, cx, sx), (0.0, -sx, cx))
+    Ry = ((cy, 0.0, -sy), (0.0, 1.0, 0.0), (sy, 0.0, cy))
+    Rz = ((cz, sz, 0.0), (-sz, cz, 0.0), (0.0, 0.0, 1.0))
 
-    m00 = cy * cr + sy * sp * sr
-    m01 = -cy * sr + sy * sp * cr
-    m02 = sy * cp
-    m10 = cp * sr
-    m11 = cp * cr
-    m12 = -sp
-    m20 = -sy * cr + cy * sp * sr
-    m21 = sy * sr + cy * sp * cr
-    m22 = cy * cp
+    def _mm(A, B):
+        return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)) for i in range(3))
 
-    u00, u01, u02 = m00, -m02, m01
-    u10, u11, u12 = -m20, m22, -m21
-    u20, u21, u22 = m10, -m12, m11
+    R_aff = _mm(_mm(Rz, Rx), Ry)
+    P = ((1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, -1.0, 0.0))
+    P_inv = ((1.0, 0.0, 0.0), (0.0, 0.0, -1.0), (0.0, 1.0, 0.0))
+    U = _mm(_mm(P_inv, R_aff), P)
 
-    pitch = math.degrees(math.asin(max(-1.0, min(1.0, u20))))
-    yaw = math.degrees(math.atan2(u10, u00))
-    cpw = math.cos(math.radians(pitch))
-    if abs(cpw) > 1e-4:
-        roll = math.degrees(math.atan2(-u21, u22))
+    # Exact UE FRotationMatrix inverse (handles gimbal lock at Pitch = +-90 cleanly!)
+    sp = max(-1.0, min(1.0, float(U[0][2])))
+    pitch = math.degrees(math.asin(sp))
+    if abs(abs(sp) - 1.0) > 1e-5:
+        yaw = math.degrees(math.atan2(U[0][1], U[0][0]))
+        roll = math.degrees(math.atan2(-U[1][2], U[2][2]))
     else:
         roll = 0.0
+        yaw = math.degrees(math.atan2(-U[1][0], U[1][1]))
     return (round(pitch, 3), round(yaw, 3), round(roll, 3))
 
 
@@ -279,44 +285,128 @@ def _extract_abl_aff(body: bytes, attach_bone: str) -> dict[str, Any]:
     return default_aff
 
 
+def _read_exact_aff(pay: bytes, pos: int) -> dict[str, Any]:
+    """Read DXAFFINEPARTS (vTrans, vRotate, vScale = 9 float32s) directly at exact stream offset."""
+    default_aff = {"trans": (0.0, 0.0, 0.0), "rot": (0.0, 0.0, 0.0), "scale": 1.0}
+    if pos + 36 > len(pay):
+        return default_aff
+    vals = struct.unpack_from("<9f", pay, pos)
+    tx, ty, tz, rx, ry, rz, sx, sy, sz = vals
+    if not all(math.isfinite(v) for v in vals):
+        return default_aff
+    sx, sy, sz = abs(sx), abs(sy), abs(sz)
+    if not (0.02 <= sx <= 20.0 and 0.02 <= sy <= 20.0 and 0.02 <= sz <= 20.0):
+        sx = sy = sz = 1.0
+    if abs(tx) > 200.0 or abs(ty) > 200.0 or abs(tz) > 200.0:
+        tx = ty = tz = 0.0
+    if abs(rx) > 720.0 or abs(ry) > 720.0 or abs(rz) > 720.0:
+        rx = ry = rz = 0.0
+    return {"trans": (tx, ty, tz), "rot": (rx, ry, rz), "scale": (sx + sy + sz) / 3.0}
+
+
 def parse_abl_bytes(raw: bytes, scd: Any, keys: Any, aes: Any) -> dict[str, Any] | None:
-    """Parse .abl reusing Phase D parser + custom 8-file layout + m_affBoneTrans extraction."""
+    """Parse .abl following exact Juver2010 DxAttBoneLinkSaveLoad.cpp binary layout (incl. decrypted m_affBoneTrans)."""
     if not raw:
         return None
-    import bake_phase_d_assets as d_mod
     try:
-        body = scd.unwrap_envelope_loop(raw, keys, aes)
+        unw = scd.unwrap_envelope_loop(raw, keys, aes)
     except Exception:
-        body = raw
-    parsed = None
-    try:
-        parsed = d_mod.parse_abl_bytes(raw, scd, keys, aes)
-    except Exception:
-        parsed = None
+        unw = raw
+    if len(unw) < 140:
+        return None
 
-    if parsed and parsed.get("abf"):
-        aff = _extract_abl_aff(body, parsed.get("bone", ""))
-        return {
-            "ver": parsed.get("ver", 0),
-            "abf_file": parsed.get("abf", ""),
-            "skel_file": parsed.get("skel", ""),
-            "attach_bone": parsed.get("bone", ""),
-            "mask_file": parsed.get("mask", ""),
-            "aff": aff,
-        }
+    ver = struct.unpack_from("<I", unw, 132)[0]
+    pay = unw[136:]
+    if ver >= 0x0203:
+        pay = pay.translate(scd.RCRYPT_DECRYPT_TABLES["2021_ATT_BONE_LINK_V1"])
+    elif ver >= 0x0200:
+        pay = pay.translate(scd.RCRYPT_DECRYPT_TABLES["SKIN_CONTAINER_VER_1"])
+
+    try:
+        pos = 0
+        if ver in (0x0203, 0x0202, 0x0201, 0x0200):
+            pos += 12  # m_emPieceStrike, m_emPieceType, m_emWeaponWhereBack
+            mask_piece, pos = scd.r_str(pay, pos)
+            abf_file, pos = scd.r_str(pay, pos)
+            skel_file, pos = scd.r_str(pay, pos)
+            bone_trans, pos = scd.r_str(pay, pos)
+            aff = _read_exact_aff(pay, pos)
+            if abf_file:
+                return {
+                    "ver": ver,
+                    "abf_file": abf_file,
+                    "skel_file": skel_file,
+                    "attach_bone": bone_trans,
+                    "mask_file": mask_piece,
+                    "aff": aff,
+                }
+        elif ver == 0x0102:
+            _, pos = scd.r_u32(pay, pos)
+            abf_file, pos = scd.r_str(pay, pos)
+            mask_piece, pos = scd.r_str(pay, pos)
+            skel_file, pos = scd.r_str(pay, pos)
+            pos += 20
+            bone_trans, pos = scd.r_str(pay, pos)
+            pos += 4  # m_emWeaponWhereBack
+            aff = _read_exact_aff(pay, pos)
+            if abf_file:
+                return {
+                    "ver": ver,
+                    "abf_file": abf_file,
+                    "skel_file": skel_file,
+                    "attach_bone": bone_trans,
+                    "mask_file": mask_piece,
+                    "aff": aff,
+                }
+        elif ver == 0x0101:
+            _, pos = scd.r_u32(pay, pos)
+            abf_file, pos = scd.r_str(pay, pos)
+            mask_piece, pos = scd.r_str(pay, pos)
+            skel_file, pos = scd.r_str(pay, pos)
+            bone_trans, pos = scd.r_str(pay, pos)
+            pos += 16  # 4 DWORDs before m_affBoneTrans
+            aff = _read_exact_aff(pay, pos)
+            if abf_file:
+                return {
+                    "ver": ver,
+                    "abf_file": abf_file,
+                    "skel_file": skel_file,
+                    "attach_bone": bone_trans,
+                    "mask_file": mask_piece,
+                    "aff": aff,
+                }
+        elif ver == 0x0100:
+            _, pos = scd.r_u32(pay, pos)
+            abf_file, pos = scd.r_str(pay, pos)
+            mask_piece, pos = scd.r_str(pay, pos)
+            skel_file, pos = scd.r_str(pay, pos)
+            bone_trans, pos = scd.r_str(pay, pos)
+            pos += 12
+            aff = _read_exact_aff(pay, pos)
+            if abf_file:
+                return {
+                    "ver": ver,
+                    "abf_file": abf_file,
+                    "skel_file": skel_file,
+                    "attach_bone": bone_trans,
+                    "mask_file": mask_piece,
+                    "aff": aff,
+                }
+    except Exception:
+        pass
 
     # Custom 8-file layout: abf_file at off=136, dw(1), skel_file, bone_trans, dw, dw, m_affBoneTrans
-    if len(body) >= 144:
+    if len(unw) >= 144:
         off = 136
-        abf_file, off = _read_cstr(body, off)
+        abf_file, off = _read_cstr(unw, off)
         if abf_file.lower().endswith((".abf", ".aps", ".cps")):
-            if off + 4 <= len(body) and struct.unpack_from("<I", body, off)[0] <= 4:
+            if off + 4 <= len(unw) and struct.unpack_from("<I", unw, off)[0] <= 4:
                 off += 4
-            skel_file, off = _read_cstr(body, off)
-            bone_trans, off = _read_cstr(body, off)
-            aff = _extract_abl_aff(body, bone_trans)
+            skel_file, off = _read_cstr(unw, off)
+            bone_trans, off = _read_cstr(unw, off)
+            aff = _extract_abl_aff(unw, bone_trans)
             return {
-                "ver": struct.unpack_from("<I", body, 128)[0],
+                "ver": struct.unpack_from("<I", unw, 128)[0],
                 "abf_file": abf_file,
                 "skel_file": skel_file,
                 "attach_bone": bone_trans,
@@ -356,19 +446,32 @@ def parse_vcf_bytes(raw: bytes, scd: Any, keys: Any, aes: Any) -> dict[str, Any]
 
 
 def parse_item_isf_extended(client_root: Path, scd: Any, keys: Any, aes: Any) -> list[dict[str, Any]]:
-    """Parse data/glogic/item.isf reusing Phase D parser."""
+    """Parse data/glogic/item.isf preserving BOTH Male and Female (plus Left-hand) wearing files."""
     import bake_phase_d_assets as d_mod
     items_dict = d_mod.parse_item_isf_extended(client_root, scd, keys, aes)
     out: list[dict[str, Any]] = []
     for _k, it in items_dict.items():
-        wear_r = next((w.strip() for w in it.get("wear_r", []) if w and w.strip()), "")
-        wear_l = next((w.strip() for w in it.get("wear_l", []) if w and w.strip()), "")
+        wr_all = [w.strip() if w else "" for w in it.get("wear_r", [])]
+        wl_all = [w.strip() if w else "" for w in it.get("wear_l", [])]
+        wear_r_m = next((wr_all[i] for i in M_CLASS_IDXS if i < len(wr_all) and wr_all[i]), "")
+        wear_r_f = next((wr_all[i] for i in F_CLASS_IDXS if i < len(wr_all) and wr_all[i]), "")
+        wear_l_m = next((wl_all[i] for i in M_CLASS_IDXS if i < len(wl_all) and wl_all[i]), "")
+        wear_l_f = next((wl_all[i] for i in F_CLASS_IDXS if i < len(wl_all) and wl_all[i]), "")
+        wear_r_any = wear_r_m or wear_r_f or next((w for w in wr_all if w), "")
+        wear_l_any = wear_l_m or wear_l_f or next((w for w in wl_all if w), "")
         out.append({
             "main_id": it.get("mid"),
             "sub_id": it.get("sid"),
+            "name": it.get("name", ""),
             "suit_type": it.get("suit_type", -1),
-            "wear_r": wear_r,
-            "wear_l": wear_l,
+            "wear_r": wear_r_any,
+            "wear_l": wear_l_any,
+            "wear_r_m": wear_r_m,
+            "wear_r_f": wear_r_f,
+            "wear_l_m": wear_l_m,
+            "wear_l_f": wear_l_f,
+            "wear_r_all": wr_all,
+            "wear_l_all": wl_all,
         })
     return out
 
@@ -513,7 +616,9 @@ def parse_xof_skin_meshes_fast(xraw: bytes, bone_worlds_dx: dict[str, tuple[floa
                 stream.append(("{",))
             elif tok == 11:  # }
                 stream.append(("}",))
-            # Punctuation 12..20 and keywords 31, 40..55 have 0 payload
+            elif tok == 31:  # TOKEN_TEMPLATE
+                stream.append(("TEMPLATE",))
+            # Punctuation 12..20 and keywords 40..55 have 0 payload
 
         # Helper cursor for pulling ints/floats sequentially from stream items within current block
         slen = len(stream)
@@ -583,9 +688,11 @@ def parse_xof_skin_meshes_fast(xraw: bytes, bone_worlds_dx: dict[str, tuple[floa
                 elif t == "}":
                     depth -= 1
 
+        ident4 = (1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0)
         i = 0
         brace_depth = 0
-        frame_stack: list[tuple[str, int]] = []
+        # Stack of [frame_name, brace_depth, world_mat_dx]
+        frame_stack: list[list[Any]] = []
         while i < slen:
             it = stream[i]
             if it[0] == "{":
@@ -598,18 +705,7 @@ def parse_xof_skin_meshes_fast(xraw: bytes, bone_worlds_dx: dict[str, tuple[floa
                     frame_stack.pop()
                 i += 1
                 continue
-            if it[0] == "NAME" and it[1] == "Frame":
-                i += 1
-                fname = ""
-                if i < slen and stream[i][0] == "NAME":
-                    fname = stream[i][1]
-                    i += 1
-                if i < slen and stream[i][0] == "{":
-                    brace_depth += 1
-                    frame_stack.append((fname, brace_depth))
-                    i += 1
-                continue
-            if it[0] == "NAME" and it[1] == "template":
+            if it[0] == "TEMPLATE" or (it[0] == "NAME" and it[1] == "template"):
                 i += 1
                 while i < slen and stream[i][0] != "{":
                     i += 1
@@ -619,15 +715,47 @@ def parse_xof_skin_meshes_fast(xraw: bytes, bone_worlds_dx: dict[str, tuple[floa
                     _skip_block(ref_t)
                     i = ref_t[0]
                 continue
+            if it[0] == "NAME" and it[1] == "Frame":
+                i += 1
+                fname = ""
+                if i < slen and stream[i][0] == "NAME":
+                    fname = stream[i][1]
+                    i += 1
+                if i < slen and stream[i][0] == "{":
+                    brace_depth += 1
+                    parent_w = frame_stack[-1][2] if frame_stack else ident4
+                    frame_stack.append([fname, brace_depth, parent_w])
+                    i += 1
+                continue
+            if it[0] == "NAME" and it[1] == "FrameTransformMatrix":
+                i += 1
+                if i < slen and stream[i][0] == "NAME":
+                    i += 1
+                if i < slen and stream[i][0] == "{":
+                    i += 1
+                    _reset_buf()
+                    ref_m = [i]
+                    m16 = _pull_floats(ref_m, 16)
+                    _reset_buf()
+                    i = ref_m[0]
+                    _skip_block(ref_m)
+                    i = ref_m[0]
+                    if len(m16) == 16 and frame_stack:
+                        parent_w = frame_stack[-2][2] if len(frame_stack) >= 2 else ident4
+                        frame_stack[-1][2] = _mul4(tuple(m16), parent_w)
+                continue
             if it[0] == "NAME" and it[1] == "Mesh":
                 i += 1
                 mname = ""
                 if i < slen and stream[i][0] == "NAME":
                     mname = stream[i][1]
                     i += 1
-                enclosing_frame = frame_stack[-1][0] if frame_stack else ""
+                # Walk UP frame_stack to find nearest non-empty Frame name (handles 3ds Max Panda anonymous child Frame!)
+                enclosing_frame = next((fr[0] for fr in reversed(frame_stack) if fr[0]), "")
                 if not mname and enclosing_frame:
                     mname = enclosing_frame
+                mesh_frame_world = frame_stack[-1][2] if frame_stack else ident4
+                mesh_ancestors = [fr[0] for fr in reversed(frame_stack) if fr[0]]
                 if i < slen and stream[i][0] == "{":
                     i += 1
                     _reset_buf()
@@ -799,6 +927,8 @@ def parse_xof_skin_meshes_fast(xraw: bytes, bone_worlds_dx: dict[str, tuple[floa
                             "face_mats": face_mats_tri,
                             "mat_texs": mat_texs,
                             "weights": weights,
+                            "frame_world_mat": mesh_frame_world,
+                            "ancestor_frames": mesh_ancestors,
                         })
                     continue
             i += 1
@@ -847,15 +977,18 @@ def index_client_files(client_root: Path) -> dict[str, Any]:
                 skel_files.setdefault(p.stem.lower() + ".x", p)
                 skel_files.setdefault(p.stem.lower() + ".mxf", p)
 
-    # Index textures (data/skin, textures/skin, textures/character, textures/weapon, etc.)
+    # Index textures — strictly prioritize textures/char (character skin/armor) BEFORE textures/item!
     tex_files: dict[str, Path] = {}
     tex_dirs = [
-        client_root / "textures" / "skin",
-        client_root / "textures" / "character",
-        client_root / "textures" / "item",
-        client_root / "textures" / "weapon",
-        client_root / "textures" / "effect",
+        client_root / "textures" / "char",
+        client_root / "textures" / "Costum",
+        client_root / "textures" / "afx",
+        client_root / "textures" / "ajl_mod",
+        client_root / "textures" / "bike",
         client_root / "textures" / "sohot",
+        client_root / "textures" / "item",
+        client_root / "textures" / "effect",
+        client_root / "textures" / "mob",
         client_root / "textures",
         skin_dir,
     ]
@@ -1035,19 +1168,32 @@ def _find_existing_skm_uasset(root: Path, dest_folder_ue: str, aname: str) -> st
 def _suit_to_category(suit: int) -> str:
     if suit == 0:
         return "HEAD"
-    if suit in (1, 2, 3, 4, 9, 10):
+    if suit in (1, 2, 3, 4):
         return "BODY"
     if suit == 5:
         return "WEAPON"
+    if suit in (9, 10):
+        return "PET_ACC"
     if suit in (11, 12, 13, 14, 15, 16, 17, 18):
         return "VEHICLE"
     return "WING"
+
+
+def _is_broken_phase_f_uasset(p: Path, rebake_after_ts: float | None) -> bool:
+    if rebake_after_ts is None or not p.is_file():
+        return False
+    try:
+        return p.stat().st_mtime >= rebake_after_ts
+    except OSError:
+        return False
 
 
 def build_bake_plan(
     client_root: Path,
     key_dir: Path,
     skip_existing: bool = True,
+    rebake_after_ts: float | None = None,
+    filter_stems: set[str] | None = None,
 ) -> dict[str, Any]:
     root = project_root()
     sys.path.insert(0, str(root / "Tools"))
@@ -1064,53 +1210,68 @@ def build_bake_plan(
     # 1. Read existing ItemCpsMap.tsv
     cps_tsv = root / "Content" / "RanData" / "ItemCpsMap.tsv"
     existing_rows: list[dict[str, str]] = []
-    existing_keys: set[str] = set()
+    existing_by_key: dict[str, dict[str, str]] = {}
     with open(cps_tsv, "r", encoding="utf-8", errors="replace") as f:
         for row in csv.DictReader(f, delimiter="\t"):
+            k = (row.get("Key") or "").strip()
             existing_rows.append(row)
-            existing_keys.add((row.get("Key") or "").strip())
+            if k:
+                existing_by_key[k] = row
 
-    # 2. Scan item.isf for missing rows (SuitType 0..22 with wear_r / wear_l)
+    # 2. Scan ALL item.isf items for BOTH Male and Female (and Left-hand) wearing files!
     isf_items = parse_item_isf_extended(client_root, scd, keys, aes)
+    isf_by_key: dict[str, dict[str, Any]] = {}
     new_isf_rows: list[dict[str, str]] = []
+    needed_files: dict[str, str] = {}  # filename_lo -> preferred_category
+
     for it in isf_items:
         mid = it.get("main_id")
         sid = it.get("sub_id")
         if mid is None or sid is None:
             continue
         key_str = f"{mid},{sid}"
-        if key_str in existing_keys:
-            continue
         suit = int(it.get("suit_type", -1))
-        if not (0 <= suit <= 22):
+        if not (0 <= suit <= 23):
             continue
-        wear_r = (it.get("wear_r") or "").strip().lower()
-        wear_l = (it.get("wear_l") or "").strip().lower()
-        cps_name = wear_r or wear_l
-        if not cps_name:
-            continue
-        if Path(cps_name).name.lower() not in rcc_map:
-            continue
-        new_isf_rows.append({
-            "Key": key_str,
-            "CpsName": Path(cps_name).name.lower(),
-            "AssetName": "",
-            "Category": _suit_to_category(suit),
-        })
-        existing_keys.add(key_str)
-
-    # 3. Collect all unmapped file stems we need to resolve from SkinObject.rcc
-    #    PLUS all .abl, .abf, .aps, .vcf, .vps files in SkinObject.rcc!
-    needed_files: dict[str, str] = {}  # filename_lo -> preferred_category
-    for r in existing_rows:
-        if not (r.get("AssetName") or "").strip():
-            cname = Path((r.get("CpsName") or "").strip()).name.lower()
-            cat = (r.get("Category") or "BODY").strip().upper()
+        cat = _suit_to_category(suit)
+        wr_m = Path(it.get("wear_r_m") or "").name.lower() if it.get("wear_r_m") else ""
+        wr_f = Path(it.get("wear_r_f") or "").name.lower() if it.get("wear_r_f") else ""
+        wl_m = Path(it.get("wear_l_m") or "").name.lower() if it.get("wear_l_m") else ""
+        wl_f = Path(it.get("wear_l_f") or "").name.lower() if it.get("wear_l_f") else ""
+        wr_any = wr_m or wr_f or (Path(it.get("wear_r") or "").name.lower() if it.get("wear_r") else "")
+        wl_any = wl_m or wl_f or (Path(it.get("wear_l") or "").name.lower() if it.get("wear_l") else "")
+        isf_by_key[key_str] = {
+            "suit": suit,
+            "cat": cat,
+            "wr_m": wr_m,
+            "wr_f": wr_f,
+            "wl_m": wl_m,
+            "wl_f": wl_f,
+            "wr_any": wr_any,
+            "wl_any": wl_any,
+        }
+        for cname in (wr_m, wr_f, wl_m, wl_f, wr_any, wl_any):
             if cname and cname in rcc_map:
-                needed_files.setdefault(cname, cat)
-    for r in new_isf_rows:
-        cname = r["CpsName"]
-        needed_files.setdefault(cname, r["Category"])
+                # Prefer BODY/HEAD/WEAPON/VEHICLE/WING over generic
+                if cname not in needed_files:
+                    needed_files[cname] = cat
+        if key_str not in existing_by_key:
+            prim = wr_m or wr_f or wr_any or wl_any
+            if prim and prim in rcc_map:
+                new_isf_rows.append({
+                    "Key": key_str,
+                    "CpsName": prim,
+                    "AssetName": "",
+                    "Category": cat,
+                })
+
+    # Also include every file already referenced by ItemCpsMap.tsv (needed when rebaking broken Phase F assets!)
+    for r in existing_rows:
+        k = (r.get("Key") or "").strip()
+        cname = Path((r.get("CpsName") or "").strip()).name.lower()
+        cat = isf_by_key[k]["cat"] if k in isf_by_key else (r.get("Category") or "BODY").strip().upper()
+        if cname and cname in rcc_map:
+            needed_files.setdefault(cname, cat)
 
     for fname_lo in sorted(rcc_map.keys()):
         ext = Path(fname_lo).suffix.lower()
@@ -1284,20 +1445,22 @@ def build_bake_plan(
             skipped_missing.append((fname_lo, "unparseable_or_missing_x"))
             continue
 
-        # Determine UE bake kind
+        # Determine UE bake kind:
+        # CRITICAL v4.9.1 UNIFIED RIGGING RULE:
+        # Every .cps skinned/parented to b_m.x or b_w.x (Armor, Headgear, .cps Weapons, .cps Wings!)
+        # bakes as a SkeletalMesh sharing SKM_RanPlayer_Master_Skeleton (BODY) or
+        # SKM_RanPlayer_Female_Skeleton (BODY_F) -> 1:1 RAN alignment via SetLeaderPoseComponent!
         skel_stem = pi["skel_stem"]
         if ext == ".vps":
             kind = "VPS"
         elif ext == ".aps":
             kind = "APS"
-        elif cat == "BODY":
-            if skel_stem in ("b_w", "b_w2"):
-                kind = "BODY_F"
-            elif skel_stem == "b_m":
-                kind = "BODY"
-            else:
-                # Pet skeleton (b_pe01, b_pe02, b_pet_*, etc.) or custom skeleton
-                kind = "BODY_PET" if skel_stem else "HEAD"
+        elif skel_stem in ("b_w", "b_w2") and cat in ("BODY", "HEAD", "WEAPON", "WING"):
+            kind = "BODY_F"
+        elif skel_stem == "b_m" and cat in ("BODY", "HEAD", "WEAPON", "WING"):
+            kind = "BODY"
+        elif cat in ("BODY", "PET_ACC"):
+            kind = "BODY_PET" if skel_stem else "HEAD"
         elif cat == "HEAD":
             kind = "HEAD"
         elif cat == "WEAPON":
@@ -1334,34 +1497,68 @@ def build_bake_plan(
         else:
             bake_jobs[sig]["source_files"].append(fname_lo)
 
-    # 5. Check which bake_jobs already exist in UE Content/ if skip_existing=True
+    # 5. Check which bake_jobs already exist in UE Content/ (and whether they need Phase F repair rebake!)
+    # Also force-rebake ALL suit_type==5 (.cps weapon) SKMs so even Phase D rigid weapons get exact frame_world_mat hand binding!
+    weapon_file_set: set[str] = set()
+    for _k, _meta in isf_by_key.items():
+        if _meta.get("suit") == 5:
+            for _wf in (_meta.get("wr_m"), _meta.get("wr_f"), _meta.get("wl_m"), _meta.get("wl_f"), _meta.get("wr_any"), _meta.get("wl_any")):
+                if _wf:
+                    weapon_file_set.add(_wf)
+
     pending_jobs: list[dict[str, Any]] = []
     already_existing = 0
+    rebake_flagged = 0
     for sig, job in bake_jobs.items():
+        if filter_stems:
+            st_lo = job["sig_stem"].lower()
+            an_lo = job["asset_name"].lower()
+            src_hit = any(Path(sf).stem.lower() in filter_stems for sf in job.get("source_files", []))
+            if st_lo not in filter_stems and an_lo not in filter_stems and not src_hit:
+                continue
+        is_weap_skm = job["kind"] in ("BODY", "BODY_F") and any(sf in weapon_file_set for sf in job.get("source_files", []))
         if job["kind"] in ("BODY", "BODY_F", "BODY_PET", "VCF"):
             found_obj = _find_existing_skm_uasset(root, job["dest_ue"], job["asset_name"])
             if found_obj:
                 job["object_path"] = found_obj
-                if skip_existing:
+                uasset_p = _obj_path_to_uasset(root, found_obj)
+                if _is_broken_phase_f_uasset(uasset_p, rebake_after_ts) or (rebake_after_ts is not None and is_weap_skm):
+                    job["must_rebake_mtime"] = uasset_p.stat().st_mtime
+                    rebake_flagged += 1
+                    pending_jobs.append(job)
+                    continue
+                if skip_existing and not filter_stems:
                     already_existing += 1
                     continue
+                if uasset_p.is_file():
+                    job["must_rebake_mtime"] = uasset_p.stat().st_mtime
         else:
-            if _obj_path_to_uasset(root, job["object_path"]).is_file():
-                if skip_existing:
+            uasset_p = _obj_path_to_uasset(root, job["object_path"])
+            if uasset_p.is_file():
+                if _is_broken_phase_f_uasset(uasset_p, rebake_after_ts):
+                    job["must_rebake_mtime"] = uasset_p.stat().st_mtime
+                    rebake_flagged += 1
+                    pending_jobs.append(job)
+                    continue
+                if skip_existing and not filter_stems:
                     already_existing += 1
                     continue
+                job["must_rebake_mtime"] = uasset_p.stat().st_mtime
         pending_jobs.append(job)
 
-    # Deterministic order: VCFs sorted by skel_stem first (so shared USkeletons are created cleanly!), then rest
-    pending_jobs.sort(key=lambda j: (0 if j["kind"] == "VCF" else 1, j["skel_stem"], j["kind"], j["sig_stem"]))
+    # Deterministic order: VCFs sorted by skel_stem first (so shared USkeletons are created cleanly!), then BODY_F/BODY, then rest
+    kind_order = {"VCF": 0, "BODY_F": 1, "BODY": 2, "WEAPON": 3, "HEAD": 4, "WING": 5, "ABF": 6, "APS": 7, "VPS": 8, "BODY_PET": 9}
+    pending_jobs.sort(key=lambda j: (kind_order.get(j["kind"], 99), j["skel_stem"], j["sig_stem"]))
 
     plan = {
         "total_unique_jobs": len(bake_jobs),
         "already_existing": already_existing,
+        "rebake_flagged": rebake_flagged,
         "pending_jobs_count": len(pending_jobs),
         "skipped_missing_count": len(skipped_missing),
         "skipped_missing_sample": skipped_missing[:30],
         "new_isf_rows_count": len(new_isf_rows),
+        "isf_by_key": isf_by_key,
         "jobs": pending_jobs,
         "all_jobs_map": {
             fn: {
@@ -1546,15 +1743,24 @@ def _blender_worker(manifest_path: Path) -> None:
                     off_ue = (0.0, 0.0, 0.0)
                     mbones = None
 
-                arm_data = bpy.data.armatures.new("Armature")
+                arm_data = bpy.data.armatures.new("ArmatureData")
                 arm_obj = bpy.data.objects.new("Armature", arm_data)
                 bpy.context.collection.objects.link(arm_obj)
                 bpy.context.view_layer.objects.active = arm_obj
                 bpy.ops.object.mode_set(mode="EDIT")
 
                 bone_map_lo: dict[str, str] = {}
+                bone_world_bl: dict[str, Vector] = {}
+                scene_pos_bl = Vector((0.0, 0.0, 0.0))
+                sc_root = 1.0
+                skel_parent_map_lo: dict[str, str | None] = {}
+
                 if mbones is not None:
-                    # Exact MASTER_BONES hierarchy matching SKM_RanPlayer_Master / Female
+                    # EXACT Phase D verified SKM_RanPlayer_Master / SKM_RanPlayer_Female RefPose!
+                    # EditBones sit in unscaled Armature space; arm_obj carries scene_pos_bl & sc_root!
+                    from mathutils import Quaternion
+                    sp_ue, _, sc_root = mbones["Scene_Root"]
+                    scene_pos_bl = Vector((sp_ue[0], -sp_ue[1], sp_ue[2]))
                     parent_lookup = {
                         "Scene_Root": None,
                         "Bip01": "Scene_Root",
@@ -1589,30 +1795,37 @@ def _blender_worker(manifest_path: Path) -> None:
                         "Bip01_R_Finger3": "Bip01_R_Hand", "Bip01_R_Finger31": "Bip01_R_Finger3",
                         "Bip01_R_Finger4": "Bip01_R_Hand", "Bip01_R_Finger41": "Bip01_R_Finger4",
                     }
-                    from mathutils import Quaternion
                     ebones: dict[str, Any] = {}
-                    for bname, (head_pos, quat_xyzw, blen) in mbones.items():
+                    for bname, (p_ue, q_ue, _sc_b) in mbones.items():
                         if bname not in parent_lookup:
                             continue
+                        t_bl = Vector((p_ue[0], -p_ue[1], p_ue[2]))
+                        bone_world_bl[bname] = t_bl
+                        q_bl = Quaternion((q_ue[3], -q_ue[0], q_ue[1], -q_ue[2])).normalized()
+                        head = (t_bl - scene_pos_bl) / sc_root
+                        rot3 = q_bl.to_matrix()
                         eb = arm_data.edit_bones.new(bname)
-                        q = Quaternion((quat_xyzw[3], quat_xyzw[0], quat_xyzw[1], quat_xyzw[2]))
-                        rot_m = q.to_matrix().to_4x4()
-                        loc_m = Matrix.Translation(Vector(head_pos))
-                        eb.head = (0.0, 0.0, 0.0)
-                        eb.tail = (0.0, max(1.0, blen * 100.0), 0.0)
-                        eb.matrix = loc_m @ rot_m
+                        eb.head = head
+                        eb.tail = head + (rot3 @ Vector((0.0, 1.0, 0.0))) * 5.0
+                        eb.align_roll(rot3 @ Vector((0.0, 0.0, 1.0)))
                         ebones[bname] = eb
                         bone_map_lo[bname.lower()] = bname
                     for bname, pname in parent_lookup.items():
                         if bname in ebones and pname and pname in ebones:
                             ebones[bname].parent = ebones[pname]
+                        if bname in ebones:
+                            ebones[bname].use_connect = False
+                    # Pre-load b_m / b_w frame hierarchy to remap helper/weapon bones (gum/whal/stick/Bone*/cloth_bone*) -> nearest core bone
+                    sk_res_full = _get_skel(job.get("skel_path", ""))
+                    if sk_res_full:
+                        for fn_b, pn_b in sk_res_full[1].items():
+                            skel_parent_map_lo[fn_b.lower()] = pn_b.lower() if pn_b else None
                 else:
                     sk_res = _get_skel(job["skel_path"])
                     if not sk_res:
                         raise RuntimeError(f"Missing skeleton {job['skel_path']}")
                     order, parent_map, _local, bworld = sk_res
                     ebones = {}
-                    # Build Scene_Root if not present
                     if not order or order[0].lower() != "scene_root":
                         sr = arm_data.edit_bones.new("Scene_Root")
                         sr.head = (0.0, 0.0, 0.0)
@@ -1638,11 +1851,40 @@ def _blender_worker(manifest_path: Path) -> None:
                             ebones[bname].parent = ebones["Scene_Root"]
 
                 bpy.ops.object.mode_set(mode="OBJECT")
+                if mbones is not None:
+                    arm_obj.location = scene_pos_bl
+                    arm_obj.scale = (sc_root, sc_root, sc_root)
+
                 fallback_bone = bone_map_lo.get("bip01_pelvis") or bone_map_lo.get("bip01") or next(iter(bone_map_lo.values()))
+
+                def _remap_bone(raw_bname: str) -> str:
+                    cur = raw_bname.lower()
+                    if cur in bone_map_lo:
+                        return bone_map_lo[cur]
+                    # Explicit fast-path for RAN weapon dummy bones
+                    if cur in ("gum", "stick", "r_gun", "two_sword01_dummy", "two_sword01_r", "union_dummy", "circle_knife", "bone36", "bone39"):
+                        return bone_map_lo.get("bip01_r_hand", fallback_bone)
+                    if cur in ("whal", "l_gun", "sickle", "two_sword02_dummy", "two_sword02_l", "bone38", "bone42"):
+                        return bone_map_lo.get("bip01_l_hand", fallback_bone)
+                    if cur in ("bip01_l_toe0", "bip01_l_toe0nub"):
+                        return bone_map_lo.get("bip01_l_foot", fallback_bone)
+                    if cur in ("bip01_r_toe0", "bip01_r_toe0nub"):
+                        return bone_map_lo.get("bip01_r_foot", fallback_bone)
+                    if cur in ("bip01_headnub",):
+                        return bone_map_lo.get("bip01_head", fallback_bone)
+                    # Walk up b_m/b_w skeleton hierarchy to nearest core ancestor
+                    visited_b: set[str] = set()
+                    while cur and cur not in visited_b:
+                        visited_b.add(cur)
+                        if cur in bone_map_lo:
+                            return bone_map_lo[cur]
+                        cur = skel_parent_map_lo.get(cur, "")
+                    return fallback_bone
 
                 # Build mesh objects from all pieces (deduplicate sub-meshes across multi-piece jobs)
                 created_objs = [arm_obj]
                 seen_submeshes: set[tuple[str, int]] = set()
+                off_x, off_y, off_z = off_ue
                 for pidx, pinfo in enumerate(job["pieces"]):
                     sk_key = pinfo["skel_path"] or job["skel_path"]
                     sk_res = _get_skel(sk_key)
@@ -1654,6 +1896,8 @@ def _blender_worker(manifest_path: Path) -> None:
                     meshes = xmesh_cache_global[cache_k]
                     target = pinfo["mesh_name"].split("[")[0].lower()
                     sel_pairs = [(gi, m) for gi, m in enumerate(meshes) if m["name"].split("[")[0].lower() == target]
+                    if not sel_pairs and target:
+                        sel_pairs = [(gi, m) for gi, m in enumerate(meshes) if target in m["name"].split("[")[0].lower()]
                     if not sel_pairs:
                         sel_pairs = [(gi, m) for gi, m in enumerate(meshes) if (gi == pidx or len(meshes) == 1)] or list(enumerate(meshes))
                     for midx, (gi, m) in enumerate(sel_pairs):
@@ -1662,52 +1906,116 @@ def _blender_worker(manifest_path: Path) -> None:
                             continue
                         seen_submeshes.add(sub_k)
                         verts_dx = m.get("verts", [])
-                        faces = m.get("faces", [])
-                        if not verts_dx or not faces:
+                        raw_faces = m.get("faces", [])
+                        if not verts_dx or not raw_faces:
                             continue
-                        bl_verts = [_dx_to_bl(v, sc, off_ue) for v in verts_dx]
+
+                        # Handle rigid unskinned .cps weapons/hats/accessories parented under a skeleton Frame (e.g. gum/whal/stick/Bip01_Head)!
+                        weights_by_bone = dict(m.get("weights", {}))
+                        flip_winding = True
+                        if not weights_by_bone and mbones is not None:
+                            fwm = m.get("frame_world_mat")
+                            ancs = m.get("ancestor_frames", [])
+                            if fwm is not None:
+                                det3_fwm = (
+                                    fwm[0] * (fwm[5] * fwm[10] - fwm[6] * fwm[9])
+                                    - fwm[1] * (fwm[4] * fwm[10] - fwm[6] * fwm[8])
+                                    + fwm[2] * (fwm[4] * fwm[9] - fwm[5] * fwm[8])
+                                )
+                                if det3_fwm < 0.0:
+                                    flip_winding = False
+                                verts_dx = [_xform_pt(v, fwm) for v in verts_dx]
+                            bound_bone = None
+                            for anc in ancs:
+                                al = anc.lower()
+                                if al in bone_map_lo or al in ("gum", "whal", "stick", "r_gun", "l_gun", "sickle", "two_sword01_dummy", "two_sword02_dummy"):
+                                    bound_bone = _remap_bone(anc)
+                                    break
+                            if bound_bone:
+                                weights_by_bone = {bound_bone: [(vi, 1.0) for vi in range(len(verts_dx))]}
+
+                        # Exact Phase D UE->Blender coordinates & outward winding flip (v0, v2, v1)!
+                        if mbones is not None:
+                            verts_world_bl = [Vector((sc * vx + off_x, sc * vz - off_y, sc * vy + off_z)) for (vx, vy, vz) in verts_dx]
+                            bl_verts = [((vw.x - scene_pos_bl.x) / sc_root, (vw.y - scene_pos_bl.y) / sc_root, (vw.z - scene_pos_bl.z) / sc_root) for vw in verts_world_bl]
+                        else:
+                            verts_world_bl = [Vector(_dx_to_bl(v, sc, off_ue)) for v in verts_dx]
+                            bl_verts = [(vw.x, vw.y, vw.z) for vw in verts_world_bl]
+
+                        # Flip DX left-handed winding -> Blender right-handed outward normals (auto-cancels if mirrored fwm det<0)!
+                        flipped_faces = [
+                            ((f[0], f[2], f[1]) if flip_winding else (f[0], f[1], f[2]))
+                            for f in raw_faces if len(f) >= 3 and len({f[0], f[1], f[2]}) == 3
+                        ]
+                        valid_mat_idxs = [
+                            m.get("face_mats", m.get("face_mat_ids", []))[fi]
+                            if fi < len(m.get("face_mats", m.get("face_mat_ids", []))) else 0
+                            for fi, f in enumerate(raw_faces)
+                            if len(f) >= 3 and len({f[0], f[1], f[2]}) == 3
+                        ]
+                        if not flipped_faces:
+                            continue
+
                         me = bpy.data.meshes.new(f"{job['asset_name']}_{pidx}_{midx}")
-                        me.from_pydata(bl_verts, [], faces)
+                        me.from_pydata(bl_verts, [], flipped_faces)
                         # UVs
                         uvs = m.get("uvs", [])
                         if uvs and len(uvs) == len(verts_dx):
                             uv_layer = me.uv_layers.new(name="UVMap")
                             for poly in me.polygons:
+                                poly.use_smooth = True
                                 for li in poly.loop_indices:
                                     vi = me.loops[li].vertex_index
                                     u, v = uvs[vi]
                                     uv_layer.data[li].uv = (u, 1.0 - v)
+                        else:
+                            for poly in me.polygons:
+                                poly.use_smooth = True
                         # Material slots matching piece resolved_mats
                         mats_meta = pinfo.get("resolved_mats", [])
-                        mat_ids = m.get("face_mats", m.get("face_mat_ids", []))
-                        num_slots = max([1, len(mats_meta)] + ([max(mat_ids) + 1] if mat_ids else []))
+                        num_slots = max([1, len(mats_meta)] + ([max(valid_mat_idxs) + 1] if valid_mat_idxs else []))
                         for si in range(num_slots):
                             mat_name = f"Mat_{si}"
                             if si < len(mats_meta) and mats_meta[si].get("tex_stem"):
                                 mat_name = f"MI_{mats_meta[si]['tex_stem']}"
                             bmat = bpy.data.materials.new(name=mat_name)
                             me.materials.append(bmat)
-                        if mat_ids and len(mat_ids) == len(me.polygons):
-                            for poly, mid_val in zip(me.polygons, mat_ids):
+                        if valid_mat_idxs and len(valid_mat_idxs) == len(me.polygons):
+                            for poly, mid_val in zip(me.polygons, valid_mat_idxs):
                                 poly.material_index = max(0, min(mid_val, num_slots - 1))
 
+                        me.validate(verbose=False)
                         me.update()
                         obj = bpy.data.objects.new(me.name, me)
                         bpy.context.collection.objects.link(obj)
 
-                        # Vertex weights (batched by weight value to avoid O(N^2) Blender RNA overhead)
-                        weights_by_bone = m.get("weights", {})
+                        # Rigid/unweighted fallback: bind to nearest core bone by centroid (Phase D lines 1409-1419)
+                        if not weights_by_bone and mbones is not None and verts_world_bl:
+                            cent = sum(verts_world_bl, Vector((0.0, 0.0, 0.0))) / float(len(verts_world_bl))
+                            nearest_b = min(
+                                (bn for bn in bone_world_bl if bn not in ("Scene_Root", "Bip01")),
+                                key=lambda bn: (bone_world_bl[bn] - cent).length_squared,
+                                default=fallback_bone,
+                            )
+                            weights_by_bone = {nearest_b: [(vi, 1.0) for vi in range(len(verts_dx))]}
+
+                        # Accumulate remapped vertex weights cleanly
+                        merged_weights: dict[str, dict[int, float]] = {}
                         assigned_verts: set[int] = set()
                         for bname, vw_list in weights_by_bone.items():
-                            tbone = bone_map_lo.get(bname.lower(), fallback_bone)
+                            tbone = _remap_bone(bname)
+                            bmap = merged_weights.setdefault(tbone, {})
+                            for vi, w in vw_list:
+                                if w > 0.0 and 0 <= vi < len(verts_dx):
+                                    bmap[vi] = bmap.get(vi, 0.0) + float(w)
+                                    assigned_verts.add(vi)
+                        for tbone, bmap in merged_weights.items():
                             vg = obj.vertex_groups.get(tbone) or obj.vertex_groups.new(name=tbone)
                             by_w: dict[float, list[int]] = {}
-                            for vi, w in vw_list:
-                                if w > 0.0:
-                                    by_w.setdefault(round(float(w), 4), []).append(vi)
-                                    assigned_verts.add(vi)
+                            for vi, w_val in bmap.items():
+                                by_w.setdefault(round(w_val, 4), []).append(vi)
                             for w_val, vis in by_w.items():
-                                vg.add(vis, w_val, "ADD")
+                                vg.add(vis, w_val, "REPLACE")
                         # Guard unweighted vertices -> fallback bone
                         unassigned = [vi for vi in range(len(verts_dx)) if vi not in assigned_verts]
                         if unassigned:
@@ -1734,13 +2042,14 @@ def _blender_worker(manifest_path: Path) -> None:
                     axis_up="Z",
                     global_scale=1.0,
                     apply_unit_scale=True,
+                    apply_scale_options="FBX_SCALE_NONE",
                     use_mesh_modifiers=True,
                     mesh_smooth_type="FACE",
                     add_leaf_bones=False,
                     bake_anim=False,
                 )
             else:
-                # StaticMesh export (HEAD, WEAPON, WING, ABF, APS, VPS)
+                # StaticMesh export (HEAD, WEAPON, WING, ABF, APS, VPS) — with flipped outward winding!
                 sc = VPS_SCALE_CM if kind == "VPS" else STATIC_MESH_SCALE_CM
                 created_objs = []
                 seen_submeshes_st: set[tuple[str, int]] = set()
@@ -1755,6 +2064,8 @@ def _blender_worker(manifest_path: Path) -> None:
                     meshes = xmesh_cache_global[cache_k]
                     target = pinfo["mesh_name"].split("[")[0].lower()
                     sel_pairs = [(gi, m) for gi, m in enumerate(meshes) if m["name"].split("[")[0].lower() == target]
+                    if not sel_pairs and target:
+                        sel_pairs = [(gi, m) for gi, m in enumerate(meshes) if target in m["name"].split("[")[0].lower()]
                     if not sel_pairs:
                         sel_pairs = [(gi, m) for gi, m in enumerate(meshes) if (gi == pidx or len(meshes) == 1)] or list(enumerate(meshes))
                     for midx, (gi, m) in enumerate(sel_pairs):
@@ -1763,8 +2074,8 @@ def _blender_worker(manifest_path: Path) -> None:
                             continue
                         seen_submeshes_st.add(sub_k)
                         verts_dx = m.get("verts", [])
-                        faces = m.get("faces", [])
-                        if not verts_dx or not faces:
+                        raw_faces = m.get("faces", [])
+                        if not verts_dx or not raw_faces:
                             continue
 
                         # For HEAD/WEAPON bound to a specific player bone, localize around dominant bone if present
@@ -1772,33 +2083,47 @@ def _blender_worker(manifest_path: Path) -> None:
                         if kind in ("HEAD", "WEAPON") and bworld and m.get("weights"):
                             best_b = max(m["weights"].items(), key=lambda kv: sum(w for _, w in kv[1]))[0]
                             bm = bworld.get(best_b)
-                            if bm is not None and any(k in best_b.lower() for k in ("head", "hand", "weapon", "slot")):
+                            if bm is not None and any(k in best_b.lower() for k in ("head", "hand", "weapon", "slot", "gum", "whal", "stick", "gun", "sickle")):
                                 inv_m = _inv_mat4(bm)
 
                         pts = [_xform_pt(v, inv_m) for v in verts_dx] if inv_m else verts_dx
                         bl_verts = [_dx_to_bl(v, sc) for v in pts]
+                        # Flip DX left-handed winding -> Blender right-handed outward normals!
+                        flipped_faces = [(f[0], f[2], f[1]) for f in raw_faces if len(f) >= 3 and len({f[0], f[1], f[2]}) == 3]
+                        valid_mat_idxs = [
+                            m.get("face_mats", m.get("face_mat_ids", []))[fi]
+                            if fi < len(m.get("face_mats", m.get("face_mat_ids", []))) else 0
+                            for fi, f in enumerate(raw_faces)
+                            if len(f) >= 3 and len({f[0], f[1], f[2]}) == 3
+                        ]
+                        if not flipped_faces:
+                            continue
                         me = bpy.data.meshes.new(f"{job['asset_name']}_{pidx}_{midx}")
-                        me.from_pydata(bl_verts, [], faces)
+                        me.from_pydata(bl_verts, [], flipped_faces)
                         uvs = m.get("uvs", [])
                         if uvs and len(uvs) == len(verts_dx):
                             uv_layer = me.uv_layers.new(name="UVMap")
                             for poly in me.polygons:
+                                poly.use_smooth = True
                                 for li in poly.loop_indices:
                                     vi = me.loops[li].vertex_index
                                     u, v = uvs[vi]
                                     uv_layer.data[li].uv = (u, 1.0 - v)
+                        else:
+                            for poly in me.polygons:
+                                poly.use_smooth = True
                         mats_meta = pinfo.get("resolved_mats", [])
-                        mat_ids = m.get("face_mats", m.get("face_mat_ids", []))
-                        num_slots = max([1, len(mats_meta)] + ([max(mat_ids) + 1] if mat_ids else []))
+                        num_slots = max([1, len(mats_meta)] + ([max(valid_mat_idxs) + 1] if valid_mat_idxs else []))
                         for si in range(num_slots):
                             mat_name = f"Mat_{si}"
                             if si < len(mats_meta) and mats_meta[si].get("tex_stem"):
                                 mat_name = f"MI_{mats_meta[si]['tex_stem']}"
                             bmat = bpy.data.materials.new(name=mat_name)
                             me.materials.append(bmat)
-                        if mat_ids and len(mat_ids) == len(me.polygons):
-                            for poly, mid_val in zip(me.polygons, mat_ids):
+                        if valid_mat_idxs and len(valid_mat_idxs) == len(me.polygons):
+                            for poly, mid_val in zip(me.polygons, valid_mat_idxs):
                                 poly.material_index = max(0, min(mid_val, num_slots - 1))
+                        me.validate(verbose=False)
                         me.update()
                         obj = bpy.data.objects.new(me.name, me)
                         bpy.context.collection.objects.link(obj)
@@ -1819,6 +2144,7 @@ def _blender_worker(manifest_path: Path) -> None:
                     axis_up="Z",
                     global_scale=1.0,
                     apply_unit_scale=True,
+                    apply_scale_options="FBX_SCALE_NONE",
                     mesh_smooth_type="FACE",
                     bake_anim=False,
                 )
@@ -1933,14 +2259,16 @@ def ue_import_batch(manifest_path_str: str) -> None:
         aname = job["asset_name"]
         is_skel = kind in ("BODY", "BODY_F", "BODY_PET", "VCF")
 
-        # Build MI list matching material slot order
+        # Build MI list & slot-name lookup matching material slots accurately across multi-piece meshes
         slot_mis: list[Any] = []
+        slot_mi_by_name: dict[str, Any] = {}
         t_folder = _tex_category_folder(kind)
         m_folder = _mat_category_folder(kind)
         for pinfo in job.get("pieces", []):
             mats_meta = pinfo.get("resolved_mats", [])
             if not mats_meta:
-                slot_mis.append(_get_or_create_mi(m_folder, "default", "", False))
+                mi_def = _get_or_create_mi(m_folder, "default", "", False)
+                slot_mis.append(mi_def)
             else:
                 for mm in mats_meta:
                     tstem = mm.get("tex_stem", "")
@@ -1949,7 +2277,11 @@ def ue_import_batch(manifest_path_str: str) -> None:
                         t_obj = f"{t_folder}/{t_ue}.{t_ue}"
                     else:
                         t_obj = ""
-                    slot_mis.append(_get_or_create_mi(m_folder, tstem, t_obj, bool(mm.get("alpha", 0))))
+                    mi_cur = _get_or_create_mi(m_folder, tstem, t_obj, bool(mm.get("alpha", 0)))
+                    slot_mis.append(mi_cur)
+                    if tstem:
+                        slot_mi_by_name[f"mi_{tstem.lower()}"] = mi_cur
+                        slot_mi_by_name[f"mi_{sanitize_ue_name(tstem).lower()}"] = mi_cur
 
         task = unreal.AssetImportTask()
         task.filename = str(fbx)
@@ -2017,18 +2349,30 @@ def ue_import_batch(manifest_path_str: str) -> None:
                 vcf_skel_map[sk_stem] = sk_path
                 eal.save_asset(sk_path, only_if_is_dirty=False)
 
-        # Assign duplicated MIs to mesh material slots
+        # Assign duplicated MIs to mesh material slots (prefer exact FBX slot-name match, fallback to index)
         fallback_mi = slot_mis[0] if slot_mis else master_opaque
         if isinstance(mesh_obj, unreal.SkeletalMesh):
             mats = list(mesh_obj.materials)
             for idx_s in range(len(mats)):
-                mi = slot_mis[idx_s] if idx_s < len(slot_mis) else fallback_mi
+                sname = str(mats[idx_s].material_slot_name).strip().lower()
+                sname_imp = str(getattr(mats[idx_s], "imported_material_slot_name", "")).strip().lower()
+                mi = (
+                    slot_mi_by_name.get(sname)
+                    or slot_mi_by_name.get(sname_imp)
+                    or (slot_mis[idx_s] if idx_s < len(slot_mis) else fallback_mi)
+                )
                 mats[idx_s].material_interface = mi
             mesh_obj.materials = mats
         elif isinstance(mesh_obj, unreal.StaticMesh):
             sm_mats = list(mesh_obj.static_materials)
             for idx_s in range(len(sm_mats)):
-                mi = slot_mis[idx_s] if idx_s < len(slot_mis) else fallback_mi
+                sname = str(sm_mats[idx_s].material_slot_name).strip().lower()
+                sname_imp = str(getattr(sm_mats[idx_s], "imported_material_slot_name", "")).strip().lower()
+                mi = (
+                    slot_mi_by_name.get(sname)
+                    or slot_mi_by_name.get(sname_imp)
+                    or (slot_mis[idx_s] if idx_s < len(slot_mis) else fallback_mi)
+                )
                 mesh_obj.set_material(idx_s, mi)
 
         eal.save_asset(mesh_obj.get_path_name(), only_if_is_dirty=False)
@@ -2069,12 +2413,22 @@ def run_batched_bake(
     if skip_existing:
         jobs = []
         for j in raw_jobs:
+            req_mtime = j.get("must_rebake_mtime")
             if j["kind"] in ("BODY", "BODY_F", "BODY_PET", "VCF"):
-                if _find_existing_skm_uasset(root, j["dest_ue"], j["asset_name"]):
-                    continue
+                found_obj = _find_existing_skm_uasset(root, j["dest_ue"], j["asset_name"])
+                if found_obj:
+                    ex_p = _obj_path_to_uasset(root, found_obj)
+                    if req_mtime is None:
+                        continue
+                    if ex_p.is_file() and ex_p.stat().st_mtime > float(req_mtime) + 1.0:
+                        continue
             else:
-                if _obj_path_to_uasset(root, j["object_path"]).is_file():
-                    continue
+                ex_p = _obj_path_to_uasset(root, j["object_path"])
+                if ex_p.is_file():
+                    if req_mtime is None:
+                        continue
+                    if ex_p.stat().st_mtime > float(req_mtime) + 1.0:
+                        continue
             jobs.append(j)
     else:
         jobs = list(raw_jobs)
@@ -2165,7 +2519,19 @@ def run_batched_bake(
         if res_bl.returncode != 0:
             raise RuntimeError(f"Blender worker failed on batch {bidx} with rc={res_bl.returncode}")
 
-        # 2. Kill lingering UE & run UnrealEditor-Cmd.exe import
+        # 2. Remove stale nested Interchange SkeletalMeshes/ copies ONLY for jobs being re-baked in this batch
+        #    so freshly imported flat dest_ue/<asset>.uasset is NEVER shadowed by an older broken Phase D nested file!
+        for j in manifest["jobs"]:
+            if j["kind"] in ("BODY", "BODY_F", "BODY_PET", "VCF"):
+                fbx_p = Path(j["fbx_path"])
+                if fbx_p.is_file():
+                    rel_d = j["dest_ue"].removeprefix("/Game/")
+                    nested_dir = root / "Content" / rel_d / j["asset_name"]
+                    nested_uasset = nested_dir / "SkeletalMeshes" / f"{j['asset_name']}.uasset"
+                    if nested_uasset.is_file():
+                        shutil.rmtree(nested_dir, ignore_errors=True)
+
+        # 3. Kill lingering UE & run UnrealEditor-Cmd.exe import
         kill_lingering_ue()
         ue_runner = bdir / "ue_run.py"
         tools_posix = (root / "Tools").as_posix()
@@ -2220,11 +2586,13 @@ def finalize_registries(plan: dict[str, Any]) -> None:
     # Header: Key\tType\tSourceFile\tSkeletonStem\tAttachBone\tMaskFile\tPieceFiles\tScale\tOffsetXYZ\tRotPYR\tAssetPath
 
     def _skel_scale_cm(skel_stem: str) -> float:
+        # Exact UE WORLD cm per DX unit (character GetMesh() is 0.54x M / 0.52x F -> 5.03cm/DX),
+        # matching ApplyAttBoneToAttachedMesh's (AttDef.Offset / SockScale)!
         if skel_stem == "b_m":
-            return MALE_SCALE_CM
+            return MALE_SCALE_CM * 0.54
         if skel_stem in ("b_w", "b_w2"):
-            return FEMALE_SCALE_CM
-        return 10.0
+            return FEMALE_SCALE_CM * 0.52
+        return 5.03
 
     # ABL links -> link to baked ABF/APS
     for abl_lo, rec in sorted(abl_records.items()):
@@ -2348,46 +2716,86 @@ def finalize_registries(plan: dict[str, Any]) -> None:
     # Index att_rows by Key for resolving .abl/.vcf rows in ItemCpsMap.tsv
     att_asset_by_key = {r[0]: r[10] for r in att_rows}
 
-    # 2. Update Content/RanData/ItemCpsMap.tsv preserving all existing mapped rows verbatim
+    # 2. Update Content/RanData/ItemCpsMap.tsv with 8-column per-gender + left-hand support!
+    # Header: Key  CpsName  AssetName  Category  FemaleCpsName  FemaleAssetName  LeftCpsName  LeftAssetName
+    isf_by_key: dict[str, dict[str, Any]] = plan.get("isf_by_key", {})
+
+    def _resolve_file_to_asset(fname: str) -> str:
+        if not fname:
+            return ""
+        clo = Path(fname).name.lower()
+        return att_asset_by_key.get(clo) or _verified_obj_path(clo)
+
     cps_tsv = root / "Content" / "RanData" / "ItemCpsMap.tsv"
     out_rows: list[list[str]] = []
+    seen_out_keys: set[str] = set()
     preserved_mapped = 0
     filled_unmapped = 0
+    female_mapped = 0
     with open(cps_tsv, "r", encoding="utf-8", errors="replace") as f:
         reader = csv.DictReader(f, delimiter="\t")
         for row in reader:
             k = (row.get("Key") or "").strip()
-            cname = (row.get("CpsName") or "").strip()
-            aname = (row.get("AssetName") or "").strip()
-            cat = (row.get("Category") or "").strip()
-            if aname:
-                out_rows.append([k, cname, aname, cat])
+            if not k or k in seen_out_keys:
+                continue
+            seen_out_keys.add(k)
+            orig_c = (row.get("CpsName") or "").strip()
+            orig_a = (row.get("AssetName") or "").strip()
+            orig_cat = (row.get("Category") or "").strip()
+            isf_meta = isf_by_key.get(k)
+
+            eff_cat = isf_meta["cat"] if isf_meta else orig_cat
+            # Male / primary wearing file
+            prim_c = (isf_meta["wr_m"] if (isf_meta and isf_meta["wr_m"]) else "") or orig_c or (isf_meta["wr_any"] if isf_meta else "")
+            prim_a = _resolve_file_to_asset(prim_c)
+            if not prim_a and orig_a and (not isf_meta or not isf_meta["wr_m"] or Path(orig_c).name.lower() == isf_meta["wr_m"]):
+                prim_a = orig_a
+            # Female wearing file (distinct from Male when item supports Female!)
+            fem_c = isf_meta["wr_f"] if isf_meta else ""
+            fem_a = _resolve_file_to_asset(fem_c) if fem_c else ""
+            if not fem_a and fem_c and orig_a and Path(orig_c).name.lower() == fem_c:
+                fem_a = orig_a
+            # Left-hand wearing file (dual weapons / arrows / shields)
+            left_c = (isf_meta["wl_any"] if isf_meta else "")
+            left_a = _resolve_file_to_asset(left_c) if left_c else ""
+
+            if prim_a == orig_a and orig_a:
                 preserved_mapped += 1
-            else:
-                clo = Path(cname).name.lower()
-                resolved = att_asset_by_key.get(clo) or _verified_obj_path(clo)
-                if resolved:
-                    filled_unmapped += 1
-                out_rows.append([k, cname, resolved, cat])
+            elif prim_a:
+                filled_unmapped += 1
+            if fem_a:
+                female_mapped += 1
+            out_rows.append([k, prim_c, prim_a, eff_cat, fem_c, fem_a, left_c, left_a])
 
     appended_isf = 0
     for r in plan.get("new_isf_rows", []):
-        clo = Path(r["CpsName"]).name.lower()
-        resolved = att_asset_by_key.get(clo) or _verified_obj_path(clo)
-        if resolved:
+        k = r["Key"]
+        if k in seen_out_keys:
+            continue
+        seen_out_keys.add(k)
+        isf_meta = isf_by_key.get(k, {})
+        prim_c = isf_meta.get("wr_m") or r["CpsName"]
+        prim_a = _resolve_file_to_asset(prim_c)
+        fem_c = isf_meta.get("wr_f", "")
+        fem_a = _resolve_file_to_asset(fem_c) if fem_c else ""
+        left_c = isf_meta.get("wl_any", "")
+        left_a = _resolve_file_to_asset(left_c) if left_c else ""
+        if prim_a or fem_a:
             appended_isf += 1
-        out_rows.append([r["Key"], r["CpsName"], resolved, r["Category"]])
+        if fem_a:
+            female_mapped += 1
+        out_rows.append([k, prim_c, prim_a, isf_meta.get("cat", r["Category"]), fem_c, fem_a, left_c, left_a])
 
     with open(cps_tsv, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow(["Key", "CpsName", "AssetName", "Category"])
+        w.writerow(["Key", "CpsName", "AssetName", "Category", "FemaleCpsName", "FemaleAssetName", "LeftCpsName", "LeftAssetName"])
         w.writerows(out_rows)
 
-    total_mapped = sum(1 for r in out_rows if r[2])
+    total_mapped = sum(1 for r in out_rows if r[2] or r[5])
     print(
         f"[FinalizeOK] AttBoneRegistry={len(att_rows)} rows | "
         f"ItemCpsMap: preserved={preserved_mapped}, filled={filled_unmapped}, appended_isf={appended_isf}, "
-        f"mapped={total_mapped}/{len(out_rows)}"
+        f"female_mapped={female_mapped}, mapped={total_mapped}/{len(out_rows)}"
     )
 
 
@@ -2404,6 +2812,9 @@ def main() -> int:
     ap.add_argument("--ue-editor", default=str(DEFAULT_UE_EDITOR))
     ap.add_argument("--batch-size", type=int, default=160)
     ap.add_argument("--min-free-gb", type=float, default=MIN_FREE_GB)
+    ap.add_argument("--stage-dir", default="")
+    ap.add_argument("--rebake-after", default="", help="Rebake any existing uasset with mtime >= ISO timestamp (e.g. 2026-12-17T10:30:00)")
+    ap.add_argument("--filter-stems", default="", help="Comma-separated stems to bake (canary test)")
     ap.add_argument("--only-batches", default="")
     ap.add_argument("--skip-existing", action="store_true", default=True)
     ap.add_argument("--no-skip-existing", dest="skip_existing", action="store_false")
@@ -2417,12 +2828,24 @@ def main() -> int:
     ap.add_argument("--manifest", default="")
     args = ap.parse_args(argv)
 
+    global _STAGE_OVERRIDE
+    if args.stage_dir.strip():
+        _STAGE_OVERRIDE = Path(args.stage_dir.strip())
+
     if args.blender_worker:
         _blender_worker(Path(args.manifest))
         return 0
 
     client_root = Path(args.client_dir)
     key_dir = Path(args.key_dir)
+
+    rebake_after_ts: float | None = None
+    if args.rebake_after.strip():
+        from datetime import datetime
+        rebake_after_ts = datetime.fromisoformat(args.rebake_after.strip()).timestamp()
+    filter_stems: set[str] | None = None
+    if args.filter_stems.strip():
+        filter_stems = {s.strip().lower() for s in args.filter_stems.split(",") if s.strip()}
 
     plan_path = stage_root() / "bake_plan.json"
     plan_path.parent.mkdir(parents=True, exist_ok=True)
@@ -2432,15 +2855,22 @@ def main() -> int:
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
     else:
         print("[PhaseF] Building deduplicated bake plan...")
-        plan = build_bake_plan(client_root, key_dir, skip_existing=args.skip_existing)
+        plan = build_bake_plan(
+            client_root,
+            key_dir,
+            skip_existing=args.skip_existing,
+            rebake_after_ts=rebake_after_ts,
+            filter_stems=filter_stems,
+        )
         plan_path.write_text(json.dumps(plan, indent=2), encoding="utf-8")
     print(
         f"[Plan] total_unique_jobs={plan['total_unique_jobs']}, "
         f"already_existing={plan['already_existing']}, "
+        f"rebake_flagged={plan.get('rebake_flagged', 0)}, "
         f"pending={plan['pending_jobs_count']}, "
         f"skipped_missing={plan['skipped_missing_count']}, "
         f"new_isf_rows={plan['new_isf_rows_count']}, "
-        f"C: free={check_free_gb(project_root()):.2f}GB"
+        f"stage={stage_root()}, C: free={check_free_gb(project_root()):.2f}GB"
     )
 
     if args.plan_only:

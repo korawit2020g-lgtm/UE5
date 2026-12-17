@@ -146,8 +146,9 @@ namespace
 
 		const float AttScale = (AttDef.Scale > 0.01f && AttDef.Scale <= 20.0f) ? AttDef.Scale : 1.0f;
 		const FVector ScaledOffset = AttDef.Offset.IsNearlyZero() ? FVector::ZeroVector : (AttDef.Offset / SockScale);
-		Comp->SetRelativeLocation(DefaultRelLoc + ScaledOffset);
-		Comp->SetRelativeRotation(DefaultRelRot + AttDef.Rot);
+		const bool bHasExplicitAtt = !AttDef.Offset.IsNearlyZero() || !AttDef.Rot.IsNearlyZero();
+		Comp->SetRelativeLocation(bHasExplicitAtt ? ScaledOffset : DefaultRelLoc);
+		Comp->SetRelativeRotation(bHasExplicitAtt ? AttDef.Rot : DefaultRelRot);
 		Comp->SetWorldScale3D(FVector(DefaultWorldScale * AttScale));
 	}
 
@@ -567,16 +568,16 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		? Controller->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>()
 		: nullptr;
 
+	State.bIsFemale = State.Info.IsFemale();
 	const int32 RSlot = State.Info.bUseArmSub ? 11 : 5;
 	const int32 LSlot = State.Info.bUseArmSub ? 12 : 6;
 	int32 RMain = -1, RSub = -1, RGrade = 0;
 	const bool bHasRWeapon = State.Info.GetVisualPutOnItem(RSlot, RMain, RSub, RGrade);
 	int32 LMain = -1, LSub = -1, LGrade = 0;
 	const bool bHasLWeapon = State.Info.GetVisualPutOnItem(LSlot, LMain, LSub, LGrade);
-	const FString RCpsFile = (bHasRWeapon && Net) ? Net->GetItemCpsFileName(RMain, RSub) : FString();
-	const FString RGear = (bHasRWeapon && Net) ? Net->GetItemCpsAsset(RMain, RSub) : FString();
+	const FString RCpsFile = (bHasRWeapon && Net) ? Net->GetItemCpsFileNameForGender(RMain, RSub, State.bIsFemale) : FString();
+	const FString RGear = (bHasRWeapon && Net) ? Net->GetItemCpsAssetForGender(RMain, RSub, State.bIsFemale) : FString();
 
-	State.bIsFemale = State.Info.IsFemale();
 	State.WeaponClassIdx = FRanCharacterAppearance::DetectWeaponArchetype(State.Info.ClassFlags, RCpsFile, RGear);
 	State.ScaleRange = FMath::Clamp(State.Info.ScaleRange <= 0.01f ? 1.0f : State.Info.ScaleRange, 0.75f, 1.35f);
 	State.bVehicleMounted = State.Info.bVehicle;
@@ -615,6 +616,10 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			HideSkelSlot(State.ArmorHandComp);
 			HideSkelSlot(State.ArmorFootComp);
 			HideSkelSlot(State.ArmorCostumeComp);
+			HideSkelSlot(State.HeadSkelComp);
+			HideSkelSlot(State.WeaponSkelCompR);
+			HideSkelSlot(State.WeaponSkelCompL);
+			HideSkelSlot(State.WingsSkelComp);
 			if (UStaticMeshComponent* Head = State.HeadComp.Get()) Head->SetVisibility(false, true);
 			if (UStaticMeshComponent* Wings = State.WingsComp.Get()) Wings->SetVisibility(false, true);
 			if (UStaticMeshComponent* WR = State.WeaponCompR.Get()) WR->SetVisibility(false, true);
@@ -664,7 +669,7 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	}
 	const float BaseScale = State.bIsFemale ? 0.52f : 0.54f;
 	SkelMesh->SetRelativeScale3D(FVector(BaseScale * State.ScaleRange));
-	const float MountedBaseZ = (State.VehicleType == 0) ? -42.0f : -34.0f;
+	const float MountedBaseZ = (State.VehicleType == 0) ? -36.0f : -20.0f;
 	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? MountedBaseZ : -52.0f));
 	SkelMesh->SetVisibility(true, true);
 	const bool bEnableCharShadows = ShouldEnableCharacterShadows();
@@ -747,6 +752,13 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		{ 4,  &State.ArmorFootComp,    TEXT("RemotePcArmor_Foot") },
 		{ 14, &State.ArmorCostumeComp, TEXT("RemotePcArmor_Costume") }
 	};
+	auto IsRemoteSkelCompatible = [SkelMesh](const USkeletalMesh* Cand) -> bool
+	{
+		return Cand && SkelMesh && SkelMesh->GetSkeletalMeshAsset()
+			&& Cand->GetSkeleton() != nullptr
+			&& Cand->GetSkeleton() == SkelMesh->GetSkeletalMeshAsset()->GetSkeleton();
+	};
+
 	bool bEquippedCostumeSlot14 = false;
 	for (const FArmorSlotDesc& Desc : ArmorDescs)
 	{
@@ -756,8 +768,8 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		bool bEquippedMesh = false;
 		if (bHasItem && ArmorComp && !(Desc.SlotIdx != 14 && bEquippedCostumeSlot14 && Desc.SlotIdx != 3))
 		{
-			const FString CpsAsset = Net ? Net->GetItemCpsAsset(VisMain, VisSub) : FString();
-			const FString CpsFile = Net ? Net->GetItemCpsFileName(VisMain, VisSub) : FString();
+			const FString CpsAsset = Net ? Net->GetItemCpsAssetForGender(VisMain, VisSub, State.bIsFemale) : FString();
+			const FString CpsFile = Net ? Net->GetItemCpsFileNameForGender(VisMain, VisSub, State.bIsFemale) : FString();
 			FString ArmorPath = !CpsAsset.IsEmpty()
 				? FRanCharacterAppearance::ResolveCpsArmorMeshPath(CpsAsset, State.bIsFemale)
 				: FString();
@@ -769,17 +781,20 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 			{
 				if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *ArmorPath))
 				{
-					ArmorComp->SetSkeletalMesh(ArmorSkel);
-					ArmorComp->SetLeaderPoseComponent(SkelMesh);
-					ArmorComp->SetVisibility(true, true);
-					FRanCharacterAppearance::SetBaseBodyRegionVisible(SkelMesh, Desc.SlotIdx, false);
-					bEquippedMesh = true;
-					if (Desc.SlotIdx == 14)
+					if (IsRemoteSkelCompatible(ArmorSkel))
 					{
-						bEquippedCostumeSlot14 = true;
-						if (USkeletalMeshComponent* C = State.ArmorUpperComp.Get()) C->SetVisibility(false, true);
-						if (USkeletalMeshComponent* C = State.ArmorLowerComp.Get()) C->SetVisibility(false, true);
-						if (USkeletalMeshComponent* C = State.ArmorFootComp.Get()) C->SetVisibility(false, true);
+						ArmorComp->SetSkeletalMesh(ArmorSkel);
+						ArmorComp->SetLeaderPoseComponent(SkelMesh);
+						ArmorComp->SetVisibility(true, true);
+						FRanCharacterAppearance::SetBaseBodyRegionVisible(SkelMesh, Desc.SlotIdx, false);
+						bEquippedMesh = true;
+						if (Desc.SlotIdx == 14)
+						{
+							bEquippedCostumeSlot14 = true;
+							if (USkeletalMeshComponent* C = State.ArmorUpperComp.Get()) C->SetVisibility(false, true);
+							if (USkeletalMeshComponent* C = State.ArmorLowerComp.Get()) C->SetVisibility(false, true);
+							if (USkeletalMeshComponent* C = State.ArmorFootComp.Get()) C->SetVisibility(false, true);
+						}
 					}
 				}
 			}
@@ -790,51 +805,83 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		}
 	}
 
-	// 3. Headgear (Slot 0) via ItemCpsMap + AttBoneRegistry -> /Game/RanChars/Gear/
+	// 3. Headgear (Slot 0): Try rigged .cps SkeletalMesh FIRST (1:1 head fit), else StaticMesh via Bip01_Head upright basis!
 	{
 		int32 HeadM = -1, HeadS = -1, HeadGrade = 0;
 		const bool bHasHead = State.Info.GetVisualPutOnItem(0, HeadM, HeadS, HeadGrade);
-		const FString HeadAsset = (bHasHead && Net) ? Net->GetItemCpsAsset(HeadM, HeadS) : FString();
-		const FString HeadCpsFile = (bHasHead && Net) ? Net->GetItemCpsFileName(HeadM, HeadS) : FString();
+		const FString HeadAsset = (bHasHead && Net) ? Net->GetItemCpsAssetForGender(HeadM, HeadS, State.bIsFemale) : FString();
+		const FString HeadCpsFile = (bHasHead && Net) ? Net->GetItemCpsFileNameForGender(HeadM, HeadS, State.bIsFemale) : FString();
 		const FString HeadLookup = !HeadAsset.IsEmpty() ? HeadAsset : HeadCpsFile;
+		bool bAppliedSkelHead = false;
+		if (bHasHead && !HeadLookup.IsEmpty())
+		{
+			const FString SkelHeadPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(HeadLookup, State.bIsFemale);
+			if (USkeletalMesh* SkelHead = !SkelHeadPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *SkelHeadPath) : nullptr)
+			{
+				if (IsRemoteSkelCompatible(SkelHead))
+				{
+					if (USkeletalMeshComponent* HeadSkel = EnsureArmorComp(State.HeadSkelComp, TEXT("RemotePcHeadSkel")))
+					{
+						HeadSkel->SetSkeletalMesh(SkelHead);
+						HeadSkel->SetLeaderPoseComponent(SkelMesh);
+						HeadSkel->SetVisibility(true, true);
+						bAppliedSkelHead = true;
+					}
+				}
+			}
+		}
+		if (!bAppliedSkelHead)
+		{
+			if (USkeletalMeshComponent* HeadSkel = State.HeadSkelComp.Get()) HeadSkel->SetVisibility(false, true);
+		}
+
 		FRanAttBoneDef HeadAttDef;
-		const bool bHasHeadAttBone = bHasHead && ResolveRemoteAttBone(Net, HeadLookup, HeadCpsFile, HeadAttDef);
-		FString HeadPath = !HeadLookup.IsEmpty() ? FRanCharacterAppearance::ResolveHeadGearMeshPath(HeadLookup) : FString();
-		if (HeadPath.IsEmpty() && bHasHeadAttBone)
+		const bool bHasHeadAttBone = !bAppliedSkelHead && bHasHead && ResolveRemoteAttBone(Net, HeadLookup, HeadCpsFile, HeadAttDef);
+		FString HeadPath = (!bAppliedSkelHead && !HeadLookup.IsEmpty()) ? FRanCharacterAppearance::ResolveHeadGearMeshPath(HeadLookup) : FString();
+		if (!bAppliedSkelHead && HeadPath.IsEmpty() && bHasHeadAttBone)
 		{
 			HeadPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, HeadAttDef.Key, nullptr);
 		}
-		if (UStaticMesh* HeadMesh = !HeadPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *HeadPath) : nullptr)
+		if (!bAppliedSkelHead && !HeadPath.IsEmpty())
 		{
-			UStaticMeshComponent* HeadComp = State.HeadComp.Get();
-			const bool bHasHeadBone = (SkelMesh->GetBoneIndex(TEXT("Bip01_Head")) != INDEX_NONE);
-			const FName HeadSocket = bHasHeadBone ? FName(TEXT("Bip01_Head")) : FName(NAME_None);
-			if (!HeadComp)
+			if (UStaticMesh* HeadMesh = LoadObject<UStaticMesh>(nullptr, *HeadPath))
 			{
-				HeadComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcHeadGear"));
-				HeadComp->SetupAttachment(SkelMesh, HeadSocket);
-				HeadComp->SetUsingAbsoluteScale(true);
-				HeadComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-				HeadComp->SetCastShadow(true);
-				HeadComp->RegisterComponent();
-				State.HeadComp = HeadComp;
+				UStaticMeshComponent* HeadComp = State.HeadComp.Get();
+				const bool bHasHeadBone = (SkelMesh->GetBoneIndex(TEXT("Bip01_Head")) != INDEX_NONE);
+				const FName HeadSocket = bHasHeadBone ? FName(TEXT("Bip01_Head")) : FName(NAME_None);
+				if (!HeadComp)
+				{
+					HeadComp = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcHeadGear"));
+					HeadComp->SetupAttachment(SkelMesh, HeadSocket);
+					HeadComp->SetUsingAbsoluteScale(true);
+					HeadComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					HeadComp->SetCastShadow(true);
+					HeadComp->RegisterComponent();
+					State.HeadComp = HeadComp;
+				}
+				const FVector DefHeadLoc = bHasHeadBone ? FVector::ZeroVector : FVector(0.0f, 0.0f, 140.0f);
+				const FRotator DefHeadRot = bHasHeadBone ? FRanCharacterAppearance::GetBipedSpineUprightRotation() : FRotator::ZeroRotator;
+				const float HeadScale = FRanCharacterAppearance::GetCustomStaticEquipmentScale(State.bIsFemale) * State.ScaleRange;
+				if (bHasHeadAttBone)
+				{
+					ApplyRemoteAttBoneTransform(SkelMesh, HeadComp, HeadSocket, DefHeadLoc, DefHeadRot, HeadScale, HeadAttDef);
+				}
+				else
+				{
+					HeadComp->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, HeadSocket);
+					HeadComp->SetUsingAbsoluteScale(true);
+					HeadComp->SetRelativeLocation(DefHeadLoc);
+					HeadComp->SetRelativeRotation(DefHeadRot);
+					HeadComp->SetWorldScale3D(FVector(HeadScale));
+				}
+				HeadComp->EmptyOverrideMaterials();
+				HeadComp->SetStaticMesh(HeadMesh);
+				HeadComp->SetVisibility(true, true);
 			}
-			const FVector DefHeadLoc = bHasHeadBone ? FVector(0.0f, 0.0f, 4.0f) : FVector(0.0f, 0.0f, 140.0f);
-			if (bHasHeadAttBone)
+			else if (UStaticMeshComponent* HeadComp = State.HeadComp.Get())
 			{
-				ApplyRemoteAttBoneTransform(SkelMesh, HeadComp, HeadSocket, DefHeadLoc, FRotator::ZeroRotator, 0.50f * State.ScaleRange, HeadAttDef);
+				HeadComp->SetVisibility(false, true);
 			}
-			else
-			{
-				HeadComp->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, HeadSocket);
-				HeadComp->SetUsingAbsoluteScale(true);
-				HeadComp->SetRelativeLocation(DefHeadLoc);
-				HeadComp->SetRelativeRotation(FRotator::ZeroRotator);
-				HeadComp->SetWorldScale3D(FVector(0.50f * State.ScaleRange));
-			}
-			HeadComp->EmptyOverrideMaterials();
-			HeadComp->SetStaticMesh(HeadMesh);
-			HeadComp->SetVisibility(true, true);
 		}
 		else if (UStaticMeshComponent* HeadComp = State.HeadComp.Get())
 		{
@@ -845,68 +892,101 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	// 4. Right & Left Hand Weapons (RHand=5 or 11, LHand=6 or 12 when bUseArmSub)
 	const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(State.WeaponClassIdx, State.bIsFemale);
 	UStaticMesh* RMesh = nullptr;
+	bool bAppliedSkelWeaponR = false;
 
 	if (bHasRWeapon)
 	{
-		UStaticMeshComponent* WeaponR = State.WeaponCompR.Get();
-		if (!WeaponR)
-		{
-			WeaponR = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeaponR"));
-			WeaponR->SetupAttachment(SkelMesh, TEXT("Bip01_R_Hand"));
-			WeaponR->SetUsingAbsoluteScale(true);
-			WeaponR->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			WeaponR->SetCastShadow(true);
-			WeaponR->RegisterComponent();
-			State.WeaponCompR = WeaponR;
-		}
 		const FString RWeaponLookup = !RGear.IsEmpty() ? RGear : RCpsFile;
-		FRanAttBoneDef RAttDef;
-		const bool bHasRAttBone = ResolveRemoteAttBone(Net, RWeaponLookup, RCpsFile, RAttDef);
-		FString RWeaponPath = !RWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(RWeaponLookup) : FString();
-		if (RWeaponPath.IsEmpty() && bHasRAttBone)
+		const FString SkelWeapRPath = !RWeaponLookup.IsEmpty()
+			? FRanCharacterAppearance::ResolveCpsArmorMeshPath(RWeaponLookup, State.bIsFemale)
+			: FString();
+		if (USkeletalMesh* SkelWeapR = !SkelWeapRPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *SkelWeapRPath) : nullptr)
 		{
-			RWeaponPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, RAttDef.Key, nullptr);
-		}
-		RMesh = !RWeaponPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *RWeaponPath) : nullptr;
-		if (!RMesh)
-		{
-			const FString HeroPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(State.WeaponClassIdx);
-			if (!HeroPath.IsEmpty())
+			if (IsRemoteSkelCompatible(SkelWeapR))
 			{
-				RMesh = LoadObject<UStaticMesh>(nullptr, *HeroPath);
+				if (USkeletalMeshComponent* WSkelR = EnsureArmorComp(State.WeaponSkelCompR, TEXT("RemotePcWeaponSkelR")))
+				{
+					WSkelR->SetSkeletalMesh(SkelWeapR);
+					WSkelR->SetLeaderPoseComponent(SkelMesh);
+					WSkelR->SetVisibility(true, true);
+					bAppliedSkelWeaponR = true;
+					if (UStaticMeshComponent* WeaponR = State.WeaponCompR.Get()) WeaponR->SetVisibility(false, true);
+				}
 			}
 		}
-		if (!RMesh && Grip.MeshPath)
+		if (!bAppliedSkelWeaponR)
 		{
-			RMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
-		}
-		if (RMesh)
-		{
-			WeaponR->bCastContactShadow = bEnableCharShadows ? 1 : 0;
-			const float WScale = ((!RGear.IsEmpty()) ? FMath::Max(Grip.WorldScale, 0.46f) : Grip.WorldScale) * State.ScaleRange;
-			const FVector RelLocR = FRanCharacterAppearance::ComputeHandRelativeLocation(
-				SkelMesh, TEXT("Bip01_R_Hand"), Grip.RightRelRotation, Grip.RightGripPointCm, WScale, Grip.RightPalmOffsetCm * State.ScaleRange);
-			WeaponR->EmptyOverrideMaterials();
-			State.WeaponAuraDynMat = nullptr;
-			WeaponR->SetStaticMesh(RMesh);
-			if (bHasRAttBone)
+			if (USkeletalMeshComponent* WSkelR = State.WeaponSkelCompR.Get()) WSkelR->SetVisibility(false, true);
+			UStaticMeshComponent* WeaponR = State.WeaponCompR.Get();
+			const FName PrimarySocket = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_L_Hand")) : FName(TEXT("Bip01_R_Hand"));
+			if (!WeaponR)
 			{
-				ApplyRemoteAttBoneTransform(SkelMesh, WeaponR, TEXT("Bip01_R_Hand"), RelLocR, Grip.RightRelRotation, WScale, RAttDef);
-			}
-			else
-			{
-				WeaponR->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_R_Hand"));
+				WeaponR = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeaponR"));
+				WeaponR->SetupAttachment(SkelMesh, PrimarySocket);
 				WeaponR->SetUsingAbsoluteScale(true);
-				WeaponR->SetRelativeLocation(RelLocR);
-				WeaponR->SetRelativeRotation(Grip.RightRelRotation);
-				WeaponR->SetWorldScale3D(FVector(WScale));
+				WeaponR->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				WeaponR->SetCastShadow(true);
+				WeaponR->RegisterComponent();
+				State.WeaponCompR = WeaponR;
 			}
-			WeaponR->SetVisibility(true, true);
+			FRanAttBoneDef RAttDef;
+			const bool bHasRAttBone = ResolveRemoteAttBone(Net, RWeaponLookup, RCpsFile, RAttDef);
+			FString RWeaponPath = !RWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(RWeaponLookup) : FString();
+			if (RWeaponPath.IsEmpty() && bHasRAttBone)
+			{
+				RWeaponPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, RAttDef.Key, nullptr);
+			}
+			bool bIsCustomR = false;
+			bool bIsHeroR = false;
+			RMesh = !RWeaponPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *RWeaponPath) : nullptr;
+			bIsCustomR = (RMesh != nullptr);
+			if (!RMesh)
+			{
+				const FString HeroPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(State.WeaponClassIdx);
+				if (!HeroPath.IsEmpty())
+				{
+					RMesh = LoadObject<UStaticMesh>(nullptr, *HeroPath);
+					bIsHeroR = (RMesh != nullptr);
+				}
+			}
+			if (!RMesh && Grip.MeshPath)
+			{
+				RMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
+			}
+			if (RMesh)
+			{
+				WeaponR->bCastContactShadow = bEnableCharShadows ? 1 : 0;
+				const float WScale = (bIsCustomR
+					? FRanCharacterAppearance::GetCustomStaticEquipmentScale(State.bIsFemale)
+					: (bIsHeroR ? Grip.HeroWorldScale : Grip.WorldScale)) * State.ScaleRange;
+				const FRotator PrimaryRot = Grip.bPrimaryLeftHand ? Grip.LeftRelRotation : Grip.RightRelRotation;
+				const FVector PrimaryGrip = bIsCustomR ? FVector::ZeroVector : (Grip.bPrimaryLeftHand ? Grip.LeftGripPointCm : Grip.RightGripPointCm);
+				const FVector PrimaryPalm = bIsCustomR ? FVector::ZeroVector : ((Grip.bPrimaryLeftHand ? Grip.LeftPalmOffsetCm : Grip.RightPalmOffsetCm) * State.ScaleRange);
+				const FVector RelLocR = FRanCharacterAppearance::ComputeHandRelativeLocation(
+					SkelMesh, PrimarySocket, PrimaryRot, PrimaryGrip, WScale, PrimaryPalm);
+				WeaponR->EmptyOverrideMaterials();
+				State.WeaponAuraDynMat = nullptr;
+				WeaponR->SetStaticMesh(RMesh);
+				if (bHasRAttBone)
+				{
+					ApplyRemoteAttBoneTransform(SkelMesh, WeaponR, PrimarySocket, RelLocR, PrimaryRot, WScale, RAttDef);
+				}
+				else
+				{
+					WeaponR->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, PrimarySocket);
+					WeaponR->SetUsingAbsoluteScale(true);
+					WeaponR->SetRelativeLocation(RelLocR);
+					WeaponR->SetRelativeRotation(PrimaryRot);
+					WeaponR->SetWorldScale3D(FVector(WScale));
+				}
+				WeaponR->SetVisibility(true, true);
+			}
 		}
 		ApplyWeaponAura(Actor, State, FMath::Max(RGrade, LGrade), Net);
 	}
 	else
 	{
+		if (USkeletalMeshComponent* WSkelR = State.WeaponSkelCompR.Get()) WSkelR->SetVisibility(false, true);
 		if (UStaticMeshComponent* WeaponR = State.WeaponCompR.Get())
 		{
 			WeaponR->SetVisibility(false, true);
@@ -914,155 +994,227 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 		ApplyWeaponAura(Actor, State, 0, Net);
 	}
 
-	const bool bShouldShowLeft = bHasLWeapon || (bHasRWeapon && Grip.bDefaultDualWield);
+	const bool bShouldShowLeft = bHasLWeapon || (bHasRWeapon && !bAppliedSkelWeaponR && Grip.bDefaultDualWield);
 	if (bShouldShowLeft)
 	{
-		UStaticMeshComponent* WeaponL = State.WeaponCompL.Get();
-		if (!WeaponL)
-		{
-			WeaponL = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeaponL"));
-			WeaponL->SetupAttachment(SkelMesh, TEXT("Bip01_L_Hand"));
-			WeaponL->SetUsingAbsoluteScale(true);
-			WeaponL->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-			WeaponL->SetCastShadow(true);
-			WeaponL->RegisterComponent();
-			State.WeaponCompL = WeaponL;
-		}
-		UStaticMesh* LMesh = nullptr;
-		FRanAttBoneDef LAttDef;
-		bool bHasLAttBone = false;
+		bool bAppliedSkelWeaponL = false;
 		if (bHasLWeapon)
 		{
-			const FString LGear = Net ? Net->GetItemCpsAsset(LMain, LSub) : FString();
-			const FString LCpsFile = Net ? Net->GetItemCpsFileName(LMain, LSub) : FString();
+			const FString LGear = Net ? Net->GetItemCpsAssetForGender(LMain, LSub, State.bIsFemale) : FString();
+			const FString LCpsFile = Net ? Net->GetItemCpsFileNameForGender(LMain, LSub, State.bIsFemale) : FString();
 			const FString LWeaponLookup = !LGear.IsEmpty() ? LGear : LCpsFile;
-			bHasLAttBone = ResolveRemoteAttBone(Net, LWeaponLookup, LCpsFile, LAttDef);
-			FString LWeaponPath = !LWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(LWeaponLookup) : FString();
-			if (LWeaponPath.IsEmpty() && bHasLAttBone)
+			const FString SkelLPath = !LWeaponLookup.IsEmpty()
+				? FRanCharacterAppearance::ResolveCpsArmorMeshPath(LWeaponLookup, State.bIsFemale)
+				: FString();
+			if (USkeletalMesh* SkelL = !SkelLPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *SkelLPath) : nullptr)
 			{
-				LWeaponPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, LAttDef.Key, nullptr);
-			}
-			if (!LWeaponPath.IsEmpty())
-			{
-				LMesh = LoadObject<UStaticMesh>(nullptr, *LWeaponPath);
-			}
-			if (!LMesh)
-			{
-				const FString HeroPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(State.WeaponClassIdx);
-				if (!HeroPath.IsEmpty())
+				if (IsRemoteSkelCompatible(SkelL))
 				{
-					LMesh = LoadObject<UStaticMesh>(nullptr, *HeroPath);
-				}
-				if (!LMesh && Grip.MeshPath)
-				{
-					LMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
-				}
-			}
-		}
-		else
-		{
-			LMesh = RMesh;
-		}
-		if (LMesh)
-		{
-			const float WScaleL = Grip.WorldScale * State.ScaleRange;
-			const FVector RelLocL = FRanCharacterAppearance::ComputeHandRelativeLocation(
-				SkelMesh, TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, Grip.LeftGripPointCm, WScaleL, Grip.LeftPalmOffsetCm * State.ScaleRange);
-			WeaponL->EmptyOverrideMaterials();
-			WeaponL->SetStaticMesh(LMesh);
-			if (bHasLAttBone)
-			{
-				ApplyRemoteAttBoneTransform(SkelMesh, WeaponL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, WScaleL, LAttDef);
-			}
-			else
-			{
-				WeaponL->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_L_Hand"));
-				WeaponL->SetUsingAbsoluteScale(true);
-				WeaponL->SetRelativeLocation(RelLocL);
-				WeaponL->SetRelativeRotation(Grip.LeftRelRotation);
-				WeaponL->SetWorldScale3D(FVector(WScaleL));
-			}
-			WeaponL->SetVisibility(true, true);
-		}
-	}
-	else if (UStaticMeshComponent* WeaponL = State.WeaponCompL.Get())
-	{
-		WeaponL->SetVisibility(false, true);
-	}
-
-	// 5. Wings (Slot 19) attached to Bip01_Spine2 (or AttBoneRegistry AttachBone)
-	int32 WingM = -1, WingS = -1, WingGrade = 0;
-	bool bShowWings = false;
-	if (State.Info.GetVisualPutOnItem(19, WingM, WingS, WingGrade))
-	{
-		const FString WingAsset = Net ? Net->GetItemCpsAsset(WingM, WingS) : FString();
-		const FString WingCps = Net ? Net->GetItemCpsFileName(WingM, WingS) : FString();
-		const FString WingLookup = !WingAsset.IsEmpty() ? WingAsset : WingCps;
-		FRanAttBoneDef WingAttDef;
-		const bool bHasWingAttBone = ResolveRemoteAttBone(Net, WingLookup, WingCps, WingAttDef);
-		FString WingPath = FRanCharacterAppearance::ResolveWingMeshPath(WingLookup);
-		if (bHasWingAttBone && WingPath.Contains(TEXT("SM_RanWings_Phoenix")))
-		{
-			const FString AttWingPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, WingAttDef.Key, nullptr);
-			if (!AttWingPath.IsEmpty())
-			{
-				WingPath = AttWingPath;
-			}
-		}
-		if (UStaticMesh* WingMesh = !WingPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *WingPath) : nullptr)
-		{
-			static const TCHAR* SpineCandidates[] = {
-				TEXT("Bip01_Spine2"),
-				TEXT("Bip01_Spine1"),
-				TEXT("Bip01_Spine")
-			};
-			FName SpineSocket(NAME_None);
-			for (const TCHAR* Cand : SpineCandidates)
-			{
-				if (SkelMesh->DoesSocketExist(Cand) || SkelMesh->GetBoneIndex(FName(Cand)) != INDEX_NONE)
-				{
-					SpineSocket = FName(Cand);
-					break;
-				}
-			}
-
-			UStaticMeshComponent* Wings = State.WingsComp.Get();
-			if (!Wings)
-			{
-				Wings = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWings"));
-				Wings->SetupAttachment(SkelMesh, SpineSocket);
-				Wings->SetUsingAbsoluteScale(true);
-				Wings->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-				Wings->RegisterComponent();
-				State.WingsComp = Wings;
-			}
-			if (bHasWingAttBone)
-			{
-				ApplyRemoteAttBoneTransform(SkelMesh, Wings, SpineSocket, FVector(-14.0f, 0.0f, 6.0f), FRotator(0.0f, -90.0f, 0.0f), 0.44f * State.ScaleRange, WingAttDef);
-			}
-			else
-			{
-				Wings->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, SpineSocket);
-				Wings->SetUsingAbsoluteScale(true);
-				Wings->SetRelativeLocation(FVector(-14.0f, 0.0f, 6.0f));
-				Wings->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-				Wings->SetWorldScale3D(FVector(0.44f * State.ScaleRange));
-			}
-			Wings->EmptyOverrideMaterials();
-			Wings->SetStaticMesh(WingMesh);
-			if (WingPath.Contains(TEXT("SM_RanWings_Phoenix")))
-			{
-				if (UMaterialInterface* GoldMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
-				{
-					for (int32 m = 0; m < FMath::Max(1, Wings->GetNumMaterials()); ++m)
+					if (USkeletalMeshComponent* WSkelL = EnsureArmorComp(State.WeaponSkelCompL, TEXT("RemotePcWeaponSkelL")))
 					{
-						Wings->SetMaterial(m, GoldMat);
+						WSkelL->SetSkeletalMesh(SkelL);
+						WSkelL->SetLeaderPoseComponent(SkelMesh);
+						WSkelL->SetVisibility(true, true);
+						bAppliedSkelWeaponL = true;
+						if (UStaticMeshComponent* WeaponL = State.WeaponCompL.Get()) WeaponL->SetVisibility(false, true);
 					}
 				}
 			}
-			Wings->SetVisibility(true, true);
-			bShowWings = true;
 		}
+		if (!bAppliedSkelWeaponL)
+		{
+			if (USkeletalMeshComponent* WSkelL = State.WeaponSkelCompL.Get()) WSkelL->SetVisibility(false, true);
+			UStaticMeshComponent* WeaponL = State.WeaponCompL.Get();
+			if (!WeaponL)
+			{
+				WeaponL = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWeaponL"));
+				WeaponL->SetupAttachment(SkelMesh, TEXT("Bip01_L_Hand"));
+				WeaponL->SetUsingAbsoluteScale(true);
+				WeaponL->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+				WeaponL->SetCastShadow(true);
+				WeaponL->RegisterComponent();
+				State.WeaponCompL = WeaponL;
+			}
+			UStaticMesh* LMesh = nullptr;
+			FRanAttBoneDef LAttDef;
+			bool bHasLAttBone = false;
+			bool bIsCustomL = false;
+			bool bIsHeroL = false;
+			if (bHasLWeapon)
+			{
+				const FString LGear = Net ? Net->GetItemCpsAssetForGender(LMain, LSub, State.bIsFemale) : FString();
+				const FString LCpsFile = Net ? Net->GetItemCpsFileNameForGender(LMain, LSub, State.bIsFemale) : FString();
+				const FString LWeaponLookup = !LGear.IsEmpty() ? LGear : LCpsFile;
+				bHasLAttBone = ResolveRemoteAttBone(Net, LWeaponLookup, LCpsFile, LAttDef);
+				FString LWeaponPath = !LWeaponLookup.IsEmpty() ? FRanCharacterAppearance::ResolveWeaponSkinMeshPath(LWeaponLookup) : FString();
+				if (LWeaponPath.IsEmpty() && bHasLAttBone)
+				{
+					LWeaponPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, LAttDef.Key, nullptr);
+				}
+				if (!LWeaponPath.IsEmpty())
+				{
+					LMesh = LoadObject<UStaticMesh>(nullptr, *LWeaponPath);
+					bIsCustomL = (LMesh != nullptr);
+				}
+				if (!LMesh)
+				{
+					const FString HeroPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(State.WeaponClassIdx);
+					if (!HeroPath.IsEmpty())
+					{
+						LMesh = LoadObject<UStaticMesh>(nullptr, *HeroPath);
+						bIsHeroL = (LMesh != nullptr);
+					}
+					if (!LMesh && Grip.MeshPath)
+					{
+						LMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
+					}
+				}
+			}
+			else
+			{
+				LMesh = RMesh;
+			}
+			if (LMesh)
+			{
+				const float WScaleL = (bIsCustomL
+					? FRanCharacterAppearance::GetCustomStaticEquipmentScale(State.bIsFemale)
+					: (bIsHeroL ? Grip.HeroWorldScale : Grip.WorldScale)) * State.ScaleRange;
+				const FVector LGrip = bIsCustomL ? FVector::ZeroVector : Grip.LeftGripPointCm;
+				const FVector LPalm = bIsCustomL ? FVector::ZeroVector : (Grip.LeftPalmOffsetCm * State.ScaleRange);
+				const FVector RelLocL = FRanCharacterAppearance::ComputeHandRelativeLocation(
+					SkelMesh, TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, LGrip, WScaleL, LPalm);
+				WeaponL->EmptyOverrideMaterials();
+				WeaponL->SetStaticMesh(LMesh);
+				if (bHasLAttBone)
+				{
+					ApplyRemoteAttBoneTransform(SkelMesh, WeaponL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, WScaleL, LAttDef);
+				}
+				else
+				{
+					WeaponL->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_L_Hand"));
+					WeaponL->SetUsingAbsoluteScale(true);
+					WeaponL->SetRelativeLocation(RelLocL);
+					WeaponL->SetRelativeRotation(Grip.LeftRelRotation);
+					WeaponL->SetWorldScale3D(FVector(WScaleL));
+				}
+				WeaponL->SetVisibility(true, true);
+			}
+		}
+	}
+	else
+	{
+		if (USkeletalMeshComponent* WSkelL = State.WeaponSkelCompL.Get()) WSkelL->SetVisibility(false, true);
+		if (UStaticMeshComponent* WeaponL = State.WeaponCompL.Get()) WeaponL->SetVisibility(false, true);
+	}
+
+	// 5. Wings (Slot 19): Try rigged .cps Wing SkeletalMesh FIRST, else StaticMesh on Bip01_Spine2 with upright basis!
+	int32 WingM = -1, WingS = -1, WingGrade = 0;
+	bool bShowWings = false;
+	bool bShowSkelWings = false;
+	if (State.Info.GetVisualPutOnItem(19, WingM, WingS, WingGrade))
+	{
+		const FString WingAsset = Net ? Net->GetItemCpsAssetForGender(WingM, WingS, State.bIsFemale) : FString();
+		const FString WingCps = Net ? Net->GetItemCpsFileNameForGender(WingM, WingS, State.bIsFemale) : FString();
+		const FString WingLookup = !WingAsset.IsEmpty() ? WingAsset : WingCps;
+		const FString SkelWingPath = !WingLookup.IsEmpty()
+			? FRanCharacterAppearance::ResolveCpsArmorMeshPath(WingLookup, State.bIsFemale)
+			: FString();
+		if (USkeletalMesh* SkelWing = !SkelWingPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *SkelWingPath) : nullptr)
+		{
+			if (IsRemoteSkelCompatible(SkelWing))
+			{
+				if (USkeletalMeshComponent* WSkel = EnsureArmorComp(State.WingsSkelComp, TEXT("RemotePcWingsSkel")))
+				{
+					WSkel->SetSkeletalMesh(SkelWing);
+					WSkel->SetLeaderPoseComponent(SkelMesh);
+					WSkel->SetVisibility(true, true);
+					bShowSkelWings = true;
+				}
+			}
+		}
+
+		if (!bShowSkelWings)
+		{
+			FRanAttBoneDef WingAttDef;
+			const bool bHasWingAttBone = ResolveRemoteAttBone(Net, WingLookup, WingCps, WingAttDef);
+			FString WingPath = FRanCharacterAppearance::ResolveWingMeshPath(WingLookup);
+			if (bHasWingAttBone && WingPath.Contains(TEXT("SM_RanWings_Phoenix")))
+			{
+				const FString AttWingPath = FRanCharacterAppearance::ResolveAttBoneMeshPath(Net, WingAttDef.Key, nullptr);
+				if (!AttWingPath.IsEmpty())
+				{
+					WingPath = AttWingPath;
+				}
+			}
+			if (UStaticMesh* WingMesh = !WingPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *WingPath) : nullptr)
+			{
+				static const TCHAR* SpineCandidates[] = {
+					TEXT("Bip01_Spine2"),
+					TEXT("Bip01_Spine1"),
+					TEXT("Bip01_Spine")
+				};
+				FName SpineSocket(NAME_None);
+				for (const TCHAR* Cand : SpineCandidates)
+				{
+					if (SkelMesh->DoesSocketExist(Cand) || SkelMesh->GetBoneIndex(FName(Cand)) != INDEX_NONE)
+					{
+						SpineSocket = FName(Cand);
+						break;
+					}
+				}
+
+				UStaticMeshComponent* Wings = State.WingsComp.Get();
+				if (!Wings)
+				{
+					Wings = NewObject<UStaticMeshComponent>(Actor, TEXT("RemotePcWings"));
+					Wings->SetupAttachment(SkelMesh, SpineSocket);
+					Wings->SetUsingAbsoluteScale(true);
+					Wings->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					Wings->RegisterComponent();
+					State.WingsComp = Wings;
+				}
+				double SpineScale = 0.05;
+				if (SpineSocket != NAME_None && SkelMesh->DoesSocketExist(SpineSocket))
+				{
+					const FVector S = SkelMesh->GetSocketTransform(SpineSocket, RTS_World).GetScale3D();
+					if (S.X > 0.002) SpineScale = S.X;
+				}
+				const FVector BackRelLoc(0.0f, static_cast<float>(6.0 / SpineScale), 0.0f);
+				const FRotator UprightRot = FRanCharacterAppearance::GetBipedSpineUprightRotation();
+				const bool bIsLegacyPhoenix = WingPath.Contains(TEXT("SM_RanWings_Phoenix"));
+				const float WingScale = (bIsLegacyPhoenix ? 0.36f : FRanCharacterAppearance::GetCustomStaticEquipmentScale(State.bIsFemale)) * State.ScaleRange;
+				if (bHasWingAttBone)
+				{
+					ApplyRemoteAttBoneTransform(SkelMesh, Wings, SpineSocket, BackRelLoc, UprightRot, WingScale, WingAttDef);
+				}
+				else
+				{
+					Wings->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, SpineSocket);
+					Wings->SetUsingAbsoluteScale(true);
+					Wings->SetRelativeLocation(BackRelLoc);
+					Wings->SetRelativeRotation(UprightRot);
+					Wings->SetWorldScale3D(FVector(WingScale));
+				}
+				Wings->EmptyOverrideMaterials();
+				Wings->SetStaticMesh(WingMesh);
+				if (bIsLegacyPhoenix)
+				{
+					if (UMaterialInterface* GoldMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
+					{
+						for (int32 m = 0; m < FMath::Max(1, Wings->GetNumMaterials()); ++m)
+						{
+							Wings->SetMaterial(m, GoldMat);
+						}
+					}
+				}
+				Wings->SetVisibility(true, true);
+				bShowWings = true;
+			}
+		}
+	}
+	if (!bShowSkelWings)
+	{
+		if (USkeletalMeshComponent* WSkel = State.WingsSkelComp.Get()) WSkel->SetVisibility(false, true);
 	}
 	if (!bShowWings)
 	{
@@ -1246,7 +1398,7 @@ void FRanRemotePlayerManager::UpdateVehicleVisual(AActor* OwnerActor, USkeletalM
 	{
 		Net = OwnerActor->GetWorld()->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>();
 	}
-	const float MountedBaseZ = (State.VehicleType == 0) ? -42.0f : -34.0f;
+	const float MountedBaseZ = (State.VehicleType == 0) ? -36.0f : -20.0f;
 	SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, State.bVehicleMounted ? MountedBaseZ : -52.0f));
 
 	if (State.bVehicleMounted)
@@ -1265,7 +1417,7 @@ void FRanRemotePlayerManager::UpdateVehicleVisual(AActor* OwnerActor, USkeletalM
 			VSkel = LoadObject<USkeletalMesh>(nullptr, *AttVehiclePath);
 		}
 
-		const float VehScale = 0.54f * State.ScaleRange * ((bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? AttDef.Scale : 1.0f);
+		const float VehScale = (VSkel ? 0.27f : 0.54f) * State.ScaleRange * ((bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? AttDef.Scale : 1.0f);
 		if (VSkel)
 		{
 			State.bUsingSkeletalVehicle = true;

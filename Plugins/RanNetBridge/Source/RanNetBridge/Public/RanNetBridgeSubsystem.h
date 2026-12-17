@@ -3597,6 +3597,19 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemCpsFileName(int32 MainID, int32 SubID) const;
 
+	/** v4.9.1: Per-gender wearing asset & filename lookups from 8-column ItemCpsMap.tsv (preventing Male/Female skeleton collisions). */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsAssetForGender(int32 MainID, int32 SubID, bool bFemale) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsFileNameForGender(int32 MainID, int32 SubID, bool bFemale) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsLeftAsset(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemCpsLeftFileName(int32 MainID, int32 SubID) const;
+
 	/** Phase D (v4.6.0): Category from ItemCpsMap.tsv (BODY / HEAD / WEAPON / WING / VEHICLE) & -RanTestCpsCoverage audit helper. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemCpsCategory(int32 MainID, int32 SubID) const;
@@ -4675,6 +4688,10 @@ private:
 	TMap<uint32, FString> ItemCpsAssetMap;
 	TMap<uint32, FString> ItemCpsFileMap;
 	TMap<uint32, FString> ItemCpsCategoryMap;
+	TMap<uint32, FString> ItemCpsFemaleFileMap;
+	TMap<uint32, FString> ItemCpsFemaleAssetMap;
+	TMap<uint32, FString> ItemCpsLeftFileMap;
+	TMap<uint32, FString> ItemCpsLeftAssetMap;
 	TMap<uint32, FString> ItemNameMap;
 	TMap<uint32, FString> SkillNameMap;
 	TMap<uint32, FString> SkillHashMap;

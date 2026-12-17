@@ -64,7 +64,10 @@ public:
 	int32 GetFaceStyle() const { return CurrentFaceIdx; }
 	int32 GetHairStyle() const { return CurrentHairIdx; }
 	void SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID);
+	void SetBodyArmorMeshByPath(int32 SlotIndex, const FString& AssetOrCpsToken);
 	void ClearBodyArmorSlot(int32 SlotIndex);
+	void ClearAllEquipmentSlots();
+	bool IsCompatibleWithBaseSkeleton(const USkeletalMesh* Candidate) const;
 	void SetCostumePreset(int32 PresetIdx); // 0=Off, 1=School Uniform, 2=10Y Suit, 3=Dandy Full Modular Set
 	static FString ResolveBodyArmorMeshPath(int32 SlotIndex, int32 MainID, int32 SubID, bool bFemale = false, const FString& CpsFileName = FString());
 	void SetClassMesh(int32 ClassIdx);
@@ -180,6 +183,25 @@ private:
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<USkeletalMeshComponent> ArmorCostumeMesh;
+
+	// v4.9.1: Rigged .cps SkeletalMesh slots (1:1 RAN alignment via SetLeaderPoseComponent(GetMesh()))
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> HeadGearSkelMesh;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> WeaponSkelMeshR;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> WeaponSkelMeshL;
+
+	UPROPERTY(VisibleAnywhere, Category = "Visual")
+	TObjectPtr<USkeletalMeshComponent> WingsSkelMesh;
+
+	bool bWeaponVisibleDesired = false;
+	bool bUsingSkelWeaponR = false;
+	bool bUsingSkelWeaponL = false;
+	bool bUsingSkelHeadGear = false;
+	bool bUsingSkelWings = false;
 
 	UPROPERTY(VisibleAnywhere, Category = "Visual")
 	TObjectPtr<UPointLightComponent> WeaponAuraLight;

@@ -120,8 +120,10 @@ namespace
 
 		const float AttScale = (AttDef.Scale > 0.01f && AttDef.Scale <= 20.0f) ? AttDef.Scale : 1.0f;
 		const FVector ScaledOffset = AttDef.Offset.IsNearlyZero() ? FVector::ZeroVector : (AttDef.Offset / SockScale);
-		Comp->SetRelativeLocation(DefaultRelLoc + ScaledOffset);
-		Comp->SetRelativeRotation(DefaultRelRot + AttDef.Rot);
+		// v4.9.1: Never stack legacy m_gt_sword grip offset on top of explicit AttBone offsets!
+		const bool bHasExplicitAtt = !AttDef.Offset.IsNearlyZero() || !AttDef.Rot.IsNearlyZero();
+		Comp->SetRelativeLocation(bHasExplicitAtt ? ScaledOffset : DefaultRelLoc);
+		Comp->SetRelativeRotation(bHasExplicitAtt ? AttDef.Rot : DefaultRelRot);
 		Comp->SetWorldScale3D(FVector(DefaultWorldScale * AttScale));
 	}
 
@@ -376,6 +378,10 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	ArmorHandMesh = MakeArmorSlot(TEXT("ArmorHandMesh"));
 	ArmorFootMesh = MakeArmorSlot(TEXT("ArmorFootMesh"));
 	ArmorCostumeMesh = MakeArmorSlot(TEXT("ArmorCostumeMesh"));
+	HeadGearSkelMesh = MakeArmorSlot(TEXT("HeadGearSkelMesh"));
+	WeaponSkelMeshR = MakeArmorSlot(TEXT("WeaponSkelMeshR"));
+	WeaponSkelMeshL = MakeArmorSlot(TEXT("WeaponSkelMeshL"));
+	WingsSkelMesh = MakeArmorSlot(TEXT("WingsSkelMesh"));
 
 	WeaponAuraLight = CreateDefaultSubobject<UPointLightComponent>(TEXT("WeaponAuraLight"));
 	WeaponAuraLight->SetupAttachment(EquippedWeaponMesh);
@@ -590,10 +596,65 @@ void ARanPlayerCharacter::SetGenderFemale(bool bFemale)
 {
 	if (bIsFemaleCharacter == bFemale) return;
 	bIsFemaleCharacter = bFemale;
-	for (int32 s : {1, 2, 3, 4, 14}) ClearBodyArmorSlot(s);
+	ClearAllEquipmentSlots();
 	SetClassMesh(CurrentWeaponClassIdx);
 	SetFaceStyle(CurrentFaceIdx);
 	SetHairStyle(CurrentHairIdx, CurrentHairColor);
+}
+
+bool ARanPlayerCharacter::IsCompatibleWithBaseSkeleton(const USkeletalMesh* Candidate) const
+{
+	if (!Candidate || !GetMesh() || !GetMesh()->GetSkeletalMeshAsset())
+	{
+		return false;
+	}
+	return Candidate->GetSkeleton() != nullptr
+		&& Candidate->GetSkeleton() == GetMesh()->GetSkeletalMeshAsset()->GetSkeleton();
+}
+
+void ARanPlayerCharacter::ClearAllEquipmentSlots()
+{
+	for (int32 s : {1, 2, 3, 4, 14})
+	{
+		ClearBodyArmorSlot(s);
+	}
+	FRanCharacterAppearance::SetBaseBodyRegionVisible(GetMesh(), -1, true);
+	if (HeadGearSkelMesh)
+	{
+		HeadGearSkelMesh->SetVisibility(false, true);
+		HeadGearSkelMesh->SetSkeletalMesh(nullptr);
+	}
+	if (EquippedHeadMesh)
+	{
+		EquippedHeadMesh->SetVisibility(false, true);
+	}
+	bUsingSkelHeadGear = false;
+	if (WeaponSkelMeshR)
+	{
+		WeaponSkelMeshR->SetVisibility(false, true);
+		WeaponSkelMeshR->SetSkeletalMesh(nullptr);
+	}
+	if (WeaponSkelMeshL)
+	{
+		WeaponSkelMeshL->SetVisibility(false, true);
+		WeaponSkelMeshL->SetSkeletalMesh(nullptr);
+	}
+	bUsingSkelWeaponR = false;
+	bUsingSkelWeaponL = false;
+	bLeftHandWeaponActive = false;
+	SetWeaponVisible(false);
+	if (WingsSkelMesh)
+	{
+		WingsSkelMesh->SetVisibility(false, true);
+		WingsSkelMesh->SetSkeletalMesh(nullptr);
+	}
+	if (WingsMesh)
+	{
+		WingsMesh->SetVisibility(false, true);
+	}
+	bUsingSkelWings = false;
+	bWingsEquipped = false;
+	CurrentWingAsset.Reset();
 }
 
 void ARanPlayerCharacter::SetMapCalibration(const FVector& InMapOrigin, float InMapScale)
@@ -714,9 +775,16 @@ void ARanPlayerCharacter::AttachWingsToSpineSocket()
 	}
 	WingsMesh->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, ChosenSocket);
 	WingsMesh->SetUsingAbsoluteScale(true);
-	WingsMesh->SetRelativeLocation(FVector(-14.0f, 0.0f, 6.0f));
-	WingsMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f));
-	WingsMesh->SetWorldScale3D(FVector(0.44f));
+	double SockScale = 0.05;
+	if (ChosenSocket != NAME_None && SkelMesh->DoesSocketExist(ChosenSocket))
+	{
+		const FVector S = SkelMesh->GetSocketTransform(ChosenSocket, RTS_World).GetScale3D();
+		if (S.X > 0.002) SockScale = S.X;
+	}
+	// On Bip01_Spine2: local +X = Up, local +Y = Back, local +Z = Left. Shift ~6cm behind back!
+	WingsMesh->SetRelativeLocation(FVector(0.0f, static_cast<float>(6.0 / SockScale), 0.0f));
+	WingsMesh->SetRelativeRotation(FRanCharacterAppearance::GetBipedSpineUprightRotation());
+	WingsMesh->SetWorldScale3D(FVector(FRanCharacterAppearance::GetCustomStaticEquipmentScale(bIsFemaleCharacter)));
 }
 
 void ARanPlayerCharacter::AttachHeadGearToHeadBone()
@@ -730,9 +798,9 @@ void ARanPlayerCharacter::AttachHeadGearToHeadBone()
 	const FName HeadSocket = bHasHeadBone ? FName(TEXT("Bip01_Head")) : FName(NAME_None);
 	EquippedHeadMesh->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, HeadSocket);
 	EquippedHeadMesh->SetUsingAbsoluteScale(true);
-	EquippedHeadMesh->SetRelativeLocation(bHasHeadBone ? FVector(0.0f, 0.0f, 4.0f) : FVector(0.0f, 0.0f, 140.0f));
-	EquippedHeadMesh->SetRelativeRotation(FRotator::ZeroRotator);
-	EquippedHeadMesh->SetWorldScale3D(FVector(0.50f));
+	EquippedHeadMesh->SetRelativeLocation(bHasHeadBone ? FVector::ZeroVector : FVector(0.0f, 0.0f, 140.0f));
+	EquippedHeadMesh->SetRelativeRotation(bHasHeadBone ? FRanCharacterAppearance::GetBipedSpineUprightRotation() : FRotator::ZeroRotator);
+	EquippedHeadMesh->SetWorldScale3D(FVector(FRanCharacterAppearance::GetCustomStaticEquipmentScale(bIsFemaleCharacter)));
 }
 
 void ARanPlayerCharacter::TriggerAttackAnim()
@@ -1083,17 +1151,26 @@ void ARanPlayerCharacter::AuditRankBadges(URanNetBridgeSubsystem* Net, FString& 
 
 void ARanPlayerCharacter::SetWeaponVisible(bool bVisible)
 {
+	bWeaponVisibleDesired = bVisible;
+	if (WeaponSkelMeshR)
+	{
+		WeaponSkelMeshR->SetVisibility(bVisible && bUsingSkelWeaponR && WeaponSkelMeshR->GetSkeletalMeshAsset() != nullptr, true);
+	}
+	if (WeaponSkelMeshL)
+	{
+		WeaponSkelMeshL->SetVisibility(bVisible && bLeftHandWeaponActive && bUsingSkelWeaponL && WeaponSkelMeshL->GetSkeletalMeshAsset() != nullptr, true);
+	}
 	if (EquippedWeaponMesh)
 	{
-		EquippedWeaponMesh->SetVisibility(bVisible, true);
+		EquippedWeaponMesh->SetVisibility(bVisible && !bUsingSkelWeaponR, true);
 	}
 	if (EquippedWeaponMeshL)
 	{
-		EquippedWeaponMeshL->SetVisibility(bVisible && bLeftHandWeaponActive, true);
+		EquippedWeaponMeshL->SetVisibility(bVisible && bLeftHandWeaponActive && !bUsingSkelWeaponL, true);
 	}
 	if (WeaponAuraShellMesh)
 	{
-		WeaponAuraShellMesh->SetVisibility(bVisible && CurrentWeaponUpgradeGrade >= 7, true);
+		WeaponAuraShellMesh->SetVisibility(bVisible && !bUsingSkelWeaponR && CurrentWeaponUpgradeGrade >= 7, true);
 	}
 	if (WeaponAuraLight)
 	{
@@ -1321,7 +1398,9 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 			{
 				VehicleMesh->SetVisibility(false, true);
 			}
-			const float VehScale = (bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? (0.54f * AttDef.Scale) : 0.54f;
+			// v4.9.1: Phase F VCF skeletal vehicles are baked at 18.5cm/DX -> 0.27x yields 5.00cm/DX matching character 5.03cm/DX!
+			const float BaseVehScale = 0.27f;
+			const float VehScale = (bHasAttBone && AttDef.Scale > 0.05f && AttDef.Scale <= 10.0f) ? (BaseVehScale * AttDef.Scale) : BaseVehScale;
 			VehicleSkelMesh->SetSkeletalMesh(SkelVeh);
 			VehicleSkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f) + (bHasAttBone ? AttDef.Offset : FVector::ZeroVector));
 			VehicleSkelMesh->SetRelativeRotation(FRotator(0.0f, -90.0f, 0.0f) + (bHasAttBone ? AttDef.Rot : FRotator::ZeroRotator));
@@ -1419,7 +1498,7 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 
 	if (USkeletalMeshComponent* SkelMesh = GetMesh())
 	{
-		const float BaseZ = bVehicleMounted ? (bIsBoard ? -42.0f : -34.0f) : -52.0f;
+		const float BaseZ = bVehicleMounted ? (bIsBoard ? -36.0f : -20.0f) : -52.0f;
 		SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, BaseZ));
 		UAnimSequence* TargetAnim = nullptr;
 		if (bVehicleMounted)
@@ -1474,7 +1553,7 @@ void ARanPlayerCharacter::SetWingsFromPutOn(bool bActive, const FString& WingAss
 {
 	bWingsEquipped = bActive;
 	CurrentWingAsset = bActive ? WingAsset : FString();
-	if (!WingsMesh)
+	if (!WingsMesh && !WingsSkelMesh)
 	{
 		return;
 	}
@@ -1489,10 +1568,31 @@ void ARanPlayerCharacter::SetWingsFromPutOn(bool bActive, const FString& WingAss
 			{
 				const int32 EffM = (WingEq.DisguiseMainID >= 0 && WingEq.DisguiseSubID >= 0) ? WingEq.DisguiseMainID : WingEq.MainID;
 				const int32 EffS = (WingEq.DisguiseMainID >= 0 && WingEq.DisguiseSubID >= 0) ? WingEq.DisguiseSubID : WingEq.SubID;
-				const FString AssetFirst = Net->GetItemCpsAsset(EffM, EffS);
-				CurrentWingAsset = !AssetFirst.IsEmpty() ? AssetFirst : Net->GetItemCpsFileName(EffM, EffS);
+				const FString AssetFirst = Net->GetItemCpsAssetForGender(EffM, EffS, bIsFemaleCharacter);
+				CurrentWingAsset = !AssetFirst.IsEmpty() ? AssetFirst : Net->GetItemCpsFileNameForGender(EffM, EffS, bIsFemaleCharacter);
 			}
 		}
+
+		// v4.9.1: Try rigged .cps Wing SkeletalMesh FIRST (1:1 RAN back/hand alignment via SetLeaderPoseComponent)!
+		const FString SkelWingPath = !CurrentWingAsset.IsEmpty()
+			? FRanCharacterAppearance::ResolveCpsArmorMeshPath(CurrentWingAsset, bIsFemaleCharacter)
+			: FString();
+		if (USkeletalMesh* SkelWing = (!SkelWingPath.IsEmpty() && WingsSkelMesh) ? LoadObject<USkeletalMesh>(nullptr, *SkelWingPath) : nullptr)
+		{
+			if (IsCompatibleWithBaseSkeleton(SkelWing))
+			{
+				bUsingSkelWings = true;
+				WingsSkelMesh->SetSkeletalMesh(SkelWing);
+				WingsSkelMesh->SetLeaderPoseComponent(GetMesh());
+				WingsSkelMesh->SetVisibility(true, true);
+				if (WingsMesh) WingsMesh->SetVisibility(false, true);
+				return;
+			}
+		}
+
+		bUsingSkelWings = false;
+		if (WingsSkelMesh) WingsSkelMesh->SetVisibility(false, true);
+		if (!WingsMesh) return;
 
 		FRanAttBoneDef AttDef;
 		const bool bHasAttBone = ResolveAttBoneForSlot(Net, 19, -1, CurrentWingAsset, AttDef);
@@ -1508,15 +1608,18 @@ void ARanPlayerCharacter::SetWingsFromPutOn(bool bActive, const FString& WingAss
 
 		if (UStaticMesh* M = !ResolvedWingPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *ResolvedWingPath) : nullptr)
 		{
+			const bool bIsLegacyPhoenix = ResolvedWingPath.Contains(TEXT("SM_RanWings_Phoenix"));
+			const float WingScale = bIsLegacyPhoenix ? 0.36f : FRanCharacterAppearance::GetCustomStaticEquipmentScale(bIsFemaleCharacter);
 			WingsMesh->EmptyOverrideMaterials();
 			WingsMesh->SetStaticMesh(M);
 			AttachWingsToSpineSocket();
+			WingsMesh->SetWorldScale3D(FVector(WingScale));
 			if (bHasAttBone && GetMesh())
 			{
 				const FName CurSock = WingsMesh->GetAttachSocketName();
-				ApplyAttBoneToAttachedMesh(GetMesh(), WingsMesh, CurSock, FVector(-14.0f, 0.0f, 6.0f), FRotator(0.0f, -90.0f, 0.0f), 0.44f, AttDef);
+				ApplyAttBoneToAttachedMesh(GetMesh(), WingsMesh, CurSock, WingsMesh->GetRelativeLocation(), FRanCharacterAppearance::GetBipedSpineUprightRotation(), WingScale, AttDef);
 			}
-			if (ResolvedWingPath.Contains(TEXT("SM_RanWings_Phoenix")))
+			if (bIsLegacyPhoenix)
 			{
 				if (UMaterialInterface* GoldWingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Aura_Plus9_Gold.M_Aura_Plus9_Gold")))
 				{
@@ -1539,7 +1642,9 @@ void ARanPlayerCharacter::SetWingsFromPutOn(bool bActive, const FString& WingAss
 	}
 	else
 	{
-		WingsMesh->SetVisibility(false, true);
+		bUsingSkelWings = false;
+		if (WingsSkelMesh) WingsSkelMesh->SetVisibility(false, true);
+		if (WingsMesh) WingsMesh->SetVisibility(false, true);
 	}
 }
 
@@ -1927,24 +2032,35 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	}
 	if (EquippedWeaponMesh)
 	{
-		const FName HandSocket = GetMesh()->DoesSocketExist(TEXT("Bip01_R_Hand")) ? FName(TEXT("Bip01_R_Hand")) : FName(NAME_None);
+		const TCHAR* PrimaryHandName = Grip.bPrimaryLeftHand ? TEXT("Bip01_L_Hand") : TEXT("Bip01_R_Hand");
+		const FName HandSocket = GetMesh()->DoesSocketExist(PrimaryHandName) ? FName(PrimaryHandName) : FName(NAME_None);
 		EquippedWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, HandSocket);
 		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
 	}
 	if (EquippedWeaponMeshL)
 	{
-		const FName LeftSocket = GetMesh()->DoesSocketExist(TEXT("Bip01_L_Hand")) ? FName(TEXT("Bip01_L_Hand")) : FName(NAME_None);
+		const TCHAR* OffHandName = Grip.bPrimaryLeftHand ? TEXT("Bip01_R_Hand") : TEXT("Bip01_L_Hand");
+		const FName LeftSocket = GetMesh()->DoesSocketExist(OffHandName) ? FName(OffHandName) : FName(NAME_None);
 		EquippedWeaponMeshL->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, LeftSocket);
 		EquippedWeaponMeshL->SetUsingAbsoluteScale(true);
 	}
 	AttachHeadGearToHeadBone();
 	AttachWingsToSpineSocket();
-	USkeletalMeshComponent* Slots[7] = { FaceMesh.Get(), HairMesh.Get(), ArmorUpperMesh.Get(), ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get() };
+	USkeletalMeshComponent* Slots[11] = {
+		FaceMesh.Get(), HairMesh.Get(),
+		ArmorUpperMesh.Get(), ArmorLowerMesh.Get(), ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get(),
+		HeadGearSkelMesh.Get(), WeaponSkelMeshR.Get(), WeaponSkelMeshL.Get(), WingsSkelMesh.Get()
+	};
 	for (USkeletalMeshComponent* S : Slots)
 	{
-		if (S)
+		if (S && S->GetSkeletalMeshAsset() && IsCompatibleWithBaseSkeleton(S->GetSkeletalMeshAsset()))
 		{
 			S->SetLeaderPoseComponent(GetMesh());
+		}
+		else if (S && S->GetSkeletalMeshAsset())
+		{
+			S->SetLeaderPoseComponent(nullptr);
+			S->SetVisibility(false, true);
 		}
 	}
 	FRanCharacterAppearance::SetBaseFaceHairSectionsVisible(
@@ -1960,12 +2076,18 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 	SetClassMesh(CurrentWeaponClassIdx);
 	if (!EquippedWeaponMesh) return;
 
+	// Reset skeletal weapon override when switching to fallback archetype mesh
+	bUsingSkelWeaponR = false;
+	if (WeaponSkelMeshR) WeaponSkelMeshR->SetVisibility(false, true);
+
 	const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(CurrentWeaponClassIdx, bIsFemaleCharacter);
 	UStaticMesh* TargetMesh = nullptr;
+	bool bIsHeroWeapon = false;
 	const FString HeroWeaponPath = FRanCharacterAppearance::ResolveHeroWeaponMeshPath(CurrentWeaponClassIdx);
 	if (!HeroWeaponPath.IsEmpty())
 	{
 		TargetMesh = LoadObject<UStaticMesh>(nullptr, *HeroWeaponPath);
+		bIsHeroWeapon = (TargetMesh != nullptr);
 	}
 	if (!TargetMesh)
 	{
@@ -1987,31 +2109,40 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 		TargetMesh = LoadObject<UStaticMesh>(nullptr, Grip.MeshPath);
 	}
 
-	const bool bWasVisible = EquippedWeaponMesh->IsVisible();
+	const float EffScale = bIsHeroWeapon ? Grip.HeroWorldScale : Grip.WorldScale;
+	const bool bWasVisible = bWeaponVisibleDesired || EquippedWeaponMesh->IsVisible();
+	const FName PrimarySocket = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_L_Hand")) : FName(TEXT("Bip01_R_Hand"));
+	const FRotator PrimaryRot = Grip.bPrimaryLeftHand ? Grip.LeftRelRotation : Grip.RightRelRotation;
+	const FVector PrimaryGripPt = Grip.bPrimaryLeftHand ? Grip.LeftGripPointCm : Grip.RightGripPointCm;
+	const FVector PrimaryPalmOff = Grip.bPrimaryLeftHand ? Grip.LeftPalmOffsetCm : Grip.RightPalmOffsetCm;
+
 	if (TargetMesh)
 	{
+		EquippedWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, PrimarySocket);
 		const FVector RelLocR = FRanCharacterAppearance::ComputeHandRelativeLocation(
-			GetMesh(), TEXT("Bip01_R_Hand"), Grip.RightRelRotation, Grip.RightGripPointCm, Grip.WorldScale, Grip.RightPalmOffsetCm);
+			GetMesh(), PrimarySocket, PrimaryRot, PrimaryGripPt, EffScale, PrimaryPalmOff);
 		EquippedWeaponMesh->EmptyOverrideMaterials();
 		WeaponAuraDynMat = nullptr;
 		EquippedWeaponMesh->SetStaticMesh(TargetMesh);
 		EquippedWeaponMesh->SetRelativeLocation(RelLocR);
-		EquippedWeaponMesh->SetRelativeRotation(Grip.RightRelRotation);
+		EquippedWeaponMesh->SetRelativeRotation(PrimaryRot);
 		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
-		EquippedWeaponMesh->SetWorldScale3D(FVector(Grip.WorldScale));
+		EquippedWeaponMesh->SetWorldScale3D(FVector(EffScale));
 		EquippedWeaponMesh->SetVisibility(bWasVisible, true);
 	}
 
 	bLeftHandWeaponActive = Grip.bDefaultDualWield;
 	if (EquippedWeaponMeshL && TargetMesh)
 	{
+		const FName OffSocket = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_R_Hand")) : FName(TEXT("Bip01_L_Hand"));
+		EquippedWeaponMeshL->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, OffSocket);
 		const FVector RelLocL = FRanCharacterAppearance::ComputeHandRelativeLocation(
-			GetMesh(), TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, Grip.LeftGripPointCm, Grip.WorldScale, Grip.LeftPalmOffsetCm);
+			GetMesh(), OffSocket, Grip.LeftRelRotation, Grip.LeftGripPointCm, EffScale, Grip.LeftPalmOffsetCm);
 		EquippedWeaponMeshL->SetStaticMesh(TargetMesh);
 		EquippedWeaponMeshL->SetRelativeLocation(RelLocL);
 		EquippedWeaponMeshL->SetRelativeRotation(Grip.LeftRelRotation);
 		EquippedWeaponMeshL->SetUsingAbsoluteScale(true);
-		EquippedWeaponMeshL->SetWorldScale3D(FVector(Grip.WorldScale));
+		EquippedWeaponMeshL->SetWorldScale3D(FVector(EffScale));
 		EquippedWeaponMeshL->SetVisibility(bWasVisible && bLeftHandWeaponActive, true);
 	}
 
@@ -2021,8 +2152,29 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 
 void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int32 WeaponArchetypeOverride)
 {
-	if (!EquippedWeaponMesh || GearAssetName.IsEmpty()) return;
+	if (GearAssetName.IsEmpty() || !GetMesh()) return;
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+
+	// v4.9.1: Check FIRST if this is a rigged .cps Weapon SkeletalMesh (1:1 RAN exact hand/angle/size via SetLeaderPoseComponent)!
+	const FString SkelWeapPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(GearAssetName, bIsFemaleCharacter);
+	if (USkeletalMesh* SkelWeap = (!SkelWeapPath.IsEmpty() && WeaponSkelMeshR) ? LoadObject<USkeletalMesh>(nullptr, *SkelWeapPath) : nullptr)
+	{
+		if (IsCompatibleWithBaseSkeleton(SkelWeap))
+		{
+			bUsingSkelWeaponR = true;
+			WeaponSkelMeshR->EmptyOverrideMaterials();
+			WeaponSkelMeshR->SetSkeletalMesh(SkelWeap);
+			WeaponSkelMeshR->SetLeaderPoseComponent(GetMesh());
+			WeaponSkelMeshR->SetVisibility(true, true);
+			bWeaponVisibleDesired = true;
+			if (EquippedWeaponMesh) EquippedWeaponMesh->SetVisibility(false, true);
+			if (WeaponAuraShellMesh) WeaponAuraShellMesh->SetVisibility(false, true);
+			SetWeaponUpgradeAura(CurrentWeaponUpgradeGrade);
+			return;
+		}
+	}
+
+	if (!EquippedWeaponMesh) return;
 	FRanAttBoneDef AttDef;
 	const bool bHasAttBone = ResolveAttBoneForSlot(Net, 5, 11, GearAssetName, AttDef);
 	FString MeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
@@ -2032,28 +2184,35 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 	}
 	if (UStaticMesh* CustomMesh = !MeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *MeshPath) : nullptr)
 	{
+		bUsingSkelWeaponR = false;
+		if (WeaponSkelMeshR) WeaponSkelMeshR->SetVisibility(false, true);
+
 		const int32 Archetype = (WeaponArchetypeOverride >= 0)
 			? FMath::Clamp(WeaponArchetypeOverride, 0, 6)
 			: FRanCharacterAppearance::DetectWeaponArchetype(0, GearAssetName, GearAssetName);
 		const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(Archetype, bIsFemaleCharacter);
-		const float WScale = FMath::Max(Grip.WorldScale, 0.46f);
+		const FName PrimarySocket = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_L_Hand")) : FName(TEXT("Bip01_R_Hand"));
+		const FRotator PrimaryRot = Grip.bPrimaryLeftHand ? Grip.LeftRelRotation : Grip.RightRelRotation;
+		// Custom StaticMesh weapons (SM_Weap_* / SM_Att_*) are baked at 18.5..20cm/DX with grip ALREADY at (0,0,0)!
+		const float WScale = FRanCharacterAppearance::GetCustomStaticEquipmentScale(bIsFemaleCharacter);
 		const FVector RelLocR = FRanCharacterAppearance::ComputeHandRelativeLocation(
-			GetMesh(), TEXT("Bip01_R_Hand"), Grip.RightRelRotation, Grip.RightGripPointCm, WScale, Grip.RightPalmOffsetCm);
+			GetMesh(), PrimarySocket, PrimaryRot, FVector::ZeroVector, WScale, FVector::ZeroVector);
 		EquippedWeaponMesh->EmptyOverrideMaterials();
 		WeaponAuraDynMat = nullptr;
 		EquippedWeaponMesh->SetStaticMesh(CustomMesh);
 		if (bHasAttBone && GetMesh())
 		{
-			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMesh, TEXT("Bip01_R_Hand"), RelLocR, Grip.RightRelRotation, WScale, AttDef);
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMesh, PrimarySocket, RelLocR, PrimaryRot, WScale, AttDef);
 		}
 		else
 		{
-			EquippedWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("Bip01_R_Hand"));
+			EquippedWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, PrimarySocket);
 			EquippedWeaponMesh->SetRelativeLocation(RelLocR);
-			EquippedWeaponMesh->SetRelativeRotation(Grip.RightRelRotation);
+			EquippedWeaponMesh->SetRelativeRotation(PrimaryRot);
 			EquippedWeaponMesh->SetUsingAbsoluteScale(true);
 			EquippedWeaponMesh->SetWorldScale3D(FVector(WScale));
 		}
+		bWeaponVisibleDesired = true;
 		EquippedWeaponMesh->SetVisibility(true, true);
 		SetWeaponUpgradeAura(CurrentWeaponUpgradeGrade);
 	}
@@ -2062,17 +2221,43 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& GearAssetName)
 {
 	bLeftHandWeaponActive = bVisible;
-	if (!EquippedWeaponMeshL) return;
 	if (!bVisible)
 	{
-		EquippedWeaponMeshL->SetVisibility(false, true);
+		bUsingSkelWeaponL = false;
+		if (WeaponSkelMeshL) WeaponSkelMeshL->SetVisibility(false, true);
+		if (EquippedWeaponMeshL) EquippedWeaponMeshL->SetVisibility(false, true);
 		return;
 	}
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+
+	// v4.9.1: Rigged .cps off-hand/dual weapon SkeletalMesh FIRST!
+	if (!GearAssetName.IsEmpty() && WeaponSkelMeshL)
+	{
+		const FString SkelLPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(GearAssetName, bIsFemaleCharacter);
+		if (USkeletalMesh* SkelL = !SkelLPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *SkelLPath) : nullptr)
+		{
+			if (IsCompatibleWithBaseSkeleton(SkelL))
+			{
+				bUsingSkelWeaponL = true;
+				WeaponSkelMeshL->EmptyOverrideMaterials();
+				WeaponSkelMeshL->SetSkeletalMesh(SkelL);
+				WeaponSkelMeshL->SetLeaderPoseComponent(GetMesh());
+				WeaponSkelMeshL->SetVisibility(bWeaponVisibleDesired, true);
+				if (EquippedWeaponMeshL) EquippedWeaponMeshL->SetVisibility(false, true);
+				return;
+			}
+		}
+	}
+
+	bUsingSkelWeaponL = false;
+	if (WeaponSkelMeshL) WeaponSkelMeshL->SetVisibility(false, true);
+	if (!EquippedWeaponMeshL) return;
+
 	FRanAttBoneDef AttDef;
 	const bool bHasAttBone = ResolveAttBoneForSlot(Net, 6, 12, GearAssetName, AttDef);
 	const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(CurrentWeaponClassIdx, bIsFemaleCharacter);
 	UStaticMesh* LMesh = nullptr;
+	bool bCustomLMesh = false;
 	if (!GearAssetName.IsEmpty())
 	{
 		FString LMeshPath = FRanCharacterAppearance::ResolveWeaponSkinMeshPath(GearAssetName);
@@ -2083,6 +2268,7 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 		if (!LMeshPath.IsEmpty())
 		{
 			LMesh = LoadObject<UStaticMesh>(nullptr, *LMeshPath);
+			bCustomLMesh = (LMesh != nullptr);
 		}
 	}
 	if (!LMesh)
@@ -2091,12 +2277,17 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 	}
 	if (LMesh)
 	{
+		const float LScale = bCustomLMesh
+			? FRanCharacterAppearance::GetCustomStaticEquipmentScale(bIsFemaleCharacter)
+			: Grip.WorldScale;
+		const FVector LGripPt = bCustomLMesh ? FVector::ZeroVector : Grip.LeftGripPointCm;
+		const FVector LPalmOff = bCustomLMesh ? FVector::ZeroVector : Grip.LeftPalmOffsetCm;
 		const FVector RelLocL = FRanCharacterAppearance::ComputeHandRelativeLocation(
-			GetMesh(), TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, Grip.LeftGripPointCm, Grip.WorldScale, Grip.LeftPalmOffsetCm);
+			GetMesh(), TEXT("Bip01_L_Hand"), Grip.LeftRelRotation, LGripPt, LScale, LPalmOff);
 		EquippedWeaponMeshL->SetStaticMesh(LMesh);
 		if (bHasAttBone && GetMesh())
 		{
-			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMeshL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, Grip.WorldScale, AttDef);
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMeshL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, LScale, AttDef);
 		}
 		else
 		{
@@ -2104,9 +2295,9 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 			EquippedWeaponMeshL->SetRelativeLocation(RelLocL);
 			EquippedWeaponMeshL->SetRelativeRotation(Grip.LeftRelRotation);
 			EquippedWeaponMeshL->SetUsingAbsoluteScale(true);
-			EquippedWeaponMeshL->SetWorldScale3D(FVector(Grip.WorldScale));
+			EquippedWeaponMeshL->SetWorldScale3D(FVector(LScale));
 		}
-		EquippedWeaponMeshL->SetVisibility(EquippedWeaponMesh && EquippedWeaponMesh->IsVisible(), true);
+		EquippedWeaponMeshL->SetVisibility(bWeaponVisibleDesired, true);
 	}
 }
 
@@ -2163,12 +2354,34 @@ void ARanPlayerCharacter::SetHairStyle(int32 HairIdx, int32 HairColor)
 
 void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 {
-	if (!EquippedHeadMesh) return;
+	if (!EquippedHeadMesh && !HeadGearSkelMesh) return;
 	if (GearAssetName.IsEmpty())
 	{
-		EquippedHeadMesh->SetVisibility(false, true);
+		bUsingSkelHeadGear = false;
+		if (HeadGearSkelMesh) HeadGearSkelMesh->SetVisibility(false, true);
+		if (EquippedHeadMesh) EquippedHeadMesh->SetVisibility(false, true);
 		return;
 	}
+
+	// v4.9.1: Try rigged .cps Headgear SkeletalMesh FIRST (1:1 RAN head fit via SetLeaderPoseComponent)!
+	const FString SkelHeadPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(GearAssetName, bIsFemaleCharacter);
+	if (USkeletalMesh* SkelHead = (!SkelHeadPath.IsEmpty() && HeadGearSkelMesh) ? LoadObject<USkeletalMesh>(nullptr, *SkelHeadPath) : nullptr)
+	{
+		if (IsCompatibleWithBaseSkeleton(SkelHead))
+		{
+			bUsingSkelHeadGear = true;
+			HeadGearSkelMesh->SetSkeletalMesh(SkelHead);
+			HeadGearSkelMesh->SetLeaderPoseComponent(GetMesh());
+			HeadGearSkelMesh->SetVisibility(true, true);
+			if (EquippedHeadMesh) EquippedHeadMesh->SetVisibility(false, true);
+			return;
+		}
+	}
+
+	bUsingSkelHeadGear = false;
+	if (HeadGearSkelMesh) HeadGearSkelMesh->SetVisibility(false, true);
+	if (!EquippedHeadMesh) return;
+
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	FRanAttBoneDef AttDef;
 	const bool bHasAttBone = ResolveAttBoneForSlot(Net, 0, -1, GearAssetName, AttDef);
@@ -2180,12 +2393,14 @@ void ARanPlayerCharacter::SetHeadGearMesh(const FString& GearAssetName)
 	if (UStaticMesh* HeadMesh = !MeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *MeshPath) : nullptr)
 	{
 		AttachHeadGearToHeadBone();
+		const float HeadScale = FRanCharacterAppearance::GetCustomStaticEquipmentScale(bIsFemaleCharacter);
 		if (bHasAttBone && GetMesh())
 		{
 			const bool bHasHeadBone = (GetMesh()->GetBoneIndex(TEXT("Bip01_Head")) != INDEX_NONE);
 			const FName HeadSocket = bHasHeadBone ? FName(TEXT("Bip01_Head")) : FName(NAME_None);
-			const FVector DefRelLoc = bHasHeadBone ? FVector(0.0f, 0.0f, 4.0f) : FVector(0.0f, 0.0f, 140.0f);
-			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedHeadMesh, HeadSocket, DefRelLoc, FRotator::ZeroRotator, 0.50f, AttDef);
+			const FVector DefRelLoc = bHasHeadBone ? FVector::ZeroVector : FVector(0.0f, 0.0f, 140.0f);
+			const FRotator DefRelRot = bHasHeadBone ? FRanCharacterAppearance::GetBipedSpineUprightRotation() : FRotator::ZeroRotator;
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedHeadMesh, HeadSocket, DefRelLoc, DefRelRot, HeadScale, AttDef);
 		}
 		EquippedHeadMesh->EmptyOverrideMaterials();
 		EquippedHeadMesh->SetStaticMesh(HeadMesh);
@@ -2204,7 +2419,7 @@ FString ARanPlayerCharacter::ResolveBodyArmorMeshPath(int32 SlotIndex, int32 Mai
 
 void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int32 SubID)
 {
-	// Step 2 + v4.8.0: Query ItemCpsMap AssetName FIRST (deduplicated canonical UE paths/stems), falling back to CpsFileName + starter legacy!
+	// Step 2 + v4.9.1: Per-gender ItemCpsMap lookup + STRICT skeleton-compatibility guard before hiding base body!
 	if (!GetMesh()) return;
 	FString CpsAssetName;
 	FString CpsFileName;
@@ -2212,8 +2427,8 @@ void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int
 	{
 		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
 		{
-			CpsAssetName = Net->GetItemCpsAsset(MainID, SubID);
-			CpsFileName = Net->GetItemCpsFileName(MainID, SubID);
+			CpsAssetName = Net->GetItemCpsAssetForGender(MainID, SubID, bIsFemaleCharacter);
+			CpsFileName = Net->GetItemCpsFileNameForGender(MainID, SubID, bIsFemaleCharacter);
 		}
 	}
 	FString MeshPath;
@@ -2225,7 +2440,11 @@ void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int
 	{
 		MeshPath = ResolveBodyArmorMeshPath(SlotIndex, MainID, SubID, bIsFemaleCharacter, CpsFileName);
 	}
-	if (MeshPath.IsEmpty()) return;
+	if (MeshPath.IsEmpty())
+	{
+		ClearBodyArmorSlot(SlotIndex);
+		return;
+	}
 
 	USkeletalMeshComponent* TargetSlot = nullptr;
 	if (SlotIndex == 1) TargetSlot = ArmorUpperMesh.Get();
@@ -2237,6 +2456,14 @@ void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int
 
 	if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath))
 	{
+		// CRITICAL v4.9.1 GUARD: NEVER bind an incompatible skeleton or hide base body (prevents floating-head ghost bug)!
+		if (!IsCompatibleWithBaseSkeleton(ArmorSkel))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[RanPlayer] Rejected incompatible skeleton armor (Female=%d) Slot=%d Item=(%d,%d) -> %s (keeping base body visible)"),
+				bIsFemaleCharacter ? 1 : 0, SlotIndex, MainID, SubID, *MeshPath);
+			ClearBodyArmorSlot(SlotIndex);
+			return;
+		}
 		TargetSlot->SetSkeletalMesh(ArmorSkel);
 		TargetSlot->SetLeaderPoseComponent(GetMesh());
 		TargetSlot->SetVisibility(true, true);
@@ -2256,6 +2483,44 @@ void ARanPlayerCharacter::SetBodyArmorVariant(int32 SlotIndex, int32 MainID, int
 		}
 		UE_LOG(LogTemp, Display, TEXT("[RanPlayer] Equipped 3D Skeletal Armor (Female=%d) Slot=%d Item=(%d,%d) Asset='%s' Cps='%s' -> %s"),
 			bIsFemaleCharacter ? 1 : 0, SlotIndex, MainID, SubID, *CpsAssetName, *CpsFileName, *MeshPath);
+	}
+	else
+	{
+		ClearBodyArmorSlot(SlotIndex);
+	}
+}
+
+void ARanPlayerCharacter::SetBodyArmorMeshByPath(int32 SlotIndex, const FString& AssetOrCpsToken)
+{
+	if (!GetMesh() || AssetOrCpsToken.IsEmpty()) return;
+	const FString MeshPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(AssetOrCpsToken, bIsFemaleCharacter);
+	if (MeshPath.IsEmpty())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("[RanPlayer] SetBodyArmorMeshByPath failed to resolve Slot=%d Token='%s' (Female=%d)"),
+			SlotIndex, *AssetOrCpsToken, bIsFemaleCharacter ? 1 : 0);
+		return;
+	}
+	USkeletalMeshComponent* TargetSlot = nullptr;
+	if (SlotIndex == 1) TargetSlot = ArmorUpperMesh.Get();
+	else if (SlotIndex == 2) TargetSlot = ArmorLowerMesh.Get();
+	else if (SlotIndex == 3) TargetSlot = ArmorHandMesh.Get();
+	else if (SlotIndex == 4) TargetSlot = ArmorFootMesh.Get();
+	else if (SlotIndex == 14) TargetSlot = ArmorCostumeMesh.Get();
+	if (!TargetSlot) return;
+
+	if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath))
+	{
+		if (!IsCompatibleWithBaseSkeleton(ArmorSkel))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("[RanPlayer] SetBodyArmorMeshByPath rejected incompatible skeleton Slot=%d -> %s"), SlotIndex, *MeshPath);
+			return;
+		}
+		TargetSlot->SetSkeletalMesh(ArmorSkel);
+		TargetSlot->SetLeaderPoseComponent(GetMesh());
+		TargetSlot->SetVisibility(true, true);
+		FRanCharacterAppearance::SetBaseBodyRegionVisible(GetMesh(), SlotIndex, false);
+		UE_LOG(LogTemp, Display, TEXT("[RanPlayer] SetBodyArmorMeshByPath Slot=%d Female=%d -> %s"),
+			SlotIndex, bIsFemaleCharacter ? 1 : 0, *MeshPath);
 	}
 }
 
@@ -2279,22 +2544,53 @@ void ARanPlayerCharacter::SetCostumePreset(int32 PresetIdx)
 		for (int32 s : {1, 2, 3, 4, 14}) ClearBodyArmorSlot(s);
 		return;
 	}
+	// v4.9.1: Load curated legacy preset armor DIRECTLY via ResolveLegacyBodyArmorMeshPath (never collide with real ItemCpsMap IDs!)
+	auto EquipLegacySlot = [&](int32 SlotIdx, int32 LegacyM, int32 LegacyS)
+	{
+		const FString MeshPath = FRanCharacterAppearance::ResolveLegacyBodyArmorMeshPath(SlotIdx, LegacyM, LegacyS, bIsFemaleCharacter);
+		USkeletalMeshComponent* TargetSlot = nullptr;
+		if (SlotIdx == 1) TargetSlot = ArmorUpperMesh.Get();
+		else if (SlotIdx == 2) TargetSlot = ArmorLowerMesh.Get();
+		else if (SlotIdx == 3) TargetSlot = ArmorHandMesh.Get();
+		else if (SlotIdx == 4) TargetSlot = ArmorFootMesh.Get();
+		else if (SlotIdx == 14) TargetSlot = ArmorCostumeMesh.Get();
+		if (!TargetSlot || MeshPath.IsEmpty()) return;
+		if (USkeletalMesh* ArmorSkel = LoadObject<USkeletalMesh>(nullptr, *MeshPath))
+		{
+			if (!IsCompatibleWithBaseSkeleton(ArmorSkel)) return;
+			TargetSlot->SetSkeletalMesh(ArmorSkel);
+			TargetSlot->SetLeaderPoseComponent(GetMesh());
+			TargetSlot->SetVisibility(true, true);
+			FRanCharacterAppearance::SetBaseBodyRegionVisible(GetMesh(), SlotIdx, false);
+			if (SlotIdx == 14)
+			{
+				if (ArmorUpperMesh) ArmorUpperMesh->SetVisibility(false, true);
+				if (ArmorLowerMesh) ArmorLowerMesh->SetVisibility(false, true);
+				if (ArmorFootMesh) ArmorFootMesh->SetVisibility(false, true);
+			}
+			else if (ArmorCostumeMesh && ArmorCostumeMesh->IsVisible())
+			{
+				ArmorCostumeMesh->SetVisibility(false, true);
+			}
+		}
+	};
+
 	if (PresetIdx == 1)
 	{
-		SetBodyArmorVariant(14, 0, 0); // Male: School Uniform | Female: Party Dress
+		EquipLegacySlot(14, 0, 0); // Male: School Uniform | Female: Party Dress
 	}
 	else if (PresetIdx == 2)
 	{
-		SetBodyArmorVariant(14, 0, 1); // 10th Anniversary Suit (Male & Female)
+		EquipLegacySlot(14, 0, 1); // 10th Anniversary Suit (Male & Female)
 	}
 	else
 	{
 		// Modular 4-piece Dandy Jacket + Pants/Skirt + Gloves + Boots (Male & Female!)
 		ClearBodyArmorSlot(14);
-		SetBodyArmorVariant(1, 10, PresetIdx - 3);
-		SetBodyArmorVariant(2, 20, 0);
-		SetBodyArmorVariant(3, 30, 0);
-		SetBodyArmorVariant(4, 40, 0);
+		EquipLegacySlot(1, 10, PresetIdx - 3);
+		EquipLegacySlot(2, 20, 0);
+		EquipLegacySlot(3, 30, 0);
+		EquipLegacySlot(4, 40, 0);
 	}
 }
 
@@ -2330,6 +2626,14 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 		{
 			EquippedWeaponMeshL->SetOverlayMaterial(nullptr);
 		}
+		if (WeaponSkelMeshR)
+		{
+			WeaponSkelMeshR->SetOverlayMaterial(nullptr);
+		}
+		if (WeaponSkelMeshL)
+		{
+			WeaponSkelMeshL->SetOverlayMaterial(nullptr);
+		}
 		EquippedWeaponMesh->EmptyOverrideMaterials();
 		WeaponAuraDynMat = nullptr;
 		return;
@@ -2341,13 +2645,14 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 	const float EmissiveBoost = AuraSpec.EmissiveBoost;
 	const TCHAR* AuraMatPath = AuraSpec.MaterialPath;
 
+	const bool bAnyWeaponVis = bWeaponVisibleDesired || EquippedWeaponMesh->IsVisible() || (WeaponSkelMeshR && WeaponSkelMeshR->IsVisible());
 	WeaponAuraBaseIntensity = LightIntensity * 42.0f;
 	if (WeaponAuraLight)
 	{
 		WeaponAuraLight->SetLightColor(AuraColor);
 		WeaponAuraLight->SetIntensity(WeaponAuraBaseIntensity);
 		WeaponAuraLight->SetAttenuationRadius(FMath::Min(AttenRadius, 165.0f));
-		WeaponAuraLight->SetVisibility(EquippedWeaponMesh->IsVisible());
+		WeaponAuraLight->SetVisibility(bAnyWeaponVis);
 	}
 
 	// Render Fresnel + Scrolling Rune additive overlay directly on weapon + tight outer halo shell (+7/+9/+11/+15)
@@ -2356,6 +2661,14 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 	if (EquippedWeaponMeshL)
 	{
 		EquippedWeaponMeshL->SetOverlayMaterial(bLeftHandWeaponActive ? AuraMat : nullptr);
+	}
+	if (WeaponSkelMeshR)
+	{
+		WeaponSkelMeshR->SetOverlayMaterial(bUsingSkelWeaponR ? AuraMat : nullptr);
+	}
+	if (WeaponSkelMeshL)
+	{
+		WeaponSkelMeshL->SetOverlayMaterial((bUsingSkelWeaponL && bLeftHandWeaponActive) ? AuraMat : nullptr);
 	}
 	if (WeaponAuraShellMesh && EquippedWeaponMesh->GetStaticMesh())
 	{
@@ -2369,7 +2682,7 @@ void ARanPlayerCharacter::SetWeaponUpgradeAura(int32 Grade)
 				WeaponAuraShellMesh->SetMaterial(m, AuraMat);
 			}
 		}
-		WeaponAuraShellMesh->SetVisibility(EquippedWeaponMesh->IsVisible());
+		WeaponAuraShellMesh->SetVisibility(!bUsingSkelWeaponR && EquippedWeaponMesh->IsVisible());
 	}
 
 	// Layer 3: Rising Ember Niagara sparks tightly bound in local space around high-grade weapons (>= +7)
@@ -3294,21 +3607,25 @@ void ARanPlayerCharacter::SetTransformSkin(int32 SkinID, const FString& ChfFile)
 		RestoreSlot(ArmorHandMesh.Get(), 3);
 		RestoreSlot(ArmorFootMesh.Get(), 4);
 		RestoreSlot(ArmorCostumeMesh.Get(), 14);
-		if (EquippedHeadMesh && EquippedHeadMesh->GetStaticMesh())
+		if (bUsingSkelHeadGear) RestoreSlot(HeadGearSkelMesh.Get(), -1);
+		if (bUsingSkelWings && bWingsEquipped) RestoreSlot(WingsSkelMesh.Get(), -1);
+		if (bUsingSkelWeaponR && !bTransformHiddenWeapon) RestoreSlot(WeaponSkelMeshR.Get(), -1);
+		if (bUsingSkelWeaponL && bLeftHandWeaponActive && !bTransformHiddenWeapon) RestoreSlot(WeaponSkelMeshL.Get(), -1);
+		if (EquippedHeadMesh && !bUsingSkelHeadGear && EquippedHeadMesh->GetStaticMesh())
 		{
 			EquippedHeadMesh->SetVisibility(true, true);
 		}
-		if (WingsMesh && bWingsEquipped)
+		if (WingsMesh && !bUsingSkelWings && bWingsEquipped)
 		{
 			WingsMesh->SetVisibility(true, true);
 		}
 		if (EquippedWeaponMesh)
 		{
-			EquippedWeaponMesh->SetVisibility(!bTransformHiddenWeapon, true);
+			EquippedWeaponMesh->SetVisibility(!bUsingSkelWeaponR && !bTransformHiddenWeapon, true);
 		}
 		if (EquippedWeaponMeshL)
 		{
-			EquippedWeaponMeshL->SetVisibility(bLeftHandWeaponActive && !bTransformHiddenWeapon, true);
+			EquippedWeaponMeshL->SetVisibility(!bUsingSkelWeaponL && bLeftHandWeaponActive && !bTransformHiddenWeapon, true);
 		}
 		bTransformHiddenWeapon = false;
 		return;
@@ -3334,9 +3651,10 @@ void ARanPlayerCharacter::SetTransformSkin(int32 SkinID, const FString& ChfFile)
 	ActiveTransformSkinID = SkinID;
 	ActiveTransformChf = ChfFile;
 
-	USkeletalMeshComponent* ModularSlots[7] = {
+	USkeletalMeshComponent* ModularSlots[11] = {
 		FaceMesh.Get(), HairMesh.Get(), ArmorUpperMesh.Get(), ArmorLowerMesh.Get(),
-		ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get()
+		ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get(),
+		HeadGearSkelMesh.Get(), WeaponSkelMeshR.Get(), WeaponSkelMeshL.Get(), WingsSkelMesh.Get()
 	};
 	for (USkeletalMeshComponent* SlotComp : ModularSlots)
 	{
