@@ -1,5 +1,6 @@
 #include "RanParityWindows.h"
 #include "RanGameMode.h"
+#include "RanPhaseGWindows.h"
 #include "RanPlayerCharacter.h"
 #include "RanNpcAnimHelper.h"
 #include "RanQuickbarSync.h"
@@ -1635,12 +1636,12 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 	SAssignNew(GameMenuWindowBox, SBox)
 	.WidthOverride(280.0f)
 	[
-		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.7.0"),
+		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.9.0"),
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 8.0f, 10.0f, 4.0f)
 			[
 				SAssignNew(GameMenuStatusText, STextBlock).Font(TinyFont)
-				.Text(FText::FromString(TEXT("UEZEST v4.7.0")))
+				.Text(FText::FromString(TEXT("UEZEST v4.9.0")))
 				.ColorAndOpacity(FSlateColor(PwSRGB(255, 226, 130)))
 				.Justification(ETextJustify::Center)
 			]
@@ -1667,6 +1668,15 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 					PC->OpenSettingsToTab(3);
 					return FReply::Handled();
 				}), 24.0f)
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
+			[
+				MakeCompactButton(PC, TEXT("ระบบเสริม (Phase G Features)"), FOnClicked::CreateLambda([this, PC]() {
+					PC->bGameMenuOpen = false;
+					PC->RefreshUIState();
+					if (PC->PhaseGWindows.IsValid()) PC->PhaseGWindows->ToggleFeatureHub(PC);
+					return FReply::Handled();
+				}), 24.0f, true)
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f)
 			[
@@ -2335,7 +2345,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 		}
 		if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 		{
-			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.7.0  |  %s"),
+			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.9.0  |  %s"),
 				*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 		}
 	}
@@ -2667,10 +2677,92 @@ void FRanParityWindows::OnDialogueAnswerClicked(ARanPlayerController* PC, int32 
 			OpenMarketForNpc(PC, ActiveNpcMainID, ActiveNpcSubID, ActiveNpcGlobID);
 			return;
 		case 29: // EM_NPC_SHOP
-		case 31: // EM_CURRENCY_SHOP
-		case 33: // EM_CONTRIBUTION_SHOP
 			PC->bNpcDialogOpen = false;
 			OpenNpcShopForNpc(PC, ActiveNpcMainID, ActiveNpcSubID);
+			return;
+		case 13: // EM_ODDEVEN / CurrencyShop
+		{
+			PC->bNpcDialogOpen = false;
+			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
+			FRanCrowSaleMeta SaleMeta;
+			if (Net && PC->PhaseGWindows.IsValid() && Net->GetCrowSaleData(ActiveNpcMainID, ActiveNpcSubID, SaleMeta) && !SaleMeta.CurrencyShopFile.IsEmpty())
+			{
+				PC->PhaseGWindows->SetActiveNpcContext(ActiveNpcGlobID, ActiveNpcMainID, ActiveNpcSubID, SaleMeta.CurrencyShopFile);
+				PC->PhaseGWindows->OpenWindowByKey(PC, TEXT("currencyshop"), true);
+			}
+			else
+			{
+				OpenMarketForNpc(PC, ActiveNpcMainID, ActiveNpcSubID, ActiveNpcGlobID);
+			}
+			return;
+		}
+		case 31: // EM_CURRENCY_SHOP
+		{
+			PC->bNpcDialogOpen = false;
+			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
+			if (PC->PhaseGWindows.IsValid())
+			{
+				FRanCrowSaleMeta SaleMeta;
+				if (Net) Net->GetCrowSaleData(ActiveNpcMainID, ActiveNpcSubID, SaleMeta);
+				PC->PhaseGWindows->SetActiveNpcContext(ActiveNpcGlobID, ActiveNpcMainID, ActiveNpcSubID, SaleMeta.CurrencyShopFile);
+				PC->PhaseGWindows->OpenWindowByKey(PC, TEXT("currencyshop"), true);
+			}
+			else
+			{
+				OpenNpcShopForNpc(PC, ActiveNpcMainID, ActiveNpcSubID);
+			}
+			return;
+		}
+		case 33: // EM_CONTRIBUTION_SHOP
+		{
+			PC->bNpcDialogOpen = false;
+			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
+			if (PC->PhaseGWindows.IsValid())
+			{
+				FRanCrowSaleMeta SaleMeta;
+				if (Net) Net->GetCrowSaleData(ActiveNpcMainID, ActiveNpcSubID, SaleMeta);
+				PC->PhaseGWindows->SetActiveNpcContext(ActiveNpcGlobID, ActiveNpcMainID, ActiveNpcSubID, SaleMeta.ContributionShopFile);
+				PC->PhaseGWindows->OpenWindowByKey(PC, TEXT("contrishop"), true);
+			}
+			else
+			{
+				OpenNpcShopForNpc(PC, ActiveNpcMainID, ActiveNpcSubID);
+			}
+			return;
+		}
+		case 18: // EM_ITEM_MIX
+			PC->bNpcDialogOpen = false;
+			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
+			if (PC->PhaseGWindows.IsValid()) PC->PhaseGWindows->OpenWindowByKey(PC, TEXT("itemmix"), true);
+			return;
+		case 16: // EM_ITEMSEARCH_PAGE
+			PC->bNpcDialogOpen = false;
+			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
+			if (PC->PhaseGWindows.IsValid()) PC->PhaseGWindows->OpenWindowByKey(PC, TEXT("shopsearch"), true);
+			return;
+		case 32: // EM_CHAOS_MACHINE
+			PC->bNpcDialogOpen = false;
+			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
+			if (PC->PhaseGWindows.IsValid())
+			{
+				PC->PhaseGWindows->SetActiveNpcContext(ActiveNpcGlobID, ActiveNpcMainID, ActiveNpcSubID);
+				PC->PhaseGWindows->OpenWindowByKey(PC, TEXT("chaosmachine"), true);
+			}
+			return;
+		case 34: // EM_SELF_BUFF_BA_ONLY
+		case 35: // EM_SELF_BUFF_FULL
+		case 36: // EM_SELF_BUFF_FULL_NO_BA
+			PC->bNpcDialogOpen = false;
+			if (PC->NpcAnimHelper.IsValid()) PC->NpcAnimHelper->RestoreNpcIdleAnimation(PC);
+			if (PC->PhaseGWindows.IsValid())
+			{
+				PC->PhaseGWindows->OpenNurseSelfBuffConfirm(PC, Ans.ActionNo - 34, ActiveNpcGlobID, ActiveNpcMainID, ActiveNpcSubID);
+			}
+			else if (Net)
+			{
+				const int32 NativeID = (ActiveNpcMainID & 0xFFFF) | ((ActiveNpcSubID & 0xFFFF) << 16);
+				Net->SendNurseSelfBuff(Ans.ActionNo - 34, ActiveNpcGlobID, NativeID);
+			}
 			return;
 		case 30: // EM_ITEM_EXCHANGE
 			PC->bNpcDialogOpen = false;
@@ -4275,7 +4367,7 @@ void FRanParityWindows::ToggleGameMenu(ARanPlayerController* PC)
 	PC->PlayRanSfx(PC->bGameMenuOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 	{
-		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.7.0  |  %s"),
+		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.9.0  |  %s"),
 			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 	}
 	PC->RefreshUIState();

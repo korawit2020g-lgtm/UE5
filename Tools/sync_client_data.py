@@ -68,6 +68,31 @@ BASELINE_LINE_FLOORS: dict[str, int] = {
     "MapSoundsRegistry.tsv": 731,
     "AttBoneRegistry.tsv": 2,
     "AnimClipRegistry.tsv": 2,
+    # Phase G (v4.9.0) 24 new tables (total 56 TSVs)
+    "ItemMixRegistry.tsv": 40,
+    "PandoraBoxRegistry.tsv": 19,
+    "ContributionShopRegistry.tsv": 69,
+    "CurrencyShopRegistry.tsv": 3,
+    "SkillPurchaseRegistry.tsv": 635,
+    "CodexRegistry.tsv": 13,
+    "ActivityRegistry.tsv": 511,
+    "BattlePassMissions.tsv": 9,
+    "BattlePassRewards.tsv": 11,
+    "DailyLoginRegistry.tsv": 29,
+    "PartyFinderRegistry.tsv": 41,
+    "SearchItemList.tsv": 6001,
+    "TransformSkinRegistry.tsv": 21,
+    "PKComboRegistry.tsv": 21,
+    "EmoticonRegistry.tsv": 74,
+    "ColorTableRegistry.tsv": 51,
+    "HelpRegistry.tsv": 70,
+    "TipRegistry.tsv": 9,
+    "ItemRestrictionRegistry.tsv": 2,
+    "MapDropFilterRegistry.tsv": 16,
+    "ClassConstRegistry.tsv": 17,
+    "CharsetRegistry.tsv": 102,
+    "ChaosMachineRegistry.tsv": 2,
+    "PhaseGConfig.tsv": 17,
 }
 
 CURATED_PRESERVED_TABLES: dict[str, bool] = {
@@ -991,6 +1016,97 @@ RCRYPT_TABLES: dict[str, tuple[int, ...]] = {
         0xF8, 0xF1, 0x4C, 0x8A, 0x49, 0xFD, 0x13, 0xB3, 0x77, 0xF3, 0x04, 0x58, 0x75, 0xE1, 0xC1, 0x7C,
         0xDD, 0xE5, 0x91, 0x59, 0xC4, 0xEF, 0x9C, 0x86, 0xED, 0x88, 0x92, 0x2D, 0x7B, 0xCC, 0x67, 0x54,
     ),
+    # Phase G (v4.9.0) tables from RCryptByteArray2021.h (#else) & RCryptByteArray.h
+    "2021_ITEM_MIX_V1": (
+        0x00, 0xF0, 0xA2, 0xE2, 0x94, 0xFB, 0xBA, 0xD3, 0x70, 0x8C, 0x4E, 0x4B, 0xB4, 0xC6, 0x6C, 0x5E,
+        0x76, 0x30, 0x01, 0xD2, 0x6A, 0x3E, 0x7B, 0xCC, 0xE6, 0x2B, 0x60, 0xE8, 0x7A, 0x6E, 0x87, 0xA8,
+        0xED, 0x88, 0xE3, 0x98, 0x17, 0x46, 0x95, 0xA3, 0x39, 0x4A, 0xBE, 0xFA, 0x51, 0xC0, 0x9B, 0x83,
+        0xCA, 0x55, 0x37, 0xB2, 0x67, 0x54, 0x5F, 0xD5, 0xCF, 0x90, 0x92, 0x2D, 0xB6, 0x6B, 0xEB, 0x7E,
+        0xBC, 0x66, 0xC1, 0x7C, 0x04, 0x58, 0x10, 0xAA, 0xA6, 0x05, 0xEC, 0x89, 0x1A, 0xE7, 0x91, 0x59,
+        0x9C, 0x86, 0x1C, 0xB0, 0xF7, 0xB7, 0xAD, 0x62, 0xD4, 0x45, 0x6F, 0x4F, 0x52, 0x25, 0x71, 0x09,
+        0xF4, 0xDB, 0x47, 0x96, 0x50, 0x74, 0x72, 0x31, 0xAB, 0xD1, 0xC7, 0x28, 0x4C, 0x8A, 0x63, 0x4D,
+        0x80, 0x5A, 0x7F, 0xFF, 0xC8, 0x38, 0x27, 0x19, 0xC3, 0xAE, 0x08, 0x9F, 0x44, 0xAC, 0xA7, 0x18,
+        0xF6, 0x16, 0xC2, 0x81, 0x0F, 0x78, 0xC4, 0xEF, 0x69, 0xB1, 0x3A, 0xCD, 0xE9, 0x12, 0xC9, 0xFC,
+        0x22, 0x32, 0x8D, 0xF2, 0xB9, 0xD0, 0xF8, 0xF1, 0x1E, 0xA9, 0x9A, 0xDF, 0x11, 0xAF, 0x2F, 0x40,
+        0x0B, 0x73, 0xA5, 0x20, 0x21, 0x15, 0xE0, 0xC5, 0x8E, 0x56, 0xA4, 0x1D, 0x42, 0x41, 0x07, 0xDE,
+        0x75, 0xE1, 0xCE, 0x14, 0xBD, 0x64, 0x2A, 0xBF, 0x6D, 0x0C, 0xA1, 0x7D, 0x82, 0xE4, 0x8B, 0x79,
+        0x84, 0x5B, 0x24, 0x9D, 0x34, 0x48, 0x35, 0x43, 0x49, 0xFD, 0xD9, 0xD6, 0x3F, 0x29, 0x68, 0x3B,
+        0xB8, 0x33, 0x57, 0xD8, 0x0E, 0x1B, 0xCB, 0xDA, 0xB5, 0x5D, 0x93, 0x99, 0x9E, 0xF9, 0x5C, 0x23,
+        0x06, 0xBB, 0x77, 0xF3, 0x03, 0x97, 0x65, 0x3D, 0x3C, 0xEA, 0xD7, 0xF5, 0x1F, 0x02, 0xFE, 0x85,
+        0xDD, 0xE5, 0x0A, 0x0D, 0x2C, 0x53, 0x26, 0x2E, 0xDC, 0xEE, 0x36, 0x8F, 0xA0, 0x61, 0x13, 0xB3,
+    ),
+    "2021_ACTIVITY_V1": (
+        0x00, 0xF0, 0xA2, 0xE2, 0x8E, 0x56, 0xA4, 0x1D, 0xB5, 0x5D, 0x93, 0x99, 0x1E, 0xA9, 0x9A, 0xDF,
+        0xED, 0x88, 0xE3, 0x98, 0x17, 0x46, 0x95, 0xA3, 0x69, 0xB1, 0x3A, 0xCD, 0xDC, 0xEE, 0x36, 0x8F,
+        0xBC, 0x66, 0xC1, 0x7C, 0xAB, 0xD1, 0xC7, 0x28, 0x7A, 0x6E, 0x87, 0xA8, 0x67, 0x54, 0x5F, 0xD5,
+        0xF4, 0xDB, 0x47, 0x96, 0x04, 0x58, 0x10, 0xAA, 0x52, 0x25, 0x71, 0x09, 0x94, 0xFB, 0xBA, 0xD3,
+        0x9E, 0xF9, 0x5C, 0x23, 0x39, 0x4A, 0xBE, 0xFA, 0xE6, 0x2B, 0x60, 0xE8, 0x80, 0x5A, 0x7F, 0xFF,
+        0xB6, 0x6B, 0xEB, 0x7E, 0x50, 0x74, 0x72, 0x31, 0x82, 0xE4, 0x8B, 0x79, 0x34, 0x48, 0x35, 0x43,
+        0x1F, 0x02, 0xFE, 0x85, 0x6D, 0x0C, 0xA1, 0x7D, 0x49, 0xFD, 0xD9, 0xD6, 0x06, 0xBB, 0x77, 0xF3,
+        0xE9, 0x12, 0xC9, 0xFC, 0x11, 0xAF, 0x2F, 0x40, 0xA6, 0x05, 0xEC, 0x89, 0xBD, 0x64, 0x2A, 0xBF,
+        0xF6, 0x16, 0xC2, 0x81, 0x0E, 0x1B, 0xCB, 0xDA, 0x3F, 0x29, 0x68, 0x3B, 0xC8, 0x38, 0x27, 0x19,
+        0x0B, 0x73, 0xA5, 0x20, 0xB4, 0xC6, 0x6C, 0x5E, 0x51, 0xC0, 0x9B, 0x83, 0xCA, 0x55, 0x37, 0xB2,
+        0x84, 0x5B, 0x24, 0x9D, 0xB9, 0xD0, 0xF8, 0xF1, 0x1A, 0xE7, 0x91, 0x59, 0xC3, 0xAE, 0x08, 0x9F,
+        0x75, 0xE1, 0xCE, 0x14, 0xA0, 0x61, 0x13, 0xB3, 0xCF, 0x90, 0x92, 0x2D, 0x70, 0x8C, 0x4E, 0x4B,
+        0xB8, 0x33, 0x57, 0xD8, 0xF7, 0xB7, 0xAD, 0x62, 0xD4, 0x45, 0x6F, 0x4F, 0x03, 0x97, 0x65, 0x3D,
+        0x22, 0x32, 0x8D, 0xF2, 0x44, 0xAC, 0xA7, 0x18, 0x42, 0x41, 0x07, 0xDE, 0xDD, 0xE5, 0x0A, 0x0D,
+        0x9C, 0x86, 0x1C, 0xB0, 0x6A, 0x3E, 0x7B, 0xCC, 0x3C, 0xEA, 0xD7, 0xF5, 0x2C, 0x53, 0x26, 0x2E,
+        0x76, 0x30, 0x01, 0xD2, 0x0F, 0x78, 0xC4, 0xEF, 0x4C, 0x8A, 0x63, 0x4D, 0x21, 0x15, 0xE0, 0xC5,
+    ),
+    "ACTIVITY_FILE_VER_1": (
+        0x00, 0xF0, 0xA2, 0xE2, 0xED, 0x88, 0xE3, 0x98, 0xBC, 0x66, 0xC1, 0x7C, 0xF4, 0xDB, 0x47, 0x96,
+        0x9E, 0xF9, 0x5C, 0x23, 0xB6, 0x6B, 0xEB, 0x7E, 0x1F, 0x02, 0xFE, 0x85, 0xE9, 0x12, 0xC9, 0xFC,
+        0xF6, 0x16, 0xC2, 0x81, 0x0B, 0x73, 0xA5, 0x20, 0x84, 0x5B, 0x24, 0x9D, 0x75, 0xE1, 0xCE, 0x14,
+        0xB8, 0x33, 0x57, 0xD8, 0x22, 0x32, 0x8D, 0xF2, 0x9C, 0x86, 0x1C, 0xB0, 0x76, 0x30, 0x01, 0xD2,
+        0x42, 0x41, 0x07, 0xDE, 0x4C, 0x8A, 0x63, 0x4D, 0x51, 0xC0, 0x9B, 0x83, 0x82, 0xE4, 0x8B, 0x79,
+        0xE6, 0x2B, 0x60, 0xE8, 0xA6, 0x05, 0xEC, 0x89, 0x49, 0xFD, 0xD9, 0xD6, 0xD4, 0x45, 0x6F, 0x4F,
+        0x52, 0x25, 0x71, 0x09, 0x3F, 0x29, 0x68, 0x3B, 0x1A, 0xE7, 0x91, 0x59, 0x7A, 0x6E, 0x87, 0xA8,
+        0x69, 0xB1, 0x3A, 0xCD, 0x3C, 0xEA, 0xD7, 0xF5, 0xCF, 0x90, 0x92, 0x2D, 0xB5, 0x5D, 0x93, 0x99,
+        0x1E, 0xA9, 0x9A, 0xDF, 0x70, 0x8C, 0x4E, 0x4B, 0xDC, 0xEE, 0x36, 0x8F, 0xC3, 0xAE, 0x08, 0x9F,
+        0x2C, 0x53, 0x26, 0x2E, 0x67, 0x54, 0x5F, 0xD5, 0xC8, 0x38, 0x27, 0x19, 0x03, 0x97, 0x65, 0x3D,
+        0xBD, 0x64, 0x2A, 0xBF, 0x34, 0x48, 0x35, 0x43, 0x21, 0x15, 0xE0, 0xC5, 0x0F, 0x78, 0xC4, 0xEF,
+        0x44, 0xAC, 0xA7, 0x18, 0xA0, 0x61, 0x13, 0xB3, 0xB4, 0xC6, 0x6C, 0x5E, 0x11, 0xAF, 0x2F, 0x40,
+        0x50, 0x74, 0x72, 0x31, 0x04, 0x58, 0x10, 0xAA, 0x17, 0x46, 0x95, 0xA3, 0x94, 0xFB, 0xBA, 0xD3,
+        0x06, 0xBB, 0x77, 0xF3, 0x80, 0x5A, 0x7F, 0xFF, 0xCA, 0x55, 0x37, 0xB2, 0xDD, 0xE5, 0x0A, 0x0D,
+        0x6A, 0x3E, 0x7B, 0xCC, 0xF7, 0xB7, 0xAD, 0x62, 0xB9, 0xD0, 0xF8, 0xF1, 0x0E, 0x1B, 0xCB, 0xDA,
+        0x6D, 0x0C, 0xA1, 0x7D, 0x39, 0x4A, 0xBE, 0xFA, 0xAB, 0xD1, 0xC7, 0x28, 0x8E, 0x56, 0xA4, 0x1D,
+    ),
+    "BATTLEPASS": (
+        0x00, 0xF0, 0xA2, 0xE2, 0xED, 0x88, 0xE3, 0x98, 0xBC, 0x66, 0xC1, 0x7C, 0xF4, 0xDB, 0x47, 0x96,
+        0x9E, 0xF9, 0x5C, 0x23, 0xB6, 0x6B, 0xEB, 0x7E, 0x1F, 0x02, 0xFE, 0x85, 0xE9, 0x12, 0xC9, 0xFC,
+        0xF6, 0x16, 0xC2, 0x81, 0x0B, 0x73, 0xA5, 0x20, 0x84, 0x5B, 0x24, 0x9D, 0x75, 0xE1, 0xCE, 0x14,
+        0xB8, 0x33, 0x57, 0xD8, 0x22, 0x32, 0x8D, 0xF2, 0x9C, 0x86, 0x1C, 0xB0, 0x76, 0x30, 0x01, 0xD2,
+        0x42, 0x41, 0x07, 0xDE, 0x4C, 0x8A, 0x63, 0x4D, 0x51, 0xC0, 0x9B, 0x83, 0x82, 0xE4, 0x8B, 0x79,
+        0xE6, 0x2B, 0x60, 0xE8, 0xA6, 0x05, 0xEC, 0x89, 0x49, 0xFD, 0xD9, 0xD6, 0xD4, 0x45, 0x6F, 0x4F,
+        0x52, 0x25, 0x71, 0x09, 0x3F, 0x29, 0x68, 0x3B, 0x1A, 0xE7, 0x91, 0x59, 0x7A, 0x6E, 0x87, 0xA8,
+        0x69, 0xB1, 0x3A, 0xCD, 0x3C, 0xEA, 0xD7, 0xF5, 0xCF, 0x90, 0x92, 0x2D, 0xB5, 0x5D, 0x93, 0x99,
+        0x1E, 0xA9, 0x9A, 0xDF, 0x70, 0x8C, 0x4E, 0x4B, 0xDC, 0xEE, 0x36, 0x8F, 0xC3, 0xAE, 0x08, 0x9F,
+        0x2C, 0x53, 0x26, 0x2E, 0x67, 0x54, 0x5F, 0xD5, 0xC8, 0x38, 0x27, 0x19, 0x03, 0x97, 0x65, 0x3D,
+        0xBD, 0x64, 0x2A, 0xBF, 0x34, 0x48, 0x35, 0x43, 0x21, 0x15, 0xE0, 0xC5, 0x0F, 0x78, 0xC4, 0xEF,
+        0x44, 0xAC, 0xA7, 0x18, 0xA0, 0x61, 0x13, 0xB3, 0xB4, 0xC6, 0x6C, 0x5E, 0x11, 0xAF, 0x2F, 0x40,
+        0x50, 0x74, 0x72, 0x31, 0x04, 0x58, 0x10, 0xAA, 0x17, 0x46, 0x95, 0xA3, 0x94, 0xFB, 0xBA, 0xD3,
+        0x06, 0xBB, 0x77, 0xF3, 0x80, 0x5A, 0x7F, 0xFF, 0xCA, 0x55, 0x37, 0xB2, 0xDD, 0xE5, 0x0A, 0x0D,
+        0x6A, 0x3E, 0x7B, 0xCC, 0xF7, 0xB7, 0xAD, 0x62, 0xB9, 0xD0, 0xF8, 0xF1, 0x0E, 0x1B, 0xCB, 0xDA,
+        0x6D, 0x0C, 0xA1, 0x7D, 0x39, 0x4A, 0xBE, 0xFA, 0xAB, 0xD1, 0xC7, 0x28, 0x8E, 0x56, 0xA4, 0x1C,
+    ),
+    "2021_CLASS_CONST_V1": (
+        0x00, 0xF0, 0x4B, 0xDC, 0xC6, 0x21, 0xD5, 0xC8, 0xCC, 0xF7, 0xAC, 0xA7, 0x9F, 0x52, 0xE8, 0xA6,
+        0x99, 0x50, 0x8C, 0x4E, 0x3E, 0xFC, 0xDE, 0x4C, 0xAA, 0x17, 0x79, 0x6D, 0x14, 0x6A, 0x6B, 0xEB,
+        0x2E, 0x67, 0xEA, 0x22, 0xF9, 0x5C, 0x09, 0x3F, 0x28, 0x7B, 0x58, 0x10, 0xB1, 0x3A, 0x4D, 0x51,
+        0x9D, 0x75, 0xCD, 0x3C, 0x0D, 0x69, 0xAF, 0x2F, 0x46, 0x95, 0x45, 0x6F, 0xDF, 0x70, 0x47, 0x96,
+        0xA2, 0xE2, 0xFD, 0xD9, 0x20, 0x84, 0x54, 0x5F, 0xEF, 0x2C, 0x5A, 0x7F, 0xED, 0x88, 0xBF, 0x34,
+        0x5D, 0x93, 0xFF, 0xCA, 0xA9, 0x9A, 0x7D, 0x39, 0x81, 0x0B, 0xD6, 0xD4, 0xC5, 0x0F, 0x7E, 0x1F,
+        0x53, 0x26, 0x30, 0x01, 0xAE, 0x08, 0x29, 0x68, 0x78, 0xC4, 0x86, 0x1C, 0xBB, 0x77, 0x8A, 0x63,
+        0xE1, 0xCE, 0x61, 0x13, 0xE3, 0x98, 0xC1, 0x7C, 0x73, 0xA5, 0x33, 0x57, 0xB2, 0xDD, 0xF4, 0xDB,
+        0x43, 0xD7, 0x89, 0x49, 0xB3, 0xB4, 0x32, 0x8D, 0x90, 0x92, 0x56, 0xA4, 0xD1, 0xC7, 0xF2, 0x9C,
+        0x62, 0xB9, 0x55, 0x37, 0xE5, 0x0A, 0x0C, 0xA1, 0xA8, 0x9E, 0x64, 0x2A, 0x74, 0x72, 0x83, 0x82,
+        0x8F, 0xC3, 0xD2, 0x06, 0x23, 0xB6, 0xE4, 0x8B, 0x2D, 0xB5, 0x97, 0x65, 0xC0, 0x9B, 0xD0, 0xF8,
+        0x02, 0xFE, 0x18, 0xA0, 0x15, 0xE0, 0x3D, 0x44, 0xD8, 0x87, 0xA3, 0x94, 0xDA, 0xE6, 0x6E, 0x8E,
+        0xF5, 0xCF, 0x1D, 0x1E, 0x5B, 0x24, 0xF1, 0x0E, 0x2B, 0x60, 0x19, 0x03, 0xFA, 0xAB, 0x41, 0x07,
+        0xB7, 0xAD, 0x4F, 0xB8, 0xF3, 0x80, 0x5E, 0x11, 0xE7, 0x91, 0xFB, 0xBA, 0x31, 0x04, 0x40, 0x42,
+        0xEE, 0x36, 0xD3, 0xBD, 0x12, 0xC9, 0x59, 0x7A, 0x16, 0xC2, 0x05, 0xEC, 0x38, 0x27, 0x4A, 0xBE,
+        0x85, 0xE9, 0xB0, 0x76, 0x25, 0x71, 0x48, 0x35, 0x3B, 0x1A, 0xF6, 0x6C, 0x1B, 0xCB, 0xBC, 0x66,
+    ),
 }
 
 
@@ -1583,7 +1699,7 @@ def decrypt_rcrypt_data(raw_bytes: bytes, mode: str, keys: RuntimeKeyring, aes: 
     cur = unwrap_envelope_loop(raw_bytes, keys, aes)
     if mode == "raw":
         return cur
-    if mode in ("item", "skill", "crow", "lev", "mst"):
+    if mode in ("item", "skill", "crow", "lev", "mst", "ims", "asf", "codex", "bp", "classconst"):
         if len(cur) <= 132:
             return cur
         ver = struct.unpack_from("<I", cur, 128)[0]
@@ -1639,6 +1755,27 @@ def decrypt_rcrypt_data(raw_bytes: bytes, mode: str, keys: RuntimeKeyring, aes: 
                 enc_type = "MAPS_LIST_VER_2"
             elif ver >= 0x0200:
                 enc_type = "MAPS_LIST_VER_1"
+            elif ver >= 0x0100:
+                enc_type = "OLD"
+        elif mode == "ims":
+            if ver >= 0x0201:
+                enc_type = "2021_ITEM_MIX_V1"
+            elif ver >= 0x0102:
+                enc_type = "OLD"
+        elif mode == "asf":
+            if ver >= 0x0003:
+                enc_type = "2021_ACTIVITY_V1"
+            elif ver >= 0x0001:
+                enc_type = "ACTIVITY_FILE_VER_1"
+        elif mode == "codex":
+            if ver >= 0x0001:
+                enc_type = "ACTIVITY_FILE_VER_1"
+        elif mode == "bp":
+            if ver >= 0x0001:
+                enc_type = "BATTLEPASS"
+        elif mode == "classconst":
+            if ver >= 0x0101:
+                enc_type = "2021_CLASS_CONST_V1"
             elif ver >= 0x0100:
                 enc_type = "OLD"
         if enc_type is None:
@@ -1830,6 +1967,25 @@ def extract_and_decrypt_archives(
         "busschoolwar.ini",
         "busssryun.ini",
         "npc_bus_w_vacation.ini",
+        # Phase G (v4.9.0) targets
+        "searchitemlist.txt",
+        "skill_purchase.ini",
+        "pandorabox.ini",
+        "partyfinder.ini",
+        "dailylogin.ini",
+        "battlepass.ini",
+        "pkcombo.ini",
+        "emoticon.ini",
+        "colortable.ini",
+        "tip.txt",
+        "transformskinset.ini",
+        "chaosmachine.ini",
+        "default.charclass",
+        "itemchar.ini",
+        "itemclub.ini",
+        "itemuser.ini",
+        "map_drop_filter.ini",
+        "param.ini",
     }
 
     def glogic_filter(bn: str) -> bool:
@@ -1838,6 +1994,14 @@ def extract_and_decrypt_archives(
             or bn.endswith(".crowsale")
             or bn.endswith(".npcshop")
             or bn.endswith(".npcex")
+            or bn.endswith(".ims")
+            or bn.endswith(".asf")
+            or bn.endswith(".bp")
+            or bn.endswith(".cpshop")
+            or bn.endswith(".cshop")
+            or bn.endswith(".classconst")
+            or bn.endswith(".charset")
+            or bn.endswith(".hlp")
         )
 
     def glogic_mode(bn: str) -> str:
@@ -1849,7 +2013,17 @@ def extract_and_decrypt_archives(
             return "crow"
         if bn == "mapslist.mst":
             return "mst"
-        if bn in ("setoptiondata.sdsf", "setoptiongen.sgsf", "taxistation.tsf"):
+        if bn.endswith(".ims"):
+            return "ims"
+        if bn == "codex.asf":
+            return "codex"
+        if bn.endswith(".asf"):
+            return "asf"
+        if bn.endswith(".bp"):
+            return "bp"
+        if bn.endswith(".classconst"):
+            return "classconst"
+        if bn in ("setoptiondata.sdsf", "setoptiongen.sgsf", "taxistation.tsf") or bn.endswith(".hlp"):
             return "raw"
         return "strmem"
 
@@ -2083,6 +2257,7 @@ def parse_skill_ssf(path: str):
         icon_file = ""
         desc = ""
         ext_data: dict | None = None
+        transform_skin_id = -1
 
         while True:
             bid, off = r_u32(d, off)
@@ -2122,7 +2297,12 @@ def parse_skill_ssf(path: str):
                 imp_n, p = r_u32(d, p)
                 p += imp_n * 76
                 spec_n, p = r_u32(d, p)
-                p += spec_n * (4 + 9 * 28)
+                for _si in range(spec_n):
+                    em_spec, _ = r_u32(d, p)
+                    if em_spec == 49:  # EMSPECA_TRANSFORM
+                        var1 = struct.unpack_from("<f", d, p + 4)[0]
+                        transform_skin_id = int(round(var1))
+                    p += 4 + 9 * 28
                 p += 4
                 off = p
             elif bid == 3:
@@ -2247,6 +2427,7 @@ def parse_skill_ssf(path: str):
             str(icon_main),
             str(icon_sub),
             clean_tsv_field(desc),
+            str(transform_skin_id),
         ])
         if ext_data is not None:
             delay_f = ext_data["delay"] if math.isfinite(ext_data["delay"]) else 0.0
@@ -2303,6 +2484,8 @@ def parse_crow_mnsf(path: str, crow_names_merged: dict[tuple[int, int], str]):
         sale_files = ["", "", ""]
         shop_file = ""
         exchange_file = ""
+        currency_shop = ""
+        contribution_shop = ""
 
         while True:
             bid, off = r_u32(d, off)
@@ -2332,8 +2515,8 @@ def parse_crow_mnsf(path: str, crow_names_merged: dict[tuple[int, int], str]):
                 pnum, p = r_u32(d, p)
                 p += pnum * 12
                 exchange_file, p = r_str(d, p)
-                _, p = r_str(d, p)
-                _, p = r_str(d, p)
+                currency_shop, p = r_str(d, p)
+                contribution_shop, p = r_str(d, p)
                 off += dsz
             elif bid == 3:
                 off += 12
@@ -2362,6 +2545,8 @@ def parse_crow_mnsf(path: str, crow_names_merged: dict[tuple[int, int], str]):
             "sale_files": [os.path.basename(x) for x in sale_files if x.strip()],
             "shop_file": os.path.basename(shop_file.strip()),
             "exchange_file": os.path.basename(exchange_file.strip()),
+            "currency_shop": os.path.basename(currency_shop.strip()),
+            "contribution_shop": os.path.basename(contribution_shop.strip()),
         }
     if off != len(d):
         raise RuntimeError(f"crow.mnsf parse did not reach EOF: {off} != {len(d)}")
@@ -2805,6 +2990,10 @@ def build_crow_meta_rows(crows: dict) -> tuple[list[list[str]], dict[str, list[t
             files.append(info["shop_file"].lower())
         if info["exchange_file"]:
             files.append(info["exchange_file"].lower())
+        if info.get("currency_shop"):
+            files.append(info["currency_shop"].lower())
+        if info.get("contribution_shop"):
+            files.append(info["contribution_shop"].lower())
         if files:
             rows.append([
                 str(cm),
@@ -2850,12 +3039,19 @@ def parse_mapslist_mst(path: str) -> dict[tuple[int, int], dict]:
         mname, off = r_str(ml, off)
         bgm, off = r_str(ml, off)
         _limg, off = r_str(ml, off)
+        tail = ml[off : off + 35]
         off += 35
+        b_use_auto_potion = 1 if len(tail) > 27 and tail[27] else 0
+        b_use_auto_pilot = 1 if len(tail) > 29 and tail[29] else 0
+        b_boss_map = 1 if len(tail) > 34 and tail[34] else 0
         maps[(mid, sid)] = {
             "lev_file": os.path.basename(str_file.strip()),
             "map_name": mname.strip(),
             "bgm_name": bgm.strip(),
             "used": b_used,
+            "boss_map": b_boss_map,
+            "use_auto_potion": b_use_auto_potion,
+            "use_auto_pilot": b_use_auto_pilot,
         }
     if off != len(ml):
         raise RuntimeError(f"mapslist.mst parse did not reach EOF: {off} != {len(ml)}")
@@ -2927,6 +3123,7 @@ def build_map_registry_and_parse_spawns(
         "MainID", "SubID", "WldStem", "DisplayName", "BgmName",
         "MinimapTex", "MapSizeX", "MapStartX", "MapSizeY", "MapStartY",
         "TexW", "TexH", "PosL", "PosT", "PosW", "PosH",
+        "bBossMap", "bUseAutoPotion", "bUseAutoPilot",
     ]
     map_rows: list[list[str]] = []
     seen_map_keys: set[tuple[int, int]] = set()
@@ -2958,6 +3155,11 @@ def build_map_registry_and_parse_spawns(
             ]
         else:
             appended = ["", "0", "0", "0", "0", "0", "0", "0", "0", "0", "0"]
+        appended.extend([
+            str(ml_info.get("boss_map", 0) if ml_info else 0),
+            str(ml_info.get("use_auto_potion", 0) if ml_info else 0),
+            str(ml_info.get("use_auto_pilot", 0) if ml_info else 0),
+        ])
         map_rows.append(base_cols + appended)
 
         if ml_info:
@@ -5112,6 +5314,884 @@ def build_map_sounds_registry(
 
 
 # ---------------------------------------------------------------------------
+# Phase G (v4.9.0) Builders (24 new TSVs)
+# ---------------------------------------------------------------------------
+
+def clean_g_field(s: object) -> str:
+    return _strip_ctrl_chars(clean_tsv_field(s))
+
+
+def _r_ran_str(b: bytes, o: int) -> tuple[str, int]:
+    n, o = r_u32(b, o)
+    raw = b[o : o + n]
+    nul = raw.find(0)
+    if nul != -1:
+        raw = raw[:nul]
+    return decode_ran_bytes(raw), o + n
+
+
+def _strip_ran_comments(text: str) -> str:
+    lines: list[str] = []
+    for line in text.splitlines():
+        s = line.strip()
+        if not s or s.startswith("//") or s.startswith(";"):
+            continue
+        idx = s.find("//")
+        if idx > 0 and s[idx - 1] != ":":
+            s = s[:idx].strip()
+        if s:
+            lines.append(s)
+    return "\n".join(lines)
+
+
+def _parse_ini_sections(text: str) -> tuple[dict[str, list[tuple[str, str]]], dict[str, dict[str, list[str]]]]:
+    ordered: dict[str, list[tuple[str, str]]] = {}
+    by_key: dict[str, dict[str, list[str]]] = {}
+    cur_sec = ""
+    for line in _strip_ran_comments(text).splitlines():
+        if line.startswith("[") and line.endswith("]"):
+            cur_sec = line[1:-1].strip().upper()
+            ordered.setdefault(cur_sec, [])
+            by_key.setdefault(cur_sec, {})
+            continue
+        if "=" in line:
+            k, v = line.split("=", 1)
+            key = k.strip().upper()
+            val = v.strip()
+            ordered.setdefault(cur_sec, []).append((key, val))
+            by_key.setdefault(cur_sec, {}).setdefault(key, []).append(val)
+    return ordered, by_key
+
+
+def _split_ini_tokens(val: str) -> list[str]:
+    return [tok.strip() for tok in re.split(r"[\[\],\t]+", val.strip()) if tok.strip()]
+
+
+def _parse_gltex_flags(text: str) -> dict[str, list[list[str]]]:
+    flags: dict[str, list[list[str]]] = {}
+    for line in _strip_ran_comments(text).splitlines():
+        toks = [t for t in re.split(r'[\t ,{}\[\]()|"]+', line) if t != ""]
+        if toks:
+            flags.setdefault(toks[0].upper(), []).append(toks[1:])
+    return flags
+
+
+def _decode_sid_u32(dw_id: int) -> tuple[int, int]:
+    if dw_id == 0xFFFFFFFF:
+        return -1, -1
+    return dw_id & 0xFFFF, (dw_id >> 16) & 0xFFFF
+
+
+def build_item_mix_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("itemmix.ims")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        data = f.read()
+    count, off = r_u32(data, 132)
+    rows: list[list[str]] = []
+    for _ in range(count):
+        dw_ver, off = r_u32(data, off)
+        dw_key, off = r_u32(data, off)
+        mats: list[str] = []
+        for _mi in range(5):
+            mm, ms, mn = struct.unpack_from("<HHB", data, off)
+            off += 5
+            if mm != 0xFFFF and ms != 0xFFFF and mn > 0:
+                mats.append(f"{mm}:{ms}:{mn}")
+        rm, rs, rn = struct.unpack_from("<HHB", data, off)
+        off += 5
+        dw_rate, dw_price, f_time = struct.unpack_from("<IIf", data, off)
+        off += 12
+        if dw_ver >= 0x0200:
+            dw_data1, dw_data2 = struct.unpack_from("<II", data, off)
+            off += 8
+            off += 2  # nData1, nData2
+            w_level_req, w_category = struct.unpack_from("<HH", data, off)
+            off += 4
+            off += 6  # wData1, wData2, wData3
+        else:
+            dw_data1, dw_data2, w_level_req, w_category = 0, 0, 0, 0
+        if dw_ver >= 0x0201:
+            off += 4 + 7 + 4  # bUseStat + 7 stats + bGenerateRandomValue
+        if dw_ver >= 0x0202:
+            _play_time_req, ll_play_point_use = struct.unpack_from("<qq", data, off)
+            off += 16
+        else:
+            ll_play_point_use = 0
+        if dw_ver >= 0x0203:
+            dw_contri_use, off = r_u32(data, off)
+        else:
+            dw_contri_use = 0
+        ap_cost = ll_play_point_use if ll_play_point_use != 0 else dw_data1
+        class_flags = str(dw_data2) if dw_data2 != 0 else "-1"
+        rows.append([
+            str(dw_key),
+            str(w_category),
+            str(rm if rm != 0xFFFF else -1),
+            str(rs if rs != 0xFFFF else -1),
+            str(rn),
+            str(dw_price),
+            str(ap_cost),
+            str(dw_rate),
+            _fmt_f(f_time, 3),
+            str(w_level_req),
+            class_flags,
+            str(dw_contri_use),
+            ";".join(mats),
+        ])
+    return rows
+
+
+def _clean_float_literal(s: str) -> str:
+    t = s.strip()
+    if re.fullmatch(r"[+-]?(?:\d+\.?\d*|\.\d+)[fF]", t):
+        return t[:-1]
+    return t
+
+
+def build_pandora_box_registry(glogic_map: dict[str, tuple[str, str]]) -> tuple[list[list[str]], dict[str, str]]:
+    entry = glogic_map.get("pandorabox.ini")
+    if not entry:
+        return [], {}
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    setting = by_key.get("PANDORA_SETTING", {})
+    gold_val = setting.get("GOLD_VALUE", ["0"])[0].strip()
+    ep_val = setting.get("EP_VALUE", ["0"])[0].strip()
+    prem_chance_s = _clean_float_literal(setting.get("PREM_CHANCE", ["0"])[0])
+    req_delay = _clean_float_literal(setting.get("REQ_DELAY", ["0"])[0])
+    try:
+        prem_chance = float(prem_chance_s)
+    except ValueError:
+        prem_chance = 0.0
+    cfg = {
+        "PandoraGoldValue": gold_val,
+        "PandoraEpValue": ep_val,
+        "PandoraReqDelay": req_delay,
+        "PandoraPremChance": prem_chance_s,
+    }
+    rows: list[list[str]] = []
+    for idx, val in enumerate(by_key.get("PANDORA", {}).get("BOX_ITEMS", [])):
+        toks = _split_ini_tokens(val)
+        if len(toks) < 5:
+            continue
+        chance_s = _clean_float_literal(toks[2])
+        try:
+            chance_f = float(chance_s)
+        except ValueError:
+            chance_f = 999.0
+        if chance_f <= 1.0:
+            is_rare = "2"
+        elif prem_chance > 0.0 and chance_f <= prem_chance:
+            is_rare = "1"
+        else:
+            is_rare = "0"
+        rows.append([
+            str(idx),
+            toks[0],
+            toks[1],
+            clean_g_field(chance_s),
+            toks[3],
+            toks[4],
+            is_rare,
+        ])
+    return rows, cfg
+
+
+def build_contribution_shop_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for fname in sorted(k for k in glogic_map if k.endswith(".cpshop")):
+        orig_name, path = glogic_map[fname]
+        with open(path, "rb") as f:
+            text = decode_ran_bytes(f.read())
+        _, by_key = _parse_ini_sections(text)
+        shop_title = clean_g_field(by_key.get("SHOP_BASIC", {}).get("SHOP_TITLE", [""])[0])
+        cat_names: dict[str, str] = {}
+        for val in by_key.get("SHOP_TYPE_LIST", {}).get("SHOP_TYPE", []):
+            toks = _split_ini_tokens(val)
+            if len(toks) >= 2:
+                cat_names[toks[0]] = clean_g_field(toks[1])
+            elif len(toks) == 1:
+                cat_names[toks[0]] = ""
+        for val in by_key.get("SHOP_ITEM_LIST", {}).get("SHOP_ITEM", []):
+            toks = _split_ini_tokens(val)
+            if len(toks) < 13:
+                continue
+            cat_id = toks[0]
+            rows.append([
+                orig_name,
+                shop_title,
+                cat_id,
+                cat_names.get(cat_id, ""),
+                toks[1],
+                toks[2],
+                toks[3],
+                toks[4],
+                toks[5],
+                toks[6],
+                toks[7],
+                toks[8],
+                toks[9],
+                toks[10],
+                toks[11],
+            ])
+    return rows
+
+
+def build_currency_shop_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for fname in sorted(k for k in glogic_map if k.endswith(".cshop")):
+        orig_name, path = glogic_map[fname]
+        with open(path, "rb") as f:
+            text = decode_ran_bytes(f.read())
+        _, by_key = _parse_ini_sections(text)
+        shop_title = clean_g_field(by_key.get("BASIC", {}).get("TITLE", [""])[0])
+        for val in by_key.get("ITEM_LIST", {}).get("ITEM", []):
+            toks = _split_ini_tokens(val)
+            if len(toks) < 13:
+                continue
+            rows.append([
+                orig_name,
+                shop_title,
+                toks[0],
+                toks[1],
+                toks[2],
+                toks[3],
+                toks[4],
+                toks[5],
+                toks[6],
+                toks[7],
+                toks[8],
+                toks[9],
+                toks[10],
+                toks[11],
+                toks[12],
+            ])
+    return rows
+
+
+def build_skill_purchase_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("skill_purchase.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    for val in by_key.get("SKILL_LIST", {}).get("SKILL", []):
+        toks = _split_ini_tokens(val)
+        if len(toks) >= 3:
+            rows.append([toks[0], toks[1], toks[2]])
+    return rows
+
+
+def build_codex_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("codex.asf")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        data = f.read()
+    count, off = r_u32(data, 132)
+    rows: list[list[str]] = []
+    for _ in range(count):
+        dw_ver, off = r_u32(data, off)
+        dw_codex_id, off = r_u32(data, off)
+        title, off = _r_ran_str(data, off)
+        badge, off = _r_ran_str(data, off)
+        _desc, off = _r_ran_str(data, off)
+        em_type, off = r_u32(data, off)
+        em_notify, off = r_u32(data, off)
+        dw_reward_point, off = r_u32(data, off)
+        b_reward_badge, off = r_u32(data, off)
+        _w_progress_level, off = r_u16(data, off)
+        items: list[tuple[int, int, int]] = []
+        for _si in range(5):
+            sid_raw, off = r_u32(data, off)
+            raw_qty, off = r_u16(data, off)
+            im, isub = _decode_sid_u32(sid_raw)
+            qty = 0 if sid_raw == 0xFFFFFFFF else (1 if raw_qty == 0 else raw_qty)
+            items.append((im, isub, qty))
+        off += 4 + 2 + 4 + 2 + 4  # dwQBoxType, wQBoxProgress, dwQuestID, wQuestProgress, dwCodexProgress
+        grades = [0, 0, 0, 0, 0]
+        if dw_ver >= 0x0010:
+            for gi in range(5):
+                grades[gi], off = r_u16(data, off)
+        row = [
+            str(dw_codex_id),
+            str(em_type),
+            clean_g_field(title),
+            clean_g_field(badge if b_reward_badge else badge),
+            str(dw_reward_point),
+            str(em_notify),
+        ]
+        for idx in range(5):
+            im, isub, qty = items[idx]
+            row.extend([str(im), str(isub), str(grades[idx]), str(qty)])
+        rows.append(row)
+    return rows
+
+
+def build_activity_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("activity.asf")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        data = f.read()
+    count, off = r_u32(data, 132)
+    rows: list[list[str]] = []
+    for _ in range(count):
+        dw_ver, off = r_u32(data, off)
+        dw_act_id, off = r_u32(data, off)
+        title, off = _r_ran_str(data, off)
+        badge, off = _r_ran_str(data, off)
+        desc, off = _r_ran_str(data, off)
+        em_type, off = r_u32(data, off)
+        em_notify, off = r_u32(data, off)
+        dw_reward_point, off = r_u32(data, off)
+        b_reward_badge, off = r_u32(data, off)
+        w_prog_lvl, off = r_u16(data, off)
+        sid_mob, off = r_u32(data, off)
+        w_mob, off = r_u16(data, off)
+        sid_mk, off = r_u32(data, off)
+        w_mk, off = r_u16(data, off)
+        sid_mr, off = r_u32(data, off)
+        w_mr, off = r_u16(data, off)
+        sid_ig, off = r_u32(data, off)
+        w_ig, off = r_u16(data, off)
+        sid_iu, off = r_u32(data, off)
+        w_iu, off = r_u16(data, off)
+        dw_qbox_type, off = r_u32(data, off)
+        w_qbox_prog, off = r_u16(data, off)
+        dw_quest_id, off = r_u32(data, off)
+        w_quest_prog, off = r_u16(data, off)
+        if dw_ver >= 0x0009:
+            dw_act_prog, off = r_u32(data, off)
+        else:
+            dw_act_prog = 0
+
+        obj_m, obj_s, prog_max = -1, -1, 0
+        if em_type == 0:
+            prog_max = w_prog_lvl
+        elif em_type == 1:
+            obj_m, obj_s = _decode_sid_u32(sid_mob)
+            prog_max = w_mob
+        elif em_type == 2:
+            obj_m, obj_s = _decode_sid_u32(sid_mk)
+            prog_max = w_mk
+        elif em_type == 3:
+            obj_m, obj_s = _decode_sid_u32(sid_mr)
+            prog_max = w_mr
+        elif em_type == 4:
+            obj_m, obj_s = _decode_sid_u32(sid_ig)
+            prog_max = w_ig
+        elif em_type == 5:
+            obj_m, obj_s = _decode_sid_u32(sid_iu)
+            prog_max = w_iu
+        elif em_type == 7:
+            obj_m, obj_s = _decode_sid_u32(dw_quest_id)
+            prog_max = w_quest_prog
+        elif em_type == 8:
+            prog_max = dw_act_prog
+        elif em_type == 9:
+            obj_m, obj_s = _decode_sid_u32(dw_qbox_type)
+            prog_max = w_qbox_prog
+
+        rows.append([
+            str(dw_act_id),
+            str(em_notify),
+            str(em_type),
+            str(obj_m),
+            str(obj_s),
+            str(prog_max),
+            str(dw_reward_point),
+            clean_g_field(badge if b_reward_badge else ""),
+            clean_g_field(title),
+            clean_g_field(desc),
+        ])
+    return rows
+
+
+def build_battlepass_missions(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("battlepass.bp")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        data = f.read()
+    count, off = r_u32(data, 132)
+    rows: list[list[str]] = []
+    for _ in range(count):
+        _dw_ver, off = r_u32(data, off)
+        mission_id, off = r_u32(data, off)
+        title, off = _r_ran_str(data, off)
+        _desc, off = _r_ran_str(data, off)
+        em_type, off = r_u32(data, off)
+        reward_exp, off = r_u32(data, off)
+        sid_mob, off = r_u32(data, off)
+        w_mob, off = r_u16(data, off)
+        sid_mk, off = r_u32(data, off)
+        w_mk, off = r_u16(data, off)
+        sid_mr, off = r_u32(data, off)
+        w_mr, off = r_u16(data, off)
+        sid_ig, off = r_u32(data, off)
+        w_ig, off = r_u16(data, off)
+        sid_iu, off = r_u32(data, off)
+        w_iu, off = r_u16(data, off)
+        w_trade, off = r_u16(data, off)
+        w_whisper, off = r_u16(data, off)
+        w_pmarket, off = r_u16(data, off)
+        w_playtime, off = r_u16(data, off)
+        w_gold, off = r_u16(data, off)
+        w_contri, off = r_u16(data, off)
+
+        tm, ts, prog = -1, -1, 0
+        if em_type == 0:
+            tm, ts = _decode_sid_u32(sid_mob)
+            prog = w_mob
+        elif em_type == 1:
+            tm, ts = _decode_sid_u32(sid_mk)
+            prog = w_mk
+        elif em_type == 2:
+            tm, ts = _decode_sid_u32(sid_mr)
+            prog = w_mr
+        elif em_type == 3:
+            tm, ts = _decode_sid_u32(sid_ig)
+            prog = w_ig
+        elif em_type == 4:
+            tm, ts = _decode_sid_u32(sid_iu)
+            prog = w_iu
+        elif em_type == 5:
+            prog = w_trade
+        elif em_type == 6:
+            prog = w_whisper
+        elif em_type == 7:
+            prog = w_pmarket
+        elif em_type == 8:
+            prog = w_playtime
+        elif em_type == 9:
+            prog = w_gold
+        elif em_type == 10:
+            prog = w_contri
+
+        rows.append([
+            str(mission_id),
+            str(em_type),
+            str(tm),
+            str(ts),
+            str(prog),
+            str(reward_exp),
+            clean_g_field(title),
+        ])
+    return rows
+
+
+def build_battlepass_rewards(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("battlepass.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    for val in by_key.get("BATTLEPASS_LEVEL_REWARD", {}).get("LEVEL_REWARD", []):
+        toks = _split_ini_tokens(val)
+        if len(toks) >= 5:
+            rows.append(toks[:5])
+    return rows
+
+
+def build_daily_login_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("dailylogin.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    for val in by_key.get("DAILYLOGIN_REWARD", {}).get("DAY_REWARD", []):
+        toks = _split_ini_tokens(val)
+        if len(toks) >= 3:
+            rows.append(toks[:3])
+    return rows
+
+
+def build_party_finder_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("partyfinder.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    for val in by_key.get("PARTY_FINDER", {}).get("MAP", []):
+        toks = _split_ini_tokens(val)
+        if len(toks) >= 4:
+            rows.append([toks[0], toks[1], toks[2], clean_g_field(toks[3])])
+    return rows
+
+
+def build_search_item_list(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("searchitemlist.txt")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_strtable_text(f.read())
+    names = list(dict.fromkeys(clean_g_field(line.strip()) for line in text.splitlines() if line.strip()))
+    return [[n] for n in names if n]
+
+
+def build_transform_skin_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("transformskinset.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    for val in by_key.get("TRANSFORM_SKIN_SET", {}).get("SKIN", []):
+        toks = _split_ini_tokens(val)
+        if len(toks) >= 2:
+            rows.append([toks[0], clean_g_field(toks[1])])
+    return rows
+
+
+def build_pk_combo_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("pkcombo.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    ordered, _ = _parse_ini_sections(text)
+    texts = [v for _, v in ordered.get("PK_COMBO_SOUND_TEXT", [])]
+    files = [v for _, v in ordered.get("PK_COMBO_SOUND_FILE", [])]
+    n = min(len(texts), len(files))
+    rows: list[list[str]] = []
+    for i in range(n):
+        rows.append([str(i), clean_g_field(texts[i]), clean_g_field(files[i])])
+    return rows
+
+
+def build_emoticon_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("emoticon.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    sec_names = sorted(s for s in by_key if s.startswith("EMOTICON_"))
+    for sec in sec_names:
+        kv = by_key[sec]
+        eid = kv.get("ID", [""])[0]
+        if not eid:
+            continue
+        used_raw = kv.get("USED", ["0"])[0].strip().lower()
+        used = "1" if used_raw in ("1", "true", "yes") else "0"
+        motion = clean_g_field(kv.get("MOTION", [""])[0].strip())
+        terms_raw = kv.get("TERMLIST", [""])[0]
+        terms = [clean_g_field(t.strip()) for t in re.split(r"[\t ,{}()\[\]|]+", terms_raw) if t.strip()]
+        rows.append([eid, used, motion, ",".join(terms)])
+    return rows
+
+
+def build_color_table_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("colortable.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    flags = _parse_gltex_flags(text)
+    rows: list[list[str]] = []
+    idx = 0
+    for key in ("CTD_RGB", "CTR_RGB"):
+        for toks in flags.get(key, []):
+            if len(toks) >= 3:
+                rows.append([str(idx), toks[0], toks[1], toks[2]])
+                idx += 1
+    return rows
+
+
+def build_help_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("ran_help.hlp")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        data = f.read()
+    _w_ver, off = r_u16(data, 132)
+    top_count, off = r_u32(data, off)
+    rows: list[list[str]] = []
+
+    def _walk(parent_idx: int, depth: int, cur_off: int) -> int:
+        node_idx = len(rows)
+        t_len, cur_off = r_u32(data, cur_off)
+        t_raw = data[cur_off : cur_off + t_len]
+        cur_off += t_len
+        c_len, cur_off = r_u32(data, cur_off)
+        c_raw = data[cur_off : cur_off + c_len]
+        cur_off += c_len
+        child_cnt, cur_off = r_u32(data, cur_off)
+        title = clean_g_field(decode_ran_bytes(t_raw.rstrip(b"\x00")))
+        content = clean_g_field(decode_ran_bytes(c_raw.rstrip(b"\x00")))
+        rows.append([str(node_idx), str(parent_idx), str(depth), title, content])
+        for _ in range(child_cnt):
+            cur_off = _walk(node_idx, depth + 1, cur_off)
+        return cur_off
+
+    for _ in range(top_count):
+        off = _walk(-1, 0, off)
+    return rows
+
+
+def build_tip_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("tip.txt")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    tips = [clean_g_field(part.strip()) for part in text.split(";") if part.strip()]
+    return [[str(i), tip] for i, tip in enumerate(tips) if tip]
+
+
+def build_item_restriction_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    specs = [
+        ("itemuser.ini", "USER", "ITEM_USER"),
+        ("itemchar.ini", "CHAR", "ITEM_CHAR"),
+        ("itemclub.ini", "CLUB", "ITEM_CLUB"),
+    ]
+    for fname, scope, section in specs:
+        entry = glogic_map.get(fname)
+        if not entry:
+            continue
+        with open(entry[1], "rb") as f:
+            text = decode_ran_bytes(f.read())
+        _, by_key = _parse_ini_sections(text)
+        for val in by_key.get(section, {}).get("ITEM", []):
+            toks = _split_ini_tokens(val)
+            if len(toks) >= 3:
+                rows.append([scope, toks[0], toks[1], toks[2]])
+    return rows
+
+
+def build_map_drop_filter_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("map_drop_filter.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    for val in by_key.get("LIST", {}).get("DATA", []):
+        toks = _split_ini_tokens(val)
+        if len(toks) >= 4:
+            rows.append(toks[:4])
+    return rows
+
+
+def build_class_const_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for cls_idx in range(16):
+        fname = f"class{cls_idx:X}.classconst".lower()
+        entry = glogic_map.get(fname)
+        if not entry:
+            continue
+        with open(entry[1], "rb") as f:
+            data = f.read()
+        off = 132
+        f19 = struct.unpack_from("<19f", data, off)
+        off += 76
+        w4 = struct.unpack_from("<4H", data, off)
+        off += 8
+        f4 = struct.unpack_from("<4f", data, off)
+        off += 16
+        b6 = struct.unpack_from("<6H", data, off)
+        off += 12
+        l6 = struct.unpack_from("<6f", data, off)
+        off += 24
+        _dw_head, off = r_u32(data, off)
+        _dw_head_sel, off = r_u32(data, off)
+        for _ in range(20):
+            _, off = _r_ran_str(data, off)
+        _dw_hair, off = r_u32(data, off)
+        _dw_hair_sel, off = r_u32(data, off)
+        for _ in range(20):
+            _, off = _r_ran_str(data, off)
+        cls_effect, off = _r_ran_str(data, off)
+
+        row = [str(cls_idx)]
+        row.extend(_fmt_f(v, 4) for v in f19)
+        row.extend(str(v) for v in w4)
+        row.extend(_fmt_f(v, 4) for v in f4)
+        row.append(",".join(str(v) for v in b6))
+        row.append(",".join(_fmt_f(v, 4) for v in l6))
+        row.append(clean_g_field(cls_effect))
+        rows.append(row)
+    return rows
+
+
+def build_charset_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    rows: list[list[str]] = []
+    for fname in sorted(k for k in glogic_map if k.endswith(".charset")):
+        orig_name, path = glogic_map[fname]
+        stem = os.path.splitext(orig_name)[0]
+        with open(path, "rb") as f:
+            text = decode_ran_bytes(f.read())
+        flags = _parse_gltex_flags(text)
+
+        def _f1(k: str, default: str = "0") -> str:
+            vals = flags.get(k.upper())
+            return vals[0][0] if vals and vals[0] else default
+
+        start_map = flags.get("SSTARTMAPID", [])
+        sm_m = start_map[0][0] if start_map and len(start_map[0]) >= 2 else "-1"
+        sm_s = start_map[0][1] if start_map and len(start_map[0]) >= 2 else "-1"
+        vpos_l = flags.get("VSTARTPOS", [])
+        if vpos_l and len(vpos_l[0]) >= 3:
+            vpos = ",".join(vpos_l[0][:3])
+        else:
+            vpos = "0,0,0"
+
+        rows.append([
+            clean_g_field(stem),
+            _f1("EMTRIBE"),
+            _f1("EMCLASS"),
+            _f1("WSCHOOL"),
+            _f1("WSEX"),
+            _f1("WHAIR"),
+            _f1("WHAIRCOLOR"),
+            _f1("WFACE"),
+            sm_m,
+            sm_s,
+            _f1("DWSTARTGATE"),
+            vpos,
+        ])
+    return rows
+
+
+def build_chaos_machine_registry(glogic_map: dict[str, tuple[str, str]]) -> list[list[str]]:
+    entry = glogic_map.get("chaosmachine.ini")
+    if not entry:
+        return []
+    with open(entry[1], "rb") as f:
+        text = decode_ran_bytes(f.read())
+    _, by_key = _parse_ini_sections(text)
+    rows: list[list[str]] = []
+    for val in by_key.get("CONFIG", {}).get("DATA", []):
+        toks = _split_ini_tokens(val)
+        if len(toks) >= 14:
+            rows.append(toks[:14])
+    return rows
+
+
+def build_phase_g_config(
+    client_dir: str,
+    keys: RuntimeKeyring,
+    aes: AesEcbProvider,
+    glogic_map: dict[str, tuple[str, str]],
+    pandora_cfg: dict[str, str],
+) -> list[list[str]]:
+    cfg: list[tuple[str, str]] = []
+    seen: set[str] = set()
+
+    def _put(k: str, v: str) -> None:
+        if k not in seen:
+            seen.add(k)
+            cfg.append((k, clean_g_field(v)))
+
+    # 1. Pandora [PANDORA_SETTING]
+    for k in ("PandoraGoldValue", "PandoraEpValue", "PandoraReqDelay", "PandoraPremChance"):
+        _put(k, pandora_cfg.get(k, "0"))
+
+    # 2. default.charclass
+    dc_entry = glogic_map.get("default.charclass")
+    if dc_entry:
+        with open(dc_entry[1], "rb") as f:
+            dc_flags = _parse_gltex_flags(decode_ran_bytes(f.read()))
+        gacha = dc_flags.get("NIDGACHAITEM", [["-1", "-1"]])[0]
+        _put("GachaItemMain", gacha[0] if len(gacha) >= 2 else "-1")
+        _put("GachaItemSub", gacha[1] if len(gacha) >= 2 else "-1")
+        _put("GachaMaxPoint", dc_flags.get("WGACHAMAXPOINT", [["0"]])[0][0])
+        _put("SelfBuffPayBA", dc_flags.get("WSELFBUFFPAYBA", [["0"]])[0][0])
+        _put("SelfBuffPayFull", dc_flags.get("WSELFBUFFPAYFULL", [["0"]])[0][0])
+        gold_costs = dc_flags.get("LLGOLDDURATIONCOST", [[]])[0]
+        point_costs = dc_flags.get("DWPOINTDURATIONCOST", [[]])[0]
+        _put("PlatBuffGoldCosts", ",".join(gold_costs[:8]) if gold_costs else "0")
+        _put("PlatBuffPointCosts", ",".join(point_costs[:8]) if point_costs else "0")
+        ba_only = dc_flags.get("SELFBUFF_BA_ONLY", [["-1", "-1", "0"]])[0]
+        _put("SelfBuffBAOnly", ",".join(ba_only[:3]))
+        for i in range(6):
+            k = f"SELFBUFF_FULLBUFF_{i:02d}"
+            vals = dc_flags.get(k, [])
+            if vals:
+                _put(f"SelfBuffFull{i:02d}", ",".join(vals[0][:3]))
+        for i in range(5):
+            k = f"SELFBUFF_FULLBUFF_NO_BA_{i:02d}"
+            vals = dc_flags.get(k, [])
+            if vals:
+                _put(f"SelfBuffFullNoBA{i:02d}", ",".join(vals[0][:3]))
+
+    # 3. <client_dir>/param.ini (CRijndael encrypted)
+    param_path = os.path.join(client_dir, "param.ini")
+    if os.path.isfile(param_path):
+        with open(param_path, "rb") as f:
+            param_bytes = decrypt_strmem(f.read(), keys, aes)
+        _, param_kv = _parse_ini_sections(decode_ran_bytes(param_bytes))
+        gf = param_kv.get("GAME_FEATURE", {})
+
+        def _gf(ini_key: str, default: str = "0") -> str:
+            vals = gf.get(ini_key.upper())
+            return _clean_float_literal(vals[0]) if vals else default
+
+        param_map = [
+            ("DailyLoginTimeMax", "fDailyLoginTimeMax", "0"),
+            ("AutoPilotRangeMax", "fAutoPilotRangeMax", "0"),
+            ("AutoPotionDelay", "fAutoPotionDelay", "0"),
+            ("PartyFinderSearchDelay", "fPartyFinderSearchDelay", "0"),
+            ("PartyFinderJoinDelay", "fPartyFinderJoinDelay", "0"),
+            ("CurrencyShopDelay", "fCurrencyShopPurchaseDelayTime", "0"),
+            ("EnchantNoticeMinLevel", "wEnchantNoticeMinLevel", "0"),
+            ("PersonalLockCoolDownTime", "fPersonalLockCoolDownTime", "0"),
+            ("PersonalLockMaxAttempt", "wPersonalLockMaxAttempt", "0"),
+            ("dwGlobalRankingClass", "dwGlobalRankingClass", "0"),
+        ]
+        for out_k, ini_k, dflt in param_map:
+            _put(out_k, _gf(ini_k, dflt))
+
+        flag_keys = [
+            "bProduct",
+            "bActivity",
+            "bFeatureCodex",
+            "bFeatureBattlePass",
+            "bFeatureDailyLogin",
+            "bFeaturePandora",
+            "bFeatureGacha",
+            "bFeatureBossViewer",
+            "bFeaturePlatBuff",
+            "bGameItemShop",
+            "bUsePersonalLock",
+            "bUsePartyFinder",
+            "bEventPartyBattleGrounds",
+            "bPVPWoeWar",
+            "bWoeGVG",
+            "bViewCharInfo",
+            "bUseAutoPotion",
+            "bUseAutoPilot",
+            "bComboWhoreNotice",
+            "bUseHelpWindow",
+            "use_inven_sort",
+            "allow_buff_remove",
+            "bMaxRvPreviewEnable",
+            "bDiscardItemQuestion",
+            "bEnchantNotice",
+        ]
+        for fk in flag_keys:
+            _put(fk, _gf(fk, "0"))
+
+    return [[k, v] for k, v in cfg]
+
+
+# ---------------------------------------------------------------------------
 # Main Orchestration (--check / --sync)
 # ---------------------------------------------------------------------------
 
@@ -5234,6 +6314,31 @@ def build_all_tables(
             aes,
         )
         map_sound_rows = build_map_sounds_registry(client_dir, keys, aes)
+        gl_map = emap["glogic"]
+        item_mix_rows = build_item_mix_registry(gl_map)
+        pandora_rows, pandora_cfg = build_pandora_box_registry(gl_map)
+        contrib_shop_rows = build_contribution_shop_registry(gl_map)
+        currency_shop_rows = build_currency_shop_registry(gl_map)
+        skill_purchase_rows = build_skill_purchase_registry(gl_map)
+        codex_rows = build_codex_registry(gl_map)
+        activity_rows = build_activity_registry(gl_map)
+        bp_mission_rows = build_battlepass_missions(gl_map)
+        bp_reward_rows = build_battlepass_rewards(gl_map)
+        daily_login_rows = build_daily_login_registry(gl_map)
+        party_finder_rows = build_party_finder_registry(gl_map)
+        search_item_rows = build_search_item_list(gl_map)
+        transform_skin_rows = build_transform_skin_registry(gl_map)
+        pk_combo_rows = build_pk_combo_registry(gl_map)
+        emoticon_rows = build_emoticon_registry(gl_map)
+        color_table_rows = build_color_table_registry(gl_map)
+        help_rows = build_help_registry(gl_map)
+        tip_rows = build_tip_registry(gl_map)
+        item_restr_rows = build_item_restriction_registry(gl_map)
+        map_drop_filter_rows = build_map_drop_filter_registry(gl_map)
+        class_const_rows = build_class_const_registry(gl_map)
+        charset_rows = build_charset_registry(gl_map)
+        chaos_machine_rows = build_chaos_machine_registry(gl_map)
+        phase_g_config_rows = build_phase_g_config(client_dir, keys, aes, gl_map, pandora_cfg)
 
         generated: dict[str, bytes] = {
             "ItemStats.tsv": serialize_tsv(
@@ -5256,7 +6361,7 @@ def build_all_tables(
                     "LearnReqSkillLevel", "LearnReqPow", "LearnReqDex", "LearnReqInt",
                     "LearnReqStr", "LearnReqSpi", "LearnReqStm",
                     "UseSp", "UseMp", "UseHp", "CooldownSec", "DurationSec",
-                    "BasicValLv0", "BasicValLvMax", "IconMain", "IconSub", "Desc",
+                    "BasicValLv0", "BasicValLvMax", "IconMain", "IconSub", "Desc", "TransformSkinID",
                 ],
                 skill_rows,
                 "SkillMeta.tsv",
@@ -5398,6 +6503,171 @@ def build_all_tables(
                 MAP_SOUNDS_HEADERS,
                 map_sound_rows,
                 "MapSoundsRegistry.tsv",
+            ),
+            "ItemMixRegistry.tsv": serialize_tsv(
+                [
+                    "ProductID", "Category", "ResultMain", "ResultSub", "ResultNum",
+                    "GoldCost", "ActivityPointCost", "RatePct", "DurationSec",
+                    "ReqLevel", "ReqClassFlags", "ReqContri", "MatsSpec",
+                ],
+                item_mix_rows,
+                "ItemMixRegistry.tsv",
+            ),
+            "PandoraBoxRegistry.tsv": serialize_tsv(
+                ["Index", "ItemMain", "ItemSub", "ChancePct", "GoldPrice", "EpPrice", "IsRare"],
+                pandora_rows,
+                "PandoraBoxRegistry.tsv",
+            ),
+            "ContributionShopRegistry.tsv": serialize_tsv(
+                [
+                    "ShopFile", "ShopTitle", "CategoryID", "CategoryName",
+                    "ItemMain", "ItemSub", "Damage", "Defense",
+                    "ResFire", "ResIce", "ResElec", "ResPoison", "ResSpirit",
+                    "GenRV", "ContributionPrice",
+                ],
+                contrib_shop_rows,
+                "ContributionShopRegistry.tsv",
+            ),
+            "CurrencyShopRegistry.tsv": serialize_tsv(
+                [
+                    "ShopFile", "ShopTitle", "ItemMain", "ItemSub",
+                    "Damage", "Defense", "ResFire", "ResIce", "ResElec",
+                    "ResPoison", "ResSpirit", "GenRV",
+                    "MoneyPrice", "GamePointPrice", "WarChipPrice",
+                ],
+                currency_shop_rows,
+                "CurrencyShopRegistry.tsv",
+            ),
+            "SkillPurchaseRegistry.tsv": serialize_tsv(
+                ["SkillMain", "SkillSub", "Cost"],
+                skill_purchase_rows,
+                "SkillPurchaseRegistry.tsv",
+            ),
+            "CodexRegistry.tsv": serialize_tsv(
+                [
+                    "CodexID", "Category", "Title", "Badge", "RewardVal", "NotifyType",
+                    "Item1Main", "Item1Sub", "Item1Grade", "Item1Qty",
+                    "Item2Main", "Item2Sub", "Item2Grade", "Item2Qty",
+                    "Item3Main", "Item3Sub", "Item3Grade", "Item3Qty",
+                    "Item4Main", "Item4Sub", "Item4Grade", "Item4Qty",
+                    "Item5Main", "Item5Sub", "Item5Grade", "Item5Qty",
+                ],
+                codex_rows,
+                "CodexRegistry.tsv",
+            ),
+            "ActivityRegistry.tsv": serialize_tsv(
+                [
+                    "ActivityID", "NotifyType", "ObjectType", "ObjectIDMain",
+                    "ObjectIDSub", "ProgressMax", "RewardPoint", "RewardBadge",
+                    "Title", "Desc",
+                ],
+                activity_rows,
+                "ActivityRegistry.tsv",
+            ),
+            "BattlePassMissions.tsv": serialize_tsv(
+                ["MissionID", "Type", "TargetMain", "TargetSub", "ProgressMax", "RewardExp", "Title"],
+                bp_mission_rows,
+                "BattlePassMissions.tsv",
+            ),
+            "BattlePassRewards.tsv": serialize_tsv(
+                ["Level", "NormalMain", "NormalSub", "PremiumMain", "PremiumSub"],
+                bp_reward_rows,
+                "BattlePassRewards.tsv",
+            ),
+            "DailyLoginRegistry.tsv": serialize_tsv(
+                ["Day", "RewardMain", "RewardSub"],
+                daily_login_rows,
+                "DailyLoginRegistry.tsv",
+            ),
+            "PartyFinderRegistry.tsv": serialize_tsv(
+                ["Index", "MapMain", "MapSub", "MapLabel"],
+                party_finder_rows,
+                "PartyFinderRegistry.tsv",
+            ),
+            "SearchItemList.tsv": serialize_tsv(
+                ["ItemName"],
+                search_item_rows,
+                "SearchItemList.tsv",
+            ),
+            "TransformSkinRegistry.tsv": serialize_tsv(
+                ["SkinID", "ChfFile"],
+                transform_skin_rows,
+                "TransformSkinRegistry.tsv",
+            ),
+            "PKComboRegistry.tsv": serialize_tsv(
+                ["ComboIndex", "LabelKey", "SoundFile"],
+                pk_combo_rows,
+                "PKComboRegistry.tsv",
+            ),
+            "EmoticonRegistry.tsv": serialize_tsv(
+                ["ID", "Used", "Motion", "TermList"],
+                emoticon_rows,
+                "EmoticonRegistry.tsv",
+            ),
+            "ColorTableRegistry.tsv": serialize_tsv(
+                ["Index", "R", "G", "B"],
+                color_table_rows,
+                "ColorTableRegistry.tsv",
+            ),
+            "HelpRegistry.tsv": serialize_tsv(
+                ["NodeIndex", "ParentIndex", "Depth", "Title", "Content"],
+                help_rows,
+                "HelpRegistry.tsv",
+            ),
+            "TipRegistry.tsv": serialize_tsv(
+                ["TipIndex", "Text"],
+                tip_rows,
+                "TipRegistry.tsv",
+            ),
+            "ItemRestrictionRegistry.tsv": serialize_tsv(
+                ["Scope", "ItemMain", "ItemSub", "TargetID"],
+                item_restr_rows,
+                "ItemRestrictionRegistry.tsv",
+            ),
+            "MapDropFilterRegistry.tsv": serialize_tsv(
+                ["MapMain", "MapSub", "ItemMain", "ItemSub"],
+                map_drop_filter_rows,
+                "MapDropFilterRegistry.tsv",
+            ),
+            "ClassConstRegistry.tsv": serialize_tsv(
+                [
+                    "ClassIdx", "fWALKVELO", "fRUNVELO",
+                    "fHP_STR", "fMP_SPI", "fSP_STA",
+                    "fHIT_DEX", "fAVOID_DEX", "fDEFENSE_DEX",
+                    "fPA_POW", "fPA_DEX", "fSA_POW", "fSA_DEX",
+                    "fMA_DEX", "fMA_SPI", "fMA_INT",
+                    "fCONV_AP", "fCONV_DP", "fCONV_PA", "fCONV_SA",
+                    "wBEGIN_AP", "wBEGIN_DP", "wBEGIN_PA", "wBEGIN_SA",
+                    "fLVLUP_AP", "fLVLUP_DP", "fLVLUP_PA", "fLVLUP_SA",
+                    "BeginStats", "LvlUpStats", "ClassEffect",
+                ],
+                class_const_rows,
+                "ClassConstRegistry.tsv",
+            ),
+            "CharsetRegistry.tsv": serialize_tsv(
+                [
+                    "CharsetStem", "emTribe", "emClass", "wSchool", "wSex",
+                    "wHair", "wHairColor", "wFace",
+                    "sStartMapMain", "sStartMapSub", "dwStartGate", "vStartPos",
+                ],
+                charset_rows,
+                "CharsetRegistry.tsv",
+            ),
+            "ChaosMachineRegistry.tsv": serialize_tsv(
+                [
+                    "ReqGroupID", "ResultGroupID", "Cost", "ChancePct",
+                    "Mat1Main", "Mat1Sub", "Mat1Num",
+                    "Mat2Main", "Mat2Sub", "Mat2Num",
+                    "Mat3Main", "Mat3Sub", "Mat3Num",
+                    "ConsumeMainItem",
+                ],
+                chaos_machine_rows,
+                "ChaosMachineRegistry.tsv",
+            ),
+            "PhaseGConfig.tsv": serialize_tsv(
+                ["Key", "Value"],
+                phase_g_config_rows,
+                "PhaseGConfig.tsv",
             ),
         }
         return patch_ver, game_ver, generated, archives_meta

@@ -8,6 +8,8 @@
 #include "RanMapVisualsHelper.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
+#include "RanPhaseGAudit.h"
+#include "RanPhaseGWindows.h"
 #include "RanPlayerCharacter.h"
 #include "RanMinimapWidget.h"
 #include "RanProceduralTextures.h"
@@ -443,6 +445,12 @@ void ARanPlayerController::BeginPlay()
 			Net->OnClubNoticeUpdated.AddDynamic(this, &ARanPlayerController::HandleClubNoticeUpdated);
 			Net->OnClubMarkReceived.AddDynamic(this, &ARanPlayerController::HandleClubMarkReceived);
 			Net->OnRemoteClubUpdated.AddDynamic(this, &ARanPlayerController::HandleRemoteClubUpdated);
+			Net->OnPhaseGStateUpdated.AddDynamic(this, &ARanPlayerController::HandlePhaseGStateUpdated);
+			Net->OnPKComboNotice.AddDynamic(this, &ARanPlayerController::HandlePKComboNotice);
+			Net->OnEnchantNotice.AddDynamic(this, &ARanPlayerController::HandleEnchantNotice);
+			Net->OnComboWhoreNotice.AddDynamic(this, &ARanPlayerController::HandleComboWhoreNotice);
+			Net->OnTransformSkinChanged.AddDynamic(this, &ARanPlayerController::HandleTransformSkinChanged);
+			Net->OnPhaseGFeedbackNotice.AddDynamic(this, &ARanPlayerController::HandlePhaseGFeedbackNotice);
 			Net->OnLocalVehicleChanged.AddDynamic(this, &ARanPlayerController::HandleLocalVehicleChanged);
 			Net->OnPetStateChanged.AddDynamic(this, &ARanPlayerController::HandlePetStateChanged);
 			Net->OnPetRightOfItem.AddDynamic(this, &ARanPlayerController::HandlePetRightOfItem);
@@ -598,6 +606,7 @@ void ARanPlayerController::BeginPlay()
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseE"))
 			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseF"))
+			|| FParse::Param(FCommandLine::Get(), TEXT("RanTestPhaseG"))
 			|| FParse::Value(FCommandLine::Get(), TEXT("RanTestUiTheme="), DummyThemeVal)
 			|| bHasM2WorldTest
 			|| !CliMapStem.IsEmpty();
@@ -2906,9 +2915,13 @@ void ARanPlayerController::BuildSlateUI()
 						return FReply::Handled();
 					}), 22.0f)
 				]
-				+ SHorizontalBox::Slot().FillWidth(0.31f).Padding(2, 0, 0, 0)
+				+ SHorizontalBox::Slot().FillWidth(0.24f).Padding(2, 0, 0, 0)
 				[
 					MakeRanButton(TEXT("ตีบวก"), FOnClicked::CreateLambda([this]() { ToggleUpgradeWindow(); return FReply::Handled(); }), 22.0f)
+				]
+				+ SHorizontalBox::Slot().FillWidth(0.26f).Padding(2, 0, 0, 0)
+				[
+					MakeRanButton(TEXT("จัดเรียง"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnInventorySortClicked), 22.0f)
 				]
 			]
 			+ SVerticalBox::Slot().AutoHeight().Padding(6.0f, 0.0f, 6.0f, 6.0f)
@@ -3706,6 +3719,13 @@ void ARanPlayerController::BuildSlateUI()
 		[
 			MakeCheckboxRow(TEXT("Auto-Potion อัตโนมัติ (HP < 55%)"), AutoPotCheckboxImg, bAutoPotionEnabled,
 				FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleAutoPotionClicked))
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
+		[
+			MakeRanButton(TEXT("ตั้งค่า AutoPotion ขั้นสูง (HP/MP/SP)"), FOnClicked::CreateLambda([this]() {
+				if (PhaseGWindows.IsValid()) PhaseGWindows->ToggleAutoPotionWindow(this);
+				return FReply::Handled();
+			}), 22.0f)
 		]
 		+ SVerticalBox::Slot().AutoHeight().Padding(8, 2)
 		[
@@ -5114,6 +5134,7 @@ void ARanPlayerController::RefreshChatDisplay()
 		return;
 	}
 
+	URanNetBridgeSubsystem* ChatNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	for (const FChatEntry& E : Filtered)
 	{
 		FLinearColor MsgColor = RanSRGB(238, 243, 250, 255);
@@ -5122,6 +5143,14 @@ void ARanPlayerController::RefreshChatDisplay()
 		else if (E.TabIndex == 3) MsgColor = RanSRGB(155, 255, 165, 255);
 		else if (E.TabIndex == 4) MsgColor = RanSRGB(255, 218, 120, 255);
 		else if (E.TabIndex == 6) MsgColor = RanSRGB(210, 220, 235, 255);
+		if (ChatNet && E.TabIndex > 0)
+		{
+			FColor TableCol;
+			if (ChatNet->TryGetColorTableRGB(E.TabIndex, TableCol))
+			{
+				MsgColor = FLinearColor::FromSRGBColor(TableCol);
+			}
+		}
 
 		if (!E.SenderName.IsEmpty())
 		{
@@ -5909,6 +5938,7 @@ FReply ARanPlayerController::OnSendChatClicked()
 						const FString Sender = LocalCharProfile.CharName.IsEmpty() ? PendingUserId : LocalCharProfile.CharName;
 						Net->SendNormalChat(Sender, Msg);
 						AppendChatLine(FString::Printf(TEXT("[Me] %s"), *Msg), 0);
+						TriggerEmoticonFromChat(Msg, CurrentGaeaID);
 					}
 				}
 			}
@@ -6719,6 +6749,29 @@ void ARanPlayerController::HandleChatReceived(int32 ChatType, const FString& Sen
 	{
 		AppendChatLine(Message, TabIdx, SenderName, ChatType);
 	}
+	if (ChatType < 64 && !Message.IsEmpty())
+	{
+		int32 SourceGaeaID = -1;
+		if (!SenderName.IsEmpty() && SenderName.Equals(LocalCharProfile.CharName, ESearchCase::IgnoreCase))
+		{
+			SourceGaeaID = CurrentGaeaID;
+		}
+		else if (!SenderName.IsEmpty())
+		{
+			for (const auto& Pair : SpawnedPlayers)
+			{
+				if (Pair.Value.DisplayName.Equals(SenderName, ESearchCase::IgnoreCase))
+				{
+					SourceGaeaID = Pair.Key;
+					break;
+				}
+			}
+		}
+		if (SourceGaeaID > 0)
+		{
+			TriggerEmoticonFromChat(Message, SourceGaeaID);
+		}
+	}
 }
 
 void ARanPlayerController::HandleDamageReceived(int32 TargetCrowType, int32 TargetID, int32 Damage)
@@ -6792,6 +6845,16 @@ void ARanPlayerController::HandleVitalsUpdated(const FRanPlayerVitals& Vitals)
 	if (UIPhase == 2 && PrevLocalHP > 0 && Vitals.HP == 0)
 	{
 		PlayRanSfx(TEXT("SFX_Ran_PC_Die"), 0.85f);
+	}
+	if (Vitals.HP <= 0)
+	{
+		if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+		{
+			if (RanChar->GetActiveTransformSkinID() >= 0)
+			{
+				RanChar->SetTransformSkin(-1, FString());
+			}
+		}
 	}
 	PrevLocalHP = Vitals.HP;
 	LocalVitals = Vitals;
@@ -8325,6 +8388,11 @@ FReply ARanPlayerController::OnInventoryCellRightClicked(int32 PosX, int32 PosY)
 			else if (ItemName.Contains(TEXT("Ring")) || ItemName.Contains(TEXT("แหวน"))) TargetSlot = 9;
 			else if (ItemName.Contains(TEXT("Ear")) || ItemName.Contains(TEXT("หู"))) TargetSlot = 15;
 		}
+		if (Net->IsItemRestrictedForLocalChar(TargetItem.MainID, TargetItem.SubID))
+		{
+			ShowSoftBanner(3, TEXT("ไม่สามารถสวมใส่ไอเท็มได้"), TEXT("ตัวละครไม่ตรงเงื่อนไขการใช้งานไอเท็มนี้"), 2.4f);
+			return FReply::Handled();
+		}
 		Net->SendEquipInvenToSlot(UseX, UseY, TargetSlot);
 		if (TargetSlot == 5 || TargetSlot == 11)
 		{
@@ -8913,6 +8981,12 @@ FReply ARanPlayerController::OnEquipSlotClicked(int32 SlotIndex)
 		const bool bSlotOccupied = (Net->GetEquippedPutOnItem(SlotIndex, Eq) && Eq.IsValid()) || LocalEquippedItems.Contains(SlotIndex);
 		if (Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None)
 		{
+			const FRanInvenItemInfo& Hold = Net->GetCachedHoldItem();
+			if (Net->IsItemRestrictedForLocalChar(Hold.MainID, Hold.SubID))
+			{
+				ShowSoftBanner(3, TEXT("ไม่สามารถสวมใส่ไอเท็มได้"), TEXT("ตัวละครไม่ตรงเงื่อนไขการใช้งานไอเท็มนี้"), 2.4f);
+				return FReply::Handled();
+			}
 			if (bSlotOccupied) Net->SendSlotExHold(SlotIndex);
 			else Net->SendHoldToSlot(SlotIndex);
 		}
@@ -9406,6 +9480,7 @@ bool ARanPlayerController::IsCursorOverInteractiveUI() const
 		}
 		return true;
 	}
+	if (PhaseGWindows.IsValid() && PhaseGWindows->IsCursorOverWindow()) return true;
 	return false;
 }
 
@@ -9494,6 +9569,13 @@ void ARanPlayerController::RefreshKeyBindingsUI()
 
 void ARanPlayerController::ToggleHelpWindow()
 {
+	if (PhaseGWindows.IsValid())
+	{
+		const bool bNext = !bHelpWindowOpen;
+		PhaseGWindows->OpenWindowByKey(this, TEXT("help"), bNext);
+		RefreshUIState();
+		return;
+	}
 	bHelpWindowOpen = !bHelpWindowOpen;
 	PlayRanSfx(bHelpWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (bHelpWindowOpen) RefreshHelpWindowUI();
@@ -10008,6 +10090,14 @@ FReply ARanPlayerController::OnToggleSettingsClicked()
 FReply ARanPlayerController::OnToggleAutoPotionClicked()
 {
 	bAutoPotionEnabled = !bAutoPotionEnabled;
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		const FRanAutoPotionState& St = Net->GetAutoPotionState();
+		const float HPThresh = (St.HPThreshold > 0.0f) ? St.HPThreshold : 55.0f;
+		const float MPThresh = (St.MPThreshold > 0.0f) ? St.MPThreshold : 40.0f;
+		const float SPThresh = (St.SPThreshold > 0.0f) ? St.SPThreshold : 30.0f;
+		Net->SendAutoPotionConfig(bAutoPotionEnabled, HPThresh, MPThresh, SPThresh);
+	}
 	RefreshSettingsUI();
 	AppendChatLine(bAutoPotionEnabled
 		? TEXT("[System] เปิดใช้งาน Auto-Potion (ดื่มยาอัตโนมัติเมื่อ HP < 55%) แล้ว")
@@ -13146,11 +13236,16 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 				const bool bPartyWinOpen = ParityWindows.IsValid() && ParityWindows->IsPartyWindowOpen();
 				const bool bBusWinOpen = ParityWindows.IsValid() && ParityWindows->IsBusWindowOpen();
 				const bool bTaxiWinOpen = ParityWindows.IsValid() && ParityWindows->IsTaxiWindowOpen();
-				if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || bHelpWindowOpen || bChatMacroWindowOpen || bVehicleWindowOpen || bWarOpen || bInspectOpen || bFriendWinOpen || bPartyWinOpen || bBusWinOpen || bTaxiWinOpen || ActiveSocialMode != 0)
+				const bool bPhaseGOpen = PhaseGWindows.IsValid() && PhaseGWindows->IsAnyWindowOpen();
+				if (bInventoryOpen || bCharacterOpen || bSkillWindowOpen || bLargeMapOpen || bSettingsOpen || bStorageOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen || bNpcDialogOpen || bQuestWindowOpen || bUpgradeWindowOpen || bItemMallOpen || bItemBankOpen || bGameMenuOpen || bPMarketWindowOpen || bTradeWindowOpen || bClubFullWindowOpen || bHelpWindowOpen || bChatMacroWindowOpen || bVehicleWindowOpen || bWarOpen || bInspectOpen || bFriendWinOpen || bPartyWinOpen || bBusWinOpen || bTaxiWinOpen || bPhaseGOpen || ActiveSocialMode != 0)
 				{
 					const bool bWasNpcInteractionOpen = (bNpcDialogOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen);
 					const bool bWasTradeOpen = bTradeWindowOpen;
 					bInventoryOpen = bCharacterOpen = bSkillWindowOpen = bLargeMapOpen = bSettingsOpen = bStorageOpen = bShopOpen = bNpcShopOpen = bNpcExchangeOpen = bNpcDialogOpen = bQuestWindowOpen = bUpgradeWindowOpen = bItemMallOpen = bItemBankOpen = bGameMenuOpen = bPMarketWindowOpen = bTradeWindowOpen = bClubFullWindowOpen = bHelpWindowOpen = bChatMacroWindowOpen = bVehicleWindowOpen = false;
+					if (PhaseGWindows.IsValid())
+					{
+						PhaseGWindows->CloseAllWindows(this);
+					}
 					ActiveSocialMode = 0;
 					ActiveInspectSellerID = 0;
 					if (bWasTradeOpen && EscNet)
@@ -13187,16 +13282,44 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			}
 		}
 
-		// Live Auto-Potion system
+		// Live Auto-Potion system (respects MapRegistry.bUseAutoPotion, 0.1s delay & HP/MP/SP thresholds)
 		if (AutoPotionCooldown > 0.0f) AutoPotionCooldown -= DeltaTime;
-		if (bAutoPotionEnabled && AutoPotionCooldown <= 0.0f && LocalVitals.HP > 0 && LocalVitals.MaxHP > 0)
 		{
-			if ((LocalVitals.HP * 100) < (LocalVitals.MaxHP * 55) && PotionHotbar.Num() > 0 && PotionHotbar[0].PosX >= 0 && PotionHotbar[0].Count > 0
-				&& FRanQuickbarSync::IsCureItem(this, PotionHotbar[0].MainID, PotionHotbar[0].SubID))
+			URanNetBridgeSubsystem* PotNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+			const bool bPotStateActive = (PotNet && PotNet->GetAutoPotionState().bActive);
+			const bool bPotEnabled = (PotNet && PotNet->IsFieldConnected()) ? bPotStateActive : (bPotStateActive || bAutoPotionEnabled);
+			bool bMapUseAutoPot = true;
+			float ThreshHP = 55.0f, ThreshMP = 40.0f, ThreshSP = 30.0f;
+			if (PotNet)
 			{
-				AutoPotionCooldown = 1.6f;
-				TriggerPotionSlot(0);
-				AppendChatLine(TEXT("[Auto-Potion] ดื่มยาฟื้นพลังชีวิตอัตโนมัติ"), 6);
+				const FRanAutoPotionState& PotSt = PotNet->GetAutoPotionState();
+				if (PotSt.HPThreshold > 0.0f) ThreshHP = PotSt.HPThreshold;
+				if (PotSt.MPThreshold > 0.0f) ThreshMP = PotSt.MPThreshold;
+				if (PotSt.SPThreshold > 0.0f) ThreshSP = PotSt.SPThreshold;
+				FRanMapRegistryEntry MapMeta;
+				if (PotNet->GetMapAxisInfo(CurrentMapMain, CurrentMapSub, MapMeta))
+				{
+					bMapUseAutoPot = MapMeta.bUseAutoPotion;
+				}
+			}
+			if (bPotEnabled && bMapUseAutoPot && AutoPotionCooldown <= 0.0f && LocalVitals.HP > 0 && LocalVitals.MaxHP > 0)
+			{
+				const float HpPct = (static_cast<float>(LocalVitals.HP) * 100.0f) / FMath::Max(1, LocalVitals.MaxHP);
+				const float MpPct = (LocalVitals.MaxMP > 0) ? (static_cast<float>(LocalVitals.MP) * 100.0f) / LocalVitals.MaxMP : 100.0f;
+				const float SpPct = (LocalVitals.MaxSP > 0) ? (static_cast<float>(LocalVitals.SP) * 100.0f) / LocalVitals.MaxSP : 100.0f;
+				const bool bNeedPot = (HpPct < ThreshHP) || (MpPct < ThreshMP) || (SpPct < ThreshSP);
+				if (bNeedPot && PotionHotbar.Num() > 0)
+				{
+					for (int32 ps = 0; ps < PotionHotbar.Num(); ++ps)
+					{
+						if (PotionHotbar[ps].PosX >= 0 && PotionHotbar[ps].Count > 0 && FRanQuickbarSync::IsCureItem(this, PotionHotbar[ps].MainID, PotionHotbar[ps].SubID))
+						{
+							AutoPotionCooldown = FMath::Max(0.1f, PotNet ? PotNet->GetPhaseGConfigFloat(TEXT("AutoPotionDelay"), 0.1f) : 0.1f);
+							TriggerPotionSlot(ps);
+							break;
+						}
+					}
+				}
 			}
 		}
 
@@ -13395,9 +13518,9 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 					const FRanInvenItemInfo& Hold = DropNet->GetCachedHoldItem();
 					FRanItemStatMeta HoldMeta;
 					const bool bHasMeta = DropNet->GetItemStatMeta(Hold.MainID, Hold.SubID, HoldMeta);
-					if (bHasMeta && !HoldMeta.CanDrop())
+					if ((bHasMeta && !HoldMeta.CanDrop()) || DropNet->IsItemDropFilteredOnMap(CurrentMapMain, CurrentMapSub, Hold.MainID, Hold.SubID))
 					{
-						ShowSoftBanner(3, TEXT("ไม่สามารถทิ้งไอเท็มได้"), TEXT("ไอเท็มนี้ไม่อนุญาตให้ทิ้งลงพื้น"), 2.4f);
+						ShowSoftBanner(3, TEXT("ไม่สามารถทิ้งไอเท็มได้"), TEXT("ไอเท็มนี้ไม่อนุญาตให้ทิ้งในแผนที่นี้"), 2.4f);
 					}
 					else
 					{
@@ -13695,7 +13818,15 @@ FReply ARanPlayerController::OnDropConfirmYesClicked()
 	{
 		if (Net->HasHoldItem() && Net->GetHoldActionMode() == ERanHoldActionMode::None)
 		{
-			Net->SendHoldToField(PendingDropRanPos);
+			const FRanInvenItemInfo& Hold = Net->GetCachedHoldItem();
+			if (Net->IsItemDropFilteredOnMap(CurrentMapMain, CurrentMapSub, Hold.MainID, Hold.SubID))
+			{
+				ShowSoftBanner(3, TEXT("ไม่สามารถทิ้งไอเท็มได้"), TEXT("ไอเท็มนี้ไม่อนุญาตให้ทิ้งในแผนที่นี้"), 2.4f);
+			}
+			else
+			{
+				Net->SendHoldToField(PendingDropRanPos);
+			}
 		}
 	}
 	RefreshUIState();
@@ -14790,4 +14921,155 @@ void ARanPlayerController::TickM2CliHooks(float DeltaTime)
 			}
 		}
 	}
+}
+
+void ARanPlayerController::HandlePhaseGStateUpdated(const FString& Domain)
+{
+	if (PhaseGWindows.IsValid())
+	{
+		PhaseGWindows->RefreshDomain(this, FName(*Domain));
+	}
+	if (Domain.Equals(TEXT("autopotion"), ESearchCase::IgnoreCase))
+	{
+		if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+		{
+			bAutoPotionEnabled = Net->GetAutoPotionState().bActive;
+			RefreshSettingsUI();
+		}
+	}
+}
+
+void ARanPlayerController::HandlePKComboNotice(int32 ComboType, int32 ComboCountType, int32 ComboCount)
+{
+	(void)ComboCountType;
+	FRanVfxAudioManager::PlayPKComboSound(this, ComboType, ComboCount);
+	FString Label = FString::Printf(TEXT("PK COMBO x%d!"), FMath::Max(1, ComboCount));
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		FRanPKComboDef Def;
+		if (Net->TryGetPKComboDef(ComboType, Def) && !Def.LabelKey.IsEmpty())
+		{
+			Label = Def.LabelKey.Replace(TEXT("PK_COMBO_"), TEXT("")).Replace(TEXT("_"), TEXT(" "));
+		}
+	}
+	ShowSoftBanner(0, Label, FString::Printf(TEXT("Combo Streak: %d"), ComboCount), 3.0f);
+}
+
+void ARanPlayerController::HandleEnchantNotice(const FString& CharName, int32 ItemMainID, int32 ItemSubID, int32 Grade)
+{
+	FRanVfxAudioManager::PlayEnchantNoticeFeedback(this, Grade);
+	FString ItemName = FString::Printf(TEXT("Item(%d,%d)"), ItemMainID, ItemSubID);
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		ItemName = Net->GetItemName(ItemMainID, ItemSubID);
+	}
+	const FString Msg = FString::Printf(TEXT("%s ตีบวก %s +%d สำเร็จ!"), *CharName, *ItemName, Grade);
+	ShowSoftBanner(0, TEXT("ตีบวกระดับสูงสำเร็จ!"), Msg, 3.5f);
+	AppendChatLine(FString::Printf(TEXT("[ประกาศ] %s"), *Msg), 6);
+}
+
+void ARanPlayerController::HandleComboWhoreNotice(const FString& CharName)
+{
+	FRanVfxAudioManager::PlayPKComboSound(this, 14, 15);
+	const FString Msg = FString::Printf(TEXT("%s ทำสถิติ Combo Whore ต่อเนื่อง!"), *CharName);
+	ShowSoftBanner(0, TEXT("COMBO WHORE!"), Msg, 3.5f);
+	AppendChatLine(FString::Printf(TEXT("[PK] %s"), *Msg), 6);
+}
+
+void ARanPlayerController::HandleTransformSkinChanged(int32 GaeaID, bool bIsLocalPlayer, int32 SkinID)
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (bIsLocalPlayer || GaeaID == CurrentGaeaID)
+	{
+		if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+		{
+			const FString ChfFile = (SkinID >= 0 && Net) ? Net->ResolveTransformSkinChf(SkinID) : FString();
+			RanChar->SetTransformSkin(SkinID, ChfFile);
+		}
+	}
+	else if (RemotePlayerManager.IsValid())
+	{
+		RemotePlayerManager->HandleTransformSkinChanged(this, GaeaID, SkinID);
+	}
+}
+
+void ARanPlayerController::HandlePhaseGFeedbackNotice(const FString& Domain, int32 FeedbackCode, const FString& Message)
+{
+	if (!Message.IsEmpty())
+	{
+		ShowSoftBanner(FeedbackCode == 0 ? 0 : 2, Domain.ToUpper(), Message, 2.8f);
+	}
+	if (PhaseGWindows.IsValid())
+	{
+		PhaseGWindows->RefreshDomain(this, FName(*Domain));
+	}
+}
+
+void ARanPlayerController::TriggerEmoticonFromChat(const FString& Message, int32 SourceGaeaID)
+{
+	if (Message.IsEmpty()) return;
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return;
+
+	const FString LowerMsg = Message.ToLower();
+	for (const FRanEmoticonDef& Em : Net->GetEmoticonDefs())
+	{
+		if (!Em.bUsed || Em.TermList.IsEmpty()) continue;
+		TArray<FString> Terms;
+		Em.TermList.ParseIntoArray(Terms, TEXT(","), true);
+		for (const FString& RawTerm : Terms)
+		{
+			const FString Term = RawTerm.TrimStartAndEnd().ToLower();
+			if (Term.IsEmpty() || !LowerMsg.Contains(Term)) continue;
+
+			FString EmoteKey;
+			if (Em.Motion > 0)
+			{
+				EmoteKey = FString::FromInt(Em.Motion);
+			}
+			else if (Em.ID == 1 || Em.ID == 2) EmoteKey = TEXT("wave");
+			else if (Em.ID == 22 || Em.ID == 23 || Em.ID == 24 || Em.ID == 25 || Em.ID == 26) EmoteKey = TEXT("dance");
+			else if (Em.ID == 29) EmoteKey = TEXT("sit");
+			else if (Em.ID == 8 || Em.ID == 9) EmoteKey = TEXT("wave");
+			else EmoteKey = FString::FromInt(Em.ID);
+
+			if (SourceGaeaID > 0 && SourceGaeaID != CurrentGaeaID)
+			{
+				if (FSyncedEntity* RemoteEnt = SpawnedPlayers.Find(SourceGaeaID))
+				{
+					if (USkeletalMeshComponent* RemoteSkel = RemoteEnt->SkelMesh.Get())
+					{
+						if (RemotePlayerManager.IsValid())
+						{
+							const TCHAR* Clip = (EmoteKey == TEXT("dance")) ? TEXT("Skill") : ((EmoteKey == TEXT("sit") || EmoteKey == TEXT("rest")) ? TEXT("Idle") : TEXT("Attack"));
+							if (UAnimSequence* Seq = RemotePlayerManager->ResolveRemoteAnim(SourceGaeaID, Clip))
+							{
+								RemoteSkel->PlayAnimation(Seq, false);
+								RemoteEnt->ActionAnimTimer = FMath::Clamp(Seq->GetPlayLength(), 1.2f, 3.0f);
+							}
+						}
+					}
+				}
+			}
+			else
+			{
+				if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
+				{
+					RanChar->PlayEmoteAnim(EmoteKey);
+				}
+			}
+			return;
+		}
+	}
+}
+
+FReply ARanPlayerController::OnInventorySortClicked()
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (Net && Net->GetPhaseGConfigInt(TEXT("use_inven_sort"), 1) != 0)
+	{
+		Net->SendInventorySort();
+		PlayRanSfx(TEXT("SFX_Ran_Inven"), 0.65f);
+	}
+	return FReply::Handled();
 }

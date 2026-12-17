@@ -3514,3 +3514,60 @@ void FRanVfxAudioManager::GetLastAmbientSoundAuditStats(int32& OutMapDefs, int32
 	OutCulled = State.LastCulled;
 	OutMissingWav = State.LastMissingWav;
 }
+
+void FRanVfxAudioManager::PlayPKComboSound(ARanPlayerController* PC, int32 ComboType, int32 ComboCount)
+{
+	(void)ComboCount;
+	if (!PC || bAudioMuted) return;
+	const float EffVol = FMath::Clamp(0.85f * SFXVolume, 0.0f, 1.5f);
+	if (EffVol <= 0.001f) return;
+
+	FString ChosenKey;
+	if (UGameInstance* GI = PC->GetGameInstance())
+	{
+		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		{
+			FRanPKComboDef Def;
+			if (Net->TryGetPKComboDef(ComboType, Def) && !Def.SoundFile.IsEmpty())
+			{
+				if (ResolveSoundWave(PC, Def.SoundFile) != nullptr)
+				{
+					ChosenKey = Def.SoundFile;
+				}
+			}
+		}
+	}
+
+	if (ChosenKey.IsEmpty())
+	{
+		const int32 ClampedTier = FMath::Clamp(ComboType, 0, 13);
+		const FString TierKey = FString::Printf(TEXT("SFX_Ran_PKCombo_%02d"), ClampedTier);
+		if (ResolveSoundWave(PC, TierKey) != nullptr)
+		{
+			ChosenKey = TierKey;
+		}
+	}
+
+	if (ChosenKey.IsEmpty())
+	{
+		ChosenKey = (ComboType >= 10) ? TEXT("SFX_Ran_LevelUp") : TEXT("SFX_Ran_CritHit");
+	}
+
+	PlayRanSfx(PC, ChosenKey, 0.85f);
+}
+
+void FRanVfxAudioManager::PlayEnchantNoticeFeedback(ARanPlayerController* PC, int32 Grade)
+{
+	if (!PC) return;
+	if (!bAudioMuted && SFXVolume > 0.001f)
+	{
+		PlayRanSfx(PC, (Grade >= 9) ? TEXT("SFX_Ran_LevelUp") : TEXT("SFX_Ran_Grind_OK"), 0.80f);
+	}
+	if (APawn* Pawn = PC->GetPawn())
+	{
+		const FLinearColor Tint = (Grade >= 15)
+			? FLinearColor(1.0f, 0.52f, 0.10f)
+			: ((Grade >= 11) ? FLinearColor(0.88f, 0.22f, 0.96f) : FLinearColor(1.0f, 0.84f, 0.20f));
+		SpawnSkillNiagara(PC, ERanVfxArchetype::Buff, Pawn->GetActorLocation(), FRotator::ZeroRotator, Tint, 1.25f);
+	}
+}

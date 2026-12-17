@@ -1,0 +1,511 @@
+ActivityID	NotifyType	ObjectType	ObjectIDMain	ObjectIDSub	ProgressMax	RewardPoint	RewardBadge	Title	Desc
+0	1	0	-1	-1	10	220	Novice	Basic Training I	Reach Level 10
+1	0	0	-1	-1	20	220		Basic Training II	Reach Level 20
+2	0	0	-1	-1	30	250		Basic Training III	Reach Level 30
+3	0	0	-1	-1	40	250		Basic Training IV	Reach Level 40
+4	1	0	-1	-1	50	300	Trained	Basic Training V	Reach Level 50
+5	0	0	-1	-1	60	300		Body and Spirit Training I	Reach Level 60
+6	0	0	-1	-1	70	300		Body and Spirit Training II	Reach Level 70
+7	0	0	-1	-1	80	320		Body and Spirit Training III	Reach Level 80
+8	0	0	-1	-1	90	340		Body and Spirit Training IV	Reach Level 90
+9	1	0	-1	-1	100	500	Gallant	Lonely Training I	Reach Level 100
+10	0	0	-1	-1	110	600		Lonely Training II	Reach Level 110
+11	0	0	-1	-1	120	700		Lonely Training III	Reach Level 120
+12	0	0	-1	-1	130	740		Lonely Training IV	Reach Level 130
+13	0	0	-1	-1	140	800		Lonely Training V	Reach Level 140
+14	1	0	-1	-1	150	860	Veteran	Mental Training I	Reach Level 150
+15	0	0	-1	-1	160	860		Mental Training II	Reach Level 160
+16	0	0	-1	-1	170	900		Mental Training III	Reach Level 170
+17	0	0	-1	-1	180	940		Mental Training IV	Reach Level 180
+18	2	0	-1	-1	195	1300	Valiant	Mental Training V	Reach Level 195
+19	2	0	-1	-1	200	1450	Acme	Elite Training I	Reach Level 200
+20	2	0	-1	-1	210	1600	Master	Elite Training II	Reach Level 210
+21	2	0	-1	-1	220	1700		Elite Training III	Reach Level 220
+22	2	0	-1	-1	230	1750	Liege	Elite Training IV	Reach Level 230
+23	2	0	-1	-1	230	1900	The Peerless 10	Elite Training V	Reach Level 230
+24	1	1	0	1	50	250		Little Hooligan the Bully	Defeat 50 Hooligans
+25	1	1	6	0	100	250		Slasher the Bully I	Defeat 100 Slashers
+26	1	1	6	0	300	250		Slasher the Bully II	Defeat 300 Slashers
+27	1	1	7	0	50	250		Sushi Man	Defeat 50 Swordie Ardees
+28	1	1	7	7	1	250		Roaming Blood Robber	Defeat Blood Robber
+29	1	1	29	0	200	300		Chicken	Defeat 200 Chickens
+30	1	1	29	1	200	300		Stray Dog	Defeat 200 Stray Dogs
+31	1	1	36	3	1000	300		A Task Seem Easy	Defeat 1000 Skating Boys
+32	1	1	36	5	200	300		A Task Seem Hard	Defeat 200 Skating Masters
+33	1	1	36	1	200	300		Lost Dream N.B.A.	Defeat 200 Cripple Boys
+34	1	1	36	7	50	300		Broken Utility Pole	Defeat 50 Hodel
+35	1	1	16	5	50	300		Lost Motor Nerve	Defeat 50 Jackson
+36	1	1	36	10	50	300		Long Gone Olympics Medal	Defeat 50 Wrestlers
+37	1	1	16	14	5	300		Leader Always Hides	Defeat 5 Jackson Leader
+38	1	1	16	13	10	300		Hiding Joker	Defeat 10 Joker
+39	1	1	0	13	1000	300		Sanitizer	Defeat 1000 Rubbish Heap
+40	1	1	16	6	200	250		Guard Suppression	Defeat 200 Sacred Gate Defender
+41	1	1	16	0	200	300		My PET is Reformed	Defeat 200 Cordy
+42	1	1	17	0	100	300		Stop the Poor Construction	Defeat 100 Miner Fatties
+43	1	1	0	7	5	420		Punish City Outlaw I	Defeat Dark Swordsman Jr. 5 times
+44	2	1	0	7	10	560	Defeated Dark Swordsman Jr.	Punish City Outlaw II	Defeat Dark Swordsman Jr. 10 Times
+45	1	1	0	6	5	420		Hard to find Dark Swordsman	Defeat Dark Swordsman 5 Times
+46	2	1	0	6	10	600	Defeated Dark Swordsman	Hard to find Dark Swordsman II	Defeat Dark Swordsman 10 Times
+47	1	1	0	12	5	420		Unseen Ninja Knife I	Defeat Ninja Knife 5 Times
+48	2	1	0	12	10	660	Defeated Ninja	Unseen Ninja Knife II	Defeat Ninja Knife 10 Times
+49	1	1	0	9	5	420		Very Outgoing Ethereal Fist I	Defeat Ethereal Fist 5 Times
+50	2	1	0	9	10	660	Defeated Ethereal	Very Outgoing Ethereal Fist II	Defeat Ethereal Fist 10 Times
+51	1	1	13	4	300	560		Walking Dead	Defeat 300 Unknown Corpse
+52	1	1	13	8	300	660		Leonine School Janitor	Defeat 300 Janitor
+53	1	1	13	34	300	460		Harsh Underground Life I	Defeat 300 Boy Kahoy
+54	2	1	13	34	600	660	Brightened Dark	Harsh Underground Life II	Defeat 600 Boy Kahoy
+55	1	1	13	35	200	460		My Doggy	Defeat 200 Askal
+56	1	1	38	1	100	660		100 Tunas	Defeat 100 Fisherman
+57	1	1	36	16	1	620		Defeat Violent Baldie	Defeat Violent Baldie
+58	1	1	40	9	250	420		Guards and Inmates are all the same I	Defeat 250 Preso de Mayor
+59	1	1	40	9	500	760	Defeated Prison	Guards and inmates are all the same II	Defeat 500 Preso de Mayor
+60	1	1	40	11	100	460		Take care of the Corrupted Inmates	Defeat 100 Totoy Bato
+61	1	1	40	10	100	560		Defeat Corrupted Inmates	Defeat 100 Big Boy Maso
+62	1	1	40	29	1	420		Prison Break	Defeat Guillotine Master
+63	1	1	42	3	200	560		Hate Bugs	Defeat 200 Silver Higad
+64	1	1	42	2	200	560		Hates Moths	Defeat 200 Poisonous Gamu Gamo
+65	1	1	40	12	100	560		Sing at Home	Defeat 100 Jeproks
+66	1	1	40	15	100	560		Western	Defeat 100 Verdugo
+67	1	1	40	18	5	420		Soloist at Mid Hole I	Defeat Spice Boy 5 Times
+68	2	1	40	18	10	660	Annihilated	Soloist at Mid Hole II	Defeat Spice Boy 10 Times
+69	1	1	40	25	100	560		Wildarm the Outlaw of Root Hole	Defeat 100 Haring Braso
+70	1	1	40	26	100	460		Unstoppable Pretty Veyah	Defeat 100 Pretty Veyah
+71	1	1	57	13	5	1000		Depraved Astral Swordsman	Defeat Astral Swordsman 5 Times
+72	1	1	57	14	5	1000		Depraved Crimson Swordsman	Defeat Crimson Swordsman 5 Times
+73	1	1	57	5	5	1000		Great Experience wth Cruel Jupiter	Defeat Cruel Jupiter 5 Times
+74	1	1	44	2	100	420		Black Projectile I	Defeat 100 Black Cannon
+75	1	1	44	2	300	700		Black Projectile II	Defeat 300 Black Cannon
+76	1	1	44	8	100	420		Projectile Lost its Thrust I	Defeat 100 Powered Double Cannon
+77	2	1	44	8	300	700	Riding Rocket	Projectile Lost its Thrust II	Defeat 300 Powered Double Cannon
+78	1	1	44	6	500	400		Defeat Head.B Capturer I	Defeat 500 Red Rose
+79	1	1	44	6	3000	2000	Attacks Only 1	Defeat Head.B Capturer II	Defeat 3000 Red Rose
+80	1	1	46	3	20	550		Cube Lapse Battle I	Defeat Red Hair Warrior 20 Times
+81	2	1	46	3	50	1000	Cube Controller	Cube Lapse Battle II	Defeat Red Hair Warrior 50 Times
+82	1	1	44	21	200	550		Light Hating Poison Slicer I	Defeat 200 Poison Slicer
+83	2	1	44	21	400	1000	Lone Underground	Light Hating Poison Slicer II	Defeat 400 Poison Slicer
+84	1	1	44	23	50	550		Poison of Saliva I	Defeat 50 Poison Mutlocks
+85	2	1	44	23	100	1000	Dark Underground	Poison of Saliva II	Defeat 100 Poison Mutlocks
+86	1	1	48	10	200	550		Lycan from Another World I	Defeat 200 Titanium Crystal Bio Wolf
+87	2	1	48	10	400	1000	Wolf Tamer	Lycan from Another World II	Defeat 400 Titanium Crystal Bio Wolf
+88	1	1	48	12	40	550		Urga from Another World I	Defeat 40 Titanium Crystal Bio Bear
+89	2	1	48	12	100	1000	Urga Lifter	Urga from Another World II	Defeat 100 Titanium Crystal Bio Bear
+90	1	1	48	16	100	550		Dark Priest of Destruction I	Defeat 100 Black Wing of Witch
+91	2	1	48	16	250	1000	Exterminator	Dark Priest of Destruction II	Defeat 250 Black Wing of Witch
+92	1	1	48	15	100	550		The Might of Research Complex I	Defeat 100 Dr. Kepweng
+93	2	1	48	15	250	1000	Destroyer	The Might of Research Complex II	Defeat 250 Dr. Kepweng
+94	1	1	50	1	2000	550		Defeat Guard dog the predator I	Defeat 2000 Guard Dog
+95	2	1	50	1	5000	1000	Guard Dog Trainer	Defeat Guard dog the predator II	Defeat 5000 Guard Dog
+96	1	1	50	2	2000	550		Defeat Guard dog (Elite) the predator I	Defeat 2000 Guard Dog (Elite)
+97	2	1	50	2	5000	1000	Guard Dog (Elite)	Defeat Guard dog (Elite) the predator II	Defeat 5000 Guard Dog (Elite)
+98	1	1	50	3	2000	550		Tech Researcher who use work I	Defeat 2000 Tech Researcher
+99	2	1	50	3	5000	1000	Mutant Cleaner	Tech Researcher who use work II	Defeat 5000 Tech Research
+100	1	1	50	4	2000	550		Deadly Venom I	Defeat 2000 Tech Researcher (Elite)
+101	2	1	50	4	5000	1000	Mutant Hitman	Deadly Venom II	Defeat 5000 Tech Researcher (Elite)
+102	1	1	50	6	2000	550		Full Blast by Chance I	Defeat 2000 Labor Robot
+103	2	1	50	6	5000	1000	Labor Robot	Full Blast by Chance II	Defeat 5000 Labor Robot
+104	1	1	50	5	2000	550		Accidentally Full Blast I	Defeat 2000 Guard Robot
+105	2	1	50	5	5000	1000	Guard Robot	Accidentally Full Blast II	Defeat 5000 Guard Robot
+106	1	1	44	13	5	600		Take Over Head.B 30F Step 1	Defeat Mr Pet 5 Times
+107	2	1	44	13	10	1000	Head.B 30F	Take Over Head.B 30F Step 2	Defeat Mr Pet 10 Times
+108	1	1	44	14	5	600		Take Over Head.B 50F Step 1	Defeat Revolver 5 Times
+109	2	1	44	14	10	1000	Head.B 50F	Take Over Head.B 50F Step 2	Defeat Revolver 10 Times
+110	1	1	44	15	5	600		Take Over Head.B 90F Step 1	Defeat Ms Chemical 5 Times
+111	2	1	44	15	10	1000	Head.B 90F	Take Over Head.B 90F Step 2	Defeat Ms Chemical 10 Times
+112	1	1	44	18	5	600		Take Over Head.B Left Outwall Step 1	Defeat Time Cutter 5 Times
+113	2	1	44	18	10	1000	Head.B Left	Take Over Head.B Left Outwall Step 2	Defeat Time Cutter 10 Times
+114	1	1	44	31	5	600		Time Cutter Powered Step 1	Defeat Powered Time Cutter 5 Times
+115	2	1	44	31	10	1000	Head.B Director	Time Cutter Powered Step 2	Defeat Powered Time Cutter 10 Times
+116	1	1	44	19	5	600		Take Over Head.B Right Outwall Step 1	Defeat Eraser 5 Times
+117	2	1	44	19	10	1000	Head.B Right	Take Over Head.B Right Outwall Step 2	Defeat Eraser 10 Times
+118	1	1	44	29	5	600		Take Over Head.B Basement Step 1	Defeat Sponge 5 Times
+119	2	1	44	29	10	1000	Head.B Basement	Take Over Head.B Basement Step 2	Defeat Sponge 10 Times
+120	2	1	48	21	10	550	Reckless Fighter	Harsh Season	Defeat Lucifera 10 Times
+121	1	1	44	34	5	600		Take Over Head.B Director's Office Step 1	Defeat Geomancer (Chairman) 5 Times
+122	2	1	44	34	10	1000	Geomancer	Take Over Head.B Director's Office Step 2	Defeat Geomancer (Chairman) 10 Times
+123	1	1	44	35	5	1000		Terminator from Another World Step 1	Defeat Reflector 5 Times
+124	2	1	44	35	10	2000	Conqueror	Terminator from Another World Step 2	Defeat Reflector 10 Times
+125	1	1	57	25	5	1000		Overpowering Terminator Step 1	Defeat Reflector E-Room 5 Times
+126	2	1	57	25	10	2000	Suppress Reflector	Overpowering Terminator Step 2	Defeat Reflector E-Room 10 Times
+127	1	1	42	9	5	1000		The Strongest Experiment Creature I	Defeat Ultimate Destroyer 5 Times
+128	2	1	42	9	10	2000	Punisher	The Strongest Experiment Creature II	Defeat Ultimate Destroyer 10 Times
+129	1	1	42	10	5	1000		Defeat Powerful Giant Hawk Step 1	Defeat Giant Hawk 5 Times
+130	2	1	42	10	10	2000	Punisher of Giant	Defeat Powerful Giant Hawk Step 2	Defeat Giant Hawk 10 Times
+131	1	1	50	7	5	1000		Defeat Veno Step 1	Defeat Veno 5 Times
+132	2	1	50	7	10	2000	Tracer in the Dark	Defeat Veno Step 2	Defeat Veno 10 Times
+133	1	1	50	8	5	1000		Suppress Poisonous Mutant 1	Defeat Boss Mutant 5 Times
+134	2	1	50	8	10	2000	Mutant Hunter	Suppress Poisonous Mutant 2	Defeat Boss Mutant 10 Times
+135	1	1	50	9	5	1000		Suppress Bigbot Step 1	Defeat Bigbot 5 Times
+136	2	1	50	9	10	2000	Supreme	Suppress Bigbot Step 1	Defeat Bigbot 10 Times
+137	1	1	57	23	1	400		Rescue Returned Sonya 1	Defeat 'Sonya' the returned student
+138	1	1	57	24	1	800		Rescue Returned Sonya 2	Defeat Demented Sonya
+139	1	1	57	26	1	1600		Rescue Returned Sonya 3	Defeat Wicked Sonya
+140	2	1	57	27	1	3000	Buddy Knight	Rescue Returned Sonya 4	Defeat 'Possessed Sonya'
+141	2	1	57	27	5	4000	Extreme Savior	Endless Rescue Mission	Defeat Sonya the Tormenter 5 Times
+142	2	2	23	0	1000	2000	PK Competitor	Know Me & Know You	Kill 1000 Player (Practicing Yard)
+143	1	2	211	0	10	250		Seize SG E-Room I	Kill 10 Other player SG E-Room
+144	1	2	212	0	10	250		Seize MP E-Room I	Kill 10 Other player MP E-Room
+145	1	2	213	0	10	250		Seize PHX E-Room I	Kill 10 Other player PHX E-Room
+146	1	2	214	0	10	250		Seize TH E-Room I	Kill 10 Other player TH E-Room
+147	1	2	211	0	100	600		Seize SG E-Room II	Kill 100 Other Player SG E-Room
+148	1	2	212	0	100	600		Seize MP E-Room II	Kill 100 Other Player MP E-Room
+149	1	2	213	0	100	600		Seize PHX E-Room II	Kill 100 Other Player PHX E-Room
+150	1	2	214	0	100	600		Seize TH E-Room II	Kill 100 Other Player TH E-Room
+151	1	2	211	0	1000	1000		Seize SG E-Room III	Kill 1000 Other Player SG E-Room
+152	1	2	212	0	1000	1000		Seize MP E-Room III	Kill 1000 Other Player MP E-Room
+153	1	2	213	0	1000	1000		Seize PHX E-Room III	Kill 1000 Other Player PHX E-Room
+154	1	2	214	0	1000	1000		Seize TH E-Room III	Kill 1000 Other Player TH E-Room
+155	2	2	211	0	3000	2000	Strong of SG E-Room	Seize SG E-Room IV	Kill 3000 Other Player SG E-Room
+156	2	2	212	0	3000	2000	Strong of MP E-Room	Seize MP E-Room IV	Kill 3000 Other Player MP E-Room
+157	2	2	213	0	3000	2000	Strong of PHX E-Room	Seize PHX E-Room IV	Kill 3000 Other Player PHX E-Room
+158	2	2	214	0	3000	2000	Strong of TH E-Room	Seize TH E-Room IV	Kill 3000 Other Player TH E-Room
+159	2	2	211	0	5000	4000	Strongest of SG E-Room	Seize SG E-Room V	Kill 5000 Other Player SG E-Room
+160	2	2	212	0	5000	4000	Strongest of MP E-Room	Seize MP E-Room V	Kill 5000 Other Player MP E-Room
+161	2	2	213	0	5000	4000	Strongest of PHX E-Room	Seize PHX E-Room V	Kill 5000 Other Player PHX E-Room
+162	2	2	214	0	5000	4000	Strongest of TH E-Room	Seize TH E-Room V	Kill 5000 Other Player TH E-Room
+163	2	2	211	0	10000	5000	Elite 100 of SG E-Room	Seize SG E-Room VI	Kill 10000 Other Player SG E-Room
+164	2	2	212	0	10000	5000	Elite 100 of MP E-Room	Seize MP E-Room VI	Kill 10000 Other Player MP E-Room
+165	2	2	213	0	10000	5000	Elite 100 of PHX E-Room	Seize PHX E-Room VI	Kill 10000 Other Player PHX E-Room
+166	2	2	214	0	10000	5000	Elite 100 of TH E-Room	Seize TH E-Room VI	Kill 10000 Other Player TH E-Room
+167	1	2	251	0	50	250		For the Club I	Kill 50 Other Club Members (CDM)
+168	1	2	251	0	100	600		For the Club II	Kill 100 Other Club Members (CDM)
+169	1	2	251	0	300	800		For the Club III	Kill 300 Other Club Members (CDM)
+170	2	2	251	0	500	1000	Strong of CDM	For the Club IV	Kill 500 Other Club Members (CDM)
+171	2	2	251	0	1000	2000	Strongest of CDM	For the Club V	Kill 1000 Other Club Members (CDM)
+172	2	2	251	0	2000	3000	Elite 100 of CDM	For the Club VI	Kill 2000 Other Club Members (CDM)
+173	1	2	222	0	10	250		Take Saint Power Plant I	Kill 10 Other School Students (TR)
+174	1	2	222	0	100	600		Take Saint Power Plant II	Kill 100 Other School Students (TR)
+175	1	2	222	0	500	1000		Take Saint Power Plant III	Kill 500 Other School Students (TR)
+176	1	2	222	0	1000	2000		Take Saint Power Plant IV	Kill 1000 Other School Students (TR)
+177	1	2	222	0	5000	4000		Take Saint Power Plant V	Kill 5000 Other School Students (TR)
+178	2	2	222	0	10000	6000	Pacifist	Take Saint Power Plant VI	Kill 10000 Other School Students (TR)
+179	2	2	222	0	20000	8000	Peacemaker	Take Saint Power Plant VII	Kill 20000 Other School Students (TR)
+180	2	2	222	0	50000	10000	The 100 Saviors	Take Saint Power Plant VIII	Kill 50000 Other School Students (TR)
+181	0	3	3	0	1	240		City Explorer I	Reach Sacred Gate Hole
+182	0	3	6	0	1	240		City Explorer II	Reach Mystic Peak Hole
+183	0	3	9	0	1	240		City Explorer III	Reach Phoenix Hole
+184	0	3	10	0	1	240		Lost School I	Reach Leonine School
+185	0	3	11	0	1	240		Lost School II	Reach Leonine School Main Center 1F
+186	0	3	16	0	1	240		Explore Trading Hole I	Reach Trading Hole
+187	0	3	18	0	1	240		Explore Pier I	Reach Wharf
+188	0	3	21	0	1	240		Explore Pier II	Reach Hangout 3F_Ch1
+189	0	3	31	0	1	240		Explore Saint Wedding Hall	Approach Wedding Hall at Market Plaza
+190	0	3	24	0	1	240		Play Extra Stage	Participate in ExtraStage N-practicing Yard
+191	0	3	30	0	1	300		Lost School III	Reach Leonine School B3
+192	0	3	28	0	1	300		Explore Middle Hole	Reach Middle Hole
+193	0	3	250	0	1	300		Explore Trading Hole II	Reach Trading Hole No.4 Tunnel
+194	0	3	27	0	1	300		Explore Trading Hole III	Reach Saint Private Prison
+195	0	3	32	0	1	300		Explore Trading Hole IV	Reach Prison Lab
+196	0	3	33	0	1	300		Explore Trading Hole V	Reach Lab 7
+197	0	3	29	0	1	300		Explore Root Hole I	Reach Root Hole
+198	0	3	46	0	1	300		Explore Root Hole II	Reach Head.B 1F
+199	0	3	251	0	1	300		Play Club Death Match	Reach Club Death Match Zone
+200	0	3	214	0	1	300		Explore Trading E-Room	Reach Trading Hole E-Room
+201	0	3	211	0	1	300		Explore SG E-Room	Reach SG Hole E-Room
+202	0	3	212	0	1	300		Explore MP E-Room	Reach MP Hole E-Room
+203	0	3	213	0	1	300		Explore Phoenix E-Room	Reached PH Hole E-Room
+204	0	3	42	0	1	350		Explore Root Hole III	Access Head.B Basement
+205	0	3	40	0	1	350		Explore Root Hole IV	Reach Head.B Director's Office
+206	0	3	45	0	1	350		Explore Root Hole V	Reach Another World North Sanctuary
+207	0	3	252	0	1	350		Hidden Explorer I	Access Saint Research Complex
+208	0	3	221	0	1	350		Hidden Explorer II	Reach Saint Power Plant
+209	0	3	222	0	1	350		Play Power Plant Tyranny	Reach Saint Power Plant Tyranny
+210	0	4	161	5	1	160		Sable the All Students' Desire	Acquire the stated mount
+211	1	4	161	6	1	200	Passionate	Sable Mark II the All Students' Desire	Acquire the stated mount
+212	0	4	161	8	1	200		SkyLock the All Students' Desire	Acquire the stated mount
+213	0	4	161	9	1	200		Skylock Quad the All Students' Desire	Acquire the stated mount
+214	1	4	161	71	1	240	Passionate Helper	Signus the All Students' Desire	Acquire the stated mount
+215	1	4	161	72	1	240	Passionate Mania	Active the All Students' Desire	Acquire the stated mount
+216	1	4	161	73	1	240	Passionate Biker	Hyper Force the All Students' Desire	Acquire the stated mount
+217	0	4	163	126	1	200		For the Victory	Acquired Battle Flag for Bike
+218	0	4	142	8	1	200		My Partner Husky	Acquired SIberian Husky Card
+219	0	4	142	9	1	200		My Partner White Tiger	Acquired White Baby Tiger Card
+220	0	4	142	11	1	200		My Partner Ranny Bear	Acquired Ranny Bear Card
+221	0	4	142	12	1	200		My Partner Ranny Owl	Acquired Ranny Owl
+222	0	4	142	13	1	200		My Partner Ranny Parrot	Acquired Ranny Parrot
+223	0	4	162	3	20	160		Secured Board Battery	Collect 20 Ganil Plasma Battery (100%)
+224	0	4	163	153	20	160		Secured Bike Fuel	Collect 20 BIKE Fuel (100%)
+225	0	4	11	0	20	300		Prepare for Weapon Enhance	Collect 20 Bur
+226	0	4	11	1	20	300		Prepare for Gear Enhance	Collect 20 Protection Potion
+227	0	4	11	4	20	300		Prepare for Weapon Enhance II	Collect 20 Fine Burr
+228	0	4	11	6	20	300		Prepare for Gear Enhance II	Collect 20 Luxury Protection Potion
+229	0	4	16	5	2	200		Prepare for Weapon Enhance III	Collect 2 Ganil Piece
+230	0	4	16	6	2	200		Prepare for Gear Enhance III	Collect 2 Bail Piece
+231	0	4	11	12	20	300		Prepare for Fire Resistance	Collect 20 Iron Enhancer
+232	0	4	11	16	20	300		Prepare for Poison Resistance	Collect 20 Silver Enhancer
+233	0	4	11	20	20	300		Prepare for Electric Resistance	Collect 20 Sodium Enhancer
+234	0	4	11	17	20	300		Prepare for Ice Resistance	Collect 20 Crystal Enhancer
+235	0	4	11	18	20	300		Prepare for Wind Resistance	Collect 20 Bone Powder Enhancer
+236	0	4	11	19	20	300		Prepare for Wind Resistance II	Collect 20 Opulent Bone Powder Enhancer
+237	0	4	11	11	20	300		Prepare for Fire Resistance II	Collect 20 Fine Iron Enhancer
+238	0	4	11	13	20	300		Prepare for Electric Resistance II	Collect 20 Fine Sodium Enhancer
+239	0	4	11	14	20	300		Prepare for Ice Resistance II	Collect 20 Fine Crystal Enhancer
+240	0	4	11	15	20	300		Prepare for Poison Resistance II	Collect 20 Fine Silver Enhancer
+241	0	4	117	5	30	300	Lucid Spokesman	Relaxed Conversation I	Possess 30 of Megaphone
+242	0	4	117	5	40	300	Noble Spokesman	Relaxed Conversation II	Possess 40 of Megaphone
+243	0	4	111	38	20	340		20 Lunch Box - Fury Potion	Collect 20 of the stated Lunch Box.
+244	0	4	111	39	20	340		20 Lunch Box - Hardness Potion	Collect 20 of the stated Lunch Box.
+245	0	4	111	40	20	340		20 Lunch Box - Concentration Potion	Collect 20 of the stated Lunch Box.
+246	0	4	111	41	20	340		20 Lunch Box - Evasion Potion	Collect 20 of the stated Lunch Box.
+247	0	4	111	42	20	340		20 Lunch Box - Furious Potion	Collect 20 of the stated Lunch Box.
+248	0	4	111	43	20	340		20 Lunch Box - Metal Potion	Collect 20 of the stated Lunch Box.
+249	0	4	83	3	50	340		Back Always	Possess 50 Campus Return Card
+250	0	4	117	44	30	340		Costume Detacher	Possess 30 Costume Remover
+251	0	4	133	3	1	400		Safe Resurrection Rosary	Possess 1 Ultima Training Rosary [7D]
+252	0	4	117	15	1	340		Always a Start	Possess 1 Start Point Pass
+253	0	4	117	9	1	340	Public	Public Transportation Lover	Possess 1 Bus pass
+254	0	4	117	19	1	340		Back to where I was	Possess 1 Back Point pass
+255	0	4	83	4	1	340		Back Always II	Possess 1 Campus Return Card
+256	0	4	117	31	1	340		Check Locker	Possess 1 Emergency Locker Link Card
+257	0	4	117	151	1	340		Check Mail Anywhere	Possess 1 Postbox Card
+258	0	4	117	39	10	340		Salesman	Possess 10 Personal Store Permit
+259	0	4	118	25	1	340	Friend	7 Days with Friends	Possess 1 Buddy Transport Card
+260	0	4	52	1	1	340		True Outfit of Swordsman	Acquired Kendo Coat [C]
+261	0	4	51	1	1	340		True Outfit of Brawler	Acquired Judo Robe [C]
+262	0	4	39	1	1	340		True Outfit of Archer	Acquired Tight Suit [C]
+263	0	4	40	1	1	340		True Outfit of Shaman	Acquired Cleric Cloth (C)
+264	0	4	248	1	1	340		True Outfit of Scientist	Acquired Trainee Suit
+265	0	4	8	2	90	340		Cure Abnormal Condition	Collect 90 Refine Pill
+266	0	4	142	58	1	220		Acquire PET Attack Aid skill	Collect the stated PET Aid Scroll
+267	0	4	142	59	1	220		Acquire PET Defense Aid skill	Collect the stated PET Aid Scroll
+268	0	4	142	60	1	220		Acquire PET Take Potion skill	Collect the stated PET Aid Scroll
+269	2	4	301	235	1	400	The Tamer	My Partner Ranny Stone	Acquire PET Ranny Stone
+270	0	4	142	64	1	300		Acquire PET HP Recovery skill	Collect Scroll of stated PET skill
+271	0	4	142	61	1	300		Acquire PET Collect Gold skill	Collect Scroll of stated PET skill
+272	0	4	142	66	1	300		Acquire PET Collect All skill	Collect Scroll of stated PET skill
+273	0	4	301	236	1	1000		Weapon Vambrace of Assailant	Acquire the stated weapon.
+274	0	4	301	239	1	1000		Weapon Heavy Vambrace of Assailant	Acquire the stated weapon.
+275	0	4	301	242	1	1000		Weapon Vital Vambrace of Assailant	Acquire the stated weapon.
+276	0	4	301	245	1	1000		Weapon Vital Vambrace of Assailant	Acquire the stated weapon.
+277	0	4	301	248	1	1000		Weapon Azure Sword	Weapon Azure Sword
+278	0	4	301	251	1	1000		Weapon Azure Sword	Acquire the stated weapon.
+279	0	4	301	254	1	1000		Weapon Vital Azure Sword	Acquire the stated weapon.
+280	0	4	301	257	1	1000		Weapon Vital Azure Sword	Acquire the stated weapon.
+281	0	4	301	260	1	1000		Weapon Seven Blade	Acquire the stated weapon.
+282	0	4	301	263	1	1000		Weapon General Meck's Bow	Acquire the stated weapon.
+283	0	4	301	266	1	1000		Weapon Cannon Bow	Acquire the stated weapon.
+284	0	4	301	269	1	1000		Weapon Cannon Bow	Acquire the stated weapon.
+285	0	4	301	272	1	1000		Weapon Vital Cannon Bow	Acquire the stated weapon.
+286	0	4	301	275	1	1000		Weapon Vital Cannon Bow	Acquire the stated weapon.
+287	0	4	301	278	1	1000		Weapon Hermit's Aero Spear	Acquire the stated weapon.
+288	0	4	301	281	1	1000		Weapon Hermit's Aero Spear	Acquire the stated weapon.
+289	0	4	301	284	1	1000		Weapon Staff of Soul Ravager	Acquire the stated weapon.
+290	0	4	301	287	1	1000		Weapon Blast Gun	Acquire the stated weapon.
+291	0	4	301	290	1	1000		Weapon Magnetic Railgun	Acquire the stated weapon.
+292	0	4	301	293	1	1000		Weapon Magnetic Portalgun	Acquire the stated weapon.
+293	0	4	77	25	1	1000		Honor Ganjiang Sword	Acquire the stated weapon.
+294	0	4	77	26	1	1000		Honor Kitchen Blade	Acquire the stated weapon.
+295	0	4	77	27	1	1000		Honor Lite Tian Wu Sword	Acquire the stated weapon.
+296	0	4	77	28	1	1000		Honor Xuan Wu Gauntlet	Acquire the stated weapon.
+297	0	4	77	29	1	1000		Honor Heavy Silver Gaunts	Acquire the stated weapon.
+298	0	4	77	30	1	1000		Honor Lite Xuan Wu Gaunts	Acquire the stated weapon.
+299	0	4	77	31	1	1000		Honor Upgraded Horn Bow	Acquire the stated weapon.
+300	0	4	77	32	1	1000		Honor Upgraded Genie Bow	Acquire the stated weapon.
+301	0	4	77	33	1	1000		Honor Lite Genie Bow	Acquire the stated weapon.
+302	0	4	77	34	1	1000		Honor Mystical Spear	Acquire the stated weapon.
+303	0	4	77	35	1	1000		Honor Deadly Spirit Wand	Acquire the stated weapon.
+304	0	4	77	77	1	1000		Glory Cross Shotgun	Acquire the stated weapon.
+305	0	4	77	78	1	1000		Glory Washington Sniper Rifle	Acquire the stated weapon.
+306	0	4	77	79	1	1000		Glory Dayton Electron Gun	Acquire the stated weapon.
+307	0	4	301	237	1	2000		Perfect Vambrace of Assailant	Acquire the stated weapon.
+308	0	4	301	240	1	2000		Perfect Heavy Vambrace of Assailant	Acquire the stated weapon.
+309	0	4	301	243	1	2000		Perfect Vital Vambrace of Assailant	Acquire the stated weapon.
+310	0	4	301	246	1	2000		Perfect Vital Vambrace of Assailant	Acquire the stated weapon.
+311	0	4	301	249	1	2000		Perfect Azure Sword	Acquire the stated weapon.
+312	0	4	301	252	1	2000		Perfect Azure Sword	Acquire the stated weapon.
+313	0	4	301	255	1	2000		Perfect Vital Azure Sword	Acquire the stated weapon.
+314	0	4	301	258	1	2000		Perfect Vital Azure Sword	Acquire the stated weapon.
+315	0	4	301	261	1	2000		Perfect Seven Blade	Acquire the stated weapon.
+316	0	4	301	264	1	2000		Perfect General Meck's Bow	Acquire the stated weapon.
+317	0	4	301	267	1	2000		Perfect Cannon Bow	Acquire the stated weapon.
+318	0	4	301	270	1	2000		Perfect Cannon Bow	Acquire the stated weapon.
+319	0	4	301	273	1	2000		Perfect Vital Cannon Bow	Acquire the stated weapon.
+320	0	4	301	276	1	2000		Perfect Vital Cannon Bow	Acquire the stated weapon.
+321	0	4	301	279	1	2000		Perfect Hermit's Aero Spear	Acquire the stated weapon.
+322	0	4	301	282	1	2000		Perfect Hermit's Aero Spear	Acquire the stated weapon.
+323	0	4	301	285	1	2000		Perfect Staff of Soul Ravager	Acquire the stated weapon.
+324	0	4	301	288	1	2000		Perfect Blast Gun	Perfect Blast Gun
+325	0	4	301	291	1	2000		Perfect Magnetic Railgun	Acquire the stated weapon.
+326	0	4	301	294	1	2000		Perfect Magnetic Portalgun	Acquire the stated weapon.
+327	1	4	161	75	1	2000	Optimus Discoverer	Anyone can have it	Acquire "Optimus" from Veno
+328	0	4	302	16	1	500		Acquire Kingcraft Bracelet	Acquire the stated bracelet
+329	0	4	302	17	1	500		Acquire Providence Bracelet	Acquire the stated bracelet
+330	0	4	302	18	1	500		Acquire Guidance Bracelet	Acquire the stated bracelet
+331	0	4	142	63	1	400		Acquire PET Collect Enhancer skill	Collect Scroll of PET Collect Enhancer
+332	0	4	16	5	20	1000		Advanced Weapon Enhance	Collect 20 Piece of Ganil Piece
+333	0	4	16	6	20	1000		Advanced Gear Enhance	Collect 20 Bail Piece
+334	0	4	243	1	1	120		Advanced Top of Brawler	Acquire the MoonStone set top (C).
+335	0	4	243	5	1	120		Advanced Top of Swordsman	Acquire the MoonStone set top (C).
+336	0	4	243	9	1	120		Advanced Top of Archer	Acquire the MoonStone set top (C).
+337	0	4	243	13	1	120		Advanced Top of Shaman	Acquire the MoonStone set top (C).
+338	0	4	243	17	1	120		Advanced Top of Extreme	Acquire the MoonStone set top (C).
+339	0	4	248	42	1	120		Advanced Top of Scientist	Acquire the MoonStone set top (C).
+340	0	4	164	74	1	120		Adoniechus Bracelet B	Acquire the stated bracelet (5H)
+341	0	4	184	194	1	120		Adoniechus Bracelet C	Acquire the stated bracelet (5H)
+342	0	5	4	0	10	60		Eat 10 Bread in Tears	Eat 10 Bread
+343	2	5	4	0	50	60	Ate Bread in Tears	Eat 50 Bread in Tears	Eat 50 Bread
+344	0	5	117	5	5	120		Easy-Need Communication I	Used 5 of Megaphone
+345	0	5	117	5	10	120		Easy-Need Communication II	Used 10 of Megaphone
+346	0	5	117	5	30	280		Need Communication I	Used 30 of Megaphone
+347	0	5	117	5	40	280		Need Communication II	Used 40 of Megaphone
+348	0	5	117	5	70	450		Need Communication III	Used Megaphone 70 Times
+349	1	5	117	5	100	450		Need Communication IV	Used Megaphone 100 Times
+350	0	5	111	38	5	120		Eat 5 Attack Lunch Box	Eat 5 of the stated Lunch Box
+351	0	5	111	38	20	280		Eat 20 Attack Lunch Box	Eat 20 of the stated Lunch Box
+352	1	5	111	38	50	420		Eat 50 Attack Lunch Box	Eat 50 of the stated Lunch Box
+353	0	5	111	39	5	120		Eat 5 Defense Lunch Box	Eat 5 of the stated Lunch Box
+354	0	5	111	39	20	280		Eat 20 Defense Lunch Box	Eat 20 of the stated Lunch Box
+355	1	5	111	39	50	420		Eat 50 Defense Lunch Box	Eat 50 of the stated Lunch Box
+356	0	5	111	40	5	120		Eat 5 Accuracy Lunch Box	Eat 5 of the stated Lunch Box
+357	0	5	111	40	20	280		Eat 20 Accuracy Lunch Box	Eat 20 of the stated Lunch Box
+358	1	5	111	40	50	420		Eat 50 Accuracy Lunch Box	Eat 50 of the stated Lunch Box
+359	0	5	111	41	5	120		Eat 5 Evasion Lunch Box	Eat 5 of the stated Lunch Box
+360	0	5	111	41	20	280		Eat 20 Evasion Lunch Box	Eat 20 of the stated Lunch Box
+361	1	5	111	41	50	420		Eat 50 Evasion Lunch Box	Eat 50 of the stated Lunch Box
+362	0	5	111	42	5	120		Eat 5 Att & Acc Lunch Box	Eat 5 of the stated Lunch Box
+363	0	5	111	42	20	280		Eat 20 Att & Acc Lunch Box	Eat 20 Att & Acc Lunch Box
+364	1	5	111	42	50	420		Eat 50 Att & Acc Lunch Box	Eat 50 Att & Acc Lunch Box
+365	0	5	111	43	5	120		Eat 5 Def & Eva Lunch Box	Eat 5 of the stated Lunch Box
+366	0	5	111	43	20	280		Eat 20 Def & Eva Lunch Box	Eat 20 of the stated Lunch Box
+367	1	5	111	43	50	420		Eat 50 Def & Eva Lunch Box	Eat 50 of the stated Lunch Box
+368	0	5	11	0	5	120		5 Weapon Enhance Record	Used 5 Burr
+369	0	5	11	0	20	360		20 Weapon Enhance Record	Used 20 Burr
+370	1	5	11	0	60	600		60 Weapon Enhance Record	Used 60 Burr
+371	0	5	11	1	5	120		5 Gear Enhance Record	Used 5 Protection Potion
+372	0	5	11	1	20	360		20 Gear Enhance Record	Used 20 Protection Potion
+373	1	5	11	1	60	600		60 Gear Enhance Record	Used 60 Protection Potion
+374	0	5	11	4	5	120		5 Weapon Enhance Record II	Used 5 Fine Burr
+375	0	5	11	4	20	360		20 Weapon Enhance Record II	
+376	1	5	11	4	60	600		60 Weapon Enhance Record II	Used 60 Fine Burr
+377	0	5	11	6	5	120		5 Defense Gear Enhance II	Used 5 Luxury Protection Potion
+378	0	5	11	6	20	360		20 Defense Gear Enhance Record II	Used 20 Luxury Protection Potion
+379	1	5	11	6	60	600		60 Defense Gear Enhance Record II	Used 60 Luxury Protection Potion
+380	0	5	11	0	100	650		100 Weapon Enhance Record	Used 100 Burr
+381	0	5	11	1	100	650		100 Gear Enhance Record	Used 100 Protection Potion
+382	2	5	11	0	300	700	Master Weapon	300 Weapon Enhance Record	Used 300 Burr
+383	2	5	11	1	300	700	Master Defense	300 Gear Enhance Record	Used 300 Protection Potion
+384	0	5	11	4	100	650		100 Weapon Enhance Record II	Used 100 Fine Burr
+385	0	5	11	6	100	650		100 Defense Gear Enhance Record II	Used 100 Luxury Protection Potion
+386	2	5	11	4	300	700	Weapon Enhance	300 Weapon Enhance II	Used 300 Fine Burr
+387	2	5	11	6	300	700	Defense Gear	300 Defense Gear Enhance II	Used 300 Luxury Protection Potion
+388	0	5	117	113	1	150		Pet Ability Improvement	Used PET Dual Skill Card
+389	0	5	142	52	2	150	Pet Namer	My PET's Name	Used PET Name Card 2 Times
+390	0	5	142	53	3	150		My Pet Style	Used 3 PET Color Card
+391	2	5	117	44	20	300	Millionaire	Hard Task	Used 20 Costume Remover
+392	0	5	117	34	1	150		1 Small Adjustment	Used 1 Oblivion Potion A
+393	0	5	117	35	1	180		1 Big Adjustment	Used 1 Oblivion Potion B
+394	0	5	117	34	3	200		3 Small Adjustments	Used 3 Oblivion Potion A
+395	0	5	117	35	3	220		3 Big Adjustments	Used 3 Oblivion Potion B
+396	2	5	117	34	5	300	Oblivion Adjuster	5 Small Adjustments	Used 5 Oblivion Potion A
+397	2	5	117	35	5	300	Oblivion Applier	5 Big Adjustments	Used 5 Oblivion Potion B
+398	0	5	117	36	1	200		1 Small Change	Used 1 Oblivion Potion C
+399	0	5	117	37	1	200		1 Big Change	Used 1 Oblivion Potion D
+400	0	5	117	36	4	300		4 Small Changes	Used 4 Oblivion Potion C
+401	0	5	117	37	4	300		4 Big Changes	Used 4 Oblivion Potion D
+402	2	5	117	36	7	600	Oblivion Practician	7 Small Changes	Used 7 Oblivion Potion C
+403	2	5	117	37	7	600	Oblivion Expert	7 Big Changes	Used 7 Oblivion Potion D
+404	0	5	117	38	1	600		Reborn 1	Used Oblivion Potion E 1 Time
+405	0	5	117	38	3	700		Reborn 3	Used Oblivion Potion E 3 Times
+406	1	5	117	38	5	1000		Reborn 5	Used Oblivion Potion E 5 Times
+407	0	5	162	2	1	150		Board Fuel Consume	Used Plasma Battery (100%) 1 Time
+408	0	5	162	1	5	300		Low Board Fuel Consume	Used Ganil Plasma Battery (100%) 5 Times
+409	0	5	163	152	1	150		Bike Fuel Consume	Used BIKE Fuel (100%) 1 Time
+410	0	5	163	154	5	300		Low Bike Fuel Consume	Used BIKE Fuel (100%) 5 Times
+411	1	5	162	3	30	400		Massive Board Fuel Consume	Used Ganil Plasma Battery (100%) 30 Times
+412	1	5	163	153	30	400		Massive Bike Fuel Consume	Used Bike Fuel (100%) 30 Times
+413	0	5	163	151	1	150		My Own Bike	Used Bike Color Change Card 1 Time
+414	1	5	163	151	5	300		Bike Designer	Used BIKE Color Change Card 5 Times
+415	0	5	118	30	5	300		Just Drive!	Used Taxi Card 5 Times
+416	0	5	118	30	50	500		Hey, Drive!	Used Taxi Card 50 Times
+417	1	5	118	30	100	700		My Own Call Taxi	Used Taxi Card 100 Times
+418	0	5	118	23	1	100		Family	Used New Character Card 1 Time
+419	0	5	118	23	3	200		Family	Used 3 New Character Card
+420	1	5	118	23	5	300		Big Family	Used 5 New Character Card
+421	2	5	185	37	1	150	Renamed	New Life	Used Name Change Card 1 Time
+422	1	5	185	37	5	400		Master of Disguise	Used Name Change Card 5 Times
+423	0	5	118	28	5	300		Stylist	Used Hair Style Card 5 Times
+424	0	5	118	29	5	300		Hair Styler	Used Hair Color Card 5 Times
+425	0	5	118	25	10	150		Run to Friend 10 Times	Used 10 Buddy Teleport Card
+426	2	5	118	25	50	400	Loyal Friend	Run to Friend 50 Times	Used Buddy Teleport Card 50 Times
+427	1	5	118	25	100	600		100 Runs to Friend	Used Buddy Teleport Card 100 Times
+428	0	5	117	19	10	150		10 Runs Back to Past	Used 10 Back Point Card
+429	0	5	117	19	50	400		50 Runs Back to Past	Used Back Point Card 50 Times
+430	1	5	117	19	100	600		100 Runs Back to Past	Used Back Point Card 100 Times
+431	0	5	117	9	10	150		Public Transportation Lover	Used Bus Pass 10 Times
+432	0	5	117	9	50	400		Public Transportation Lover	Used Bus Pass 50 Times
+433	1	5	117	9	100	600		Public Transportation Lover	Used Bus Pass 100 Times
+434	0	5	83	3	10	150		10 Safe Back to School Record	Used Campus Return Card 10 Times
+435	0	5	83	3	50	400		50 Safe Back to School Record	Used Campus Return Card 50 Times
+436	1	5	83	3	100	600		100 Safe Return Record	Used Campus Return Card 100 Times
+437	0	5	83	4	10	150		10 Safe Return Record II	Used Campus Return Card 10 Times
+438	0	5	83	4	50	400		50 Safe Back to School Record II	Used Campus Return Card 50 Times
+439	1	5	83	4	100	600		100 Safe Return Record II	Used Campus Return Card 100 Times
+440	0	5	133	3	20	150		20 Times Resurrection Master	Used Resurrection Rosary 20 Times
+441	1	5	133	3	60	300		Master of Resurrections of 60 Times	Used Resurrection Rosary 60 Times
+442	2	5	117	39	100	600	Biz Magnate	100 Times of Sales	Used Personal Shop Permit 100 Times
+443	1	5	117	39	500	800		500 Sales	Used Store Business Permit 500 Times
+444	0	5	111	3	500	200		Take HP 30% Recovery	Ingested 500 of Recoveries
+445	0	5	111	6	500	200		Take HP 50% Recovery	Ingested 500 of Recoveries
+446	0	5	111	9	500	200		Take HP+MP+SP 30% Recovery	Ingested 500 of Recoveries
+447	0	5	111	12	500	200		Take HP+MP+SP 50% Recovery	Ingested 500 of Recoveries
+448	1	5	111	3	2000	400		Take HP 30% Recovery II	Ingested 2000 of Recoveries
+449	1	5	111	6	2000	400		Take HP 50% Recovery II	Ingested 2000 of Recoveries
+450	1	5	111	9	2000	400		Take HP+MP+SP 30% Recovery II	Ingested 2000 of Recoveries
+451	1	5	111	12	2000	400		Take HP+MP+SP 50% Recovery II	Ingested 2000 of Recoveries
+452	0	9	1	0	10	150		Speed of 10	Pick up the stated Q Box 10 Times
+453	0	9	2	0	10	150		Crazy of 10	Pick up the stated Q Box 10 Times
+454	0	9	3	0	10	150		Power Up of 10	Pick up the stated Q Box 10 Times
+455	0	9	4	0	10	150		EXP Up of 10	Pick up the stated Q Box 10 Times
+456	0	9	6	0	10	150		Lucky of 10	Pick up the stated Q Box 10 Times
+457	0	9	9	0	10	150		Speed Up Max of 10	Pick up the stated Q Box 10 Times
+458	0	9	10	0	10	150		Madness of 10	Pick up the stated Q Box 10 Times
+459	0	9	11	0	10	150		Power Up Max of 10	Pick up the stated Q Box 10 Times
+460	0	9	12	0	10	150		Heal of 10	Pick up the stated Q Box 10 Times
+461	0	9	1	0	50	600		Speed of 50	Pick up the stated Q Box 50 Times
+462	0	9	2	0	50	600		Crazy of 50	Pick up the stated Q Box 50 Times
+463	0	9	3	0	50	600		Power Up of 50	Pick up the stated Q Box 50 Times
+464	0	9	4	0	50	600		EXP Up of 50	Pick up the stated Q Box 50 Times
+465	0	9	6	0	50	600		Lucky of 50	Pick up the stated Q Box 50 Times
+466	0	9	9	0	50	600		Speed Up Max of 50	Pick up the stated Q Box 50 Times
+467	0	9	10	0	50	600		Madness of 50	Pick up the stated Q Box 50 Times
+468	0	9	11	0	50	600		Power Up Max of 50	Pick up the stated Q Box 50 Times
+469	0	9	12	0	50	600		Heal of 50	Pick up the stated Q Box 50 Times
+470	0	9	1	0	200	700		Speed of 200	Pick up the stated Q Box 200 Times
+471	0	9	2	0	200	700		Crazy of 200	Pick up the stated Q Box 200 Times
+472	0	9	3	0	200	700		Power Up of 200	Pick up the stated Q Box 200 Times
+473	0	9	4	0	200	700		EXP Up of 200	Pick up the stated Q Box 200 Times
+474	0	9	6	0	200	700		Lucky of 200	Pick up the stated Q Box 200 Times
+475	0	9	9	0	200	700		Speed Up Max of 200	Pick up the stated Q Box 200 Times
+476	0	9	10	0	200	700		Madness of 200	Pick up the stated Q Box 200 Times
+477	0	9	11	0	200	700		Power Up Max of 200	Pick up the stated Q Box 200 Times
+478	0	9	12	0	200	700		Heal of 200	Pick up the stated Q Box 200 Times
+479	2	9	1	0	500	1000	Overcalmed	Speed of 500	Pick up the stated Q Box 500 Times
+480	2	9	2	0	500	1000	Done a Hard Task	Crazy of 500	Pick up the stated Q Box 500 Times
+481	2	9	3	0	500	1000	Done a Impossible	Power Up of 500	Pick up the stated Q Box 500 Times
+482	2	9	4	0	500	1000	Enormous Time	EXP Up of 500	Pick up the stated Q Box 500 Times
+483	2	9	6	0	500	1000	Gobbled Up	Lucky of 500	Pick up the stated Q Box 500 Times
+484	2	9	9	0	500	1000	Done a Super Task	Speed Up Max of 500	Pick up the stated Q Box 500 Times
+485	2	9	10	0	500	1000	Done a Lot	Madness of 500	Pick up the stated Q Box 500 Times
+486	2	9	11	0	500	1000	Never Give Up	Power Up Max of 500	Pick up the stated Q Box 500 Times
+487	2	9	12	0	500	1000	Lord of Obsession	Heal of 500	Pick up the stated Q Box 500 Times
+488	0	8	-1	-1	1000	100		1000 Activity Point	Reach 1000 Activity Point
+489	0	8	-1	-1	2000	200		2000 Activity Point	Reach 2000 Activity Point
+490	0	8	-1	-1	5000	500		5000 Activity Point	Reach 5000 Activity Point
+491	2	8	-1	-1	10000	1000	Activity 10K	10000 Activity Point	Reach 10000 Activity Point
+492	2	8	-1	-1	20000	2000	Activity 20K	20000 Activity Point	Reach 20000 Activity Point
+493	2	8	-1	-1	30000	3000	Activity 30K	30000 Activity Point	Reach 30000 Activity Point
+494	2	8	-1	-1	50000	5000	Activity 50K	50000 Activity Point	Reach 50000 Activity Point
+495	2	8	-1	-1	70000	7000	Activity 70K	70000 Activity Point	Reach 70000 Activity Point
+496	2	8	-1	-1	100000	10000	Activity 100K	100000 Activity Point	Reach 100000 Activity Point
+502	1	2	189	0	10	250		Team Work I	Kill 10 Other Team Students (CTF)
+503	1	2	189	0	100	600		Team Work II	Kill 100 Other Team Students (CTF)
+504	1	2	189	0	500	1000		Team Work III	Kill 500 Other Team Students (CTF)
+505	1	2	189	0	1000	2000		Team Work IV	Kill 1000 Other Team Students (CTF)
+506	1	2	189	0	5000	4000	Team Master	Team Work V	Kill 5000 Other Team Students (CTF)
+507	0	5	239	1	1	0	Game Master	Game Master Title	
+508	0	5	239	2	1	0	Administrator	Administrator Title	
+509	0	5	239	7	1	0	Streamer	Streamer Title	
+510	0	5	239	4	1	0	Official Midman	Midman Title	
+511	0	5	239	3	1	0	Official Banker	Banker Title	
+512	0	5	239	5	1	0	Caster	Shout Caster Title	
+513	0	5	239	6	1	0	Guild Leader	Guild Leader Title	
+514	0	5	239	8	1	0	Game Developer	Developer Title	

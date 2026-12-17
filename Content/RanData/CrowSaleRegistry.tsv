@@ -70,11 +70,11 @@ CrowMain	CrowSub	Kind	SaleFile	TabIdx	TabName	PosX	PosY	ResMain	ResSub	ResNum	cD
 9	66	CROW_META	rental_buff.ntk	0	Rental Buff	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	67	CROW_META	perks_exchange.ntk|guild_package.npcex	0	Guild Perks (Npc)	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	68	CROW_META	perks_exchange.ntk|streamer_package.npcex	0	Streamer Perks (Npc)	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
-9	69	CROW_META	npc_loc.ntk	0	Sync Master (Gold Burner)	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
+9	69	CROW_META	npc_loc.ntk|npc_contri_02_burner.cpshop	0	Sync Master (Gold Burner)	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	70	CROW_META	medal_exchanger.ntk|medal_exchanger.npcex	0	แลกเหรียญ PVP	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
-9	71	CROW_META	free_npc.ntk	0	( Free Items )	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
+9	71	CROW_META	free_npc.ntk|npc_contri_01.cpshop	0	( Free Items )	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	72	CROW_META	codex_helper.ntk	0	Codex Grinder	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
-9	73	CROW_META	color_machine.ntk|kadara.npcshop	0	ตู้ Games	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
+9	73	CROW_META	color_machine.ntk|kadara.npcshop|npc_eventlday.cshop|npc_contri_01.cpshop	0	ตู้ Games	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	74	CROW_META	shibuya_guard.ntk|shibuya_guard.npcex	0	Shibuya Exchanger (NPC)	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	75	CROW_META	promotions_exchanger.ntk|promotion_11.npcex	0	Promotion	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	76	CROW_META	christmas.ntk|chritmas.npcex	0	ร้านของขวัญ	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
@@ -89,7 +89,7 @@ CrowMain	CrowSub	Kind	SaleFile	TabIdx	TabName	PosX	PosY	ResMain	ResSub	ResNum	cD
 9	85	CROW_META	exchangburr.ntk|exchangburr.npcex	0	แลกเปลี่ยนแร่	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	86	CROW_META	npc_1_t_sc.ntk|inven1_5_1.crowsale|inven1_5_2.crowsale|inven1_5_3.crowsale	0	ผู้ฝึกสอนสายวิทยาศาสตร์	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	87	CROW_META	a_c.ntk|a_c.crowsale	0	ตัวอย่างไอเทมประมูล	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
-9	88	CROW_META	free_npc.ntk	0	ร้านประดับไฟฟ้า	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
+9	88	CROW_META	free_npc.ntk|npc_contri_01.cpshop	0	ร้านประดับไฟฟ้า	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	89	CROW_META	exdarksoulweapon.ntk|exdarksoulweapon.npcex	0	แลกอาวุธวิญญาณ	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 9	90	CROW_META	event_map.ntk|event_map.crowsale	0	บัตรแมพกิจกรรม	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 14	1	CROW_META	npc_h_t_t_master1.ntk	0	ผ.อ. โรงเรียน Tiger Command	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
@@ -250,7 +250,7 @@ CrowMain	CrowSub	Kind	SaleFile	TabIdx	TabName	PosX	PosY	ResMain	ResSub	ResNum	cD
 51	13	CROW_META	npc_1_extraacti.ntk|inven_activity_low1.crowsale	0	ครูกิจกรรมพิเศษระดับต้น	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 51	14	CROW_META	npc_2_extraacti.ntk|inven_activity_normal1.crowsale	0	ครูกิจกรรมพิเศษ	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 51	32	CROW_META	npc_0_sps_nurse.ntk|inven_f_selling.crowsale	0	Nurse Trainee	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
-51	33	CROW_META	npc_loc.ntk	0	Contribution Shop	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
+51	33	CROW_META	npc_loc.ntk|npc_contri_ep9.cpshop	0	Contribution Shop	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 53	1	CROW_META	npc_skillhelper_1.ntk	0	น้องหมวย	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 54	0	CROW_META	test_npc.ntk	0	TestMaster	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0
 55	0	CROW_META	npc_olympic.ntk	0	Tickets Changer	0	0	0	0	0	0	0	0	0	0	0	0	0	0		0

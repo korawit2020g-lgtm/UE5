@@ -3,6 +3,7 @@
 #include "RanClubEmblemManager.h"
 #include "RanGameMode.h"
 #include "RanNetBridgeSubsystem.h"
+#include "RanNpcAnimHelper.h"
 #include "RanRemotePlayerManager.h"
 #include "RanProceduralTextures.h"
 #include "RanStyle3VisualsManager.h"
@@ -3259,4 +3260,123 @@ void ARanPlayerCharacter::UpdatePhotoModeCameraSettings(float InArmLen, float In
 		CameraBoom->TargetArmLength = TargetArmLen;
 	}
 	ApplyCameraDof();
+}
+
+void ARanPlayerCharacter::SetTransformSkin(int32 SkinID, const FString& ChfFile)
+{
+	if (SkinID < 0 || ChfFile.TrimStartAndEnd().IsEmpty())
+	{
+		if (ActiveTransformSkinID < 0)
+		{
+			return;
+		}
+		ActiveTransformSkinID = -1;
+		ActiveTransformChf.Reset();
+
+		SetClassMesh(CurrentWeaponClassIdx);
+
+		auto RestoreSlot = [&](USkeletalMeshComponent* Comp, int32 RegionSlot)
+		{
+			if (Comp && Comp->GetSkeletalMeshAsset())
+			{
+				Comp->SetLeaderPoseComponent(GetMesh());
+				Comp->SetVisibility(true, true);
+				if (RegionSlot >= 0)
+				{
+					FRanCharacterAppearance::SetBaseBodyRegionVisible(GetMesh(), RegionSlot, false);
+				}
+			}
+		};
+		RestoreSlot(FaceMesh.Get(), -1);
+		RestoreSlot(HairMesh.Get(), -1);
+		RestoreSlot(ArmorUpperMesh.Get(), 1);
+		RestoreSlot(ArmorLowerMesh.Get(), 2);
+		RestoreSlot(ArmorHandMesh.Get(), 3);
+		RestoreSlot(ArmorFootMesh.Get(), 4);
+		RestoreSlot(ArmorCostumeMesh.Get(), 14);
+		if (EquippedHeadMesh && EquippedHeadMesh->GetStaticMesh())
+		{
+			EquippedHeadMesh->SetVisibility(true, true);
+		}
+		if (WingsMesh && bWingsEquipped)
+		{
+			WingsMesh->SetVisibility(true, true);
+		}
+		if (EquippedWeaponMesh)
+		{
+			EquippedWeaponMesh->SetVisibility(!bTransformHiddenWeapon, true);
+		}
+		if (EquippedWeaponMeshL)
+		{
+			EquippedWeaponMeshL->SetVisibility(bLeftHandWeaponActive && !bTransformHiddenWeapon, true);
+		}
+		bTransformHiddenWeapon = false;
+		return;
+	}
+
+	if (ActiveTransformSkinID == SkinID && ActiveTransformChf.Equals(ChfFile, ESearchCase::IgnoreCase))
+	{
+		return;
+	}
+
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const FString MeshPath = FRanCharacterAppearance::ResolveTransformSkinMeshPath(Net, ChfFile);
+	USkeletalMesh* TransMesh = !MeshPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *MeshPath) : nullptr;
+	if (!TransMesh || !GetMesh())
+	{
+		return;
+	}
+
+	if (ActiveTransformSkinID < 0)
+	{
+		bTransformHiddenWeapon = (EquippedWeaponMesh && !EquippedWeaponMesh->IsVisible());
+	}
+	ActiveTransformSkinID = SkinID;
+	ActiveTransformChf = ChfFile;
+
+	USkeletalMeshComponent* ModularSlots[7] = {
+		FaceMesh.Get(), HairMesh.Get(), ArmorUpperMesh.Get(), ArmorLowerMesh.Get(),
+		ArmorHandMesh.Get(), ArmorFootMesh.Get(), ArmorCostumeMesh.Get()
+	};
+	for (USkeletalMeshComponent* SlotComp : ModularSlots)
+	{
+		if (SlotComp)
+		{
+			SlotComp->SetLeaderPoseComponent(nullptr);
+			SlotComp->SetVisibility(false, true);
+		}
+	}
+	if (EquippedHeadMesh) EquippedHeadMesh->SetVisibility(false, true);
+	if (WingsMesh) WingsMesh->SetVisibility(false, true);
+	if (EquippedWeaponMesh) EquippedWeaponMesh->SetVisibility(false, true);
+	if (EquippedWeaponMeshL) EquippedWeaponMeshL->SetVisibility(false, true);
+
+	GetMesh()->SetSkeletalMesh(TransMesh);
+	GetMesh()->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+	GetMesh()->SetRelativeScale3D(FVector(0.54f));
+	GetMesh()->SetVisibility(true, true);
+
+	IdleAnim = FRanNpcAnimHelper::LoadEntityClip(TransMesh, TEXT("Idle"));
+	WalkAnim = FRanNpcAnimHelper::LoadEntityClip(TransMesh, TEXT("Walk"));
+	if (!WalkAnim) WalkAnim = IdleAnim;
+	RunAnim = FRanNpcAnimHelper::LoadEntityClip(TransMesh, TEXT("Run"));
+	if (!RunAnim) RunAnim = WalkAnim;
+	HitAnim = FRanNpcAnimHelper::LoadEntityClip(TransMesh, TEXT("Hit"));
+	AttackAnim = FRanNpcAnimHelper::LoadEntityClip(TransMesh, TEXT("Attack"));
+	if (!AttackAnim) AttackAnim = IdleAnim;
+	Attack2Anim = AttackAnim;
+	Attack3Anim = AttackAnim;
+	SkillAnim = FRanNpcAnimHelper::LoadEntityClip(TransMesh, TEXT("Skill"));
+	if (!SkillAnim) SkillAnim = AttackAnim;
+	Skill2Anim = SkillAnim;
+	Skill3Anim = SkillAnim;
+
+	if (IdleAnim)
+	{
+		GetMesh()->PlayAnimation(IdleAnim, true);
+		LastAppliedAnim = IdleAnim;
+		bIsPlayingWalk = false;
+		GetMesh()->TickAnimation(0.0f, false);
+		GetMesh()->RefreshBoneTransforms();
+	}
 }

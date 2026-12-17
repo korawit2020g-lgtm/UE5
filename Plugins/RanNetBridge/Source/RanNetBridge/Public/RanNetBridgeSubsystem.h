@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Containers/Ticker.h"
+#include "RanPhaseGTypes.h"
 #include "RanNetBridgeSubsystem.generated.h"
 
 class FSocket;
@@ -1060,6 +1061,15 @@ struct RANNETBRIDGE_API FRanMapRegistryEntry
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	bool bHasAxisInfo = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge|PhaseG")
+	bool bBossMap = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge|PhaseG")
+	bool bUseAutoPotion = false;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge|PhaseG")
+	bool bUseAutoPilot = false;
 };
 
 USTRUCT(BlueprintType)
@@ -1352,6 +1362,9 @@ struct RANNETBRIDGE_API FRanSkillMeta
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	FString Desc;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge|PhaseG")
+	int32 TransformSkinID = -1;
 };
 
 USTRUCT(BlueprintType)
@@ -1631,6 +1644,12 @@ struct RANNETBRIDGE_API FRanCrowSaleMeta
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	TArray<FRanExchangeRecipeEntry> ExchangeRecipes;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge|PhaseG")
+	FString CurrencyShopFile;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge|PhaseG")
+	FString ContributionShopFile;
 };
 
 USTRUCT(BlueprintType)
@@ -2664,6 +2683,28 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubAuthorityChanged, int32, 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubMemberNickUpdated, int32, FeedbackCode, const FString&, NickName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubAllianceAsk, int32, ChiefCharID, const FString&, ChiefName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanClubAlliancesUpdated, const TArray<FRanClubAllianceEntry>&, Alliances);
+
+// Phase G Dynamic Delegates
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPhaseGStateUpdated, const FString&, Domain);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanPKComboNotice, int32, ComboType, int32, ComboCountType, int32, ComboCount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnRanEnchantNotice, const FString&, CharName, int32, ItemMainID, int32, ItemSubID, int32, Grade);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanComboWhoreNotice, const FString&, CharName);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanTransformSkinChanged, int32, GaeaID, bool, bIsLocalPlayer, int32, SkinID);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanBossDetailUpdated, const FRanBossDetailState&, BossDetail);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanAutoPilotStateUpdated, const FRanAutoPilotState&, AutoPilotState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanAutoPotionUpdated, const FRanAutoPotionState&, AutoPotionState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanLiveShopUpdated, const FRanLiveShopState&, LiveShopState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanPersonalLockUpdated, int32, SlotIndex, bool, bLocked, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPbgUpdated, const FRanPbgState&, PbgState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanWoeUpdated, const FRanWoeState&, WoeState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanPartyFinderUpdated, int32, FeedbackCode, const TArray<FRanPartyFinderEntry>&, Results);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanShopSearchUpdated, int32, TotalCount, const TArray<FRanShopSearchResultEntry>&, Results);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPandoraUpdated, const FRanPandoraBoxState&, PandoraState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanCodexUpdated, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanActivityUpdated, int32, ActivityPoint);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanBattlePassUpdated, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanDailyLoginUpdated, int32, FeedbackCode);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanPhaseGFeedbackNotice, const FString&, Domain, int32, FeedbackCode, const FString&, Message);
 
 /**
  * Native TCP + minTea + LZO1X client bridge for Juver2010 RAN Online Server protocol (NET_MSG_BASE = 1101).
@@ -4006,6 +4047,417 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanClubAlliancesUpdated OnClubAlliancesUpdated;
 
+	// =========================================================================
+	// Phase G Public APIs, State Accessors, TSV Lookups & Delegates (for G-M3)
+	// =========================================================================
+
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnRanPhaseGNativeUpdated, FName);
+	FOnRanPhaseGNativeUpdated OnPhaseGStateUpdatedNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanPhaseGStateUpdated OnPhaseGStateUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanPKComboNotice OnPKComboNotice;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanEnchantNotice OnEnchantNotice;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanComboWhoreNotice OnComboWhoreNotice;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanTransformSkinChanged OnTransformSkinChanged;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanBossDetailUpdated OnBossDetailUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanAutoPilotStateUpdated OnAutoPilotStateUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanAutoPotionUpdated OnAutoPotionUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanLiveShopUpdated OnLiveShopUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanPersonalLockUpdated OnPersonalLockUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanPbgUpdated OnPbgUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanWoeUpdated OnWoeUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanPartyFinderUpdated OnPartyFinderUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanShopSearchUpdated OnShopSearchUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanPandoraUpdated OnPandoraUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanCodexUpdated OnCodexUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanActivityUpdated OnActivityUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanBattlePassUpdated OnBattlePassUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanDailyLoginUpdated OnDailyLoginUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanPhaseG")
+	FOnRanPhaseGFeedbackNotice OnPhaseGFeedbackNotice;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG")
+	int32 GetPhaseGStateVersion() const { return PhaseGStateVersion; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Config")
+	FString GetPhaseGConfigString(const FString& Key, const FString& DefaultValue = TEXT("")) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Config")
+	int32 GetPhaseGConfigInt(const FString& Key, int32 DefaultValue = 0) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Config")
+	float GetPhaseGConfigFloat(const FString& Key, float DefaultValue = 0.0f) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Config")
+	TArray<int64> GetPhaseGConfigInt64List(const FString& Key) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanItemMixRecipe>& GetItemMixRecipes() const { return ItemMixRecipes; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanPandoraBoxCatalogEntry>& GetPandoraCatalog() const { return PandoraBoxCatalog; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	TArray<FRanContributionShopItem> GetContributionShopItems(const FString& ShopFile) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	TArray<FRanCurrencyShopItem> GetCurrencyShopItems(const FString& ShopFile) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanSkillPurchaseEntry>& GetSkillPurchaseEntries() const { return SkillPurchaseEntries; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	bool TryGetSkillPurchaseCost(int32 SkillMain, int32 SkillSub, int64& OutCost) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanCodexDef>& GetCodexDefs() const { return CodexDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanActivityDef>& GetActivityDefs() const { return ActivityDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanBattlePassMissionDef>& GetBattlePassMissionDefs() const { return BattlePassMissionDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanBattlePassRewardDef>& GetBattlePassRewardDefs() const { return BattlePassRewardDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanDailyLoginDayDef>& GetDailyLoginDayDefs() const { return DailyLoginDayDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanPartyFinderMapDef>& GetPartyFinderMaps() const { return PartyFinderMapDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FString>& GetSearchItemNames() const { return SearchItemWhitelist; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	FString ResolveTransformSkinChf(int32 SkinID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	bool TryGetPKComboDef(int32 ComboIndex, FRanPKComboDef& OutDef) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanEmoticonDef>& GetEmoticonDefs() const { return EmoticonDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	bool TryGetColorTableRGB(int32 ColorIndex, FColor& OutColor) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanHelpNodeDef>& GetHelpNodes() const { return HelpNodes; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FString>& GetGameTips() const { return TipTexts; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanClassConstDef>& GetClassConstDefs() const { return ClassConstDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanCharsetDef>& GetCharsetDefs() const { return CharsetDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|TSV")
+	const TArray<FRanChaosMachineDef>& GetChaosMachineDefs() const { return ChaosMachineDefs; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Validation")
+	bool IsItemRestrictedForLocalChar(int32 ItemMain, int32 ItemSub) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Validation")
+	bool IsItemDropFilteredOnMap(int32 MapMain, int32 MapSub, int32 ItemMain, int32 ItemSub) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanPhaseGAccountCurrencies& GetPhaseGCurrencies() const { return PhaseGCurrencies; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanPandoraBoxState& GetPandoraBoxState() const { return PandoraBoxState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	TArray<FRanCodexProgressState> GetCodexProgressList() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	TArray<FRanActivityProgressState> GetActivityProgressList() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanBattlePassState& GetBattlePassState() const { return BattlePassState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanDailyLoginState& GetDailyLoginState() const { return DailyLoginState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const TArray<FRanPartyFinderEntry>& GetPartyFinderResults() const { return PartyFinderResults; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	bool GetPendingPartyFinderQuestion(FRanPartyFinderJoinRequest& OutQuestion) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const TArray<FRanShopSearchResultEntry>& GetShopSearchResults() const { return ShopSearchResults; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	int32 GetShopSearchTotalCount() const { return ShopSearchTotalCount; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	int32 GetShopSearchCurrentPage() const { return ShopSearchCurrentPage; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	bool GetBossDetailState(int32 GlobID, FRanBossDetailState& OutDetail) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	TArray<FRanBossDetailState> GetAllBossDetails() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanPlatBuffState& GetPlatBuffState() const { return PlatBuffState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanLiveShopState& GetLiveShopState() const { return LiveShopState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	FRanPersonalLockSlotState GetPersonalLockState(ERanPersonalLockSlot Slot) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanPbgState& GetPbgState() const { return PbgState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanWoeState& GetWoeState() const { return WoeState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanAutoPilotState& GetAutoPilotState() const { return AutoPilotState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FRanAutoPotionState& GetAutoPotionState() const { return AutoPotionState; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	int32 GetActiveGachaLastSelectedIndex() const { return LastGachaSelectedIndex; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	int32 GetActiveGachaLastFeedback() const { return LastGachaFeedback; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	int32 GetItemCompoundLastStartFB() const { return LastItemCompoundStartFB; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	int32 GetItemCompoundLastProcessFB() const { return LastItemCompoundProcessFB; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	bool IsItemCompoundTaskActive() const { return bItemCompoundTaskActive; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	float GetItemCompoundTaskProgressRatio() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	int32 GetPKComboCountByTier(int32 TierIndex) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	const FString& GetLocalActiveBadge() const { return LocalActiveBadge; }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|State")
+	FString GetRemotePlayerBadge(int32 RemoteGaeaID) const { return RemoteBadges.FindRef(RemoteGaeaID); }
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Buffs")
+	TArray<FRanActiveSkillFactSlot> GetLocalActiveBuffSlots() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Buffs")
+	TArray<FRanActiveSkillFactSlot> GetRemoteActiveBuffSlots(int32 RemoteGaeaID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Buffs")
+	int32 GetActiveTransformSkinID(int32 GaeaID, bool bIsLocalPlayer) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanPhaseG|Buffs")
+	FString GetActiveTransformSkinChf(int32 GaeaID, bool bIsLocalPlayer) const;
+
+	// --- Phase G Client Request Senders (22 Subsystems) ---
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendItemCompoundStart(int32 ProductID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPandoraOpenBox(bool bUseEP);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPandoraBuyItem(bool bUseEP, int32 SlotIndex);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPandoraClearResults();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendContributionShopPurchase(int32 CrowMainID, int32 CrowSubID, int32 ItemMainID, int32 ItemSubID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendCurrencyShopPurchase(int32 CrowMainID, int32 CrowSubID, int32 ItemMainID, int32 ItemSubID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPurchaseSkill(int32 SkillMainID, int32 SkillSubID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendRegisterCodex(int32 ItemMainID, int32 ItemSubID, int32 CodexID, int32 Grade, int32 Quantity);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendCharacterBadgeChange(int32 BadgeID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendBattlePassRewardClaim(int32 Level, bool bPremium);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendBattlePassPremiumCard(int32 InvenPosX, int32 InvenPosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendBattlePassLevelUpCard(int32 InvenPosX, int32 InvenPosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendDailyLoginRewardClaim(int32 Day);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPartyFinderSearch(int32 MapIndex);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPartyFinderJoin(int32 PartyID, int32 MyLevel);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPartyFinderReply(int32 PartyID, int32 RequesterCharID, bool bAccept);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendShopItemSearch(const FRanShopSearchQuery& Query);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendShopItemSearchPage(int32 PageNum);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendOpenGacha(int32 ItemMainID, int32 ItemSubID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendBossDetailRequest(int32 GlobID, int32 MapMainID, int32 MapSubID, int32 MobMainID, int32 MobSubID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPlatBuffRequest(int32 ClassTypeIndex, int32 DurationTier, bool bUseGold);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendLiveShopOpen();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendLiveShopQuote(const TArray<FRanLiveShopCartItem>& CartItems, bool bGift, const FString& RecipientName);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendLiveShopCommit(const TArray<uint8>& OrderBytes, const FString& ConfirmedRecipientName);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendLiveShopRecover();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPersonalLockRequest(ERanPersonalLockSlot Slot);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPersonalLockCreatePin(ERanPersonalLockSlot Slot, const FString& Pin1, const FString& Pin2);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPersonalLockInputPin(ERanPersonalLockSlot Slot, const FString& Pin);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPersonalLockResetPin(ERanPersonalLockSlot Slot);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPersonalLockChangePin(ERanPersonalLockSlot Slot, const FString& OldPin, const FString& NewPin1, const FString& NewPin2);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPersonalLockRecoverPin(ERanPersonalLockSlot Slot);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPbgRegister(bool bRegister);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPbgRejoin();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPbgMapExit();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPbgScoreInfoRequest();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendPbgReviveRequest();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoeRegister(bool bRegister);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoeRejoin();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoeMapExit();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoeTowerInfoRequest();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoeReviveRequest();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoeGuildRankingRequest(int32 MapID = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoePlayerRankingRequest(int32 MapID = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendWoeResuRankingRequest(int32 MapID = -1);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendAutoPilotConfig(bool bActive, const FRanAutoPilotConfigData& Config);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendLegacyAutoPilotSet(bool bActive, float Range);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendLegacyAutoPilotReset();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendAutoPotionConfig(bool bActive, float HPThreshold, float MPThreshold, float SPThreshold);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendNurseSelfBuff(int32 Mode, int32 CrowGlobalID, int32 CrowNativeID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendInventorySort();
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendRemoveBuff(int32 SkillMainID, int32 SkillSubID);
+
+	UFUNCTION(BlueprintCallable, Category = "RanPhaseG|Actions")
+	bool SendChaosMachine(int32 InvenPosX, int32 InvenPosY, int32 NpcGlobalID);
+
 private:
 	struct FPendingActionSwap
 	{
@@ -4274,6 +4726,93 @@ private:
 
 	UPROPERTY()
 	TMap<FString, TObjectPtr<UTexture2D>> CachedRankTextures;
+
+	// Phase G Helper Methods & State
+	void LoadPhaseGTables(const FString& DataDir);
+	void ParseCharJoinPhaseGFields(const uint8* CD, int32 CdLen);
+	void TickPhaseGState(float DeltaTime);
+	bool HandlePhaseGPacket(int32 MsgType, const uint8* PacketData, int32 PacketSize, bool bFromField);
+	void OnPhaseGRandomBoxOpened(int32 EmFB, int32 SelectedIndex);
+	void BumpPhaseGStateVersion(FName Domain);
+	bool SendPhaseGFieldPacket(int32 MsgType, const void* PacketBytes, int32 PacketSize);
+	bool SendPhaseGAgentPacket(int32 MsgType, const void* PacketBytes, int32 PacketSize);
+	void UpdateSkillHoldBuffSlots(int32 CrowType, int32 TargetID, int32 SlotIndex, int32 SkillMain, int32 SkillSub, int32 SkillLevel, float AgeSec);
+	void ResetSkillHoldBuffSlots(int32 CrowType, int32 TargetID, const uint8* ResetFlags28);
+	int32 ResolveTransformSkinIDForSkill(int32 SkillMain, int32 SkillSub) const;
+
+	int32 PhaseGStateVersion = 0;
+
+	// Phase G TSV Caches (24 tables)
+	TMap<FString, FString> PhaseGConfigMap;
+	TArray<FRanItemMixRecipe> ItemMixRecipes;
+	TArray<FRanPandoraBoxCatalogEntry> PandoraBoxCatalog;
+	TArray<FRanContributionShopItem> ContributionShopItems;
+	TArray<FRanCurrencyShopItem> CurrencyShopItems;
+	TArray<FRanSkillPurchaseEntry> SkillPurchaseEntries;
+	TMap<uint32, int64> SkillPurchaseCostMap;
+	TArray<FRanCodexDef> CodexDefs;
+	TArray<FRanActivityDef> ActivityDefs;
+	TArray<FRanBattlePassMissionDef> BattlePassMissionDefs;
+	TArray<FRanBattlePassRewardDef> BattlePassRewardDefs;
+	TArray<FRanDailyLoginDayDef> DailyLoginDayDefs;
+	TArray<FRanPartyFinderMapDef> PartyFinderMapDefs;
+	TArray<FString> SearchItemWhitelist;
+	TMap<int32, FString> TransformSkinChfMap;
+	TMap<int32, FRanPKComboDef> PKComboDefMap;
+	TArray<FRanEmoticonDef> EmoticonDefs;
+	TMap<int32, FColor> ColorTableMap;
+	TArray<FRanHelpNodeDef> HelpNodes;
+	TArray<FString> TipTexts;
+	TArray<FRanItemRestrictionEntry> ItemRestrictionEntries;
+	TArray<FRanMapDropFilterEntry> MapDropFilterEntries;
+	TArray<FRanClassConstDef> ClassConstDefs;
+	TArray<FRanCharsetDef> CharsetDefs;
+	TArray<FRanChaosMachineDef> ChaosMachineDefs;
+
+	// Phase G Live Runtime State
+	FRanPhaseGAccountCurrencies PhaseGCurrencies;
+	FRanPandoraBoxState PandoraBoxState;
+	TMap<int32, FRanCodexProgressState> CodexProgressMap;
+	TMap<int32, FRanActivityProgressState> ActivityProgressMap;
+	FRanBattlePassState BattlePassState;
+	FRanDailyLoginState DailyLoginState;
+	TArray<FRanPartyFinderEntry> PartyFinderResults;
+	bool bHasPendingPartyFinderQuestion = false;
+	FRanPartyFinderJoinRequest PendingPartyFinderQuestion;
+	TArray<FRanShopSearchResultEntry> ShopSearchResults;
+	int32 ShopSearchTotalCount = 0;
+	int32 ShopSearchCurrentPage = 0;
+	TMap<int32, FRanBossDetailState> BossDetailMap;
+	FRanPlatBuffState PlatBuffState;
+	FRanLiveShopState LiveShopState;
+	FRanPersonalLockSlotState PersonalLockSlots[3];
+	FRanPbgState PbgState;
+	FRanWoeState WoeState;
+	FRanAutoPilotState AutoPilotState;
+	FRanAutoPotionState AutoPotionState;
+	int32 PKComboTierCounts[8] = {};
+	int32 LastGachaSelectedIndex = 0;
+	int32 LastGachaFeedback = -1;
+	int32 LastItemCompoundStartFB = -1;
+	int32 LastItemCompoundProcessFB = -1;
+	bool bItemCompoundTaskActive = false;
+	float ItemCompoundTaskDuration = 0.0f;
+	float ItemCompoundTaskTimer = 0.0f;
+	uint32 LiveShopNextRequestId = 1;
+	double LastCurrencyShopRequestTime = -100.0;
+	double LastPersonalLockRequestTime = -100.0;
+	double LastPartyFinderSearchTime = -100.0;
+	double LastPartyFinderJoinTime = -100.0;
+	double LastAutoPotionRequestTime = -100.0;
+	float PhaseGSecondTickAccum = 0.0f;
+
+	// SKILLFACT_SIZE=28 active buff slots + TransformSkin tracking (local + remote)
+	TArray<FRanActiveSkillFactSlot> LocalActiveBuffSlots;
+	TMap<int32, TArray<FRanActiveSkillFactSlot>> RemoteActiveBuffSlots;
+	int32 LocalActiveTransformSkinID = -1;
+	TMap<int32, int32> RemoteActiveTransformSkinIDs;
+	FString LocalActiveBadge;
+	TMap<int32, FString> RemoteBadges;
 
 	// Juver2010 BUILD_BASE protocol constants (NET_MSG_BASE = 1101)
 	static constexpr int32 RAN_NET_MSG_BASE = 1101;
@@ -4662,4 +5201,234 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_REQ_LEVELUP_FB = RAN_NET_MSG_GCTRL + 383;                // 3384
 	static constexpr int32 RAN_MSG_GCTRL_REQ_TAXI = RAN_NET_MSG_GCTRL + 1548;                     // 4549
 	static constexpr int32 RAN_MSG_GCTRL_REQ_TAXI_FB = RAN_NET_MSG_GCTRL + 1549;                  // 4550
+
+	// =========================================================================
+	// Phase G Protocol Opcodes (verified against Juver2010 s_NetMsgDefine.h)
+	// =========================================================================
+
+	// Lobby Join Follow-up Packets
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_ACTIVITY_PROG = RAN_NET_MSG_LOBBY + 436;            // 2487
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_ACTIVITY_DONE = RAN_NET_MSG_LOBBY + 437;            // 2488
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_INFO_PERSONAL_LOCK = RAN_NET_MSG_LOBBY + 500;       // 2551
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_INFO_PK_COMBO_COUNT = RAN_NET_MSG_LOBBY + 501;      // 2552
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_DAILYLOGIN_DATA = RAN_NET_MSG_LOBBY + 534;          // 2585
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_CODEX_PROG = RAN_NET_MSG_LOBBY + 535;               // 2586
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_CODEX_DONE = RAN_NET_MSG_LOBBY + 536;               // 2587
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_BATTLEPASS_PROG = RAN_NET_MSG_LOBBY + 537;          // 2588
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_BATTLEPASS_DONE = RAN_NET_MSG_LOBBY + 538;          // 2589
+	static constexpr int32 RAN_MSG_LOBBY_CHAR_BATTLEPASS_REWARD_DATA = RAN_NET_MSG_LOBBY + 539;   // 2590
+
+	// SkillHold Active Buff Sync & TransformSkinSet
+	static constexpr int32 RAN_MSG_GCTRL_SKILLHOLD_BRD = RAN_NET_MSG_GCTRL + 415;                 // 3416
+	static constexpr int32 RAN_MSG_GCTRL_SKILLHOLD_RS_BRD = RAN_NET_MSG_GCTRL + 419;              // 3420
+	static constexpr int32 RAN_MSG_GCTRL_SKILLHOLDEX_BRD = RAN_NET_MSG_GCTRL + 420;               // 3421
+
+	// Platinum Buff
+	static constexpr int32 RAN_MSG_GCTRL_PLATINUM_BUFF = RAN_NET_MSG_GCTRL + 1238;                // 4239
+	static constexpr int32 RAN_MSG_GCTRL_PLATINUM_BUFF_FB = RAN_NET_MSG_GCTRL + 1239;             // 4240
+
+	// Shop Item Search
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_SEARCH_ITEM = RAN_NET_MSG_GCTRL + 1500;          // 4501
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_SEARCH_ITEM_RESULT = RAN_NET_MSG_GCTRL + 1501;   // 4502
+	static constexpr int32 RAN_MSG_GCTRL_PMARKET_SEARCH_ITEM_RESULT_REQ = RAN_NET_MSG_GCTRL + 1502; // 4503
+
+	// Currency, Contribution, PlayTime & RetrievePoints Live Updates
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_CONTRIBUTION_POINT = RAN_NET_MSG_GCTRL + 1616;    // 4617
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_WAR_CHIPS = RAN_NET_MSG_GCTRL + 1920;             // 4921
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_GAME_POINTS = RAN_NET_MSG_GCTRL + 1921;           // 4922
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_PLAY_TIME = RAN_NET_MSG_GCTRL + 2061;             // 5062
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_PLAY_POINT = RAN_NET_MSG_GCTRL + 2062;            // 5063
+	static constexpr int32 RAN_MSG_RETRIEVE_POINTS = RAN_NET_MSG_GCTRL + 2767;                    // 5768
+	static constexpr int32 RAN_MSG_RETRIEVE_POINTS_FB = RAN_NET_MSG_GCTRL + 2768;                 // 5769
+
+	// Activity & Badges
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_ACTIVITY_POINT = RAN_NET_MSG_GCTRL + 1617;        // 4618
+	static constexpr int32 RAN_MSG_GCTRL_ACTIVITY_COMPLETE_BRD = RAN_NET_MSG_GCTRL + 1677;        // 4678
+	static constexpr int32 RAN_MSG_GCTRL_ACTIVITY_UPDATE = RAN_NET_MSG_GCTRL + 1678;              // 4679
+	static constexpr int32 RAN_MSG_GCTRL_ACTIVITY_COMPLETE = RAN_NET_MSG_GCTRL + 1679;            // 4680
+	static constexpr int32 RAN_MSG_GCTRL_ACTIVITY_NOTIFY_CLIENT = RAN_NET_MSG_GCTRL + 1681;       // 4682
+	static constexpr int32 RAN_MSG_GCTRL_CHARACTER_BADGE_CHANGE = RAN_NET_MSG_GCTRL + 1682;       // 4683
+	static constexpr int32 RAN_MSG_GCTRL_CHARACTER_BADGE_CHANGE_FB = RAN_NET_MSG_GCTRL + 1683;    // 4684
+	static constexpr int32 RAN_MSG_GCTRL_CHARACTER_BADGE_CHANGE_BRD = RAN_NET_MSG_GCTRL + 1684;   // 4685
+
+	// Item Mix / Compound
+	static constexpr int32 RAN_MSG_GCTRL_ITEM_COMPOUND_START = RAN_NET_MSG_GCTRL + 1674;          // 4675
+	static constexpr int32 RAN_MSG_GCTRL_ITEM_COMPOUND_START_FB = RAN_NET_MSG_GCTRL + 1675;       // 4676
+	static constexpr int32 RAN_MSG_GCTRL_ITEM_COMPOUND_PROCESS_FB = RAN_NET_MSG_GCTRL + 1676;     // 4677
+
+	// Inventory Sort & Manual Buff Remove
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_ITEM_SORT = RAN_NET_MSG_GCTRL + 1852;              // 4853
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_ITEM_SORT_FB = RAN_NET_MSG_GCTRL + 1853;           // 4854
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_ITEM_SORT_UPDATE = RAN_NET_MSG_GCTRL + 1854;       // 4855
+	static constexpr int32 RAN_MSG_GCTRL_BUFF_REMOVE = RAN_NET_MSG_GCTRL + 1855;                  // 4856
+
+	// Currency & Contribution Shops
+	static constexpr int32 RAN_MSG_GCTRL_CURRENCY_SHOP_PURCHASE = RAN_NET_MSG_GCTRL + 1925;       // 4926
+	static constexpr int32 RAN_MSG_GCTRL_CURRENCY_SHOP_PURCHASE_FB = RAN_NET_MSG_GCTRL + 1926;    // 4927
+	static constexpr int32 RAN_MSG_GCTRL_NPC_CONTRIBUTION_SHOP_PURCHASE = RAN_NET_MSG_GCTRL + 2345; // 5346
+	static constexpr int32 RAN_MSG_GCTRL_NPC_CONTRIBUTION_SHOP_PURCHASE_FB = RAN_NET_MSG_GCTRL + 2346; // 5347
+
+	// Personal Lock
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_REQUEST = RAN_NET_MSG_GCTRL + 1935;        // 4936
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_REQUEST_FB = RAN_NET_MSG_GCTRL + 1936;     // 4937
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_CREATE_PIN = RAN_NET_MSG_GCTRL + 1937;     // 4938
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_CREATE_PIN_FB = RAN_NET_MSG_GCTRL + 1938;  // 4939
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_INPUT_PIN = RAN_NET_MSG_GCTRL + 1939;      // 4940
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_INPUT_PIN_FB = RAN_NET_MSG_GCTRL + 1940;   // 4941
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_RESET_PIN = RAN_NET_MSG_GCTRL + 1941;      // 4942
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_RESET_PIN_FB = RAN_NET_MSG_GCTRL + 1942;   // 4943
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_CHANGE_PIN = RAN_NET_MSG_GCTRL + 1943;     // 4944
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_CHANGE_PIN_FB = RAN_NET_MSG_GCTRL + 1944;  // 4945
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_RECOVER_PIN = RAN_NET_MSG_GCTRL + 1945;    // 4946
+	static constexpr int32 RAN_MSG_GCTRL_PERSONAL_LOCK_RECOVER_PIN_FB = RAN_NET_MSG_GCTRL + 1946; // 4947
+
+	// Party Finder
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_SEARCH = RAN_NET_MSG_GCTRL + 1950;          // 4951
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_SEARCH_FB = RAN_NET_MSG_GCTRL + 1951;       // 4952
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_RESULT_UPDATE = RAN_NET_MSG_GCTRL + 1952;   // 4953
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_RESULT_DONE = RAN_NET_MSG_GCTRL + 1953;     // 4954
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_JOIN = RAN_NET_MSG_GCTRL + 1954;            // 4955
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_JOIN_FB = RAN_NET_MSG_GCTRL + 1955;         // 4956
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_QUESTION = RAN_NET_MSG_GCTRL + 1956;        // 4957
+	static constexpr int32 RAN_MSG_GCTRL_PARTY_FINDER_REPLY = RAN_NET_MSG_GCTRL + 1957;           // 4958
+
+	// PK Combo & Enchant & Chaos Machine & Currency Point Updates
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_PK_COMBO = RAN_NET_MSG_GCTRL + 2070;              // 5071
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_CHAOS_MACHINE = RAN_NET_MSG_GCTRL + 2220;          // 5221
+	static constexpr int32 RAN_MSG_GCTRL_INVEN_CHAOS_MACHINE_FB = RAN_NET_MSG_GCTRL + 2221;       // 5222
+	static constexpr int32 RAN_MSG_GCTRL_REQ_PURCHASE_SKILL = RAN_NET_MSG_GCTRL + 2366;           // 5367
+	static constexpr int32 RAN_MSG_GCTRL_REQ_PURCHASE_SKILL_FB = RAN_NET_MSG_GCTRL + 2367;        // 5368
+	static constexpr int32 RAN_MSG_ENCHANT_NOTIFY_CLIENT = RAN_NET_MSG_GCTRL + 2371;              // 5372
+	static constexpr int32 RAN_MSG_COMBO_WHORE_NOTIFY_CLIENT = RAN_NET_MSG_GCTRL + 2373;          // 5374
+
+	// AutoPotion & Legacy AutoPilot
+	static constexpr int32 RAN_MSG_GCTRL_REQ_AUTO_POTION = RAN_NET_MSG_GCTRL + 2380;              // 5381
+	static constexpr int32 RAN_MSG_GCTRL_REQ_AUTO_POTION_FB = RAN_NET_MSG_GCTRL + 2381;           // 5382
+	static constexpr int32 RAN_MSG_GCTRL_REQ_AUTO_PILOT_SET = RAN_NET_MSG_GCTRL + 2385;           // 5386
+	static constexpr int32 RAN_MSG_GCTRL_REQ_AUTO_PILOT_SET_FB = RAN_NET_MSG_GCTRL + 2386;        // 5387
+	static constexpr int32 RAN_MSG_GCTRL_REQ_AUTO_PILOT_RESET = RAN_NET_MSG_GCTRL + 2387;         // 5388
+	static constexpr int32 RAN_MSG_GCTRL_REQ_AUTO_PILOT_RESET_FB = RAN_NET_MSG_GCTRL + 2388;      // 5389
+
+	// Party BattleGrounds (PBG)
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2FC_STATE_REGISTER = RAN_NET_MSG_GCTRL + 2500;  // 5501
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2FC_STATE_BATTLE = RAN_NET_MSG_GCTRL + 2501;    // 5502
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2FC_STATE_REWARD = RAN_NET_MSG_GCTRL + 2502;    // 5503
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2FC_STATE_ENDED = RAN_NET_MSG_GCTRL + 2503;     // 5504
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2C_TOBATTLE_TIME = RAN_NET_MSG_GCTRL + 2504;    // 5505
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2FC_NEXTSCHED = RAN_NET_MSG_GCTRL + 2505;       // 5506
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2C_BATTLEINFO_PC = RAN_NET_MSG_GCTRL + 2507;    // 5508
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_C2A_REGISTER_REQ = RAN_NET_MSG_GCTRL + 2508;     // 5509
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2C_REGISTER_FB = RAN_NET_MSG_GCTRL + 2509;      // 5510
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_C2A_REJOIN_REQ = RAN_NET_MSG_GCTRL + 2510;       // 5511
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2C_REJOIN_FB = RAN_NET_MSG_GCTRL + 2511;        // 5512
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2C_QUEUE_MOVED = RAN_NET_MSG_GCTRL + 2512;      // 5513
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2C_QUEUE_UPDATE = RAN_NET_MSG_GCTRL + 2513;     // 5514
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_F2C_PLAYER_SCORE_UPDATE = RAN_NET_MSG_GCTRL + 2516; // 5517
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_C2F_PLAYER_SCORE_INFO_REQ = RAN_NET_MSG_GCTRL + 2517; // 5518
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_C2AF_REVIVE_REQ = RAN_NET_MSG_GCTRL + 2518;      // 5519
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_F2AC_REVIVE_REQ_FB = RAN_NET_MSG_GCTRL + 2519;   // 5520
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_F2C_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 2522;   // 5523
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_F2C_RANKING_END = RAN_NET_MSG_GCTRL + 2523;      // 5524
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_A2C_RANKINFO_PC = RAN_NET_MSG_GCTRL + 2525;      // 5526
+	static constexpr int32 RAN_MSG_GCTRL_PVP_PBG_C2A_MAPEXIT_REQ = RAN_NET_MSG_GCTRL + 2526;      // 5527
+
+	// Gacha, Daily Login, Boss Viewer
+	static constexpr int32 RAN_MSG_GCTRL_OPEN_GACHA = RAN_NET_MSG_GCTRL + 2725;                   // 5726
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_CHA_PROMISE_POINTS = RAN_NET_MSG_GCTRL + 2726;    // 5727
+	static constexpr int32 RAN_MSG_GCTRL_DAILYLOGIN_UPDATE = RAN_NET_MSG_GCTRL + 2727;            // 5728
+	static constexpr int32 RAN_MSG_GCTRL_DAILYLOGIN_COMPLETE = RAN_NET_MSG_GCTRL + 2728;          // 5729
+	static constexpr int32 RAN_MSG_GCTRL_DAILYLOGIN_COMPLETE_BRD = RAN_NET_MSG_GCTRL + 2729;      // 5730
+	static constexpr int32 RAN_MSG_GCTRL_DAILYLOGIN_NOTIFY_CLIENT = RAN_NET_MSG_GCTRL + 2730;     // 5731
+	static constexpr int32 RAN_MSG_GCTRL_REQ_DAILYLOGIN_REWARD_CLAIM = RAN_NET_MSG_GCTRL + 2731;  // 5732
+	static constexpr int32 RAN_MSG_GCTRL_REQ_DAILYLOGIN_REWARD_CLAIM_FB = RAN_NET_MSG_GCTRL + 2732; // 5733
+	static constexpr int32 RAN_MSG_GCTRL_BOSS_DETAIL_REQ = RAN_NET_MSG_GCTRL + 2733;              // 5734
+	static constexpr int32 RAN_MSG_GCTRL_BOSS_DETAIL_FB = RAN_NET_MSG_GCTRL + 2734;               // 5735
+
+	// Codex
+	static constexpr int32 RAN_MSG_GCTRL_CODEX_COMPLETE_BRD = RAN_NET_MSG_GCTRL + 2735;           // 5736
+	static constexpr int32 RAN_MSG_GCTRL_CODEX_UPDATE = RAN_NET_MSG_GCTRL + 2736;                 // 5737
+	static constexpr int32 RAN_MSG_GCTRL_CODEX_COMPLETE = RAN_NET_MSG_GCTRL + 2737;               // 5738
+	static constexpr int32 RAN_MSG_GCTRL_CODEX_NOTIFY_CLIENT = RAN_NET_MSG_GCTRL + 2739;          // 5740
+	static constexpr int32 RAN_MSG_GCTRL_REGISTER_CODEX = RAN_NET_MSG_GCTRL + 2740;               // 5741
+	static constexpr int32 RAN_MSG_GCTRL_REGISTER_CODEX_FB = RAN_NET_MSG_GCTRL + 2741;            // 5742
+
+	// Battle Pass
+	static constexpr int32 RAN_MSG_GCTRL_BATTLEPASS_UPDATE = RAN_NET_MSG_GCTRL + 2742;            // 5743
+	static constexpr int32 RAN_MSG_GCTRL_BATTLEPASS_COMPLETE = RAN_NET_MSG_GCTRL + 2743;          // 5744
+	static constexpr int32 RAN_MSG_GCTRL_BATTLEPASS_COMPLETE_BRD = RAN_NET_MSG_GCTRL + 2744;      // 5745
+	static constexpr int32 RAN_MSG_GCTRL_BATTLEPASS_NOTIFY_CLIENT = RAN_NET_MSG_GCTRL + 2745;     // 5746
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_BATTLEPASS_EXP = RAN_NET_MSG_GCTRL + 2746;        // 5747
+	static constexpr int32 RAN_MSG_GCTRL_UPDATE_BATTLEPASS_LEVEL = RAN_NET_MSG_GCTRL + 2747;      // 5748
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BATTLEPASS_REWARD_DATA = RAN_NET_MSG_GCTRL + 2748;   // 5749
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BATTLEPASS_REWARD_CLAIM = RAN_NET_MSG_GCTRL + 2749;  // 5750
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BATTLEPASS_REWARD_CLAIM_FB = RAN_NET_MSG_GCTRL + 2750; // 5751
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BATTLEPASS_PREMIUM_CARD = RAN_NET_MSG_GCTRL + 2751;  // 5752
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BATTLEPASS_PREMIUM_CARD_FB = RAN_NET_MSG_GCTRL + 2752; // 5753
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BATTLEPASS_LEVELUP_CARD = RAN_NET_MSG_GCTRL + 2753;  // 5754
+	static constexpr int32 RAN_MSG_GCTRL_REQ_BATTLEPASS_LEVELUP_CARD_FB = RAN_NET_MSG_GCTRL + 2754; // 5755
+
+	// Pandora's Box
+	static constexpr int32 RAN_MSG_PANDORA_BOX_SETTING_INFO = RAN_NET_MSG_GCTRL + 2755;           // 5756
+	static constexpr int32 RAN_MSG_PANDORA_BOX_OPEN_REQ = RAN_NET_MSG_GCTRL + 2756;               // 5757
+	static constexpr int32 RAN_MSG_PANDORA_BOX_OPEN_FB = RAN_NET_MSG_GCTRL + 2757;                // 5758
+	static constexpr int32 RAN_MSG_PANDORA_BOX_RESULT = RAN_NET_MSG_GCTRL + 2758;                 // 5759
+	static constexpr int32 RAN_MSG_PANDORA_BOX_BUY_ITEM = RAN_NET_MSG_GCTRL + 2759;               // 5760
+	static constexpr int32 RAN_MSG_PANDORA_BOX_BUY_ITEM_FB = RAN_NET_MSG_GCTRL + 2760;            // 5761
+	static constexpr int32 RAN_MSG_PANDORA_BOX_REWARD_RARE_BRD = RAN_NET_MSG_GCTRL + 2761;        // 5762
+	static constexpr int32 RAN_MSG_PANDORA_BOX_CLEAR_RESULTS_REQ = RAN_NET_MSG_GCTRL + 2762;      // 5763
+	static constexpr int32 RAN_MSG_PANDORA_BOX_CLEAR_RESULTS_FB = RAN_NET_MSG_GCTRL + 2763;       // 5764
+
+	// Nurse Self-Buff & AutoPilot (pack(4)) & GameItemShop (LIVESHOP_*)
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SELFBUFF_BA_ONLY = RAN_NET_MSG_GCTRL + 2809;         // 5810
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SELFBUFF_BA_ONLY_FB = RAN_NET_MSG_GCTRL + 2810;      // 5811
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SELFBUFF_FULL = RAN_NET_MSG_GCTRL + 2811;            // 5812
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SELFBUFF_FULL_FB = RAN_NET_MSG_GCTRL + 2812;         // 5813
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SELFBUFF_FULL_NO_BA = RAN_NET_MSG_GCTRL + 2813;      // 5814
+	static constexpr int32 RAN_MSG_GCTRL_REQ_SELFBUFF_FULL_NO_BA_FB = RAN_NET_MSG_GCTRL + 2814;   // 5815
+	static constexpr int32 RAN_MSG_GCTRL_AUTOBOT_CONFIG = RAN_NET_MSG_GCTRL + 2815;               // 5816
+	static constexpr int32 RAN_MSG_GCTRL_AUTOBOT_STATE = RAN_NET_MSG_GCTRL + 2816;                // 5817
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_OPEN = RAN_NET_MSG_GCTRL + 2821;                // 5822
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_QUOTE = RAN_NET_MSG_GCTRL + 2822;               // 5823
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_COMMIT = RAN_NET_MSG_GCTRL + 2823;              // 5824
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_CATALOG = RAN_NET_MSG_GCTRL + 2824;             // 5825
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_QUOTE_FB = RAN_NET_MSG_GCTRL + 2825;            // 5826
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_COMMIT_FB = RAN_NET_MSG_GCTRL + 2826;           // 5827
+	static constexpr int32 RAN_MSG_GCTRL_AUTOBOT_MARKER = RAN_NET_MSG_GCTRL + 2832;               // 5833
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_RECOVER = RAN_NET_MSG_GCTRL + 2840;             // 5841
+	static constexpr int32 RAN_MSG_GCTRL_LIVESHOP_RECEIPTS = RAN_NET_MSG_GCTRL + 2841;            // 5842
+
+	// War of Emperium (WoE)
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2FC_STATE_REGISTER = RAN_NET_MSG_GCTRL + 3194;      // 6195
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2FC_STATE_BATTLE = RAN_NET_MSG_GCTRL + 3195;        // 6196
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2FC_STATE_REWARD = RAN_NET_MSG_GCTRL + 3196;        // 6197
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2FC_STATE_ENDED = RAN_NET_MSG_GCTRL + 3197;         // 6198
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_TOBATTLE_TIME = RAN_NET_MSG_GCTRL + 3198;        // 6199
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2FC_NEXTSCHED = RAN_NET_MSG_GCTRL + 3199;           // 6200
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_BATTLEINFO_PC = RAN_NET_MSG_GCTRL + 3201;        // 6202
+	static constexpr int32 RAN_MSG_GCTRL_WOE_C2A_REGISTER_REQ = RAN_NET_MSG_GCTRL + 3202;         // 6203
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_REGISTER_FB = RAN_NET_MSG_GCTRL + 3203;          // 6204
+	static constexpr int32 RAN_MSG_GCTRL_WOE_C2A_REJOIN_REQ = RAN_NET_MSG_GCTRL + 3207;           // 6208
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_REJOIN_FB = RAN_NET_MSG_GCTRL + 3208;            // 6209
+	static constexpr int32 RAN_MSG_GCTRL_WOE_C2A_MAPEXIT_REQ = RAN_NET_MSG_GCTRL + 3209;          // 6210
+	static constexpr int32 RAN_MSG_GCTRL_WOE_F2C_TOWER_CAPTURE = RAN_NET_MSG_GCTRL + 3213;        // 6214
+	static constexpr int32 RAN_MSG_GCTRL_WOE_C2A_TOWER_INFO_REQ = RAN_NET_MSG_GCTRL + 3214;       // 6215
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_TOWER_INFO = RAN_NET_MSG_GCTRL + 3215;           // 6216
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_TOWER_WINNER = RAN_NET_MSG_GCTRL + 3218;         // 6219
+	static constexpr int32 RAN_MSG_GCTRL_WOE_C2F_REVIVE_REQ = RAN_NET_MSG_GCTRL + 3219;           // 6220
+	static constexpr int32 RAN_MSG_GCTRL_WOE_F2C_TOWER_WINNER = RAN_NET_MSG_GCTRL + 3220;         // 6221
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_RANKINFO_PC = RAN_NET_MSG_GCTRL + 3223;          // 6224
+	static constexpr int32 RAN_MSG_WOE_RANKING_CLT = RAN_NET_MSG_GCTRL + 3249;                    // 6250
+	static constexpr int32 RAN_MSG_GCTRL_WOE_GUILD_POINT_UPDATE = RAN_NET_MSG_GCTRL + 3252;       // 6253
+	static constexpr int32 RAN_MSG_GCTRL_WOE_GUILD_MYRANK_UPDATE = RAN_NET_MSG_GCTRL + 3253;      // 6254
+	static constexpr int32 RAN_MSG_GCTRL_WOE_GUILD_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 3254;     // 6255
+	static constexpr int32 RAN_MSG_GCTRL_WOE_GUILD_RANKING_REQ = RAN_NET_MSG_GCTRL + 3255;        // 6256
+	static constexpr int32 RAN_MSG_GCTRL_WOE_PLAYER_MYRANK_UPDATE = RAN_NET_MSG_GCTRL + 3256;     // 6257
+	static constexpr int32 RAN_MSG_GCTRL_WOE_PLAYER_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 3257;    // 6258
+	static constexpr int32 RAN_MSG_GCTRL_WOE_PLAYER_RANKING_REQ = RAN_NET_MSG_GCTRL + 3258;       // 6259
+	static constexpr int32 RAN_MSG_GCTRL_WOE_RESU_MYRANK_UPDATE = RAN_NET_MSG_GCTRL + 3259;       // 6260
+	static constexpr int32 RAN_MSG_GCTRL_WOE_RESU_RANKING_UPDATE = RAN_NET_MSG_GCTRL + 3260;      // 6261
+	static constexpr int32 RAN_MSG_GCTRL_WOE_RESU_RANKING_REQ = RAN_NET_MSG_GCTRL + 3261;         // 6262
+	static constexpr int32 RAN_MSG_WOE_F2C_DECLARE_WINNER = RAN_NET_MSG_GCTRL + 3265;             // 6266
+	static constexpr int32 RAN_MSG_WOE_A2C_DECLARE_WINNER = RAN_NET_MSG_GCTRL + 3266;             // 6267
+	static constexpr int32 RAN_MSG_GCTRL_WOE_A2C_CLUB_SCORE_SUMMARY = RAN_NET_MSG_GCTRL + 3272;   // 6273
 };

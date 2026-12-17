@@ -2,6 +2,7 @@
 #include "RanNetBridgeSubsystem.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "HAL/CriticalSection.h"
+#include "Misc/FileHelper.h"
 #include "Misc/PackageName.h"
 #include "Misc/Paths.h"
 #include "Misc/ScopeLock.h"
@@ -1239,4 +1240,99 @@ FName FRanCharacterAppearance::ResolveAttachBoneName(const USkeletalMeshComponen
 	}
 
 	return NAME_None;
+}
+
+FString FRanCharacterAppearance::ResolveTransformSkinMeshPath(const FString& ChfFile, bool* bOutUsedFallback)
+{
+	return ResolveTransformSkinMeshPath(nullptr, ChfFile, bOutUsedFallback);
+}
+
+FString FRanCharacterAppearance::ResolveTransformSkinMeshPath(const URanNetBridgeSubsystem* Net, const FString& ChfFile, bool* bOutUsedFallback)
+{
+	(void)Net;
+	if (bOutUsedFallback)
+	{
+		*bOutUsedFallback = false;
+	}
+	FString Stem = FPaths::GetBaseFilename(ChfFile.TrimStartAndEnd()).ToLower();
+	if (Stem.IsEmpty())
+	{
+		return FString();
+	}
+
+	static FCriticalSection TransformMapLock;
+	static bool bTransformMapLoaded = false;
+	static TMap<FString, FString> ChfStemToRigPath;
+	{
+		FScopeLock Lock(&TransformMapLock);
+		if (!bTransformMapLoaded)
+		{
+			bTransformMapLoaded = true;
+			const FString CrowMapPath = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("RanData"), TEXT("CrowChfMap.tsv"));
+			TArray<FString> Lines;
+			if (FFileHelper::LoadFileToStringArray(Lines, *CrowMapPath))
+			{
+				for (const FString& RawLine : Lines)
+				{
+					FString Line = RawLine;
+					Line.ReplaceInline(TEXT("\r"), TEXT(""));
+					if (Line.TrimStartAndEnd().IsEmpty()) continue;
+					TArray<FString> Cols;
+					Line.ParseIntoArray(Cols, TEXT("\t"), false);
+					if (Cols.Num() < 4) continue;
+					FString ChfCol = FPaths::GetBaseFilename(Cols[1].TrimStartAndEnd()).ToLower();
+					FString RigCol = Cols[3].TrimStartAndEnd();
+					if (!ChfCol.IsEmpty() && !RigCol.IsEmpty() && RigCol.StartsWith(TEXT("/Game/")))
+					{
+						if (!RigCol.Contains(TEXT(".")))
+						{
+							const FString Leaf = FPackageName::GetLongPackageAssetName(RigCol);
+							RigCol = RigCol + TEXT(".") + Leaf;
+						}
+						ChfStemToRigPath.FindOrAdd(ChfCol) = RigCol;
+					}
+				}
+			}
+		}
+		if (const FString* Found = ChfStemToRigPath.Find(Stem))
+		{
+			const FString Pkg = Found->Contains(TEXT(".")) ? Found->Left(Found->Find(TEXT("."))) : *Found;
+			if (FPackageName::DoesPackageExist(Pkg))
+			{
+				return *Found;
+			}
+		}
+	}
+
+	const FString HeroBoss = ResolveHeroBossRigMeshPath(Stem);
+	if (!HeroBoss.IsEmpty())
+	{
+		return HeroBoss;
+	}
+
+	const FString PetPath = ResolvePetMeshPath(Stem);
+	if (!PetPath.IsEmpty() && !PetPath.Contains(TEXT("SM_RanPet_Cat")))
+	{
+		return PetPath;
+	}
+
+	TArray<FString> Candidates;
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/CrowsRigged/SKM_Crow_%s/SKM_Crow_%s/SkeletalMeshes/SKM_Crow_%s"), *Stem, *Stem, *Stem));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/NpcRigged/SKM_Npc_%s/SKM_Npc_%s/SkeletalMeshes/SKM_Npc_%s"), *Stem, *Stem, *Stem));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/CrowsRigged/SKM_%s/SKM_%s/SkeletalMeshes/SKM_%s"), *Stem, *Stem, *Stem));
+	Candidates.Add(FString::Printf(TEXT("/Game/RanChars/NpcRigged/SKM_%s/SKM_%s/SkeletalMeshes/SKM_%s"), *Stem, *Stem, *Stem));
+	for (const FString& Pkg : Candidates)
+	{
+		if (FPackageName::DoesPackageExist(Pkg))
+		{
+			const FString Leaf = FPackageName::GetLongPackageAssetName(Pkg);
+			return Pkg + TEXT(".") + Leaf;
+		}
+	}
+
+	if (bOutUsedFallback)
+	{
+		*bOutUsedFallback = true;
+	}
+	return TEXT("/Game/RanChars/Skeletal/SKM_RanChar_Mob/SKM_RanChar_Mob/SkeletalMeshes/SKM_RanChar_Mob.SKM_RanChar_Mob");
 }

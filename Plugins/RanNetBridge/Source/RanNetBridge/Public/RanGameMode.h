@@ -34,6 +34,8 @@ class FRanVfxAudioManager;
 class FRanQuickbarSync;
 class FRanParityWindows;
 class FRanWarAndPetHelper;
+class FRanPhaseGWindows;
+class FRanPhaseGAudit;
 class SRanQuickSlotCell;
 class UNiagaraSystem;
 class USoundWave;
@@ -83,6 +85,8 @@ class RANNETBRIDGE_API ARanPlayerController : public APlayerController
 	friend class FRanQuickbarSync;
 	friend class FRanParityWindows;
 	friend class FRanWarAndPetHelper;
+	friend class FRanPhaseGWindows;
+	friend class FRanPhaseGAudit;
 
 public:
 	ARanPlayerController();
@@ -633,6 +637,27 @@ private:
 
 	UFUNCTION()
 	void HandleTradeStateUpdated(int32 EventType, int64 Value, int32 Param1, int32 Param2);
+
+	UFUNCTION()
+	void HandlePhaseGStateUpdated(const FString& Domain);
+
+	UFUNCTION()
+	void HandlePKComboNotice(int32 ComboType, int32 ComboCountType, int32 ComboCount);
+
+	UFUNCTION()
+	void HandleEnchantNotice(const FString& CharName, int32 ItemMainID, int32 ItemSubID, int32 Grade);
+
+	UFUNCTION()
+	void HandleComboWhoreNotice(const FString& CharName);
+
+	UFUNCTION()
+	void HandleTransformSkinChanged(int32 GaeaID, bool bIsLocalPlayer, int32 SkinID);
+
+	UFUNCTION()
+	void HandlePhaseGFeedbackNotice(const FString& Domain, int32 FeedbackCode, const FString& Message);
+
+	void TriggerEmoticonFromChat(const FString& Message, int32 SourceGaeaID = -1);
+	FReply OnInventorySortClicked();
 
 	UFUNCTION()
 	void HandleClubInfoReceived(const FRanClubInfo& ClubInfo);
@@ -1307,7 +1332,7 @@ private:
 	TSharedPtr<SEditableTextBox> ClubNoticeInputBox;
 	TSharedPtr<SVerticalBox> ClubMemberListBox;
 	bool bShopOpen = false;
-	bool bAutoPotionEnabled = true;
+	bool bAutoPotionEnabled = false;
 	float AutoPotionCooldown = 0.0f;
 	TSharedPtr<FSlateBrush> SoftBannerBrushes[4]; // 0=Success, 1=Fail, 2=Event, 3=Warning
 	TSharedPtr<FSlateBrush> SoftBadgeBrushes[4];
@@ -1460,6 +1485,7 @@ private:
 	TSharedPtr<FRanNpcAnimHelper> NpcAnimHelper;
 	TSharedPtr<FRanParityWindows> ParityWindows;
 	TSharedPtr<FRanWarAndPetHelper> WarAndPetHelper;
+	TSharedPtr<FRanPhaseGWindows> PhaseGWindows;
 };
 
 UCLASS()

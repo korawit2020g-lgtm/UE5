@@ -2,6 +2,7 @@
 #include "RanCharacterAppearance.h"
 #include "RanClubEmblemManager.h"
 #include "RanGameMode.h"
+#include "RanNpcAnimHelper.h"
 #include "RanPlayerCharacter.h"
 #include "RanVfxAudioManager.h"
 #include "Animation/AnimSequence.h"
@@ -589,6 +590,52 @@ void FRanRemotePlayerManager::ApplyAppearanceAndEquipment(ARanPlayerController* 
 	}
 	UpdateRemoteEmblem(Controller, State);
 	UpdateRemoteRankBadge(Controller, State);
+
+	const int32 TransformSkinID = Net ? Net->GetActiveTransformSkinID(GaeaID, false) : -1;
+	const FString TransformChf = (TransformSkinID >= 0 && Net) ? Net->GetActiveTransformSkinChf(GaeaID, false) : FString();
+	State.ActiveTransformSkinID = TransformSkinID;
+	if (TransformSkinID >= 0 && !TransformChf.IsEmpty())
+	{
+		const FString TransMeshPath = FRanCharacterAppearance::ResolveTransformSkinMeshPath(Net, TransformChf);
+		USkeletalMesh* TransMesh = !TransMeshPath.IsEmpty() ? LoadObject<USkeletalMesh>(nullptr, *TransMeshPath) : nullptr;
+		if (TransMesh)
+		{
+			auto HideSkelSlot = [](const TWeakObjectPtr<USkeletalMeshComponent>& CompPtr)
+			{
+				if (USkeletalMeshComponent* C = CompPtr.Get())
+				{
+					C->SetLeaderPoseComponent(nullptr);
+					C->SetVisibility(false, true);
+				}
+			};
+			HideSkelSlot(State.FaceComp);
+			HideSkelSlot(State.HairComp);
+			HideSkelSlot(State.ArmorUpperComp);
+			HideSkelSlot(State.ArmorLowerComp);
+			HideSkelSlot(State.ArmorHandComp);
+			HideSkelSlot(State.ArmorFootComp);
+			HideSkelSlot(State.ArmorCostumeComp);
+			if (UStaticMeshComponent* Head = State.HeadComp.Get()) Head->SetVisibility(false, true);
+			if (UStaticMeshComponent* Wings = State.WingsComp.Get()) Wings->SetVisibility(false, true);
+			if (UStaticMeshComponent* WR = State.WeaponCompR.Get()) WR->SetVisibility(false, true);
+			if (UStaticMeshComponent* WL = State.WeaponCompL.Get()) WL->SetVisibility(false, true);
+			if (UStaticMeshComponent* Aura = State.WeaponAuraShellComp.Get()) Aura->SetVisibility(false, true);
+
+			if (SkelMesh->GetSkeletalMeshAsset() != TransMesh)
+			{
+				SkelMesh->SetSkeletalMesh(TransMesh);
+			}
+			SkelMesh->SetRelativeScale3D(FVector(0.54f * State.ScaleRange));
+			SkelMesh->SetRelativeLocation(FVector(0.0f, 0.0f, -52.0f));
+			SkelMesh->SetVisibility(true, true);
+			if (UAnimSequence* TransIdle = FRanNpcAnimHelper::LoadEntityClip(TransMesh, TEXT("Idle")))
+			{
+				SkelMesh->PlayAnimation(TransIdle, true);
+			}
+			return;
+		}
+	}
+
 	State.bPrivateMarketOpen = State.Info.bPrivateMarketOpen;
 	if (State.bPrivateMarketOpen)
 	{
@@ -1804,6 +1851,20 @@ void FRanRemotePlayerManager::HandleRemoteClubUpdated(ARanPlayerController* Cont
 	UpdateRemoteEmblem(Controller, *State);
 }
 
+void FRanRemotePlayerManager::HandleTransformSkinChanged(ARanPlayerController* Controller, int32 GaeaID, int32 SkinID)
+{
+	(void)SkinID;
+	if (!Controller) return;
+	if (FRemotePcVisualState* State = VisualStates.Find(GaeaID))
+	{
+		ApplyAppearanceAndEquipment(Controller, GaeaID, *State);
+	}
+	else
+	{
+		RefreshRemotePlayerFromSubsystem(Controller, GaeaID);
+	}
+}
+
 void FRanRemotePlayerManager::RefreshClubEmblems(ARanPlayerController* Controller, int32 TargetClubID)
 {
 	for (auto& Pair : VisualStates)
@@ -1869,6 +1930,25 @@ UAnimSequence* FRanRemotePlayerManager::ResolveRemoteAnim(int32 GaeaID, const TC
 	const FRemotePcVisualState* State = VisualStates.Find(GaeaID);
 	const bool bIsFemale = State ? State->bIsFemale : false;
 	const int32 WeaponIdx = State ? State->WeaponClassIdx : 1;
+
+	if (State && State->ActiveTransformSkinID >= 0)
+	{
+		if (AActor* Owner = State->OwnerActor.Get())
+		{
+			if (USkeletalMeshComponent* Skel = Owner->FindComponentByClass<USkeletalMeshComponent>())
+			{
+				if (USkeletalMesh* MeshAsset = Skel->GetSkeletalMeshAsset())
+				{
+					const TCHAR* Clip = Suffix ? Suffix : TEXT("Idle");
+					if (UAnimSequence* Seq = FRanNpcAnimHelper::LoadEntityClip(MeshAsset, Clip))
+					{
+						return Seq;
+					}
+					return FRanNpcAnimHelper::LoadEntityClip(MeshAsset, TEXT("Idle"));
+				}
+			}
+		}
+	}
 
 	if (State && State->bVehicleMounted)
 	{

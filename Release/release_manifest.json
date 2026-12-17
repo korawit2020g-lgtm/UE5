@@ -1,15 +1,15 @@
 {
-  "version": "4.8.0",
-  "zipFile": "UEZEST_v4.8.0_Win64_Shipping.zip",
-  "sizeBytes": 3124485293,
-  "sizeMB": 2979.74,
-  "sha256": "410457a5bb8e859f2cffdabcc38b1d4b2901b3db06d7e7c61aa4a1f6abd997ab",
-  "fileCount": 1009,
+  "version": "4.9.0",
+  "zipFile": "UEZEST_v4.9.0_Win64_Shipping.zip",
+  "sizeBytes": 3123048518,
+  "sizeMB": 2978.37,
+  "sha256": "84283d95fde13fb0afbabdbbe27eb4c13e6ef95b8ad808194f5ee3cea1ad4d69",
+  "fileCount": 1033,
   "patchVer": 83,
   "gameVer": 1051,
-  "releaseDate": "2026-12-17T18:32:00+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.8.0",
+  "releaseDate": "2026-12-17T19:52:00+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.9.0",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.8.0",
-  "changelog": "v4.8.0 (Phase F — Full SkinObject.rcc, 5,276 Baked .bin Animations, Rigged Crows/NPCs & Level.rcc DxSoundMan Ambient Sounds): (1) ItemCpsMap.tsv expanded to 12,501 rows (12,408 mapped, +1,595 new .cps/.vps/.abl/.vcf across Costumes, Weapons, Accessories, Vehicles & SKM_FArmor_Cps_* Female rigs); (2) AttBoneRegistry.tsv (3,438 rows) + AnimClipRegistry.tsv (5,276 baked .bin -> UE5 UAnimSequence across PlayerM 1,257 / PlayerW 1,185 / Vehicle 195 / Pet 521 / Crow 2,118) with SkillEffectsPairs=372/372; (3) CrowChfMap.tsv (1,328 rows: 1,054 rigged + 270 static props + 4 slim-missing, 100% SkeletonStem) + runtime upright/floor grounding + remote skeletal vehicle locomotion sync; (4) MapSoundsRegistry.tsv (730 DxSoundMan ambient emitters across Level.rcc, 0 MissingWav, distance/voice-cap culling, cooked USoundWave looping without transient duplication); (5) Gate 1 (13/13 PASS, 6/6 preflight, 3/3 cross-run, 268.5 FPS DX11 1080p High, 74/74 maps, Dual-RHI DX11/DX12 & Live 2-Account QA jv111+jv222 PASS) & Gate 2 (Reviewer PASS + Challenger PASS)."
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.9.0",
+  "changelog": "v4.9.0 (Phase G — Complete GLogic.rcc Core Tables & 22 Live-Enabled Juver2010 Subsystems | Stage 1 Complete): (1) sync_client_data.py expanded to 56/56 TSVs (+24 new & 3 extended from GLogic.rcc, Client/Data & Gui/Data): ItemMix(39), PandoraBox(18, IsRare=12/3/3), ContriShop(68), CurrencyShop(2), SkillPurchase(634), Codex(12), Activity(510), BattlePass(8 missions/10 rewards), DailyLogin(28), PartyFinder(40), ShopItemSearch(6,110), TransformSkinSet(20), PKCombo(20), Emoticons(73), ColorTable(64), HelpNodes(69), Tips(8), Restrict(1), DropFilter(15), ClassConst(16), Charsets(101), Chaos(1), Cfg(58), BossMaps(31), TransSkills(10); (2) Implemented #pragma pack(1) Juver2010 protocol handlers (RanPhaseGProtocol), Slate UI windows (RanPhaseGWindows), TransformSkinSet appearance + 68 PKCombo SFX + AutoPilot/AutoPotion + Help/Emote/ColorTable + PlatBuff/GameItemShop/PersonalLock/PBG/WoE, and strict server exclusions (Post=0, Reborn=0, VIP=0, Attendance=0, CTF=0, SW=0, CDM=0, ClubAlliance=0); (3) Gate 1 (33/33 PASS, 6/6 preflight, 4/4 cross-run, 289.4 FPS DX11 1080p High, 74/74 maps, Dual-RHI DX11/DX12 & Live 2-Account QA jv111+jv222 PASS) & Gate 2 (Reviewer Shard 1 PASS, Reviewer Shard 2 PASS, Challenger PASS)."
 }

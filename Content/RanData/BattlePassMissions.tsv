@@ -1,0 +1,9 @@
+MissionID	Type	TargetMain	TargetSub	ProgressMax	RewardExp	Title
+0	0	0	0	10	100	Test BattlePass I
+1	9	-1	-1	34464	500	Test BattlePass II
+2	4	4	0	10	500	Test BattlePass III
+3	3	0	1	1	100	Test BattlePass IV
+4	6	-1	-1	5	100	Test BattlePass V
+5	5	-1	-1	5	500	Test BattlePass VI
+6	7	-1	-1	1	500	Test BattlePass VII
+7	8	-1	-1	1	100	Test BattlePass VIII

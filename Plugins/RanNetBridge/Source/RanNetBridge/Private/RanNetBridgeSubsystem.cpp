@@ -888,6 +888,12 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 					Entry.PosH = FCString::Atof(*Cols[15].TrimStartAndEnd());
 					Entry.bHasAxisInfo = (Entry.MapSizeX > 0.0f && Entry.MapSizeY > 0.0f && Entry.TexW > 0.0f && Entry.TexH > 0.0f);
 				}
+				if (Cols.Num() >= 19)
+				{
+					Entry.bBossMap = (FCString::Atoi(*Cols[16].TrimStartAndEnd()) != 0);
+					Entry.bUseAutoPotion = (FCString::Atoi(*Cols[17].TrimStartAndEnd()) != 0);
+					Entry.bUseAutoPilot = (FCString::Atoi(*Cols[18].TrimStartAndEnd()) != 0);
+				}
 				const uint32 Key = MakeNativeKey(Entry.MainID, Entry.SubID);
 				MapRegistry.Add(Key, Entry);
 				GRanMapRegistryCache.Add(Key, Entry);
@@ -1184,6 +1190,11 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 				{
 					M.Desc = Cols[31].TrimStartAndEnd();
 				}
+				if (Cols.Num() >= 33)
+				{
+					const FString SkinStr = Cols[32].TrimStartAndEnd();
+					M.TransformSkinID = SkinStr.IsEmpty() ? -1 : FCString::Atoi(*SkinStr);
+				}
 				SkillMetaMap.Add(MakeNativeKey(M.MainID, M.SubID), M);
 			}
 		}
@@ -1366,6 +1377,30 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 						else if (Tok.EndsWith(TEXT(".npcex")))
 						{
 							Meta.ExchangeFile = Tok;
+						}
+						else if (Tok.EndsWith(TEXT(".cshop")))
+						{
+							Meta.CurrencyShopFile = Tok;
+						}
+						else if (Tok.EndsWith(TEXT(".cpshop")))
+						{
+							Meta.ContributionShopFile = Tok;
+						}
+					}
+					if (Cols.Num() >= 23)
+					{
+						const FString CShopTail = FPaths::GetCleanFilename(Cols[22].TrimStartAndEnd()).ToLower();
+						if (!CShopTail.IsEmpty())
+						{
+							Meta.CurrencyShopFile = CShopTail;
+						}
+					}
+					if (Cols.Num() >= 24)
+					{
+						const FString CPShopTail = FPaths::GetCleanFilename(Cols[23].TrimStartAndEnd()).ToLower();
+						if (!CPShopTail.IsEmpty())
+						{
+							Meta.ContributionShopFile = CPShopTail;
 						}
 					}
 				}
@@ -2305,6 +2340,8 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 		TEXT("[RanNetBridge] Phase F Tables: MapSoundStems=%d MapSounds=%d AnimClips=%d AttBones=%d ItemCpsMapped=%d/%d CrowRigged=%d/%d"),
 		MapAmbientSoundsRegistry.Num(), TotalMapAmbientSoundCount, TotalAnimClipCount, AttBoneRegistryMap.Num(),
 		ItemCpsAssetMap.Num(), TotalItemCpsRowCount, CrowRigAssetMap.Num(), TotalCrowChfRowCount);
+
+	LoadPhaseGTables(DataDir);
 }
 
 bool URanNetBridgeSubsystem::HasMapLightEntry(const FString& WldStem) const
@@ -6775,6 +6812,7 @@ bool URanNetBridgeSubsystem::TickSocket(float DeltaTime)
 	PumpSocket(FieldSocket, FieldRecvBuffer, true);
 	CheckActionBindTimeout();
 	CheckHoldActionTimeout();
+	TickPhaseGState(DeltaTime);
 	return true;
 }
 
@@ -7235,6 +7273,11 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 				*Prof.CharName, Prof.Level, Prof.School, Prof.Pow, Prof.Str, Prof.Spi, Prof.Dex, Prof.Sta, Prof.StatsPoint, Prof.SkillPoint, Prof.Money,
 				bPremActive ? 1 : 0, bStorageChannelUnlocked[3] ? 1 : 0, bStorageChannelUnlocked[4] ? 1 : 0);
 			OnCharProfileReceived.Broadcast(Prof);
+
+			if (PacketSize >= 53 + 648)
+			{
+				ParseCharJoinPhaseGFields(CD, PacketSize - 53);
+			}
 		}
 
 		// Step 6: Parse initial Quickbars (wSKILLQUICK_ACT, sSKILLQUICK[40], sACTIONQUICK[6]) + tail cross-check
@@ -10765,6 +10808,7 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&EmFB, PacketData + 8, 4);
 		FMemory::Memcpy(&Selected, PacketData + 12, 2);
 		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] INVEN_RANDOMBOXOPEN_FB: emFB=%d Selected=%u"), EmFB, Selected);
+		OnPhaseGRandomBoxOpened(EmFB, static_cast<int32>(Selected));
 		OnBoxOpenResult.Broadcast(true, EmFB, static_cast<int32>(Selected));
 		return;
 	}
@@ -11137,6 +11181,10 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] CLUB_ALLIANCE_DIS_CLT: ChiefClub='%s'"), *ChiefClub);
 		OnClubAlliancesUpdated.Broadcast(CachedClubAlliances);
 		OnSocialFeedback.Broadcast(TEXT("ClubAllianceDis"), 1, ChiefClub);
+		return;
+	}
+	if (HandlePhaseGPacket(MsgType, PacketData, PacketSize, bFromField))
+	{
 		return;
 	}
 		UE_LOG(LogRanNetBridge, Verbose, TEXT("[RanNetBridge] (%s) Recv MsgType=%d Size=%d"),

@@ -35,6 +35,7 @@ public:
 	void HandleVehicleChanged(ARanPlayerController* Controller, int32 GaeaID, bool bActive);
 	void HandlePMarketStateChanged(ARanPlayerController* Controller, int32 SellerGaeaID, bool bOpen, const FString& StallTitle);
 	void HandleRemoteClubUpdated(ARanPlayerController* Controller, int32 GaeaID, int32 ClubID, int32 MarkVer, const FString& NickName);
+	void HandleTransformSkinChanged(ARanPlayerController* Controller, int32 GaeaID, int32 SkinID);
 	void RefreshClubEmblems(ARanPlayerController* Controller, int32 TargetClubID = -1);
 	void RemoveRemotePlayer(int32 GaeaID);
 	void ClearAll();
@@ -52,6 +53,7 @@ private:
 		bool bIsFemale = false;
 		int32 WeaponClassIdx = 1;
 		float ScaleRange = 1.0f;
+		int32 ActiveTransformSkinID = -1;
 		bool bVehicleMounted = false;
 		bool bUsingSkeletalVehicle = false;
 		int32 VehicleType = -1;

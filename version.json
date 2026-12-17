@@ -1,9 +1,9 @@
 {
-  "version": "4.8.0",
+  "version": "4.9.0",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-17 17:46:00",
+  "buildDate": "2026-12-17 19:00:30",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.8.0 (Phase F — Full SkinObject.rcc, 5,258 Baked .bin Animations, Rigged Crows/NPCs & Level.rcc DxSoundMan Ambient Sounds)"
+  "notes": "v4.9.0 (Phase G — Complete GLogic.rcc Tables & Live-Enabled Juver2010 Subsystems: ItemMix, PandoraBox, Contri/Currency Shops, SkillPurchase, Codex, Activity, BattlePass, DailyLogin, PartyFinder, ShopItemSearch, Gacha, BossViewer, PlatBuff, GameItemShop, PersonalLock, PBG, WoE, AutoPilot/AutoPotion, TransformSkinSet & PKCombo)"
 }

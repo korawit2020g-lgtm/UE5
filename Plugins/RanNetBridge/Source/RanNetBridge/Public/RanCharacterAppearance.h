@@ -117,4 +117,8 @@ public:
 
 	/** Phase F (v4.8.0): Resolves a RAN bone name (e.g. "Bip01 R Hand" or "Bip01_R_Hand") to an existing socket/bone FName on SkelMesh. */
 	static FName ResolveAttachBoneName(const USkeletalMeshComponent* SkelMesh, const FString& RawBoneName);
+
+	/** Phase G: Resolves a TransformSkinSet .chf file (TransformSkinRegistry.tsv -> CrowChfMap.tsv) to a rigged skeletal mesh asset path. */
+	static FString ResolveTransformSkinMeshPath(const FString& ChfFile, bool* bOutUsedFallback = nullptr);
+	static FString ResolveTransformSkinMeshPath(const URanNetBridgeSubsystem* Net, const FString& ChfFile, bool* bOutUsedFallback = nullptr);
 };

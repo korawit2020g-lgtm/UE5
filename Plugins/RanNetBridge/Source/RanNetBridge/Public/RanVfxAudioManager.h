@@ -150,6 +150,10 @@ public:
 	static FString PlayMapBgm(ARanPlayerController* PC, int32 MapMainID, int32 MapSubID = 0);
 	static void PlayFootstepSfx(ARanPlayerController* PC, const FVector& WorldLoc, int32 StepIndex);
 
+	// Phase G: PKCombo WAV playback & Enchant feedback
+	static void PlayPKComboSound(ARanPlayerController* PC, int32 ComboType, int32 ComboCount);
+	static void PlayEnchantNoticeFeedback(ARanPlayerController* PC, int32 Grade);
+
 	// Phase A (v4.3.0): Persistent BGM / SFX volume sliders & mute control
 	static float BGMVolume;
 	static float SFXVolume;

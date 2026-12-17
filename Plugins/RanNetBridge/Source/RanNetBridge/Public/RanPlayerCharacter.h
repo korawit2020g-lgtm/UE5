@@ -115,6 +115,10 @@ public:
 	float GetCameraYaw() const { return CameraYaw; }
 	float GetCameraPitch() const { return CameraPitch; }
 
+	/** Phase G: TransformSkinSet skeletal mesh swap & clean modular restoration on buff end. */
+	void SetTransformSkin(int32 SkinID, const FString& ChfFile);
+	int32 GetActiveTransformSkinID() const { return ActiveTransformSkinID; }
+
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "RanPlayer")
 	FVector MapOrigin = FVector(0.0, 0.0, 2500.0);
 
@@ -370,4 +374,8 @@ private:
 	float PhotoFocalDistance = 320.0f;
 	float PhotoApertureFstop = 2.8f;
 	float SmoothedArmLen = 380.0f;
+
+	int32 ActiveTransformSkinID = -1;
+	FString ActiveTransformChf;
+	bool bTransformHiddenWeapon = false;
 };

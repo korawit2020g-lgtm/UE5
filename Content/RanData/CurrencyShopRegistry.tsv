@@ -1,0 +1,3 @@
+ShopFile	ShopTitle	ItemMain	ItemSub	Damage	Defense	ResFire	ResIce	ResElec	ResPoison	ResSpirit	GenRV	MoneyPrice	GamePointPrice	WarChipPrice
+npc_eventlday.cshop	TestShop	900	5	0	0	0	0	0	0	0	0	0	0	35
+sample.cshop	Currency Shop	0	0	0	0	0	0	0	0	0	0	1000000	100	100

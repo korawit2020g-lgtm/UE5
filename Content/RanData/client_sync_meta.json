@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-17T18:21:22+07:00",
+  "syncedAt": "2026-12-17T19:17:36+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -59,7 +59,7 @@
     "SkillMeta.tsv": {
       "rows": 991,
       "lines": 992,
-      "sha256": "576eb22ace60f41f7b11be7735ad0d5d7d09bea405a52ef59d3492e809aa919b"
+      "sha256": "739a9f211edbe67a143f8cead087bab684bd0c62c7c97d383d47a6aed08c31b8"
     },
     "QuestRegistry.tsv": {
       "rows": 779,
@@ -74,7 +74,7 @@
     "CrowSaleRegistry.tsv": {
       "rows": 3321,
       "lines": 3322,
-      "sha256": "fad5f3b73967f0a0d2bd68038703616a36338909c352da023c6dc2b5e678f215"
+      "sha256": "955d78089751923bdd91421fed16f91ce0ce4c33460179bfdb55237d40dd8289"
     },
     "CrowSpawnRegistry.tsv": {
       "rows": 965,
@@ -84,7 +84,7 @@
     "MapRegistry.tsv": {
       "rows": 137,
       "lines": 138,
-      "sha256": "00e7d7c8b83ff9ffb34132df57b29eddbf3d02f122e4ab3fd1d242793ac398b9"
+      "sha256": "abbe8154f7ae7c0fc34401cdb00147027804df4d7d816ebe9863e8b54a2945a3"
     },
     "ItemNames.tsv": {
       "rows": 16680,
@@ -210,6 +210,126 @@
       "rows": 5276,
       "lines": 5277,
       "sha256": "c6437b71e15943c7dd8a8ea9e4c6899edc92b63d6bee3aec1c486a912ad02278"
+    },
+    "ItemMixRegistry.tsv": {
+      "rows": 39,
+      "lines": 40,
+      "sha256": "ea160e5b349b6eabda4dbbb099108f0a31b518127759a0970d3544f9e5871064"
+    },
+    "PandoraBoxRegistry.tsv": {
+      "rows": 18,
+      "lines": 19,
+      "sha256": "bdb2e104f63269655e80111989c17852e701e69847bd84735f961939828ea084"
+    },
+    "ContributionShopRegistry.tsv": {
+      "rows": 68,
+      "lines": 69,
+      "sha256": "e19310b2818a54cf4c0b7ca2d030306dc92765207c4e830a30b83ced4ef51098"
+    },
+    "CurrencyShopRegistry.tsv": {
+      "rows": 2,
+      "lines": 3,
+      "sha256": "68e353bf9feae4487cf3106eb16492044fcd0e743266a7ecd54a409a10e6dce7"
+    },
+    "SkillPurchaseRegistry.tsv": {
+      "rows": 634,
+      "lines": 635,
+      "sha256": "2245d9b5041106e80c39add175c91bb16e0d426a50744ba274419962ee58e666"
+    },
+    "CodexRegistry.tsv": {
+      "rows": 12,
+      "lines": 13,
+      "sha256": "9f83ca0f66fa26782190139452dc5fa1e2c713de32bb2e587e7f1f1d37eb9aad"
+    },
+    "ActivityRegistry.tsv": {
+      "rows": 510,
+      "lines": 511,
+      "sha256": "8c48ab2a3b56a0af796cac420d229c480fcc12af7cd6adff9eafb3fce7217ff2"
+    },
+    "BattlePassMissions.tsv": {
+      "rows": 8,
+      "lines": 9,
+      "sha256": "e931d0a6fc38c2341abc2dc7b024dc775c6561417b8204519fa50ffca38a6d12"
+    },
+    "BattlePassRewards.tsv": {
+      "rows": 10,
+      "lines": 11,
+      "sha256": "d2cc723d61ec569f1785db45415172b5220aa4d8c5c5ac6fd7adc89015eb495a"
+    },
+    "DailyLoginRegistry.tsv": {
+      "rows": 28,
+      "lines": 29,
+      "sha256": "f4434dc2abae203628d4804552058076b7deff4297d82dddf03d2125a5566011"
+    },
+    "PartyFinderRegistry.tsv": {
+      "rows": 40,
+      "lines": 41,
+      "sha256": "33066e75a979d848324f612b0bb3abeb7fdabecde9f3b2ada84548b2d9064a01"
+    },
+    "SearchItemList.tsv": {
+      "rows": 6110,
+      "lines": 6111,
+      "sha256": "669cf19977bd91656e7814d8bc71d05e241baf2a9e0ca5e4dc6f69385ca4a2e6"
+    },
+    "TransformSkinRegistry.tsv": {
+      "rows": 20,
+      "lines": 21,
+      "sha256": "8e5fd20db49630a04d460ab9dd2b2eb221bd9af4504167771610c32e2a16adc7"
+    },
+    "PKComboRegistry.tsv": {
+      "rows": 20,
+      "lines": 21,
+      "sha256": "55e1269150b47e9219c76b16e6c1c7f54512418d1fe6174180a2a5957ac8c4a1"
+    },
+    "EmoticonRegistry.tsv": {
+      "rows": 73,
+      "lines": 74,
+      "sha256": "863602ed839f2a59813e086c2f9825660220ce258b61a2a1997e1a8dd28f7b88"
+    },
+    "ColorTableRegistry.tsv": {
+      "rows": 64,
+      "lines": 65,
+      "sha256": "73c1d3e1de2381ed968e0339689e0b0c47ea07487eb002d05297337ddc783714"
+    },
+    "HelpRegistry.tsv": {
+      "rows": 69,
+      "lines": 70,
+      "sha256": "a34c64e01256dff5932ec17fb69363cc12776159e27df39b1d26b6cc34901838"
+    },
+    "TipRegistry.tsv": {
+      "rows": 8,
+      "lines": 9,
+      "sha256": "f8f20c9b8b96bff31a9494b22b42d61e86abc091e0692fb17061996f14a4f428"
+    },
+    "ItemRestrictionRegistry.tsv": {
+      "rows": 1,
+      "lines": 2,
+      "sha256": "983d0d224997610edc267c5d435f81523c29ba87167a8d4477bf57ef0ffc3397"
+    },
+    "MapDropFilterRegistry.tsv": {
+      "rows": 15,
+      "lines": 16,
+      "sha256": "bdea91f0766bda6cebdbedb85d08598c51146beab57b3940f31247ebf8d45f15"
+    },
+    "ClassConstRegistry.tsv": {
+      "rows": 16,
+      "lines": 17,
+      "sha256": "a37f3f8e7a30817f22696164e481c1672723024a85be78599679acd70e81d8a4"
+    },
+    "CharsetRegistry.tsv": {
+      "rows": 101,
+      "lines": 102,
+      "sha256": "d74c1bc9f85eaaab57cb754287888ba222b7ef6366e7efab8534474b92cd948d"
+    },
+    "ChaosMachineRegistry.tsv": {
+      "rows": 1,
+      "lines": 2,
+      "sha256": "a260f71828c5202770621778d6ebf76d98f1daa82748dfbbb6d538f4680a01fe"
+    },
+    "PhaseGConfig.tsv": {
+      "rows": 58,
+      "lines": 59,
+      "sha256": "e03713d16f28313bcc31249891bca0e172375fc1f1602aa287aabcb4e5ade158"
     }
   }
 }

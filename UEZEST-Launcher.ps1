@@ -1,4 +1,4 @@
-﻿# UEZEST - RAN Online UE 5.8.4 Authentic Auto-Patching Launcher (v4.8.0)
+﻿# UEZEST - RAN Online UE 5.8.4 Authentic Auto-Patching Launcher (v4.9.0)
 param(
     [switch]$NoGui,
     [switch]$CheckOnly,
@@ -34,7 +34,7 @@ $ErrorActionPreference = "Stop"
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ServerHost = "140.99.98.179"
-$DefaultVersion = "4.8.0"
+$DefaultVersion = "4.9.0"
 $DefaultPatchVer = 83
 $DefaultGameVer = 1051
 $DefaultReleaseManifestUrl = "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json"
@@ -150,7 +150,7 @@ function Fetch-JsonResource([string]$UriOrPath, [int]$TimeoutMs = 8000) {
         $Req.Method = "GET"
         $Req.Timeout = $TimeoutMs
         $Req.ReadWriteTimeout = $TimeoutMs
-        $Req.UserAgent = "UEZEST-Launcher/4.8.0"
+        $Req.UserAgent = "UEZEST-Launcher/4.9.0"
         $Resp = $null
         try {
             $Resp = $Req.GetResponse()
@@ -484,7 +484,7 @@ function Download-SinglePatchItem {
                     $Req.Method = "GET"
                     $Req.Timeout = 15000
                     $Req.ReadWriteTimeout = 30000
-                    $Req.UserAgent = "UEZEST-Launcher/4.8.0"
+                    $Req.UserAgent = "UEZEST-Launcher/4.9.0"
                     if ($ResumeOffset -gt 0) {
                         $Req.AddRange($ResumeOffset)
                     }
@@ -500,7 +500,7 @@ function Download-SinglePatchItem {
                         $Req2.Method = "GET"
                         $Req2.Timeout = 15000
                         $Req2.ReadWriteTimeout = 30000
-                        $Req2.UserAgent = "UEZEST-Launcher/4.8.0"
+                        $Req2.UserAgent = "UEZEST-Launcher/4.9.0"
                         $Resp = $Req2.GetResponse()
                         $IsRange206 = $false
                     } else {

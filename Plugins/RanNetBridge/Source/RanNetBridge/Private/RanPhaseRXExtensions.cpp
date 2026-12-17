@@ -9,6 +9,8 @@
 #include "RanNetBridgeSubsystem.h"
 #include "RanNpcAnimHelper.h"
 #include "RanParityWindows.h"
+#include "RanPhaseGAudit.h"
+#include "RanPhaseGWindows.h"
 #include "RanQuickbarSync.h"
 #include "RanPlayerCharacter.h"
 #include "RanRemotePlayerManager.h"
@@ -425,12 +427,11 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 		]
 	];
 
-	// 10. Step 3 / Phase B: Upgraded Club / Guild Window [G] (Emblem 16x11 + ประกาศ + ฉายา + สมาชิก + พันธมิตร)
-	SAssignNew(ClubFullWindowBox, SBox)
-	.WidthOverride(475.0f)
-	[
-		MakeCard(TEXT("คลับ / กิลด์ (Club Management) [G]"),
-			SNew(SVerticalBox)
+	// 10. Step 3 / Phase B: Upgraded Club / Guild Window [G] (Emblem 16x11 + ประกาศ + ฉายา + สมาชิก)
+	URanNetBridgeSubsystem* RxCfgNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const bool bUseClubAlliance = (RxCfgNet && RxCfgNet->GetPhaseGConfigInt(TEXT("UseClubAlliance"), 0) != 0);
+
+	TSharedRef<SVerticalBox> ClubBodyVBox = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
 			[
 				SAssignNew(ClubInviteBannerBox, SBorder)
@@ -512,39 +513,50 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 				[
 					SAssignNew(ClubMemberListBox, SVerticalBox)
 				]
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 2)
+			];
+
+	if (bUseClubAlliance)
+	{
+		ClubBodyVBox->AddSlot().AutoHeight().Padding(0, 4, 0, 2)
+		[
+			SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("พันธมิตรคลับ (Club Alliance):"))).ColorAndOpacity(FSlateColor(RxSRGB(145, 230, 255)))
+		];
+		ClubBodyVBox->AddSlot().AutoHeight().MaxHeight(72.0f)
+		[
+			SNew(SScrollBox)
+			+ SScrollBox::Slot()
 			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("พันธมิตรคลับ (Club Alliance):"))).ColorAndOpacity(FSlateColor(RxSRGB(145, 230, 255)))
+				SAssignNew(ClubAllianceListBox, SVerticalBox)
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(72.0f)
+		];
+		ClubBodyVBox->AddSlot().AutoHeight().Padding(0, 3)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
 			[
-				SNew(SScrollBox)
-				+ SScrollBox::Slot()
-				[
-					SAssignNew(ClubAllianceListBox, SVerticalBox)
-				]
+				SAssignNew(ClubAllianceInviteInputBox, SEditableTextBox)
+				.Font(BodyFont)
+				.HintText(FText::FromString(TEXT("ระบุ CharID เป้าหมาย (หรือคลิกเลือกผู้เล่นเป้าหมาย)...")))
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 3)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
-				[
-					SAssignNew(ClubAllianceInviteInputBox, SEditableTextBox)
-					.Font(BodyFont)
-					.HintText(FText::FromString(TEXT("ระบุ CharID เป้าหมาย (หรือคลิกเลือกผู้เล่นเป้าหมาย)...")))
-				]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("ชวนพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceInviteClicked)) ]
-				+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("ออกพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceSecedeClicked)) ]
-				+ SHorizontalBox::Slot().AutoWidth()[ MakeRxBtn(TEXT("ยุบพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceDisbandClicked)) ]
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("สร้างคลับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubCreateClicked)) ]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(3, 0, 3, 0)[ MakeRxBtn(TEXT("ชวนเป้าหมาย"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubInviteClicked)) ]
-				+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(3, 0, 0, 0)[ MakeRxBtn(TEXT("ออกจากคลับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubLeaveClicked)) ]
-			],
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("ชวนพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceInviteClicked)) ]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("ออกพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceSecedeClicked)) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeRxBtn(TEXT("ยุบพันธมิตร"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceDisbandClicked)) ]
+		];
+	}
+
+	ClubBodyVBox->AddSlot().AutoHeight().Padding(0, 6, 0, 0)
+	[
+		SNew(SHorizontalBox)
+		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("สร้างคลับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubCreateClicked)) ]
+		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(3, 0, 3, 0)[ MakeRxBtn(TEXT("ชวนเป้าหมาย"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubInviteClicked)) ]
+		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(3, 0, 0, 0)[ MakeRxBtn(TEXT("ออกจากคลับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubLeaveClicked)) ]
+	];
+
+	SAssignNew(ClubFullWindowBox, SBox)
+	.WidthOverride(475.0f)
+	[
+		MakeCard(TEXT("คลับ / กิลด์ (Club Management) [G]"),
+			ClubBodyVBox,
 			FOnClicked::CreateUObject(this, &ARanPlayerController::OnOpenSocialWindowClicked, 2))
 	];
 
@@ -689,33 +701,41 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAuthorityAnswerClicked, false))
 	];
 
-	SAssignNew(ClubAllianceAskModalBox, SBox)
-	.WidthOverride(340.0f)
-	.Visibility(EVisibility::Collapsed)
-	[
-		MakeCard(TEXT("คำเชิญเข้าร่วมพันธมิตรคลับ"),
-			SNew(SVerticalBox)
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)
-			[
-				SAssignNew(ClubAllianceAskText, STextBlock)
-				.Font(BodyFont)
-				.Text(FText::FromString(TEXT("ได้รับคำเชิญเข้าร่วมพันธมิตรคลับ")))
-				.ColorAndOpacity(FSlateColor(RxSRGB(145, 235, 255)))
-				.AutoWrapText(true)
-			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
-			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRxBtn(TEXT("ตอบรับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, true)) ]
-				+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRxBtn(TEXT("ปฏิเสธ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, false)) ]
-			],
-			FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, false))
-	];
-
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ PMarketPriceModalBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ PMarketBuyConfirmBox.ToSharedRef() ];
 	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ ClubAuthorityAskModalBox.ToSharedRef() ];
-	RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ ClubAllianceAskModalBox.ToSharedRef() ];
+	if (bUseClubAlliance)
+	{
+		SAssignNew(ClubAllianceAskModalBox, SBox)
+		.WidthOverride(340.0f)
+		.Visibility(EVisibility::Collapsed)
+		[
+			MakeCard(TEXT("คำเชิญเข้าร่วมพันธมิตรคลับ"),
+				SNew(SVerticalBox)
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 4)
+				[
+					SAssignNew(ClubAllianceAskText, STextBlock)
+					.Font(BodyFont)
+					.Text(FText::FromString(TEXT("ได้รับคำเชิญเข้าร่วมพันธมิตรคลับ")))
+					.ColorAndOpacity(FSlateColor(RxSRGB(145, 235, 255)))
+					.AutoWrapText(true)
+				]
+				+ SVerticalBox::Slot().AutoHeight().Padding(0, 6, 0, 0)
+				[
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(0, 0, 4, 0)[ MakeRxBtn(TEXT("ตอบรับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, true)) ]
+					+ SHorizontalBox::Slot().FillWidth(0.5f).Padding(4, 0, 0, 0)[ MakeRxBtn(TEXT("ปฏิเสธ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, false)) ]
+				],
+				FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubAllianceAnswerClicked, false))
+		];
+		RootOverlayRef->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)[ ClubAllianceAskModalBox.ToSharedRef() ];
+	}
+
+	if (!PhaseGWindows.IsValid())
+	{
+		PhaseGWindows = MakeShared<FRanPhaseGWindows>();
+	}
+	PhaseGWindows->BuildWindows(this, RootOverlayRef);
 }
 
 void ARanPlayerController::RefreshPhaseRXVisibility()
@@ -731,6 +751,7 @@ void ARanPlayerController::RefreshPhaseRXVisibility()
 	if (DuelDialogBox.IsValid()) DuelDialogBox->SetVisibility((UIPhase == 2 && PendingConfrontRequesterID > 0) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (ParityWindows.IsValid()) ParityWindows->RefreshVisibility(this);
 	if (WarAndPetHelper.IsValid()) WarAndPetHelper->RefreshVisibility(this);
+	if (PhaseGWindows.IsValid()) PhaseGWindows->RefreshVisibility(this);
 }
 
 void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
@@ -742,8 +763,11 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 		WarAndPetHelper->Tick(this, DeltaTime);
 	}
 
-	// Phase X: Auto-Bot Assist (Auto-Target + Auto-Skill Rotation + Auto-Loot)
-	if (bAutoBotEnabled)
+	if (PhaseGWindows.IsValid())
+	{
+		PhaseGWindows->Tick(this, DeltaTime);
+	}
+	else if (bAutoBotEnabled)
 	{
 		AutoBotSkillTimer -= DeltaTime;
 		if (AutoBotSkillTimer <= 0.0f)
@@ -757,6 +781,8 @@ void ARanPlayerController::TickPhaseRXSystems(float DeltaTime)
 			PickupNearestLoot();
 		}
 	}
+
+	FRanPhaseGAudit::Tick(this, DeltaTime);
 
 	if (ParityWindows.IsValid())
 	{
@@ -5089,6 +5115,10 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 			FRanVfxAudioManager::GetLastAmbientSoundAuditStats(AmbDefs, AmbActive, AmbCulled, AmbMissingWav);
 			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PHASEF_AUDIT Role=%s ItemCpsMapped=%d AttBones=%d AnimClips=%d MapSounds=%d CrowRigged=%d AmbientDefs=%d"),
 				*QaRole, ItemCpsMapped, AttBones, AnimClips, MapSounds, CrowRigged, AmbDefs));
+		}
+		else if (FRanPhaseGAudit::HandleStep10Command(this, CmdLine, QaRole, Audit))
+		{
+			// Handled by Phase G audit module
 		}
 		else
 		{
