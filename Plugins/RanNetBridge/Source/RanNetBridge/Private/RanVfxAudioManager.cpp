@@ -157,14 +157,66 @@ namespace
 	struct FTransientEgpLayerVisual
 	{
 		TWeakObjectPtr<USceneComponent> Comp;
+		TWeakObjectPtr<USceneComponent> Comp2;
 		TWeakObjectPtr<UMaterialInstanceDynamic> MID;
 		FLinearColor BaseTint = FLinearColor::White;
 		float Age = 0.0f;
 		float LifeTime = 1.0f;
 		float SizeStart = 60.0f;
 		float SizeEnd = 100.0f;
+		float VerticalAspect = 1.0f;
+		float BaseYawDeg = 0.0f;
+		float SpinSpeedDegPerSec = 0.0f;
+		bool bIsGround = false;
+		bool bIsCrossed3D = false;
+		bool bIsRibbon3D = false;
+	};
+
+	struct FPersistentDropEgpAuraLayer
+	{
+		TWeakObjectPtr<USceneComponent> CompA;
+		TWeakObjectPtr<USceneComponent> CompB;
+		TWeakObjectPtr<UMaterialInstanceDynamic> MID;
+		FLinearColor BaseTint = FLinearColor::White;
+		float BaseWidthCm = 48.0f;
+		float BaseHeightCm = 80.0f;
+		float BaseYawDeg = 0.0f;
+		float SpinSpeedDeg = 0.0f;
+		float PhaseOffset = 0.0f;
 		bool bIsGround = false;
 	};
+
+	struct FPersistentDropEgpAuraEntry
+	{
+		int32 DropEntityID = 0;
+		FVector WorldPos = FVector::ZeroVector;
+		float Age = 0.0f;
+		TArray<FPersistentDropEgpAuraLayer> Layers;
+		TWeakObjectPtr<UPointLightComponent> GlowLight;
+	};
+
+	constexpr int32 MaxPersistentDropEgpAuras = 48;
+
+	void DestroyDropAuraEntry(FPersistentDropEgpAuraEntry& Entry)
+	{
+		for (FPersistentDropEgpAuraLayer& Layer : Entry.Layers)
+		{
+			if (USceneComponent* CA = Layer.CompA.Get())
+			{
+				if (IsValid(CA)) CA->DestroyComponent();
+			}
+			if (USceneComponent* CB = Layer.CompB.Get())
+			{
+				if (IsValid(CB)) CB->DestroyComponent();
+			}
+		}
+		Entry.Layers.Reset();
+		if (UPointLightComponent* LC = Entry.GlowLight.Get())
+		{
+			if (IsValid(LC)) LC->DestroyComponent();
+		}
+		Entry.GlowLight.Reset();
+	}
 
 	struct FActiveSkillProjectile
 	{
@@ -225,6 +277,7 @@ namespace
 		// Phase E pools & caches
 		TWeakObjectPtr<AActor> EgpPoolActor;
 		TArray<FTransientEgpLayerVisual> ActiveEgpLayers;
+		TMap<int32, FPersistentDropEgpAuraEntry> ActiveDropEgpAuras;
 		TArray<FActiveSkillProjectile> ActiveProjectiles;
 		TArray<FBodyEffectFlashEntry> ActiveBodyEffectFlashes;
 		TMap<FObjectKey, TArray<TWeakObjectPtr<UAudioComponent>>> ActiveLoopingAnimAudio;
@@ -305,8 +358,21 @@ namespace
 					Comp->DestroyComponent();
 				}
 			}
+			if (USceneComponent* Comp2 = EgpVis.Comp2.Get())
+			{
+				if (IsValid(Comp2))
+				{
+					Comp2->DestroyComponent();
+				}
+			}
 		}
 		Pool.ActiveEgpLayers.Reset();
+
+		for (auto& DropPair : Pool.ActiveDropEgpAuras)
+		{
+			DestroyDropAuraEntry(DropPair.Value);
+		}
+		Pool.ActiveDropEgpAuras.Reset();
 
 		for (FActiveSkillProjectile& Proj : Pool.ActiveProjectiles)
 		{
@@ -1358,6 +1424,10 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 		USceneComponent* Comp = Vis.Comp.Get();
 		if (!Comp || !IsValid(Comp))
 		{
+			if (USceneComponent* Comp2 = Vis.Comp2.Get())
+			{
+				if (IsValid(Comp2)) Comp2->DestroyComponent();
+			}
 			Pool.ActiveEgpLayers.RemoveAtSwap(i);
 			continue;
 		}
@@ -1365,6 +1435,10 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 		if (Vis.Age >= Vis.LifeTime)
 		{
 			Comp->DestroyComponent();
+			if (USceneComponent* Comp2 = Vis.Comp2.Get())
+			{
+				if (IsValid(Comp2)) Comp2->DestroyComponent();
+			}
 			Pool.ActiveEgpLayers.RemoveAtSwap(i);
 			continue;
 		}
@@ -1383,10 +1457,38 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 			MID->SetScalarParameterValue(TEXT("Opacity"), AnimTint.A);
 		}
 
-		if (Vis.bIsGround)
+		if (Vis.bIsCrossed3D)
+		{
+			const float WScale = FMath::Clamp(CurSize / 100.0f, 0.18f, 12.0f);
+			const float HScale = FMath::Clamp((CurSize * Vis.VerticalAspect) / 100.0f, 0.22f, 14.0f);
+			const double CurYaw = static_cast<double>(Vis.BaseYawDeg) + static_cast<double>(Vis.SpinSpeedDegPerSec) * static_cast<double>(Vis.Age);
+			Comp->SetWorldRotation(FRotator(90.0, CurYaw, 0.0));
+			Comp->SetWorldScale3D(FVector(HScale, WScale, 1.0f));
+			if (USceneComponent* Comp2 = Vis.Comp2.Get(); Comp2 && IsValid(Comp2))
+			{
+				Comp2->SetWorldRotation(FRotator(90.0, CurYaw + 90.0, 0.0));
+				Comp2->SetWorldScale3D(FVector(HScale, WScale, 1.0f));
+			}
+		}
+		else if (Vis.bIsRibbon3D)
+		{
+			const float LenScale = FMath::Clamp((CurSize * 1.45f) / 100.0f, 0.25f, 12.0f);
+			const float WidScale = FMath::Clamp((CurSize * 0.45f) / 100.0f, 0.12f, 6.0f);
+			Comp->SetWorldScale3D(FVector(LenScale, WidScale, 1.0f));
+			if (USceneComponent* Comp2 = Vis.Comp2.Get(); Comp2 && IsValid(Comp2))
+			{
+				Comp2->SetWorldScale3D(FVector(LenScale, WidScale, 1.0f));
+			}
+		}
+		else if (Vis.bIsGround)
 		{
 			const float PlaneScale = FMath::Clamp(CurSize / 100.0f, 0.2f, 14.0f);
 			Comp->SetWorldScale3D(FVector(PlaneScale, PlaneScale, 1.0f));
+			if (USceneComponent* Comp2 = Vis.Comp2.Get(); Comp2 && IsValid(Comp2))
+			{
+				const float CrossH = FMath::Clamp((CurSize * Vis.VerticalAspect) / 100.0f, 0.22f, 14.0f);
+				Comp2->SetWorldScale3D(FVector(CrossH, PlaneScale, 1.0f));
+			}
 		}
 		else if (UMaterialBillboardComponent* Bill = Cast<UMaterialBillboardComponent>(Comp))
 		{
@@ -1395,6 +1497,69 @@ void FRanVfxAudioManager::TickCombatPools(UWorld* World, float DeltaTime)
 				Bill->Elements[0].BaseSizeX = CurSize;
 				Bill->Elements[0].BaseSizeY = CurSize;
 				Bill->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	// 4a. Update persistent field-drop .egp aura animations (q.egp / drop_rare_* / drop_unique_*)
+	if (Pool.ActiveDropEgpAuras.Num() > 0)
+	{
+		TArray<int32> DeadDropIDs;
+		for (auto& DropPair : Pool.ActiveDropEgpAuras)
+		{
+			FPersistentDropEgpAuraEntry& Entry = DropPair.Value;
+			Entry.Age += DeltaTime;
+			int32 ValidLayers = 0;
+			for (FPersistentDropEgpAuraLayer& DL : Entry.Layers)
+			{
+				USceneComponent* CA = DL.CompA.Get();
+				if (!CA || !IsValid(CA)) continue;
+				ValidLayers++;
+
+				const float Pulse = 0.78f + 0.22f * FMath::Sin(Entry.Age * 2.8f + DL.PhaseOffset);
+				if (UMaterialInstanceDynamic* MID = DL.MID.Get())
+				{
+					FLinearColor AnimTint = DL.BaseTint;
+					AnimTint.A = FMath::Clamp(DL.BaseTint.A * Pulse, 0.12f, 1.0f);
+					MID->SetVectorParameterValue(TEXT("TintColor"), AnimTint);
+					MID->SetScalarParameterValue(TEXT("Opacity"), AnimTint.A);
+					MID->SetScalarParameterValue(TEXT("Intensity"), 0.85f + 0.35f * Pulse);
+				}
+
+				if (DL.bIsGround)
+				{
+					const float S = FMath::Clamp((DL.BaseWidthCm * (0.94f + 0.08f * Pulse)) / 100.0f, 0.22f, 4.0f);
+					CA->SetWorldScale3D(FVector(S, S, 1.0f));
+					if (DL.SpinSpeedDeg != 0.0f)
+					{
+						CA->SetWorldRotation(FRotator(0.0, static_cast<double>(DL.BaseYawDeg + DL.SpinSpeedDeg * Entry.Age), 0.0));
+					}
+				}
+				else
+				{
+					const double YawA = static_cast<double>(DL.BaseYawDeg + DL.SpinSpeedDeg * Entry.Age);
+					const float WS = FMath::Clamp(DL.BaseWidthCm / 100.0f, 0.16f, 4.0f);
+					const float HS = FMath::Clamp((DL.BaseHeightCm * (0.92f + 0.10f * Pulse)) / 100.0f, 0.24f, 6.0f);
+					CA->SetWorldRotation(FRotator(90.0, YawA, 0.0));
+					CA->SetWorldScale3D(FVector(HS, WS, 1.0f));
+					if (USceneComponent* CB = DL.CompB.Get(); CB && IsValid(CB))
+					{
+						CB->SetWorldRotation(FRotator(90.0, YawA + 90.0, 0.0));
+						CB->SetWorldScale3D(FVector(HS, WS, 1.0f));
+					}
+				}
+			}
+			if (ValidLayers == 0)
+			{
+				DeadDropIDs.Add(DropPair.Key);
+			}
+		}
+		for (int32 DeadID : DeadDropIDs)
+		{
+			if (FPersistentDropEgpAuraEntry* Found = Pool.ActiveDropEgpAuras.Find(DeadID))
+			{
+				DestroyDropAuraEntry(*Found);
+				Pool.ActiveDropEgpAuras.Remove(DeadID);
 			}
 		}
 	}
@@ -1645,20 +1810,25 @@ namespace
 			}
 		}
 
-		// v4.9.3: Skip flat billboard fallback for 3D UV-strip MESH/BLURSYS layers (handled by 3D Projectiles & Niagara!)
-		if (Layer.TypeID == 0x0004 || Layer.TypeID == 0x0008)
-		{
-			return 0;
-		}
-
 		const float LifeTime = FMath::Clamp(Layer.LifeTime > 0.05f ? Layer.LifeTime : 0.85f, 0.22f, 2.2f);
-		const float RawStart = FMath::Max(Layer.SizeStart, 10.0f);
-		const float RawEnd = (Layer.SizeEnd > 1.0f) ? Layer.SizeEnd : RawStart * 1.30f;
-		// v4.9.3: Proportional RAN combat sprite sizing (never 500-680cm fullscreen whiteout sheets!)
-		const float MaxStart = bIsGround ? 180.0f : 96.0f;
-		const float MaxEnd   = bIsGround ? 240.0f : 138.0f;
-		const float SizeStartCm = FMath::Clamp(RawStart * 1.45f * ScaleMul, 24.0f, MaxStart);
-		const float SizeEndCm   = FMath::Clamp(RawEnd   * 1.55f * ScaleMul, 28.0f, MaxEnd);
+		const bool bIsMesh3D = (Layer.TypeID == 0x0004);
+		const bool bIsBlurTrail = (Layer.TypeID == 0x0008);
+		const float RawStart = (bIsMesh3D || bIsBlurTrail)
+			? (Layer.SizeStart > 0.05f ? Layer.SizeStart : 3.2f)
+			: FMath::Max(Layer.SizeStart, 10.0f);
+		const float RawEnd = (Layer.SizeEnd > 0.5f)
+			? Layer.SizeEnd
+			: (bIsMesh3D ? FMath::Max(RawStart * 1.45f, 4.5f) : (bIsBlurTrail ? FMath::Max(RawStart * 1.25f, 4.0f) : RawStart * 1.30f));
+		// v4.9.4: Proportional RAN sizing for MESH (0..5 scale multipliers -> 35..150cm 3D meshes), BLURSYS ribbons, & combat sprites
+		const float MaxStart = bIsGround ? 180.0f : ((bIsMesh3D || bIsBlurTrail) ? 135.0f : 96.0f);
+		const float MaxEnd   = bIsGround ? 240.0f : ((bIsMesh3D || bIsBlurTrail) ? 170.0f : 138.0f);
+		const float MeshUnitMul = (RawStart <= 12.0f && RawEnd <= 12.0f) ? 24.0f : 1.35f;
+		const float SizeStartCm = (bIsMesh3D || bIsBlurTrail)
+			? FMath::Clamp(RawStart * MeshUnitMul * ScaleMul, 32.0f, MaxStart)
+			: FMath::Clamp(RawStart * 1.45f * ScaleMul, 24.0f, MaxStart);
+		const float SizeEndCm = (bIsMesh3D || bIsBlurTrail)
+			? FMath::Clamp(RawEnd * ((RawEnd <= 12.0f) ? 26.0f : 1.45f) * ScaleMul, 42.0f, MaxEnd)
+			: FMath::Clamp(RawEnd * 1.55f * ScaleMul, 28.0f, MaxEnd);
 
 		// PointLight layer (0x0013)
 		if (Layer.TypeID == 0x0013)
@@ -1683,29 +1853,194 @@ namespace
 					OldComp->DestroyComponent();
 				}
 			}
+			if (USceneComponent* OldComp2 = Oldest.Comp2.Get())
+			{
+				if (IsValid(OldComp2))
+				{
+					OldComp2->DestroyComponent();
+				}
+			}
 		}
 
 		UMaterialInterface* BaseMat = LoadEgpBaseMaterial(Layer.BlendMode, Pool);
 		UTexture2D* LayerTex = LoadEgpTexture(Layer.TextureStem, Pool);
-		if (!LayerTex && !Layer.TextureStem.IsEmpty())
+		if (!LayerTex)
 		{
-			// v4.9.3: Skip layers with unresolved textures rather than drawing blank squares
+			// v4.9.4: Never draw blank black/white squares when texture stem is empty or unresolved
 			return 0;
 		}
 		UMaterialInstanceDynamic* MID = BaseMat ? UMaterialInstanceDynamic::Create(BaseMat, HostActor) : nullptr;
 		if (!MID) return 0;
 
-		if (LayerTex)
-		{
-			MID->SetTextureParameterValue(TEXT("EffectTex"), LayerTex);
-			MID->SetTextureParameterValue(TEXT("Texture"), LayerTex);
-			MID->SetTextureParameterValue(TEXT("BaseTexture"), LayerTex);
-			MID->SetTextureParameterValue(TEXT("EffectTexture"), LayerTex);
-		}
+		MID->SetTextureParameterValue(TEXT("EffectTex"), LayerTex);
+		MID->SetTextureParameterValue(TEXT("Texture"), LayerTex);
+		MID->SetTextureParameterValue(TEXT("BaseTexture"), LayerTex);
+		MID->SetTextureParameterValue(TEXT("EffectTexture"), LayerTex);
 		MID->SetVectorParameterValue(TEXT("TintColor"), Tint);
 		MID->SetScalarParameterValue(TEXT("Opacity"), Tint.A);
 		const float BlendIntensity = (Layer.BlendMode == 3) ? 1.30f : ((Layer.BlendMode == 2) ? 1.05f : 0.90f);
 		MID->SetScalarParameterValue(TEXT("Intensity"), BlendIntensity);
+
+		auto GetOrLoadPlaneMesh = [&Pool]() -> UStaticMesh*
+		{
+			if (!Pool.CachedPlaneMesh.IsValid())
+			{
+				if (UStaticMesh* PM = LoadObject<UStaticMesh>(nullptr, GEgpPlaneMeshPath))
+				{
+					Pool.CachedPlaneMesh = TStrongObjectPtr<UStaticMesh>(PM);
+				}
+			}
+			return Pool.CachedPlaneMesh.Get();
+		};
+
+		// v4.9.4: Authentic 3D crossed-plane / shockwave MESH (0x0004) & oriented 3D slash ribbon BLURSYS (0x0008)
+		if (bIsMesh3D)
+		{
+			if (UStaticMesh* PlaneMesh = GetOrLoadPlaneMesh())
+			{
+				const FString TexLo = Layer.TextureStem.ToLower();
+				const bool bIsGroundShock = TexLo.Contains(TEXT("shock")) || TexLo.Contains(TEXT("circle"))
+					|| TexLo.Contains(TEXT("ring")) || TexLo.Contains(TEXT("wave")) || TexLo.Contains(TEXT("halo"));
+				const bool bTallBeam = TexLo.Contains(TEXT("1d_lighting")) || TexLo.Contains(TEXT("beam"))
+					|| TexLo.Contains(TEXT("lighting")) || TexLo.Contains(TEXT("thunder"));
+				const float VertAspect = bTallBeam ? 1.65f : 1.05f;
+				const float WScale = FMath::Clamp(SizeStartCm / 100.0f, 0.22f, 12.0f);
+				const float HScale = FMath::Clamp((SizeStartCm * VertAspect) / 100.0f, 0.26f, 14.0f);
+
+				if (bIsGroundShock)
+				{
+					UStaticMeshComponent* RingComp = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+					if (RingComp)
+					{
+						RingComp->SetupAttachment(HostActor->GetRootComponent());
+						RingComp->SetStaticMesh(PlaneMesh);
+						RingComp->SetMaterial(0, MID);
+						RingComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						RingComp->SetCastShadow(false);
+						RingComp->SetWorldLocationAndRotation(BasePos + FVector(0.0, 0.0, 8.0), FRotator(0.0, static_cast<double>(YawDeg), 0.0));
+						RingComp->SetWorldScale3D(FVector(WScale, WScale, 1.0f));
+						RingComp->RegisterComponent();
+
+						// Add 1 vertical crossed burst for 3D depth on power_shock02 / lightning shocks
+						UStaticMeshComponent* BurstComp = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+						if (BurstComp)
+						{
+							BurstComp->SetupAttachment(HostActor->GetRootComponent());
+							BurstComp->SetStaticMesh(PlaneMesh);
+							BurstComp->SetMaterial(0, MID);
+							BurstComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+							BurstComp->SetCastShadow(false);
+							BurstComp->SetWorldLocationAndRotation(LayerWorldPos, FRotator(90.0, static_cast<double>(YawDeg), 0.0));
+							BurstComp->SetWorldScale3D(FVector(HScale * 0.75f, WScale * 0.75f, 1.0f));
+							BurstComp->RegisterComponent();
+						}
+
+						FTransientEgpLayerVisual Vis;
+						Vis.Comp = RingComp;
+						Vis.Comp2 = BurstComp;
+						Vis.MID = MID;
+						Vis.BaseTint = Tint;
+						Vis.LifeTime = LifeTime;
+						Vis.SizeStart = SizeStartCm;
+						Vis.SizeEnd = SizeEndCm;
+						Vis.VerticalAspect = VertAspect * 0.75f;
+						Vis.BaseYawDeg = YawDeg;
+						Vis.bIsGround = true;
+						Pool.ActiveEgpLayers.Add(Vis);
+						return 1;
+					}
+				}
+				else
+				{
+					const FVector CenterPos = BasePos + FVector(0.0, 0.0, FMath::Clamp(SizeStartCm * VertAspect * 0.45f, 38.0f, 110.0f));
+					UStaticMeshComponent* PlaneA = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+					UStaticMeshComponent* PlaneB = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+					if (PlaneA && PlaneB)
+					{
+						PlaneA->SetupAttachment(HostActor->GetRootComponent());
+						PlaneA->SetStaticMesh(PlaneMesh);
+						PlaneA->SetMaterial(0, MID);
+						PlaneA->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						PlaneA->SetCastShadow(false);
+						PlaneA->SetWorldLocationAndRotation(CenterPos, FRotator(90.0, static_cast<double>(YawDeg), 0.0));
+						PlaneA->SetWorldScale3D(FVector(HScale, WScale, 1.0f));
+						PlaneA->RegisterComponent();
+
+						PlaneB->SetupAttachment(HostActor->GetRootComponent());
+						PlaneB->SetStaticMesh(PlaneMesh);
+						PlaneB->SetMaterial(0, MID);
+						PlaneB->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+						PlaneB->SetCastShadow(false);
+						PlaneB->SetWorldLocationAndRotation(CenterPos, FRotator(90.0, static_cast<double>(YawDeg) + 90.0, 0.0));
+						PlaneB->SetWorldScale3D(FVector(HScale, WScale, 1.0f));
+						PlaneB->RegisterComponent();
+
+						FTransientEgpLayerVisual Vis;
+						Vis.Comp = PlaneA;
+						Vis.Comp2 = PlaneB;
+						Vis.MID = MID;
+						Vis.BaseTint = Tint;
+						Vis.LifeTime = LifeTime;
+						Vis.SizeStart = SizeStartCm;
+						Vis.SizeEnd = SizeEndCm;
+						Vis.VerticalAspect = VertAspect;
+						Vis.BaseYawDeg = YawDeg;
+						Vis.SpinSpeedDegPerSec = bTallBeam ? 45.0f : 25.0f;
+						Vis.bIsCrossed3D = true;
+						Pool.ActiveEgpLayers.Add(Vis);
+						return 1;
+					}
+					if (PlaneA) PlaneA->DestroyComponent();
+					if (PlaneB) PlaneB->DestroyComponent();
+				}
+			}
+		}
+
+		if (bIsBlurTrail)
+		{
+			if (UStaticMesh* PlaneMesh = GetOrLoadPlaneMesh())
+			{
+				const float LenScale = FMath::Clamp((SizeStartCm * 1.45f) / 100.0f, 0.25f, 12.0f);
+				const float WidScale = FMath::Clamp((SizeStartCm * 0.45f) / 100.0f, 0.12f, 6.0f);
+				UStaticMeshComponent* RibbonA = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+				UStaticMeshComponent* RibbonB = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+				if (RibbonA && RibbonB)
+				{
+					RibbonA->SetupAttachment(HostActor->GetRootComponent());
+					RibbonA->SetStaticMesh(PlaneMesh);
+					RibbonA->SetMaterial(0, MID);
+					RibbonA->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					RibbonA->SetCastShadow(false);
+					RibbonA->SetWorldLocationAndRotation(LayerWorldPos, FRotator(18.0, static_cast<double>(YawDeg), 0.0));
+					RibbonA->SetWorldScale3D(FVector(LenScale, WidScale, 1.0f));
+					RibbonA->RegisterComponent();
+
+					RibbonB->SetupAttachment(HostActor->GetRootComponent());
+					RibbonB->SetStaticMesh(PlaneMesh);
+					RibbonB->SetMaterial(0, MID);
+					RibbonB->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					RibbonB->SetCastShadow(false);
+					RibbonB->SetWorldLocationAndRotation(LayerWorldPos, FRotator(18.0, static_cast<double>(YawDeg), 70.0));
+					RibbonB->SetWorldScale3D(FVector(LenScale, WidScale, 1.0f));
+					RibbonB->RegisterComponent();
+
+					FTransientEgpLayerVisual Vis;
+					Vis.Comp = RibbonA;
+					Vis.Comp2 = RibbonB;
+					Vis.MID = MID;
+					Vis.BaseTint = Tint;
+					Vis.LifeTime = LifeTime;
+					Vis.SizeStart = SizeStartCm;
+					Vis.SizeEnd = SizeEndCm;
+					Vis.BaseYawDeg = YawDeg;
+					Vis.bIsRibbon3D = true;
+					Pool.ActiveEgpLayers.Add(Vis);
+					return 1;
+				}
+				if (RibbonA) RibbonA->DestroyComponent();
+				if (RibbonB) RibbonB->DestroyComponent();
+			}
+		}
 
 		if (bIsGround)
 		{
@@ -3767,4 +4102,277 @@ void FRanVfxAudioManager::PlayEnchantNoticeFeedback(ARanPlayerController* PC, in
 			: ((Grade >= 11) ? FLinearColor(0.88f, 0.22f, 0.96f) : FLinearColor(1.0f, 0.84f, 0.20f));
 		SpawnSkillNiagara(PC, ERanVfxArchetype::Buff, Pawn->GetActorLocation(), FRotator::ZeroRotator, Tint, 1.25f);
 	}
+}
+
+void FRanVfxAudioManager::SpawnPersistentDropEgpAura(UWorld* World, int32 DropEntityID, const FString& EgpStem, const FVector& WorldPos)
+{
+	if (!World || !IsValid(World) || DropEntityID <= 0)
+	{
+		return;
+	}
+
+	const FString CleanStem = FPaths::GetBaseFilename(EgpStem.TrimStartAndEnd()).ToLower();
+	if (CleanStem.IsEmpty())
+	{
+		return;
+	}
+
+	FRanCombatPoolState& Pool = GetPoolState(World);
+	if (FPersistentDropEgpAuraEntry* Existing = Pool.ActiveDropEgpAuras.Find(DropEntityID))
+	{
+		DestroyDropAuraEntry(*Existing);
+		Pool.ActiveDropEgpAuras.Remove(DropEntityID);
+	}
+
+	UGameInstance* GI = World->GetGameInstance();
+	URanNetBridgeSubsystem* Net = GI ? GI->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net)
+	{
+		return;
+	}
+
+	TArray<FRanEffectEgpLayer> Layers = Net->GetEffectEgpLayers(CleanStem);
+	if (Layers.Num() == 0)
+	{
+		return;
+	}
+
+	AActor* HostActor = EnsureEgpPoolActor(World, Pool);
+	if (!HostActor)
+	{
+		return;
+	}
+
+	if (!Pool.CachedPlaneMesh.IsValid())
+	{
+		if (UStaticMesh* PM = LoadObject<UStaticMesh>(nullptr, GEgpPlaneMeshPath))
+		{
+			Pool.CachedPlaneMesh = TStrongObjectPtr<UStaticMesh>(PM);
+		}
+	}
+	UStaticMesh* PlaneMesh = Pool.CachedPlaneMesh.Get();
+	if (!PlaneMesh)
+	{
+		return;
+	}
+
+	// Evict oldest drop aura if at capacity so crowded fields never bloat components
+	if (Pool.ActiveDropEgpAuras.Num() >= MaxPersistentDropEgpAuras)
+	{
+		int32 OldestID = 0;
+		float MaxAge = -1.0f;
+		for (const auto& Pair : Pool.ActiveDropEgpAuras)
+		{
+			if (Pair.Value.Age > MaxAge)
+			{
+				MaxAge = Pair.Value.Age;
+				OldestID = Pair.Key;
+			}
+		}
+		if (OldestID != 0)
+		{
+			if (FPersistentDropEgpAuraEntry* OldEntry = Pool.ActiveDropEgpAuras.Find(OldestID))
+			{
+				DestroyDropAuraEntry(*OldEntry);
+			}
+			Pool.ActiveDropEgpAuras.Remove(OldestID);
+		}
+	}
+
+	const bool bIsUnique = CleanStem.Contains(TEXT("drop_unique"));
+	const bool bIsRare = bIsUnique || CleanStem.Contains(TEXT("drop_rare"));
+
+	FPersistentDropEgpAuraEntry NewEntry;
+	NewEntry.DropEntityID = DropEntityID;
+	NewEntry.WorldPos = WorldPos;
+
+	// Build up to 4 authentic visual layers (prioritizing 0x0003 ground halo + 0x0004/0x0005 vertical aura beams)
+	auto TryAddLayer = [&](const FRanEffectEgpLayer& Layer, int32 LayerOrder) -> bool
+	{
+		if (NewEntry.Layers.Num() >= 4) return false;
+		if (Layer.TypeID != 0x0003 && Layer.TypeID != 0x0004 && Layer.TypeID != 0x0005 && Layer.TypeID != 0x0002)
+		{
+			return false;
+		}
+		const FString TexLo = Layer.TextureStem.ToLower();
+		// Skip shadow-only dark circle_shadow layers on additive drops so we never draw flat squares
+		if (TexLo.Contains(TEXT("circle_shadow")) && Layer.BlendMode <= 3)
+		{
+			return false;
+		}
+		UTexture2D* LayerTex = LoadEgpTexture(Layer.TextureStem, Pool);
+		if (!LayerTex)
+		{
+			return false;
+		}
+		UMaterialInterface* BaseMat = LoadEgpBaseMaterial(Layer.BlendMode, Pool);
+		UMaterialInstanceDynamic* MID = BaseMat ? UMaterialInstanceDynamic::Create(BaseMat, HostActor) : nullptr;
+		if (!MID)
+		{
+			return false;
+		}
+
+		FLinearColor Tint(
+			FMath::Clamp(Layer.ColorR, 0.05f, 1.0f),
+			FMath::Clamp(Layer.ColorG, 0.05f, 1.0f),
+			FMath::Clamp(Layer.ColorB, 0.05f, 1.0f),
+			FMath::Clamp(Layer.ColorA > 0.01f ? Layer.ColorA : 0.85f, 0.20f, 1.0f));
+		MID->SetTextureParameterValue(TEXT("EffectTex"), LayerTex);
+		MID->SetTextureParameterValue(TEXT("Texture"), LayerTex);
+		MID->SetTextureParameterValue(TEXT("BaseTexture"), LayerTex);
+		MID->SetTextureParameterValue(TEXT("EffectTexture"), LayerTex);
+		MID->SetVectorParameterValue(TEXT("TintColor"), Tint);
+		MID->SetScalarParameterValue(TEXT("Opacity"), Tint.A);
+		MID->SetScalarParameterValue(TEXT("Intensity"), bIsUnique ? 1.25f : (bIsRare ? 1.05f : 0.85f));
+
+		const bool bGroundLayer = (Layer.TypeID == 0x0003);
+		const float YawBase = static_cast<float>((DropEntityID * 37 + LayerOrder * 45) % 360);
+
+		if (bGroundLayer)
+		{
+			const float RingSizeCm = bIsUnique ? 72.0f : (bIsRare ? 58.0f : 44.0f);
+			UStaticMeshComponent* RingComp = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+			if (!RingComp) return false;
+			RingComp->SetupAttachment(HostActor->GetRootComponent());
+			RingComp->SetStaticMesh(PlaneMesh);
+			RingComp->SetMaterial(0, MID);
+			RingComp->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+			RingComp->SetCastShadow(false);
+			RingComp->SetWorldLocationAndRotation(WorldPos + FVector(0.0, 0.0, 3.0), FRotator(0.0, static_cast<double>(YawBase), 0.0));
+			const float S = RingSizeCm / 100.0f;
+			RingComp->SetWorldScale3D(FVector(S, S, 1.0f));
+			RingComp->RegisterComponent();
+
+			FPersistentDropEgpAuraLayer DL;
+			DL.CompA = RingComp;
+			DL.MID = MID;
+			DL.BaseTint = Tint;
+			DL.BaseWidthCm = RingSizeCm;
+			DL.BaseHeightCm = RingSizeCm;
+			DL.BaseYawDeg = YawBase;
+			DL.SpinSpeedDeg = bIsRare ? 12.0f : 6.0f;
+			DL.PhaseOffset = static_cast<float>(LayerOrder) * 1.1f;
+			DL.bIsGround = true;
+			NewEntry.Layers.Add(DL);
+			return true;
+		}
+
+		// Crossed 3D vertical aura planes (0x0004 MESH 1d_lighting / 0x0005 SEQUENCE beam_120229 / _eff_flare02)
+		const float WidthCm = (Layer.TypeID == 0x0002)
+			? (bIsUnique ? 32.0f : 24.0f)
+			: (bIsUnique ? 46.0f : (bIsRare ? 38.0f : 28.0f));
+		const float HeightCm = (Layer.TypeID == 0x0002)
+			? (bIsUnique ? 48.0f : 36.0f)
+			: (bIsUnique ? 128.0f : (bIsRare ? 105.0f : 62.0f));
+		const FVector CenterPos = WorldPos + FVector(0.0, 0.0, HeightCm * 0.45f);
+		const float WS = WidthCm / 100.0f;
+		const float HS = HeightCm / 100.0f;
+
+		UStaticMeshComponent* PlaneA = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+		UStaticMeshComponent* PlaneB = NewObject<UStaticMeshComponent>(HostActor, NAME_None, RF_Transient);
+		if (!PlaneA || !PlaneB)
+		{
+			if (PlaneA) PlaneA->DestroyComponent();
+			if (PlaneB) PlaneB->DestroyComponent();
+			return false;
+		}
+
+		PlaneA->SetupAttachment(HostActor->GetRootComponent());
+		PlaneA->SetStaticMesh(PlaneMesh);
+		PlaneA->SetMaterial(0, MID);
+		PlaneA->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		PlaneA->SetCastShadow(false);
+		PlaneA->SetWorldLocationAndRotation(CenterPos, FRotator(90.0, static_cast<double>(YawBase), 0.0));
+		PlaneA->SetWorldScale3D(FVector(HS, WS, 1.0f));
+		PlaneA->RegisterComponent();
+
+		PlaneB->SetupAttachment(HostActor->GetRootComponent());
+		PlaneB->SetStaticMesh(PlaneMesh);
+		PlaneB->SetMaterial(0, MID);
+		PlaneB->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		PlaneB->SetCastShadow(false);
+		PlaneB->SetWorldLocationAndRotation(CenterPos, FRotator(90.0, static_cast<double>(YawBase) + 90.0, 0.0));
+		PlaneB->SetWorldScale3D(FVector(HS, WS, 1.0f));
+		PlaneB->RegisterComponent();
+
+		FPersistentDropEgpAuraLayer DL;
+		DL.CompA = PlaneA;
+		DL.CompB = PlaneB;
+		DL.MID = MID;
+		DL.BaseTint = Tint;
+		DL.BaseWidthCm = WidthCm;
+		DL.BaseHeightCm = HeightCm;
+		DL.BaseYawDeg = YawBase;
+		DL.SpinSpeedDeg = bIsUnique ? 20.0f : (bIsRare ? 12.0f : 8.0f);
+		DL.PhaseOffset = static_cast<float>(LayerOrder) * 0.9f;
+		DL.bIsGround = false;
+		NewEntry.Layers.Add(DL);
+		return true;
+	};
+
+	// Pass 1: Ground halo + MESH + SEQUENCE vertical beams first
+	int32 Order = 0;
+	for (const FRanEffectEgpLayer& Layer : Layers)
+	{
+		if (Layer.TypeID == 0x0003 || Layer.TypeID == 0x0004 || Layer.TypeID == 0x0005)
+		{
+			TryAddLayer(Layer, Order++);
+		}
+	}
+	// Pass 2: Particle flare accent if slots remain
+	for (const FRanEffectEgpLayer& Layer : Layers)
+	{
+		if (NewEntry.Layers.Num() >= 4) break;
+		if (Layer.TypeID == 0x0002)
+		{
+			TryAddLayer(Layer, Order++);
+		}
+	}
+
+	if (NewEntry.Layers.Num() == 0)
+	{
+		return;
+	}
+
+	// Subtle ground glow point light for rare/unique drops
+	if (bIsRare)
+	{
+		if (UPointLightComponent* LightComp = NewObject<UPointLightComponent>(HostActor, NAME_None, RF_Transient))
+		{
+			LightComp->SetupAttachment(HostActor->GetRootComponent());
+			LightComp->SetWorldLocation(WorldPos + FVector(0.0, 0.0, 32.0));
+			LightComp->SetCastShadows(false);
+			LightComp->SetAttenuationRadius(bIsUnique ? 220.0f : 165.0f);
+			LightComp->SetIntensity(bIsUnique ? 2200.0f : 1400.0f);
+			LightComp->SetLightColor(NewEntry.Layers[0].BaseTint);
+			LightComp->RegisterComponent();
+			NewEntry.GlowLight = LightComp;
+		}
+	}
+
+	Pool.ActiveDropEgpAuras.Add(DropEntityID, MoveTemp(NewEntry));
+}
+
+void FRanVfxAudioManager::RemovePersistentDropEgpAura(int32 DropEntityID)
+{
+	if (DropEntityID <= 0)
+	{
+		return;
+	}
+	FRanCombatPoolState& Pool = GetPoolState(nullptr);
+	if (FPersistentDropEgpAuraEntry* Found = Pool.ActiveDropEgpAuras.Find(DropEntityID))
+	{
+		DestroyDropAuraEntry(*Found);
+		Pool.ActiveDropEgpAuras.Remove(DropEntityID);
+	}
+}
+
+void FRanVfxAudioManager::ClearAllPersistentDropEgpAuras()
+{
+	FRanCombatPoolState& Pool = GetPoolState(nullptr);
+	for (auto& Pair : Pool.ActiveDropEgpAuras)
+	{
+		DestroyDropAuraEntry(Pair.Value);
+	}
+	Pool.ActiveDropEgpAuras.Reset();
 }

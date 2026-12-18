@@ -1466,6 +1466,7 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 	const FString ActiveKey = Controller->ActiveStreamedMapKey.IsEmpty()
 		? TEXT("w_school_01")
 		: Controller->ActiveStreamedMapKey.TrimStartAndEnd().ToLower();
+	const bool bIsGroundZero = ActiveKey.Equals(TEXT("ground_zero"), ESearchCase::IgnoreCase);
 	const bool bIsNativeSchool = ActiveKey.Equals(TEXT("w_school_01"), ESearchCase::IgnoreCase);
 	const double ActiveMapActorScaleY = GetActiveOpaqueMapScaleY(Controller, ActiveKey, bIsNativeSchool);
 	const bool bNegScaleMap = (!bIsNativeSchool && ActiveMapActorScaleY < 0.0);
@@ -1482,24 +1483,24 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 				DLC->SetAtmosphereSunLight(true);
 				DLC->SetUseTemperature(false);
 				DLC->SetLightColor(FLinearColor(0.22f, 0.40f, 0.96f));
-				DLC->SetIntensity(0.28f);
+				DLC->SetIntensity(bIsGroundZero ? 0.42f : 0.28f);
 			}
 			else if (bGoldenHour)
 			{
-				It->SetActorRotation(FRotator(-20.0f, -62.0f, 0.0f));
+				It->SetActorRotation(FRotator(bIsGroundZero ? -24.0f : -20.0f, bIsGroundZero ? -55.0f : -62.0f, 0.0f));
 				DLC->SetAtmosphereSunLight(true);
 				DLC->SetUseTemperature(false);
 				DLC->SetLightColor(FLinearColor(1.0f, 0.50f, 0.18f));
-				DLC->SetIntensity(5.2f);
+				DLC->SetIntensity(bIsGroundZero ? 3.9f : 5.2f);
 			}
 			else
 			{
-				It->SetActorRotation(FRotator(-38.0f, -45.0f, 0.0f));
+				It->SetActorRotation(FRotator(bIsGroundZero ? -42.0f : -38.0f, bIsGroundZero ? -38.0f : -45.0f, 0.0f));
 				DLC->SetAtmosphereSunLight(true);
 				DLC->SetUseTemperature(true);
-				DLC->SetTemperature(5800.0f);
+				DLC->SetTemperature(bIsGroundZero ? 5600.0f : 5800.0f);
 				DLC->SetLightColor(FLinearColor::White);
-				DLC->SetIntensity(5.8f);
+				DLC->SetIntensity(bIsGroundZero ? 4.2f : 5.8f);
 			}
 			FRanStyle3VisualsManager::ApplyDX11DirectionalLightCSM(DLC);
 			DLC->MarkRenderStateDirty();
@@ -1551,21 +1552,21 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 		{
 			if (bNight)
 			{
-				FC->SetFogDensity(0.011f);
-				FC->SetFogInscatteringColor(FLinearColor(0.04f, 0.08f, 0.20f));
-				FC->SetStartDistance(1200.0f);
+				FC->SetFogDensity(bIsGroundZero ? 0.0072f : 0.011f);
+				FC->SetFogInscatteringColor(bIsGroundZero ? FLinearColor(0.07f, 0.12f, 0.26f) : FLinearColor(0.04f, 0.08f, 0.20f));
+				FC->SetStartDistance(bIsGroundZero ? 1600.0f : 1200.0f);
 			}
 			else if (bGoldenHour)
 			{
-				FC->SetFogDensity(0.0075f);
+				FC->SetFogDensity(bIsGroundZero ? 0.0048f : 0.0075f);
 				FC->SetFogInscatteringColor(FLinearColor(0.74f, 0.50f, 0.32f));
-				FC->SetStartDistance(1650.0f);
+				FC->SetStartDistance(bIsGroundZero ? 2100.0f : 1650.0f);
 			}
 			else
 			{
-				FC->SetFogDensity(0.006f);
-				FC->SetFogInscatteringColor(FLinearColor(0.45f, 0.58f, 0.78f));
-				FC->SetStartDistance(2200.0f);
+				FC->SetFogDensity(bIsGroundZero ? 0.0038f : 0.006f);
+				FC->SetFogInscatteringColor(bIsGroundZero ? FLinearColor(0.42f, 0.52f, 0.68f) : FLinearColor(0.45f, 0.58f, 0.78f));
+				FC->SetStartDistance(bIsGroundZero ? 2600.0f : 2200.0f);
 			}
 		}
 	}
@@ -1575,9 +1576,9 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 	{
 		FPostProcessSettings& S = It->Settings;
 		S.bOverride_FilmSlope = true;
-		S.FilmSlope = 0.88f;
+		S.FilmSlope = bIsGroundZero ? 0.90f : 0.88f;
 		S.bOverride_FilmToe = true;
-		S.FilmToe = 0.55f;
+		S.FilmToe = bIsGroundZero ? 0.48f : 0.55f;
 		S.bOverride_FilmShoulder = true;
 		S.FilmShoulder = 0.26f;
 
@@ -1600,6 +1601,39 @@ void FRanMapVisualsHelper::ApplyLightingMoodState(ARanPlayerController* Controll
 			S.BloomThreshold = 1.25f;
 			S.VignetteIntensity = 0.22f;
 			S.ColorSaturation = FVector4(1.06, 1.06, 1.06, 1.0);
+		}
+		else if (bIsGroundZero)
+		{
+			if (bNight)
+			{
+				S.AutoExposureMinBrightness = 1.85f;
+				S.AutoExposureMaxBrightness = 1.85f;
+				S.AutoExposureBias = -0.05f;
+				S.BloomIntensity = 0.40f;
+				S.BloomThreshold = 1.15f;
+				S.VignetteIntensity = 0.28f;
+				S.ColorSaturation = FVector4(1.06, 1.08, 1.15, 1.0);
+			}
+			else if (bGoldenHour)
+			{
+				S.AutoExposureMinBrightness = 1.65f;
+				S.AutoExposureMaxBrightness = 1.65f;
+				S.AutoExposureBias = -0.18f;
+				S.BloomIntensity = 0.38f;
+				S.BloomThreshold = 1.26f;
+				S.VignetteIntensity = 0.22f;
+				S.ColorSaturation = FVector4(1.16, 1.08, 0.96, 1.0);
+			}
+			else
+			{
+				S.AutoExposureMinBrightness = 1.65f;
+				S.AutoExposureMaxBrightness = 1.65f;
+				S.AutoExposureBias = -0.18f;
+				S.BloomIntensity = 0.30f;
+				S.BloomThreshold = 1.32f;
+				S.VignetteIntensity = 0.18f;
+				S.ColorSaturation = FVector4(1.10, 1.10, 1.10, 1.0);
+			}
 		}
 		else if (bNight)
 		{

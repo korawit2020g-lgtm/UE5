@@ -146,6 +146,11 @@ public:
 	static void ClearMapAmbientSoundsForWorld(UWorld* World);
 	static void GetLastAmbientSoundAuditStats(int32& OutMapDefs, int32& OutActiveVoices, int32& OutCulled, int32& OutMissingWav);
 
+	// Phase E+ (v4.9.4): Persistent looping .egp aura VFX for field-dropped items (q.egp / drop_rare_* / drop_unique_*)
+	static void SpawnPersistentDropEgpAura(UWorld* World, int32 DropEntityID, const FString& EgpStem, const FVector& WorldPos);
+	static void RemovePersistentDropEgpAura(int32 DropEntityID);
+	static void ClearAllPersistentDropEgpAuras();
+
 	static FString NormalizeBgmStem(const FString& RawBgmName);
 	static FString PlayMapBgm(ARanPlayerController* PC, int32 MapMainID, int32 MapSubID = 0);
 	static void PlayFootstepSfx(ARanPlayerController* PC, const FVector& WorldLoc, int32 StepIndex);

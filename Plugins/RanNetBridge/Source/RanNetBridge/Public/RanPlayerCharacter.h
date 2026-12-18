@@ -313,6 +313,7 @@ private:
 	int32 CurrentAniSubType = -1;
 	bool bIsFemaleCharacter = false;
 	bool bLeftHandWeaponActive = false;
+	bool bSkelWeaponRAttachedToSocket = false;
 	int32 CurrentFaceIdx = 0;
 	int32 CurrentHairIdx = 0;
 	int32 CurrentHairColor = 0;

@@ -83,6 +83,121 @@ namespace
 		return TryPutOnSlot(SlotA) || TryPutOnSlot(SlotB);
 	}
 
+	bool IsBowWeaponTokenOrArchetype(int32 Archetype, const FString& TokenOrPath)
+	{
+		if (Archetype == 2)
+		{
+			return true;
+		}
+		const FString Lo = TokenOrPath.ToLower();
+		if (Lo.IsEmpty())
+		{
+			return false;
+		}
+		if (Lo.Contains(TEXT("gun")) || Lo.Contains(TEXT("glv")) || Lo.Contains(TEXT("brawler"))
+			|| Lo.Contains(TEXT("fist")) || Lo.Contains(TEXT("sword")) || Lo.Contains(TEXT("scythe"))
+			|| Lo.Contains(TEXT("dagger")) || Lo.Contains(TEXT("staff")) || Lo.Contains(TEXT("spear")))
+		{
+			return false;
+		}
+		return Lo.Contains(TEXT("bdn")) || Lo.Contains(TEXT("_bow")) || Lo.Contains(TEXT("bow_")) || Lo.Contains(TEXT("whal"));
+	}
+
+	FName ResolveBowAttachSocket(const USkeletalMeshComponent* SkelMesh, const FName& FallbackHandSocket)
+	{
+		if (SkelMesh)
+		{
+			const FName WhalSock = FRanCharacterAppearance::ResolveAttachBoneName(SkelMesh, TEXT("whal"));
+			if (WhalSock != NAME_None)
+			{
+				return WhalSock;
+			}
+		}
+		return FallbackHandSocket;
+	}
+
+	void ResetSkelWeaponSlotToLeaderPose(USkeletalMeshComponent* BaseMesh, USkeletalMeshComponent* WeaponSkelComp, USkeletalMesh* NewMesh, bool bVisible)
+	{
+		if (!BaseMesh || !WeaponSkelComp)
+		{
+			return;
+		}
+		WeaponSkelComp->AttachToComponent(BaseMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, NAME_None);
+		WeaponSkelComp->SetUsingAbsoluteScale(false);
+		WeaponSkelComp->SetRelativeLocation(FVector::ZeroVector);
+		WeaponSkelComp->SetRelativeRotation(FRotator::ZeroRotator);
+		WeaponSkelComp->SetRelativeScale3D(FVector::OneVector);
+		WeaponSkelComp->EmptyOverrideMaterials();
+		WeaponSkelComp->SetSkeletalMesh(NewMesh);
+		WeaponSkelComp->SetLeaderPoseComponent(BaseMesh);
+		WeaponSkelComp->SetVisibility(bVisible, true);
+	}
+
+	void AttachBowSkelMeshToHandOrWhal(USkeletalMeshComponent* BaseMesh, USkeletalMeshComponent* BowSkelComp, USkeletalMesh* BowSkel, bool bFemale, bool bVisible)
+	{
+		if (!BaseMesh || !BowSkelComp || !BowSkel)
+		{
+			return;
+		}
+
+		const FReferenceSkeleton& RefSkel = BowSkel->GetRefSkeleton();
+		int32 HandBoneIdx = RefSkel.FindBoneIndex(TEXT("Bip01_L_Hand"));
+		if (HandBoneIdx == INDEX_NONE)
+		{
+			HandBoneIdx = RefSkel.FindBoneIndex(TEXT("Bip01 L Hand"));
+		}
+		if (HandBoneIdx == INDEX_NONE)
+		{
+			ResetSkelWeaponSlotToLeaderPose(BaseMesh, BowSkelComp, BowSkel, bVisible);
+			return;
+		}
+
+		// Accumulate Bip01_L_Hand RefPose component-space transform inside the .cps SkeletalMesh
+		const TArray<FTransform>& RefPoses = RefSkel.GetRefBonePose();
+		FTransform T_HandRef = RefPoses[HandBoneIdx];
+		int32 WalkIdx = RefSkel.GetParentIndex(HandBoneIdx);
+		int32 Guard = 0;
+		while (WalkIdx != INDEX_NONE && Guard++ < 64)
+		{
+			T_HandRef = T_HandRef * RefPoses[WalkIdx];
+			WalkIdx = RefSkel.GetParentIndex(WalkIdx);
+		}
+
+		const FName WhalSock = FRanCharacterAppearance::ResolveAttachBoneName(BaseMesh, TEXT("whal"));
+		const bool bHasWhalSocket = (WhalSock != NAME_None);
+		const FName TargetSocket = bHasWhalSocket ? WhalSock : FName(TEXT("Bip01_L_Hand"));
+
+		// Exact 1:1 PC calibration from b_w/b_m + s_w_whal/s_m_whal + a_w_10_stay/a_m_10_stay:
+		// CPS bows were baked with s_w_whal horizontal fwm (+Z_dx) on Bip01_L_Hand; rotate around grip to upright PC whal pose!
+		const FRotator FixRot = bHasWhalSocket
+			? (bFemale ? FRotator(-0.978f, -175.328f, -0.331f) : FRotator(-1.489f, 175.688f, -0.114f))
+			: (bFemale ? FRotator(-0.071f, 0.086f, 95.132f)    : FRotator(7.365f, -16.923f, 89.438f));
+
+		BowSkelComp->SetLeaderPoseComponent(nullptr);
+		BowSkelComp->EmptyOverrideMaterials();
+		BowSkelComp->SetSkeletalMesh(BowSkel);
+		BowSkelComp->AttachToComponent(BaseMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TargetSocket);
+		BowSkelComp->SetUsingAbsoluteScale(true);
+
+		const FVector S_sock = BaseMesh->GetSocketTransform(TargetSocket, RTS_Component).GetScale3D();
+		const FVector SafeSockScale(
+			FMath::Abs(S_sock.X) > 1e-4 ? S_sock.X : 1.0,
+			FMath::Abs(S_sock.Y) > 1e-4 ? S_sock.Y : 1.0,
+			FMath::Abs(S_sock.Z) > 1e-4 ? S_sock.Z : 1.0);
+
+		const FQuat ChildRelQuat = FQuat(FixRot) * T_HandRef.GetRotation().Inverse();
+		const FVector HandGripPivotLocal = ChildRelQuat.RotateVector(T_HandRef.GetLocation());
+		const FVector ChildRelLoc(
+			-HandGripPivotLocal.X / SafeSockScale.X,
+			-HandGripPivotLocal.Y / SafeSockScale.Y,
+			-HandGripPivotLocal.Z / SafeSockScale.Z);
+
+		BowSkelComp->SetRelativeLocation(ChildRelLoc);
+		BowSkelComp->SetRelativeRotation(ChildRelQuat.Rotator());
+		BowSkelComp->SetWorldScale3D(BaseMesh->GetComponentScale());
+		BowSkelComp->SetVisibility(bVisible, true);
+	}
+
 	void ApplyAttBoneToAttachedMesh(
 		USkeletalMeshComponent* SkelMesh,
 		UStaticMeshComponent* Comp,
@@ -90,19 +205,27 @@ namespace
 		const FVector& DefaultRelLoc,
 		const FRotator& DefaultRelRot,
 		float DefaultWorldScale,
-		const FRanAttBoneDef& AttDef)
+		const FRanAttBoneDef& AttDef,
+		bool bIsFemale = false)
 	{
 		if (!SkelMesh || !Comp)
 		{
 			return;
 		}
 		FName TargetSocket = DefaultSocket;
+		bool bWhalFallbackToLHand = false;
 		if (!AttDef.AttachBone.IsEmpty())
 		{
 			const FName CustomSocket = FRanCharacterAppearance::ResolveAttachBoneName(SkelMesh, AttDef.AttachBone);
 			if (CustomSocket != NAME_None)
 			{
 				TargetSocket = CustomSocket;
+			}
+			else if (AttDef.AttachBone.Equals(TEXT("whal"), ESearchCase::IgnoreCase))
+			{
+				const FName LHandSock = FRanCharacterAppearance::ResolveAttachBoneName(SkelMesh, TEXT("Bip01_L_Hand"));
+				TargetSocket = (LHandSock != NAME_None) ? LHandSock : DefaultSocket;
+				bWhalFallbackToLHand = true;
 			}
 		}
 		Comp->AttachToComponent(SkelMesh, FAttachmentTransformRules::SnapToTargetNotIncludingScale, TargetSocket);
@@ -123,8 +246,16 @@ namespace
 		// v4.9.2: For explicit ABL entries (including composed dummy-bone weapon grips), ALWAYS honor AttDef.Offset & AttDef.Rot even if (0,0,0)!
 		const bool bIsAbl = AttDef.Type.Equals(TEXT("ABL"), ESearchCase::IgnoreCase) && !AttDef.AttachBone.IsEmpty();
 		const bool bHasExplicitAtt = bIsAbl || !AttDef.Offset.IsNearlyZero() || !AttDef.Rot.IsNearlyZero();
+		FRotator FinalRot = bHasExplicitAtt ? AttDef.Rot : DefaultRelRot;
+		if (bWhalFallbackToLHand)
+		{
+			const FRotator WhalToLHandRot = bIsFemale
+				? FRotator(-4.487f, -178.494f, -95.478f)
+				: FRotator(-3.063f, 164.598f, -89.746f);
+			FinalRot = (FQuat(WhalToLHandRot) * FQuat(FinalRot)).Rotator();
+		}
 		Comp->SetRelativeLocation(bHasExplicitAtt ? ScaledOffset : DefaultRelLoc);
-		Comp->SetRelativeRotation(bHasExplicitAtt ? AttDef.Rot : DefaultRelRot);
+		Comp->SetRelativeRotation(FinalRot);
 		Comp->SetWorldScale3D(FVector(DefaultWorldScale * AttScale));
 	}
 
@@ -473,7 +604,7 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	// Step 8: Overhead local PcThaiNameplateWidget with 16x11 Club Emblem
 	PcThaiNameplateWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("PcThaiNameplateWidget"));
 	PcThaiNameplateWidget->SetupAttachment(RootComponent);
-	PcThaiNameplateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 118.0f));
+	PcThaiNameplateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 68.0f));
 	PcThaiNameplateWidget->SetWidgetSpace(EWidgetSpace::Screen);
 	PcThaiNameplateWidget->SetDrawAtDesiredSize(true);
 	PcThaiNameplateWidget->SetPivot(FVector2D(0.5f, 1.0f));
@@ -632,15 +763,14 @@ void ARanPlayerCharacter::ClearAllEquipmentSlots()
 	bUsingSkelHeadGear = false;
 	if (WeaponSkelMeshR)
 	{
-		WeaponSkelMeshR->SetVisibility(false, true);
-		WeaponSkelMeshR->SetSkeletalMesh(nullptr);
+		ResetSkelWeaponSlotToLeaderPose(GetMesh(), WeaponSkelMeshR, nullptr, false);
 	}
 	if (WeaponSkelMeshL)
 	{
-		WeaponSkelMeshL->SetVisibility(false, true);
-		WeaponSkelMeshL->SetSkeletalMesh(nullptr);
+		ResetSkelWeaponSlotToLeaderPose(GetMesh(), WeaponSkelMeshL, nullptr, false);
 	}
 	bUsingSkelWeaponR = false;
+	bSkelWeaponRAttachedToSocket = false;
 	bUsingSkelWeaponL = false;
 	bLeftHandWeaponActive = false;
 	SetWeaponVisible(false);
@@ -684,6 +814,10 @@ void ARanPlayerCharacter::SetSafeGroundLocation(const FVector& InGroundActorPos,
 		MoveComp->SetMovementMode(MOVE_Walking);
 	}
 	SetActorLocation(InGroundActorPos, false, nullptr, ETeleportType::TeleportPhysics);
+	if (PcThaiNameplateWidget)
+	{
+		PcThaiNameplateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bVehicleMounted ? 78.0f : 68.0f));
+	}
 	bStyle3MagicCircleDirty = true;
 	RefreshStyle3MagicCircle(true);
 }
@@ -740,6 +874,10 @@ void ARanPlayerCharacter::TeleportToRanPos(const FVector& RanPos)
 	LastSyncedUEPos = UEPos;
 	bHasClickTarget = false;
 	bFieldSynced = true;
+	if (PcThaiNameplateWidget)
+	{
+		PcThaiNameplateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bVehicleMounted ? 78.0f : 68.0f));
+	}
 	bStyle3MagicCircleDirty = true;
 	RefreshStyle3MagicCircle(true);
 }
@@ -1534,6 +1672,10 @@ void ARanPlayerCharacter::SetVehicleStateFromServer(bool bActive, int32 InVehicl
 			SkelMesh->RefreshBoneTransforms();
 		}
 	}
+	if (PcThaiNameplateWidget)
+	{
+		PcThaiNameplateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bVehicleMounted ? 78.0f : 68.0f));
+	}
 	bStyle3MagicCircleDirty = true;
 	RefreshStyle3MagicCircle(true);
 }
@@ -2173,8 +2315,9 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	}
 	if (EquippedWeaponMesh)
 	{
-		const TCHAR* PrimaryHandName = Grip.bPrimaryLeftHand ? TEXT("Bip01_L_Hand") : TEXT("Bip01_R_Hand");
-		const FName HandSocket = GetMesh()->DoesSocketExist(PrimaryHandName) ? FName(PrimaryHandName) : FName(NAME_None);
+		const FName BaseHandSocket(Grip.bPrimaryLeftHand ? TEXT("Bip01_L_Hand") : TEXT("Bip01_R_Hand"));
+		const FName WantedSocket = (CurrentWeaponClassIdx == 2) ? ResolveBowAttachSocket(GetMesh(), BaseHandSocket) : BaseHandSocket;
+		const FName HandSocket = GetMesh()->DoesSocketExist(WantedSocket) ? WantedSocket : FName(NAME_None);
 		EquippedWeaponMesh->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, HandSocket);
 		EquippedWeaponMesh->SetUsingAbsoluteScale(true);
 	}
@@ -2194,6 +2337,11 @@ void ARanPlayerCharacter::SetClassMesh(int32 ClassIdx)
 	};
 	for (USkeletalMeshComponent* S : Slots)
 	{
+		if (S == WeaponSkelMeshR.Get() && bSkelWeaponRAttachedToSocket && S && S->GetSkeletalMeshAsset())
+		{
+			AttachBowSkelMeshToHandOrWhal(GetMesh(), S, S->GetSkeletalMeshAsset(), bIsFemaleCharacter, bUsingSkelWeaponR && bWeaponVisibleDesired);
+			continue;
+		}
 		if (S && S->GetSkeletalMeshAsset() && IsCompatibleWithBaseSkeleton(S->GetSkeletalMeshAsset()))
 		{
 			S->SetLeaderPoseComponent(GetMesh());
@@ -2229,7 +2377,11 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 
 	// Reset skeletal weapon override when switching to fallback archetype mesh
 	bUsingSkelWeaponR = false;
-	if (WeaponSkelMeshR) WeaponSkelMeshR->SetVisibility(false, true);
+	bSkelWeaponRAttachedToSocket = false;
+	if (WeaponSkelMeshR)
+	{
+		ResetSkelWeaponSlotToLeaderPose(GetMesh(), WeaponSkelMeshR, nullptr, false);
+	}
 
 	const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(CurrentWeaponClassIdx, bIsFemaleCharacter);
 	UStaticMesh* TargetMesh = nullptr;
@@ -2262,7 +2414,8 @@ void ARanPlayerCharacter::SetWeaponType(int32 ClassIdx)
 
 	const float EffScale = bIsHeroWeapon ? Grip.HeroWorldScale : Grip.WorldScale;
 	const bool bWasVisible = bWeaponVisibleDesired || EquippedWeaponMesh->IsVisible();
-	const FName PrimarySocket = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_L_Hand")) : FName(TEXT("Bip01_R_Hand"));
+	const FName BaseHandSock = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_L_Hand")) : FName(TEXT("Bip01_R_Hand"));
+	const FName PrimarySocket = (CurrentWeaponClassIdx == 2) ? ResolveBowAttachSocket(GetMesh(), BaseHandSock) : BaseHandSock;
 	const FRotator PrimaryRot = Grip.bPrimaryLeftHand ? Grip.LeftRelRotation : Grip.RightRelRotation;
 	const FVector PrimaryGripPt = Grip.bPrimaryLeftHand ? Grip.LeftGripPointCm : Grip.RightGripPointCm;
 	const FVector PrimaryPalmOff = Grip.bPrimaryLeftHand ? Grip.LeftPalmOffsetCm : Grip.RightPalmOffsetCm;
@@ -2306,17 +2459,26 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 	if (GearAssetName.IsEmpty() || !GetMesh()) return;
 	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 
-	// v4.9.1: Check FIRST if this is a rigged .cps Weapon SkeletalMesh (1:1 RAN exact hand/angle/size via SetLeaderPoseComponent)!
+	// v4.9.1: Check FIRST if this is a rigged .cps Weapon SkeletalMesh (1:1 RAN exact hand/angle/size via SetLeaderPoseComponent or Bow socket)!
 	const FString SkelWeapPath = FRanCharacterAppearance::ResolveCpsArmorMeshPath(GearAssetName, bIsFemaleCharacter);
 	if (USkeletalMesh* SkelWeap = (!SkelWeapPath.IsEmpty() && WeaponSkelMeshR) ? LoadObject<USkeletalMesh>(nullptr, *SkelWeapPath) : nullptr)
 	{
 		if (IsCompatibleWithBaseSkeleton(SkelWeap))
 		{
 			bUsingSkelWeaponR = true;
-			WeaponSkelMeshR->EmptyOverrideMaterials();
-			WeaponSkelMeshR->SetSkeletalMesh(SkelWeap);
-			WeaponSkelMeshR->SetLeaderPoseComponent(GetMesh());
-			WeaponSkelMeshR->SetVisibility(true, true);
+			const bool bIsBowCps = IsBowWeaponTokenOrArchetype(
+				(WeaponArchetypeOverride >= 0) ? WeaponArchetypeOverride : CurrentWeaponClassIdx,
+				GearAssetName + TEXT(" ") + SkelWeapPath);
+			if (bIsBowCps)
+			{
+				bSkelWeaponRAttachedToSocket = true;
+				AttachBowSkelMeshToHandOrWhal(GetMesh(), WeaponSkelMeshR, SkelWeap, bIsFemaleCharacter, true);
+			}
+			else
+			{
+				bSkelWeaponRAttachedToSocket = false;
+				ResetSkelWeaponSlotToLeaderPose(GetMesh(), WeaponSkelMeshR, SkelWeap, true);
+			}
 			bWeaponVisibleDesired = true;
 			if (EquippedWeaponMesh) EquippedWeaponMesh->SetVisibility(false, true);
 			if (WeaponAuraShellMesh) WeaponAuraShellMesh->SetVisibility(false, true);
@@ -2342,13 +2504,18 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 	if (UStaticMesh* CustomMesh = !MeshPath.IsEmpty() ? LoadObject<UStaticMesh>(nullptr, *MeshPath) : nullptr)
 	{
 		bUsingSkelWeaponR = false;
-		if (WeaponSkelMeshR) WeaponSkelMeshR->SetVisibility(false, true);
+		bSkelWeaponRAttachedToSocket = false;
+		if (WeaponSkelMeshR)
+		{
+			ResetSkelWeaponSlotToLeaderPose(GetMesh(), WeaponSkelMeshR, nullptr, false);
+		}
 
 		const int32 Archetype = (WeaponArchetypeOverride >= 0)
 			? FMath::Clamp(WeaponArchetypeOverride, 0, 6)
 			: FRanCharacterAppearance::DetectWeaponArchetype(0, GearAssetName, GearAssetName);
 		const FRanWeaponGripSpec& Grip = FRanCharacterAppearance::GetWeaponGripSpec(Archetype, bIsFemaleCharacter);
-		const FName PrimarySocket = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_L_Hand")) : FName(TEXT("Bip01_R_Hand"));
+		const FName BaseHandSock = Grip.bPrimaryLeftHand ? FName(TEXT("Bip01_L_Hand")) : FName(TEXT("Bip01_R_Hand"));
+		const FName PrimarySocket = (Archetype == 2) ? ResolveBowAttachSocket(GetMesh(), BaseHandSock) : BaseHandSock;
 		const FRotator PrimaryRot = Grip.bPrimaryLeftHand ? Grip.LeftRelRotation : Grip.RightRelRotation;
 		// Custom StaticMesh weapons (SM_Weap_* / SM_Att_*) are baked at 18.5..20cm/DX with grip ALREADY at (0,0,0)!
 		const float WScale = FRanCharacterAppearance::GetCustomStaticEquipmentScale(bIsFemaleCharacter);
@@ -2359,7 +2526,7 @@ void ARanPlayerCharacter::SetCustomWeaponMesh(const FString& GearAssetName, int3
 		EquippedWeaponMesh->SetStaticMesh(CustomMesh);
 		if (bHasAttBone && GetMesh())
 		{
-			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMesh, PrimarySocket, RelLocR, PrimaryRot, WScale, AttDef);
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMesh, PrimarySocket, RelLocR, PrimaryRot, WScale, AttDef, bIsFemaleCharacter);
 		}
 		else
 		{
@@ -2461,7 +2628,7 @@ void ARanPlayerCharacter::SetLeftWeaponVisible(bool bVisible, const FString& Gea
 		EquippedWeaponMeshL->SetStaticMesh(LMesh);
 		if (bHasAttBone && GetMesh())
 		{
-			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMeshL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, LScale, AttDef);
+			ApplyAttBoneToAttachedMesh(GetMesh(), EquippedWeaponMeshL, TEXT("Bip01_L_Hand"), RelLocL, Grip.LeftRelRotation, LScale, AttDef, bIsFemaleCharacter);
 		}
 		else
 		{
@@ -3373,6 +3540,10 @@ void ARanPlayerCharacter::SetStyle3MagicCircleState(bool bEnabled, int32 Quality
 	bStyle3MagicCircleEnabled = bEnabled;
 	Style3MagicCirclePreset = FMath::Clamp(QualityPreset, 0, 3);
 	bStyle3MagicCircleWorldActive = bInWorldGameplay;
+	if (PcThaiNameplateWidget)
+	{
+		PcThaiNameplateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, bVehicleMounted ? 78.0f : 68.0f));
+	}
 	bStyle3MagicCircleDirty = true;
 	RefreshStyle3MagicCircle(true);
 }
@@ -3783,7 +3954,17 @@ void ARanPlayerCharacter::SetTransformSkin(int32 SkinID, const FString& ChfFile)
 		RestoreSlot(ArmorCostumeMesh.Get(), 14);
 		if (bUsingSkelHeadGear) RestoreSlot(HeadGearSkelMesh.Get(), -1);
 		if (bUsingSkelWings && bWingsEquipped) RestoreSlot(WingsSkelMesh.Get(), -1);
-		if (bUsingSkelWeaponR && !bTransformHiddenWeapon) RestoreSlot(WeaponSkelMeshR.Get(), -1);
+		if (bUsingSkelWeaponR && !bTransformHiddenWeapon)
+		{
+			if (bSkelWeaponRAttachedToSocket && WeaponSkelMeshR && WeaponSkelMeshR->GetSkeletalMeshAsset())
+			{
+				AttachBowSkelMeshToHandOrWhal(GetMesh(), WeaponSkelMeshR, WeaponSkelMeshR->GetSkeletalMeshAsset(), bIsFemaleCharacter, true);
+			}
+			else
+			{
+				RestoreSlot(WeaponSkelMeshR.Get(), -1);
+			}
+		}
 		if (bUsingSkelWeaponL && bLeftHandWeaponActive && !bTransformHiddenWeapon) RestoreSlot(WeaponSkelMeshL.Get(), -1);
 		if (EquippedHeadMesh && !bUsingSkelHeadGear && EquippedHeadMesh->GetStaticMesh())
 		{
@@ -3820,7 +4001,10 @@ void ARanPlayerCharacter::SetTransformSkin(int32 SkinID, const FString& ChfFile)
 
 	if (ActiveTransformSkinID < 0)
 	{
-		bTransformHiddenWeapon = (EquippedWeaponMesh && !EquippedWeaponMesh->IsVisible());
+		const bool bHasVisibleSkelR = bUsingSkelWeaponR && WeaponSkelMeshR && WeaponSkelMeshR->IsVisible();
+		const bool bHasVisibleSkelL = bUsingSkelWeaponL && bLeftHandWeaponActive && WeaponSkelMeshL && WeaponSkelMeshL->IsVisible();
+		const bool bHasVisibleStaticR = !bUsingSkelWeaponR && EquippedWeaponMesh && EquippedWeaponMesh->IsVisible();
+		bTransformHiddenWeapon = !bWeaponVisibleDesired && !bHasVisibleSkelR && !bHasVisibleSkelL && !bHasVisibleStaticR;
 	}
 	ActiveTransformSkinID = SkinID;
 	ActiveTransformChf = ChfFile;

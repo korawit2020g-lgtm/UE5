@@ -1160,6 +1160,79 @@ enum class ERanHoldActionMode : uint8
 	StorageWithdraw = 5
 };
 
+UENUM(BlueprintType)
+enum class ERanSkillCheckResult : uint8
+{
+	OK = 0,
+	NoTarget = 1,
+	OutOfRange = 2,
+	WrongWeapon = 3,
+	NotEnoughMP = 4,
+	NotEnoughSP = 5,
+	NotEnoughAmmo = 6,
+	OnCooldown = 7,
+	NeedSwapWeapon = 8,
+	NotLearned = 9,
+	NotEnoughHP = 10
+};
+
+USTRUCT(BlueprintType)
+struct RANNETBRIDGE_API FRanCharDerivedStats
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SumPow = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SumStr = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SumSpi = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SumDex = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SumSta = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DamageLow = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 DamageHigh = 1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 Defense = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HitRate = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AvoidRate = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 PA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 SA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MA = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	float AttackSpeed = 1.0f;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MaxHP = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MaxMP = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 MaxSP = 0;
+};
+
 USTRUCT(BlueprintType)
 struct RANNETBRIDGE_API FRanItemStatMeta
 {
@@ -1379,6 +1452,37 @@ struct RANNETBRIDGE_API FRanSkillMeta
 
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge|PhaseG")
 	int32 TransformSkinID = -1;
+
+	/** v4.9.4: Optional trailing SkillMeta.tsv columns (indices 33..41). Default NeedWeapon = 25 (SKILLATT_NOCARE). */
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 NeedWeaponL = 25;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 NeedWeaponR = 25;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> ReqArrow;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> ReqBullet;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> ReqCharm;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> UseMpLvl;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> UseSpLvl;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<int32> UseHpLvl;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	TArray<float> CooldownLvl;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	bool bHiddenWeapon = false;
 };
 
 USTRUCT(BlueprintType)
@@ -2697,6 +2801,13 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubAuthorityChanged, int32, 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubMemberNickUpdated, int32, FeedbackCode, const FString&, NickName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubAllianceAsk, int32, ChiefCharID, const FString&, ChiefName);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanClubAlliancesUpdated, const TArray<FRanClubAllianceEntry>&, Alliances);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanClubStorageMoneyUpdated, int64, ClubStorageGold);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnRanClubStorageListUpdated, int32, Channel, const TArray<FRanStorageItemInfo>&, Items);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanClubStorageItemReceived, const FRanStorageItemInfo&, ClubStorageItem);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanClubStorageItemRemoved, int32, Channel, int32, PosX, int32, PosY);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnRanClubStorageReset);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanClubSubMasterFeedback, int32, FeedbackCode, int32, MemberCharID, int32, Flags);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnRanClubSubMasterUpdated, int32, MemberCharID, int32, Flags, int32, CDCertifior);
 
 // Phase G Dynamic Delegates
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRanPhaseGStateUpdated, const FString&, Domain);
@@ -2814,6 +2925,51 @@ public:
 	/** Send skill cast packet (NET_MSG_GCTRL_REQ_SKILL) to FieldServer. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendUseSkill(int32 SkillMainID, int32 SkillSubID, int32 TargetCrowType, int32 TargetID, FVector TargetRanPos, const FString& SkillHash = TEXT(""));
+
+	/** v4.9.4: Send multi-target skill cast packet (GLMSG::SNETPC_REQ_SKILL, 270B body, up to 24 main/sub STARIDs + TAR_SELF support). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendUseSkillTargets(int32 SkillMainID, int32 SkillSubID, const TArray<FIntPoint>& MainTargets, const TArray<FIntPoint>& SubTargets, FVector MainTargetRanPos, FVector SubTargetRanPos, float AttVelo = 1.0f, float AttVeloItem = 1.0f, const FString& SkillHash = TEXT(""));
+
+	/** v4.9.4: GLCharacter::CHECHSKILL 1:1 PC validation + per-level resource/cooldown helpers. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	ERanSkillCheckResult ValidateSkillUse(int32 SkillMainID, int32 SkillSubID, int32 TargetCrowType = -1, int32 TargetID = -1, float TargetDistanceRan = 0.0f, int32 SkillLevelOverride = -1, bool bIgnoreCooldownCheck = false) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSkillUseMp(int32 MainID, int32 SubID, int32 SkillLevel) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSkillUseSp(int32 MainID, int32 SubID, int32 SkillLevel) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetSkillUseHp(int32 MainID, int32 SubID, int32 SkillLevel) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	float GetSkillCooldownSec(int32 MainID, int32 SubID, int32 SkillLevel) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	float GetSkillCooldownRemainingSec(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	void RecordSkillCooldown(int32 MainID, int32 SubID, float CooldownSec);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	void ClearSkillCooldown(int32 MainID, int32 SubID);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanSkillInfo> GetCachedLearnedSkills() const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetLearnedSkillLevel(int32 MainID, int32 SubID) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FRanPlayerVitals GetCachedVitals() const { return CachedVitals; }
+
+	/** v4.9.4: GLCHARLOGIC_CLIENT::SUM_ADDITION / UPDATE_DATA 1:1 PC derived character stats. */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FRanCharDerivedStats ComputeDerivedCharStats(const FRanCharProfile& Profile, const TArray<FRanPutOnItemInfo>& PutOnItems, bool bArmSub, const TArray<FRanSkillInfo>& LearnedSkills, const TArray<FRanActiveSkillFactSlot>& ActiveBuffs) const;
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FRanCharDerivedStats GetLocalDerivedCharStats() const;
 
 	/** Send inventory potion/consumable use packet (NET_MSG_GCTRL_REQ_INVENDRUG) to FieldServer. */
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
@@ -3274,6 +3430,40 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendClubAllianceDel(int32 DelClubID);
 
+	/** v4.9.4: Club Storage (CLUB_GETSTORAGE +795..+811, FieldSocket) & Submaster (CLUB_SUBMASTER +825, AgentSocket). */
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubGetStorage();
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubStorageToHold(int32 Channel, int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubStorageExHold(int32 Channel, int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubHoldToStorage(int32 Channel, int32 PosX, int32 PosY);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubStorageSplit(int32 Channel, int32 PosX, int32 PosY, int32 SplitNum);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubStorageSaveMoney(int64 GoldAmount);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubStorageDrawMoney(int64 GoldAmount);
+
+	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
+	bool SendClubSubMaster(int32 MemberCharID, int32 AuthorityFlags);
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool IsClubStorageValid() const { return bClubStorageValid; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int64 GetCachedClubStorageMoney() const { return CachedClubStorageMoney; }
+
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	TArray<FRanStorageItemInfo> GetCachedClubStorageItems(int32 Channel = -1) const;
+
 	UFUNCTION(BlueprintCallable, Category = "RanNetBridge")
 	bool SendClubAllianceSec();
 
@@ -3543,6 +3733,14 @@ public:
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetCrowSkeletonStemByChf(const FString& ChfStem) const;
 
+	/** v4.9.4: CrowType from CrowChfMap.tsv col 6 (1=NPC, 2=MOB, 3=MATERIAL, 4=SUMMON, 0=Unknown). */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	int32 GetCrowTypeFromRegistry(int32 MainID, int32 SubID) const;
+
+	/** v4.9.4: True only when Crow has shop/sale/exchange entries (not merely a TalkFile). */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	bool HasCrowSaleOrShop(int32 MainID, int32 SubID) const;
+
 	/** Phase E (v4.7.0): SkillEffectsRegistry.tsv, EffectCharRegistry.tsv, AnimCfgRegistry.tsv, ExpTable.tsv, SetOptionRegistry.tsv & TransportRegistry.tsv lookups. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	bool GetSkillEffectsEntry(int32 MainID, int32 SubID, FRanSkillEffectsEntry& OutEntry) const;
@@ -3646,6 +3844,10 @@ public:
 	/** v4.9.3: Resolve authentic 3D field-drop StaticMesh path (/Game/RanChars/Drops/SM_Drop_*) for dropped items & gold. */
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	FString GetItemDropMeshPath(int32 MainID, int32 SubID, bool& bOutIsRareDrop) const;
+
+	/** v4.9.4: Return .egp stem from ItemStats.tsv FieldFile when it ends with '.egp' (e.g. q.egp -> q, drop_rare_armor01.egp -> drop_rare_armor01). */
+	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
+	FString GetItemDropEgpStem(int32 MainID, int32 SubID) const;
 
 	UFUNCTION(BlueprintPure, Category = "RanNetBridge")
 	static FString GetMoneyDropMeshPath(int64 Amount);
@@ -4099,6 +4301,27 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
 	FOnRanClubAlliancesUpdated OnClubAlliancesUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubStorageMoneyUpdated OnClubStorageMoneyUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubStorageListUpdated OnClubStorageListUpdated;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubStorageItemReceived OnClubStorageItemReceived;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubStorageItemRemoved OnClubStorageItemRemoved;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubStorageReset OnClubStorageReset;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubSubMasterFeedback OnClubSubMasterFeedback;
+
+	UPROPERTY(BlueprintAssignable, Category = "RanNetBridge")
+	FOnRanClubSubMasterUpdated OnClubSubMasterUpdated;
 
 	// =========================================================================
 	// Phase G Public APIs, State Accessors, TSV Lookups & Delegates (for G-M3)
@@ -4725,6 +4948,7 @@ private:
 	TMap<uint32, FString> CrowRigAssetMap;
 	TMap<uint32, FString> CrowSkeletonMap;
 	TMap<FString, FString> CrowChfStemToSkeletonMap;
+	TMap<uint32, int32> CrowTypeMap;
 	TMap<uint32, FString> ItemCpsAssetMap;
 	TMap<uint32, FString> ItemCpsFileMap;
 	TMap<uint32, FString> ItemCpsCategoryMap;
@@ -4870,6 +5094,30 @@ private:
 	TMap<int32, int32> RemoteActiveTransformSkinIDs;
 	FString LocalActiveBadge;
 	TMap<int32, FString> RemoteBadges;
+
+	// v4.9.4: Learned skill cache, vitals cache, per-skill cooldown expiry, ClassConst AP/DP/PA/SA extension, and Club Storage state
+	struct FRanClassConstExt
+	{
+		float BeginAP = 0.0f;
+		float BeginDP = 0.0f;
+		float BeginPA = 0.0f;
+		float BeginSA = 0.0f;
+		float LvlUpAP = 0.0f;
+		float LvlUpDP = 0.0f;
+		float LvlUpPA = 0.0f;
+		float LvlUpSA = 0.0f;
+	};
+	TMap<int32, FRanClassConstExt> ClassConstExtMap;
+	TMap<uint32, FRanSkillInfo> CachedLearnedSkillsMap;
+	FRanPlayerVitals CachedVitals;
+	bool bHasCachedVitals = false;
+	TMap<uint32, double> SkillCooldownExpireMap;
+
+	bool bClubStorageValid = false;
+	int64 CachedClubStorageMoney = 0;
+	TMap<int32, TArray<FRanStorageItemInfo>> CachedClubStorageByChannel;
+	void UpsertCachedClubStorageItem(const FRanStorageItemInfo& Item);
+	void RemoveCachedClubStorageItem(int32 Channel, int32 PosX, int32 PosY);
 
 	// Juver2010 BUILD_BASE protocol constants (NET_MSG_BASE = 1101)
 	static constexpr int32 RAN_NET_MSG_BASE = 1101;
@@ -5253,6 +5501,26 @@ private:
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_AUTHORITY_REQ_ANS = RAN_NET_MSG_GCTRL + 1579;       // 4580
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_AUTHORITY_REQ_FB = RAN_NET_MSG_GCTRL + 1580;        // 4581
 	static constexpr int32 RAN_MSG_GCTRL_CLUB_AUTHORITY_CLT = RAN_NET_MSG_GCTRL + 1581;           // 4582
+
+	// v4.9.4 Club Storage & Submaster Opcodes (verified against Juver2010 s_NetMsgDefine.h)
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_GETSTORAGE = RAN_NET_MSG_GCTRL + 795;               // 3796
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_GETSTORAGE_FB = RAN_NET_MSG_GCTRL + 796;            // 3797
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_GETSTORAGE_ITEM = RAN_NET_MSG_GCTRL + 797;          // 3798
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_TO_HOLD = RAN_NET_MSG_GCTRL + 798;          // 3799
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_EX_HOLD = RAN_NET_MSG_GCTRL + 799;          // 3800
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_HOLD_TO_STORAGE = RAN_NET_MSG_GCTRL + 800;          // 3801
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_SPLIT = RAN_NET_MSG_GCTRL + 801;            // 3802
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_SAVE_MONEY = RAN_NET_MSG_GCTRL + 802;       // 3803
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_DRAW_MONEY = RAN_NET_MSG_GCTRL + 803;       // 3804
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_INSERT = RAN_NET_MSG_GCTRL + 804;           // 3805
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_DELETE = RAN_NET_MSG_GCTRL + 805;           // 3806
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_DEL_INS = RAN_NET_MSG_GCTRL + 806;          // 3807
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_UPDATE_ITEM = RAN_NET_MSG_GCTRL + 807;      // 3808
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_UPDATE_MONEY = RAN_NET_MSG_GCTRL + 808;     // 3809
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_STORAGE_RESET = RAN_NET_MSG_GCTRL + 811;            // 3812
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_SUBMASTER = RAN_NET_MSG_GCTRL + 825;                // 3826
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_SUBMASTER_FB = RAN_NET_MSG_GCTRL + 826;             // 3827
+	static constexpr int32 RAN_MSG_GCTRL_CLUB_SUBMASTER_BRD = RAN_NET_MSG_GCTRL + 827;            // 3828
 
 	// Phase E (v4.7.0) Protocol Opcodes (verified against Juver2010 s_NetMsgDefine.h)
 	static constexpr int32 RAN_MSG_GCTRL_REQ_LEVELUP_FB = RAN_NET_MSG_GCTRL + 383;                // 3384

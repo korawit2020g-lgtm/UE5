@@ -510,6 +510,28 @@ void FRanStyle3VisualsManager::ClearWeatherActors(UWorld* World)
 	}
 }
 
+static bool IsGroundZeroMapWorld(UWorld* World)
+{
+	if (!World)
+	{
+		return false;
+	}
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		if (AActor* A = *It; A && !A->IsHidden() && A->Tags.Contains(TEXT("RAN_EXTRA_MAP")))
+		{
+			if (UStaticMeshComponent* SMC = A->FindComponentByClass<UStaticMeshComponent>())
+			{
+				if (SMC->GetStaticMesh() && SMC->GetStaticMesh()->GetName().Contains(TEXT("ground_zero"), ESearchCase::IgnoreCase))
+				{
+					return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
 void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle3Settings& Settings)
 {
 	const int32 Tier = FMath::Clamp(Settings.QualityPreset, 0, 3);
@@ -535,6 +557,7 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 	{
 		return;
 	}
+	const bool bIsGroundZero = IsGroundZeroMapWorld(World);
 
 	// 1. Update MPC_RanVisuals scalars (5 v4.1.0 params + 5 v4.2.0 M1 params)
 	const float WetRoadVal = (Settings.bWetRoadPbrEnabled && !Settings.bIsIndoorMap) ? 1.0f : 0.0f;
@@ -737,6 +760,13 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 		PPS.bOverride_VignetteIntensity = true;
 		PPS.bOverride_ColorSaturation = true;
 
+		PPS.bOverride_FilmSlope = true;
+		PPS.FilmSlope = bIsGroundZero ? 0.90f : 0.88f;
+		PPS.bOverride_FilmToe = true;
+		PPS.FilmToe = bIsGroundZero ? 0.48f : 0.55f;
+		PPS.bOverride_FilmShoulder = true;
+		PPS.FilmShoulder = 0.26f;
+
 		if (Settings.bIsIndoorMap)
 		{
 			PPS.AutoExposureMinBrightness = 1.0f;
@@ -746,6 +776,43 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 			PPS.BloomIntensity = BaseBloomIntensityByTier[Tier];
 			PPS.VignetteIntensity = 0.22f;
 			PPS.ColorSaturation = FVector4(1.06, 1.06, 1.06, 1.0);
+		}
+		else if (bIsGroundZero)
+		{
+			if (bIsNight)
+			{
+				PPS.BloomThreshold = 1.15f;
+				PPS.BloomIntensity = Settings.bMagicCircleVfxEnabled
+					? NightBloomIntensityByTier[Tier]
+					: FMath::Max(0.32f, BaseBloomIntensityByTier[Tier]);
+				PPS.AutoExposureMinBrightness = 1.85f;
+				PPS.AutoExposureMaxBrightness = 1.85f;
+				PPS.AutoExposureBias = -0.05f;
+				PPS.VignetteIntensity = 0.28f;
+				PPS.ColorSaturation = FVector4(1.06, 1.08, 1.15, 1.0);
+			}
+			else if (bIsGoldenHour)
+			{
+				PPS.BloomThreshold = 1.26f;
+				PPS.BloomIntensity = BaseBloomIntensityByTier[Tier];
+				PPS.AutoExposureMinBrightness = 1.65f;
+				PPS.AutoExposureMaxBrightness = 1.65f;
+				PPS.AutoExposureBias = -0.18f;
+				PPS.VignetteIntensity = 0.22f;
+				PPS.ColorSaturation = FVector4(1.16, 1.08, 0.96, 1.0);
+			}
+			else
+			{
+				PPS.BloomThreshold = 1.32f;
+				PPS.BloomIntensity = BaseBloomIntensityByTier[Tier];
+				PPS.AutoExposureMinBrightness = 1.65f;
+				PPS.AutoExposureMaxBrightness = 1.65f;
+				PPS.AutoExposureBias = bWeatherRainActive ? -0.24f : -0.18f;
+				PPS.VignetteIntensity = 0.18f;
+				PPS.ColorSaturation = bWeatherRainActive
+					? FVector4(0.98, 1.02, 1.08, 1.0)
+					: FVector4(1.10, 1.10, 1.10, 1.0);
+			}
 		}
 		else if (bIsNight)
 		{
@@ -807,11 +874,11 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 		}
 		else if (bIsGoldenHour)
 		{
-			DirLight->SetActorRotation(FRotator(-20.0f, -62.0f, 0.0f));
+			DirLight->SetActorRotation(FRotator(bIsGroundZero ? -24.0f : -20.0f, bIsGroundZero ? -55.0f : -62.0f, 0.0f));
 		}
 		else
 		{
-			DirLight->SetActorRotation(FRotator(-38.0f, -45.0f, 0.0f));
+			DirLight->SetActorRotation(FRotator(bIsGroundZero ? -42.0f : -38.0f, bIsGroundZero ? -38.0f : -45.0f, 0.0f));
 		}
 
 		if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(DirLight->GetLightComponent()))
@@ -827,7 +894,7 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 				DLC->SetAtmosphereSunLight(true);
 				DLC->SetUseTemperature(false);
 				DLC->SetLightColor(FLinearColor(0.22f, 0.40f, 0.96f));
-				DLC->SetIntensity(0.28f);
+				DLC->SetIntensity(bIsGroundZero ? 0.42f : 0.28f);
 				DLC->SetEnableLightShaftOcclusion(false);
 				DLC->SetEnableLightShaftBloom(false);
 				DLC->SetBloomScale(0.0f);
@@ -837,7 +904,7 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 				DLC->SetAtmosphereSunLight(true);
 				DLC->SetUseTemperature(false);
 				DLC->SetLightColor(FLinearColor(1.0f, 0.50f, 0.18f));
-				DLC->SetIntensity(Settings.bIsIndoorMap ? 4.2f : (bWeatherRainActive ? 3.5f : 5.2f));
+				DLC->SetIntensity(Settings.bIsIndoorMap ? 4.2f : (bIsGroundZero ? (bWeatherRainActive ? 2.9f : 3.9f) : (bWeatherRainActive ? 3.5f : 5.2f)));
 				if (bEnableSunShafts)
 				{
 					DLC->SetEnableLightShaftOcclusion(true);
@@ -860,9 +927,9 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 			{
 				DLC->SetAtmosphereSunLight(true);
 				DLC->SetUseTemperature(true);
-				DLC->SetTemperature(5800.0f);
+				DLC->SetTemperature(bIsGroundZero ? 5600.0f : 5800.0f);
 				DLC->SetLightColor(FLinearColor::White);
-				const float TargetIntensity = Settings.bIsIndoorMap ? 5.5f : (bWeatherRainActive ? 4.0f : 5.8f);
+				const float TargetIntensity = Settings.bIsIndoorMap ? 5.5f : (bIsGroundZero ? (bWeatherRainActive ? 3.2f : 4.2f) : (bWeatherRainActive ? 4.0f : 5.8f));
 				DLC->SetIntensity(TargetIntensity);
 				if (bEnableSunShafts)
 				{
@@ -904,23 +971,23 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 		{
 			if (bIsNight)
 			{
-				FC->SetFogDensity(bWeatherRainActive ? 0.015f : 0.011f);
-				FC->SetFogInscatteringColor(FLinearColor(0.04f, 0.08f, 0.20f));
-				FC->SetStartDistance(bWeatherRainActive ? 750.0f : 1200.0f);
+				FC->SetFogDensity(bIsGroundZero ? (bWeatherRainActive ? 0.011f : 0.0072f) : (bWeatherRainActive ? 0.015f : 0.011f));
+				FC->SetFogInscatteringColor(bIsGroundZero ? FLinearColor(0.07f, 0.12f, 0.26f) : FLinearColor(0.04f, 0.08f, 0.20f));
+				FC->SetStartDistance(bIsGroundZero ? (bWeatherRainActive ? 1050.0f : 1600.0f) : (bWeatherRainActive ? 750.0f : 1200.0f));
 			}
 			else if (bIsGoldenHour)
 			{
-				FC->SetFogDensity(bWeatherRainActive ? 0.013f : 0.0075f);
+				FC->SetFogDensity(bIsGroundZero ? (bWeatherRainActive ? 0.0085f : 0.0048f) : (bWeatherRainActive ? 0.013f : 0.0075f));
 				FC->SetFogInscatteringColor(FLinearColor(0.74f, 0.50f, 0.32f));
-				FC->SetStartDistance(bWeatherRainActive ? 850.0f : 1650.0f);
+				FC->SetStartDistance(bIsGroundZero ? (bWeatherRainActive ? 1150.0f : 2100.0f) : (bWeatherRainActive ? 850.0f : 1650.0f));
 			}
 			else
 			{
-				FC->SetFogDensity(bWeatherRainActive ? 0.012f : 0.006f);
+				FC->SetFogDensity(bIsGroundZero ? (bWeatherRainActive ? 0.0075f : 0.0038f) : (bWeatherRainActive ? 0.012f : 0.006f));
 				FC->SetFogInscatteringColor(bWeatherRainActive
 					? FLinearColor(0.38f, 0.45f, 0.56f)
-					: FLinearColor(0.45f, 0.58f, 0.78f));
-				FC->SetStartDistance(bWeatherRainActive ? 850.0f : 2200.0f);
+					: (bIsGroundZero ? FLinearColor(0.42f, 0.52f, 0.68f) : FLinearColor(0.45f, 0.58f, 0.78f)));
+				FC->SetStartDistance(bIsGroundZero ? (bWeatherRainActive ? 1200.0f : 2600.0f) : (bWeatherRainActive ? 850.0f : 2200.0f));
 			}
 
 			if (bEnableVolFog)
@@ -978,6 +1045,7 @@ void FRanStyle3VisualsManager::ApplyDX11SkyLightFill(UWorld* World, int32 Lighti
 	const int32 ClampedMood = FMath::Clamp(LightingMood, 0, 2);
 	const bool bIsNight = (ClampedMood == 2);
 	const bool bIsGoldenHour = (ClampedMood == 1);
+	const bool bIsGroundZero = IsGroundZeroMapWorld(World);
 	const bool bUseNonLumenSkyFill = !FRanGraphicsOptimizer::IsLumenSupportedByActiveRHI()
 		|| FRanGraphicsOptimizer::IsNegativeScaleLumenWorkaroundActive();
 
@@ -1032,20 +1100,20 @@ void FRanStyle3VisualsManager::ApplyDX11SkyLightFill(UWorld* World, int32 Lighti
 				if (bIsNight)
 				{
 					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
-					LowerCol = FLinearColor(0.045f, 0.06f, 0.11f, 1.0f);
-					Intensity = bIsRaining ? 0.21f : 0.26f;
+					LowerCol = bIsGroundZero ? FLinearColor(0.10f, 0.13f, 0.20f, 1.0f) : FLinearColor(0.045f, 0.06f, 0.11f, 1.0f);
+					Intensity = bIsGroundZero ? (bIsRaining ? 0.34f : 0.40f) : (bIsRaining ? 0.21f : 0.26f);
 				}
 				else if (bIsGoldenHour)
 				{
 					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
-					LowerCol = FLinearColor(0.16f, 0.12f, 0.10f, 1.0f);
-					Intensity = bIsRaining ? 0.34f : 0.42f;
+					LowerCol = bIsGroundZero ? FLinearColor(0.22f, 0.17f, 0.14f, 1.0f) : FLinearColor(0.16f, 0.12f, 0.10f, 1.0f);
+					Intensity = bIsGroundZero ? (bIsRaining ? 0.46f : 0.56f) : (bIsRaining ? 0.34f : 0.42f);
 				}
 				else
 				{
 					SLC->SetLightColor(FLinearColor::White);
-					LowerCol = FLinearColor(0.16f, 0.18f, 0.22f, 1.0f);
-					Intensity = bIsRaining ? 0.38f : 0.48f;
+					LowerCol = bIsGroundZero ? FLinearColor(0.24f, 0.26f, 0.31f, 1.0f) : FLinearColor(0.16f, 0.18f, 0.22f, 1.0f);
+					Intensity = bIsGroundZero ? (bIsRaining ? 0.56f : 0.68f) : (bIsRaining ? 0.38f : 0.48f);
 				}
 
 				if (bIsRaining)
@@ -1065,20 +1133,20 @@ void FRanStyle3VisualsManager::ApplyDX11SkyLightFill(UWorld* World, int32 Lighti
 				if (bIsNight)
 				{
 					SLC->SetLightColor(FLinearColor(0.16f, 0.28f, 0.72f));
-					SLC->LowerHemisphereColor = FLinearColor(0.015f, 0.025f, 0.06f, 1.0f);
-					SLC->SetIntensity(0.09f);
+					SLC->LowerHemisphereColor = bIsGroundZero ? FLinearColor(0.08f, 0.11f, 0.18f, 1.0f) : FLinearColor(0.015f, 0.025f, 0.06f, 1.0f);
+					SLC->SetIntensity(bIsGroundZero ? 0.28f : 0.09f);
 				}
 				else if (bIsGoldenHour)
 				{
 					SLC->SetLightColor(FLinearColor(1.0f, 0.64f, 0.36f));
-					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.06f, 0.03f, 1.0f);
-					SLC->SetIntensity(bIsRaining ? 0.20f : 0.26f);
+					SLC->LowerHemisphereColor = bIsGroundZero ? FLinearColor(0.18f, 0.14f, 0.11f, 1.0f) : FLinearColor(0.10f, 0.06f, 0.03f, 1.0f);
+					SLC->SetIntensity(bIsGroundZero ? (bIsRaining ? 0.36f : 0.44f) : (bIsRaining ? 0.20f : 0.26f));
 				}
 				else
 				{
 					SLC->SetLightColor(FLinearColor::White);
-					SLC->LowerHemisphereColor = FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
-					SLC->SetIntensity(bIsRaining ? 0.24f : 0.30f);
+					SLC->LowerHemisphereColor = bIsGroundZero ? FLinearColor(0.20f, 0.22f, 0.27f, 1.0f) : FLinearColor(0.10f, 0.12f, 0.16f, 1.0f);
+					SLC->SetIntensity(bIsGroundZero ? (bIsRaining ? 0.44f : 0.54f) : (bIsRaining ? 0.24f : 0.30f));
 				}
 				SLC->MarkRenderStateDirty();
 			}

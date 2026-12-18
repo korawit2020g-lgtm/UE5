@@ -5,6 +5,7 @@
 #include "RanMinimapWidget.h"
 #include "Input/Reply.h"
 #include "Styling/SlateTypes.h"
+#include "Framework/SlateDelegates.h"
 
 class ARanPlayerController;
 class IToolTip;

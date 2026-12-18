@@ -3,7 +3,7 @@
   "patchVer": 83,
   "gameVer": 1051,
   "clientDir": "D:\\Juver2010\\Client_Slim_20261205",
-  "syncedAt": "2026-12-18T00:13:29+07:00",
+  "syncedAt": "2026-12-18T06:15:15+07:00",
   "archives": {
     "cVer.bin": {
       "sha256": "3d09b37dadf8cd3f8a05de6a061e649ed7868b36bb99390cf9e8c835e350dd03",
@@ -59,7 +59,7 @@
     "SkillMeta.tsv": {
       "rows": 991,
       "lines": 992,
-      "sha256": "739a9f211edbe67a143f8cead087bab684bd0c62c7c97d383d47a6aed08c31b8"
+      "sha256": "89fb21fdf71ba7c7607d201a18162cd307558d1eda6af2d42940f2a392770448"
     },
     "QuestRegistry.tsv": {
       "rows": 779,
@@ -69,7 +69,7 @@
     "NpcTalkRegistry.tsv": {
       "rows": 12301,
       "lines": 12302,
-      "sha256": "e3230b70af8b200982795a1667cc790af5e2731d669f8c2878e714e4d722887f"
+      "sha256": "1ec4c9ce29e1dc09df04cc8a09e97fcfc508daae5465b71b443b4945eab11b28"
     },
     "CrowSaleRegistry.tsv": {
       "rows": 3321,
@@ -92,9 +92,9 @@
       "sha256": "be6c82def3a4e4ed79aa3b0feac4447ca4961cde441960f080101d09b73977fa"
     },
     "SkillNames.tsv": {
-      "rows": 823,
-      "lines": 823,
-      "sha256": "56a8d7a8271e2c5bacbf49d67327d1db70d5ac03d36ec50d35b63858bd70a073"
+      "rows": 824,
+      "lines": 824,
+      "sha256": "c9968948522cf301b57980bb0731b6cbbb246591024cf557b9aa419beed5be79"
     },
     "CrowNames.tsv": {
       "rows": 1223,
@@ -119,7 +119,7 @@
     "CrowChfMap.tsv": {
       "rows": 1328,
       "lines": 1329,
-      "sha256": "d94504f93770da5f11619506ceba41376b6f827b92181accfb81781758348798"
+      "sha256": "a7fb79397bea34cd8407a9600020e64f1dc1b7c93b8f8006477fd63674b7d1b5"
     },
     "GateRegistry.tsv": {
       "rows": 287,

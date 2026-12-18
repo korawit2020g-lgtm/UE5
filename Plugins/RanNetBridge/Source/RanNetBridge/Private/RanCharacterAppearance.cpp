@@ -553,12 +553,12 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 			0.78f, 0.76f, false, false,
 			FVector(7.73f, -1.53f, 2.82f), FVector(7.73f, 1.53f, -2.82f)
 		},
-		// 2: Archer / Bow (+Y limbs; held vertically upright in LEFT HAND Bip01_L_Hand matching RAN Bow Idle AN_SUB_BOW=6)
+		// 2: Archer / Bow (+Y limbs, +X sight arch; held vertically upright in LEFT HAND Bip01_L_Hand matching RAN Bow Idle AN_SUB_BOW=6 a_m_10_stay/a_w_10_stay)
 		{
 			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
 			TEXT("Bow"), 2,
-			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 90.0f, 0.0f),
-			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 90.0f, 0.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 30.0f, 0.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 30.0f, 0.0f),
 			0.31f, 0.30f, false, true,
 			FVector::ZeroVector, FVector::ZeroVector
 		},
@@ -611,7 +611,15 @@ const FRanWeaponGripSpec& FRanCharacterAppearance::GetWeaponGripSpec(int32 Weapo
 			0.74f, 0.72f, false, false,
 			FVector(5.0f, -0.8f, 4.2f), FVector(5.0f, 0.8f, -4.2f)
 		},
-		MaleSpecs[2],
+		// 2: Female Bow (+Y limbs, +X sight arch; calibrated upright on SKM_RanPlayer_Female Bip01_L_Hand in a_w_10_stay)
+		{
+			TEXT("/Game/RanChars/Weapons/SM_RanWeapon_Bow.SM_RanWeapon_Bow"),
+			TEXT("Bow"), 2,
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 25.0f, 0.0f),
+			FVector(0.0f, 0.0f, 0.0f), FRotator(0.0f, 25.0f, 0.0f),
+			0.31f, 0.30f, false, true,
+			FVector::ZeroVector, FVector::ZeroVector
+		},
 		MaleSpecs[3],
 		MaleSpecs[4],
 		// 5: Female Scythe (verified clean inside Female palm & clear of hair/shoulder)

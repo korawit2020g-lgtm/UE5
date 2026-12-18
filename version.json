@@ -1,9 +1,9 @@
 {
-  "version": "4.9.3",
+  "version": "4.9.4",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-18 00:25:00",
+  "buildDate": "2026-12-18 05:45:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.9.3 (World Dual-Gun Preservation, 20 Authentic 3D RAN Field-Drop Meshes, Thai Drop/Portal Slate Labels, Zero Black-Square .egp Materials, 3D Combat Projectiles & Authentic Skill Animations)"
+  "notes": "v4.9.4 (1:1 RAN PC Parity & Live Gameplay Fixes: SKM_CrowMxf Weapon Bone Binding, NpcTalk CP874 U+FFFD=0, SkillNames & 134 UI Icon Atlases, CHECHSKILL Per-Level Validation & GLCHARLOGIC Stats, .egp MESH/BLURSYS & Drop Aura, Bow whal Socket, Floor-Ring Warp Gates, [C]/[U]/[B]/[G] Club Storage & CharSelect Parity, ground_zero Lighting)"
 }

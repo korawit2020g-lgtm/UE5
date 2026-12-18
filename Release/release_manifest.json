@@ -1,15 +1,15 @@
 {
-  "version": "4.9.3",
-  "zipFile": "UEZEST_v4.9.3_Win64_Shipping.zip",
-  "sizeBytes": 3172595265,
-  "sizeMB": 3025.62,
-  "sha256": "f275aedb445eaddbdcf058951f53d8b38008dd63367c954059e3eff39ec22305",
-  "fileCount": 1033,
+  "version": "4.9.4",
+  "zipFile": "UEZEST_v4.9.4_Win64_Shipping.zip",
+  "sizeBytes": 3225401580,
+  "sizeMB": 3075.98,
+  "sha256": "3ce593b1d13968e08432f29df40bfc0cc771f6f571266467f07704a201bd27b9",
+  "fileCount": 1042,
   "patchVer": 83,
   "gameVer": 1051,
-  "releaseDate": "2026-12-18T00:40:31+07:00",
-  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.9.3",
+  "releaseDate": "2026-12-18T07:05:43+07:00",
+  "downloadUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/tag/v4.9.4",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.9.3",
-  "changelog": "v4.9.3 (World Dual-Gun Preservation, 20 Authentic 3D RAN Field-Drop Meshes, Thai Drop/Portal Slate Labels, Zero Black/White-Square .egp Materials, 3D Combat Projectiles & Authentic Skill Animations): (1) Fixed world-gameplay Dual-Gun / Dual-Hand left weapon disappearing when Slot 6/12 holds Ammo (Bullet/Arrow/Charm) by preserving Slot 5/11 dual-hand left pieces in HandlePutOnItemReceived; (2) Baked all 20 authentic RAN Online field-drop & gold .x models from data/object (nd_cloth, nd_amulet, nd_item, d_isc0001..2, d_ron0001..5, paper_bag, card, fm_scroll_*, drop_qbox01, money_1..3) + 14 textures/materials into /Game/RanChars/Drops/SM_Drop_*, added FieldFile column (col 32) to ItemStats.tsv, fixed SnapPosToGround RanPos vs UEPos double-transform, and replaced placeholder pink/yellow cubes with grounded 3D RAN drops; (3) Replaced UTextRenderComponent on dropped items, gold, and warp gates with Screen-Space UWidgetComponent Slate Thai pills (GetThaiFont, zero [][] boxes); (4) Rebuilt /Game/RanEffects/M_RanLevelEff_Additive and M_RanLevelEff_Alpha with exact DX9 SRCALPHA*RadialEdgeMask and luminance-guarded MP_OPACITY, matched Juver2010 m_nBlend 0..3 = Additive / >=4 = Alpha across world LevelEffects and skill .egp layers (eliminating 100% of black & white square billboards), removed legacy 2D PlaySoftVfx(2) overlay from combat, fixed authentic Attack2/3 & AN_SKILL_A..H animation loading (removing MainType=5 AN_SHOCK fallback), and added 3D Moving Combat/Skill Projectiles with dynamic impact bursts; (5) Verified 5/5 packaged Win64 Shipping -dx11 screenshots via read_file on live 140.99.98.179."
-}
+  "patchBaseUrl": "https://github.com/korawit2020g-lgtm/UE5/releases/download/v4.9.4",
+  "changelog": "v4.9.4 (1:1 RAN PC Parity & Live Gameplay Fixes): (1) M1 Data Sync & UI Icons: fixed NpcTalkRegistry.tsv CP874 decode (U+FFFD=0, 0 ASCII ctrl <0x20), filled 175 missing SkillNames (incl. 30,35 Wind Kick VI) & ItemNames, extended SkillMeta.tsv to 43 cols (NeedWeaponL/R, ReqArrow/Bullet/Charm, per-level MP/SP/HP/Cooldown, HiddenWeapon), added CrowType col 6 to CrowChfMap.tsv (1,328 rows), and baked all 134/134 Content/RanUI icon PNG atlases (MissingResolvable=0); (2) M2 Rig/Anim Parity: bound rigid weapon submeshes in SKM_CrowMxf_* (204 models incl. s_mob_sp_2_red) to ancestor Frame hand bones and prioritized AnimClipRegistry.tsv Idle clips over baked A-Poses; (3) M3 Protocol & GLCHARLOGIC: added GetItemDropEgpStem, GetCrowTypeFromRegistry, HasCrowSaleOrShop, ValidateSkillUse, SendUseSkillTargets (<=24 targets + TAR_SELF/TAR_SPECIFIC), ComputeDerivedCharStats, b_m/b_w animation filtering, and Club Storage (+795..811) + Submaster (+825); (4) M4 VFX, Bow & Lighting: restored .egp MESH (0x0004) & BLURSYS (0x0008), added SpawnPersistentDropEgpAura, attached Bow to whal socket on local/remote Female & Male rigs, lowered PcThaiNameplateWidget Z to 68/78, and brightened ground_zero (73,0) lighting; (5) M5 Gameplay & UI: floor-ring warp gates (Dist2D<=900cm), CrowType/HasCrowSaleOrShop NPC guards, auto-approach + Extreme auto-swap + 24-target AoE casting, [C] 8+8 POW/DEX/SPI/STR/STA & derived stats, [U] GameItemShop vs [B] ItemBank split with live cheat-button removal, [G] Club Storage + Authority/Submaster, [P] loot/gold rules, and CharSelect Lv/Class/School/EXP parity; (6) M6 QA & Packaging: Gate 1 43/43 PASS (320.8 FPS DX11, 74/74 maps, Dual-RHI, Live 2-account QA) & Gate 2 6/6 PASS."
+}

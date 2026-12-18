@@ -7,11 +7,16 @@
 #include "RanNetBridgeSubsystem.h"
 #include "RanKeySettings.h"
 #include "Styling/SlateTypes.h"
+#include "Framework/SlateDelegates.h"
+#include "Engine/Texture2D.h"
 #include "UObject/StrongObjectPtr.h"
 #include "RanGameMode.generated.h"
 
 class SWidget;
 class SVerticalBox;
+class SHorizontalBox;
+class SScrollBox;
+class SButton;
 class SEditableTextBox;
 class STextBlock;
 class SProgressBar;
@@ -21,6 +26,7 @@ class SBox;
 class SBorder;
 struct FSlateBrush;
 class UTextRenderComponent;
+class UWidgetComponent;
 class USkeletalMeshComponent;
 class USkeletalMesh;
 class UAnimSequence;
@@ -128,6 +134,8 @@ private:
 		bool bIsWalking = false;
 		bool bIsBoss = false;
 		bool bIsNpc = false;
+		bool bHideHPBar = false;
+		int32 NativeCrowType = 0; // 1=NPC, 2=MOB, 5=PET, 8=ZONE_NAME, 9=GATE_NAME
 		FVector TargetUEPos = FVector::ZeroVector;
 		FVector LastRanPos = FVector::ZeroVector;
 		FString DisplayName;
@@ -197,6 +205,7 @@ private:
 	{
 		TWeakObjectPtr<AActor> Actor;
 		TWeakObjectPtr<UTextRenderComponent> Label;
+		TWeakObjectPtr<UWidgetComponent> GateLabelWidget;
 		int32 GateID = 0;
 		FString GateName;
 	};
@@ -272,6 +281,17 @@ private:
 	FReply OnPartyTransferLeaderClicked(int32 TargetGaeaID);
 	FReply OnClubSaveNoticeClicked();
 	FReply OnClubInviteAnswerClicked(bool bAccept);
+	FReply OnClubTabClicked(int32 TabIdx);
+	FReply OnClubStorageChannelClicked(int32 ChannelIdx);
+	FReply OnClubStorageCellClicked(int32 PosX, int32 PosY);
+	FReply OnClubStorageCellRightClicked(int32 Channel, int32 PosX, int32 PosY);
+	FReply OnClubStorageDepositBagItemClicked(int32 PosX, int32 PosY);
+	FReply OnClubStorageSaveGoldClicked();
+	FReply OnClubStorageDrawGoldClicked();
+	FReply OnClubStorageRefreshClicked();
+	FReply OnClubSubMasterSelectMemberClicked(int32 MemberCharID, int32 CurrentFlags);
+	FReply OnClubSubMasterToggleFlagClicked(int32 FlagBit);
+	FReply OnClubSubMasterApplyClicked();
 	void RefreshLocalPlayerNameplate();
 	FReply OnTryArmorPresetClicked(int32 PresetIdx);
 	void ShowSoftBanner(int32 BannerType, const FString& Title, const FString& SubText, float Duration = 3.2f);
@@ -282,6 +302,7 @@ private:
 	void TriggerPotionSlot(int32 SlotIndex);
 	void ClearWorldEntities();
 	void SpawnWarpGatesForCurrentMap();
+	void UpdateWarpGateCulling();
 	void RequestWarpGate(int32 GateID);
 	void ToggleInventoryWindow();
 	void RefreshInventoryUI();
@@ -306,6 +327,8 @@ private:
 	void ToggleSkillTrayMini();
 	void SelectActiveSkillSlot(int32 SlotIndex);
 	void ExecuteActiveSkillAtCursor();
+	void ClearPendingSkillApproach();
+	void ApplyCharSelectStudioVisualTuning(bool bActive);
 	void OpenP2PContextMenu(int32 TargetGaeaID, const FString& TargetName, const FVector2D& ScreenPos);
 	void CloseP2PContextMenu();
 	bool IsTextInputFocused() const;
@@ -346,6 +369,7 @@ private:
 	FReply OnToggleCloudShadowsClicked();
 	FReply OnToggleCharRimAndDofClicked();
 	FReply OnToggleCombatShakeClicked();
+	FReply OnToggleSkillQuickCastClicked();
 	FReply OnSelectUiThemeClicked(int32 ThemeMode);
 	FReply OnToggleAutoAttackSettingClicked();
 	FReply OnToggleGrassFoliageClicked();
@@ -870,6 +894,27 @@ private:
 	UFUNCTION()
 	void HandleTradeItemRegist(int32 OwnerGaeaID, bool bIsMine, const FRanInvenItemInfo& TradeItem);
 
+	UFUNCTION()
+	void HandleClubStorageMoneyUpdated(int64 Money);
+
+	UFUNCTION()
+	void HandleClubStorageListUpdated(int32 Channel, const TArray<FRanStorageItemInfo>& Items);
+
+	UFUNCTION()
+	void HandleClubStorageItemReceived(const FRanStorageItemInfo& Item);
+
+	UFUNCTION()
+	void HandleClubStorageItemRemoved(int32 Channel, int32 PosX, int32 PosY);
+
+	UFUNCTION()
+	void HandleClubStorageReset();
+
+	UFUNCTION()
+	void HandleClubSubMasterFeedback(int32 FeedbackCode, int32 MemberCharID, int32 AuthorityFlags);
+
+	UFUNCTION()
+	void HandleClubSubMasterUpdated(int32 MemberCharID, int32 AuthorityFlags, int32 CDCertifier);
+
 	TSharedPtr<SWidget> RootOverlay;
 	TSharedPtr<SWidget> LoginBackdropBox;
 	TSharedPtr<SWidget> CharSelectBackdropBox;
@@ -1059,6 +1104,7 @@ private:
 	TSharedPtr<SImage> CloudShadowsCheckboxImg;
 	TSharedPtr<SImage> CharRimAndDofCheckboxImg;
 	TSharedPtr<SImage> CombatShakeCheckboxImg;
+	TSharedPtr<SImage> SkillQuickCastCheckboxImg;
 	TSharedPtr<SBorder> UiThemeBorders[2];
 	TSharedPtr<SBorder> QualityPresetBorders[4];
 	TSharedPtr<SImage> AutoAtkCheckboxImg;
@@ -1071,6 +1117,7 @@ private:
 	bool bWeatherRainEnabled = false;
 	bool bCharRimAndDofEnabled = true;
 	bool bCombatShakeEnabled = true;
+	bool bSkillQuickCast = false;
 	int32 UiThemeMode = 0; // 0=Classic RAN, 1=Soft/Modern
 	bool bCloudShadowsEnabled = true;
 	bool bGrassFoliageEnabled = true;
@@ -1173,6 +1220,14 @@ private:
 	bool bMmbDragging = false;
 	int32 PendingInteractNpcID = 0;
 	float PendingNpcApproachTimer = 0.0f;
+	int32 PendingSkillSlot = -1;
+	int32 PendingSkillMainID = -1;
+	int32 PendingSkillSubID = -1;
+	int32 PendingSkillTargetCrowType = -1;
+	int32 PendingSkillTargetID = 0;
+	float PendingSkillApproachTimer = 0.0f;
+	float PendingWeaponSwapWaitTimer = 0.0f;
+	double LastSkillErrorChatTime = -10.0;
 	int32 PendingTradeRequesterID = 0;
 	int32 PendingConfrontRequesterID = 0;
 	int32 ActiveConfrontState = 0; // 0=None/Feedback, 1=Countdown, 2=FightActive, 3=Ended
@@ -1331,6 +1386,25 @@ private:
 	TSharedPtr<STextBlock> ClubHeaderText;
 	TSharedPtr<SEditableTextBox> ClubNoticeInputBox;
 	TSharedPtr<SVerticalBox> ClubMemberListBox;
+	int32 ActiveClubTab = 0;
+	int32 ActiveClubStorageChannel = 0;
+	int32 SelectedClubSubMasterCharID = 0;
+	int32 PendingClubSubMasterFlags = 0;
+	TSharedPtr<SBorder> ClubTabBorders[2];
+	TSharedPtr<STextBlock> ClubTabTexts[2];
+	TSharedPtr<SWidget> ClubInfoTabBox;
+	TSharedPtr<SWidget> ClubStorageTabBox;
+	TSharedPtr<SBorder> ClubStorageTabBorders[5];
+	TSharedPtr<STextBlock> ClubStorageTabTexts[5];
+	TSharedPtr<STextBlock> ClubStorageGoldText;
+	TSharedPtr<SEditableTextBox> ClubStorageGoldInputBox;
+	TSharedPtr<SVerticalBox> ClubStorageItemListBox;
+	TSharedPtr<SVerticalBox> ClubStorageBagQuickListBox;
+	TArray<TSharedPtr<FSlateBrush>> ClubStorageGridBrushes;
+	TSharedPtr<SWidget> ClubSubMasterBox;
+	TSharedPtr<STextBlock> ClubSubMasterTargetText;
+	TSharedPtr<STextBlock> ClubSubMasterFlagTexts[6];
+	TSharedPtr<FSlateBrush> FallbackItemIconBrush;
 	bool bShopOpen = false;
 	bool bAutoPotionEnabled = false;
 	float AutoPotionCooldown = 0.0f;
@@ -1388,6 +1462,7 @@ private:
 	TSharedPtr<STextBlock> GoldExpTextBlock;
 
 	// Target Frame
+	TSharedPtr<SWidget> TargetHPBox;
 	TSharedPtr<STextBlock> TargetNameTextBlock;
 	TSharedPtr<SProgressBar> TargetHPBar;
 	TSharedPtr<STextBlock> TargetHPTextBlock;

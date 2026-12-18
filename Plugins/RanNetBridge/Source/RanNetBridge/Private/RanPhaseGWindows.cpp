@@ -1330,6 +1330,10 @@ bool FRanPhaseGWindows::OpenWindowByKey(ARanPlayerController* PC, const FString&
 	{
 		PC->bHelpWindowOpen = bVisible;
 	}
+	else if (K == TEXT("gameitemshop"))
+	{
+		PC->bItemMallOpen = bVisible;
+	}
 	if (bVisible)
 	{
 		PC->PlayRanSfx(TEXT("SFX_Ran_UI_Open"), 0.55f);
@@ -1376,6 +1380,7 @@ void FRanPhaseGWindows::CloseAllWindows(ARanPlayerController* PC)
 	if (PC)
 	{
 		PC->bHelpWindowOpen = false;
+		PC->bItemMallOpen = false;
 		RefreshVisibility(PC);
 	}
 }

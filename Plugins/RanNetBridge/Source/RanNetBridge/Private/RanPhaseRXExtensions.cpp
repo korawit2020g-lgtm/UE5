@@ -17,6 +17,7 @@
 #include "RanStyle3VisualsManager.h"
 #include "RanVfxAudioManager.h"
 #include "RanWarAndPetHelper.h"
+#include "Components/StaticMeshComponent.h"
 #include "NiagaraComponent.h"
 #include "NiagaraSystem.h"
 #include "NiagaraTypes.h"
@@ -427,11 +428,93 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 		]
 	];
 
-	// 10. Step 3 / Phase B: Upgraded Club / Guild Window [G] (Emblem 16x11 + ประกาศ + ฉายา + สมาชิก)
+	// 10. Step 3 / Phase B / M5: Upgraded Club / Guild Window [G] (Tab 0: ข้อมูล/สมาชิก/รองหัวหน้า, Tab 1: คลังคลับ 6x8 x 5ch + Gold)
 	URanNetBridgeSubsystem* RxCfgNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 	const bool bUseClubAlliance = (RxCfgNet && RxCfgNet->GetPhaseGConfigInt(TEXT("UseClubAlliance"), 0) != 0);
 
-	TSharedRef<SVerticalBox> ClubBodyVBox = SNew(SVerticalBox)
+	static const TCHAR* SubMasterFlagNames[6] = {
+		TEXT("รับเข้าคลับ"),
+		TEXT("เตะสมาชิก"),
+		TEXT("แก้ประกาศ"),
+		TEXT("ตั้งค่า CD"),
+		TEXT("โลโก้คลับ"),
+		TEXT("เข้าร่วม CDM")
+	};
+
+	TSharedRef<SHorizontalBox> ClubTopTabsRow = SNew(SHorizontalBox);
+	for (int32 t = 0; t < 2; ++t)
+	{
+		const FString TabLabel = (t == 0) ? TEXT("ข้อมูลคลับ & สมาชิก") : TEXT("คลังคลับ (Storage)");
+		ClubTopTabsRow->AddSlot().FillWidth(1.0f).Padding(t == 0 ? FMargin(0, 0, 2, 0) : FMargin(2, 0, 0, 0))
+		[
+			SAssignNew(ClubTabBorders[t], SBorder)
+			.BorderImage(WhiteBrush)
+			.BorderBackgroundColor(t == 0 ? RxSRGB(44, 72, 108, 240) : RxSRGB(28, 34, 46, 220))
+			.Padding(FMargin(1.0f))
+			[
+				SNew(SButton)
+				.ButtonStyle(&SlotButtonStyle)
+				.ContentPadding(FMargin(6.0f, 3.0f))
+				.HAlign(HAlign_Center).VAlign(VAlign_Center)
+				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubTabClicked, t))
+				[
+					SAssignNew(ClubTabTexts[t], STextBlock)
+					.Font(TinyFont)
+					.Text(FText::FromString(TabLabel))
+					.ColorAndOpacity(FSlateColor(t == 0 ? RxSRGB(255, 232, 140) : FLinearColor::White))
+				]
+			]
+		];
+	}
+
+	TSharedRef<SHorizontalBox> ClubStorageChanRow = SNew(SHorizontalBox);
+	for (int32 ch = 0; ch < 5; ++ch)
+	{
+		ClubStorageChanRow->AddSlot().FillWidth(1.0f).Padding(1.0f, 0.0f)
+		[
+			SAssignNew(ClubStorageTabBorders[ch], SBorder)
+			.BorderImage(WhiteBrush)
+			.BorderBackgroundColor(ch == 0 ? RxSRGB(46, 76, 112, 240) : RxSRGB(26, 30, 40, 220))
+			.Padding(FMargin(1.0f))
+			[
+				SNew(SButton)
+				.ButtonStyle(&SlotButtonStyle)
+				.ContentPadding(FMargin(4.0f, 2.0f))
+				.HAlign(HAlign_Center).VAlign(VAlign_Center)
+				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageChannelClicked, ch))
+				[
+					SAssignNew(ClubStorageTabTexts[ch], STextBlock)
+					.Font(TinyFont)
+					.Text(FText::FromString(FString::Printf(TEXT("คลัง %d"), ch + 1)))
+					.ColorAndOpacity(FSlateColor(ch == 0 ? RxSRGB(255, 232, 140) : FLinearColor::White))
+				]
+			]
+		];
+	}
+
+	TSharedRef<SHorizontalBox> SubFlagsRow1 = SNew(SHorizontalBox);
+	TSharedRef<SHorizontalBox> SubFlagsRow2 = SNew(SHorizontalBox);
+	for (int32 f = 0; f < 6; ++f)
+	{
+		const int32 BitMask = (1 << f);
+		TSharedRef<SHorizontalBox>& TargetRow = (f < 3) ? SubFlagsRow1 : SubFlagsRow2;
+		TargetRow->AddSlot().FillWidth(1.0f).Padding(1.5f)
+		[
+			SNew(SButton)
+			.ButtonStyle(&RanButtonStyle)
+			.ContentPadding(FMargin(4.0f, 2.0f))
+			.HAlign(HAlign_Center).VAlign(VAlign_Center)
+			.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubSubMasterToggleFlagClicked, BitMask))
+			[
+				SAssignNew(ClubSubMasterFlagTexts[f], STextBlock)
+				.Font(GetThaiFont(7))
+				.Text(FText::FromString(FString::Printf(TEXT("[ ] %s"), SubMasterFlagNames[f])))
+				.ColorAndOpacity(FSlateColor(FLinearColor::White))
+			]
+		];
+	}
+
+	TSharedRef<SVerticalBox> ClubInfoTabVBox = SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
 			[
 				SAssignNew(ClubInviteBannerBox, SBorder)
@@ -506,22 +589,46 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 			[
 				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("รายชื่อสมาชิกคลับ (ยศ / สถานะ / แผนที่):"))).ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 130)))
 			]
-			+ SVerticalBox::Slot().AutoHeight().MaxHeight(110.0f)
+			+ SVerticalBox::Slot().AutoHeight().MaxHeight(120.0f)
 			[
 				SNew(SScrollBox)
 				+ SScrollBox::Slot()
 				[
 					SAssignNew(ClubMemberListBox, SVerticalBox)
 				]
+			]
+			+ SVerticalBox::Slot().AutoHeight().Padding(0, 4, 0, 0)
+			[
+				SAssignNew(ClubSubMasterBox, SBorder)
+				.BorderImage(WhiteBrush)
+				.BorderBackgroundColor(RxSRGB(22, 30, 44, 225))
+				.Padding(FMargin(6.0f, 4.0f))
+				.Visibility(EVisibility::Collapsed)
+				[
+					SNew(SVerticalBox)
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 3)
+					[
+						SAssignNew(ClubSubMasterTargetText, STextBlock)
+						.Font(TinyFont)
+						.Text(FText::FromString(TEXT("ตั้งค่าสิทธิ์รองหัวหน้า:")))
+						.ColorAndOpacity(FSlateColor(RxSRGB(255, 226, 130)))
+					]
+					+ SVerticalBox::Slot().AutoHeight() [ SubFlagsRow1 ]
+					+ SVerticalBox::Slot().AutoHeight() [ SubFlagsRow2 ]
+					+ SVerticalBox::Slot().AutoHeight().Padding(0, 3, 0, 0).HAlign(HAlign_Right)
+					[
+						MakeRxBtn(TEXT("บันทึกสิทธิ์รองหัวหน้า"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubSubMasterApplyClicked))
+					]
+				]
 			];
 
 	if (bUseClubAlliance)
 	{
-		ClubBodyVBox->AddSlot().AutoHeight().Padding(0, 4, 0, 2)
+		ClubInfoTabVBox->AddSlot().AutoHeight().Padding(0, 4, 0, 2)
 		[
 			SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("พันธมิตรคลับ (Club Alliance):"))).ColorAndOpacity(FSlateColor(RxSRGB(145, 230, 255)))
 		];
-		ClubBodyVBox->AddSlot().AutoHeight().MaxHeight(72.0f)
+		ClubInfoTabVBox->AddSlot().AutoHeight().MaxHeight(72.0f)
 		[
 			SNew(SScrollBox)
 			+ SScrollBox::Slot()
@@ -529,7 +636,7 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 				SAssignNew(ClubAllianceListBox, SVerticalBox)
 			]
 		];
-		ClubBodyVBox->AddSlot().AutoHeight().Padding(0, 3)
+		ClubInfoTabVBox->AddSlot().AutoHeight().Padding(0, 3)
 		[
 			SNew(SHorizontalBox)
 			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
@@ -544,7 +651,7 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 		];
 	}
 
-	ClubBodyVBox->AddSlot().AutoHeight().Padding(0, 6, 0, 0)
+	ClubInfoTabVBox->AddSlot().AutoHeight().Padding(0, 6, 0, 0)
 	[
 		SNew(SHorizontalBox)
 		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("สร้างคลับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubCreateClicked)) ]
@@ -552,8 +659,67 @@ void ARanPlayerController::BuildPhaseRXWindows(TSharedPtr<SWidget>& RootOverlayW
 		+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(3, 0, 0, 0)[ MakeRxBtn(TEXT("ออกจากคลับ"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubLeaveClicked)) ]
 	];
 
+	TSharedRef<SVerticalBox> ClubStorageTabVBox = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 2, 0, 4)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+			[
+				SAssignNew(ClubStorageGoldText, STextBlock)
+				.Font(BodyFont)
+				.Text(FText::FromString(TEXT("เงินคลังคลับ: 0 Gold")))
+				.ColorAndOpacity(FSlateColor(RxSRGB(255, 224, 120)))
+			]
+			+ SHorizontalBox::Slot().AutoWidth()
+			[
+				MakeRxBtn(TEXT("รีเฟรชคลัง"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageRefreshClicked))
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4)
+		[
+			SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().FillWidth(1.0f).Padding(0, 0, 4, 0)
+			[
+				SAssignNew(ClubStorageGoldInputBox, SEditableTextBox)
+				.Font(BodyFont)
+				.HintText(FText::FromString(TEXT("จำนวนเงิน Gold...")))
+			]
+			+ SHorizontalBox::Slot().AutoWidth().Padding(0, 0, 3, 0)[ MakeRxBtn(TEXT("ฝากเงิน"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageSaveGoldClicked)) ]
+			+ SHorizontalBox::Slot().AutoWidth()[ MakeRxBtn(TEXT("ถอนเงิน"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageDrawGoldClicked)) ]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 4) [ ClubStorageChanRow ]
+		+ SVerticalBox::Slot().AutoHeight().MaxHeight(220.0f)
+		[
+			SNew(SScrollBox)
+			+ SScrollBox::Slot()
+			[
+				SAssignNew(ClubStorageItemListBox, SVerticalBox)
+			]
+		]
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 5, 0, 2)
+		[
+			SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("คลิกไอเท็มในกระเป๋าเพื่อฝากเข้าคลังคลับ:"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 215, 255)))
+		]
+		+ SVerticalBox::Slot().AutoHeight().MaxHeight(92.0f)
+		[
+			SNew(SScrollBox)
+			+ SScrollBox::Slot()
+			[
+				SAssignNew(ClubStorageBagQuickListBox, SVerticalBox)
+			]
+		];
+	ClubStorageTabVBox->SetVisibility(EVisibility::Collapsed);
+
+	ClubInfoTabBox = ClubInfoTabVBox;
+	ClubStorageTabBox = ClubStorageTabVBox;
+
+	TSharedRef<SVerticalBox> ClubBodyVBox = SNew(SVerticalBox)
+		+ SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 5) [ ClubTopTabsRow ]
+		+ SVerticalBox::Slot().AutoHeight() [ ClubInfoTabVBox ]
+		+ SVerticalBox::Slot().AutoHeight() [ ClubStorageTabVBox ];
+
 	SAssignNew(ClubFullWindowBox, SBox)
-	.WidthOverride(475.0f)
+	.WidthOverride(500.0f)
 	[
 		MakeCard(TEXT("คลับ / กิลด์ (Club Management) [G]"),
 			ClubBodyVBox,
@@ -1353,7 +1519,15 @@ void ARanPlayerController::ToggleUpgradeWindow()
 
 void ARanPlayerController::ToggleItemMallWindow()
 {
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	const bool bConnectedLive = (Net && Net->IsConnected());
 	bItemMallOpen = !bItemMallOpen;
+	if (bConnectedLive && !IsDevToolsEnabled() && PhaseGWindows.IsValid())
+	{
+		PhaseGWindows->OpenWindowByKey(this, TEXT("gameitemshop"), bItemMallOpen);
+		RefreshUIState();
+		return;
+	}
 	PlayRanSfx(bItemMallOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	RefreshUIState();
 }
@@ -1635,9 +1809,12 @@ void ARanPlayerController::ApplyCharSelectPreview(int32 CharId)
 			else if (Info->ClassFlags & (0x1000 | 0x2000)) ClassLabel = TEXT("Assassin (แอสซาซิน)");
 			else if (Info->ClassFlags & (0x4000 | 0x8000)) ClassLabel = TEXT("Tricker (ทริกเกอร์)");
 			const TCHAR* SchoolLabel = (Info->School == 1) ? TEXT("MysticPeak") : ((Info->School == 2) ? TEXT("Phoenix") : TEXT("SacredGate"));
+			const FString HpOrStatLine = (Info->HPNow > 0)
+				? FString::Printf(TEXT("HP: %d / %d"), Info->HPNow, FMath::Max(Info->HPNow, Info->HPMax))
+				: FString::Printf(TEXT("Lv.%d  |  MaxHP: %d"), FMath::Max(1, Info->Level), FMath::Max(100, Info->HPMax));
 			SelectedCharSummaryText->SetText(FText::FromString(FString::Printf(
-				TEXT("%s (Lv.%d)\nอาชีพ: %s | สถาบัน %s\nHP: %d / %d\n(คลิก 'เริ่ม' เพื่อเข้าสู่โลก RAN)"),
-				*Info->CharName, Info->Level, *ClassLabel, SchoolLabel, Info->HPNow, Info->HPMax)));
+				TEXT("%s (Lv.%d)\nอาชีพ: %s | สถาบัน %s\n%s\n(คลิก 'เริ่ม' เพื่อเข้าสู่โลก RAN)"),
+				*Info->CharName, Info->Level, *ClassLabel, SchoolLabel, *HpOrStatLine)));
 		}
 		else
 		{
@@ -1859,7 +2036,17 @@ void ARanPlayerController::ToggleClubFullWindow()
 {
 	bClubFullWindowOpen = !bClubFullWindowOpen;
 	PlayRanSfx(bClubFullWindowOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
-	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+	if (bClubFullWindowOpen)
+	{
+		if (ActiveClubTab == 1)
+		{
+			if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+			{
+				Net->SendClubGetStorage();
+			}
+		}
+		RefreshPhase3EconomyUI();
+	}
 	RefreshUIState();
 }
 
@@ -1871,6 +2058,7 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 	LockerGridBrushes.Reset();
 	TradeGridBrushes.Reset();
 	PMarketGridBrushes.Reset();
+	ClubStorageGridBrushes.Reset();
 
 	auto MakeRowBtn = [&](const FString& Label, FOnClicked OnClick) -> TSharedRef<SWidget>
 	{
@@ -1905,10 +2093,33 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 		}
 		else if (!bDimmed)
 		{
-			Inner->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
-			[
-				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FallbackName.Left(3))).ColorAndOpacity(FSlateColor(FLinearColor::White))
-			];
+			if (!FallbackItemIconBrush.IsValid())
+			{
+				for (const TCHAR* FallStem : { TEXT("box_item"), TEXT("card_item"), TEXT("potions_s"), TEXT("potion01") })
+				{
+					TSharedPtr<FSlateBrush> FB = MakeRanIconBrush(FallStem, 0, 0, 34.0f);
+					if (FB.IsValid())
+					{
+						FallbackItemIconBrush = FB;
+						StaticUiBrushes.Add(FB);
+						break;
+					}
+				}
+			}
+			if (FallbackItemIconBrush.IsValid())
+			{
+				Inner->AddSlot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
+				[
+					SNew(SImage).Image(FallbackItemIconBrush.Get()).ColorAndOpacity(FLinearColor(0.85f, 0.88f, 0.94f, 0.92f))
+				];
+			}
+			else
+			{
+				Inner->AddSlot().HAlign(HAlign_Center).VAlign(VAlign_Center)
+				[
+					SNew(STextBlock).Font(TinyFont).Text(FText::FromString(FallbackName.Left(3))).ColorAndOpacity(FSlateColor(FLinearColor::White))
+				];
+			}
 		}
 		return TPair<TSharedRef<SWidget>, TSharedPtr<FSlateBrush>>(
 			SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(16, 18, 22, 232)).Padding(FMargin(0.0f))[ Inner ],
@@ -2493,6 +2704,13 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 
 				if (CM.CharID != MyClubCharID && CM.CharID > 0)
 				{
+					if (bAmIMaster && !bIsLeader)
+					{
+						MemberRow->AddSlot().AutoWidth().Padding(2, 0)
+						[
+							MakeRowBtn(TEXT("ตั้งรอง"), FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubSubMasterSelectMemberClicked, CM.CharID, CM.Flags))
+						];
+					}
 					if (bAmIMaster)
 					{
 						MemberRow->AddSlot().AutoWidth().Padding(2, 0)
@@ -2521,6 +2739,201 @@ void ARanPlayerController::RefreshPhase3EconomyUI()
 		else
 		{
 			ClubMemberListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีรายชื่อสมาชิก)"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 170, 185))) ];
+		}
+
+		if (ClubSubMasterBox.IsValid())
+		{
+			const bool bShowSubEditor = (bAmIMaster && SelectedClubSubMasterCharID > 0 && LocalClubInfo.ClubID > 0);
+			ClubSubMasterBox->SetVisibility(bShowSubEditor ? EVisibility::Visible : EVisibility::Collapsed);
+			if (bShowSubEditor)
+			{
+				FString TargetMemberName = FString::Printf(TEXT("CharID #%d"), SelectedClubSubMasterCharID);
+				for (const FRanClubMemberInfo& CM : Members)
+				{
+					if (CM.CharID == SelectedClubSubMasterCharID && !CM.MemberName.IsEmpty())
+					{
+						TargetMemberName = CM.MemberName;
+						break;
+					}
+				}
+				if (ClubSubMasterTargetText.IsValid())
+				{
+					ClubSubMasterTargetText->SetText(FText::FromString(FString::Printf(
+						TEXT("ตั้งค่าสิทธิ์รองหัวหน้า: %s (Flags=0x%02X)"), *TargetMemberName, PendingClubSubMasterFlags)));
+				}
+				static const TCHAR* SubFlagLabels[6] = {
+					TEXT("รับเข้าคลับ"), TEXT("เตะสมาชิก"), TEXT("แก้ประกาศ"),
+					TEXT("ตั้งค่า CD"), TEXT("โลโก้คลับ"), TEXT("เข้าร่วม CDM")
+				};
+				for (int32 f = 0; f < 6; ++f)
+				{
+					if (ClubSubMasterFlagTexts[f].IsValid())
+					{
+						const bool bHasFlag = ((PendingClubSubMasterFlags & (1 << f)) != 0);
+						ClubSubMasterFlagTexts[f]->SetText(FText::FromString(FString::Printf(
+							TEXT("%s %s"), bHasFlag ? TEXT("[✓]") : TEXT("[ ]"), SubFlagLabels[f])));
+						ClubSubMasterFlagTexts[f]->SetColorAndOpacity(FSlateColor(bHasFlag ? RxSRGB(155, 255, 175) : FLinearColor::White));
+					}
+				}
+			}
+		}
+	}
+
+	for (int32 t = 0; t < 2; ++t)
+	{
+		const bool bSel = (ActiveClubTab == t);
+		if (ClubTabBorders[t].IsValid()) ClubTabBorders[t]->SetBorderBackgroundColor(bSel ? RxSRGB(44, 72, 108, 240) : RxSRGB(28, 34, 46, 220));
+		if (ClubTabTexts[t].IsValid()) ClubTabTexts[t]->SetColorAndOpacity(FSlateColor(bSel ? RxSRGB(255, 232, 140) : FLinearColor::White));
+	}
+	if (ClubInfoTabBox.IsValid()) ClubInfoTabBox->SetVisibility(ActiveClubTab == 0 ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ClubStorageTabBox.IsValid()) ClubStorageTabBox->SetVisibility(ActiveClubTab == 1 ? EVisibility::Visible : EVisibility::Collapsed);
+
+	for (int32 ch = 0; ch < 5; ++ch)
+	{
+		const bool bSel = (ActiveClubStorageChannel == ch);
+		if (ClubStorageTabBorders[ch].IsValid()) ClubStorageTabBorders[ch]->SetBorderBackgroundColor(bSel ? RxSRGB(46, 76, 112, 240) : RxSRGB(26, 30, 40, 220));
+		if (ClubStorageTabTexts[ch].IsValid()) ClubStorageTabTexts[ch]->SetColorAndOpacity(FSlateColor(bSel ? RxSRGB(255, 232, 140) : FLinearColor::White));
+	}
+
+	if (ClubStorageGoldText.IsValid())
+	{
+		const int64 ClubGold = Net ? Net->GetCachedClubStorageMoney() : 0;
+		ClubStorageGoldText->SetText(FText::FromString(FString::Printf(TEXT("เงินคลังคลับ: %lld Gold"), ClubGold)));
+	}
+
+	if (ClubStorageItemListBox.IsValid())
+	{
+		ClubStorageItemListBox->ClearChildren();
+		const TArray<FRanStorageItemInfo> ClubItems = Net ? Net->GetCachedClubStorageItems(ActiveClubStorageChannel) : TArray<FRanStorageItemInfo>();
+		constexpr int32 Cols = 6;
+		constexpr int32 Rows = 8;
+		constexpr float CellSz = 36.0f;
+		for (int32 r = 0; r < Rows; ++r)
+		{
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 c = 0; c < Cols; ++c)
+			{
+				const FRanStorageItemInfo* Found = nullptr;
+				bool bIsOrigin = false;
+				for (const FRanStorageItemInfo& S : ClubItems)
+				{
+					if (S.Channel != ActiveClubStorageChannel) continue;
+					const FIntPoint Sz = Net ? Net->GetItemGridFootprint(S.MainID, S.SubID) : FIntPoint(1, 1);
+					if (c >= S.PosX && c < S.PosX + FMath::Max(1, Sz.X) && r >= S.PosY && r < S.PosY + FMath::Max(1, Sz.Y))
+					{
+						Found = &S;
+						bIsOrigin = (c == S.PosX && r == S.PosY);
+						break;
+					}
+				}
+
+				TSharedRef<SWidget> CellWidget = SNullWidget::NullWidget;
+				if (Found)
+				{
+					const FString IName = Net ? Net->GetItemName(Found->MainID, Found->SubID) : FString::Printf(TEXT("(%d,%d)"), Found->MainID, Found->SubID);
+					auto IconRes = MakeGridIconInner(Found->MainID, Found->SubID, ClubStorageGridBrushes, IName, !bIsOrigin);
+					TSharedRef<SRanQuickSlotCell> SlotW = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::StorageItem)
+						.SlotIndex(ActiveClubStorageChannel)
+						.MainID(Found->MainID).SubID(Found->SubID)
+						.PosX(Found->PosX).PosY(Found->PosY)
+						.bHasDisguise(Found->DisguiseMainID >= 0)
+						.Grade(bIsOrigin ? FMath::Max(Found->cDAMAGE, Found->cDEFENSE) : 0)
+						.StackCount(bIsOrigin ? Found->TurnNum : 1)
+						.ItemName(IName).IconBrush(IconRes.Value)
+						.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageCellClicked, Found->PosX, Found->PosY))
+						.OnSlotRightClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageCellRightClicked, ActiveClubStorageChannel, Found->PosX, Found->PosY))
+						[
+							IconRes.Key
+						];
+					if (ParityWindows.IsValid())
+					{
+						FRanInvenItemInfo TmpInven;
+						TmpInven.MainID = Found->MainID; TmpInven.SubID = Found->SubID;
+						TmpInven.PosX = Found->PosX; TmpInven.PosY = Found->PosY;
+						TmpInven.TurnNum = Found->TurnNum;
+						TmpInven.DisguiseMainID = Found->DisguiseMainID; TmpInven.DisguiseSubID = Found->DisguiseSubID;
+						TmpInven.cDAMAGE = Found->cDAMAGE; TmpInven.cDEFENSE = Found->cDEFENSE;
+						TmpInven.cRESIST_FIRE = Found->cRESIST_FIRE; TmpInven.cRESIST_ICE = Found->cRESIST_ICE;
+						TmpInven.cRESIST_ELEC = Found->cRESIST_ELEC; TmpInven.cRESIST_POISON = Found->cRESIST_POISON;
+						TmpInven.cRESIST_SPIRIT = Found->cRESIST_SPIRIT;
+						TmpInven.OptType = Found->OptType; TmpInven.OptValue = Found->OptValue;
+						TmpInven.SetItemID = Found->SetItemID;
+						SlotW->SetToolTip(ParityWindows->BuildItemToolTip(this, Found->MainID, Found->SubID, &TmpInven));
+					}
+					else
+					{
+						SlotW->SetToolTipText(FText::FromString(FString::Printf(TEXT("%s x%d\n[คลิกซ้าย: หยิบ/สลับ | คลิกขวา: หยิบเข้า Hold]"), *IName, Found->TurnNum)));
+					}
+					CellWidget = SlotW;
+				}
+				else
+				{
+					CellWidget = SNew(SRanQuickSlotCell)
+						.Controller(this)
+						.SlotKind(ERanQuickSlotKind::StorageItem)
+						.SlotIndex(ActiveClubStorageChannel)
+						.MainID(-1).SubID(-1).PosX(c).PosY(r)
+						.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageCellClicked, c, r))
+						[
+							SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(14, 15, 18, 225))
+						];
+				}
+				Row->AddSlot().AutoWidth().Padding(1.0f)
+				[
+					SNew(SBox).WidthOverride(CellSz).HeightOverride(CellSz)
+					[
+						SNew(SBorder).BorderImage(WhiteBrush)
+						.BorderBackgroundColor(Found ? RxSRGB(70, 120, 155, 225) : RxSRGB(54, 58, 66, 200))
+						.Padding(FMargin(1.0f))[ CellWidget ]
+					]
+				];
+			}
+			ClubStorageItemListBox->AddSlot().AutoHeight()[ Row ];
+		}
+	}
+
+	if (ClubStorageBagQuickListBox.IsValid())
+	{
+		ClubStorageBagQuickListBox->ClearChildren();
+		if (LocalInventory.Num() == 0)
+		{
+			ClubStorageBagQuickListBox->AddSlot().AutoHeight()[ SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("(ยังไม่มีไอเท็มในกระเป๋า)"))).ColorAndOpacity(FSlateColor(RxSRGB(160, 170, 185))) ];
+		}
+		for (int32 i = 0; i < LocalInventory.Num(); i += 8)
+		{
+			TSharedRef<SHorizontalBox> Row = SNew(SHorizontalBox);
+			for (int32 k = i; k < FMath::Min(i + 8, LocalInventory.Num()); ++k)
+			{
+				const FRanInvenItemInfo& BagIt = LocalInventory[k];
+				const FString IName = Net ? Net->GetItemName(BagIt.MainID, BagIt.SubID) : FString::Printf(TEXT("(%d,%d)"), BagIt.MainID, BagIt.SubID);
+				auto IconRes = MakeGridIconInner(BagIt.MainID, BagIt.SubID, ClubStorageGridBrushes, IName, false);
+				TSharedRef<SRanQuickSlotCell> BagSlotW = SNew(SRanQuickSlotCell)
+					.Controller(this)
+					.SlotKind(ERanQuickSlotKind::InventoryItem)
+					.SlotIndex(k)
+					.MainID(BagIt.MainID).SubID(BagIt.SubID)
+					.PosX(BagIt.PosX).PosY(BagIt.PosY)
+					.bHasDisguise(BagIt.DisguiseMainID >= 0).Grade(BagIt.GetMaxGrade())
+					.StackCount(BagIt.TurnNum).ItemName(IName).IconBrush(IconRes.Value)
+					.OnSlotClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnClubStorageDepositBagItemClicked, BagIt.PosX, BagIt.PosY))
+					[
+						IconRes.Key
+					];
+				if (ParityWindows.IsValid())
+				{
+					BagSlotW->SetToolTip(ParityWindows->BuildItemToolTip(this, BagIt.MainID, BagIt.SubID, &BagIt));
+				}
+				Row->AddSlot().AutoWidth().Padding(1.0f)
+				[
+					SNew(SBox).WidthOverride(34.0f).HeightOverride(34.0f)
+					[
+						SNew(SBorder).BorderImage(WhiteBrush).BorderBackgroundColor(RxSRGB(54, 58, 66, 200)).Padding(FMargin(1.0f))[ BagSlotW ]
+					]
+				];
+			}
+			ClubStorageBagQuickListBox->AddSlot().AutoHeight()[ Row ];
 		}
 	}
 
@@ -3870,6 +4283,262 @@ FReply ARanPlayerController::OnClubMemberKickClicked(int32 MemberCharID)
 	return FReply::Handled();
 }
 
+FReply ARanPlayerController::OnClubTabClicked(int32 TabIdx)
+{
+	ActiveClubTab = FMath::Clamp(TabIdx, 0, 1);
+	if (ActiveClubTab == 1)
+	{
+		if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+		{
+			Net->SendClubGetStorage();
+		}
+	}
+	RefreshPhase3EconomyUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubStorageChannelClicked(int32 ChannelIdx)
+{
+	ActiveClubStorageChannel = FMath::Clamp(ChannelIdx, 0, 4);
+	RefreshPhase3EconomyUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubStorageCellClicked(int32 CellX, int32 CellY)
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return FReply::Handled();
+
+	const TArray<FRanStorageItemInfo> Items = Net->GetCachedClubStorageItems(ActiveClubStorageChannel);
+	int32 FoundX = -1, FoundY = -1;
+	for (const FRanStorageItemInfo& S : Items)
+	{
+		if (S.Channel != ActiveClubStorageChannel) continue;
+		const FIntPoint Sz = Net->GetItemGridFootprint(S.MainID, S.SubID);
+		if (CellX >= S.PosX && CellX < S.PosX + FMath::Max(1, Sz.X) && CellY >= S.PosY && CellY < S.PosY + FMath::Max(1, Sz.Y))
+		{
+			FoundX = S.PosX;
+			FoundY = S.PosY;
+			break;
+		}
+	}
+
+	if (Net->HasHoldItem())
+	{
+		if (FoundX >= 0 && FoundY >= 0)
+		{
+			Net->SendClubStorageExHold(ActiveClubStorageChannel, FoundX, FoundY);
+		}
+		else
+		{
+			Net->SendClubHoldToStorage(ActiveClubStorageChannel, CellX, CellY);
+		}
+	}
+	else if (FoundX >= 0 && FoundY >= 0)
+	{
+		Net->SendClubStorageToHold(ActiveClubStorageChannel, FoundX, FoundY);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubStorageCellRightClicked(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		if (!Net->HasHoldItem())
+		{
+			Net->SendClubStorageToHold(Channel, PosX, PosY);
+		}
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubStorageDepositBagItemClicked(int32 PosX, int32 PosY)
+{
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return FReply::Handled();
+
+	if (Net->HasHoldItem())
+	{
+		ShowSoftBanner(3, TEXT("มือกำลังถือไอเท็มอยู่"), TEXT("กรุณาวางไอเท็มที่ถืออยู่ลงช่องก่อนฝากไอเท็มจากกระเป๋า"), 2.2f);
+		return FReply::Handled();
+	}
+
+	int32 ItemMainID = -1, ItemSubID = -1;
+	for (const FRanInvenItemInfo& BagIt : LocalInventory)
+	{
+		if (BagIt.PosX == PosX && BagIt.PosY == PosY)
+		{
+			ItemMainID = BagIt.MainID;
+			ItemSubID = BagIt.SubID;
+			break;
+		}
+	}
+	const FIntPoint DepositSz = (ItemMainID >= 0 && ItemSubID >= 0) ? Net->GetItemGridFootprint(ItemMainID, ItemSubID) : FIntPoint(1, 1);
+	const int32 DepositW = FMath::Max(1, DepositSz.X);
+	const int32 DepositH = FMath::Max(1, DepositSz.Y);
+
+	const TArray<FRanStorageItemInfo> Items = Net->GetCachedClubStorageItems(ActiveClubStorageChannel);
+	int32 EmptyX = -1, EmptyY = -1;
+	for (int32 r = 0; r <= 8 - DepositH && EmptyX < 0; ++r)
+	{
+		for (int32 c = 0; c <= 6 - DepositW; ++c)
+		{
+			bool bOccupied = false;
+			for (const FRanStorageItemInfo& S : Items)
+			{
+				if (S.Channel != ActiveClubStorageChannel) continue;
+				const FIntPoint Sz = Net->GetItemGridFootprint(S.MainID, S.SubID);
+				const int32 SW = FMath::Max(1, Sz.X);
+				const int32 SH = FMath::Max(1, Sz.Y);
+				const bool bOverlapX = (c < S.PosX + SW) && (c + DepositW > S.PosX);
+				const bool bOverlapY = (r < S.PosY + SH) && (r + DepositH > S.PosY);
+				if (bOverlapX && bOverlapY)
+				{
+					bOccupied = true;
+					break;
+				}
+			}
+			if (!bOccupied)
+			{
+				EmptyX = c;
+				EmptyY = r;
+				break;
+			}
+		}
+	}
+	if (EmptyX < 0 || EmptyY < 0)
+	{
+		ShowSoftBanner(3, TEXT("คลังคลับเต็ม"), FString::Printf(TEXT("คลังคลับช่อง %d ไม่มีพื้นที่ว่าง (%dx%d)"), ActiveClubStorageChannel + 1, DepositW, DepositH), 2.2f);
+		return FReply::Handled();
+	}
+
+	if (Net->SendInvenToHold(PosX, PosY))
+	{
+		Net->SendClubHoldToStorage(ActiveClubStorageChannel, EmptyX, EmptyY);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubStorageSaveGoldClicked()
+{
+	const int64 Amt = ClubStorageGoldInputBox.IsValid() ? FMath::Max<int64>(0, FCString::Atoi64(*ClubStorageGoldInputBox->GetText().ToString())) : 0;
+	if (Amt <= 0)
+	{
+		ShowSoftBanner(3, TEXT("ระบุจำนวนเงิน"), TEXT("กรุณากรอกจำนวน Gold ที่ต้องการฝากเข้าคลังคลับ"), 2.0f);
+		return FReply::Handled();
+	}
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubStorageSaveMoney(Amt);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubStorageDrawGoldClicked()
+{
+	const int64 Amt = ClubStorageGoldInputBox.IsValid() ? FMath::Max<int64>(0, FCString::Atoi64(*ClubStorageGoldInputBox->GetText().ToString())) : 0;
+	if (Amt <= 0)
+	{
+		ShowSoftBanner(3, TEXT("ระบุจำนวนเงิน"), TEXT("กรุณากรอกจำนวน Gold ที่ต้องการถอนจากคลังคลับ"), 2.0f);
+		return FReply::Handled();
+	}
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubStorageDrawMoney(Amt);
+	}
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubStorageRefreshClicked()
+{
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubGetStorage();
+	}
+	RefreshPhase3EconomyUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubSubMasterSelectMemberClicked(int32 MemberCharID, int32 CurrentFlags)
+{
+	SelectedClubSubMasterCharID = MemberCharID;
+	PendingClubSubMasterFlags = CurrentFlags;
+	RefreshPhase3EconomyUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubSubMasterToggleFlagClicked(int32 FlagBit)
+{
+	PendingClubSubMasterFlags ^= FlagBit;
+	RefreshPhase3EconomyUI();
+	return FReply::Handled();
+}
+
+FReply ARanPlayerController::OnClubSubMasterApplyClicked()
+{
+	if (SelectedClubSubMasterCharID <= 0) return FReply::Handled();
+	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	{
+		Net->SendClubSubMaster(SelectedClubSubMasterCharID, PendingClubSubMasterFlags);
+	}
+	return FReply::Handled();
+}
+
+void ARanPlayerController::HandleClubStorageMoneyUpdated(int64 Money)
+{
+	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleClubStorageListUpdated(int32 Channel, const TArray<FRanStorageItemInfo>& Items)
+{
+	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleClubStorageItemReceived(const FRanStorageItemInfo& Item)
+{
+	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleClubStorageItemRemoved(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleClubStorageReset()
+{
+	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+}
+
+void ARanPlayerController::HandleClubSubMasterFeedback(int32 FeedbackCode, int32 MemberCharID, int32 AuthorityFlags)
+{
+	if (FeedbackCode == 0 || FeedbackCode == 1)
+	{
+		AppendChatLine(FString::Printf(TEXT("[Club] อัปเดตสิทธิ์รองหัวหน้าคลับสำเร็จ (CharID=%d, Flags=0x%02X)"), MemberCharID, AuthorityFlags), 6);
+		if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+	}
+	else
+	{
+		AppendChatLine(FString::Printf(TEXT("[Club] ตั้งค่าสิทธิ์รองหัวหน้าคลับไม่สำเร็จ (Code=%d)"), FeedbackCode), 3);
+	}
+}
+
+void ARanPlayerController::HandleClubSubMasterUpdated(int32 MemberCharID, int32 AuthorityFlags, int32 CDCertifier)
+{
+	for (FRanClubMemberInfo& CM : CachedClubMembersList)
+	{
+		if (CM.CharID == MemberCharID)
+		{
+			CM.Flags = AuthorityFlags;
+		}
+	}
+	if (SelectedClubSubMasterCharID == MemberCharID)
+	{
+		PendingClubSubMasterFlags = AuthorityFlags;
+	}
+	if (bClubFullWindowOpen) RefreshPhase3EconomyUI();
+}
+
 FReply ARanPlayerController::OnClubAuthorityReqClicked(int32 MemberCharID)
 {
 	if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
@@ -4018,9 +4687,14 @@ void ARanPlayerController::HandlePutOnItemReleased(int32 SlotIndex)
 		{
 			URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 			const bool bUseSub = (Net && Net->IsUseArmSub());
-			if (SlotIndex == (bUseSub ? 11 : 5))
+			const int32 MainWeapSlot = bUseSub ? 11 : 5;
+			if (SlotIndex == MainWeapSlot)
 			{
 				RanChar->SetWeaponVisible(false);
+				if (!LocalEquippedItems.Contains(MainWeapSlot))
+				{
+					RanChar->SetWeaponAniSubType(0);
+				}
 			}
 			else if (SlotIndex == (bUseSub ? 12 : 6))
 			{
@@ -4513,7 +5187,8 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 			if (NpcID > 0 && ParityWindows.IsValid())
 			{
 				const FString NpcName = SelectedTargetName;
-				if (Mode == TEXT("dialogue"))
+				const bool bHasCrowShop = (Net && Net->HasCrowSaleOrShop(NpcMain, NpcSub));
+				if (Mode == TEXT("dialogue") || ((Mode == TEXT("market") || Mode == TEXT("npcshop") || Mode == TEXT("exchange")) && !bHasCrowShop))
 				{
 					OpenNpcDialog(NpcName, NpcID);
 				}
@@ -5029,12 +5704,19 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 				bLargeMapOpen = true;
 				if (ParityWindows.IsValid()) ParityWindows->RefreshWorldMapWindow(this, true);
 			}
-			else if (Panel == TEXT("b") || Panel == TEXT("bank") || Panel == TEXT("itembank") || Panel == TEXT("mall"))
+			else if (Panel == TEXT("b") || Panel == TEXT("bank") || Panel == TEXT("itembank"))
 			{
-				bItemMallOpen = true;
 				bItemBankOpen = true;
 				if (Net) Net->SendGetChargedItemFromDB();
 				if (ParityWindows.IsValid()) ParityWindows->RefreshItemBankWindow(this);
+			}
+			else if (Panel == TEXT("u") || Panel == TEXT("mall") || Panel == TEXT("itemshop") || Panel == TEXT("liveshop"))
+			{
+				bItemMallOpen = true;
+				if (Net && Net->IsConnected() && !IsDevToolsEnabled() && PhaseGWindows.IsValid())
+				{
+					PhaseGWindows->OpenWindowByKey(this, TEXT("gameitemshop"), true);
+				}
 			}
 			else if (Panel == TEXT("l") || Panel == TEXT("locker") || Panel == TEXT("storage"))
 			{
@@ -5069,10 +5751,15 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 					WarAndPetHelper->SetWarScoreboardOpen(this, true);
 				}
 			}
-			else if (Panel == TEXT("o") || Panel == TEXT("settings") || Panel == TEXT("menu"))
+			else if (Panel == TEXT("o") || Panel == TEXT("settings"))
 			{
 				bSettingsOpen = true;
 				RefreshSettingsUI();
+			}
+			else if (Panel == TEXT("menu") || Panel == TEXT("escmenu") || Panel == TEXT("gamemenu"))
+			{
+				bGameMenuOpen = true;
+				bSettingsOpen = false;
 			}
 			else if (Panel == TEXT("charselect"))
 			{
@@ -5664,13 +6351,18 @@ void ARanPlayerController::TickStyle3CliHooks(float DeltaTime)
 		FString PanelsPage;
 		FParse::Value(FCommandLine::Get(), TEXT("RanTestPanelsPage="), PanelsPage);
 		PanelsPage = PanelsPage.TrimStartAndEnd().ToLower();
-		const bool bWantSettingsOpen = FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"))
-			|| (bHasStyle3 && FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")) && PanelsPage == TEXT("menu"));
+		const bool bWantSettingsOpen = FParse::Param(FCommandLine::Get(), TEXT("RanTestShowSettings"));
 		if (bWantSettingsOpen)
 		{
 			bGameMenuOpen = false;
 			bSettingsOpen = true;
 			RefreshSettingsUI();
+			RefreshUIState();
+		}
+		else if (FParse::Param(FCommandLine::Get(), TEXT("RanTestPanels")) && PanelsPage == TEXT("menu"))
+		{
+			bSettingsOpen = false;
+			bGameMenuOpen = true;
 			RefreshUIState();
 		}
 		if (PanelsPage == TEXT("skill"))

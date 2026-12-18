@@ -92,7 +92,8 @@ public:
 		URanNetBridgeSubsystem* Net,
 		USkeletalMesh* SkelMeshAsset,
 		const FString& SkeletonStem,
-		const TCHAR* Clip);
+		const TCHAR* Clip,
+		bool bRequireExactSkeleton = false);
 
 	void PlayNpcTalkAnimation(ARanPlayerController* Controller, int32 NpcGlobID);
 	void RestoreNpcIdleAnimation(ARanPlayerController* Controller);

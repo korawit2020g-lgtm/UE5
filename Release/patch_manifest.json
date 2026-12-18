@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "4.9.3",
+  "version": "4.9.4",
   "patchVer": 83,
   "gameVer": 1051,
-  "generatedAt": "2026-12-18T00:38:49+07:00",
-  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.9.3/",
-  "totalFiles": 1033,
-  "totalBytes": 3428323316,
+  "generatedAt": "2026-12-18T07:04:07+07:00",
+  "patchBaseUrl": "http://140.99.98.179:8080/uezest/v4.9.4/",
+  "totalFiles": 1042,
+  "totalBytes": 3478060487,
   "files": [
     {
       "path": "Play-UEZEST.bat",
@@ -17,7 +17,7 @@
     {
       "path": "UEZEST-Launcher.ps1",
       "sizeBytes": 75731,
-      "sha256": "68f7b726c89dc3abab78e609df6ad5639595dda948395d977e54d55a7603024c",
+      "sha256": "b2ac46320199a5aa2d77b430ab53f78509d00f16078ad125bdb5ac6f1995bcfc",
       "url": "UEZEST-Launcher.ps1"
     },
     {
@@ -81,16 +81,16 @@
       "url": "Windows/Engine/Content/Slate/Cursor/invisible.cur"
     },
     {
-      "path": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.tps",
-      "sizeBytes": 930,
-      "sha256": "0f775fa99d05e21d43d2d06d55982b23dcdccdb512a9a5a07aff674f212c41b8",
-      "url": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.tps"
+      "path": "Windows/Engine/Extras/Redist/en-us/vc_redist.arm64.exe",
+      "sizeBytes": 11751688,
+      "sha256": "ebc1b8dc6731b2c7e791dd619aba19d5554b9e678364f3c2a35f125baafc0f54",
+      "url": "Windows/Engine/Extras/Redist/en-us/vc_redist.arm64.exe"
     },
     {
-      "path": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.ttf",
-      "sizeBytes": 5395052,
-      "sha256": "fff0f8de0b868b964950fe97c9b60f893e9bc85a4f90b3629c5693db058b97b9",
-      "url": "Windows/Engine/Content/SlateDebug/Fonts/LastResort.ttf"
+      "path": "Windows/Engine/Extras/Redist/en-us/vc_redist.x64.exe",
+      "sizeBytes": 18569648,
+      "sha256": "6ffdeeff6aae9f5dcd52217571b2c2a47de367af8aa3db953542bf25c4c29a0d",
+      "url": "Windows/Engine/Extras/Redist/en-us/vc_redist.x64.exe"
     },
     {
       "path": "Windows/Engine/Plugins/NNE/NNERuntimeORT/Binaries/ThirdParty/Onnxruntime/Win64/onnxruntime.dll",
@@ -100,14 +100,14 @@
     },
     {
       "path": "Windows/Manifest_NonUFSFiles_Win64.txt",
-      "sizeBytes": 69761,
-      "sha256": "27cecb62139cbb9e6fa231d19dd954b109b5d54b082189053e45fce1e7bf4959",
+      "sizeBytes": 70468,
+      "sha256": "704a593a8e74e2ddc0a3bc3f6f6ec97b27520a1d8f551456ec30f6d769f03e0f",
       "url": "Windows/Manifest_NonUFSFiles_Win64.txt"
     },
     {
       "path": "Windows/Manifest_UFSFiles_Win64.txt",
-      "sizeBytes": 5325572,
-      "sha256": "52e84522187ad5656be85ea66c5acfe34f7190483c4ea23219b0c1e3d2e48c28",
+      "sizeBytes": 5368412,
+      "sha256": "c82ec482622c5b142972ae792926074f0d2fb54b0a80b3cebf9dc52d593a7825",
       "url": "Windows/Manifest_UFSFiles_Win64.txt"
     },
     {
@@ -142,8 +142,8 @@
     },
     {
       "path": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe",
-      "sizeBytes": 169363456,
-      "sha256": "5a2698d4a30dbc97a074b7745228d216e2360ae80b5e32003939647570d144be",
+      "sizeBytes": 169511936,
+      "sha256": "3dc2ab71b90607d5be076dcb64294b8ab5978714eef42cc559debe349febabc8",
       "url": "Windows/UEZEST/Binaries/Win64/UEZEST-Win64-Shipping.exe"
     },
     {
@@ -160,32 +160,32 @@
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak",
-      "sizeBytes": 12745247,
-      "sha256": "6e5ce3dd444c8dd003d76a57252b4fc45e1c4991fc55551f86805815e2110174",
+      "sizeBytes": 12753439,
+      "sha256": "a10a5b1e32159903959c5c1dec3c262074bf3d67b28701f6f07e55faf93dff97",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.pak"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas",
-      "sizeBytes": 2870004608,
-      "sha256": "92c181f3ba0fa703ae500cb13d66d2fd83e2eca9c7f775ab5a499f2a7061691e",
+      "sizeBytes": 2893415792,
+      "sha256": "9343dbf1fc2e95bab1eb1bc2633fc0f9de12f090c4834d64048378f2977a1fcd",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc",
-      "sizeBytes": 6598676,
-      "sha256": "80b2cea9f64d8d8cceb3f65af8988618b10be2c49e82436642e387a0c33ba8fd",
+      "sizeBytes": 6639336,
+      "sha256": "e304986d7a6ce5ede386fc4c58898f6ff774a2ebd922032ca0bc13645ea4785c",
       "url": "Windows/UEZEST/Content/Paks/UEZEST-Windows.utoc"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.ucas",
-      "sizeBytes": 3386608,
-      "sha256": "e38c48b7ffe62368dcb3ed596db73cf206ffc7ed21d5935ce8b0972f32e94214",
+      "sizeBytes": 3389552,
+      "sha256": "d58ae51656a868f830f4ea918de841deb5be4e924ef868a9ddf7507bb081f011",
       "url": "Windows/UEZEST/Content/Paks/global.ucas"
     },
     {
       "path": "Windows/UEZEST/Content/Paks/global.utoc",
       "sizeBytes": 818,
-      "sha256": "49c6aa533bac4c6b173c46ac28853cd73a846a7c020863315fe942eeefd82335",
+      "sha256": "f5607871f1e100681993c3cd03f26bd7344a3c87de99a607fb8e62a1c0694855",
       "url": "Windows/UEZEST/Content/Paks/global.utoc"
     },
     {
@@ -268,8 +268,8 @@
     },
     {
       "path": "Windows/UEZEST/Content/RanData/CrowChfMap.tsv",
-      "sizeBytes": 201518,
-      "sha256": "d94504f93770da5f11619506ceba41376b6f827b92181accfb81781758348798",
+      "sizeBytes": 204183,
+      "sha256": "a7fb79397bea34cd8407a9600020e64f1dc1b7c93b8f8006477fd63674b7d1b5",
       "url": "Windows/UEZEST/Content/RanData/CrowChfMap.tsv"
     },
     {
@@ -418,8 +418,8 @@
     },
     {
       "path": "Windows/UEZEST/Content/RanData/NpcTalkRegistry.tsv",
-      "sizeBytes": 3914426,
-      "sha256": "e3230b70af8b200982795a1667cc790af5e2731d669f8c2878e714e4d722887f",
+      "sizeBytes": 3913813,
+      "sha256": "1ec4c9ce29e1dc09df04cc8a09e97fcfc508daae5465b71b443b4945eab11b28",
       "url": "Windows/UEZEST/Content/RanData/NpcTalkRegistry.tsv"
     },
     {
@@ -490,14 +490,14 @@
     },
     {
       "path": "Windows/UEZEST/Content/RanData/SkillMeta.tsv",
-      "sizeBytes": 91462,
-      "sha256": "739a9f211edbe67a143f8cead087bab684bd0c62c7c97d383d47a6aed08c31b8",
+      "sizeBytes": 243723,
+      "sha256": "89fb21fdf71ba7c7607d201a18162cd307558d1eda6af2d42940f2a392770448",
       "url": "Windows/UEZEST/Content/RanData/SkillMeta.tsv"
     },
     {
       "path": "Windows/UEZEST/Content/RanData/SkillNames.tsv",
-      "sizeBytes": 18026,
-      "sha256": "56a8d7a8271e2c5bacbf49d67327d1db70d5ac03d36ec50d35b63858bd70a073",
+      "sizeBytes": 18045,
+      "sha256": "c9968948522cf301b57980bb0731b6cbbb246591024cf557b9aa419beed5be79",
       "url": "Windows/UEZEST/Content/RanData/SkillNames.tsv"
     },
     {
@@ -527,7 +527,7 @@
     {
       "path": "Windows/UEZEST/Content/RanData/client_sync_meta.json",
       "sizeBytes": 10517,
-      "sha256": "05dd0b707dd3acf03135a9eb0e7161631f9a24de3fea07fae971b818dfcd1160",
+      "sha256": "bb93ea6bd489fde65e8d7b8cc551e0185215ea68b67321028a7496b35a8cb00f",
       "url": "Windows/UEZEST/Content/RanData/client_sync_meta.json"
     },
     {
@@ -1023,6 +1023,12 @@
       "url": "Windows/UEZEST/Content/RanUI/_update_cos_001.png"
     },
     {
+      "path": "Windows/UEZEST/Content/RanUI/_update_new1.png",
+      "sizeBytes": 143360,
+      "sha256": "835e6484ceb8c6cad7a3a0455002b2508c4140fc473331faf50b77f8aca7b009",
+      "url": "Windows/UEZEST/Content/RanUI/_update_new1.png"
+    },
+    {
       "path": "Windows/UEZEST/Content/RanUI/aadev_colors.png",
       "sizeBytes": 26563,
       "sha256": "6c3e696965908a99841104753fb3ca961344e2a8c11511429e377ad854660d05",
@@ -1183,6 +1189,12 @@
       "sizeBytes": 23987,
       "sha256": "0f1eba1618c2ef1304e7a44a2b3432f1d98d649df4960ad42f7bfd92eaf718e0",
       "url": "Windows/UEZEST/Content/RanUI/bet_2.png"
+    },
+    {
+      "path": "Windows/UEZEST/Content/RanUI/bikezw.png",
+      "sizeBytes": 108361,
+      "sha256": "404417657426988ee31f0000b2d8f4e32abbdf9496b9e7165b08a929f307de71",
+      "url": "Windows/UEZEST/Content/RanUI/bikezw.png"
     },
     {
       "path": "Windows/UEZEST/Content/RanUI/black_a.png",
@@ -1513,6 +1525,12 @@
       "sizeBytes": 282637,
       "sha256": "0a0fe4c268a2ed9380a002a35d5ffcdedcff59735961155407b4d9399f907f0a",
       "url": "Windows/UEZEST/Content/RanUI/completed.png"
+    },
+    {
+      "path": "Windows/UEZEST/Content/RanUI/contri_acce_jv_new.png",
+      "sizeBytes": 205396,
+      "sha256": "2d741e38f0ddd1d7259808d5f4b7725e1253bd048fe2019bba3db6a1beb434b9",
+      "url": "Windows/UEZEST/Content/RanUI/contri_acce_jv_new.png"
     },
     {
       "path": "Windows/UEZEST/Content/RanUI/cos_hair.png",
@@ -2385,6 +2403,12 @@
       "url": "Windows/UEZEST/Content/RanUI/flag_direction.png"
     },
     {
+      "path": "Windows/UEZEST/Content/RanUI/free.png",
+      "sizeBytes": 48152,
+      "sha256": "43d0c22e7cc831169d70917a9daa0f4d30e5d5d5d23aa068968f2e19b3fa7e83",
+      "url": "Windows/UEZEST/Content/RanUI/free.png"
+    },
+    {
       "path": "Windows/UEZEST/Content/RanUI/friend_edits_lga.png",
       "sizeBytes": 1323,
       "sha256": "30f42c876aa083bec2fe3769948b5227f122d478e863406b312a0a125a963968",
@@ -2785,6 +2809,12 @@
       "sizeBytes": 116673,
       "sha256": "c0f72967beb0a871a19d82e3b0a536290ae57e0b88d7faca33e6b89786db8f05",
       "url": "Windows/UEZEST/Content/RanUI/hair_form.png"
+    },
+    {
+      "path": "Windows/UEZEST/Content/RanUI/hallow_2k19.png",
+      "sizeBytes": 61698,
+      "sha256": "2a5ba2bdba1b35635a7a79853f695946755934936e8105794b0b093b28b18f2c",
+      "url": "Windows/UEZEST/Content/RanUI/hallow_2k19.png"
     },
     {
       "path": "Windows/UEZEST/Content/RanUI/hinticon.png",
@@ -3625,6 +3655,18 @@
       "sizeBytes": 19781,
       "sha256": "b0cef8d8705882e5ac1daec8cb101e76a38e32382dec4df030e1607f50c5b47c",
       "url": "Windows/UEZEST/Content/RanUI/mapnameback.png"
+    },
+    {
+      "path": "Windows/UEZEST/Content/RanUI/material1.png",
+      "sizeBytes": 88310,
+      "sha256": "ec2c298a4776e069eaf4ac1e03cf44eb0b9312c3d5693a6ce72b43ff41e8ff05",
+      "url": "Windows/UEZEST/Content/RanUI/material1.png"
+    },
+    {
+      "path": "Windows/UEZEST/Content/RanUI/material3.png",
+      "sizeBytes": 89578,
+      "sha256": "ce8901c0393dcbc274ff238a486b035d49b07086da84dea97645c0acd9a0c8f1",
+      "url": "Windows/UEZEST/Content/RanUI/material3.png"
     },
     {
       "path": "Windows/UEZEST/Content/RanUI/material_ico.png",
@@ -5457,6 +5499,12 @@
       "url": "Windows/UEZEST/Content/RanUI/soft/vfx/vfx_wind_slash/frame_09.png"
     },
     {
+      "path": "Windows/UEZEST/Content/RanUI/sohot_backpack.png",
+      "sizeBytes": 38399,
+      "sha256": "dc0fa3e75f56f9b6855f5fe0c31a167f6447dac8087a083b9045f59aef08d340",
+      "url": "Windows/UEZEST/Content/RanUI/sohot_backpack.png"
+    },
+    {
       "path": "Windows/UEZEST/Content/RanUI/sphinx_new.png",
       "sizeBytes": 135014,
       "sha256": "1b294e6ddb47fc63d10f06e60fa215fbe98711c2f8c3cef4bb7e0233088254fb",
@@ -5503,6 +5551,12 @@
       "sizeBytes": 324471,
       "sha256": "0a219ae9765c800b0aa90e653a4776e89948067ef5b9ea663275f71319f4d1f9",
       "url": "Windows/UEZEST/Content/RanUI/srp_ground_mini.png"
+    },
+    {
+      "path": "Windows/UEZEST/Content/RanUI/striderv6-00.png",
+      "sizeBytes": 219081,
+      "sha256": "4ab3a591a5e4fa94fa1b02a04eba19e49cdcb677e274059dee9a1ad8427021f3",
+      "url": "Windows/UEZEST/Content/RanUI/striderv6-00.png"
     },
     {
       "path": "Windows/UEZEST/Content/RanUI/supplies_set.png",
@@ -6202,8 +6256,8 @@
     },
     {
       "path": "version.json",
-      "sizeBytes": 537,
-      "sha256": "8ac2d5b5eaffe3455c4156e9ff6f8a8bc7b2df9e226a16fc7a2d0e00d14230e2",
+      "sizeBytes": 680,
+      "sha256": "8a2c9c8f7796574e579862cff9c3158c9158e36d1b6a0789cfc452fbd6100450",
       "url": "version.json"
     }
   ]

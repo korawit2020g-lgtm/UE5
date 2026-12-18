@@ -52,6 +52,51 @@ namespace
 		}
 		return false;
 	}
+
+	// Evaluate a candidate animation at t=0 on SkelMesh to detect T-pose / near-identity UpperArm clips
+	// so SKM_CrowMxf_* models never fall into T-pose when CrowAnims has unrotated arms while local clip is posed.
+	bool HasNearIdentityUpperArmsOnMesh(USkeletalMeshComponent* SkelMesh, UAnimSequence* Seq)
+	{
+		if (!SkelMesh || !Seq || !SkelMesh->GetSkeletalMeshAsset())
+		{
+			return false;
+		}
+		if (FRanNpcAnimHelper::IsNonHumanoidCrowAsset(SkelMesh->GetSkeletalMeshAsset()->GetName()))
+		{
+			return false;
+		}
+		auto FindBone = [&](std::initializer_list<const TCHAR*> Candidates) -> int32
+		{
+			for (const TCHAR* N : Candidates)
+			{
+				const int32 Idx = SkelMesh->GetBoneIndex(FName(N));
+				if (Idx != INDEX_NONE) return Idx;
+			}
+			return INDEX_NONE;
+		};
+		const int32 RArm = FindBone({ TEXT("Bip01_R_UpperArm"), TEXT("Bip001_R_UpperArm") });
+		const int32 LArm = FindBone({ TEXT("Bip01_L_UpperArm"), TEXT("Bip001_L_UpperArm") });
+		if (RArm == INDEX_NONE && LArm == INDEX_NONE)
+		{
+			return false;
+		}
+		const EVisibilityBasedAnimTickOption PrevTickOpt = SkelMesh->VisibilityBasedAnimTickOption;
+		SkelMesh->VisibilityBasedAnimTickOption = EVisibilityBasedAnimTickOption::AlwaysTickPoseAndRefreshBones;
+		SkelMesh->PlayAnimation(Seq, false);
+		SkelMesh->TickAnimation(0.0f, false);
+		SkelMesh->RefreshBoneTransforms();
+		SkelMesh->VisibilityBasedAnimTickOption = PrevTickOpt;
+
+		const TArray<FTransform>& LocalXfs = SkelMesh->GetBoneSpaceTransforms();
+		auto IsNearId = [&](int32 Idx) -> bool
+		{
+			if (!LocalXfs.IsValidIndex(Idx)) return true;
+			return FMath::Abs(LocalXfs[Idx].GetRotation().W) > 0.985f;
+		};
+		const bool bRId = (RArm == INDEX_NONE) || IsNearId(RArm);
+		const bool bLId = (LArm == INDEX_NONE) || IsNearId(LArm);
+		return bRId && bLId;
+	}
 }
 
 bool FRanNpcAnimHelper::IsNonHumanoidCrowAsset(const FString& AssetName)
@@ -659,7 +704,8 @@ UAnimSequence* FRanNpcAnimHelper::LoadEntityClipFromRegistry(
 	URanNetBridgeSubsystem* Net,
 	USkeletalMesh* SkelMeshAsset,
 	const FString& SkeletonStem,
-	const TCHAR* Clip)
+	const TCHAR* Clip,
+	bool bRequireExactSkeleton)
 {
 	if (!Net || !SkelMeshAsset || SkeletonStem.IsEmpty() || !Clip)
 	{
@@ -716,7 +762,8 @@ UAnimSequence* FRanNpcAnimHelper::LoadEntityClipFromRegistry(
 		{
 			return nullptr;
 		}
-		if (Seq->GetSkeleton() == SkelMeshAsset->GetSkeleton() || Seq->GetSkeleton()->IsCompatibleMesh(SkelMeshAsset))
+		if (Seq->GetSkeleton() == SkelMeshAsset->GetSkeleton()
+			|| (!bRequireExactSkeleton && Seq->GetSkeleton()->IsCompatibleMesh(SkelMeshAsset)))
 		{
 			return Seq;
 		}
@@ -785,13 +832,33 @@ bool FRanNpcAnimHelper::PlayEntityClip(
 	{
 		SkeletonStem = ResolveCrowSkeletonStemForMesh(Net, PC, OwnerActor, SM);
 	}
-	// v4.9.2: Prefer each rigged Crow/NPC mesh's OWN verified local clip FIRST (419/421 Crows/NPCs incl. Little Vulgarian,
-	// Henchman, campus NPCs — completely prevents the T-pose bug from mismatched CrowAnims refposes!), falling back to
-	// AnimClipRegistry ONLY for extra clips (e.g. Attack2/Skill2) or meshes without a local clip!
-	UAnimSequence* Seq = LoadEntityClip(SM, Clip);
-	if (!Seq && Net && !SkeletonStem.IsEmpty())
+	// v4.9.4: For SKM_CrowMxf_* where AnimClipRegistry.tsv provides a SkeletonStem, prefer verified
+	// AnimClipRegistry.tsv clip (requiring exact Seq->GetSkeleton() == SM->GetSkeleton()) BEFORE local
+	// SKM_CrowMxf_* clips, unless the registry clip has near-identity T-pose UpperArms while local clip is posed.
+	// Keep existing non-CrowMxf local-clip-first rule intact so Little Vulgarian / b_mob_chain stays zero T-pose!
+	UAnimSequence* Seq = nullptr;
+	if (SM->GetName().StartsWith(TEXT("SKM_CrowMxf_"), ESearchCase::IgnoreCase))
 	{
-		Seq = LoadEntityClipFromRegistry(Net, SM, SkeletonStem, Clip);
+		UAnimSequence* RegSeq = (Net && !SkeletonStem.IsEmpty())
+			? LoadEntityClipFromRegistry(Net, SM, SkeletonStem, Clip, true)
+			: nullptr;
+		UAnimSequence* LocSeq = LoadEntityClip(SM, Clip);
+		if (RegSeq && LocSeq && HasNearIdentityUpperArmsOnMesh(SkelMesh, RegSeq) && !HasNearIdentityUpperArmsOnMesh(SkelMesh, LocSeq))
+		{
+			Seq = LocSeq;
+		}
+		else
+		{
+			Seq = RegSeq ? RegSeq : LocSeq;
+		}
+	}
+	else
+	{
+		Seq = LoadEntityClip(SM, Clip);
+		if (!Seq && Net && !SkeletonStem.IsEmpty())
+		{
+			Seq = LoadEntityClipFromRegistry(Net, SM, SkeletonStem, Clip, false);
+		}
 	}
 	if (!Seq)
 	{
@@ -948,17 +1015,45 @@ bool FRanNpcAnimHelper::ApplyRiggedCrowOrNpcVisual(
 		FRanCharacterAppearance::ApplyContactAndCapsuleShadows(SkelMesh, bEnableShadows, bEnableShadows, 0.25f);
 	}
 
-	UAnimSequence* RigIdle = LoadEntityClip(RiggedMesh, TEXT("Idle"));
-	if (!RigIdle)
+	UAnimSequence* RigIdle = nullptr;
+	if (RiggedMesh->GetName().StartsWith(TEXT("SKM_CrowMxf_"), ESearchCase::IgnoreCase))
 	{
-		RigIdle = LoadRigClip(Rig.RootFolder, Rig.MeshName, TEXT("Idle"));
-	}
-	if (!RigIdle && Net)
-	{
-		const FString SkelStem = Net->GetCrowSkeletonStem(NativeMainID, NativeSubID);
-		if (!SkelStem.IsEmpty())
+		FString SkelStem = Net ? Net->GetCrowSkeletonStem(NativeMainID, NativeSubID) : FString();
+		if (SkelStem.IsEmpty() && Net)
 		{
-			RigIdle = LoadEntityClipFromRegistry(Net, RiggedMesh, SkelStem, TEXT("Idle"));
+			SkelStem = ResolveCrowSkeletonStemForMesh(Net, nullptr, OwnerActor, RiggedMesh);
+		}
+		UAnimSequence* RegIdle = (Net && !SkelStem.IsEmpty())
+			? LoadEntityClipFromRegistry(Net, RiggedMesh, SkelStem, TEXT("Idle"), true)
+			: nullptr;
+		UAnimSequence* LocIdle = LoadEntityClip(RiggedMesh, TEXT("Idle"));
+		if (!LocIdle)
+		{
+			LocIdle = LoadRigClip(Rig.RootFolder, Rig.MeshName, TEXT("Idle"));
+		}
+		if (RegIdle && LocIdle && HasNearIdentityUpperArmsOnMesh(SkelMesh, RegIdle) && !HasNearIdentityUpperArmsOnMesh(SkelMesh, LocIdle))
+		{
+			RigIdle = LocIdle;
+		}
+		else
+		{
+			RigIdle = RegIdle ? RegIdle : LocIdle;
+		}
+	}
+	else
+	{
+		RigIdle = LoadEntityClip(RiggedMesh, TEXT("Idle"));
+		if (!RigIdle)
+		{
+			RigIdle = LoadRigClip(Rig.RootFolder, Rig.MeshName, TEXT("Idle"));
+		}
+		if (!RigIdle && Net)
+		{
+			const FString SkelStem = Net->GetCrowSkeletonStem(NativeMainID, NativeSubID);
+			if (!SkelStem.IsEmpty())
+			{
+				RigIdle = LoadEntityClipFromRegistry(Net, RiggedMesh, SkelStem, TEXT("Idle"), false);
+			}
 		}
 	}
 	if (RigIdle)

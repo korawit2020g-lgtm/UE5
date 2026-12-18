@@ -629,15 +629,54 @@ def parse_xof_skin_meshes(x_bytes: bytes, bone_worlds_dx: dict[str, tuple[float,
                             continue
                     k += 1
 
-                # Transform vertices to skeleton DX bind pose via SkinWeights LBS
+                # Transform vertices to skeleton DX bind pose via SkinWeights LBS,
+                # binding unskinned submeshes (e.g. red_gun[Mesh]) or missing-bone vertices
+                # to their nearest ancestor Frame bone (weight 1.0) so rigid weapons animate with hands.
+                bworld_lo = {k.lower(): k for k in bone_worlds_dx}
                 frame_world = frame_stack[-1][1] if frame_stack else (1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1)
+
+                parent_bone = ""
+                for fn, _fw in reversed(frame_stack):
+                    if not fn:
+                        continue
+                    cand = bworld_lo.get(fn.lower())
+                    if cand and cand.lower() != "scene_root":
+                        parent_bone = cand
+                        break
+                if not parent_bone:
+                    anc_str = " ".join(fn.lower() for fn, _ in frame_stack if fn)
+                    if any(tok in anc_str for tok in ("r_hand", "prop1", "gum", "r_gun", "stick", "rightarm")):
+                        parent_bone = bworld_lo.get("bip01_r_hand") or bworld_lo.get("bip001_r_hand") or ""
+                    elif any(tok in anc_str for tok in ("l_hand", "prop2", "whal", "l_gun", "sickle", "leftarm")):
+                        parent_bone = bworld_lo.get("bip01_l_hand") or bworld_lo.get("bip001_l_hand") or ""
+                    elif "head" in anc_str:
+                        parent_bone = bworld_lo.get("bip01_head") or bworld_lo.get("bip001_head") or ""
+                if not parent_bone and bone_worlds_dx:
+                    parent_bone = (
+                        bworld_lo.get("bip01_pelvis")
+                        or bworld_lo.get("bip001_pelvis")
+                        or bworld_lo.get("bip01")
+                        or bworld_lo.get("bip001")
+                        or next((b for b in bone_worlds_dx if b.lower() != "scene_root"), "")
+                        or next(iter(bone_worlds_dx), "")
+                    )
+
                 acc = [[0.0, 0.0, 0.0, 0.0] for _ in range(nv)]
                 vert_weights: dict[str, list[tuple[int, float]]] = {}
                 for bname, vidxs, wgts, mo in skin_weights:
-                    vert_weights.setdefault(bname, []).extend(zip(vidxs, wgts))
-                    bw = bone_worlds_dx.get(bname)
-                    if bw is not None:
+                    resolved_b = bworld_lo.get(bname.lower())
+                    if resolved_b is not None:
+                        bw = bone_worlds_dx[resolved_b]
+                        vert_weights.setdefault(resolved_b, []).extend(zip(vidxs, wgts))
                         M = _mul4_dx(mo, bw)
+                    elif parent_bone and parent_bone in bone_worlds_dx:
+                        # Fallback: bind missing-bone SkinWeights to ancestor Frame bone using inverse bind bone_worlds_dx[parent_bone]
+                        bw = bone_worlds_dx[parent_bone]
+                        vert_weights.setdefault(parent_bone, []).extend(zip(vidxs, wgts))
+                        M = _mul4_dx(mo, bw)
+                    else:
+                        M = None
+                    if M is not None:
                         for vi, wgt in zip(vidxs, wgts):
                             if 0 <= vi < nv and wgt > 0.0:
                                 vx, vy, vz = verts[vi]
@@ -647,6 +686,7 @@ def parse_xof_skin_meshes(x_bytes: bytes, bone_worlds_dx: dict[str, tuple[float,
                                 acc[vi][3] += wgt
 
                 bind_verts: list[tuple[float, float, float]] = []
+                unweighted_vis: list[int] = []
                 for vi in range(nv):
                     if acc[vi][3] > 1e-4:
                         inv_w = 1.0 / acc[vi][3]
@@ -659,6 +699,17 @@ def parse_xof_skin_meshes(x_bytes: bytes, bone_worlds_dx: dict[str, tuple[float,
                             vx * M[1] + vy * M[5] + vz * M[9] + M[13],
                             vx * M[2] + vy * M[6] + vz * M[10] + M[14],
                         ))
+                        unweighted_vis.append(vi)
+
+                if unweighted_vis and parent_bone:
+                    vert_weights.setdefault(parent_bone, []).extend((vi, 1.0) for vi in unweighted_vis)
+
+                det3_fw = (
+                    frame_world[0] * (frame_world[5] * frame_world[10] - frame_world[6] * frame_world[9])
+                    - frame_world[1] * (frame_world[4] * frame_world[10] - frame_world[6] * frame_world[8])
+                    + frame_world[2] * (frame_world[4] * frame_world[9] - frame_world[5] * frame_world[8])
+                )
+                is_rigid_mirrored = (len(unweighted_vis) == nv) and (det3_fw < 0.0)
 
                 mesh_tag = mname or next((fn for fn, _ in reversed(frame_stack) if fn), "")
                 meshes.append({
@@ -669,6 +720,7 @@ def parse_xof_skin_meshes(x_bytes: bytes, bone_worlds_dx: dict[str, tuple[float,
                     "face_mats": face_mats,
                     "mat_texs": mat_texs,
                     "weights": vert_weights,
+                    "flip_winding": not is_rigid_mirrored,
                 })
                 i = close_idx + 1
                 continue
@@ -679,6 +731,9 @@ def parse_xof_skin_meshes(x_bytes: bytes, bone_worlds_dx: dict[str, tuple[float,
 
     if target_mesh_name and len(meshes) > 1:
         tgt_lo = target_mesh_name.lower().replace("[mesh]", "")
+        exact = [m for m in meshes if m["name"].lower().replace("[mesh]", "") == tgt_lo]
+        if exact:
+            return exact
         matched = [m for m in meshes if tgt_lo in m["name"].lower()]
         if matched:
             return matched
@@ -771,14 +826,15 @@ def stage_all(args) -> dict:
 
     rows = list(csv.DictReader(open(tsv_path, "r", encoding="utf-8"), delimiter="\t"))
     unmapped_stems: dict[str, str] = {}
-    for r in rows:
-        if not r["RiggedAssetPath"].strip():
-            st = r["ChfStem"].strip()
-            unmapped_stems.setdefault(st.lower(), st)
-
-    if args.stems:
-        wanted = {x.strip().lower() for x in args.stems.split(",") if x.strip()}
-        unmapped_stems = {k: v for k, v in unmapped_stems.items() if k in wanted}
+    rebake_targets: dict[str, dict[str, str]] = {}
+    if not getattr(args, "rebake_crowmxf", False):
+        for r in rows:
+            if not r["RiggedAssetPath"].strip():
+                st = r["ChfStem"].strip()
+                unmapped_stems.setdefault(st.lower(), st)
+        if args.stems:
+            wanted = {x.strip().lower() for x in args.stems.split(",") if x.strip()}
+            unmapped_stems = {k: v for k, v in unmapped_stems.items() if k in wanted}
 
     zf_so = zipfile.ZipFile(client / "data" / "skinobject" / "SkinObject.rcc", "r")
     so_map = {
@@ -861,13 +917,94 @@ def stage_all(args) -> dict:
             tmp_bin.unlink(missing_ok=True)
 
     sorted_keys = sorted(unmapped_stems.keys())
+    if getattr(args, "rebake_crowmxf", False):
+        # Discover SKM_CrowMxf_* directories on disk and map each to its .chf stem
+        mxf_to_chf: dict[str, str] = {}
+        for r in rows:
+            rp = (r.get("RiggedAssetPath") or "").strip()
+            cs = (r.get("ChfStem") or "").strip().lower()
+            if "SKM_CrowMxf_" in rp and cs:
+                parts = rp.split("/")
+                if len(parts) >= 5:
+                    mxf_to_chf.setdefault(parts[4].lower(), cs)
+
+        # Build fallback xfile_stem -> chf_stem index from SkinObject.rcc for any SKM_CrowMxf_* not in CrowChfMap.tsv
+        chf_by_xstem: dict[str, str] = {}
+        all_chf_stems: set[str] = set()
+        for fn_lo, zi in so_map.items():
+            if fn_lo.endswith(".chf"):
+                c_stem = Path(fn_lo).stem
+                all_chf_stems.add(c_stem)
+                if c_stem not in mxf_to_chf.values():
+                    try:
+                        c_parsed = parse_chf_bytes(zf_so.read(zi), scd, keys, aes)
+                        for p_ref in c_parsed["pieces"]:
+                            cp_lo = Path(p_ref).name.lower()
+                            if cp_lo.endswith(".cps") and cp_lo in so_map:
+                                cp_p = parse_cps_bytes(zf_so.read(so_map[cp_lo]), scd, keys, aes)
+                                chf_by_xstem.setdefault(Path(cp_p["xfile"]).stem.lower(), c_stem)
+                    except Exception:
+                        pass
+
+        wanted = {x.strip().lower() for x in args.stems.split(",") if x.strip()} if args.stems else set()
+        crows_dir = root / "Content" / "RanChars" / "CrowsRigged"
+        for d in sorted(crows_dir.iterdir()):
+            if not d.is_dir() or not d.name.startswith("SKM_CrowMxf_"):
+                continue
+            skm_name = d.name
+            skm_lo = skm_name.lower()
+            mxf_stem = skm_lo[len("skm_crowmxf_"):]
+            chf_stem = mxf_to_chf.get(skm_lo) or chf_by_xstem.get(mxf_stem) or (mxf_stem[2:] if mxf_stem.startswith("s_") and mxf_stem[2:] in all_chf_stems else "")
+            if not chf_stem:
+                continue
+            if wanted and (skm_lo not in wanted and chf_stem not in wanted and mxf_stem not in wanted):
+                continue
+
+            # If --stems not given and not --rebake-all-crowmxf, auto-select only affected models
+            # (unskinned submeshes OR SkinWeights bone missing from existing *_Skeleton.uasset).
+            if not wanted and not getattr(args, "rebake_all_crowmxf", False):
+                skel_uasset = d / skm_name / "SkeletalMeshes" / f"{skm_name}_Skeleton.uasset"
+                skel_raw = skel_uasset.read_bytes() if skel_uasset.is_file() else b""
+                needs_fix = False
+                chf_zi = so_map.get(f"{chf_stem}.chf")
+                if chf_zi:
+                    try:
+                        c_parsed = parse_chf_bytes(zf_so.read(chf_zi), scd, keys, aes)
+                        for p_ref in c_parsed["pieces"]:
+                            cp_lo = Path(p_ref).name.lower()
+                            if cp_lo.endswith(".cps") and cp_lo in so_map:
+                                cp_p = parse_cps_bytes(zf_so.read(so_map[cp_lo]), scd, keys, aes)
+                                sp = skin_files.get(Path(cp_p["xfile"]).name.lower()) or skin_stems.get(Path(cp_p["xfile"]).stem.lower())
+                                if sp and sp.is_file():
+                                    sbytes = decrypt_mxf_or_x_bytes(sp, kskin203)
+                                    for sm in parse_xof_skin_meshes(sbytes, {}, cp_p["mesh_name"]):
+                                        w = sm.get("weights", {})
+                                        if not w:
+                                            needs_fix = True
+                                            break
+                                        if skel_raw and any(bn.encode("ascii", errors="ignore") not in skel_raw for bn in w.keys()):
+                                            needs_fix = True
+                                            break
+                            if needs_fix:
+                                break
+                    except Exception:
+                        pass
+                if not needs_fix:
+                    continue
+
+            rebake_targets[skm_lo] = {"skm_name": skm_name, "chf_stem": chf_stem}
+            unmapped_stems[skm_lo] = chf_stem
+        sorted_keys = sorted(rebake_targets.keys())
+
     if args.limit and args.limit > 0:
         sorted_keys = sorted_keys[: args.limit]
 
     try:
-        for stem_lo in sorted_keys:
-            orig_stem = unmapped_stems[stem_lo]
-            if stem_lo in STATIC_PROP_EXACT or stem_lo.startswith(STATIC_PROP_PREFIXES):
+        for job_key in sorted_keys:
+            orig_stem = unmapped_stems[job_key]
+            stem_lo = orig_stem.lower()
+            rebake_meta = rebake_targets.get(job_key)
+            if not rebake_meta and (stem_lo in STATIC_PROP_EXACT or stem_lo.startswith(STATIC_PROP_PREFIXES)):
                 skipped_static.append(orig_stem)
                 continue
             if stem_lo in MISSING_FROM_SLIM_CLIENT:
@@ -879,7 +1016,7 @@ def stage_all(args) -> dict:
                 continue
 
             chf = parse_chf_bytes(zf_so.read(so_map[chf_name]), scd, keys, aes)
-            is_npc = stem_lo.startswith("npc_") or ("npc" in stem_lo)
+            is_npc = (False if rebake_meta else (stem_lo.startswith("npc_") or ("npc" in stem_lo)))
 
             # Resolve .cps pieces
             parsed_pieces = []
@@ -926,14 +1063,19 @@ def stage_all(args) -> dict:
                 wlist.append(w)
                 bone_worlds_dx[f["name"]] = w
 
-            # Parse skin meshes across pieces
+            # Parse skin meshes across pieces (deduplicate skin+mesh across multi-piece .cps)
             all_meshes: list[dict] = []
+            seen_piece_meshes: set[tuple[str, str]] = set()
             for cp in parsed_pieces:
                 xf_name = Path(cp["xfile"]).name.lower()
                 xf_stem = Path(cp["xfile"]).stem.lower()
                 skin_path = skin_files.get(xf_name) or skin_stems.get(xf_stem)
                 if not skin_path or skin_path.stat().st_size == 0:
                     continue
+                pm_key = (skin_path.name.lower(), (cp["mesh_name"] or "").lower())
+                if pm_key in seen_piece_meshes:
+                    continue
+                seen_piece_meshes.add(pm_key)
                 try:
                     skin_bytes = decrypt_mxf_or_x_bytes(skin_path, kskin203)
                     if not skin_bytes:
@@ -1011,7 +1153,7 @@ def stage_all(args) -> dict:
             z_shift_cm = -min_y_dx * scale_cm
 
             cat_dir = "NpcRigged" if is_npc else "CrowsRigged"
-            asset_prefix = f"SKM_Npc_{orig_stem}" if is_npc else f"SKM_Crow_{orig_stem}"
+            asset_prefix = rebake_meta["skm_name"] if rebake_meta else (f"SKM_Npc_{orig_stem}" if is_npc else f"SKM_Crow_{orig_stem}")
             stem_fbx_dir = fbx_dir / asset_prefix
             stem_fbx_dir.mkdir(parents=True, exist_ok=True)
             skm_fbx = str(stem_fbx_dir / f"{asset_prefix}.fbx")
@@ -1030,6 +1172,7 @@ def stage_all(args) -> dict:
                 "chf_stem_lo": stem_lo,
                 "chf_stem": orig_stem,
                 "is_npc": is_npc,
+                "rebake_existing": bool(rebake_meta),
                 "cat_dir": cat_dir,
                 "asset_prefix": asset_prefix,
                 "ue_base_dir": f"/Game/RanChars/{cat_dir}/{asset_prefix}",
@@ -1098,6 +1241,7 @@ def stage_all(args) -> dict:
             "chf_stem_lo": r["chf_stem_lo"],
             "chf_stem": r["chf_stem"],
             "is_npc": r["is_npc"],
+            "rebake_existing": r.get("rebake_existing", False),
             "asset_prefix": r["asset_prefix"],
             "ue_base_dir": r["ue_base_dir"],
             "ue_skel_dir": r["ue_skel_dir"],
@@ -1249,13 +1393,14 @@ def run_blender_worker(job_path: str) -> None:
                     continue
                 lmat = sm["face_mats"][fi] if fi < len(sm["face_mats"]) else 0
                 gmat = local_to_global_mat.get(lmat, 0)
-                # Fan triangulate + flip winding for DX -> Blender handedness
+                flip_w = sm.get("flip_winding", True)
+                # Fan triangulate + flip winding for DX -> Blender handedness (auto-cancels for mirrored rigid frames)
                 v0 = fverts[0] + v_off
                 for k in range(1, len(fverts) - 1):
                     v1 = fverts[k] + v_off
                     v2 = fverts[k + 1] + v_off
                     if len({v0, v1, v2}) == 3:
-                        all_faces.append((v0, v2, v1))
+                        all_faces.append((v0, v2, v1) if flip_w else (v0, v1, v2))
                         all_face_mat_idxs.append(gmat)
 
             for bname, vw_list in sm["weights"].items():
@@ -1424,8 +1569,80 @@ def ue_import_all() -> None:
     anim_ok = 0
     mi_ok = 0
 
+    only_missing_skm = os.environ.get("CROW_ONLY_MISSING_SKM") == "1"
     for item in manifest["ue_jobs"]:
+        if only_missing_skm and (
+            eal.does_asset_exist(item["rigged_asset_path"])
+            or item["chf_stem_lo"] in ("pet_dinosaur", "pet_leopard")
+        ):
+            skm_ok += 1
+            continue
+
         # 1. Import SkeletalMesh FBX
+        dest_skel_dir = item["ue_skel_dir"]
+        full_skel_obj = None
+        if item.get("rebake_existing"):
+            ar = unreal.AssetRegistryHelpers.get_asset_registry()
+            skel_pkg = f"{item['ue_skel_dir']}/{item['asset_prefix']}_Skeleton"
+            skel_obj = f"{skel_pkg}.{item['asset_prefix']}_Skeleton"
+            old_skel = unreal.load_asset(skel_obj) if eal.does_asset_exist(skel_obj) else None
+            if old_skel:
+                try:
+                    old_skel.set_skeleton_preview_mesh(None)
+                    eal.save_asset(skel_obj, only_if_is_dirty=False)
+                except Exception:
+                    pass
+            # Delete local PhysicsAsset, local AnimSequences, and old SKM in dependency order
+            for suffix_del in ("_PhysicsAsset", "Idle", "Walk", "Talk", "Attack", "Skill", "Die", ""):
+                del_obj = f"{item['ue_skel_dir']}/{item['asset_prefix']}{suffix_del}.{item['asset_prefix']}{suffix_del}"
+                if eal.does_asset_exist(del_obj):
+                    eal.delete_asset(del_obj)
+            # Check if _Skeleton still has external referencers (e.g. CrowAnims/*)
+            refs = ar.get_referencers(skel_pkg, unreal.AssetRegistryDependencyOptions()) or []
+            ext_refs = [
+                str(r) for r in refs
+                if not str(r).startswith(item["ue_skel_dir"] + "/")
+            ]
+            if ext_refs or eal.does_asset_exist(f"{item['ue_skel_dir']}/Full/{item['asset_prefix']}_Skeleton.{item['asset_prefix']}_Skeleton"):
+                # Preserve shared _Skeleton for CrowAnims; keep full-bone _Skeleton in /Full and bind SKM in ue_skel_dir to it
+                full_dir = f"{item['ue_skel_dir']}/Full"
+                full_skel_obj = f"{full_dir}/{item['asset_prefix']}_Skeleton.{item['asset_prefix']}_Skeleton"
+                if not eal.does_asset_exist(full_skel_obj):
+                    full_ui = unreal.FbxImportUI()
+                    full_ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH
+                    full_ui.import_mesh = True
+                    full_ui.import_as_skeletal = True
+                    full_ui.import_animations = False
+                    full_ui.import_materials = False
+                    full_ui.import_textures = False
+                    if full_ui.skeletal_mesh_import_data:
+                        if hasattr(full_ui.skeletal_mesh_import_data, "import_morph_targets"):
+                            full_ui.skeletal_mesh_import_data.import_morph_targets = False
+                        if hasattr(full_ui.skeletal_mesh_import_data, "update_skeleton_reference_pose"):
+                            full_ui.skeletal_mesh_import_data.update_skeleton_reference_pose = True
+                    ft = unreal.AssetImportTask()
+                    ft.filename = item["skm_fbx"]
+                    ft.destination_path = full_dir
+                    ft.destination_name = item["asset_prefix"]
+                    ft.replace_existing = True
+                    ft.automated = True
+                    ft.save = True
+                    ft.options = full_ui
+                    asset_tools.import_asset_tasks([ft])
+                    f_skel = unreal.load_asset(full_skel_obj) if eal.does_asset_exist(full_skel_obj) else None
+                    if f_skel:
+                        try:
+                            f_skel.set_skeleton_preview_mesh(None)
+                            eal.save_asset(full_skel_obj, only_if_is_dirty=False)
+                        except Exception:
+                            pass
+                    full_skm_obj = f"{full_dir}/{item['asset_prefix']}.{item['asset_prefix']}"
+                    if eal.does_asset_exist(full_skm_obj):
+                        eal.delete_asset(full_skm_obj)
+            else:
+                if eal.does_asset_exist(skel_obj):
+                    eal.delete_asset(skel_obj)
+
         ui = unreal.FbxImportUI()
         ui.mesh_type_to_import = unreal.FBXImportType.FBXIT_SKELETAL_MESH
         ui.import_mesh = True
@@ -1433,6 +1650,8 @@ def ue_import_all() -> None:
         ui.import_animations = False
         ui.import_materials = False
         ui.import_textures = False
+        if full_skel_obj and eal.does_asset_exist(full_skel_obj):
+            ui.skeleton = unreal.load_asset(full_skel_obj)
         if ui.skeletal_mesh_import_data:
             if hasattr(ui.skeletal_mesh_import_data, "import_morph_targets"):
                 ui.skeletal_mesh_import_data.import_morph_targets = False
@@ -1441,7 +1660,7 @@ def ue_import_all() -> None:
 
         task = unreal.AssetImportTask()
         task.filename = item["skm_fbx"]
-        task.destination_path = item["ue_skel_dir"]
+        task.destination_path = dest_skel_dir
         task.destination_name = item["asset_prefix"]
         task.replace_existing = True
         task.automated = True
@@ -1461,7 +1680,8 @@ def ue_import_all() -> None:
             if ms["png_path"]:
                 t_name = f"T_{ms['tex_stem']}"
                 t_obj = f"{item['ue_base_dir']}/{t_name}.{t_name}"
-                if not eal.does_asset_exist(t_obj):
+                t_existed = eal.does_asset_exist(t_obj)
+                if not t_existed:
                     tt = unreal.AssetImportTask()
                     tt.filename = ms["png_path"]
                     tt.destination_path = item["ue_base_dir"]
@@ -1470,23 +1690,29 @@ def ue_import_all() -> None:
                     tt.automated = True
                     tt.save = True
                     asset_tools.import_asset_tasks([tt])
-                tex = unreal.load_asset(t_obj)
-                if tex:
-                    tex.set_editor_property("srgb", True)
-                    tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_CHARACTER)
-                    eal.save_asset(t_obj, only_if_is_dirty=False)
+                    tex = unreal.load_asset(t_obj)
+                    if tex:
+                        tex.set_editor_property("srgb", True)
+                        tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_CHARACTER)
+                        eal.save_asset(t_obj, only_if_is_dirty=False)
+                else:
+                    tex = unreal.load_asset(t_obj)
 
             mi_name = f"MI_Rig_{ms['tex_stem']}"
             mi_obj = f"{item['ue_base_dir']}/{mi_name}.{mi_name}"
+            mi_existed = eal.does_asset_exist(mi_obj)
             mi = unreal.load_asset(mi_obj)
             if not mi:
                 mi = asset_tools.create_asset(mi_name, item["ue_base_dir"], unreal.MaterialInstanceConstant, mi_factory)
-            if mi:
-                parent_mat = m_masked if ms["masked"] else m_opaque
-                mi.set_editor_property("parent", parent_mat)
-                if tex:
-                    mel.set_material_instance_texture_parameter_value(mi, "BaseColorTex", tex)
+                if mi:
+                    parent_mat = m_masked if ms["masked"] else m_opaque
+                    mi.set_editor_property("parent", parent_mat)
+                    if tex:
+                        mel.set_material_instance_texture_parameter_value(mi, "BaseColorTex", tex)
+                    eal.save_asset(mi_obj, only_if_is_dirty=False)
+            elif not mi_existed:
                 eal.save_asset(mi_obj, only_if_is_dirty=False)
+            if mi:
                 slot_mis[ms["slot_name"]] = mi
                 mi_ok += 1
 
@@ -1563,13 +1789,14 @@ def ue_import_all() -> None:
                 r["RiggedAssetPath"] = imported_stems[lo]
                 updated_rows += 1
 
-    tmp_tsv = tsv_path.with_suffix(".tsv.tmp")
-    with open(tmp_tsv, "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow(fieldnames)
-        for r in rows:
-            w.writerow([r.get(col, "") for col in fieldnames])
-    os.replace(tmp_tsv, tsv_path)
+    if updated_rows > 0:
+        tmp_tsv = tsv_path.with_suffix(".tsv.tmp")
+        with open(tmp_tsv, "w", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, delimiter="\t", lineterminator="\n")
+            w.writerow(fieldnames)
+            for r in rows:
+                w.writerow([r.get(col, "") for col in fieldnames])
+        os.replace(tmp_tsv, tsv_path)
 
     total_mapped = sum(1 for r in rows if (r.get("RiggedAssetPath") or "").strip())
     static_rows = sum(
@@ -1606,6 +1833,8 @@ def main() -> int:
     parser.add_argument("--ue-editor", default=DEFAULT_UE_CMD)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--stems", default="")
+    parser.add_argument("--rebake-crowmxf", action="store_true", help="Re-bake affected SKM_CrowMxf_* assets in-place with rigid weapon bone binding & full skeleton")
+    parser.add_argument("--rebake-all-crowmxf", action="store_true", help="With --rebake-crowmxf, re-bake all 204 SKM_CrowMxf_* assets instead of only detected broken ones")
     parser.add_argument("--stage-only", action="store_true")
     parser.add_argument("--keep-staging", action="store_true")
     args = parser.parse_args()
@@ -1616,7 +1845,7 @@ def main() -> int:
 
     root = project_root()
     uproj = root / "UEZEST.uproject"
-    subprocess.run(["powershell", "-NoProfile", "-Command", "Stop-Process -Name 'UEZEST*','UnrealEditor*' -Force -ErrorAction SilentlyContinue"], check=False)
+    subprocess.run(["powershell", "-NoProfile", "-Command", "Stop-Process -Name 'UnrealEditor*' -Force -ErrorAction SilentlyContinue"], check=False)
     ue_cmd = [
         args.ue_editor,
         uproj.as_posix(),

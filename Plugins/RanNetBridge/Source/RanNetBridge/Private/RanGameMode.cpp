@@ -36,6 +36,7 @@
 #include "Engine/PostProcessVolume.h"
 #include "Engine/GameViewportClient.h"
 #include "Engine/GameInstance.h"
+#include "TimerManager.h"
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
 #include "GameFramework/GameUserSettings.h"
@@ -47,6 +48,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Components/TextRenderComponent.h"
 #include "Components/WidgetComponent.h"
+#include "Components/DecalComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Camera/PlayerCameraManager.h"
 #include "Materials/MaterialInterface.h"
@@ -230,6 +232,11 @@ void ARanPlayerController::BeginPlay()
 		if (GConfig->GetBool(IniSec, TEXT("bCloudShadowsEnabled"), bIniCloudShadows, GGameUserSettingsIni))
 		{
 			bCloudShadowsEnabled = bIniCloudShadows;
+		}
+		bool bIniSkillQuickCast = false;
+		if (GConfig->GetBool(IniSec, TEXT("bSkillQuickCast"), bIniSkillQuickCast, GGameUserSettingsIni))
+		{
+			bSkillQuickCast = bIniSkillQuickCast;
 		}
 	}
 
@@ -480,6 +487,13 @@ void ARanPlayerController::BeginPlay()
 			Net->OnClubAllianceAsk.AddDynamic(this, &ARanPlayerController::HandleClubAllianceAsk);
 			Net->OnClubAlliancesUpdated.AddDynamic(this, &ARanPlayerController::HandleClubAlliancesUpdated);
 			Net->OnTradeItemRegist.AddDynamic(this, &ARanPlayerController::HandleTradeItemRegist);
+			Net->OnClubStorageMoneyUpdated.AddDynamic(this, &ARanPlayerController::HandleClubStorageMoneyUpdated);
+			Net->OnClubStorageListUpdated.AddDynamic(this, &ARanPlayerController::HandleClubStorageListUpdated);
+			Net->OnClubStorageItemReceived.AddDynamic(this, &ARanPlayerController::HandleClubStorageItemReceived);
+			Net->OnClubStorageItemRemoved.AddDynamic(this, &ARanPlayerController::HandleClubStorageItemRemoved);
+			Net->OnClubStorageReset.AddDynamic(this, &ARanPlayerController::HandleClubStorageReset);
+			Net->OnClubSubMasterFeedback.AddDynamic(this, &ARanPlayerController::HandleClubSubMasterFeedback);
+			Net->OnClubSubMasterUpdated.AddDynamic(this, &ARanPlayerController::HandleClubSubMasterUpdated);
 
 			if (bAutoTestMode)
 			{
@@ -1212,6 +1226,7 @@ void ARanPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	FRanLevelEffectManager::ClearEffectsForWorld(GetWorld());
 	FRanMapPropManager::ClearPropsForWorld(GetWorld());
 	FRanVfxAudioManager::ClearPoolsForWorld(GetWorld());
+	FRanVfxAudioManager::ClearAllPersistentDropEgpAuras();
 	RemotePlayerManager.Reset();
 	if (RootOverlay.IsValid() && GEngine && GEngine->GameViewport)
 	{
@@ -1882,8 +1897,8 @@ void ARanPlayerController::BuildSlateUI()
 
 	// 2. Authentic RAN Right-Side Vertical Character Select Panel ("เลือกตัวละคร")
 	SAssignNew(CharSelectPanelBox, SBox)
-	.WidthOverride(264.0f)
-	.HeightOverride(560.0f)
+	.WidthOverride(332.0f)
+	.HeightOverride(568.0f)
 	[
 		MakeRanWindowFrame(TEXT("เลือกตัวละคร"),
 			SNew(SBox).Padding(FMargin(10.0f, 8.0f))
@@ -1896,6 +1911,7 @@ void ARanPlayerController::BuildSlateUI()
 					.Text(FText::FromString(TEXT("เลือกตัวละครเพื่อเข้าสู่โลกเกม\nสถาบัน SacredGate")))
 					.ColorAndOpacity(FSlateColor(RanSRGB(235, 238, 242, 255)))
 					.Justification(ETextJustify::Center)
+					.AutoWrapText(true)
 				]
 				+ SVerticalBox::Slot().FillHeight(1.0f)
 				[
@@ -2259,14 +2275,20 @@ void ARanPlayerController::BuildSlateUI()
 					]
 				]
 			]
-			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 1.0f, 0.0f, 0.0f)
+			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 3.0f, 0.0f, 0.0f)
 			[
-				SAssignNew(GoldExpTextBlock, STextBlock)
-				.Font(TinyFont)
-				.Text(FText::FromString(TEXT("Gold: 0 | EXP: 0 / 0 (0.00%)")))
-				.ColorAndOpacity(FSlateColor(RanSRGB(255, 232, 130, 255)))
-				.ShadowOffset(FVector2D(1.0f, 1.0f))
-				.ShadowColorAndOpacity(FLinearColor::Black)
+				SNew(SBorder)
+				.BorderImage(WhiteBrush)
+				.BorderBackgroundColor(RanSRGB(10, 14, 22, 198))
+				.Padding(FMargin(7.0f, 2.5f))
+				[
+					SAssignNew(GoldExpTextBlock, STextBlock)
+					.Font(TinyFont)
+					.Text(FText::FromString(TEXT("Gold: 0 | EXP: 0 / 0 (0.00%)")))
+					.ColorAndOpacity(FSlateColor(RanSRGB(255, 232, 130, 255)))
+					.ShadowOffset(FVector2D(1.0f, 1.0f))
+					.ShadowColorAndOpacity(FLinearColor::Black)
+				]
 			]
 		]
 		// Horizontal Quick-Item Potion Tray (Q E R A S D) in Soft-Tone Frosted Glass Frame
@@ -2318,7 +2340,7 @@ void ARanPlayerController::BuildSlateUI()
 		]
 		+ SVerticalBox::Slot().AutoHeight()
 		[
-			SNew(SBox).WidthOverride(312.0f).HeightOverride(72.0f)
+			SAssignNew(TargetHPBox, SBox).WidthOverride(312.0f).HeightOverride(72.0f)
 			[
 				SNew(SOverlay)
 				+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
@@ -2963,9 +2985,10 @@ void ARanPlayerController::BuildSlateUI()
 				? StaticCastSharedRef<SWidget>(SNew(SImage).Image(SlotArt.Get()))
 				: StaticCastSharedRef<SWidget>(
 					SNew(STextBlock)
-					.Font(TinyFont)
+					.Font(SlotLabel.Len() > 6 ? GetThaiFont(6) : TinyFont)
 					.Text(FText::FromString(SlotLabel))
 					.ColorAndOpacity(FSlateColor(RanSRGB(135, 142, 154, 255)))
+					.Justification(ETextJustify::Center)
 				)
 			]
 			+ SOverlay::Slot().HAlign(HAlign_Fill).VAlign(VAlign_Fill)
@@ -2974,7 +2997,7 @@ void ARanPlayerController::BuildSlateUI()
 				.Visibility(EVisibility::Collapsed)
 			];
 
-		TSharedRef<SWidget> SlotWidget = SNew(SBox).WidthOverride(34.0f).HeightOverride(34.0f)
+		TSharedRef<SWidget> SlotWidget = SNew(SBox).WidthOverride(42.0f).HeightOverride(36.0f)
 		[
 			SNew(SBorder)
 			.BorderImage(WhiteBrush)
@@ -3034,15 +3057,18 @@ void ARanPlayerController::BuildSlateUI()
 	}
 
 	SAssignNew(CharacterPanelBox, SBox)
-	.WidthOverride(472.0f)
-	.HeightOverride(478.0f)
+	.WidthOverride(508.0f)
+	.HeightOverride(490.0f)
+	.MinDesiredHeight(490.0f)
 	[
 		MakeRanWindowFrame(TEXT("ข้อมูลตัวละคร"),
+			SNew(SBox).MinDesiredHeight(456.0f)
+			[
 			SNew(SHorizontalBox)
 			// Left Column: Character Header + Full 20 EMSLOT Equipment Layout (8 + 4 + 8)
 			+ SHorizontalBox::Slot().AutoWidth().Padding(6.0f, 6.0f, 3.0f, 6.0f)
 			[
-				SNew(SBox).WidthOverride(248.0f)
+				SNew(SBox).WidthOverride(264.0f).MinDesiredHeight(444.0f)
 				[
 					SNew(SBorder)
 					.BorderImage(WhiteBrush)
@@ -3083,6 +3109,8 @@ void ARanPlayerController::BuildSlateUI()
 							]
 							+ SVerticalBox::Slot().FillHeight(1.0f)
 							[
+								SNew(SBox).MinDesiredHeight(336.0f)
+								[
 								SNew(SHorizontalBox)
 								// Left column: 8 armor/costume slots (0,1,2,3,4,14,18,19)
 								+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
@@ -3168,6 +3196,7 @@ void ARanPlayerController::BuildSlateUI()
 									+ SVerticalBox::Slot().AutoHeight().Padding(0, 2)[ MakeEquipSlot(17, TEXT("ประดับซ้าย")) ]
 								]
 							]
+							]
 						]
 					]
 				]
@@ -3219,6 +3248,7 @@ void ARanPlayerController::BuildSlateUI()
 						]
 					]
 				]
+			]
 			],
 			true,
 			FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleCharacterClicked)
@@ -3756,9 +3786,14 @@ void ARanPlayerController::BuildSlateUI()
 		]
 	];
 
-	// Tab 3: Key Setting (Full FRanKeySettings editor + conflict check)
+	// Tab 3: Key Setting (Full FRanKeySettings editor + conflict check + Quick-Cast toggle)
 	SAssignNew(SettingsTabPages[3], SVerticalBox)
 	+ SVerticalBox::Slot().AutoHeight().Padding(8, 6, 8, 2)
+	[
+		MakeCheckboxRow(TEXT("ร่ายสกิลทันทีเมื่อกด 1-9/0 (Quick-Cast) [ปิด = เลือกแล้วคลิกขวาตาม PC]"), SkillQuickCastCheckboxImg, bSkillQuickCast,
+			FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleSkillQuickCastClicked))
+	]
+	+ SVerticalBox::Slot().AutoHeight().Padding(8, 4, 8, 2)
 	[
 		SAssignNew(KeyBindingConflictText, STextBlock).Font(TinyFont)
 		.Text(FText::FromString(TEXT("คลิกปุ่มคีย์ลัดด้านล่างแล้วกดปุ่มใหม่ที่ต้องการ (Esc เพื่อยกเลิก)")))
@@ -4920,10 +4955,81 @@ void ARanPlayerController::RefreshUIState()
 		const bool bAllowDof = bCharRimAndDofEnabled && (ActiveGraphicsQuality >= 2);
 		RanChar->ApplyCharacterShadowQuality(ActiveGraphicsQuality);
 		RanChar->SetCharSelectStudioMode((UIPhase == 0 || UIPhase == 1), bAllowDof);
+		ApplyCharSelectStudioVisualTuning(UIPhase == 0 || UIPhase == 1);
 		const bool bNpcOpen = (UIPhase == 2) && !bPhotoModeActive && (bNpcDialogOpen || bShopOpen || bNpcShopOpen || bNpcExchangeOpen);
 		RanChar->SetNpcDialogDofActive(bNpcOpen && bAllowDof);
 	}
 	RefreshLocalPlayerNameplate();
+}
+
+void ARanPlayerController::ApplyCharSelectStudioVisualTuning(bool bActive)
+{
+	if (!bActive) return;
+	UWorld* World = GetWorld();
+	if (!World) return;
+
+	// Closer to PC lobby01: lift world lights slightly from 0.15x pitch-black void and hide/soften the enclosing black cyclorama cylinder
+	for (TActorIterator<ADirectionalLight> It(World); It; ++It)
+	{
+		if (UDirectionalLightComponent* DLC = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
+		{
+			if (DLC->Intensity < 1.2f)
+			{
+				DLC->SetIntensity(1.35f);
+				DLC->MarkRenderStateDirty();
+			}
+		}
+	}
+	for (TActorIterator<ASkyLight> It(World); It; ++It)
+	{
+		if (USkyLightComponent* SLC = It->GetLightComponent())
+		{
+			if (SLC->Intensity < 0.75f)
+			{
+				SLC->SetIntensity(0.85f);
+				SLC->MarkRenderStateDirty();
+			}
+		}
+	}
+
+	for (TActorIterator<AActor> It(World); It; ++It)
+	{
+		AActor* A = *It;
+		if (!A || !A->Tags.Contains(TEXT("RanCharSelectStudio"))) continue;
+		TInlineComponentArray<UStaticMeshComponent*> Meshes;
+		A->GetComponents(Meshes);
+		for (UStaticMeshComponent* SMC : Meshes)
+		{
+			if (!SMC) continue;
+			if (SMC->GetName().Contains(TEXT("CharSelectStudioBackdrop")))
+			{
+				// Reveal the 3D RAN campus twilight environment behind the glowing pedestal instead of a pitch-black wall
+				SMC->SetVisibility(false, true);
+			}
+		}
+		TInlineComponentArray<UPointLightComponent*> Lights;
+		A->GetComponents(Lights);
+		for (UPointLightComponent* PLC : Lights)
+		{
+			if (!PLC) continue;
+			const FString LName = PLC->GetName();
+			if (LName.Contains(TEXT("CharSelectKeyLight")))
+			{
+				PLC->SetIntensity(26.0f);
+				PLC->SetLightColor(FLinearColor(1.00f, 0.93f, 0.84f));
+			}
+			else if (LName.Contains(TEXT("CharSelectRimLight")))
+			{
+				PLC->SetIntensity(30.0f);
+				PLC->SetLightColor(FLinearColor(0.45f, 0.80f, 1.00f));
+			}
+			else if (LName.Contains(TEXT("CharSelectFillLight")))
+			{
+				PLC->SetIntensity(18.0f);
+				PLC->SetLightColor(FLinearColor(0.85f, 0.90f, 1.00f));
+			}
+		}
+	}
 }
 
 void ARanPlayerController::RefreshVitalsHUD()
@@ -4994,9 +5100,17 @@ void ARanPlayerController::RefreshTargetHUD()
 	}
 	if (!bShow) return;
 
+	const FSyncedEntity* TarEnt = (SelectedTargetCrowType != 0) ? SpawnedCrows.Find(SelectedTargetID) : nullptr;
+	const bool bIsMarker = (SelectedTargetCrowType == 8 || SelectedTargetCrowType == 9 || (TarEnt && (TarEnt->NativeCrowType == 8 || TarEnt->NativeCrowType == 9)));
+	const bool bHideHP = (SelectedTargetCrowType == 1 || bIsMarker || (TarEnt && (TarEnt->bHideHPBar || TarEnt->bIsNpc)));
+
 	if (TargetNameTextBlock.IsValid())
 	{
 		TargetNameTextBlock->SetText(FText::FromString(SelectedTargetName));
+	}
+	if (TargetHPBox.IsValid())
+	{
+		TargetHPBox->SetVisibility(bHideHP ? EVisibility::Collapsed : EVisibility::Visible);
 	}
 	const int32 SafeMax = FMath::Max(SelectedTargetMaxHP, 1);
 	const float Pct = FMath::Clamp(static_cast<float>(SelectedTargetHP) / static_cast<float>(SafeMax), 0.0f, 1.0f);
@@ -5009,28 +5123,49 @@ void ARanPlayerController::RefreshTargetHUD()
 	{
 		TargetActionRow->ClearChildren();
 		const FSlateFontInfo BtnFont = GetThaiFont(8);
-		if (SelectedTargetCrowType == 1) // Friendly NPC -> Open Shop Window / Sell
+		if (SelectedTargetCrowType == 1 && !bIsMarker) // Friendly NPC -> Open Shop/Talk or Sell
 		{
-			TargetActionRow->AddSlot().FillWidth(0.5f).Padding(1.0f)
-			[
-				SNew(SButton)
-				.ButtonStyle(&RanButtonStyle)
-				.ContentPadding(FMargin(4.0f, 2.0f))
-				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleShopClicked))
+			URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+			const bool bHasShop = (Net && TarEnt && Net->HasCrowSaleOrShop(TarEnt->NativeMainID, TarEnt->NativeSubID));
+			if (bHasShop)
+			{
+				TargetActionRow->AddSlot().FillWidth(0.5f).Padding(1.0f)
 				[
-					SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("เปิดร้านค้า NPC"))).ColorAndOpacity(FSlateColor(RanSRGB(245, 240, 210, 255))).Justification(ETextJustify::Center)
-				]
-			];
-			TargetActionRow->AddSlot().FillWidth(0.5f).Padding(1.0f)
-			[
-				SNew(SButton)
-				.ButtonStyle(&RanButtonStyle)
-				.ContentPadding(FMargin(4.0f, 2.0f))
-				.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcQuickSellClicked))
+					SNew(SButton)
+					.ButtonStyle(&RanButtonStyle)
+					.ContentPadding(FMargin(4.0f, 2.0f))
+					.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnToggleShopClicked))
+					[
+						SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("เปิดร้านค้า NPC"))).ColorAndOpacity(FSlateColor(RanSRGB(245, 240, 210, 255))).Justification(ETextJustify::Center)
+					]
+				];
+				TargetActionRow->AddSlot().FillWidth(0.5f).Padding(1.0f)
 				[
-					SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("ขายของให้ NPC"))).ColorAndOpacity(FSlateColor(RanSRGB(210, 245, 215, 255))).Justification(ETextJustify::Center)
-				]
-			];
+					SNew(SButton)
+					.ButtonStyle(&RanButtonStyle)
+					.ContentPadding(FMargin(4.0f, 2.0f))
+					.OnClicked(FOnClicked::CreateUObject(this, &ARanPlayerController::OnNpcQuickSellClicked))
+					[
+						SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("ขายของให้ NPC"))).ColorAndOpacity(FSlateColor(RanSRGB(210, 245, 215, 255))).Justification(ETextJustify::Center)
+					]
+				];
+			}
+			else
+			{
+				TargetActionRow->AddSlot().FillWidth(1.0f).Padding(1.0f)
+				[
+					SNew(SButton)
+					.ButtonStyle(&RanButtonStyle)
+					.ContentPadding(FMargin(4.0f, 2.0f))
+					.OnClicked(FOnClicked::CreateLambda([this]() {
+						OpenNpcDialog(SelectedTargetName, SelectedTargetID);
+						return FReply::Handled();
+					}))
+					[
+						SNew(STextBlock).Font(BtnFont).Text(FText::FromString(TEXT("สนทนากับ NPC"))).ColorAndOpacity(FSlateColor(RanSRGB(210, 238, 255, 255))).Justification(ETextJustify::Center)
+					]
+				];
+			}
 			TargetActionRow->SetVisibility(EVisibility::Visible);
 		}
 		else if (SelectedTargetCrowType == 0) // Remote Player -> Party Invite + Trade Request + Duel
@@ -5949,6 +6084,7 @@ FReply ARanPlayerController::OnDisconnectClicked()
 		}
 	}
 	ClearTarget();
+	ClearPendingSkillApproach();
 	bHasPendingPartyInvite = false;
 	PendingPartyID = 0;
 	PendingPartyMasterID = 0;
@@ -5963,6 +6099,7 @@ FReply ARanPlayerController::OnDisconnectClicked()
 	FRanLevelEffectManager::ClearEffectsForWorld(GetWorld());
 	FRanMapPropManager::ClearPropsForWorld(GetWorld());
 	FRanVfxAudioManager::ClearMapAmbientSoundsForWorld(GetWorld());
+	FRanVfxAudioManager::ClearAllPersistentDropEgpAuras();
 	ApplyCurrentStyle3Visuals(false);
 	RefreshUIState();
 	return FReply::Handled();
@@ -6489,6 +6626,7 @@ void ARanPlayerController::HandleCharacterIdsReceived(const TArray<int32>& Chara
 								.Font(CardSubFont)
 								.Text(FText::FromString(SubTitle))
 								.ColorAndOpacity(FSlateColor(FLinearColor(0.72f, 0.76f, 0.82f)))
+								.AutoWrapText(true)
 							]
 						]
 					]
@@ -6590,20 +6728,26 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		}
 	}
 	const int32 InitHP = FMath::Max(CrowInfo.NowHP, 1);
-	const bool bIsBoss = (InitHP >= 1500) || ChfAssetName.Contains(TEXT("boss"));
-	const bool bIsExplicitMob = ChfAssetName.Contains(TEXT("mob_")) || CrowRealName.Contains(TEXT("Vulgarian")) || CrowRealName.Contains(TEXT("Hime")) || CrowRealName.Contains(TEXT("Punk"));
-	const bool bIsNpc = !bIsExplicitMob && (
-		ChfAssetName.Contains(TEXT("npc")) ||
-		CrowRealName.Contains(TEXT("Shop")) || CrowRealName.Contains(TEXT("Guard")) ||
-		CrowRealName.Contains(TEXT("Nurse")) || CrowRealName.Contains(TEXT("Teacher")) ||
-		CrowRealName.Contains(TEXT("Instructor")) || CrowRealName.Contains(TEXT("Storage")) ||
-		CrowRealName.Contains(TEXT("Guide")) || CrowRealName.Contains(TEXT("Student")) ||
-		CrowRealName.Contains(TEXT("Vendor")) || CrowRealName.Contains(TEXT("Manager")) ||
-		CrowRealName.Contains(TEXT("Promotion")) || CrowRealName.Contains(TEXT("ร้าน")) ||
-		CrowRealName.Contains(TEXT("พยาบาล")) || CrowRealName.Contains(TEXT("คลัง")) ||
-		CrowRealName.Contains(TEXT("รถ")) || CrowRealName.Contains(TEXT("อาจารย์")) ||
-		CrowRealName.Contains(TEXT("แลก")) || CrowRealName.Contains(TEXT("ผู้ดูแล")) ||
-		CrowRealName.Contains(TEXT("กิจกรรม")));
+	const int32 RegCrowType = NetSubsystem ? NetSubsystem->GetCrowTypeFromRegistry(CrowInfo.NativeMainID, CrowInfo.NativeSubID) : 0;
+	const bool bIsZoneOrGateMarker =
+		(RegCrowType == 8 || RegCrowType == 9) ||
+		ChfAssetName.Contains(TEXT("npc_danmal")) ||
+		ChfAssetName.Equals(TEXT("trans"), ESearchCase::IgnoreCase);
+	bool bIsNpc = false;
+	if (RegCrowType > 0)
+	{
+		// EMCROW: 1=NPC, 2=MOB, 5=PET, 6=SUMMON, 7=MATERIAL, 8=ZONE_NAME, 9=GATE_NAME
+		bIsNpc = (RegCrowType == 1 || RegCrowType == 5 || RegCrowType == 7 || RegCrowType == 8 || RegCrowType == 9);
+	}
+	else
+	{
+		bIsNpc = bIsZoneOrGateMarker ||
+			(NetSubsystem && NetSubsystem->HasCrowSaleOrShop(CrowInfo.NativeMainID, CrowInfo.NativeSubID)) ||
+			ChfAssetName.StartsWith(TEXT("npc"));
+	}
+	const bool bIsBoss = !bIsNpc && ((InitHP >= 1500) || ChfAssetName.Contains(TEXT("boss")));
+	const bool bHideHPBar = bIsZoneOrGateMarker || bIsNpc;
+	const int32 EffectiveNativeCrowType = (RegCrowType > 0) ? RegCrowType : (bIsZoneOrGateMarker ? 8 : (bIsNpc ? 1 : 2));
 
 	const FString BaseName = CrowRealName;
 	const FString FullLabel = CrowRealName;
@@ -6688,8 +6832,10 @@ void ARanPlayerController::HandleCrowSpawned(const FRanCrowInfo& CrowInfo)
 		E.LastRanPos = CrowInfo.RanPos;
 		E.DisplayName = BaseName;
 		E.CrowType = bIsNpc ? 1 : 2;
+		E.NativeCrowType = EffectiveNativeCrowType;
 		E.bIsBoss = bIsBoss;
 		E.bIsNpc = bIsNpc;
+		E.bHideHPBar = bHideHPBar;
 		E.EntityID = CrowInfo.GlobID;
 		E.NativeMainID = CrowInfo.NativeMainID;
 		E.NativeSubID = CrowInfo.NativeSubID;
@@ -7118,6 +7264,7 @@ void ARanPlayerController::HandleDropItemSpawned(const FRanDropItemInfo& ItemInf
 	const FVector Pos = FRanRemotePlayerManager::SnapPosToGround(this, ItemInfo.RanPos, 0.0f);
 	FString ItemName = FString::Printf(TEXT("Item (%d,%d)"), ItemInfo.NativeMainID, ItemInfo.NativeSubID);
 	FString DropMeshPath;
+	FString DropEgpStem;
 	bool bIsRareDrop = false;
 	if (UGameInstance* GI = GetGameInstance())
 	{
@@ -7125,6 +7272,7 @@ void ARanPlayerController::HandleDropItemSpawned(const FRanDropItemInfo& ItemInf
 		{
 			ItemName = Net->GetItemName(ItemInfo.NativeMainID, ItemInfo.NativeSubID);
 			DropMeshPath = Net->GetItemDropMeshPath(ItemInfo.NativeMainID, ItemInfo.NativeSubID, bIsRareDrop);
+			DropEgpStem = Net->GetItemDropEgpStem(ItemInfo.NativeMainID, ItemInfo.NativeSubID);
 		}
 	}
 	const FString Label = (ItemInfo.TurnNum > 1)
@@ -7136,6 +7284,10 @@ void ARanPlayerController::HandleDropItemSpawned(const FRanDropItemInfo& ItemInf
 	if (AActor* Actor = SpawnDroppedLootActor(Pos, false, Label, Tag, Nameplate, DropMeshPath, bIsRareDrop))
 	{
 		SpawnedItems.Add(ItemInfo.GlobID, { Actor, Nameplate, 3, ItemInfo.GlobID, Label });
+		if (!DropEgpStem.IsEmpty())
+		{
+			FRanVfxAudioManager::SpawnPersistentDropEgpAura(GetWorld(), ItemInfo.GlobID, DropEgpStem, Pos);
+		}
 		FRanGraphicsOptimizer::OptimizeActor(Actor, ActiveGraphicsQuality);
 		AppendChatLine(FString::Printf(TEXT("[Drop] พบ %s (คลิกหรือกด Space เพื่อเก็บ)"), *Label));
 		RefreshVitalsHUD();
@@ -7201,6 +7353,7 @@ void ARanPlayerController::HandleEntityRemoved(int32 CrowType, int32 EntityID)
 	}
 	else if (CrowType == 3) // CROW_ITEM
 	{
+		FRanVfxAudioManager::RemovePersistentDropEgpAura(EntityID);
 		if (FDroppedLoot* Item = SpawnedItems.Find(EntityID))
 		{
 			if (AActor* A = Item->Actor.Get()) A->Destroy();
@@ -7704,13 +7857,54 @@ void ARanPlayerController::UpdateSkillVfx(float DeltaTime)
 UTexture2D* ARanPlayerController::LoadRanUiTexture(const FString& FileStem)
 {
 	if (FileStem.IsEmpty()) return nullptr;
-	const FString Key = FileStem.ToLower();
+	FString CleanStem = FileStem.TrimStartAndEnd();
+	CleanStem.ReplaceInline(TEXT("\\"), TEXT("/"));
+	for (const TCHAR* Ext : { TEXT(".dds"), TEXT(".tga"), TEXT(".png"), TEXT(".bmp") })
+	{
+		if (CleanStem.EndsWith(Ext, ESearchCase::IgnoreCase))
+		{
+			CleanStem.LeftChopInline(FCString::Strlen(Ext));
+			break;
+		}
+	}
+	const FString Key = CleanStem.ToLower();
 	if (TObjectPtr<UTexture2D>* Cached = LoadedRanUiTextures.Find(Key))
 	{
 		return Cached->Get();
 	}
-	const FString FullPath = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("RanUI"), Key + TEXT(".png"));
-	UTexture2D* Tex = FPaths::FileExists(FullPath) ? FImageUtils::ImportFileAsTexture2D(FullPath) : nullptr;
+
+	UTexture2D* Tex = nullptr;
+	const FString RanUiDir = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("RanUI"));
+	const TArray<FString> FileCandidates = {
+		FPaths::Combine(RanUiDir, Key + TEXT(".png")),
+		FPaths::Combine(RanUiDir, CleanStem + TEXT(".png")),
+		FPaths::Combine(RanUiDir, TEXT("T_Icon_") + Key + TEXT(".png")),
+		FPaths::Combine(FPaths::ProjectContentDir(), TEXT("RanIcons"), Key + TEXT(".png"))
+	};
+	for (const FString& Path : FileCandidates)
+	{
+		if (FPaths::FileExists(Path))
+		{
+			Tex = FImageUtils::ImportFileAsTexture2D(Path);
+			if (Tex) break;
+		}
+	}
+
+	if (!Tex && !Key.Contains(TEXT("/")))
+	{
+		const TArray<FString> AssetCandidates = {
+			FString::Printf(TEXT("/Game/RanUI/%s.%s"), *Key, *Key),
+			FString::Printf(TEXT("/Game/RanUI/T_Icon_%s.T_Icon_%s"), *Key, *Key),
+			FString::Printf(TEXT("/Game/RanIcons/%s.%s"), *Key, *Key),
+			FString::Printf(TEXT("/Game/RanIcons/T_Icon_%s.T_Icon_%s"), *Key, *Key)
+		};
+		for (const FString& AssetPath : AssetCandidates)
+		{
+			Tex = LoadObject<UTexture2D>(nullptr, *AssetPath);
+			if (Tex) break;
+		}
+	}
+
 	LoadedRanUiTextures.Add(Key, Tex);
 	return Tex;
 }
@@ -7720,14 +7914,20 @@ TSharedPtr<FSlateBrush> ARanPlayerController::MakeRanIconBrush(const FString& Fi
 	UTexture2D* Tex = LoadRanUiTexture(FileStem);
 	if (!Tex) return nullptr;
 
-	const float W = static_cast<float>(FMath::Max(Tex->GetSizeX(), 1));
-	const float H = static_cast<float>(FMath::Max(Tex->GetSizeY(), 1));
+	const int32 TexW = FMath::Max(Tex->GetSizeX(), 1);
+	const int32 TexH = FMath::Max(Tex->GetSizeY(), 1);
+	const float W = static_cast<float>(TexW);
+	const float H = static_cast<float>(TexH);
 	// RAN Online standard icon cell size is 35x35 pixels on atlas sheets
 	constexpr float TilePx = 35.0f;
-	const float U0 = FMath::Clamp((IconX * TilePx) / W, 0.0f, 1.0f);
-	const float V0 = FMath::Clamp((IconY * TilePx) / H, 0.0f, 1.0f);
-	const float U1 = FMath::Clamp(((IconX + 1) * TilePx) / W, 0.0f, 1.0f);
-	const float V1 = FMath::Clamp(((IconY + 1) * TilePx) / H, 0.0f, 1.0f);
+	const int32 MaxCols = FMath::Max(1, TexW / 35);
+	const int32 MaxRows = FMath::Max(1, TexH / 35);
+	const int32 SafeX = FMath::Clamp(IconX, 0, MaxCols - 1);
+	const int32 SafeY = FMath::Clamp(IconY, 0, MaxRows - 1);
+	const float U0 = FMath::Clamp((SafeX * TilePx) / W, 0.0f, 1.0f);
+	const float V0 = FMath::Clamp((SafeY * TilePx) / H, 0.0f, 1.0f);
+	const float U1 = FMath::Clamp(((SafeX + 1) * TilePx) / W, 0.0f, 1.0f);
+	const float V1 = FMath::Clamp(((SafeY + 1) * TilePx) / H, 0.0f, 1.0f);
 
 	TSharedPtr<FSlateBrush> Brush = MakeShared<FSlateBrush>();
 	Brush->SetResourceObject(Tex);
@@ -7972,60 +8172,258 @@ void ARanPlayerController::UpdateHotbarCooldowns(float DeltaTime)
 	}
 }
 
+void ARanPlayerController::ClearPendingSkillApproach()
+{
+	PendingSkillSlot = -1;
+	PendingSkillMainID = -1;
+	PendingSkillSubID = -1;
+	PendingSkillTargetCrowType = -1;
+	PendingSkillTargetID = -1;
+	PendingSkillApproachTimer = 0.0f;
+	PendingWeaponSwapWaitTimer = 0.0f;
+}
+
 void ARanPlayerController::TriggerSkillSlot(int32 SlotIndex)
 {
 	if (!SkillHotbar.IsValidIndex(SlotIndex)) return;
 	FHotbarSkillSlot& S = SkillHotbar[SlotIndex];
-	if (S.CooldownRemaining > 0.0f) return;
-
-	if (S.MainID < 0)
+	if (S.MainID < 0 || S.SubID < 0)
 	{
 		UE_LOG(LogTemp, Verbose, TEXT("[Skill] Slot [%d] is empty"), SlotIndex + 1);
 		return;
 	}
 
-	S.CooldownRemaining = S.CooldownDuration;
-	RefreshHotbarUI();
+	URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (!Net) return;
+
+	FRanSkillMeta Meta;
+	const bool bHasMeta = Net->GetSkillMeta(S.MainID, S.SubID, Meta);
+	const bool bSelfOrGroundTargetSkill = (bHasMeta && (Meta.TargetType == 0 || Meta.TargetType == 3 || Meta.TargetType == 4)); // TAR_SELF=0, TAR_ZONE=3, TAR_SPECIFIC=4
 
 	ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn());
+	const FVector CasterPos = RanChar ? RanChar->GetActorLocation() : FVector::ZeroVector;
 
-	FVector TargetUE = RanChar ? RanChar->GetActorLocation() : FVector::ZeroVector;
-	if (AActor* T = SelectedTargetActor.Get())
+	int32 UseCrowType = SelectedTargetCrowType;
+	int32 UseTargetID = SelectedTargetID;
+	AActor* TargetActor = SelectedTargetActor.Get();
+	if (bSelfOrGroundTargetSkill && (UseTargetID < 0 || !TargetActor || Meta.ImpactSide == 0))
 	{
-		TargetUE = T->GetActorLocation();
+		UseCrowType = 0;
+		UseTargetID = Net->GetLocalGaeaID();
+		TargetActor = RanChar;
+	}
+
+	FVector TargetUE = CasterPos;
+	if (TargetActor)
+	{
+		TargetUE = TargetActor->GetActorLocation();
+	}
+
+	float EffectiveDistRan = 0.0f;
+	if (TargetActor && TargetActor != RanChar)
+	{
+		const FVector CasterRan = URanNetBridgeSubsystem::UnrealPosToRanPos(CasterPos);
+		const FVector TargetRanPos = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
+		const float CenterDistRan = FVector::Dist2D(CasterRan, TargetRanPos);
+		EffectiveDistRan = FMath::Max(0.0f, CenterDistRan - 14.0f);
+	}
+
+	const int32 RawLearnedLv = Net->GetLearnedSkillLevel(S.MainID, S.SubID);
+	const int32 ValidateLv = Net->IsConnected() ? RawLearnedLv : FMath::Max(0, RawLearnedLv);
+	const int32 LearnedLv = FMath::Max(0, RawLearnedLv);
+	const ERanSkillCheckResult CheckRes = Net->ValidateSkillUse(
+		S.MainID, S.SubID, UseCrowType, UseTargetID, EffectiveDistRan, ValidateLv, false);
+
+	auto EmitSkillFail = [&](const FString& Msg)
+	{
+		const double Now = FPlatformTime::Seconds();
+		if (Now - LastSkillErrorChatTime >= 0.85)
+		{
+			LastSkillErrorChatTime = Now;
+			AppendChatLine(Msg, 3);
+		}
+	};
+
+	if (CheckRes == ERanSkillCheckResult::NeedSwapWeapon)
+	{
+		const bool bAlreadyWaitingSwap = (PendingSkillSlot == SlotIndex && PendingSkillMainID == S.MainID && PendingSkillSubID == S.SubID && PendingWeaponSwapWaitTimer > 0.0f);
+		if (!bAlreadyWaitingSwap)
+		{
+			Net->SendSlotChange();
+			PendingSkillSlot = SlotIndex;
+			PendingSkillMainID = S.MainID;
+			PendingSkillSubID = S.SubID;
+			PendingSkillTargetCrowType = UseCrowType;
+			PendingSkillTargetID = UseTargetID;
+			PendingWeaponSwapWaitTimer = 0.90f;
+			PendingSkillApproachTimer = 8.0f;
+			EmitSkillFail(TEXT("[Skill] สลับช่องอาวุธอัตโนมัติเพื่อใช้สกิล..."));
+		}
+		return;
+	}
+
+	if (CheckRes == ERanSkillCheckResult::OutOfRange && TargetActor && TargetActor != RanChar)
+	{
+		PendingSkillSlot = SlotIndex;
+		PendingSkillMainID = S.MainID;
+		PendingSkillSubID = S.SubID;
+		PendingSkillTargetCrowType = UseCrowType;
+		PendingSkillTargetID = UseTargetID;
+		PendingWeaponSwapWaitTimer = 0.0f;
+		PendingSkillApproachTimer = 8.0f;
 		if (RanChar)
 		{
-			const FVector Dir = TargetUE - RanChar->GetActorLocation();
+			RanChar->MoveToWorldLocation(TargetUE);
+		}
+		return;
+	}
+
+	if (CheckRes != ERanSkillCheckResult::OK)
+	{
+		ClearPendingSkillApproach();
+		switch (CheckRes)
+		{
+		case ERanSkillCheckResult::OnCooldown:
+		{
+			const float Rem = FMath::Max(S.CooldownRemaining, Net->GetSkillCooldownRemainingSec(S.MainID, S.SubID));
+			EmitSkillFail(FString::Printf(TEXT("[Skill] สกิลยังไม่พร้อมใช้งาน (เหลือ %.1f วินาที)"), FMath::Max(0.1f, Rem)));
+			break;
+		}
+		case ERanSkillCheckResult::NotEnoughMP:
+			EmitSkillFail(TEXT("[Skill] MP ไม่เพียงพอสำหรับใช้สกิลนี้"));
+			break;
+		case ERanSkillCheckResult::NotEnoughSP:
+			EmitSkillFail(TEXT("[Skill] SP ไม่เพียงพอสำหรับใช้สกิลนี้"));
+			break;
+		case ERanSkillCheckResult::NotEnoughHP:
+			EmitSkillFail(TEXT("[Skill] HP ไม่เพียงพอสำหรับใช้สกิลนี้"));
+			break;
+		case ERanSkillCheckResult::NotEnoughAmmo:
+			EmitSkillFail(TEXT("[Skill] กระสุนหรือลูกธนูไม่เพียงพอ"));
+			break;
+		case ERanSkillCheckResult::WrongWeapon:
+			EmitSkillFail(TEXT("[Skill] อาวุธที่สวมใส่ไม่ตรงกับเงื่อนไขสกิล"));
+			break;
+		case ERanSkillCheckResult::NotLearned:
+			EmitSkillFail(TEXT("[Skill] ยังไม่ได้เรียนรู้สกิลนี้"));
+			break;
+		case ERanSkillCheckResult::OutOfRange:
+			EmitSkillFail(TEXT("[Skill] เป้าหมายอยู่นอกระยะสกิล"));
+			break;
+		case ERanSkillCheckResult::NoTarget:
+		default:
+			EmitSkillFail(TEXT("[Skill] กรุณาเลือกเป้าหมายก่อนใช้สกิล"));
+			break;
+		}
+		return;
+	}
+
+	// Validated OK -> commit cooldown, stop walking, orient, gather up to 24 AoE targets, and cast
+	ClearPendingSkillApproach();
+	if (RanChar)
+	{
+		RanChar->StopClickMove();
+		if (TargetActor && TargetActor != RanChar)
+		{
+			const FVector Dir = TargetUE - CasterPos;
 			if (Dir.Size2D() > 5.0f)
 			{
 				RanChar->SetActorRotation(FRotator(0.0f, Dir.Rotation().Yaw, 0.0f));
 			}
 		}
 	}
+
+	float EffectiveCd = Net->GetSkillCooldownSec(S.MainID, S.SubID, LearnedLv);
+	if (EffectiveCd <= 0.0f)
+	{
+		EffectiveCd = (bHasMeta && Meta.CooldownSec > 0.0f) ? Meta.CooldownSec : S.CooldownDuration;
+	}
+	S.CooldownDuration = EffectiveCd;
+	S.CooldownRemaining = EffectiveCd;
+	Net->RecordSkillCooldown(S.MainID, S.SubID, EffectiveCd);
+	RefreshHotbarUI();
+
 	const FVector TargetRan = URanNetBridgeSubsystem::UnrealPosToRanPos(TargetUE);
 
 	// Step 5: Per-skill authentic .egp + 3D projectile/Niagara VFX + cast SFX (single dispatch; HandleSkillBroadcast dedups local PC)
-	const FVector CasterPos = RanChar ? RanChar->GetActorLocation() : TargetUE;
 	TriggerSkillVfxForSkill(S.MainID, S.SubID, TargetUE, CasterPos);
-	if (ARanPlayerCharacter* LocalRan = Cast<ARanPlayerCharacter>(GetPawn()))
+	if (RanChar)
 	{
-		LocalRan->TriggerSkillAnimVariant(S.MainID, S.SubID);
+		RanChar->TriggerSkillAnimVariant(S.MainID, S.SubID);
 	}
-	if (UGameInstance* GI = GetGameInstance())
+
+	const FString SkillName = Net->GetSkillName(S.MainID, S.SubID);
+	SpawnFloatingText(TargetUE, SkillName, FColor(80, 230, 255), 30.0f);
+	if (bQuickbarSyncedFromServer)
 	{
-		if (URanNetBridgeSubsystem* Net = GI->GetSubsystem<URanNetBridgeSubsystem>())
+		const int32 GlobalSlot = ActiveSkillTrayPage * 10 + SlotIndex;
+		ActiveSkillQuickSlot = GlobalSlot;
+		Net->SendSkillQuickActive(GlobalSlot);
+	}
+
+	constexpr int32 MaxSkillTargets = 23;
+	TArray<FIntPoint> MainTargets;
+	TArray<FIntPoint> SubTargets;
+	if (bSelfOrGroundTargetSkill)
+	{
+		if ((bHasMeta && Meta.ImpactSide == 0) || UseTargetID < 0)
 		{
-			const FString SkillName = Net->GetSkillName(S.MainID, S.SubID);
-			SpawnFloatingText(TargetUE, SkillName, FColor(80, 230, 255), 30.0f);
-			if (bQuickbarSyncedFromServer)
-			{
-				const int32 GlobalSlot = ActiveSkillTrayPage * 10 + SlotIndex;
-				ActiveSkillQuickSlot = GlobalSlot;
-				Net->SendSkillQuickActive(GlobalSlot);
-			}
-			Net->SendUseSkill(S.MainID, S.SubID, SelectedTargetCrowType, SelectedTargetID, TargetRan);
+			MainTargets.AddUnique(FIntPoint(0, Net->GetLocalGaeaID()));
+		}
+		else if (UseCrowType >= 0 && UseTargetID >= 0)
+		{
+			MainTargets.AddUnique(FIntPoint(UseCrowType, UseTargetID));
 		}
 	}
+	else if (UseCrowType >= 0 && UseTargetID >= 0)
+	{
+		MainTargets.AddUnique(FIntPoint(UseCrowType, UseTargetID));
+	}
+
+	const int32 ApplyRange = bHasMeta ? Meta.ApplyRange : 0;
+	const int32 ImpactSide = bHasMeta ? Meta.ImpactSide : 1; // 0=SIDE_OUR, 1=SIDE_ENEMY, 2=SIDE_ANYBODY
+	if (ApplyRange > 0 && MainTargets.Num() < MaxSkillTargets)
+	{
+		const FVector CenterUE = (bHasMeta && Meta.TargetType == 0) ? CasterPos : TargetUE;
+		const FVector CenterRan = URanNetBridgeSubsystem::UnrealPosToRanPos(CenterUE);
+		const float MaxAoEDistRan = static_cast<float>(ApplyRange) + 14.0f;
+
+		if (ImpactSide == 1 || ImpactSide == 2)
+		{
+			for (const auto& Pair : SpawnedCrows)
+			{
+				if (MainTargets.Num() >= MaxSkillTargets) break;
+				const FSyncedEntity& E = Pair.Value;
+				if (E.CrowType != 2 || E.bHideHPBar || E.NowHP <= 0) continue;
+				const AActor* EntActor = E.Actor.Get();
+				if (!EntActor) continue;
+				const float DistRan = FVector::Dist2D(URanNetBridgeSubsystem::UnrealPosToRanPos(EntActor->GetActorLocation()), CenterRan);
+				if (DistRan <= MaxAoEDistRan)
+				{
+					MainTargets.AddUnique(FIntPoint(E.CrowType, Pair.Key));
+				}
+			}
+		}
+		if ((ImpactSide == 0 || ImpactSide == 2) && MainTargets.Num() < MaxSkillTargets)
+		{
+			for (const auto& Pair : SpawnedPlayers)
+			{
+				if (MainTargets.Num() >= MaxSkillTargets) break;
+				const FSyncedEntity& E = Pair.Value;
+				if (E.NowHP <= 0) continue;
+				if (ImpactSide == 2 && !IsPvPAllowedWith(Pair.Key) && Pair.Key != Net->GetLocalGaeaID()) continue;
+				const AActor* EntActor = E.Actor.Get();
+				if (!EntActor) continue;
+				const float DistRan = FVector::Dist2D(URanNetBridgeSubsystem::UnrealPosToRanPos(EntActor->GetActorLocation()), CenterRan);
+				if (DistRan <= MaxAoEDistRan)
+				{
+					MainTargets.AddUnique(FIntPoint(0, Pair.Key));
+				}
+			}
+		}
+	}
+
+	Net->SendUseSkillTargets(S.MainID, S.SubID, MainTargets, SubTargets, TargetRan, TargetRan);
 }
 
 void ARanPlayerController::TriggerPotionSlot(int32 SlotIndex)
@@ -8164,6 +8562,8 @@ void ARanPlayerController::ClearWorldEntities()
 	for (FWarpGatePortal& G : SpawnedWarpGates) { if (AActor* A = G.Actor.Get()) A->Destroy(); }
 	SpawnedWarpGates.Empty();
 
+	ClearPendingSkillApproach();
+	FRanVfxAudioManager::ClearAllPersistentDropEgpAuras();
 	FRanVfxAudioManager::ClearPoolsForWorld(GetWorld());
 
 	ClearTarget();
@@ -8216,17 +8616,30 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 		}
 	}
 
-	UStaticMesh* CylMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
-	UMaterialInterface* BaseMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	UStaticMesh* PlaneMesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+	UMaterialInterface* EmissiveRingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_RanMagicCircle_Emissive.M_RanMagicCircle_Emissive"));
+	UMaterialInterface* DecalRingMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_RanMagicCircle_Decal.M_RanMagicCircle_Decal"));
+	UTexture2D* RuneTex = LoadObject<UTexture2D>(nullptr, TEXT("/Game/RanEffects/T_RanMagicCircle_Rune.T_RanMagicCircle_Rune"));
 
 	const bool bFlipY = FRanMapVisualsHelper::ShouldFlipActiveMapY(this);
 	for (const FGateDef& Def : Gates)
 	{
-		FVector UEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(Def.RanPos) + FVector(0.0, 0.0, 12.0);
+		FVector UEPos = URanNetBridgeSubsystem::RanPosToUnrealPos(Def.RanPos);
 		if (bFlipY)
 		{
 			UEPos.Y = -UEPos.Y;
 		}
+		FHitResult FloorHit;
+		FCollisionQueryParams FloorTraceParams(SCENE_QUERY_STAT(WarpGateFloorSnap), false);
+		if (World->LineTraceSingleByChannel(FloorHit, UEPos + FVector(0.0f, 0.0f, 300.0f), UEPos - FVector(0.0f, 0.0f, 1500.0f), ECC_WorldStatic, FloorTraceParams))
+		{
+			UEPos.Z = FloorHit.ImpactPoint.Z + 2.0f;
+		}
+		else
+		{
+			UEPos.Z += 2.0f;
+		}
+
 		FActorSpawnParameters SP;
 		SP.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		AActor* Portal = World->SpawnActor<AActor>(AActor::StaticClass(), UEPos, FRotator::ZeroRotator, SP);
@@ -8234,25 +8647,64 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 
 		Portal->Tags.Add(FName(*FString::Printf(TEXT("GATE_%d"), Def.ID)));
 
+		// Grounded translucent floor rune plane (never blocks player ankles/capsule)
 		UStaticMeshComponent* Ring = NewObject<UStaticMeshComponent>(Portal, TEXT("PortalBase"));
-		if (CylMesh) Ring->SetStaticMesh(CylMesh);
-		Ring->SetWorldScale3D(FVector(2.4f, 2.4f, 0.08f));
+		if (PlaneMesh) Ring->SetStaticMesh(PlaneMesh);
+		Ring->SetWorldScale3D(FVector(2.2f, 2.2f, 1.0f));
+		Ring->SetCastShadow(false);
 		Ring->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
 		Ring->SetCollisionResponseToAllChannels(ECR_Ignore);
 		Ring->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block);
-		if (UMaterialInstanceDynamic* Mat = RanProceduralTextures::CreateTexturedMaterial(Portal, WarpPortalTex.Get(), FLinearColor(0.10f, 0.95f, 0.65f)))
+		if (EmissiveRingMat)
 		{
-			Ring->SetMaterial(0, Mat);
+			if (UMaterialInstanceDynamic* RingMID = UMaterialInstanceDynamic::Create(EmissiveRingMat, Portal))
+			{
+				RingMID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.14f, 0.92f, 0.72f, 0.78f));
+				RingMID->SetVectorParameterValue(TEXT("Tint"), FLinearColor(0.14f, 0.92f, 0.72f, 0.78f));
+				if (RuneTex) RingMID->SetTextureParameterValue(TEXT("Texture"), RuneTex);
+				Ring->SetMaterial(0, RingMID);
+			}
+			else
+			{
+				Ring->SetMaterial(0, EmissiveRingMat);
+			}
+		}
+		else if (UMaterialInterface* InvisMat = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/RanEffects/M_Ran_Invisible.M_Ran_Invisible")))
+		{
+			Ring->SetMaterial(0, InvisMat);
 		}
 		Portal->SetRootComponent(Ring);
 		Ring->RegisterComponent();
 		Portal->SetActorLocationAndRotation(UEPos, FRotator::ZeroRotator);
 
-		// v4.9.3: Crisp Screen-Space Thai+English portal label (zero [][] boxes!)
-		if (UWidgetComponent* GateWidget = NewObject<UWidgetComponent>(Portal, TEXT("GateLabelWidget")))
+		if (DecalRingMat)
+		{
+			if (UDecalComponent* GateDecal = NewObject<UDecalComponent>(Portal, TEXT("PortalDecal")))
+			{
+				GateDecal->SetupAttachment(Ring);
+				GateDecal->SetRelativeLocation(FVector(0.0f, 0.0f, 2.0f));
+				GateDecal->SetRelativeRotation(FRotator(-90.0f, 0.0f, 0.0f));
+				GateDecal->DecalSize = FVector(80.0f, 120.0f, 120.0f);
+				if (UMaterialInstanceDynamic* DecalMID = UMaterialInstanceDynamic::Create(DecalRingMat, Portal))
+				{
+					DecalMID->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.14f, 0.95f, 0.74f, 0.85f));
+					DecalMID->SetVectorParameterValue(TEXT("Tint"), FLinearColor(0.14f, 0.95f, 0.74f, 0.85f));
+					GateDecal->SetDecalMaterial(DecalMID);
+				}
+				else
+				{
+					GateDecal->SetDecalMaterial(DecalRingMat);
+				}
+				GateDecal->RegisterComponent();
+			}
+		}
+
+		// v4.9.4: Crisp Screen-Space Thai+English portal label culled within 900cm
+		UWidgetComponent* GateWidget = NewObject<UWidgetComponent>(Portal, TEXT("GateLabelWidget"));
+		if (GateWidget)
 		{
 			GateWidget->SetupAttachment(Ring);
-			GateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 1650.0f));
+			GateWidget->SetRelativeLocation(FVector(0.0f, 0.0f, 165.0f));
 			GateWidget->SetWidgetSpace(EWidgetSpace::Screen);
 			GateWidget->SetDrawAtDesiredSize(true);
 			GateWidget->SetPivot(FVector2D(0.5f, 1.0f));
@@ -8275,8 +8727,46 @@ void ARanPlayerController::SpawnWarpGatesForCurrentMap()
 			GateWidget->RegisterComponent();
 		}
 
-		SpawnedWarpGates.Add({ Portal, nullptr, Def.ID, Def.Name });
+		FWarpGatePortal Entry;
+		Entry.Actor = Portal;
+		Entry.Label = nullptr;
+		Entry.GateLabelWidget = GateWidget;
+		Entry.GateID = Def.ID;
+		Entry.GateName = Def.Name;
+		SpawnedWarpGates.Add(MoveTemp(Entry));
 		FRanGraphicsOptimizer::OptimizeActor(Portal, ActiveGraphicsQuality);
+	}
+	UpdateWarpGateCulling();
+}
+
+void ARanPlayerController::UpdateWarpGateCulling()
+{
+	APawn* P = GetPawn();
+	FVector RefLoc = P ? P->GetActorLocation() : FVector::ZeroVector;
+	if (!P && PlayerCameraManager)
+	{
+		RefLoc = PlayerCameraManager->GetCameraLocation();
+	}
+	for (FWarpGatePortal& G : SpawnedWarpGates)
+	{
+		AActor* A = G.Actor.Get();
+		UWidgetComponent* W = G.GateLabelWidget.Get();
+		if (!A || !W) continue;
+		const float Dist2D = FVector::Dist2D(RefLoc, A->GetActorLocation());
+		const bool bShow = (Dist2D <= 900.0f);
+		if (W->IsVisible() != bShow || W->bHiddenInGame == bShow)
+		{
+			W->SetVisibility(bShow, true);
+			W->SetHiddenInGame(!bShow);
+		}
+		if (const TSharedPtr<SWidget>& SlateW = W->GetSlateWidget())
+		{
+			const EVisibility DesiredVis = bShow ? EVisibility::HitTestInvisible : EVisibility::Collapsed;
+			if (SlateW->GetVisibility() != DesiredVis)
+			{
+				SlateW->SetVisibility(DesiredVis);
+			}
+		}
 	}
 }
 
@@ -8650,6 +9140,18 @@ void ARanPlayerController::RefreshInventoryUI()
 						Brush = MakeRanIconBrush(Stem, IX, IY, 38.0f);
 						if (Brush.IsValid()) InventoryIconBrushes.Add(Brush);
 					}
+					if (!Brush.IsValid())
+					{
+						if (!FallbackItemIconBrush.IsValid())
+						{
+							FallbackItemIconBrush = MakeRanIconBrush(TEXT("box_item"), 0, 0, 38.0f);
+							if (!FallbackItemIconBrush.IsValid())
+							{
+								FallbackItemIconBrush = MakeRanIconBrush(TEXT("card_item"), 0, 0, 38.0f);
+							}
+						}
+						Brush = FallbackItemIconBrush;
+					}
 				}
 				const bool bAllowedQuick = FRanQuickbarSync::IsAllowedActionQuickItemType(IType);
 				const FString Tooltip = bAllowedQuick
@@ -8820,7 +9322,7 @@ void ARanPlayerController::HandleCharProfileReceived(const FRanCharProfile& Prof
 	RefreshCharacterUI();
 	RefreshLocalPlayerNameplate();
 	HandleStatusChanged(CurrentStatus);
-	AppendChatLine(FString::Printf(TEXT("[Char] %s (Lv.%d) | POW:%d STR:%d SPI:%d DEX:%d STM:%d | แต้มสกิล:%d"),
+	AppendChatLine(FString::Printf(TEXT("[Char] %s (Lv.%d) | POW:%d STR:%d SPI:%d DEX:%d STA:%d | แต้มสกิล:%d"),
 		*Profile.CharName, Profile.Level, Profile.Pow, Profile.Str, Profile.Spi, Profile.Dex, Profile.Sta, Profile.SkillPoint), 6);
 }
 
@@ -9031,26 +9533,35 @@ void ARanPlayerController::RefreshCharacterUI()
 				}
 			}
 		}
+		const FRanCharDerivedStats Derived = CharNet ? CharNet->GetLocalDerivedCharStats() : FRanCharDerivedStats();
+		const int32 ShowPow = (Derived.SumPow > 0) ? Derived.SumPow : LocalCharProfile.Pow;
+		const int32 ShowDex = (Derived.SumDex > 0) ? Derived.SumDex : LocalCharProfile.Dex;
+		const int32 ShowSpi = (Derived.SumSpi > 0) ? Derived.SumSpi : LocalCharProfile.Spi;
+		const int32 ShowStr = (Derived.SumStr > 0) ? Derived.SumStr : LocalCharProfile.Str;
+		const int32 ShowSta = (Derived.SumSta > 0) ? Derived.SumSta : LocalCharProfile.Sta;
+		const int32 ShowDmgLow = (Derived.DamageLow > 0) ? Derived.DamageLow : LocalCharProfile.AP;
+		const int32 ShowDmgHigh = (Derived.DamageHigh >= ShowDmgLow) ? Derived.DamageHigh : ShowDmgLow;
+		const int32 ShowDef = (Derived.Defense > 0) ? Derived.Defense : LocalCharProfile.DP;
 		CharInfoBodyTextBlock->SetText(FText::FromString(FString::Printf(
 			TEXT("แต้มคงเหลือ : %d   (สกิล: %d)\n")
-			TEXT("POW      : %d\n")
-			TEXT("DEX      : %d\n")
-			TEXT("SPI      : %d\n")
-			TEXT("STR      : %d\n")
-			TEXT("STM      : %d\n")
+			TEXT("POW : %d    DEX : %d    SPI : %d\n")
+			TEXT("STR : %d    STA : %d\n")
 			TEXT("────────────────────\n")
-			TEXT("โจมตี(AP) : %d    ป้องกัน(DP) : %d\n")
-			TEXT("HP       : %d / %d\n")
-			TEXT("MP       : %d / %d\n")
-			TEXT("SP       : %d / %d\n")
-			TEXT("EXP      : %lld / %lld\n")
-			TEXT("เงิน      : %lld Gold"),
+			TEXT("โจมตี : %d ~ %d   ป้องกัน : %d\n")
+			TEXT("แม่นยำ : %d   หลบหลีก : %d\n")
+			TEXT("PA : %d   SA : %d   MA : %d\n")
+			TEXT("HP  : %d / %d   MP  : %d / %d\n")
+			TEXT("SP  : %d / %d   CP  : %d / %d\n")
+			TEXT("EXP : %lld / %lld\n")
+			TEXT("เงิน : %lld Gold"),
 			LocalCharProfile.StatsPoint, LocalCharProfile.SkillPoint,
-			LocalCharProfile.Pow, LocalCharProfile.Dex, LocalCharProfile.Spi, LocalCharProfile.Str, LocalCharProfile.Sta,
-			LocalCharProfile.AP, LocalCharProfile.DP,
-			LocalVitals.HP, LocalVitals.MaxHP,
-			LocalVitals.MP, LocalVitals.MaxMP,
-			LocalVitals.SP, LocalVitals.MaxSP,
+			ShowPow, ShowDex, ShowSpi,
+			ShowStr, ShowSta,
+			ShowDmgLow, ShowDmgHigh, ShowDef,
+			Derived.HitRate, Derived.AvoidRate,
+			Derived.PA, Derived.SA, Derived.MA,
+			LocalVitals.HP, LocalVitals.MaxHP, LocalVitals.MP, LocalVitals.MaxMP,
+			LocalVitals.SP, LocalVitals.MaxSP, LocalVitals.CP, LocalVitals.MaxCP,
 			LocalExp, CharExpMax, LocalMoney)));
 	}
 	else
@@ -9915,8 +10426,8 @@ void ARanPlayerController::SelectActiveSkillSlot(int32 SlotIndex)
 			FRanSkillMeta Meta;
 			if (Net->GetSkillMeta(S.MainID, S.SubID, Meta))
 			{
-				// Self-buff/heal/friendly skills cast immediately; offensive/target skills arm for RMB
-				if (Meta.TargetType == 0 || Meta.ImpactSide == 1)
+				// Self-buff/heal/friendly skills cast immediately; Quick-Cast casts offensive skills immediately too
+				if (bSkillQuickCast || Meta.TargetType == 0 || Meta.ImpactSide == 0)
 				{
 					TriggerSkillSlot(SelectedSkillSlot);
 				}
@@ -9938,7 +10449,7 @@ void ARanPlayerController::ExecuteActiveSkillAtCursor()
 		FRanSkillMeta Meta;
 		if (Net->GetSkillMeta(ActiveSlot.MainID, ActiveSlot.SubID, Meta))
 		{
-			bFriendlySkill = (Meta.TargetType == 0 || Meta.ImpactSide == 1);
+			bFriendlySkill = (Meta.TargetType == 0 || Meta.ImpactSide == 0);
 		}
 	}
 
@@ -10161,6 +10672,11 @@ void ARanPlayerController::RefreshSettingsUI()
 		TSharedPtr<FSlateBrush> B = bCombatShakeEnabled ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
 		if (B.IsValid()) CombatShakeCheckboxImg->SetImage(B.Get());
 	}
+	if (SkillQuickCastCheckboxImg.IsValid())
+	{
+		TSharedPtr<FSlateBrush> B = bSkillQuickCast ? SoftCheckboxCheckedBrush : SoftCheckboxUncheckedBrush;
+		if (B.IsValid()) SkillQuickCastCheckboxImg->SetImage(B.Get());
+	}
 	for (int32 T = 0; T < 2; ++T)
 	{
 		if (UiThemeBorders[T].IsValid())
@@ -10237,8 +10753,20 @@ void ARanPlayerController::PersistLauncherSettings() const
 		GConfig->SetBool(IniSec, TEXT("bCombatShakeEnabled"), bCombatShakeEnabled, GGameUserSettingsIni);
 		GConfig->SetInt(IniSec, TEXT("UiThemeMode"), FMath::Clamp(UiThemeMode, 0, 1), GGameUserSettingsIni);
 		GConfig->SetBool(IniSec, TEXT("bCloudShadowsEnabled"), bCloudShadowsEnabled, GGameUserSettingsIni);
+		GConfig->SetBool(IniSec, TEXT("bSkillQuickCast"), bSkillQuickCast, GGameUserSettingsIni);
 		GConfig->Flush(false, GGameUserSettingsIni);
 	}
+}
+
+FReply ARanPlayerController::OnToggleSkillQuickCastClicked()
+{
+	bSkillQuickCast = !bSkillQuickCast;
+	PersistLauncherSettings();
+	RefreshSettingsUI();
+	AppendChatLine(bSkillQuickCast
+		? TEXT("[Settings] เปิดใช้ Quick-Cast (กด 1-9/0 ร่ายสกิลทันที)")
+		: TEXT("[Settings] ปิด Quick-Cast (เลือกสกิล 1-9/0 แล้วคลิกขวาตาม PC Classic)"), 6);
+	return FReply::Handled();
 }
 
 FReply ARanPlayerController::OnToggleAudioMuteClicked()
@@ -10268,7 +10796,8 @@ void ARanPlayerController::ToggleShopWindow()
 		return;
 	}
 
-	int32 NpcMain = 8, NpcSub = 3, NpcGlob = 0;
+	int32 NpcMain = -1, NpcSub = -1, NpcGlob = 0;
+	FString NpcName;
 	if (SelectedTargetCrowType == 1 && SelectedTargetID > 0)
 	{
 		if (const FSyncedEntity* NpcEnt = SpawnedCrows.Find(SelectedTargetID))
@@ -10276,7 +10805,21 @@ void ARanPlayerController::ToggleShopWindow()
 			NpcMain = NpcEnt->NativeMainID;
 			NpcSub = NpcEnt->NativeSubID;
 			NpcGlob = SelectedTargetID;
+			NpcName = NpcEnt->DisplayName;
 		}
+	}
+	URanNetBridgeSubsystem* ShopNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (ShopNet && !ShopNet->HasCrowSaleOrShop(NpcMain, NpcSub))
+	{
+		if (NpcGlob > 0)
+		{
+			OpenNpcDialog(NpcName, NpcGlob);
+		}
+		else
+		{
+			ShowSoftBanner(3, TEXT("NPC นี้ไม่มีร้านค้า"), TEXT("กรุณาเลือก NPC ร้านค้าก่อนเปิดหน้าต่างซื้อขาย"), 2.2f);
+		}
+		return;
 	}
 	if (ParityWindows.IsValid())
 	{
@@ -12400,7 +12943,8 @@ void ARanPlayerController::TickPhaseCAuditHooks(float DeltaTime)
 		const int32 Idx0 = Net ? Net->GetRankIndexFromMMR(0) : -1;
 		const int32 Idx3000 = Net ? Net->GetRankIndexFromMMR(3000) : -1;
 		const int32 Idx20000 = Net ? Net->GetRankIndexFromMMR(20000) : -1;
-		if (LocalCharProfile.MMR <= 0)
+		const bool bConnectedLive = (Net && Net->IsConnected());
+		if (!bConnectedLive && LocalCharProfile.MMR <= 0)
 		{
 			LocalCharProfile.MMR = 12500;
 		}
@@ -12882,6 +13426,7 @@ void ARanPlayerController::UpdateBillboardsAndLoot(float DeltaTime)
 		}
 		FaceCamera(G.Label.Get());
 	}
+	UpdateWarpGateCulling();
 }
 
 void ARanPlayerController::UpdateFloatingDamage(float DeltaTime)
@@ -13123,6 +13668,77 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		}
 	}
 
+	// Pending Skill auto-approach / Extreme weapon-swap retry
+	if (PendingSkillSlot >= 0 && PendingSkillMainID >= 0)
+	{
+		PendingSkillApproachTimer -= DeltaTime;
+		if (PendingWeaponSwapWaitTimer > 0.0f)
+		{
+			PendingWeaponSwapWaitTimer = FMath::Max(0.0f, PendingWeaponSwapWaitTimer - DeltaTime);
+		}
+		URanNetBridgeSubsystem* SkillNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		if (!SkillNet || PendingSkillApproachTimer <= 0.0f || !SkillHotbar.IsValidIndex(PendingSkillSlot) ||
+			SkillHotbar[PendingSkillSlot].MainID != PendingSkillMainID || SkillHotbar[PendingSkillSlot].SubID != PendingSkillSubID)
+		{
+			ClearPendingSkillApproach();
+		}
+		else
+		{
+			AActor* TargetActor = SelectedTargetActor.Get();
+			if (PendingSkillTargetCrowType == 2 && PendingSkillTargetID > 0)
+			{
+				if (const FSyncedEntity* MobEnt = SpawnedCrows.Find(PendingSkillTargetID))
+				{
+					TargetActor = MobEnt->Actor.Get();
+				}
+			}
+			else if (PendingSkillTargetCrowType == 0 && PendingSkillTargetID > 0 && PendingSkillTargetID != SkillNet->GetLocalGaeaID())
+			{
+				if (const FSyncedEntity* PcEnt = SpawnedPlayers.Find(PendingSkillTargetID))
+				{
+					TargetActor = PcEnt->Actor.Get();
+				}
+			}
+
+			float EffectiveDistRan = 0.0f;
+			if (TargetActor && TargetActor != RanChar)
+			{
+				const float CenterDistRan = FVector::Dist2D(
+					URanNetBridgeSubsystem::UnrealPosToRanPos(RanChar->GetActorLocation()),
+					URanNetBridgeSubsystem::UnrealPosToRanPos(TargetActor->GetActorLocation()));
+				EffectiveDistRan = FMath::Max(0.0f, CenterDistRan - 14.0f);
+			}
+
+			const int32 RawPendingLv = SkillNet->GetLearnedSkillLevel(PendingSkillMainID, PendingSkillSubID);
+			const int32 PendingValidateLv = SkillNet->IsConnected() ? RawPendingLv : FMath::Max(0, RawPendingLv);
+			const ERanSkillCheckResult PendingRes = SkillNet->ValidateSkillUse(
+				PendingSkillMainID, PendingSkillSubID, PendingSkillTargetCrowType, PendingSkillTargetID, EffectiveDistRan, PendingValidateLv, false);
+
+			if (PendingRes == ERanSkillCheckResult::OK)
+			{
+				const int32 CastSlot = PendingSkillSlot;
+				ClearPendingSkillApproach();
+				RanChar->StopClickMove();
+				TriggerSkillSlot(CastSlot);
+			}
+			else if (PendingRes == ERanSkillCheckResult::OutOfRange && TargetActor && TargetActor != RanChar)
+			{
+				RanChar->MoveToWorldLocation(TargetActor->GetActorLocation());
+			}
+			else if (PendingRes == ERanSkillCheckResult::NeedSwapWeapon)
+			{
+				if (PendingWeaponSwapWaitTimer <= 0.0f)
+				{
+					ClearPendingSkillApproach();
+				}
+			}
+			else
+			{
+				ClearPendingSkillApproach();
+			}
+		}
+	}
+
 	// Key-binding capture mode inside [O] Settings -> Key Setting tab
 	if (bWaitingKeyCapture && bSettingsOpen && ActiveSettingsTab == 3)
 	{
@@ -13222,6 +13838,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		{
 			bAutoAttackActive = false;
 			PendingInteractNpcID = 0;
+			ClearPendingSkillApproach();
 			RanChar->StopClickMove();
 			const FRotator CamRot = PlayerCameraManager ? PlayerCameraManager->GetCameraRotation() : FRotator::ZeroRotator;
 			const FRotator YawRot(0.0f, CamRot.Yaw, 0.0f);
@@ -13392,6 +14009,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 		if (WasInputKeyJustPressed(EKeys::Escape))
 		{
 			PendingInteractNpcID = 0;
+			ClearPendingSkillApproach();
 			URanNetBridgeSubsystem* EscNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 			const bool bFriendInvModal = ParityWindows.IsValid() && ParityWindows->IsFriendInviteOpen();
 			if (bDropConfirmOpen || bResetConfirmOpen || bTeleportConfirmOpen || bPMarketPriceModalOpen || bPMarketBuyConfirmOpen || bClubAuthorityAskOpen || PendingClubAllianceChiefID > 0 || bFriendInvModal)
@@ -13592,12 +14210,14 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 					if (TagStr.StartsWith(TEXT("GATE_")))
 				{
 					PendingInteractNpcID = 0;
+					ClearPendingSkillApproach();
 					const int32 GateID = FCString::Atoi(*TagStr.Mid(5));
 					RequestWarpGate(GateID);
 					bHandled = true;
 				}
 				else if (TagStr.StartsWith(TEXT("ITEM_")))
 				{
+					ClearPendingSkillApproach();
 					const int32 Id = FCString::Atoi(*TagStr.Mid(5));
 					if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 					{
@@ -13607,6 +14227,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 				}
 				else if (TagStr.StartsWith(TEXT("MONEY_")))
 				{
+					ClearPendingSkillApproach();
 					const int32 Id = FCString::Atoi(*TagStr.Mid(6));
 					if (URanNetBridgeSubsystem* Net = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
 					{
@@ -13616,11 +14237,18 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 				}
 				else if (TagStr.StartsWith(TEXT("CROW_")))
 				{
+					ClearPendingSkillApproach();
 					const int32 Id = FCString::Atoi(*TagStr.Mid(5));
 					if (const FSyncedEntity* E = SpawnedCrows.Find(Id))
 					{
 						SelectTarget(E->CrowType, Id, E->DisplayName, HitActor, E->NowHP, E->MaxHP);
-						if (E->CrowType == 1)
+						if (E->NativeCrowType == 8 || E->NativeCrowType == 9)
+						{
+							// ZONE_NAME / GATE_NAME markers never trigger NPC dialogue or walk-to-talk
+							bAutoAttackActive = false;
+							PendingInteractNpcID = 0;
+						}
+						else if (E->CrowType == 1)
 						{
 							bAutoAttackActive = false;
 							const float Dist2D = FVector::Dist2D(RanChar->GetActorLocation(), HitActor->GetActorLocation());
@@ -13668,6 +14296,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 				else if (TagStr.StartsWith(TEXT("PC_")))
 				{
 					PendingInteractNpcID = 0;
+					ClearPendingSkillApproach();
 					const int32 Id = FCString::Atoi(*TagStr.Mid(3));
 					if (const FSyncedEntity* E = SpawnedPlayers.Find(Id))
 					{
@@ -13715,6 +14344,7 @@ void ARanPlayerController::PlayerTick(float DeltaTime)
 			if (!bHandled && !bShiftDown)
 			{
 				PendingInteractNpcID = 0;
+				ClearPendingSkillApproach();
 				URanNetBridgeSubsystem* DropNet = GetGameInstance() ? GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
 				if (DropNet && DropNet->HasHoldItem() && DropNet->GetHoldActionMode() == ERanHoldActionMode::None && Hit.ImpactNormal.Z > 0.35f)
 				{
@@ -14323,17 +14953,17 @@ void ARanPlayerController::SetupPhaseBTestMockUI()
 		LocalInventory.Add(It);
 	};
 	AddMockBag(0, 0, 0, 0, 1, 7, 15, 2);
-	AddMockBag(1, 0, 1, 0, 1, 9);
-	AddMockBag(2, 0, 2, 0, 50);
-	AddMockBag(3, 0, 5, 0, 25);
-	AddMockBag(4, 0, 6, 0, 10);
-	AddMockBag(5, 0, 10, 0, 1);
-	AddMockBag(0, 1, 12, 0, 3);
-	AddMockBag(1, 1, 20, 0, 1);
-	AddMockBag(2, 1, 25, 0, 1);
-	AddMockBag(3, 1, 30, 0, 2);
-	AddMockBag(4, 1, 35, 0, 1);
-	AddMockBag(5, 1, 40, 0, 5);
+	AddMockBag(1, 0, 0, 3, 1, 9);
+	AddMockBag(2, 0, 0, 4, 50);
+	AddMockBag(3, 0, 0, 5, 25);
+	AddMockBag(4, 0, 0, 6, 10);
+	AddMockBag(5, 0, 0, 7, 1);
+	AddMockBag(0, 1, 0, 8, 3);
+	AddMockBag(1, 1, 0, 9, 1);
+	AddMockBag(2, 1, 0, 10, 1);
+	AddMockBag(3, 1, 0, 11, 2);
+	AddMockBag(4, 1, 0, 22, 1);
+	AddMockBag(5, 1, 0, 23, 5);
 
 	PhaseBMockPutOnItems.Init(FRanPutOnItemInfo(), 20);
 	auto SetMockEq = [&](int32 Slot, int32 M, int32 S, int32 Grade, int32 DisM = -1, int32 DisS = -1)
@@ -14430,7 +15060,7 @@ void ARanPlayerController::SetupPhaseBTestMockUI()
 	bStorageOpen = (PhaseBSub == TEXT("locker"));
 	bPMarketWindowOpen = (PhaseBSub == TEXT("pmarket"));
 	bClubFullWindowOpen = (PhaseBSub == TEXT("club"));
-	bItemBankOpen = (PhaseBSub == TEXT("bank"));
+	bItemBankOpen = (PhaseBSub.IsEmpty() || PhaseBSub == TEXT("social") || PhaseBSub == TEXT("bank"));
 
 	RefreshCharacterUI();
 	RefreshInventoryUI();
@@ -14941,8 +15571,18 @@ void ARanPlayerController::TickM2CliHooks(float DeltaTime)
 							{
 								FRanNpcAnimHelper::NormalizeRiggedComponent(SkelMesh, 1.28f, true);
 							}
-							UE_LOG(LogTemp, Display, TEXT("[M2BossAudit] Stem=%s Mesh=%s Scale=1.28x GroundedZ=%.1f"),
+							const FString BossAuditLine = FString::Printf(
+								TEXT("[M2BossAudit] Stem=%s Mesh=%s Scale=1.28x GroundedZ=%.1f"),
 								*BossStem, *BossSkel->GetName(), BossPos.Z);
+							UE_LOG(LogTemp, Display, TEXT("%s"), *BossAuditLine);
+							const FString AuditLogPath = FPaths::Combine(FPaths::ProjectSavedDir(), TEXT("Logs"), TEXT("RanStyle3Audit.txt"));
+							IFileManager::Get().MakeDirectory(*FPaths::GetPath(AuditLogPath), true);
+							FFileHelper::SaveStringToFile(
+								BossAuditLine + LINE_TERMINATOR,
+								*AuditLogPath,
+								FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM,
+								&IFileManager::Get(),
+								FILEWRITE_Append);
 						}
 					}
 

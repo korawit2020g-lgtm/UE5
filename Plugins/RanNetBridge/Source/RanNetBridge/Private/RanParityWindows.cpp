@@ -1636,12 +1636,12 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 	SAssignNew(GameMenuWindowBox, SBox)
 	.WidthOverride(280.0f)
 	[
-		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.9.0"),
+		PC->MakeRanWindowFrame(TEXT("System Menu — UEZEST v4.9.4"),
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight().Padding(10.0f, 8.0f, 10.0f, 4.0f)
 			[
 				SAssignNew(GameMenuStatusText, STextBlock).Font(TinyFont)
-				.Text(FText::FromString(TEXT("UEZEST v4.9.0")))
+				.Text(FText::FromString(TEXT("UEZEST v4.9.4")))
 				.ColorAndOpacity(FSlateColor(PwSRGB(255, 226, 130)))
 				.Justification(ETextJustify::Center)
 			]
@@ -2345,7 +2345,7 @@ void FRanParityWindows::BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidge
 		}
 		if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 		{
-			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.9.0  |  %s"),
+			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.9.4  |  %s"),
 				*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 		}
 	}
@@ -2367,7 +2367,13 @@ void FRanParityWindows::RefreshVisibility(ARanPlayerController* PC)
 	}
 	if (ItemBankWindowBox.IsValid()) ItemBankWindowBox->SetVisibility((bInWorld && PC->bItemBankOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (ItemBankConfirmBox.IsValid()) ItemBankConfirmBox->SetVisibility((bInWorld && PC->bItemBankOpen && bItemBankConfirmOpen) ? EVisibility::Visible : EVisibility::Collapsed);
-	if (ItemShopWindowBox.IsValid()) ItemShopWindowBox->SetVisibility((bInWorld && PC->bItemMallOpen) ? EVisibility::Visible : EVisibility::Collapsed);
+	if (ItemShopWindowBox.IsValid())
+	{
+		URanNetBridgeSubsystem* VisNet = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+		const bool bConnectedLive = (VisNet && VisNet->IsConnected());
+		const bool bAllowOfflineCheatShop = !bConnectedLive || PC->IsDevToolsEnabled();
+		ItemShopWindowBox->SetVisibility((bInWorld && PC->bItemMallOpen && bAllowOfflineCheatShop) ? EVisibility::Visible : EVisibility::Collapsed);
+	}
 	if (GrindWindowBox.IsValid()) GrindWindowBox->SetVisibility((bInWorld && PC->bUpgradeWindowOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (SplitStackModalBox.IsValid()) SplitStackModalBox->SetVisibility((bInWorld && PC->bInventoryOpen && bSplitModalOpen) ? EVisibility::Visible : EVisibility::Collapsed);
 	if (GameMenuWindowBox.IsValid()) GameMenuWindowBox->SetVisibility((bInWorld && PC->bGameMenuOpen) ? EVisibility::Visible : EVisibility::Collapsed);
@@ -2821,7 +2827,27 @@ void FRanParityWindows::OpenMarketForNpc(ARanPlayerController* PC, int32 NpcMain
 	bMarketSellMode = false;
 
 	ActiveMarketAllItems.Reset();
-	if (URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+	URanNetBridgeSubsystem* Net = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr;
+	if (Net && !Net->HasCrowSaleOrShop(ActiveNpcMainID, ActiveNpcSubID))
+	{
+		if (ActiveNpcName.IsEmpty())
+		{
+			ActiveNpcName = Net->GetCrowName(ActiveNpcMainID, ActiveNpcSubID);
+		}
+		PC->bShopOpen = false;
+		PC->bNpcShopOpen = false;
+		PC->bNpcExchangeOpen = false;
+		if (ActiveNpcGlobID > 0)
+		{
+			PC->OpenNpcDialog(ActiveNpcName, ActiveNpcGlobID);
+		}
+		else
+		{
+			PC->RefreshUIState();
+		}
+		return;
+	}
+	if (Net)
 	{
 		ActiveMarketAllItems = Net->GetCrowSaleItems(ActiveNpcMainID, ActiveNpcSubID);
 		if (ActiveNpcName.IsEmpty())
@@ -3020,28 +3046,66 @@ void FRanParityWindows::RefreshMarketUI(ARanPlayerController* PC)
 	if (MarketSellBagRow.IsValid())
 	{
 		MarketSellBagRow->ClearChildren();
-		const int32 MaxShow = FMath::Min(PC->LocalInventory.Num(), 4);
-		if (MaxShow > 0)
+		TArray<const FRanInvenItemInfo*> SellCandidates;
+		TSet<uint64> SeenItemKeys;
+		for (const FRanInvenItemInfo& It : PC->LocalInventory)
+		{
+			if (It.MainID < 0 || It.SubID < 0) continue;
+			if (Net)
+			{
+				FRanItemStatMeta StatMeta;
+				if (Net->GetItemStatMeta(It.MainID, It.SubID, StatMeta) && !StatMeta.CanSell())
+				{
+					continue;
+				}
+			}
+			const uint64 ItemKey = (static_cast<uint64>(static_cast<uint32>(It.MainID)) << 32) | static_cast<uint32>(It.SubID);
+			if (SeenItemKeys.Contains(ItemKey)) continue;
+			SeenItemKeys.Add(ItemKey);
+			SellCandidates.Add(&It);
+			if (SellCandidates.Num() >= 4) break;
+		}
+		if (SellCandidates.Num() > 0)
 		{
 			MarketSellBagRow->AddSlot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 4, 0)
 			[
 				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ขายด่วน:"))).ColorAndOpacity(FSlateColor(PwSRGB(180, 225, 255)))
 			];
-			for (int32 i = 0; i < MaxShow; ++i)
+			for (const FRanInvenItemInfo* Ptr : SellCandidates)
 			{
-				const FRanInvenItemInfo& It = PC->LocalInventory[i];
-				const FString IName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("(%d,%d)"), It.MainID, It.SubID);
+				const FRanInvenItemInfo& It = *Ptr;
+				const FString FullName = Net ? Net->GetItemName(It.MainID, It.SubID) : FString::Printf(TEXT("(%d,%d)"), It.MainID, It.SubID);
+				const FString ShortLabel = (FullName.Len() > 14) ? (FullName.Left(13) + TEXT("…")) : FullName;
 				MarketSellBagRow->AddSlot().FillWidth(1.0f).Padding(1, 0)
 				[
-					MakeCompactButton(PC, IName.Left(8), FOnClicked::CreateLambda([this, PC, PosX = It.PosX, PosY = It.PosY]() {
-						if (URanNetBridgeSubsystem* NetPtr = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
-						{
-							NetPtr->SendSellItemToNpcWithIdViaHold(ActiveNpcMainID, ActiveNpcSubID, ActiveNpcGlobID, PosX, PosY);
-						}
-						return FReply::Handled();
-					}), 18.0f)
+					SNew(SBox)
+					.HeightOverride(20.0f)
+					.ToolTipText(FText::FromString(FString::Printf(TEXT("ขายด่วน: %s (ช่อง %d,%d)"), *FullName, It.PosX, It.PosY)))
+					[
+						SNew(SButton)
+						.ButtonStyle(&PC->RanButtonStyle)
+						.ContentPadding(FMargin(4.0f, 1.0f))
+						.HAlign(HAlign_Center).VAlign(VAlign_Center)
+						.OnClicked(FOnClicked::CreateLambda([this, PC, PosX = It.PosX, PosY = It.PosY]() {
+							if (URanNetBridgeSubsystem* NetPtr = PC->GetGameInstance() ? PC->GetGameInstance()->GetSubsystem<URanNetBridgeSubsystem>() : nullptr)
+							{
+								NetPtr->SendSellItemToNpcWithIdViaHold(ActiveNpcMainID, ActiveNpcSubID, ActiveNpcGlobID, PosX, PosY);
+							}
+							return FReply::Handled();
+						}))
+						[
+							SNew(STextBlock).Font(PC->GetThaiFont(7)).Text(FText::FromString(ShortLabel)).ColorAndOpacity(FSlateColor(FLinearColor::White))
+						]
+					]
 				];
 			}
+		}
+		else
+		{
+			MarketSellBagRow->AddSlot().AutoWidth().VAlign(VAlign_Center)
+			[
+				SNew(STextBlock).Font(TinyFont).Text(FText::FromString(TEXT("ขายด่วน: (ไม่มีไอเท็มที่ขาย NPC ได้ในกระเป๋า)"))).ColorAndOpacity(FSlateColor(PwSRGB(145, 155, 170)))
+			];
 		}
 	}
 
@@ -3937,22 +4001,37 @@ void FRanParityWindows::RefreshCharacterWindow(ARanPlayerController* PC)
 				}
 			}
 		}
+		const FRanCharDerivedStats Derived = Net ? Net->GetLocalDerivedCharStats() : FRanCharDerivedStats();
+		const int32 ShowPow = (Derived.SumPow > 0) ? Derived.SumPow : P.Pow;
+		const int32 ShowDex = (Derived.SumDex > 0) ? Derived.SumDex : P.Dex;
+		const int32 ShowSpi = (Derived.SumSpi > 0) ? Derived.SumSpi : P.Spi;
+		const int32 ShowStr = (Derived.SumStr > 0) ? Derived.SumStr : P.Str;
+		const int32 ShowSta = (Derived.SumSta > 0) ? Derived.SumSta : P.Sta;
+		const int32 ShowDmgLow = (Derived.DamageLow > 0) ? Derived.DamageLow : P.AP;
+		const int32 ShowDmgHigh = (Derived.DamageHigh >= ShowDmgLow) ? Derived.DamageHigh : ShowDmgLow;
+		const int32 ShowDef = (Derived.Defense > 0) ? Derived.Defense : P.DP;
 		PC->CharInfoBodyTextBlock->SetText(FText::FromString(FString::Printf(
 			TEXT("แต้มคงเหลือ : %d   (สกิล: %d)\n")
 			TEXT("POW: %d  |  DEX: %d  |  SPI: %d\n")
-			TEXT("STR: %d  |  STM: %d  |  INT: %d\n")
+			TEXT("STR: %d  |  STA: %d\n")
 			TEXT("────────────────────\n")
-			TEXT("AP: %d   DP: %d   (PA:%d SA:%d MA:%d)\n")
-			TEXT("HP: %d/%d  |  MP: %d/%d  |  SP: %d/%d\n")
+			TEXT("โจมตี: %d~%d   ป้องกัน: %d\n")
+			TEXT("แม่นยำ: %d   หลบหลีก: %d\n")
+			TEXT("PA:%d  SA:%d  MA:%d\n")
+			TEXT("HP:%d/%d  MP:%d/%d  SP:%d/%d  CP:%d/%d\n")
 			TEXT("ต้านทาน: ไฟ %d | น้ำแข็ง %d | สายฟ้า %d | พิษ %d | จิต %d\n")
 			TEXT("EXP: %lld / %lld\n")
 			TEXT("เงิน: %lld Gold"),
 			P.StatsPoint, P.SkillPoint,
-			P.Pow, P.Dex, P.Spi, P.Str, P.Sta, P.IntStat,
-			P.AP, P.DP, P.PA, P.SA, P.MA,
+			ShowPow, ShowDex, ShowSpi,
+			ShowStr, ShowSta,
+			ShowDmgLow, ShowDmgHigh, ShowDef,
+			Derived.HitRate, Derived.AvoidRate,
+			Derived.PA, Derived.SA, Derived.MA,
 			PC->LocalVitals.HP, PC->LocalVitals.MaxHP,
 			PC->LocalVitals.MP, PC->LocalVitals.MaxMP,
 			PC->LocalVitals.SP, PC->LocalVitals.MaxSP,
+			PC->LocalVitals.CP, PC->LocalVitals.MaxCP,
 			ResF, ResI, ResE, ResP, ResS,
 			PC->LocalExp, CharExpMax, PC->LocalMoney)));
 	}
@@ -4371,7 +4450,7 @@ void FRanParityWindows::ToggleGameMenu(ARanPlayerController* PC)
 	PC->PlayRanSfx(PC->bGameMenuOpen ? TEXT("SFX_Ran_UI_Open") : TEXT("SFX_Ran_UI_Close"), 0.55f);
 	if (PC->bGameMenuOpen && GameMenuStatusText.IsValid())
 	{
-		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.9.0  |  %s"),
+		GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.9.4  |  %s"),
 			*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
 	}
 	PC->RefreshUIState();
@@ -4555,7 +4634,8 @@ void FRanParityWindows::RefreshPartyWindow(ARanPlayerController* PC)
 	const int32 NetPartyID = Net ? Net->GetActivePartyID() : -1;
 	const int32 EffectivePartyID = (PC->ActivePartyID > 0) ? PC->ActivePartyID : NetPartyID;
 	const int32 MasterID = Net ? Net->GetPartyMasterID() : 0;
-	const bool bAmIMaster = (MasterID > 0 && MasterID == PC->CurrentGaeaID);
+	const int32 LocalGaeaID = Net ? Net->GetLocalGaeaID() : 0;
+	const bool bAmIMaster = (MasterID > 0 && ((PC->CurrentGaeaID > 0 && MasterID == PC->CurrentGaeaID) || (LocalGaeaID > 0 && MasterID == LocalGaeaID)));
 
 	TArray<FRanPartyMemberInfo> DisplayMembers;
 	if (PC->PartyMembers.Num() > 0)
@@ -4712,7 +4792,8 @@ void FRanParityWindows::RefreshPartyWindow(ARanPlayerController* PC)
 	}
 	if (PartyLeaderOptionsBox.IsValid())
 	{
-		PartyLeaderOptionsBox->SetVisibility(bCanLeaderManage ? EVisibility::Visible : EVisibility::Collapsed);
+		PartyLeaderOptionsBox->SetVisibility(bInParty ? EVisibility::Visible : EVisibility::Collapsed);
+		PartyLeaderOptionsBox->SetEnabled(bCanLeaderManage);
 	}
 }
 
@@ -5057,7 +5138,13 @@ void FRanParityWindows::RunTestPanelsCommand(ARanPlayerController* PC)
 	}
 	else if (Page == TEXT("menu"))
 	{
+		PC->bSettingsOpen = false;
 		PC->bGameMenuOpen = true;
+		if (GameMenuStatusText.IsValid())
+		{
+			GameMenuStatusText->SetText(FText::FromString(FString::Printf(TEXT("UEZEST v4.9.4  |  %s"),
+				*URanNetBridgeSubsystem::GetRanMapName(PC->CurrentMapMain, PC->CurrentMapSub))));
+		}
 	}
 
 	PC->RefreshUIState();

@@ -726,6 +726,7 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 	CrowRigAssetMap.Reset();
 	CrowSkeletonMap.Reset();
 	CrowChfStemToSkeletonMap.Reset();
+	CrowTypeMap.Reset();
 	TotalCrowChfRowCount = 0;
 	{
 		TArray<FString> ChfLines;
@@ -768,6 +769,14 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 							{
 								CrowChfStemToSkeletonMap.FindOrAdd(ChfStem) = SkelStem;
 							}
+						}
+					}
+					if (Cols.Num() >= 6)
+					{
+						const FString TypeStr = Cols[5].TrimStartAndEnd();
+						if (!TypeStr.IsEmpty())
+						{
+							CrowTypeMap.Add(Key, FCString::Atoi(*TypeStr));
 						}
 					}
 				}
@@ -1243,12 +1252,96 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 					const FString SkinStr = Cols[32].TrimStartAndEnd();
 					M.TransformSkinID = SkinStr.IsEmpty() ? -1 : FCString::Atoi(*SkinStr);
 				}
+
+				auto ParseCommaInts = [](const FString& CsvStr, TArray<int32>& OutArr)
+				{
+					OutArr.Reset();
+					const FString Clean = CsvStr.TrimStartAndEnd();
+					if (Clean.IsEmpty()) return;
+					TArray<FString> Parts;
+					Clean.ParseIntoArray(Parts, TEXT(","), false);
+					OutArr.Reserve(Parts.Num());
+					for (const FString& P : Parts)
+					{
+						const FString TP = P.TrimStartAndEnd();
+						OutArr.Add(TP.IsEmpty() ? 0 : FCString::Atoi(*TP));
+					}
+				};
+				auto ParseCommaFloats = [](const FString& CsvStr, TArray<float>& OutArr)
+				{
+					OutArr.Reset();
+					const FString Clean = CsvStr.TrimStartAndEnd();
+					if (Clean.IsEmpty()) return;
+					TArray<FString> Parts;
+					Clean.ParseIntoArray(Parts, TEXT(","), false);
+					OutArr.Reserve(Parts.Num());
+					for (const FString& P : Parts)
+					{
+						const FString TP = P.TrimStartAndEnd();
+						OutArr.Add(TP.IsEmpty() ? 0.0f : FCString::Atof(*TP));
+					}
+				};
+
+				if (Cols.Num() >= 34)
+				{
+					const FString WStr = Cols[33].TrimStartAndEnd();
+					M.NeedWeaponL = WStr.IsEmpty() ? 25 : FCString::Atoi(*WStr);
+				}
+				if (Cols.Num() >= 35)
+				{
+					const FString WStr = Cols[34].TrimStartAndEnd();
+					M.NeedWeaponR = WStr.IsEmpty() ? 25 : FCString::Atoi(*WStr);
+				}
+				if (Cols.Num() >= 36) ParseCommaInts(Cols[35], M.ReqArrow);
+				if (Cols.Num() >= 37) ParseCommaInts(Cols[36], M.ReqBullet);
+				if (Cols.Num() >= 38) ParseCommaInts(Cols[37], M.ReqCharm);
+				if (Cols.Num() >= 39) ParseCommaInts(Cols[38], M.UseMpLvl);
+				if (Cols.Num() >= 40) ParseCommaInts(Cols[39], M.UseSpLvl);
+				if (Cols.Num() >= 41) ParseCommaInts(Cols[40], M.UseHpLvl);
+				if (Cols.Num() >= 42) ParseCommaFloats(Cols[41], M.CooldownLvl);
+				if (Cols.Num() >= 43)
+				{
+					const FString HwStr = Cols[42].TrimStartAndEnd();
+					M.bHiddenWeapon = !HwStr.IsEmpty() && (FCString::Atoi(*HwStr) != 0);
+				}
+
 				SkillMetaMap.Add(MakeNativeKey(M.MainID, M.SubID), M);
 			}
 		}
 		else
 		{
 			UE_LOG(LogRanNetBridge, Log, TEXT("[RanNetBridge] SkillMeta.tsv not present yet at '%s'"), *Path);
+		}
+	}
+
+	// v4.9.4: Load ClassConstRegistry.tsv extended BEGIN/LVLUP AP/DP/PA/SA fields (cols 20..27)
+	ClassConstExtMap.Reset();
+	{
+		TArray<FString> Lines;
+		const FString Path = FPaths::Combine(DataDir, TEXT("ClassConstRegistry.tsv"));
+		if (FFileHelper::LoadFileToStringArray(Lines, *Path))
+		{
+			for (const FString& RawLine : Lines)
+			{
+				const FString Line = RawLine.TrimStartAndEnd();
+				if (Line.IsEmpty()) continue;
+				TArray<FString> Cols;
+				Line.ParseIntoArray(Cols, TEXT("\t"), false);
+				if (Cols.Num() < 28) continue;
+				const FString IdxStr = Cols[0].TrimStartAndEnd();
+				if (!IdxStr.IsNumeric()) continue;
+				const int32 ClassIdx = FCString::Atoi(*IdxStr);
+				FRanClassConstExt Ext;
+				Ext.BeginAP = FCString::Atof(*Cols[20].TrimStartAndEnd());
+				Ext.BeginDP = FCString::Atof(*Cols[21].TrimStartAndEnd());
+				Ext.BeginPA = FCString::Atof(*Cols[22].TrimStartAndEnd());
+				Ext.BeginSA = FCString::Atof(*Cols[23].TrimStartAndEnd());
+				Ext.LvlUpAP = FCString::Atof(*Cols[24].TrimStartAndEnd());
+				Ext.LvlUpDP = FCString::Atof(*Cols[25].TrimStartAndEnd());
+				Ext.LvlUpPA = FCString::Atof(*Cols[26].TrimStartAndEnd());
+				Ext.LvlUpSA = FCString::Atof(*Cols[27].TrimStartAndEnd());
+				ClassConstExtMap.Add(ClassIdx, Ext);
+			}
 		}
 	}
 
@@ -2307,15 +2400,91 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 				Def.DurationSec = Cols.IsValidIndex(5) ? FCString::Atof(*Cols[5].TrimStartAndEnd()) : 0.0f;
 				Def.Flag = Cols.IsValidIndex(6) ? ParseIntFlexible(Cols[6]) : 0;
 
-				const FString ActionKey = FString::Printf(TEXT("%s|%d|%d"), *Def.SkeletonStem, Def.MainType, Def.SubType);
-				if (!AnimClipActionMap.Contains(ActionKey))
+				auto ScorePlayerBasicClip = [](const FString& SkelStem, int32 MType, int32 SType, const FString& CfgStem) -> int32
 				{
-					AnimClipActionMap.Add(ActionKey, Def);
+					const bool bIsPlayerSkel = (SkelStem == TEXT("b_m") || SkelStem == TEXT("b_w") ||
+						SkelStem == TEXT("b_m1") || SkelStem == TEXT("b_m2") ||
+						SkelStem == TEXT("b_w1") || SkelStem == TEXT("b_w2"));
+					const bool bIsPlayerBasic = bIsPlayerSkel &&
+						(MType == 0 || MType == 2 || MType == 3 || MType == 4 || MType == 5 || (MType == 1 && SType == 17));
+					if (!bIsPlayerBasic)
+					{
+						return 100;
+					}
+					const bool bFemale = SkelStem.StartsWith(TEXT("b_w"));
+					const FString Prefix = bFemale ? TEXT("a_w_") : TEXT("a_m_");
+					if (!CfgStem.StartsWith(Prefix))
+					{
+						// Reject NPC/monster overrides like a_km_stay, sundo_stay, cube_*, mob_ky_*
+						return -1;
+					}
+					int32 Score = 10;
+					if (SType == 6 && CfgStem.StartsWith(bFemale ? TEXT("a_w_10_") : TEXT("a_m_10_")))
+					{
+						Score = 200;
+					}
+					else if (SType == 2 && CfgStem.StartsWith(bFemale ? TEXT("a_w_06_") : TEXT("a_m_06_")))
+					{
+						Score = 200;
+					}
+					else if (SType == 0 && CfgStem.StartsWith(bFemale ? TEXT("a_w_00_") : TEXT("a_m_00_")))
+					{
+						Score = 200;
+					}
+					else if (SType == 17 && CfgStem.StartsWith(bFemale ? TEXT("a_w_board_") : TEXT("a_m_board_")))
+					{
+						Score = 200;
+					}
+					else if (CfgStem.Len() >= 7 && FChar::IsDigit(CfgStem[4]) && FChar::IsDigit(CfgStem[5]) && CfgStem[6] == TEXT('_'))
+					{
+						Score = 50;
+					}
+					// Action suffix sanity bonus so mis-tagged TSV rows (e.g. b_w 0 25 a_w_20_walk) do not beat a_w_20_stay
+					switch (MType)
+					{
+					case 0:
+					case 1:
+						if (CfgStem.Contains(TEXT("_stay"))) Score += 20;
+						else if (CfgStem.Contains(TEXT("_walk")) || CfgStem.Contains(TEXT("_run")) || CfgStem.Contains(TEXT("_att")) || CfgStem.Contains(TEXT("_strock"))) Score -= 15;
+						break;
+					case 2:
+						if (CfgStem.Contains(TEXT("_walk"))) Score += 20;
+						else if (CfgStem.Contains(TEXT("_stay")) || CfgStem.Contains(TEXT("_run"))) Score -= 15;
+						break;
+					case 3:
+						if (CfgStem.Contains(TEXT("_run"))) Score += 20;
+						else if (CfgStem.Contains(TEXT("_stay")) || CfgStem.Contains(TEXT("_walk"))) Score -= 15;
+						break;
+					case 4:
+						if (CfgStem.Contains(TEXT("_att"))) Score += 20;
+						break;
+					case 5:
+						if (CfgStem.Contains(TEXT("_strock"))) Score += 20;
+						break;
+					default:
+						break;
+					}
+					return Score;
+				};
+
+				const int32 ClipScore = ScorePlayerBasicClip(Def.SkeletonStem, Def.MainType, Def.SubType, Def.CfgStem);
+				const FString ActionKey = FString::Printf(TEXT("%s|%d|%d"), *Def.SkeletonStem, Def.MainType, Def.SubType);
+				if (ClipScore >= 0)
+				{
+					const FRanAnimClipDef* Existing = AnimClipActionMap.Find(ActionKey);
+					if (!Existing || ClipScore > ScorePlayerBasicClip(Existing->SkeletonStem, Existing->MainType, Existing->SubType, Existing->CfgStem))
+					{
+						AnimClipActionMap.Add(ActionKey, Def);
+					}
 				}
 				const FString MainKey = FString::Printf(TEXT("%s|%d"), *Def.SkeletonStem, Def.MainType);
-				if (!AnimClipMainTypeMap.Contains(MainKey))
+				if (ClipScore >= 0)
 				{
-					AnimClipMainTypeMap.Add(MainKey, Def);
+					const FRanAnimClipDef* ExistingMain = AnimClipMainTypeMap.Find(MainKey);
+					if (!ExistingMain || ClipScore > ScorePlayerBasicClip(ExistingMain->SkeletonStem, ExistingMain->MainType, ExistingMain->SubType, ExistingMain->CfgStem))
+					{
+						AnimClipMainTypeMap.Add(MainKey, Def);
+					}
 				}
 				if (!Def.CfgStem.IsEmpty())
 				{
@@ -2529,6 +2698,20 @@ bool URanNetBridgeSubsystem::GetCrowSaleData(int32 CrowMain, int32 CrowSub, FRan
 		return true;
 	}
 	return false;
+}
+
+bool URanNetBridgeSubsystem::HasCrowSaleOrShop(int32 MainID, int32 SubID) const
+{
+	FRanCrowSaleMeta Meta;
+	if (!GetCrowSaleData(MainID, SubID, Meta))
+	{
+		return false;
+	}
+	return Meta.CrowSaleItems.Num() > 0 ||
+		Meta.NpcShopItems.Num() > 0 ||
+		Meta.ExchangeRecipes.Num() > 0 ||
+		!Meta.CurrencyShopFile.IsEmpty() ||
+		!Meta.ContributionShopFile.IsEmpty();
 }
 
 TArray<FRanCrowSaleItemEntry> URanNetBridgeSubsystem::GetCrowSaleItems(int32 CrowMain, int32 CrowSub) const
@@ -2839,6 +3022,11 @@ FString URanNetBridgeSubsystem::GetCrowSkeletonStemByChf(const FString& ChfStem)
 		return *Found;
 	}
 	return FString();
+}
+
+int32 URanNetBridgeSubsystem::GetCrowTypeFromRegistry(int32 MainID, int32 SubID) const
+{
+	return CrowTypeMap.FindRef(MakeNativeKey(MainID, SubID));
 }
 
 bool URanNetBridgeSubsystem::GetSkillEffectsEntry(int32 MainID, int32 SubID, FRanSkillEffectsEntry& OutEntry) const
@@ -3338,6 +3526,21 @@ FString URanNetBridgeSubsystem::GetItemDropMeshPath(int32 MainID, int32 SubID, b
 	return FString::Printf(TEXT("/Game/RanChars/Drops/SM_Drop_%s.SM_Drop_%s"), *SafeStem, *SafeStem);
 }
 
+FString URanNetBridgeSubsystem::GetItemDropEgpStem(int32 MainID, int32 SubID) const
+{
+	FRanItemStatMeta Meta;
+	if (!GetItemStatMeta(MainID, SubID, Meta) || Meta.FieldFile.IsEmpty())
+	{
+		return FString();
+	}
+	const FString CleanFile = FPaths::GetCleanFilename(Meta.FieldFile.TrimStartAndEnd()).ToLower();
+	if (CleanFile.EndsWith(TEXT(".egp")) && CleanFile.Len() > 4)
+	{
+		return CleanFile.LeftChop(4);
+	}
+	return FString();
+}
+
 FString URanNetBridgeSubsystem::GetMoneyDropMeshPath(int64 Amount)
 {
 	if (Amount >= 10000)
@@ -3597,10 +3800,133 @@ bool URanNetBridgeSubsystem::GetAnimClipDef(const FString& SkeletonStem, int32 M
 
 FString URanNetBridgeSubsystem::ResolveAnimClipAssetPath(const FString& SkeletonStem, int32 MainType, int32 SubType, const FString& FallbackCfgStem) const
 {
+	const FString SkelKey = NormalizeAnimSkeletonStem(SkeletonStem);
+	const bool bIsMalePlayerSkel = (SkelKey == TEXT("b_m") || SkelKey == TEXT("b_m1") || SkelKey == TEXT("b_m2"));
+	const bool bIsFemalePlayerSkel = (SkelKey == TEXT("b_w") || SkelKey == TEXT("b_w1") || SkelKey == TEXT("b_w2"));
+	const bool bIsPlayerBasicMain = (bIsMalePlayerSkel || bIsFemalePlayerSkel) &&
+		(MainType == 0 || MainType == 2 || MainType == 3 || MainType == 4 || MainType == 5);
+	const FString PlayerPrefix = bIsFemalePlayerSkel ? TEXT("a_w_") : TEXT("a_m_");
+	const FString PlayerBaseSkel = bIsFemalePlayerSkel ? TEXT("b_w") : TEXT("b_m");
+
+	auto IsAcceptedPlayerClip = [bIsPlayerBasicMain, SubType, bIsFemalePlayerSkel, &PlayerPrefix](const FString& CfgStem) -> bool
+	{
+		if (!bIsPlayerBasicMain)
+		{
+			return true;
+		}
+		if (!CfgStem.StartsWith(PlayerPrefix))
+		{
+			return false;
+		}
+		if (SubType == 6)
+		{
+			return CfgStem.StartsWith(bIsFemalePlayerSkel ? TEXT("a_w_10_") : TEXT("a_m_10_"));
+		}
+		if (SubType == 2)
+		{
+			return CfgStem.StartsWith(bIsFemalePlayerSkel ? TEXT("a_w_06_") : TEXT("a_m_06_"));
+		}
+		return true;
+	};
+
 	FRanAnimClipDef Def;
-	if (GetAnimClipDef(SkeletonStem, MainType, SubType, Def) && !Def.UEAssetPath.IsEmpty())
+	if (GetAnimClipDef(SkeletonStem, MainType, SubType, Def) && !Def.UEAssetPath.IsEmpty() && IsAcceptedPlayerClip(Def.CfgStem))
 	{
 		return Def.UEAssetPath;
+	}
+
+	if (bIsPlayerBasicMain)
+	{
+		const TCHAR* ActionSuffix = TEXT("stay");
+		switch (MainType)
+		{
+		case 0: ActionSuffix = TEXT("stay"); break;
+		case 2: ActionSuffix = TEXT("walk"); break;
+		case 3: ActionSuffix = TEXT("run"); break;
+		case 4: ActionSuffix = TEXT("att01"); break;
+		case 5: ActionSuffix = TEXT("strock"); break;
+		default: break;
+		}
+
+		auto TryPlayerDirectCfg = [this, &PlayerBaseSkel, &PlayerPrefix, ActionSuffix](const TCHAR* CodeOrWord) -> FString
+		{
+			if (!CodeOrWord) return FString();
+			const FString ExpectedCfg = FString::Printf(TEXT("%s%s_%s"), *PlayerPrefix, CodeOrWord, ActionSuffix);
+			if (const FRanAnimClipDef* FoundDirect = AnimClipSkelCfgMap.Find(FString::Printf(TEXT("%s|%s"), *PlayerBaseSkel, *ExpectedCfg)))
+			{
+				if (!FoundDirect->UEAssetPath.IsEmpty())
+				{
+					return FoundDirect->UEAssetPath;
+				}
+			}
+			return FString();
+		};
+
+		// AN_SUB_HOVERBOARD (17): stay clip is stored under MainType=1 (a_m_board_stay / a_w_board_stay)
+		if (SubType == 17)
+		{
+			if (MainType == 0 && GetAnimClipDef(SkeletonStem, 1, 17, Def) && !Def.UEAssetPath.IsEmpty())
+			{
+				return Def.UEAssetPath;
+			}
+			const FString BoardDirect = TryPlayerDirectCfg(TEXT("board"));
+			if (!BoardDirect.IsEmpty())
+			{
+				return BoardDirect;
+			}
+		}
+
+		// Explicit SubType fallback pairs (EITHERSWORD=3 -> 2/1, EITHERBLADE=14 -> 12/11, SubType=25 -> a_*_20_*)
+		auto TryFallbackSubType = [this, &SkeletonStem, MainType, &PlayerPrefix, &Def](int32 AltSub) -> FString
+		{
+			if (GetAnimClipDef(SkeletonStem, MainType, AltSub, Def) && !Def.UEAssetPath.IsEmpty() && Def.CfgStem.StartsWith(PlayerPrefix))
+			{
+				return Def.UEAssetPath;
+			}
+			return FString();
+		};
+
+		const TCHAR* WeaponCode = nullptr;
+		switch (SubType)
+		{
+		case 0:  WeaponCode = TEXT("00"); break;
+		case 1:  WeaponCode = TEXT("04"); break;
+		case 2:  WeaponCode = TEXT("06"); break;
+		case 6:  WeaponCode = TEXT("10"); break;
+		case 25: WeaponCode = TEXT("20"); break;
+		default: break;
+		}
+		if (WeaponCode != nullptr)
+		{
+			const FString DirectPath = TryPlayerDirectCfg(WeaponCode);
+			if (!DirectPath.IsEmpty())
+			{
+				return DirectPath;
+			}
+		}
+
+		if (SubType == 3) // AN_SUB_EITHERSWORD
+		{
+			FString Path = TryFallbackSubType(2);
+			if (Path.IsEmpty()) Path = TryFallbackSubType(1);
+			if (!Path.IsEmpty()) return Path;
+		}
+		else if (SubType == 14) // AN_SUB_EITHERBLADE
+		{
+			FString Path = TryFallbackSubType(12);
+			if (Path.IsEmpty()) Path = TryFallbackSubType(11);
+			if (!Path.IsEmpty()) return Path;
+		}
+
+		// Final player basic fallback: unarmed SubType=0 (a_m_00_* / a_w_00_*), never returning "" when base player clips exist
+		if (SubType != 0)
+		{
+			const FString BasePath = TryFallbackSubType(0);
+			if (!BasePath.IsEmpty())
+			{
+				return BasePath;
+			}
+		}
 	}
 
 	FString CleanCfg = NormalizeRanStem(FallbackCfgStem, TEXT(".cfg"));
@@ -3610,7 +3936,6 @@ FString URanNetBridgeSubsystem::ResolveAnimClipAssetPath(const FString& Skeleton
 	}
 	if (!CleanCfg.IsEmpty())
 	{
-		const FString SkelKey = NormalizeAnimSkeletonStem(SkeletonStem);
 		auto TrySkelCfg = [this, &CleanCfg](const FString& SKey) -> FString
 		{
 			if (SKey.IsEmpty())
@@ -4248,52 +4573,704 @@ bool URanNetBridgeSubsystem::SendPickupField(int32 CrowType, int32 GlobID, bool 
 
 bool URanNetBridgeSubsystem::SendUseSkill(int32 SkillMainID, int32 SkillSubID, int32 TargetCrowType, int32 TargetID, FVector TargetRanPos, const FString& SkillHash)
 {
+	TArray<FIntPoint> MainTargets;
+	if (TargetID >= 0 && TargetCrowType >= 0)
+	{
+		MainTargets.Add(FIntPoint(TargetCrowType, TargetID));
+	}
+	const FRanCharDerivedStats Derived = GetLocalDerivedCharStats();
+	const float AttVelo = (Derived.AttackSpeed > 0.0f) ? Derived.AttackSpeed : 1.0f;
+	return SendUseSkillTargets(SkillMainID, SkillSubID, MainTargets, TArray<FIntPoint>(), TargetRanPos, TargetRanPos, AttVelo, 1.0f, SkillHash);
+}
+
+bool URanNetBridgeSubsystem::SendUseSkillTargets(
+	int32 SkillMainID,
+	int32 SkillSubID,
+	const TArray<FIntPoint>& MainTargets,
+	const TArray<FIntPoint>& SubTargets,
+	FVector MainTargetRanPos,
+	FVector SubTargetRanPos,
+	float AttVelo,
+	float AttVeloItem,
+	const FString& SkillHash)
+{
 	if (!IsFieldConnected()) return false;
 
-	// #pragma pack(1) SNETPC_REQ_SKILL body (270 bytes):
-	// [0..1]=MainID, [2..3]=SubID, [4..7]=dwFlags, [8]=bDefenseSkill,
-	// [9..12]=fAttVelo, [13..16]=fAttVeloItem, [17..49]=szHash[33],
-	// [50..61]=vTARGET_POS_MAIN, [62..73]=vTARGET_POS_SUB,
-	// [74..75]=wTARGET_NUM_MAIN, [76..77]=wTARGET_NUM_SUB,
-	// [78..173]=sTARGET_IDS_MAIN[24], [174..269]=sTARGET_IDS_SUB[24]
-	uint8 Body[270] = {};
-	const uint16 MainID = static_cast<uint16>(SkillMainID);
-	const uint16 SubID = static_cast<uint16>(SkillSubID);
-	const float AttVelo = 1.0f;
-	const float AttVeloItem = 1.0f;
-	const float TX = static_cast<float>(TargetRanPos.X);
-	const float TY = static_cast<float>(TargetRanPos.Y);
-	const float TZ = static_cast<float>(TargetRanPos.Z);
+#pragma pack(push, 1)
+	struct FRanStarIDWire
+	{
+		uint16 EmCrow;
+		uint16 DwID;
+	};
+	struct FRanReqSkillBodyWire
+	{
+		uint16 MainID;
+		uint16 SubID;
+		uint32 Flags;
+		uint8 bDefenseSkill;
+		float AttVelo;
+		float AttVeloItem;
+		char Hash[33];
+		float MainPosX, MainPosY, MainPosZ;
+		float SubPosX, SubPosY, SubPosZ;
+		uint16 NumMain;
+		uint16 NumSub;
+		FRanStarIDWire MainIDs[24];
+		FRanStarIDWire SubIDs[24];
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanReqSkillBodyWire) == 270, "GLMSG::SNETPC_REQ_SKILL body must be 270 bytes");
 
-	FMemory::Memcpy(Body + 0, &MainID, 2);
-	FMemory::Memcpy(Body + 2, &SubID, 2);
-	FMemory::Memcpy(Body + 9, &AttVelo, 4);
-	FMemory::Memcpy(Body + 13, &AttVeloItem, 4);
+	FRanReqSkillBodyWire Body = {};
+	Body.MainID = static_cast<uint16>(SkillMainID);
+	Body.SubID = static_cast<uint16>(SkillSubID);
+	Body.Flags = 0;
+	Body.bDefenseSkill = 0;
+	Body.AttVelo = (AttVelo > 0.0f) ? AttVelo : 1.0f;
+	Body.AttVeloItem = (AttVeloItem > 0.0f) ? AttVeloItem : 1.0f;
 
 	const FString ResolvedHash = SkillHash.IsEmpty() ? GetSkillHash(SkillMainID, SkillSubID) : SkillHash;
 	if (!ResolvedHash.IsEmpty())
 	{
 		FTCHARToUTF8 HashUtf8(*ResolvedHash);
 		const int32 Len = FMath::Min(HashUtf8.Length(), 32);
-		if (Len > 0) FMemory::Memcpy(Body + 17, HashUtf8.Get(), Len);
+		if (Len > 0) FMemory::Memcpy(Body.Hash, HashUtf8.Get(), Len);
 	}
 
-	FMemory::Memcpy(Body + 50, &TX, 4);
-	FMemory::Memcpy(Body + 54, &TY, 4);
-	FMemory::Memcpy(Body + 58, &TZ, 4);
+	FRanSkillMeta SkillMeta;
+	const bool bHasSkillMeta = GetSkillMeta(SkillMainID, SkillSubID, SkillMeta);
+	const bool bIsSelfTarget = bHasSkillMeta && (SkillMeta.TargetType == 0); // EMIMPACT_TAR::TAR_SELF
 
-	if (TargetID > 0 && TargetCrowType >= 0)
+	FVector ResolvedMainPos = MainTargetRanPos;
+	if (bIsSelfTarget && MainTargets.Num() == 0 && ResolvedMainPos.IsNearlyZero())
 	{
-		const uint16 NumMain = 1;
-		const uint16 CrowW = static_cast<uint16>(TargetCrowType);
-		const uint16 IdW = static_cast<uint16>(TargetID);
-		FMemory::Memcpy(Body + 74, &NumMain, 2);
-		FMemory::Memcpy(Body + 78, &CrowW, 2);
-		FMemory::Memcpy(Body + 80, &IdW, 2);
+		ResolvedMainPos = LastRanWorldPos;
+	}
+	Body.MainPosX = static_cast<float>(ResolvedMainPos.X);
+	Body.MainPosY = static_cast<float>(ResolvedMainPos.Y);
+	Body.MainPosZ = static_cast<float>(ResolvedMainPos.Z);
+	Body.SubPosX = static_cast<float>(SubTargetRanPos.X);
+	Body.SubPosY = static_cast<float>(SubTargetRanPos.Y);
+	Body.SubPosZ = static_cast<float>(SubTargetRanPos.Z);
+
+	int32 MainWriteIdx = 0;
+	for (const FIntPoint& T : MainTargets)
+	{
+		if (MainWriteIdx >= 23) break; // FieldServer GLCharSkillCheck.cpp:65 rejects wTargetNum >= EMTARGET_NET (24)
+		if (T.X >= 0 && T.Y >= 0) // GaeaID == 0 is valid Player slot 0 on FieldServer
+		{
+			Body.MainIDs[MainWriteIdx].EmCrow = static_cast<uint16>(T.X);
+			Body.MainIDs[MainWriteIdx].DwID = static_cast<uint16>(T.Y);
+			++MainWriteIdx;
+		}
+	}
+	// GLMSG::SNETPC_REQ_SKILL TAR_SELF parity: populate {CROW_PC(0), LocalGaeaID} when caller leaves MainTargets empty
+	if (MainWriteIdx == 0 && bIsSelfTarget && LocalGaeaID != 0xFFFFFFFFu)
+	{
+		Body.MainIDs[0].EmCrow = 0; // CROW_PC
+		Body.MainIDs[0].DwID = static_cast<uint16>(LocalGaeaID);
+		MainWriteIdx = 1;
+	}
+	Body.NumMain = static_cast<uint16>(MainWriteIdx);
+
+	int32 SubWriteIdx = 0;
+	for (const FIntPoint& T : SubTargets)
+	{
+		if (SubWriteIdx >= 23) break; // FieldServer GLCharSkillCheck.cpp:65 rejects wTargetNum >= EMTARGET_NET (24)
+		if (T.X >= 0 && T.Y >= 0)
+		{
+			Body.SubIDs[SubWriteIdx].EmCrow = static_cast<uint16>(T.X);
+			Body.SubIDs[SubWriteIdx].DwID = static_cast<uint16>(T.Y);
+			++SubWriteIdx;
+		}
+	}
+	Body.NumSub = static_cast<uint16>(SubWriteIdx);
+
+	const bool bSent = SendGarbageWrappedPacket(
+		FieldSocket,
+		FieldGarbageIndex,
+		RAN_MSG_GCTRL_REQ_SKILL,
+		reinterpret_cast<const uint8*>(&Body),
+		sizeof(Body));
+	if (bSent)
+	{
+		const int32 Lv = FMath::Max(0, GetLearnedSkillLevel(SkillMainID, SkillSubID));
+		const float Cd = GetSkillCooldownSec(SkillMainID, SkillSubID, Lv);
+		if (Cd > 0.0f)
+		{
+			RecordSkillCooldown(SkillMainID, SkillSubID, Cd);
+		}
+		SetStatus(FString::Printf(TEXT("Casting Skill (%u,%u) -> MainTargets=%d SubTargets=%d"), Body.MainID, Body.SubID, MainWriteIdx, SubWriteIdx));
+	}
+	return bSent;
+}
+
+int32 URanNetBridgeSubsystem::GetSkillUseMp(int32 MainID, int32 SubID, int32 SkillLevel) const
+{
+	FRanSkillMeta Meta;
+	if (!GetSkillMeta(MainID, SubID, Meta)) return 0;
+	if (Meta.UseMpLvl.Num() > 0)
+	{
+		const int32 Idx = FMath::Clamp(SkillLevel, 0, Meta.UseMpLvl.Num() - 1);
+		return Meta.UseMpLvl[Idx];
+	}
+	return Meta.UseMp;
+}
+
+int32 URanNetBridgeSubsystem::GetSkillUseSp(int32 MainID, int32 SubID, int32 SkillLevel) const
+{
+	FRanSkillMeta Meta;
+	if (!GetSkillMeta(MainID, SubID, Meta)) return 0;
+	if (Meta.UseSpLvl.Num() > 0)
+	{
+		const int32 Idx = FMath::Clamp(SkillLevel, 0, Meta.UseSpLvl.Num() - 1);
+		return Meta.UseSpLvl[Idx];
+	}
+	return Meta.UseSp;
+}
+
+int32 URanNetBridgeSubsystem::GetSkillUseHp(int32 MainID, int32 SubID, int32 SkillLevel) const
+{
+	FRanSkillMeta Meta;
+	if (!GetSkillMeta(MainID, SubID, Meta)) return 0;
+	if (Meta.UseHpLvl.Num() > 0)
+	{
+		const int32 Idx = FMath::Clamp(SkillLevel, 0, Meta.UseHpLvl.Num() - 1);
+		return Meta.UseHpLvl[Idx];
+	}
+	return Meta.UseHp;
+}
+
+float URanNetBridgeSubsystem::GetSkillCooldownSec(int32 MainID, int32 SubID, int32 SkillLevel) const
+{
+	FRanSkillMeta Meta;
+	if (!GetSkillMeta(MainID, SubID, Meta)) return 0.0f;
+	if (Meta.CooldownLvl.Num() > 0)
+	{
+		const int32 Idx = FMath::Clamp(SkillLevel, 0, Meta.CooldownLvl.Num() - 1);
+		return Meta.CooldownLvl[Idx];
+	}
+	return Meta.CooldownSec;
+}
+
+float URanNetBridgeSubsystem::GetSkillCooldownRemainingSec(int32 MainID, int32 SubID) const
+{
+	if (MainID < 0 || SubID < 0) return 0.0f;
+	if (const double* ExpireTime = SkillCooldownExpireMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		const double Rem = *ExpireTime - FPlatformTime::Seconds();
+		return (Rem > 0.0) ? static_cast<float>(Rem) : 0.0f;
+	}
+	return 0.0f;
+}
+
+void URanNetBridgeSubsystem::RecordSkillCooldown(int32 MainID, int32 SubID, float CooldownSec)
+{
+	if (MainID < 0 || SubID < 0 || CooldownSec <= 0.0f) return;
+	SkillCooldownExpireMap.Add(MakeNativeKey(MainID, SubID), FPlatformTime::Seconds() + static_cast<double>(CooldownSec));
+}
+
+void URanNetBridgeSubsystem::ClearSkillCooldown(int32 MainID, int32 SubID)
+{
+	if (MainID < 0 || SubID < 0) return;
+	SkillCooldownExpireMap.Remove(MakeNativeKey(MainID, SubID));
+}
+
+TArray<FRanSkillInfo> URanNetBridgeSubsystem::GetCachedLearnedSkills() const
+{
+	TArray<FRanSkillInfo> Out;
+	Out.Reserve(CachedLearnedSkillsMap.Num());
+	for (const auto& Pair : CachedLearnedSkillsMap)
+	{
+		Out.Add(Pair.Value);
+	}
+	Out.Sort([](const FRanSkillInfo& A, const FRanSkillInfo& B)
+	{
+		if (A.MainID != B.MainID) return A.MainID < B.MainID;
+		return A.SubID < B.SubID;
+	});
+	return Out;
+}
+
+int32 URanNetBridgeSubsystem::GetLearnedSkillLevel(int32 MainID, int32 SubID) const
+{
+	if (MainID < 0 || SubID < 0) return -1;
+	if (const FRanSkillInfo* Found = CachedLearnedSkillsMap.Find(MakeNativeKey(MainID, SubID)))
+	{
+		return Found->Level;
+	}
+	return -1;
+}
+
+ERanSkillCheckResult URanNetBridgeSubsystem::ValidateSkillUse(
+	int32 SkillMainID,
+	int32 SkillSubID,
+	int32 TargetCrowType,
+	int32 TargetID,
+	float TargetDistanceRan,
+	int32 SkillLevelOverride,
+	bool bIgnoreCooldownCheck) const
+{
+	FRanSkillMeta Meta;
+	if (!GetSkillMeta(SkillMainID, SkillSubID, Meta))
+	{
+		return ERanSkillCheckResult::NotLearned;
 	}
 
-	SetStatus(FString::Printf(TEXT("Casting Skill (%u,%u) -> Target(%d,#%d)"), MainID, SubID, TargetCrowType, TargetID));
-	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_REQ_SKILL, Body, sizeof(Body));
+	const int32 EffectiveLevel = (SkillLevelOverride >= 0) ? SkillLevelOverride : GetLearnedSkillLevel(SkillMainID, SkillSubID);
+	if (EffectiveLevel < 0 || Meta.RoleType != 0) // EMROLE_NORMAL = 0
+	{
+		return ERanSkillCheckResult::NotLearned;
+	}
+
+	if (!bIgnoreCooldownCheck && GetSkillCooldownRemainingSec(SkillMainID, SkillSubID) > 0.0f)
+	{
+		return ERanSkillCheckResult::OnCooldown;
+	}
+
+	// CHECHSKILL_ITEM parity (D:\Juver2010\Source\Lib_Client\G-Logic\GLogicCommon.h:435-494)
+	auto CheckSkillWeaponMatch = [](int32 ReqSkillAtt, int32 ItemAtt, bool bHiddenWeapon) -> bool
+	{
+		constexpr int32 SKILLATT_NOCARE = 25;
+		constexpr int32 ITEMATT_EXTREME_GLOVE = 15;
+		if (ReqSkillAtt == SKILLATT_NOCARE)
+		{
+			return true;
+		}
+		if (ItemAtt == ITEMATT_EXTREME_GLOVE && bHiddenWeapon)
+		{
+			return true;
+		}
+		switch (ReqSkillAtt)
+		{
+		case 0:  return ItemAtt == 0;  // SKILLATT_NOTHING -> ITEMATT_NOTHING
+		case 1:  return ItemAtt == 1;  // SKILLATT_SWORD
+		case 2:  return ItemAtt == 2;  // SKILLATT_BLADE
+		case 3:  return ItemAtt == 1 || ItemAtt == 2; // SKILLATT_SWORDBLADE
+		case 4:  return ItemAtt == 3;  // SKILLATT_DAGGER
+		case 5:  return ItemAtt == 4;  // SKILLATT_SPEAR
+		case 6:  return ItemAtt == 5;  // SKILLATT_STICK
+		case 7:  return ItemAtt == 6;  // SKILLATT_GAUNT
+		case 8:  return ItemAtt == 7;  // SKILLATT_BOW
+		case 9:  return ItemAtt == 8;  // SKILLATT_THROW
+		case 10: return ItemAtt == 9;  // SKILLATT_GUN
+		case 11: return ItemAtt == 10; // SKILLATT_RAILGUN
+		case 12: return ItemAtt == 11; // SKILLATT_PORTALGUN
+		case 13: return ItemAtt == 9 || ItemAtt == 10 || ItemAtt == 11; // SKILLATT_SHOTGUN
+		case 14: return ItemAtt == 10 || ItemAtt == 11; // SKILLATT_RAILPORTALGUN
+		case 15: return ItemAtt == 12; // SKILLATT_SCYTHE
+		case 16: return ItemAtt == 13; // SKILLATT_DUALSPEAR
+		case 17: return ItemAtt == 14; // SKILLATT_SHURIKEN
+		case 18: return ItemAtt == 15; // SKILLATT_EXTREME_FIST -> ITEMATT_EXTREME_GLOVE
+		default: return false;
+		}
+	};
+
+	auto GetSlotWeaponAtt = [this](int32 SlotIdx) -> int32
+	{
+		if (!EquippedPutOnItems.IsValidIndex(SlotIdx)) return 0;
+		const FRanPutOnItemInfo& Item = EquippedPutOnItems[SlotIdx];
+		if (!Item.IsValid()) return 0;
+		FRanItemStatMeta ItemMeta;
+		return GetItemStatMeta(Item.MainID, Item.SubID, ItemMeta) ? ItemMeta.AttackType : 0;
+	};
+
+	auto CheckArmWeaponsAndAmmo = [this, &Meta, EffectiveLevel, &CheckSkillWeaponMatch, &GetSlotWeaponAtt](bool bSubArm, ERanSkillCheckResult& OutFail) -> bool
+	{
+		const int32 RSlot = bSubArm ? 11 : 5;
+		const int32 LSlot = bSubArm ? 12 : 6;
+		const int32 RAtt = GetSlotWeaponAtt(RSlot);
+		const int32 LAtt = GetSlotWeaponAtt(LSlot);
+		if (!CheckSkillWeaponMatch(Meta.NeedWeaponR, RAtt, Meta.bHiddenWeapon) ||
+			!CheckSkillWeaponMatch(Meta.NeedWeaponL, LAtt, Meta.bHiddenWeapon))
+		{
+			OutFail = ERanSkillCheckResult::WrongWeapon;
+			return false;
+		}
+
+		const int32 ReqArrow = Meta.ReqArrow.IsValidIndex(EffectiveLevel) ? Meta.ReqArrow[EffectiveLevel] : (Meta.ReqArrow.Num() > 0 ? Meta.ReqArrow.Last() : 0);
+		const int32 ReqBullet = Meta.ReqBullet.IsValidIndex(EffectiveLevel) ? Meta.ReqBullet[EffectiveLevel] : (Meta.ReqBullet.Num() > 0 ? Meta.ReqBullet.Last() : 0);
+		const int32 ReqCharm = Meta.ReqCharm.IsValidIndex(EffectiveLevel) ? Meta.ReqCharm[EffectiveLevel] : (Meta.ReqCharm.Num() > 0 ? Meta.ReqCharm.Last() : 0);
+		if (ReqArrow > 0 || ReqBullet > 0 || ReqCharm > 0)
+		{
+			if (!EquippedPutOnItems.IsValidIndex(LSlot) || !EquippedPutOnItems[LSlot].IsValid())
+			{
+				OutFail = ERanSkillCheckResult::NotEnoughAmmo;
+				return false;
+			}
+			const FRanPutOnItemInfo& LItem = EquippedPutOnItems[LSlot];
+			FRanItemStatMeta LMeta;
+			if (!IsAmmoItem(LItem.MainID, LItem.SubID) || !GetItemStatMeta(LItem.MainID, LItem.SubID, LMeta) || LItem.TurnNum <= 0)
+			{
+				OutFail = ERanSkillCheckResult::NotEnoughAmmo;
+				return false;
+			}
+			// GLCharLogicClient.cpp:3551-3581: requires equipped matching ammo type with TurnNum > 0
+			if (ReqArrow > 0 && LMeta.ItemType != 1)
+			{
+				OutFail = ERanSkillCheckResult::NotEnoughAmmo;
+				return false;
+			}
+			if (ReqBullet > 0 && LMeta.ItemType != 57)
+			{
+				OutFail = ERanSkillCheckResult::NotEnoughAmmo;
+				return false;
+			}
+			if (ReqCharm > 0 && LMeta.ItemType != 7)
+			{
+				OutFail = ERanSkillCheckResult::NotEnoughAmmo;
+				return false;
+			}
+		}
+		return true;
+	};
+
+	const bool bIsExtreme = (LocalCharProfile.ClassFlags & 0x0030) != 0; // GLCC_EXTREME_M | GLCC_EXTREME_W
+	ERanSkillCheckResult ArmFail = ERanSkillCheckResult::OK;
+	if (!CheckArmWeaponsAndAmmo(bUseArmSub, ArmFail))
+	{
+		if (bIsExtreme)
+		{
+			ERanSkillCheckResult AltFail = ERanSkillCheckResult::OK;
+			if (CheckArmWeaponsAndAmmo(!bUseArmSub, AltFail))
+			{
+				return ERanSkillCheckResult::NeedSwapWeapon;
+			}
+		}
+		return ArmFail;
+	}
+
+	// Resource check at EffectiveLevel (MP / SP / HP) using latest server UPDATE_STATE vitals
+	if (bHasCachedVitals)
+	{
+		const int32 CurHP = CachedVitals.HP;
+		const int32 CurMP = CachedVitals.MP;
+		const int32 CurSP = CachedVitals.SP;
+		const int32 NeedMP = GetSkillUseMp(SkillMainID, SkillSubID, EffectiveLevel);
+		const int32 NeedSP = GetSkillUseSp(SkillMainID, SkillSubID, EffectiveLevel);
+		const int32 NeedHP = GetSkillUseHp(SkillMainID, SkillSubID, EffectiveLevel);
+		if (NeedMP > 0 && CurMP < NeedMP)
+		{
+			return ERanSkillCheckResult::NotEnoughMP;
+		}
+		if (NeedSP > 0 && CurSP < NeedSP)
+		{
+			return ERanSkillCheckResult::NotEnoughSP;
+		}
+		if (NeedHP > 0 && CurHP <= NeedHP)
+		{
+			return ERanSkillCheckResult::NotEnoughHP;
+		}
+	}
+
+	// Target & Range check (EMIMPACT_TAR: 0=TAR_SELF, 1=TAR_SPEC, 2=TAR_SELF_TOSPEC, 3=TAR_ZONE, 4=TAR_SPECIFIC)
+	if (Meta.TargetType != 0)
+	{
+		if (Meta.TargetType != 3 && Meta.TargetType != 4 && (TargetCrowType < 0 || TargetID < 0))
+		{
+			return ERanSkillCheckResult::NoTarget;
+		}
+		if (Meta.TargetRange > 0 && TargetDistanceRan > static_cast<float>(Meta.TargetRange))
+		{
+			return ERanSkillCheckResult::OutOfRange;
+		}
+	}
+
+	return ERanSkillCheckResult::OK;
+}
+
+FRanCharDerivedStats URanNetBridgeSubsystem::ComputeDerivedCharStats(
+	const FRanCharProfile& Profile,
+	const TArray<FRanPutOnItemInfo>& PutOnItems,
+	bool bArmSub,
+	const TArray<FRanSkillInfo>& LearnedSkills,
+	const TArray<FRanActiveSkillFactSlot>& ActiveBuffs) const
+{
+	FRanCharDerivedStats Out;
+
+	// Map EMCHARCLASS bitmask -> EMCHARINDEX (0..15) per GLCharDefine.cpp::CharClassToIndex
+	int32 ClassIdx = 0;
+	switch (Profile.ClassFlags)
+	{
+	case 0x0001: ClassIdx = 0; break;  // BRAWLER_M
+	case 0x0002: ClassIdx = 1; break;  // SWORDSMAN_M
+	case 0x0004: ClassIdx = 2; break;  // ARCHER_W
+	case 0x0008: ClassIdx = 3; break;  // SHAMAN_W
+	case 0x0010: ClassIdx = 4; break;  // EXTREME_M
+	case 0x0020: ClassIdx = 5; break;  // EXTREME_W
+	case 0x0040: ClassIdx = 6; break;  // BRAWLER_W
+	case 0x0080: ClassIdx = 7; break;  // SWORDSMAN_W
+	case 0x0100: ClassIdx = 8; break;  // ARCHER_M
+	case 0x0200: ClassIdx = 9; break;  // SHAMAN_M
+	case 0x0400: ClassIdx = 10; break; // GUNNER_M
+	case 0x0800: ClassIdx = 11; break; // GUNNER_W
+	case 0x1000: ClassIdx = 12; break; // ASSASSIN_M
+	case 0x2000: ClassIdx = 13; break; // ASSASSIN_W
+	case 0x4000: ClassIdx = 14; break; // TRICKER_M
+	case 0x8000: ClassIdx = 15; break; // TRICKER_W
+	default: ClassIdx = 0; break;
+	}
+
+	const FRanClassConstDef* ClassDef = nullptr;
+	for (const FRanClassConstDef& D : ClassConstDefs)
+	{
+		if (D.ClassIdx == ClassIdx)
+		{
+			ClassDef = &D;
+			break;
+		}
+	}
+	const FRanClassConstExt* ClassExt = ClassConstExtMap.Find(ClassIdx);
+
+	auto ParseSixStats = [](const FString& Csv, float OutArr[6])
+	{
+		for (int32 i = 0; i < 6; ++i) OutArr[i] = 0.0f;
+		if (Csv.IsEmpty()) return;
+		TArray<FString> Parts;
+		Csv.ParseIntoArray(Parts, TEXT(","), false);
+		for (int32 i = 0; i < FMath::Min(6, Parts.Num()); ++i)
+		{
+			OutArr[i] = FCString::Atof(*Parts[i].TrimStartAndEnd());
+		}
+	};
+
+	float BeginStats[6] = { 0 };
+	float LvlUpStats[6] = { 0 };
+	if (ClassDef)
+	{
+		ParseSixStats(ClassDef->BeginStats, BeginStats);
+		ParseSixStats(ClassDef->LvlUpStats, LvlUpStats);
+	}
+
+	const int32 ZeroBasedLevel = FMath::Max(0, Profile.Level - 1);
+	int32 ItemPow = 0, ItemStr = 0, ItemSpi = 0, ItemDex = 0, ItemInt = 0, ItemSta = 0;
+	int32 ItemDmgLow = 0, ItemDmgHigh = 0, ItemDef = 0, ItemHit = 0, ItemAvoid = 0;
+	int32 ItemPA = 0, ItemSA = 0, ItemMA = 0;
+	int32 ItemHP = 0, ItemMP = 0, ItemSP = 0;
+	float ItemHPRate = 0.0f, ItemMPRate = 0.0f, ItemSPRate = 0.0f;
+	float ItemAtkSpdPct = 0.0f;
+	bool bIsLongRangeWeapon = false;
+
+	// GLCONST_CHAR grind constants (D:\Juver2010\Source\Lib_Client\G-Logic\GLogicData.cpp:246-263)
+	auto ComputeGrindDamageBonus = [](int32 EffectiveGrade, int32 BaseHighDmg) -> int32
+	{
+		constexpr int32 GradeMax = 9;
+		constexpr int32 GradeNormal = 4;
+		constexpr int32 DamageGradeVal = 3;
+		constexpr float DamageGradePct = 10.0f;
+		const int32 Grade = FMath::Clamp(EffectiveGrade, 0, GradeMax);
+		if (Grade <= 0) return 0;
+		const int32 FixedVal = DamageGradeVal * Grade;
+		if (Grade > GradeNormal)
+		{
+			const int32 Over = Grade - GradeNormal;
+			const int32 RateVal = static_cast<int32>(BaseHighDmg * DamageGradePct * Over * 0.01f) + (DamageGradeVal * GradeNormal);
+			return FMath::Max(RateVal, FixedVal);
+		}
+		return FixedVal;
+	};
+	auto ComputeGrindDefenseBonus = [](int32 EffectiveGrade, int32 BaseDef) -> int32
+	{
+		constexpr int32 GradeMax = 9;
+		constexpr int32 GradeNormal = 4;
+		constexpr int32 DefenseGradeVal = 2;
+		constexpr float DefenseGradePct = 5.0f;
+		const int32 Grade = FMath::Clamp(EffectiveGrade, 0, GradeMax);
+		if (Grade <= 0) return 0;
+		const int32 FixedVal = DefenseGradeVal * Grade;
+		if (Grade > GradeNormal)
+		{
+			const int32 Over = Grade - GradeNormal;
+			const int32 RateVal = static_cast<int32>(BaseDef * DefenseGradePct * Over * 0.01f) + (DefenseGradeVal * GradeNormal);
+			return FMath::Max(RateVal, FixedVal);
+		}
+		return FixedVal;
+	};
+
+	TMap<int32, int32> SetPieceCounts;
+	const int32 SlotLimit = FMath::Min(PutOnItems.Num(), 20);
+	for (int32 Slot = 0; Slot < SlotLimit; ++Slot)
+	{
+		// GLCHARLOGIC_CLIENT::SUM_ITEM active weapon arm selection
+		if (!bArmSub && (Slot == 11 || Slot == 12)) continue;
+		if (bArmSub && (Slot == 5 || Slot == 6)) continue;
+
+		const FRanPutOnItemInfo& Item = PutOnItems[Slot];
+		if (!Item.IsValid()) continue;
+
+		FRanItemStatMeta ItemMeta;
+		if (!GetItemStatMeta(Item.MainID, Item.SubID, ItemMeta)) continue;
+
+		if (Slot == (bArmSub ? 11 : 5))
+		{
+			// Long range: BOW(7), THROW(8), GUN(9), RAILGUN(10), PORTALGUN(11)
+			bIsLongRangeWeapon = (ItemMeta.AttackType >= 7 && ItemMeta.AttackType <= 11);
+		}
+
+		if (Item.SetItemID > 0)
+		{
+			SetPieceCounts.FindOrAdd(Item.SetItemID) += 1;
+		}
+
+		float OptDamagePct = 0.0f;
+		float OptDefensePct = 0.0f;
+		int32 OptGrindDmg = 0;
+		int32 OptGrindDef = 0;
+		int32 PlusDmg = 0;
+		int32 PlusDef = 0;
+
+		const int32 OptCount = FMath::Min(Item.OptType.Num(), Item.OptValue.Num());
+		for (int32 k = 0; k < OptCount; ++k)
+		{
+			const int32 OType = Item.OptType[k];
+			const int32 OVal = Item.OptValue[k];
+			if (OType == 0 || OVal == 0) continue;
+			switch (OType)
+			{
+			case 1:  OptDamagePct += OVal * 0.01f; break;  // EMR_OPT_DAMAGE
+			case 2:  OptDefensePct += OVal * 0.01f; break; // EMR_OPT_DEFENSE
+			case 3:  ItemHit += static_cast<int32>(OVal * 0.01f); break;   // EMR_OPT_HITRATE
+			case 4:  ItemAvoid += static_cast<int32>(OVal * 0.01f); break; // EMR_OPT_AVOIDRATE
+			case 5:  ItemHP += OVal; break;                // EMR_OPT_HP
+			case 6:  ItemMP += OVal; break;                // EMR_OPT_MP
+			case 7:  ItemSP += OVal; break;                // EMR_OPT_SP
+			case 8:  ItemHPRate += OVal * 0.0001f; break;  // EMR_OPT_HP_INC
+			case 9:  ItemMPRate += OVal * 0.0001f; break;  // EMR_OPT_MP_INC
+			case 10: ItemSPRate += OVal * 0.0001f; break;  // EMR_OPT_SP_INC
+			case 11: // EMR_OPT_HMS_INC
+				ItemHPRate += OVal * 0.0001f;
+				ItemMPRate += OVal * 0.0001f;
+				ItemSPRate += OVal * 0.0001f;
+				break;
+			case 12: OptGrindDmg += OVal; break;           // EMR_OPT_GRIND_DAMAGE
+			case 13: OptGrindDef += OVal; break;           // EMR_OPT_GRIND_DEFENSE
+			case 18: PlusDmg += OVal; break;               // EMR_OPT_DAMAGE_PLUS
+			case 19: PlusDef += OVal; break;               // EMR_OPT_DEFENSE_PLUS
+			case 20: ItemHit += OVal; break;               // EMR_OPT_HITRATE_PLUS
+			case 21: ItemAvoid += OVal; break;             // EMR_OPT_AVOIDRATE_PLUS
+			case 22: ItemPow += OVal; break;               // EMR_OPT_POW_PLUS
+			case 23: ItemStr += OVal; break;               // EMR_OPT_STR_PLUS
+			case 24: ItemSpi += OVal; break;               // EMR_OPT_SPI_PLUS
+			case 25: ItemDex += OVal; break;               // EMR_OPT_DEX_PLUS
+			case 26: ItemSta += OVal; break;               // EMR_OPT_STA_PLUS
+			case 27: ItemPA += OVal; break;                // EMR_OPT_PA_PLUS
+			case 28: ItemSA += OVal; break;                // EMR_OPT_SA_PLUS
+			case 29: ItemMA += OVal; break;                // EMR_OPT_MA_PLUS
+			case 35: ItemAtkSpdPct += OVal * 0.01f * 0.01f; break; // EMR_OPT_EX_ATTACK_SPEED
+			default: break;
+			}
+		}
+
+		// SITEMCUSTOM::getdamage() -> GETDAMAGE()
+		int32 DLow = ItemMeta.AttackLow;
+		int32 DHigh = ItemMeta.AttackHigh;
+		if (OptDamagePct != 0.0f)
+		{
+			DLow = static_cast<int32>(DLow * (100.0f + OptDamagePct) * 0.01f);
+			DHigh = static_cast<int32>(DHigh * (100.0f + OptDamagePct) * 0.01f);
+		}
+		DLow += PlusDmg;
+		DHigh += PlusDmg;
+		const int32 EffDmgGrade = Item.cDAMAGE + OptGrindDmg;
+		const int32 GrindDmgBonus = ComputeGrindDamageBonus(EffDmgGrade, FMath::Max(0, DHigh));
+		ItemDmgLow += FMath::Max(0, DLow + GrindDmgBonus);
+		ItemDmgHigh += FMath::Max(0, DHigh + GrindDmgBonus);
+
+		// SITEMCUSTOM::getdefense() -> GETDEFENSE()
+		int32 DefVal = ItemMeta.Defense;
+		if (OptDefensePct != 0.0f)
+		{
+			DefVal = static_cast<int32>(DefVal * (100.0f + OptDefensePct) * 0.01f);
+		}
+		DefVal += PlusDef;
+		const int32 EffDefGrade = Item.cDEFENSE + OptGrindDef;
+		const int32 GrindDefBonus = ComputeGrindDefenseBonus(EffDefGrade, FMath::Max(0, DefVal));
+		ItemDef += (DefVal + GrindDefBonus);
+	}
+
+	// Apply active SetOption stages matching equipped piece counts
+	for (const auto& SetPair : SetPieceCounts)
+	{
+		FRanSetOptionEntry SetEntry;
+		if (GetSetOption(SetPair.Key, SetEntry))
+		{
+			for (const FRanSetOptionStage& Stage : SetEntry.Stages)
+			{
+				if (SetPair.Value >= Stage.PieceCount)
+				{
+					const int32 Val = FMath::RoundToInt(Stage.DisplayValue);
+					switch (Stage.VarType)
+					{
+					case 1:  ItemHit += Val; break;
+					case 2:  ItemAvoid += Val; break;
+					case 3:  ItemDmgLow += Val; ItemDmgHigh += Val; break;
+					case 4:  ItemDef += Val; break;
+					case 5:  ItemHP += Val; break;
+					case 6:  ItemMP += Val; break;
+					case 7:  ItemSP += Val; break;
+					case 8:  ItemPow += Val; break;
+					case 9:  ItemStr += Val; break;
+					case 10: ItemSpi += Val; break;
+					case 11: ItemDex += Val; break;
+					case 12: ItemInt += Val; break;
+					case 13: ItemSta += Val; break;
+					case 14: ItemPA += Val; break;
+					case 15: ItemSA += Val; break;
+					case 16: ItemMA += Val; break;
+					default: break;
+					}
+				}
+			}
+		}
+	}
+
+	// Passive skills & Active buffs are referenced cleanly (future TSV addon extension hook)
+	(void)LearnedSkills;
+	(void)ActiveBuffs;
+
+	Out.SumPow = FMath::Max(0, static_cast<int32>(BeginStats[0]) + static_cast<int32>(LvlUpStats[0] * ZeroBasedLevel) + Profile.Pow + ItemPow);
+	Out.SumStr = FMath::Max(0, static_cast<int32>(BeginStats[1]) + static_cast<int32>(LvlUpStats[1] * ZeroBasedLevel) + Profile.Str + ItemStr);
+	Out.SumSpi = FMath::Max(0, static_cast<int32>(BeginStats[2]) + static_cast<int32>(LvlUpStats[2] * ZeroBasedLevel) + Profile.Spi + ItemSpi);
+	Out.SumDex = FMath::Max(0, static_cast<int32>(BeginStats[3]) + static_cast<int32>(LvlUpStats[3] * ZeroBasedLevel) + Profile.Dex + ItemDex);
+	const int32 SumInt = FMath::Max(0, static_cast<int32>(BeginStats[4]) + static_cast<int32>(LvlUpStats[4] * ZeroBasedLevel) + Profile.IntStat + ItemInt);
+	Out.SumSta = FMath::Max(0, static_cast<int32>(BeginStats[5]) + static_cast<int32>(LvlUpStats[5] * ZeroBasedLevel) + Profile.Sta + ItemSta);
+
+	const float ConvAP = ClassDef ? ClassDef->CONV_AP : 0.4f;
+	const float ConvDP = ClassDef ? ClassDef->CONV_DP : 0.6f;
+	const float ConvPA = ClassDef ? ClassDef->CONV_PA : 0.8f;
+	const float ConvSA = ClassDef ? ClassDef->CONV_SA : 0.2f;
+	// GLCharLogicClient.cpp:301-328: base AP/DP/PA/SA come strictly from ClassConst (Profile.PA/SA/MA already hold computed SCHARDATA totals)
+	const int32 BaseAP = ClassExt ? static_cast<int32>((ClassExt->BeginAP + ClassExt->LvlUpAP * ZeroBasedLevel) * ConvAP) : 0;
+	const int32 BaseDP = ClassExt ? static_cast<int32>((ClassExt->BeginDP + ClassExt->LvlUpDP * ZeroBasedLevel) * ConvDP) : 0;
+	const int32 BasePA = ClassExt ? static_cast<int32>((ClassExt->BeginPA + ClassExt->LvlUpPA * ZeroBasedLevel) * ConvPA) : 0;
+	const int32 BaseSA = ClassExt ? static_cast<int32>((ClassExt->BeginSA + ClassExt->LvlUpSA * ZeroBasedLevel) * ConvSA) : 0;
+
+	Out.PA = FMath::Max(0, BasePA + (ClassDef ? static_cast<int32>(Out.SumPow * ClassDef->PA_POW + Out.SumDex * ClassDef->PA_DEX) : 0) + ItemPA);
+	Out.SA = FMath::Max(0, BaseSA + (ClassDef ? static_cast<int32>(Out.SumPow * ClassDef->SA_POW + Out.SumDex * ClassDef->SA_DEX) : 0) + ItemSA);
+	Out.MA = FMath::Max(0, (ClassDef ? static_cast<int32>(Out.SumDex * ClassDef->MA_DEX + Out.SumSpi * ClassDef->MA_SPI + SumInt * ClassDef->MA_INT) : 0) + ItemMA);
+
+	Out.HitRate = FMath::Max(0, (ClassDef ? static_cast<int32>(Out.SumDex * ClassDef->HIT_DEX) : 0) + ItemHit);
+	Out.AvoidRate = FMath::Max(0, (ClassDef ? static_cast<int32>(Out.SumDex * ClassDef->AVOID_DEX) : 0) + ItemAvoid);
+	Out.Defense = FMath::Max(0, BaseDP + (ClassDef ? static_cast<int32>(Out.SumDex * ClassDef->DEFENSE_DEX) : 0) + ItemDef);
+
+	const int32 PrimaryAtkStat = bIsLongRangeWeapon ? Out.SA : Out.PA;
+	Out.DamageLow = FMath::Max(1, BaseAP + ItemDmgLow + PrimaryAtkStat);
+	Out.DamageHigh = FMath::Max(Out.DamageLow, BaseAP + ItemDmgHigh + PrimaryAtkStat);
+	Out.AttackSpeed = FMath::Max(0.1f, 1.0f + ItemAtkSpdPct);
+
+	const int32 RawHP = static_cast<int32>((ClassDef ? (Out.SumStr * ClassDef->HP_STR) : (Out.SumStr * 2.0f)) + ItemHP);
+	const int32 RawMP = static_cast<int32>((ClassDef ? (Out.SumSpi * ClassDef->MP_SPI) : (Out.SumSpi * 0.8f)) + ItemMP);
+	const int32 RawSP = static_cast<int32>((ClassDef ? (Out.SumSta * ClassDef->SP_STA) : (Out.SumSta * 1.1f)) + ItemSP);
+	Out.MaxHP = FMath::Max(1, static_cast<int32>(RawHP * (1.0f + ItemHPRate)));
+	Out.MaxMP = FMath::Max(1, static_cast<int32>(RawMP * (1.0f + ItemMPRate)));
+	Out.MaxSP = FMath::Max(1, static_cast<int32>(RawSP * (1.0f + ItemSPRate)));
+
+	return Out;
+}
+
+FRanCharDerivedStats URanNetBridgeSubsystem::GetLocalDerivedCharStats() const
+{
+	return ComputeDerivedCharStats(LocalCharProfile, EquippedPutOnItems, bUseArmSub, GetCachedLearnedSkills(), LocalActiveBuffSlots);
 }
 
 bool URanNetBridgeSubsystem::SendUsePotion(int32 PosX, int32 PosY)
@@ -4362,6 +5339,13 @@ void URanNetBridgeSubsystem::ResetQuickbarState(bool bBroadcast)
 	bStorageCardOpen = false;
 	CachedStorageMoney = 0;
 	CachedStorageByChannel.Reset();
+	bClubStorageValid = false;
+	CachedClubStorageMoney = 0;
+	CachedClubStorageByChannel.Reset();
+	CachedLearnedSkillsMap.Reset();
+	CachedVitals = FRanPlayerVitals();
+	bHasCachedVitals = false;
+	SkillCooldownExpireMap.Reset();
 	ActivePartyID = -1;
 	PartyMasterID = 0;
 	CachedPartyMembers.Reset();
@@ -6779,6 +7763,180 @@ bool URanNetBridgeSubsystem::SendClubAllianceDis()
 	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_GCTRL_CLUB_ALLIANCE_DIS_REQ, nullptr, 0);
 }
 
+bool URanNetBridgeSubsystem::SendClubGetStorage()
+{
+	if (!IsFieldConnected()) return false;
+	// GLContrlClubMsg.h: SNET_CLUB_GETSTORAGE (8B header only -> FieldSocket)
+	SetStatus(TEXT("Requesting Club Storage..."));
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CLUB_GETSTORAGE, nullptr, 0);
+}
+
+bool URanNetBridgeSubsystem::SendClubStorageToHold(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected() || Channel < 0 || PosX < 0 || PosY < 0) return false;
+#pragma pack(push, 1)
+	struct FRanClubStorageSlotBody
+	{
+		uint32 DwChannel;
+		uint16 WPosX;
+		uint16 WPosY;
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanClubStorageSlotBody) == 8, "SNET_CLUB_STORAGE_TO_HOLD body must be 8 bytes");
+	FRanClubStorageSlotBody Body = {};
+	Body.DwChannel = static_cast<uint32>(Channel);
+	Body.WPosX = static_cast<uint16>(PosX);
+	Body.WPosY = static_cast<uint16>(PosY);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CLUB_STORAGE_TO_HOLD, reinterpret_cast<const uint8*>(&Body), sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendClubStorageExHold(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected() || Channel < 0 || PosX < 0 || PosY < 0) return false;
+#pragma pack(push, 1)
+	struct FRanClubStorageExHoldBody
+	{
+		uint32 DwChannel;
+		uint16 WPosX;
+		uint16 WPosY;
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanClubStorageExHoldBody) == 8, "SNET_CLUB_STORAGE_EX_HOLD body must be 8 bytes");
+	FRanClubStorageExHoldBody Body = {};
+	Body.DwChannel = static_cast<uint32>(Channel);
+	Body.WPosX = static_cast<uint16>(PosX);
+	Body.WPosY = static_cast<uint16>(PosY);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CLUB_STORAGE_EX_HOLD, reinterpret_cast<const uint8*>(&Body), sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendClubHoldToStorage(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (!IsFieldConnected() || Channel < 0 || PosX < 0 || PosY < 0) return false;
+#pragma pack(push, 1)
+	struct FRanClubHoldToStorageBody
+	{
+		uint32 DwChannel;
+		uint16 WPosX;
+		uint16 WPosY;
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanClubHoldToStorageBody) == 8, "SNET_CLUB_HOLD_TO_STORAGE body must be 8 bytes");
+	FRanClubHoldToStorageBody Body = {};
+	Body.DwChannel = static_cast<uint32>(Channel);
+	Body.WPosX = static_cast<uint16>(PosX);
+	Body.WPosY = static_cast<uint16>(PosY);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CLUB_HOLD_TO_STORAGE, reinterpret_cast<const uint8*>(&Body), sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendClubStorageSplit(int32 Channel, int32 PosX, int32 PosY, int32 SplitNum)
+{
+	if (!IsFieldConnected() || Channel < 0 || PosX < 0 || PosY < 0 || SplitNum <= 0) return false;
+#pragma pack(push, 1)
+	struct FRanClubStorageSplitBody
+	{
+		uint32 DwChannel;
+		uint16 WPosX;
+		uint16 WPosY;
+		uint16 WSplit;
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanClubStorageSplitBody) == 10, "SNET_CLUB_STORAGE_SPLIT body must be 10 bytes");
+	FRanClubStorageSplitBody Body = {};
+	Body.DwChannel = static_cast<uint32>(Channel);
+	Body.WPosX = static_cast<uint16>(PosX);
+	Body.WPosY = static_cast<uint16>(PosY);
+	Body.WSplit = static_cast<uint16>(SplitNum);
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CLUB_STORAGE_SPLIT, reinterpret_cast<const uint8*>(&Body), sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendClubStorageSaveMoney(int64 GoldAmount)
+{
+	if (!IsFieldConnected() || GoldAmount <= 0) return false;
+#pragma pack(push, 1)
+	struct FRanClubStorageMoneyBody
+	{
+		int64 LnMoney;
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanClubStorageMoneyBody) == 8, "SNET_CLUB_STORAGE_SAVE_MONEY body must be 8 bytes");
+	FRanClubStorageMoneyBody Body = { GoldAmount };
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CLUB_STORAGE_SAVE_MONEY, reinterpret_cast<const uint8*>(&Body), sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendClubStorageDrawMoney(int64 GoldAmount)
+{
+	if (!IsFieldConnected() || GoldAmount <= 0) return false;
+#pragma pack(push, 1)
+	struct FRanClubStorageMoneyBody
+	{
+		int64 LnMoney;
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanClubStorageMoneyBody) == 8, "SNET_CLUB_STORAGE_DRAW_MONEY body must be 8 bytes");
+	FRanClubStorageMoneyBody Body = { GoldAmount };
+	return SendGarbageWrappedPacket(FieldSocket, FieldGarbageIndex, RAN_MSG_GCTRL_CLUB_STORAGE_DRAW_MONEY, reinterpret_cast<const uint8*>(&Body), sizeof(Body));
+}
+
+bool URanNetBridgeSubsystem::SendClubSubMaster(int32 MemberCharID, int32 AuthorityFlags)
+{
+	if (!IsConnected() || MemberCharID <= 0) return false;
+#pragma pack(push, 1)
+	struct FRanClubSubMasterBody
+	{
+		uint32 DwCharID;
+		uint32 DwFlags;
+	};
+#pragma pack(pop)
+	static_assert(sizeof(FRanClubSubMasterBody) == 8, "SNET_CLUB_SUBMASTER body must be 8 bytes");
+	FRanClubSubMasterBody Body = {};
+	Body.DwCharID = static_cast<uint32>(MemberCharID);
+	Body.DwFlags = static_cast<uint32>(FMath::Max(0, AuthorityFlags));
+	return SendGarbageWrappedPacket(Socket, GarbageIndex, RAN_MSG_GCTRL_CLUB_SUBMASTER, reinterpret_cast<const uint8*>(&Body), sizeof(Body));
+}
+
+TArray<FRanStorageItemInfo> URanNetBridgeSubsystem::GetCachedClubStorageItems(int32 Channel) const
+{
+	if (Channel >= 0)
+	{
+		if (const TArray<FRanStorageItemInfo>* Found = CachedClubStorageByChannel.Find(Channel))
+		{
+			return *Found;
+		}
+		return TArray<FRanStorageItemInfo>();
+	}
+	TArray<FRanStorageItemInfo> All;
+	for (const auto& Pair : CachedClubStorageByChannel)
+	{
+		All.Append(Pair.Value);
+	}
+	return All;
+}
+
+void URanNetBridgeSubsystem::UpsertCachedClubStorageItem(const FRanStorageItemInfo& Item)
+{
+	TArray<FRanStorageItemInfo>& List = CachedClubStorageByChannel.FindOrAdd(Item.Channel);
+	for (FRanStorageItemInfo& Existing : List)
+	{
+		if (Existing.PosX == Item.PosX && Existing.PosY == Item.PosY)
+		{
+			Existing = Item;
+			return;
+		}
+	}
+	List.Add(Item);
+}
+
+void URanNetBridgeSubsystem::RemoveCachedClubStorageItem(int32 Channel, int32 PosX, int32 PosY)
+{
+	if (TArray<FRanStorageItemInfo>* List = CachedClubStorageByChannel.Find(Channel))
+	{
+		List->RemoveAll([PosX, PosY](const FRanStorageItemInfo& Entry)
+		{
+			return Entry.PosX == PosX && Entry.PosY == PosY;
+		});
+	}
+}
+
 bool URanNetBridgeSubsystem::SendTradeRemoveItem(int32 TradePosX, int32 TradePosY)
 {
 	if (!IsFieldConnected() || TradePosX < 0 || TradePosY < 0) return false;
@@ -7810,6 +8968,11 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 					Skills.Add(S);
 				}
 			}
+		}
+		CachedLearnedSkillsMap.Reset();
+		for (const FRanSkillInfo& S : Skills)
+		{
+			CachedLearnedSkillsMap.Add(MakeNativeKey(S.MainID, S.SubID), S);
 		}
 		UE_LOG(LogRanNetBridge, Display, TEXT("[RanNetBridge] LOBBY_CHAR_SKILL: %d learned skill(s) received"), Skills.Num());
 		if (Skills.Num() > 0)
@@ -8846,6 +10009,8 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 				}
 			}
 		}
+		CachedVitals = Vitals;
+		bHasCachedVitals = true;
 		OnVitalsUpdated.Broadcast(Vitals);
 	}
 	else if (MsgType == RAN_MSG_GCTRL_UPDATE_STATE_BRD && PacketSize >= 16)
@@ -9200,6 +10365,14 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 			const int32 CheckOffset = (PacketSize >= 20) ? 16 : 14;
 			FMemory::Memcpy(&CheckCode, PacketData + CheckOffset, 4);
 		}
+		if (CheckCode == 0)
+		{
+			FRanSkillInfo S;
+			S.MainID = SkillMain;
+			S.SubID = SkillSub;
+			S.Level = NewLv;
+			CachedLearnedSkillsMap.Add(MakeNativeKey(SkillMain, SkillSub), S);
+		}
 		SetStatus(FString::Printf(TEXT("SKILLUP_FB: (%u,%u) Lv.%u Check=%d"), SkillMain, SkillSub, NewLv, CheckCode));
 		OnSkillUpFeedback.Broadcast(SkillMain, SkillSub, NewLv, CheckCode);
 	}
@@ -9213,6 +10386,14 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		FMemory::Memcpy(&ItemM, PacketData + 20, 2);
 		FMemory::Memcpy(&ItemS, PacketData + 22, 2);
 		FMemory::Memcpy(&CheckCode, PacketData + 24, 4);
+		if (CheckCode == 0)
+		{
+			FRanSkillInfo S;
+			S.MainID = SkillM;
+			S.SubID = SkillS;
+			S.Level = 0;
+			CachedLearnedSkillsMap.Add(MakeNativeKey(SkillM, SkillS), S);
+		}
 		SetStatus(FString::Printf(TEXT("LEARNSKILL_FB: Skill(%u,%u) Item(%u,%u) Check=%d"), SkillM, SkillS, ItemM, ItemS, CheckCode));
 		OnLearnSkillFeedback.Broadcast(SkillM, SkillS, ItemM, ItemS, CheckCode);
 	}
@@ -10382,6 +11563,175 @@ void URanNetBridgeSubsystem::HandlePacket(int32 MsgType, const uint8* PacketData
 		ActiveClubInfo.Notice = Notice;
 		OnClubNoticeUpdated.Broadcast(1, Notice);
 		OnClubInfoReceived.Broadcast(ActiveClubInfo);
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_STORAGE_RESET)
+	{
+		// #pragma pack(1) SNET_CLUB_STORAGE_RESET (8B)
+		bClubStorageValid = false;
+		CachedClubStorageMoney = 0;
+		CachedClubStorageByChannel.Reset();
+		OnClubStorageReset.Broadcast();
+		OnClubStorageMoneyUpdated.Broadcast(0);
+		OnClubStorageListUpdated.Broadcast(0, TArray<FRanStorageItemInfo>());
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_GETSTORAGE_FB && PacketSize >= 24)
+	{
+		// Compatible layout with SNETPC_REQ_GETSTORAGE_FB if returned: [8..15]=int64 lnMoney, [16..19]=dwChannel
+		int64 GoldVal = 0;
+		uint32 Ch = 0;
+		FMemory::Memcpy(&GoldVal, PacketData + 8, 8);
+		FMemory::Memcpy(&Ch, PacketData + 16, 4);
+		bClubStorageValid = true;
+		CachedClubStorageMoney = GoldVal;
+		CachedClubStorageByChannel.FindOrAdd(static_cast<int32>(Ch)).Reset();
+		OnClubStorageMoneyUpdated.Broadcast(GoldVal);
+		OnClubStorageListUpdated.Broadcast(static_cast<int32>(Ch), GetCachedClubStorageItems(static_cast<int32>(Ch)));
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_STORAGE_UPDATE_MONEY && PacketSize >= 16)
+	{
+		// #pragma pack(1) SNET_CLUB_STORAGE_UPDATE_MONEY (16B): [8..15]=LONGLONG lnMoney
+		int64 ClubGold = 0;
+		FMemory::Memcpy(&ClubGold, PacketData + 8, 8);
+		bClubStorageValid = true;
+		CachedClubStorageMoney = ClubGold;
+		OnClubStorageMoneyUpdated.Broadcast(ClubGold);
+		return;
+	}
+	if ((MsgType == RAN_MSG_GCTRL_CLUB_GETSTORAGE_ITEM || MsgType == RAN_MSG_GCTRL_CLUB_STORAGE_INSERT) && PacketSize >= 108)
+	{
+		// #pragma pack(1) SNET_CLUB_GETSTORAGE_ITEM / SNET_CLUB_STORAGE_INSERT (108B):
+		// [8..11]=dwChannel, [12..107]=SINVENITEM(96B): wPosX@[12..13], wPosY@[14..15], SITEMCUSTOM(80B)@[20..99]
+		FRanStorageItemInfo SItem;
+		uint32 Ch = 0;
+		uint16 PX = 0, PY = 0;
+		FMemory::Memcpy(&Ch, PacketData + 8, 4);
+		FMemory::Memcpy(&PX, PacketData + 12, 2);
+		FMemory::Memcpy(&PY, PacketData + 14, 2);
+		SItem.Channel = static_cast<int32>(Ch);
+		SItem.PosX = static_cast<int32>(PX);
+		SItem.PosY = static_cast<int32>(PY);
+		DecodeSItemCustom80(PacketData + 20, SItem);
+		bClubStorageValid = true;
+		if (SItem.MainID >= 0 && SItem.SubID >= 0)
+		{
+			UpsertCachedClubStorageItem(SItem);
+			OnClubStorageItemReceived.Broadcast(SItem);
+			OnClubStorageListUpdated.Broadcast(SItem.Channel, GetCachedClubStorageItems(SItem.Channel));
+		}
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_STORAGE_DELETE && PacketSize >= 16)
+	{
+		// #pragma pack(1) SNET_CLUB_STORAGE_DELETE (16B): [8..11]=dwChannel, [12..13]=wPosX, [14..15]=wPosY
+		uint32 Ch = 0;
+		uint16 PX = 0, PY = 0;
+		FMemory::Memcpy(&Ch, PacketData + 8, 4);
+		FMemory::Memcpy(&PX, PacketData + 12, 2);
+		FMemory::Memcpy(&PY, PacketData + 14, 2);
+		RemoveCachedClubStorageItem(static_cast<int32>(Ch), static_cast<int32>(PX), static_cast<int32>(PY));
+		OnClubStorageItemRemoved.Broadcast(static_cast<int32>(Ch), static_cast<int32>(PX), static_cast<int32>(PY));
+		OnClubStorageListUpdated.Broadcast(static_cast<int32>(Ch), GetCachedClubStorageItems(static_cast<int32>(Ch)));
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_STORAGE_DEL_INS && PacketSize >= 112)
+	{
+		// #pragma pack(1) SNET_CLUB_STORAGE_DEL_AND_INS (116B):
+		// [8..11]=dwChannel, [12..13]=wDelX, [14..15]=wDelY, [16..111]=SINVENITEM(96B): InsX@[16..17], InsY@[18..19], SITEMCUSTOM@[24..103]
+		uint32 Ch = 0;
+		uint16 DelX = 0, DelY = 0, InsX = 0, InsY = 0;
+		FMemory::Memcpy(&Ch, PacketData + 8, 4);
+		FMemory::Memcpy(&DelX, PacketData + 12, 2);
+		FMemory::Memcpy(&DelY, PacketData + 14, 2);
+		FMemory::Memcpy(&InsX, PacketData + 16, 2);
+		FMemory::Memcpy(&InsY, PacketData + 18, 2);
+
+		RemoveCachedClubStorageItem(static_cast<int32>(Ch), static_cast<int32>(DelX), static_cast<int32>(DelY));
+		OnClubStorageItemRemoved.Broadcast(static_cast<int32>(Ch), static_cast<int32>(DelX), static_cast<int32>(DelY));
+
+		FRanStorageItemInfo SItem;
+		SItem.Channel = static_cast<int32>(Ch);
+		SItem.PosX = static_cast<int32>(InsX);
+		SItem.PosY = static_cast<int32>(InsY);
+		DecodeSItemCustom80(PacketData + 24, SItem);
+		if (SItem.MainID >= 0 && SItem.SubID >= 0)
+		{
+			UpsertCachedClubStorageItem(SItem);
+			OnClubStorageItemReceived.Broadcast(SItem);
+		}
+		OnClubStorageListUpdated.Broadcast(static_cast<int32>(Ch), GetCachedClubStorageItems(static_cast<int32>(Ch)));
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_STORAGE_UPDATE_ITEM && PacketSize >= 18)
+	{
+		// #pragma pack(1) SNET_CLUB_STORAGE_UPDATE_ITEM (18B): [8..11]=dwChannel, [12..13]=wPosX, [14..15]=wPosY, [16..17]=wTurnNum
+		uint32 Ch = 0;
+		uint16 PX = 0, PY = 0, Turn = 1;
+		FMemory::Memcpy(&Ch, PacketData + 8, 4);
+		FMemory::Memcpy(&PX, PacketData + 12, 2);
+		FMemory::Memcpy(&PY, PacketData + 14, 2);
+		FMemory::Memcpy(&Turn, PacketData + 16, 2);
+		const int32 ChInt = static_cast<int32>(Ch);
+		if (TArray<FRanStorageItemInfo>* List = CachedClubStorageByChannel.Find(ChInt))
+		{
+			for (FRanStorageItemInfo& Entry : *List)
+			{
+				if (Entry.PosX == PX && Entry.PosY == PY)
+				{
+					Entry.TurnNum = static_cast<int32>(Turn);
+					OnClubStorageItemReceived.Broadcast(Entry);
+					OnClubStorageListUpdated.Broadcast(ChInt, GetCachedClubStorageItems(ChInt));
+					break;
+				}
+			}
+		}
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_SUBMASTER_FB && PacketSize >= 20)
+	{
+		// #pragma pack(1) SNET_CLUB_SUBMASTER_FB (20B): [8..11]=emFB, [12..15]=dwCharID, [16..19]=dwFlags
+		int32 EmFB = 0;
+		uint32 CharID = 0, Flags = 0;
+		FMemory::Memcpy(&EmFB, PacketData + 8, 4);
+		FMemory::Memcpy(&CharID, PacketData + 12, 4);
+		FMemory::Memcpy(&Flags, PacketData + 16, 4);
+		if (CharID > 0 && (EmFB == 1 || EmFB == 3)) // EMCLUBSUBMASTER_FB_OK(1) | EMCLUBSUBMASTER_FB_RESET(3)
+		{
+			for (FRanClubMemberInfo& M : CachedClubMembers)
+			{
+				if (static_cast<uint32>(M.CharID) == CharID)
+				{
+					M.Flags = static_cast<int32>(Flags);
+					OnClubMembersUpdated.Broadcast(CachedClubMembers);
+					break;
+				}
+			}
+		}
+		OnClubSubMasterFeedback.Broadcast(EmFB, static_cast<int32>(CharID), static_cast<int32>(Flags));
+		OnClubFeedback.Broadcast(MsgType, EmFB);
+		return;
+	}
+	if (MsgType == RAN_MSG_GCTRL_CLUB_SUBMASTER_BRD && PacketSize >= 20)
+	{
+		// #pragma pack(1) SNET_CLUB_SUBMASTER_BRD (20B): [8..11]=dwCharID, [12..15]=dwFlags, [16..19]=dwCDCertifior
+		uint32 CharID = 0, Flags = 0, CDCert = 0;
+		FMemory::Memcpy(&CharID, PacketData + 8, 4);
+		FMemory::Memcpy(&Flags, PacketData + 12, 4);
+		FMemory::Memcpy(&CDCert, PacketData + 16, 4);
+		for (FRanClubMemberInfo& M : CachedClubMembers)
+		{
+			if (static_cast<uint32>(M.CharID) == CharID)
+			{
+				M.Flags = static_cast<int32>(Flags);
+				break;
+			}
+		}
+		ActiveClubInfo.CDCert = static_cast<int32>(CDCert);
+		OnClubMembersUpdated.Broadcast(CachedClubMembers);
+		OnClubInfoReceived.Broadcast(ActiveClubInfo);
+		OnClubSubMasterUpdated.Broadcast(static_cast<int32>(CharID), static_cast<int32>(Flags), static_cast<int32>(CDCert));
 		return;
 	}
 	if (MsgType == RAN_MSG_PET_REQ_USECARD_FB && PacketSize >= 40)

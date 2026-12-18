@@ -1826,6 +1826,7 @@ def clean_tsv_field(s: object) -> str:
     text = str(s)
     text = text.replace("\r\n", "\\n").replace("\r", "\\n").replace("\n", "\\n")
     text = text.replace("\t", " ")
+    text = "".join(ch for ch in text if ord(ch) >= 0x20 and ord(ch) != 0x7F)
     return text.strip()
 
 
@@ -1834,27 +1835,29 @@ def decode_ran_bytes(raw_bytes: bytes) -> str:
         return ""
     if b"\x00" in raw_bytes:
         raw_bytes = raw_bytes.split(b"\x00", 1)[0]
-    try:
-        return raw_bytes.decode("cp874", errors="strict")
-    except UnicodeDecodeError:
+    for enc in ("cp874", "cp949", "cp950", "utf-8"):
         try:
-            return raw_bytes.decode("cp949", errors="strict")
+            return raw_bytes.decode(enc, errors="strict")
         except UnicodeDecodeError:
-            return raw_bytes.decode("cp874", errors="replace")
+            continue
+    return raw_bytes.decode("cp874", errors="replace")
 
 
 def decode_strtable_text(raw_bytes: bytes) -> str:
     """Decode *StrTable.txt lines with cp874 strict first (avoiding cp874->UTF-8 false positives),
-    falling back to utf-8 strict for mixed Korean/UTF-8 lines, then cp874 replace."""
+    falling back to utf-8, cp949, cp950 strict, then cp874 replace."""
     lines_out: list[str] = []
     for raw_ln in raw_bytes.splitlines():
-        try:
-            lines_out.append(raw_ln.decode("cp874", errors="strict"))
-        except UnicodeDecodeError:
+        decoded = None
+        for enc in ("cp874", "utf-8", "cp949", "cp950"):
             try:
-                lines_out.append(raw_ln.decode("utf-8", errors="strict"))
+                decoded = raw_ln.decode(enc, errors="strict")
+                break
             except UnicodeDecodeError:
-                lines_out.append(raw_ln.decode("cp874", errors="replace"))
+                continue
+        if decoded is None:
+            decoded = raw_ln.decode("cp874", errors="replace")
+        lines_out.append(decoded)
     return "\n".join(lines_out)
 
 
@@ -1949,6 +1952,7 @@ def extract_and_decrypt_archives(
         "mapslist.mst",
         "itemstrtable.txt",
         "skillstrtable.txt",
+        "skillstrtable_.txt",
         "crowstrtable.txt",
         "mapslist.ini",
         "rank.ini",
@@ -2255,9 +2259,14 @@ def parse_skill_ssf(path: str):
         dw_grade = 0
         em_apply = em_role = em_action = 0
         w_tar_range = 0
+        need_weapon_l = 25
+        need_weapon_r = 25
         em_impact_side = em_impact_tar = em_impact_realm = 0
         apply_range = 0
         use_sp = use_mp = use_hp = 0
+        req_arrow_lvl_s = req_bullet_lvl_s = req_charm_lvl_s = ""
+        use_mp_lvl_s = use_sp_lvl_s = use_hp_lvl_s = cooldown_lvl_s = ""
+        hidden_weapon = 0
         cooldown = duration = basic_lv0 = basic_lvmax = 0.0
         learn_lv = learn_skp = 0
         learn_req_mid = learn_req_sid = -1
@@ -2289,6 +2298,8 @@ def parse_skill_ssf(path: str):
                     em_impact_realm,
                 ) = struct.unpack_from("<I36xIIIIIH2xIII", d, off)
                 mid, sid = nid & 0xFFFF, (nid >> 16) & 0xFFFF
+                if bsz >= 84:
+                    need_weapon_l, need_weapon_r = struct.unpack_from("<II", d, off + 76)
                 off += bsz
             elif bid == 2:
                 p = off + 12
@@ -2297,12 +2308,27 @@ def parse_skill_ssf(path: str):
                     f_delay, f_life = struct.unpack_from("<ff", d, p)
                     w_apply_range = struct.unpack_from("<H", d, p + 8)[0]
                     f_basic_var = struct.unpack_from("<f", d, p + 20)[0]
+                    w_use_arrow, w_use_charm, w_use_bullet = struct.unpack_from("<HHH", d, p + 24)
                     w_use_hp, w_use_mp, w_use_sp = struct.unpack_from("<HHH", d, p + 32)
-                    lvl_data.append((f_delay, f_life, w_apply_range, f_basic_var, w_use_hp, w_use_mp, w_use_sp))
+                    lvl_data.append((
+                        f_delay, f_life, w_apply_range, f_basic_var,
+                        w_use_hp, w_use_mp, w_use_sp,
+                        w_use_arrow, w_use_bullet, w_use_charm,
+                    ))
                     p += 52
                 max_idx = min(max(dw_max_level, 1), 9) - 1
-                cooldown, duration, apply_range, basic_lv0, use_hp, use_mp, use_sp = lvl_data[0]
+                cooldown, duration, apply_range, basic_lv0, use_hp, use_mp, use_sp = lvl_data[0][:7]
                 basic_lvmax = lvl_data[max_idx][3]
+                req_arrow_lvl_s = ",".join(str(row[7]) for row in lvl_data)
+                req_bullet_lvl_s = ",".join(str(row[8]) for row in lvl_data)
+                req_charm_lvl_s = ",".join(str(row[9]) for row in lvl_data)
+                use_mp_lvl_s = ",".join(str(row[5]) for row in lvl_data)
+                use_sp_lvl_s = ",".join(str(row[6]) for row in lvl_data)
+                use_hp_lvl_s = ",".join(str(row[4]) for row in lvl_data)
+                cooldown_lvl_s = ",".join(
+                    (f"{row[0]:.3f}".rstrip("0").rstrip(".") or "0") if row[0] else "0"
+                    for row in lvl_data
+                )
                 p += 4 + 9 * 12
                 imp_n, p = r_u32(d, p)
                 p += imp_n * 76
@@ -2324,6 +2350,8 @@ def parse_skill_ssf(path: str):
                 learn_lv = struct.unpack_from("<I", d, p + 12)[0]
                 req_pow, req_str, req_spi, req_dex, req_int, req_stm = struct.unpack_from("<6H", d, p + 16)
                 learn_skp, learn_req_sklv = struct.unpack_from("<II", d, p + 28)
+                if _bver >= 0x0203 and bsz >= 256:
+                    hidden_weapon = 1 if struct.unpack_from("<I", d, p + 252)[0] != 0 else 0
                 off += bsz
             elif bid == 4:
                 anim_main, anim_sub, icon_nid = struct.unpack_from("<III", d, off)
@@ -2438,6 +2466,16 @@ def parse_skill_ssf(path: str):
             str(icon_sub),
             clean_tsv_field(desc),
             str(transform_skin_id),
+            str(need_weapon_l),
+            str(need_weapon_r),
+            req_arrow_lvl_s,
+            req_bullet_lvl_s,
+            req_charm_lvl_s,
+            use_mp_lvl_s,
+            use_sp_lvl_s,
+            use_hp_lvl_s,
+            cooldown_lvl_s,
+            str(hidden_weapon),
         ])
         if ext_data is not None:
             delay_f = ext_data["delay"] if math.isfinite(ext_data["delay"]) else 0.0
@@ -4771,6 +4809,7 @@ def build_crow_chf_map_with_skeleton(
     skin_object_rcc_path: str,
     keys: RuntimeKeyring,
     aes: AesEcbProvider,
+    crows: dict[tuple[int, int], dict] | None = None,
 ) -> tuple[list[str], list[list[str]]]:
     chf_skel: dict[str, str] = {}
     with zipfile.ZipFile(skin_object_rcc_path, "r") as zf:
@@ -4809,7 +4848,7 @@ def build_crow_chf_map_with_skeleton(
     if not lines:
         raise RuntimeError(f"Missing or empty {existing_chf_map_path}")
     in_header = lines[0].split("\t")[:4]
-    header = in_header + ["SkeletonStem"]
+    header = in_header + ["SkeletonStem", "CrowType"]
     rows: list[list[str]] = []
     for ln in lines[1:]:
         if not ln.strip():
@@ -4819,8 +4858,20 @@ def build_crow_chf_map_with_skeleton(
             continue
         base4 = cols[:4]
         chf_stem = base4[1].strip().lower()
-        skel_stem = chf_skel.get(chf_stem, "")
-        rows.append(base4 + [skel_stem])
+        existing_skel = cols[4].strip() if len(cols) >= 5 else ""
+        skel_stem = chf_skel.get(chf_stem, "") or existing_skel
+        crow_type = "2"
+        if crows and "," in base4[0]:
+            try:
+                m_s, s_s = base4[0].split(",", 1)
+                ci = crows.get((int(m_s.strip()), int(s_s.strip())))
+                if ci is not None:
+                    crow_type = str(int(ci.get("em_crow", 2)))
+            except ValueError:
+                pass
+        elif len(cols) >= 6 and cols[5].strip():
+            crow_type = cols[5].strip()
+        rows.append(base4 + [skel_stem, crow_type])
     return header, rows
 
 
@@ -6248,7 +6299,14 @@ def build_all_tables(
         )
 
         item_strtable = parse_strtable(emap["glogic"]["itemstrtable.txt"][1], "IN")
-        skill_strtable = parse_strtable(emap["glogic"]["skillstrtable.txt"][1], "SN")
+        skill_strtable_primary = parse_strtable(emap["glogic"]["skillstrtable.txt"][1], "SN")
+        skill_strtable_extra = (
+            parse_strtable(emap["glogic"]["skillstrtable_.txt"][1], "SN")
+            if "skillstrtable_.txt" in emap["glogic"]
+            else {}
+        )
+        skill_strtable = dict(skill_strtable_extra)
+        skill_strtable.update(skill_strtable_primary)
         crow_strtable = parse_strtable(emap["glogic"]["crowstrtable.txt"][1], "CN")
 
         item_names_rows = merge_names_tsv(
@@ -6312,6 +6370,7 @@ def build_all_tables(
             os.path.join(client_dir, "data", "skinobject", "SkinObject.rcc"),
             keys,
             aes,
+            crows,
         )
         exp_rows = build_exp_table(emap["glogic"])
         set_option_rows = build_set_option_registry(emap["glogic"], keys, aes)
@@ -6373,6 +6432,8 @@ def build_all_tables(
                     "LearnReqStr", "LearnReqSpi", "LearnReqStm",
                     "UseSp", "UseMp", "UseHp", "CooldownSec", "DurationSec",
                     "BasicValLv0", "BasicValLvMax", "IconMain", "IconSub", "Desc", "TransformSkinID",
+                    "NeedWeaponL", "NeedWeaponR", "ReqArrow", "ReqBullet", "ReqCharm",
+                    "UseMpLvl", "UseSpLvl", "UseHpLvl", "CooldownLvl", "HiddenWeapon",
                 ],
                 skill_rows,
                 "SkillMeta.tsv",
