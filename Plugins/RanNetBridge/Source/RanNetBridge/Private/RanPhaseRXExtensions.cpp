@@ -4899,10 +4899,6 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 			&IFileManager::Get(),
 			FILEWRITE_Append);
 		UE_LOG(LogTemp, Display, TEXT("%s"), *Line);
-		if (UIPhase == 2)
-		{
-			AppendChatLine(Line, 6);
-		}
 	};
 
 	static bool bLoggedReady = false;
@@ -4990,6 +4986,10 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 			ParityWindows->CloseSplitModal();
 			ParityWindows->CloseBusWindow(this);
 			ParityWindows->CloseTaxiWindow(this);
+		}
+		if (PhaseGWindows.IsValid())
+		{
+			PhaseGWindows->CloseAllWindows(this);
 		}
 		if (UIPhase != 2 && CurrentGaeaID > 0)
 		{
@@ -5937,6 +5937,144 @@ void ARanPlayerController::TickStep10QaHook(float DeltaTime)
 			FRanVfxAudioManager::GetLastAmbientSoundAuditStats(AmbDefs, AmbActive, AmbCulled, AmbMissingWav);
 			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK PHASEF_AUDIT Role=%s ItemCpsMapped=%d AttBones=%d AnimClips=%d MapSounds=%d CrowRigged=%d AmbientDefs=%d"),
 				*QaRole, ItemCpsMapped, AttBones, AnimClips, MapSounds, CrowRigged, AmbDefs));
+		}
+		else if (Cmd == TEXT("SET_CAMERA"))
+		{
+			TArray<FString> Toks;
+			Args.ParseIntoArrayWS(Toks);
+			if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				const float Yaw = (Toks.Num() >= 1) ? FCString::Atof(*Toks[0]) : 0.0f;
+				const float Pitch = (Toks.Num() >= 2) ? FCString::Atof(*Toks[1]) : -24.0f;
+				const float Arm = (Toks.Num() >= 3) ? FCString::Atof(*Toks[2]) : 360.0f;
+				RC->SetCameraOrbitAndDistance(Yaw, Pitch, Arm);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK SET_CAMERA Role=%s Yaw=%.1f Pitch=%.1f Arm=%.1f"), *QaRole, Yaw, Pitch, Arm));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR SET_CAMERA Role=%s Reason=NoPawn"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("TOGGLE_VEHICLE"))
+		{
+			const bool bWantActive = Args.IsEmpty() ? true : (FCString::Atoi(*Args) != 0);
+			bool bSent = false;
+			if (Net && Net->IsFieldConnected())
+			{
+				bSent = Net->SendActiveVehicle(bWantActive);
+			}
+			if (ARanPlayerCharacter* RC = Cast<ARanPlayerCharacter>(GetPawn()))
+			{
+				if (!bSent)
+				{
+					RC->ToggleVehicle(0);
+				}
+			}
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK TOGGLE_VEHICLE Role=%s Active=%d SentNet=%d"), *QaRole, bWantActive ? 1 : 0, bSent ? 1 : 0));
+		}
+		else if (Cmd == TEXT("USE_PET_CARD"))
+		{
+			int32 PetX = -1, PetY = -1, PetM = -1, PetS = -1;
+			if (Net)
+			{
+				for (const FRanInvenItemInfo& It : LocalInventory)
+				{
+					if (It.MainID < 0 || It.SubID < 0 || It.TurnNum <= 0) continue;
+					FRanItemStatMeta Stat;
+					int32 IType = -1;
+					if (Net->GetItemStatMeta(It.MainID, It.SubID, Stat)) IType = Stat.ItemType;
+					if (IType == 27) // ITEM_PET_CARD
+					{
+						PetX = It.PosX; PetY = It.PosY; PetM = It.MainID; PetS = It.SubID;
+						break;
+					}
+				}
+			}
+			if (Net && PetX >= 0 && PetY >= 0)
+			{
+				const bool bSent = Net->SendPetUseCard(PetX, PetY, false);
+				Audit(FString::Printf(TEXT("[Step10QA] %s USE_PET_CARD Role=%s BagPos=(%d,%d) Item=(%d,%d)"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, PetX, PetY, PetM, PetS));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR USE_PET_CARD Role=%s Reason=NoPetCardInBag"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("CHAT_SEND"))
+		{
+			if (!Args.IsEmpty() && ChatInputBox.IsValid())
+			{
+				ChatInputBox->SetText(FText::FromString(Args));
+				OnSendChatClicked();
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK CHAT_SEND Role=%s Msg='%s'"), *QaRole, *Args));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR CHAT_SEND Role=%s Reason=EmptyOrNoBox"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("EQUIP_BAG_VEHICLE"))
+		{
+			int32 VX = -1, VY = -1, VM = -1, VS = -1;
+			if (Net)
+			{
+				for (const FRanInvenItemInfo& It : LocalInventory)
+				{
+					if (It.MainID < 0 || It.SubID < 0 || It.TurnNum <= 0) continue;
+					FRanItemStatMeta Stat;
+					if (Net->GetItemStatMeta(It.MainID, It.SubID, Stat) && Stat.ItemType == 30) // ITEM_VEHICLE
+					{
+						VX = It.PosX; VY = It.PosY; VM = It.MainID; VS = It.SubID;
+						break;
+					}
+				}
+			}
+			if (Net && VX >= 0 && VY >= 0)
+			{
+				const bool bSent = Net->SendInvenToHold(VX, VY) && Net->SendHoldToSlot(13);
+				Audit(FString::Printf(TEXT("[Step10QA] %s EQUIP_BAG_VEHICLE Role=%s BagPos=(%d,%d) Item=(%d,%d)"),
+					bSent ? TEXT("CMD_OK") : TEXT("CMD_ERR"), *QaRole, VX, VY, VM, VS));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR EQUIP_BAG_VEHICLE Role=%s Reason=NoVehicleInBag"), *QaRole));
+			}
+		}
+		else if (Cmd == TEXT("DROP_STATUS"))
+		{
+			Audit(FString::Printf(TEXT("[Step10QA] CMD_OK DROP_STATUS Role=%s Items=%d Money=%d"), *QaRole, SpawnedItems.Num(), SpawnedMoney.Num()));
+		}
+		else if (Cmd == TEXT("USE_LEARNED_SKILL"))
+		{
+			// Find first learned active skill that passes ValidateSkillUse for current equipped weapon
+			int32 CastM = -1, CastS = -1;
+			if (Net)
+			{
+				for (const FRanSkillInfo& LS : Net->GetCachedLearnedSkills())
+				{
+					if (Net->ValidateSkillUse(LS.MainID, LS.SubID, SelectedTargetCrowType, SelectedTargetID, 10.0f, LS.Level, true) == ERanSkillCheckResult::OK)
+					{
+						CastM = LS.MainID;
+						CastS = LS.SubID;
+						break;
+					}
+				}
+			}
+			if (CastM >= 0 && SkillHotbar.Num() > 0)
+			{
+				SkillHotbar[0].MainID = CastM;
+				SkillHotbar[0].SubID = CastS;
+				SkillHotbar[0].CooldownRemaining = 0.0f;
+				TriggerSkillSlot(0);
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_OK USE_LEARNED_SKILL Role=%s Skill=(%d,%d) Target=(%d,%d)"),
+					*QaRole, CastM, CastS, SelectedTargetCrowType, SelectedTargetID));
+			}
+			else
+			{
+				Audit(FString::Printf(TEXT("[Step10QA] CMD_ERR USE_LEARNED_SKILL Role=%s Reason=NoMatchingLearnedSkill Count=%d"),
+					*QaRole, Net ? Net->GetCachedLearnedSkills().Num() : 0));
+			}
 		}
 		else if (FRanPhaseGAudit::HandleStep10Command(this, CmdLine, QaRole, Audit))
 		{

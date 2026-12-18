@@ -665,7 +665,7 @@ namespace
 		return bFound;
 	}
 
-	bool PassesFourNeighborEdgeCheck(UWorld* World, const FVector& CenterPos, double MaxDropCm = 45.0, double ProbeOffsetCm = 25.0)
+	bool PassesFourNeighborEdgeCheck(UWorld* World, const FVector& CenterPos, double MaxDropCm = 45.0, double ProbeOffsetCm = 25.0, bool bRequireGrassNeighbors = false)
 	{
 		const FVector2D Offsets[4] =
 		{
@@ -683,6 +683,10 @@ namespace
 				return false;
 			}
 			if (FMath::Abs(CenterPos.Z - NeighborHit.ImpactPoint.Z) > MaxDropCm)
+			{
+				return false;
+			}
+			if (bRequireGrassNeighbors && !IsGrassMaterialAllowed(NeighborHit.MaterialLowerName))
 			{
 				return false;
 			}
@@ -1364,7 +1368,7 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 							continue;
 						}
 						TraceAttempts += 4;
-						if (!PassesFourNeighborEdgeCheck(World, Cand.ImpactPoint))
+						if (!PassesFourNeighborEdgeCheck(World, Cand.ImpactPoint, 32.0, 42.0, true))
 						{
 							continue;
 						}
@@ -1373,11 +1377,11 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 						const bool bRoadside = IsNearRoadside(World, Cand.ImpactPoint);
 						const bool bHillSlope = (Cand.EffectiveNormal.Z < 0.90f);
 
-						// Seed blade
+						// Seed blade (keep grass height realistic and neatly tucked inside lawns/hillsides)
 						if (GrassMesh && OutGrass.Num() < MaxGrassOut)
 						{
-							const float ScaleXY = Rng.FRandRange(0.85f, bRoadside ? 1.40f : 1.30f);
-							const float ScaleZ = Rng.FRandRange(0.80f, bRoadside ? 1.45f : 1.35f);
+							const float ScaleXY = Rng.FRandRange(0.65f, bRoadside ? 1.02f : 0.96f);
+							const float ScaleZ = Rng.FRandRange(0.60f, bRoadside ? 1.05f : 0.98f);
 							OutGrass.Add(MakeFoliageInstanceTransform(
 								Cand.ImpactPoint,
 								Cand.EffectiveNormal,
@@ -1418,7 +1422,7 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 									&& ShrubHit.EffectiveNormal.Z >= 0.45f
 									&& IsGrassMaterialAllowed(ShrubHit.MaterialLowerName)
 									&& !HasFoliageCeilingAbove(World, ShrubHit.ImpactPoint.X, ShrubHit.ImpactPoint.Y, ShrubHit.ImpactPoint.Z, ShrubHit.bNegScale)
-									&& PassesFourNeighborEdgeCheck(World, ShrubHit.ImpactPoint))
+									&& PassesFourNeighborEdgeCheck(World, ShrubHit.ImpactPoint, 32.0, 42.0, true))
 								{
 									const float SXY = Rng.FRandRange(0.75f, 1.25f);
 									const float SZ = Rng.FRandRange(0.75f, 1.30f);
@@ -1467,13 +1471,13 @@ void FRanFoliageScatterManager::RebuildFoliageForMap(
 									continue;
 								}
 								TraceAttempts += 4;
-								if (!PassesFourNeighborEdgeCheck(World, BladeHit.ImpactPoint))
+								if (!PassesFourNeighborEdgeCheck(World, BladeHit.ImpactPoint, 32.0, 42.0, true))
 								{
 									continue;
 								}
 
-								const float ScaleXY = Rng.FRandRange(0.78f, 1.32f);
-								const float ScaleZ = Rng.FRandRange(0.72f, 1.40f);
+								const float ScaleXY = Rng.FRandRange(0.62f, 1.00f);
+								const float ScaleZ = Rng.FRandRange(0.58f, 1.02f);
 								OutGrass.Add(MakeFoliageInstanceTransform(
 									BladeHit.ImpactPoint,
 									BladeHit.EffectiveNormal,

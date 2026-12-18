@@ -1181,6 +1181,15 @@ void URanNetBridgeSubsystem::LoadRanStringTables()
 				{
 					M.FieldFile = Cols[32].TrimStartAndEnd().ToLower();
 				}
+				if (Cols.Num() >= 35)
+				{
+					M.HitRate = FCString::Atoi(*Cols[33].TrimStartAndEnd());
+					M.AvoidRate = FCString::Atoi(*Cols[34].TrimStartAndEnd());
+				}
+				if (Cols.Num() >= 36)
+				{
+					M.Addons = Cols[35].TrimStartAndEnd();
+				}
 				ItemStatsMap.Add(MakeNativeKey(M.MainID, M.SubID), M);
 			}
 		}
@@ -5175,6 +5184,44 @@ FRanCharDerivedStats URanNetBridgeSubsystem::ComputeDerivedCharStats(
 		const int32 GrindDmgBonus = ComputeGrindDamageBonus(EffDmgGrade, FMath::Max(0, DHigh));
 		ItemDmgLow += FMath::Max(0, DLow + GrindDmgBonus);
 		ItemDmgHigh += FMath::Max(0, DHigh + GrindDmgBonus);
+
+		// SITEMCUSTOM::GETHITRATE() / GETAVOIDRATE() + SSUIT::sADDON[0..3] (GLCharLogicClient.cpp:438-495, 582-583)
+		ItemHit += ItemMeta.HitRate;
+		ItemAvoid += ItemMeta.AvoidRate;
+		if (!ItemMeta.Addons.IsEmpty())
+		{
+			TArray<FString> AddonPairs;
+			ItemMeta.Addons.ParseIntoArray(AddonPairs, TEXT(","), true);
+			for (const FString& PairStr : AddonPairs)
+			{
+				FString TypeS, ValS;
+				if (PairStr.Split(TEXT(":"), &TypeS, &ValS))
+				{
+					const int32 AType = FCString::Atoi(*TypeS);
+					const int32 AVal = FCString::Atoi(*ValS);
+					switch (AType)
+					{
+					case 1:  ItemHit += AVal; break;                            // EMADD_HITRATE
+					case 2:  ItemAvoid += AVal; break;                          // EMADD_AVOIDRATE
+					case 3:  ItemDmgLow += AVal; ItemDmgHigh += AVal; break;    // EMADD_DAMAGE
+					case 4:  ItemDef += AVal; break;                            // EMADD_DEFENSE
+					case 5:  ItemHP += AVal; break;                             // EMADD_HP
+					case 6:  ItemMP += AVal; break;                             // EMADD_MP
+					case 7:  ItemSP += AVal; break;                             // EMADD_SP
+					case 8:  ItemPow += AVal; break;                            // EMADD_STATS_POW
+					case 9:  ItemStr += AVal; break;                            // EMADD_STATS_STR
+					case 10: ItemSpi += AVal; break;                            // EMADD_STATS_SPI
+					case 11: ItemDex += AVal; break;                            // EMADD_STATS_DEX
+					case 12: ItemInt += AVal; break;                            // EMADD_STATS_INT
+					case 13: ItemSta += AVal; break;                            // EMADD_STATS_STA
+					case 14: ItemPA += AVal; break;                             // EMADD_PA
+					case 15: ItemSA += AVal; break;                             // EMADD_SA
+					case 16: ItemMA += AVal; break;                             // EMADD_MA
+					default: break;
+					}
+				}
+			}
+		}
 
 		// SITEMCUSTOM::getdefense() -> GETDEFENSE()
 		int32 DefVal = ItemMeta.Defense;

@@ -36,6 +36,7 @@ struct FSlateBrush;
  */
 class RANNETBRIDGE_API FRanParityWindows
 {
+	friend class FRanPhaseGWindows;
 public:
 	void BuildWindows(ARanPlayerController* PC, TSharedPtr<SWidget>& RootOverlayWidget);
 	void RefreshVisibility(ARanPlayerController* PC);

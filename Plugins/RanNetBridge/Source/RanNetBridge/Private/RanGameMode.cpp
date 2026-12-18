@@ -657,6 +657,8 @@ void ARanPlayerController::BeginPlay()
 			HandleCharacterIdsReceived({ 1, 2 });
 			if (ARanPlayerCharacter* RanChar = Cast<ARanPlayerCharacter>(GetPawn()))
 			{
+				RanChar->SetWeaponType(1);
+				RanChar->SetWeaponAniSubType(1);
 				RanChar->SetWeaponVisible(true);
 				RanChar->SetWeaponUpgradeAura(9);
 			}

@@ -2132,6 +2132,8 @@ def parse_item_isf(path: str):
         hand_flags = 0
         atk_type = 0
         atk_low = atk_high = defense = 0
+        hit_rate = avoid_rate = 0
+        addons_list: list[str] = []
         rf = ri = re_ = rp = rs = 0
         if 2 in blks:
             _, b2 = blks[2]
@@ -2140,9 +2142,16 @@ def parse_item_isf(path: str):
                 hand_flags = struct.unpack_from("<I", b2, 4)[0]
             atk_low, atk_high = struct.unpack_from("<HH", b2, 12)
             defense = struct.unpack_from("<h", b2, 16)[0]
+            if len(b2) >= 22:
+                hit_rate, avoid_rate = struct.unpack_from("<hh", b2, 18)
             rf, ri, re_, rp, rs = struct.unpack_from("<5h", b2, 22)
             if len(b2) >= 36:
                 atk_type = struct.unpack_from("<I", b2, 32)[0]
+            if len(b2) >= 108:
+                for ai in range(4):
+                    at, av = struct.unpack_from("<Ii", b2, 76 + ai * 8)
+                    if 0 < at <= 17 and av != 0:
+                        addons_list.append(f"{at}:{av}")
 
         max_pile = 1
         if 3 in blks:
@@ -2226,6 +2235,9 @@ def parse_item_isf(path: str):
             str(atk_type),
             str(hand_flags),
             field_file,
+            str(hit_rate),
+            str(avoid_rate),
+            ",".join(addons_list),
         ])
     if off != len(d):
         raise RuntimeError(f"item.isf parse did not reach EOF: {off} != {len(d)}")
@@ -6419,6 +6431,7 @@ def build_all_tables(
                     "BuyPrice", "SellPrice", "TurnNum", "MaxPile", "Weight", "FlagsMask",
                     "SkillBookMainID", "SkillBookSubID", "BoxItems",
                     "AttackType", "HandFlags", "FieldFile",
+                    "HitRate", "AvoidRate", "Addons",
                 ],
                 item_rows,
                 "ItemStats.tsv",

@@ -2429,38 +2429,96 @@ void FRanPhaseGWindows::RefreshLiveShop(ARanPlayerController* PC)
 	}
 	else
 	{
+		const FSlateBrush* White = FCoreStyle::Get().GetBrush("WhiteBrush");
+		int32 ShownCount = 0;
 		for (const FRanLiveShopProduct& P : St.Catalog)
 		{
-			if ((LiveShopTab == 0 && P.ShopType != 0) || (LiveShopTab == 1 && P.ShopType == 0)) continue;
+			// Juver2010 GLGameItemShopDef.h: GAME_ITEM_SHOP_TYPE_POINT=1 (Topup), GAME_ITEM_SHOP_TYPE_VOTE=2 (Online/Vote)
+			const bool bIsOnlineVote = (P.ShopType == 2);
+			if ((LiveShopTab == 0 && bIsOnlineVote) || (LiveShopTab == 1 && !bIsOnlineVote)) continue;
+			++ShownCount;
 			const int32 PIdx = P.Index;
+			TSharedPtr<FSlateBrush> IconBrush;
+			if (PC->ParityWindows.IsValid())
+			{
+				FString Stem;
+				int32 IX = 0, IY = 0, IType = -1;
+				if (Net->GetItemIconInfo(P.ItemMain, P.ItemSub, Stem, IX, IY, IType))
+				{
+					IconBrush = PC->ParityWindows->GetCachedIconBrush(PC, Stem, IX, IY, 26.0f);
+				}
+			}
 			LiveShopCatalogBox->AddSlot().AutoHeight().Padding(0, 2)
 			[
-				SNew(SHorizontalBox)
-				+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center)
+				SNew(SBorder)
+				.BorderImage(White)
+				.BorderBackgroundColor(PgSRGB(28, 32, 40, 210))
+				.Padding(FMargin(4.0f, 3.0f))
 				[
-					SNew(STextBlock).Font(PC->GetThaiFont(8)).ColorAndOpacity(FSlateColor(PgSRGB(228, 236, 248)))
-					.Text(FText::FromString(FString::Printf(TEXT("%s (ราคา %d | สต็อก %d)"), *FormatItemLabel(Net, P.ItemMain, P.ItemSub), P.Price, P.Stock)))
-				]
-				+ SHorizontalBox::Slot().AutoWidth()
-				[
-					MakePgBtn(PC, TEXT("+ ตะกร้า"), FOnClicked::CreateLambda([this, WeakPC, PIdx]()
-					{
-						if (!WeakPC.IsValid()) return FReply::Handled();
-						for (FRanLiveShopCartItem& CI : LiveShopCart)
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0, 0, 6, 0)
+					[
+						SNew(SBox).WidthOverride(28.0f).HeightOverride(28.0f)
+						[
+							SNew(SBorder)
+							.BorderImage(White)
+							.BorderBackgroundColor(PgSRGB(44, 48, 58, 240))
+							.Padding(FMargin(1.0f))
+							.HAlign(HAlign_Center)
+							.VAlign(VAlign_Center)
+							[
+								IconBrush.IsValid()
+									? StaticCastSharedRef<SWidget>(SNew(SImage).Image(IconBrush.Get()))
+									: StaticCastSharedRef<SWidget>(SNew(STextBlock).Font(PC->GetThaiFont(7)).Text(FText::FromString(TEXT("?"))))
+							]
+						]
+					]
+					+ SHorizontalBox::Slot().FillWidth(1.0f).VAlign(VAlign_Center).Padding(0, 0, 6, 0)
+					[
+						SNew(SVerticalBox)
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(STextBlock).Font(PC->GetThaiFont(8)).ColorAndOpacity(FSlateColor(PgSRGB(238, 242, 250)))
+							.Text(FText::FromString(FormatItemLabel(Net, P.ItemMain, P.ItemSub)))
+						]
+						+ SVerticalBox::Slot().AutoHeight()
+						[
+							SNew(STextBlock).Font(PC->GetThaiFont(7)).ColorAndOpacity(FSlateColor(PgSRGB(255, 214, 118)))
+							.Text(FText::FromString(FString::Printf(TEXT("ราคา: %d %s | คงเหลือ: %d"),
+								P.Price, bIsOnlineVote ? TEXT("Online Pt") : TEXT("Topup Pt"), P.Stock)))
+						]
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						MakePgBtn(PC, TEXT("+ ตะกร้า"), FOnClicked::CreateLambda([this, WeakPC, PIdx]()
 						{
-							if (CI.Index == PIdx) { ++CI.Quantity; RefreshLiveShop(WeakPC.Get()); return FReply::Handled(); }
-						}
-						if (LiveShopCart.Num() < 10)
-						{
-							FRanLiveShopCartItem NewItem;
-							NewItem.Index = PIdx;
-							NewItem.Quantity = 1;
-							LiveShopCart.Add(NewItem);
-						}
-						RefreshLiveShop(WeakPC.Get());
-						return FReply::Handled();
-					}), 20.0f, true)
+							if (!WeakPC.IsValid()) return FReply::Handled();
+							for (FRanLiveShopCartItem& CI : LiveShopCart)
+							{
+								if (CI.Index == PIdx) { ++CI.Quantity; RefreshLiveShop(WeakPC.Get()); return FReply::Handled(); }
+							}
+							if (LiveShopCart.Num() < 10)
+							{
+								FRanLiveShopCartItem NewItem;
+								NewItem.Index = PIdx;
+								NewItem.Quantity = 1;
+								LiveShopCart.Add(NewItem);
+							}
+							RefreshLiveShop(WeakPC.Get());
+							return FReply::Handled();
+						}), 22.0f, true)
+					]
 				]
+			];
+		}
+		if (ShownCount == 0)
+		{
+			LiveShopCatalogBox->AddSlot().AutoHeight().Padding(4, 8)
+			[
+				SNew(STextBlock).Font(PC->GetThaiFont(8)).AutoWrapText(true).ColorAndOpacity(FSlateColor(PgSRGB(175, 185, 200)))
+				.Text(FText::FromString(St.Catalog.Num() > 0
+					? FString::Printf(TEXT("ไม่มีสินค้าในหมวดนี้ (พบสินค้าทั้งหมด %d รายการ — ลองสลับแท็บ Topup / Online)"), St.Catalog.Num())
+					: TEXT("ยังไม่มีรายการสินค้า — กดปุ่ม 'โหลดร้าน' เพื่อดึงข้อมูลจากเซิร์ฟเวอร์")))
 			];
 		}
 	}

@@ -1,9 +1,9 @@
 {
-  "version": "4.9.4",
+  "version": "4.9.5",
   "patchVer": 83,
   "gameVer": 1051,
-  "buildDate": "2026-12-18 05:45:00",
+  "buildDate": "2026-12-18 09:10:00",
   "remoteVersionUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/release_manifest.json",
   "patchManifestUrl": "https://raw.githubusercontent.com/korawit2020g-lgtm/UE5/main/Release/patch_manifest.json",
-  "notes": "v4.9.4 (1:1 RAN PC Parity & Live Gameplay Fixes: SKM_CrowMxf Weapon Bone Binding, NpcTalk CP874 U+FFFD=0, SkillNames & 134 UI Icon Atlases, CHECHSKILL Per-Level Validation & GLCHARLOGIC Stats, .egp MESH/BLURSYS & Drop Aura, Bow whal Socket, Floor-Ring Warp Gates, [C]/[U]/[B]/[G] Club Storage & CharSelect Parity, ground_zero Lighting)"
+  "notes": "v4.9.5 (True 1:1 PC Visual & Live Gameplay Parity: Anti-Clip Camera Pivot & Close-Wall Safeguard, [U] Game Item Shop Type 1/2 + Item Icons, [C] SSUIT HitRate/AvoidRate/Addons, CharSelect Sword Stance Fix, ground_zero Dry-Road Exposure Fix, 4-Neighbor Plaza Grass Exclusion & Balanced Magic Circle, Zero Step10QA Chat Spam, Full Live Multi-Scene & 2-Account Co-Located Verification)"
 }

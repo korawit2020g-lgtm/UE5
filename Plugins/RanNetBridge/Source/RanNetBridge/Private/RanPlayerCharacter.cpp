@@ -323,6 +323,8 @@ ARanPlayerCharacter::ARanPlayerCharacter()
 	CameraBoom = CreateDefaultSubobject<USpringArmComponent>(TEXT("CameraBoom"));
 	CameraBoom->SetupAttachment(RootComponent);
 	CameraBoom->TargetArmLength = TargetArmLen;
+	CameraBoom->TargetOffset = FVector(0.0f, 0.0f, 34.0f);
+	CameraBoom->ProbeSize = 14.0f;
 	CameraBoom->bUsePawnControlRotation = false;
 	CameraBoom->bInheritPitch = false;
 	CameraBoom->bInheritYaw = false;
@@ -690,6 +692,7 @@ void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 		if (CameraBoom)
 		{
 			// CharSelect has character list on right (+Y offset keeps hero centered-left); Login has form on left (-Y offset)
+			CameraBoom->TargetOffset = FVector(0.0f, 0.0f, 8.0f);
 			CameraBoom->SocketOffset = bCharSelectStudioActive ? FVector(0.0f, 32.0f, 10.0f) : FVector(0.0f, -58.0f, 12.0f);
 		}
 	}
@@ -699,6 +702,7 @@ void ARanPlayerCharacter::SetLobbyCameraMode(bool bLobbyMode, float LobbyYaw)
 		TargetArmLen = 380.0f;
 		if (CameraBoom)
 		{
+			CameraBoom->TargetOffset = FVector(0.0f, 0.0f, 34.0f);
 			CameraBoom->SocketOffset = FVector::ZeroVector;
 		}
 	}
@@ -718,6 +722,7 @@ void ARanPlayerCharacter::SetCloseUpInspectCamera()
 	SmoothedArmLen = TargetArmLen;
 	if (CameraBoom)
 	{
+		CameraBoom->TargetOffset = FVector(0.0f, 0.0f, 16.0f);
 		CameraBoom->SocketOffset = FVector(0.0f, 0.0f, 4.0f);
 		CameraBoom->TargetArmLength = TargetArmLen;
 		CameraBoom->SetRelativeRotation(FRotator(CameraPitch, CameraYaw, 0.0f));
@@ -1304,6 +1309,11 @@ void ARanPlayerCharacter::AuditRankBadges(URanNetBridgeSubsystem* Net, FString& 
 void ARanPlayerCharacter::SetWeaponVisible(bool bVisible)
 {
 	bWeaponVisibleDesired = bVisible;
+	// v4.9.5: Never render a Swordsman weapon in unarmed Brawler boxing guard (which clips the blade across the face!)
+	if (bVisible && CurrentWeaponClassIdx == 1 && CurrentAniSubType == 0)
+	{
+		SetWeaponAniSubType(1);
+	}
 	if (WeaponSkelMeshR)
 	{
 		WeaponSkelMeshR->SetVisibility(bVisible && bUsingSkelWeaponR && WeaponSkelMeshR->GetSkeletalMeshAsset() != nullptr, true);
@@ -3142,6 +3152,27 @@ void ARanPlayerCharacter::Tick(float DeltaTime)
 	if (bCharSelectStudioActive)
 	{
 		RefreshCharSelectStudioTransform();
+	}
+
+	// v4.9.5: Prevent camera-inside-character clipping when SpringArm hits a wall/pillar behind the player!
+	if (CameraBoom && FollowCamera)
+	{
+		const bool bCanAutoHideSelf = !bCharSelectStudioActive && !bPhotoModeActive && TargetArmLen >= 160.0f;
+		const FVector CamPivot = GetActorLocation() + CameraBoom->TargetOffset;
+		const float ActualCamDist = FVector::Dist(CamPivot, FollowCamera->GetComponentLocation());
+		const bool bShouldHideSelf = bCanAutoHideSelf && (bCameraTooCloseHideSelf ? (ActualCamDist < 92.0f) : (ActualCamDist < 78.0f));
+		if (bShouldHideSelf != bCameraTooCloseHideSelf)
+		{
+			bCameraTooCloseHideSelf = bShouldHideSelf;
+			TInlineComponentArray<UMeshComponent*> MeshComps;
+			GetComponents(MeshComps);
+			for (UMeshComponent* MC : MeshComps)
+			{
+				if (!MC || MC == GroundRingMesh) continue;
+				if (MC->ComponentHasTag(TEXT("RanStyle3MagicCircle"))) continue;
+				MC->SetOwnerNoSee(bCameraTooCloseHideSelf);
+			}
+		}
 	}
 
 	// Bulletproof Anti-Fall-Through Floor & Edge Boundary Safety Net: keeps pawn inside map skirt and snaps onto solid floor!

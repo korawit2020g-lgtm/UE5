@@ -1339,6 +1339,16 @@ struct RANNETBRIDGE_API FRanItemStatMeta
 	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
 	FString FieldFile;
 
+	/** v4.9.5: Authentic Juver2010 SSUIT::nHitRate, nAvoidRate, and sADDON[4] ("emTYPE:nVALUE,...") for 1:1 GLCHARLOGIC stats. */
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 HitRate = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	int32 AvoidRate = 0;
+
+	UPROPERTY(BlueprintReadOnly, Category = "RanNetBridge")
+	FString Addons;
+
 	bool CanSell() const { return (FlagsMask & 0x01) != 0; }
 	bool CanTrade() const { return (FlagsMask & 0x02) != 0; }
 	bool CanDrop() const { return (FlagsMask & 0x04) != 0; }

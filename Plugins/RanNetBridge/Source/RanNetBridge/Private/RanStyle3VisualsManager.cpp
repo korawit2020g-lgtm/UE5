@@ -560,7 +560,10 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 	const bool bIsGroundZero = IsGroundZeroMapWorld(World);
 
 	// 1. Update MPC_RanVisuals scalars (5 v4.1.0 params + 5 v4.2.0 M1 params)
-	const float WetRoadVal = (Settings.bWetRoadPbrEnabled && !Settings.bIsIndoorMap) ? 1.0f : 0.0f;
+	// v4.9.5: Keep dry abandoned highway in ground_zero free of mirror-white sky glare unless raining
+	const float WetRoadVal = (Settings.bWetRoadPbrEnabled && !Settings.bIsIndoorMap)
+		? (bIsGroundZero ? (bWeatherRainActive ? 0.35f : 0.0f) : 1.0f)
+		: 0.0f;
 	const float NormalDetailVal = Settings.bWetRoadPbrEnabled ? 1.0f : 0.0f;
 	const float GrassWindVal = Settings.bGrassFoliageEnabled
 		? (0.65f + 0.15f * static_cast<float>(Tier) + (bWeatherRainActive ? 0.25f : 0.0f))
@@ -803,15 +806,15 @@ void FRanStyle3VisualsManager::ApplyStyle3Visuals(UWorld* World, const FRanStyle
 			}
 			else
 			{
-				PPS.BloomThreshold = 1.32f;
+				PPS.BloomThreshold = 1.35f;
 				PPS.BloomIntensity = BaseBloomIntensityByTier[Tier];
-				PPS.AutoExposureMinBrightness = 1.65f;
-				PPS.AutoExposureMaxBrightness = 1.65f;
-				PPS.AutoExposureBias = bWeatherRainActive ? -0.24f : -0.18f;
+				PPS.AutoExposureMinBrightness = 2.00f;
+				PPS.AutoExposureMaxBrightness = 2.00f;
+				PPS.AutoExposureBias = bWeatherRainActive ? -0.28f : -0.22f;
 				PPS.VignetteIntensity = 0.18f;
 				PPS.ColorSaturation = bWeatherRainActive
 					? FVector4(0.98, 1.02, 1.08, 1.0)
-					: FVector4(1.10, 1.10, 1.10, 1.0);
+					: FVector4(1.06, 1.06, 1.06, 1.0);
 			}
 		}
 		else if (bIsNight)
@@ -1112,8 +1115,8 @@ void FRanStyle3VisualsManager::ApplyDX11SkyLightFill(UWorld* World, int32 Lighti
 				else
 				{
 					SLC->SetLightColor(FLinearColor::White);
-					LowerCol = bIsGroundZero ? FLinearColor(0.24f, 0.26f, 0.31f, 1.0f) : FLinearColor(0.16f, 0.18f, 0.22f, 1.0f);
-					Intensity = bIsGroundZero ? (bIsRaining ? 0.56f : 0.68f) : (bIsRaining ? 0.38f : 0.48f);
+					LowerCol = bIsGroundZero ? FLinearColor(0.18f, 0.20f, 0.24f, 1.0f) : FLinearColor(0.16f, 0.18f, 0.22f, 1.0f);
+					Intensity = bIsGroundZero ? (bIsRaining ? 0.38f : 0.44f) : (bIsRaining ? 0.38f : 0.48f);
 				}
 
 				if (bIsRaining)
@@ -1366,14 +1369,14 @@ void FRanStyle3VisualsManager::AttachOrUpdateMagicCircle(
 			if (UMaterialInstanceDynamic* MeshMID = EnsureDynamicMaterial(MeshComp->GetMaterial(0), EmissiveBaseMat, OwnerActor, bMatChanged))
 			{
 				MeshMID->SetVectorParameterValue(TEXT("CircleTint"), Tint);
-				MeshMID->SetScalarParameterValue(TEXT("GlowIntensity"), 1.0f);
+				MeshMID->SetScalarParameterValue(TEXT("GlowIntensity"), 0.72f);
 				if (bMatChanged)
 				{
 					MeshComp->SetMaterial(0, MeshMID);
 				}
 			}
 			MeshComp->SetUsingAbsoluteScale(true);
-			MeshComp->SetWorldScale3D(FVector(2.2f * ClampedScale, 2.2f * ClampedScale, 1.0f));
+			MeshComp->SetWorldScale3D(FVector(1.45f * ClampedScale, 1.45f * ClampedScale, 1.0f));
 			MeshComp->SetWorldLocationAndRotation(FVector(OwnerLoc.X, OwnerLoc.Y, CircleWorldZ), MeshRot);
 			MeshComp->SetVisibility(true, true);
 			MeshComp->SetHiddenInGame(false);

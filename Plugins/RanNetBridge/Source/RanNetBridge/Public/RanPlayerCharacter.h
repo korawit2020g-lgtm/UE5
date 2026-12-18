@@ -397,6 +397,7 @@ private:
 	bool bCharSelectSoftDofAllowed = true;
 	bool bNpcDialogDofActive = false;
 	bool bPhotoModeActive = false;
+	bool bCameraTooCloseHideSelf = false;
 	float PhotoFocalDistance = 320.0f;
 	float PhotoApertureFstop = 2.8f;
 	float SmoothedArmLen = 380.0f;
